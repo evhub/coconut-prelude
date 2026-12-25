@@ -141,6 +141,7 @@ def combineHeaders(settings: CombineSettings) -> Middleware:
     combineHeaders :: CombineSettings -> Middleware
     """
     combine = _combined$(settings.combineHeaderMap)
+
     def combining(app: Application) -> Application = (req, respond) => app(
         req._replace(
             requestHeaders=combine(req.requestHeaders)
@@ -149,6 +150,7 @@ def combineHeaders(settings: CombineSettings) -> Middleware:
             combine
         ) ..> respond if settings.combineResponseHeaders else respond,
     )
+
     return combining
 
 

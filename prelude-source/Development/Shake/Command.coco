@@ -275,6 +275,7 @@ data _Output(
     buffers: T.Tuple[T.List[bytes], ...],
 ):
     """Where something that a command prints goes."""
+
     def sinks(self) -> T.List[_Sink] = [
         *([_echo$(self.echo)] if self.echo is not None else []),
         *map(.write, self.files),

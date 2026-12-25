@@ -420,7 +420,9 @@ def _searching(event: Event) -> _Action =
         case EvKey(KChar("c"), (MCtrl(),)) = _search_with(const(nothing))
         case EvKey(KEsc(), ()) = _search_with(const(nothing))
         case EvKey(KBS(), ()) = _search_with(.__fmap__(.[:-1]))
-        case EvKey(KEnter(), ()) = maybeSelectCurrentEntry.__bind__(const(_search_with(const(nothing))))
+        case EvKey(KEnter(), ()) = maybeSelectCurrentEntry.__bind__(
+            const(_search_with(const(nothing)))
+        )
         case EvKey(KChar(c), ()) = _search_with(.__fmap__((.+c)))
         case _ = _moving(event)
 

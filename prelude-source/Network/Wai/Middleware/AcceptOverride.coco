@@ -8,7 +8,9 @@ from prelude.Network.Wai.Header import replaceHeader
 
 def _override(req: Request) -> Request =
     match lookup(b"_accept", req.queryString):
-        case Just(Just(accept)) = req._replace(requestHeaders=replaceHeader("Accept", accept, req.requestHeaders))
+        case Just(Just(accept)) = req._replace(
+            requestHeaders=replaceHeader("Accept", accept, req.requestHeaders)
+        )
         case _ = req
 
 

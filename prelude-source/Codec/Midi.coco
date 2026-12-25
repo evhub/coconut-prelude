@@ -97,6 +97,7 @@ union Message:
     data DeviceName(text: str)
     data TrackEnd()
     data TempoChange(tempo: Tempo)
+
     data SMPTEOffset(
         hours: int,
         minutes: int,
@@ -104,6 +105,7 @@ union Message:
         frames: int,
         hundredths: int,
     )
+
     data TimeSignature(numerator: int, power: int, clocks: int, notated: int)
     data KeySignature(sharps: int, minor: int)
     data Reserved(kind: int, contents: bytes)

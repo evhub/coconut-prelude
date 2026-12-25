@@ -81,12 +81,20 @@ def insertT[A](key: Key, x: A, tree: PrefixTree[A]) -> PrefixTree[A]:
     own, _ = _own(tree)
     children = tree.children if tree `isinstance` Branch else frozendict()
     return match keysDiff(own, key):
-        case Equal() = Leaf(key, x) if tree `isinstance` Leaf else Branch(key, Just(x), children)
+        case Equal() = (
+            Leaf(key, x) if tree `isinstance` Leaf else Branch(key, Just(x), children)
+        )
         case NoPrefix() = error("insertT: the keys must start with the same piece")
         case FstIsPref(rest) = Branch(own, _own(tree)[1], insert(rest, x, children))
-        case SndIsPref(rest) = Branch(key, Just(x), frozendict({rest.unKey[0]: _with_prefix(rest, tree)}))
+        case SndIsPref(rest) = Branch(
+            key, Just(x), frozendict({rest.unKey[0]: _with_prefix(rest, tree)})
+        )
         case Diff(prefix, rest, new) = Branch(
-            prefix, nothing, frozendict({rest.unKey[0]: _with_prefix(rest, tree), new.unKey[0]: Leaf(new, x)})
+            prefix,
+            nothing,
+            frozendict(
+                {rest.unKey[0]: _with_prefix(rest, tree), new.unKey[0]: Leaf(new, x)}
+            ),
         )
 
 
@@ -109,7 +117,9 @@ def lookupT[A](key: Key, tree: PrefixTree[A]) -> Maybe[A] =
     """
     match keysDiff(_own(tree)[0], key):
         case Equal() = _own(tree)[1]
-        case FstIsPref(rest) = lookup(rest, tree.children) if tree `isinstance` Branch else nothing
+        case FstIsPref(rest) = (
+            lookup(rest, tree.children) if tree `isinstance` Branch else nothing
+        )
         case _ = nothing
 
 

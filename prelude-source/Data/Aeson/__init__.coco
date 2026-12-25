@@ -142,7 +142,9 @@ union Value:
         def __shrink__(self) -> T.Any$[] =
             from prelude.Test.QuickCheck import shrink
             match self:
-                case Object(items) = shrink(T.Dict[str, Value], items) |> map$(frozendict ..> Object)
+                case Object(items) = shrink(T.Dict[str, Value], items) |> map$(
+                    frozendict ..> Object
+                )
                 case Array(elems) = shrink(T.List[Value], elems) |> map$(tuple ..> Array)
                 case String(text) = shrink(str, text) |> map$(String)
                 case Number(n) = shrink(type(n), n) |> map$(Number)
@@ -365,9 +367,13 @@ def _encode_variant(opts: Options, name: str, x: T.Any) -> Value:
         return String(name)
     fields = _encode_fields(opts, x)
     return match opts.sumEncoding:
-        case TaggedObject(tag, _) = Object(fd{tag: String(name)} | T.cast(T.Any, fields).items)
+        case TaggedObject(tag, _) = Object(
+            fd{tag: String(name)} | T.cast(T.Any, fields).items
+        )
         case UntaggedValue() = fields if x._fields else String(name)
-        case ObjectWithSingleField() = Object(fd{name: fields if x._fields else emptyArray})
+        case ObjectWithSingleField() = Object(
+            fd{name: fields if x._fields else emptyArray}
+        )
         case TwoElemArray() = Array((String(name), fields if x._fields else emptyArray))
 
 
@@ -1382,7 +1388,9 @@ def fieldOmit[A](
     -- the omittedField of tp if the key is missing or null
     """
     match omittedField(tp):
-        case Just(default) = fieldMaybe(obj, key, tp) |> fmap$(m => m.x if m `isinstance` Just else default)
+        case Just(default) = fieldMaybe(obj, key, tp) |> fmap$(
+            m => m.x if m `isinstance` Just else default
+        )
         case Nothing() = field(obj, key, tp)
 
 
@@ -1625,7 +1633,9 @@ def _parse_these(a: T.Any, b: T.Any, obj: T.Mapping[str, Value]) -> Either =
     match (set(obj), field(obj, "This", a), field(obj, "That", b)):
         case ({"This", *()}, x, _) = x |> fmap$(This)
         case ({"That", *()}, _, y) = y |> fmap$(That)
-        case ({"This", "That", *()}, x, y) = x `_both` y |> fmap$(def ((x, y)) => These(x, y))
+        case ({"This", "That", *()}, x, y) = x `_both` y |> fmap$(
+            def ((x, y)) => These(x, y)
+        )
         case _ = Left("parsing These failed, expected 'This' or 'That' or both")
 
 

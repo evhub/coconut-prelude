@@ -34,6 +34,7 @@ data RWST[R, W, S, M, A](action: T.Any) from Monadic[A]:
     --  a loop, so long chains of binds run in constant stack space when
     --  the inner monad is pure or stack-safe itself
     """
+
     @staticmethod
     def __pure__[B](x: B) -> RWST[T.Any, T.Any, T.Any, T.Any, B] = RWST(
         (r, s) => pure((x, s, mempty))

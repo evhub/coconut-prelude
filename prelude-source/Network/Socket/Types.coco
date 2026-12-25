@@ -25,6 +25,7 @@ data Family(number: int):
     """
     newtype Family = GeneralFamily CInt
     """
+
     def __show__(self) -> str = (
         _family_names.get(self.number) ?? f"GeneralFamily {self.number}"
     )
@@ -134,6 +135,7 @@ data SocketType(number: int):
     """
     newtype SocketType = GeneralSocketType CInt
     """
+
     def __show__(self) -> str = (
         _type_names.get(self.number) ?? f"GeneralSocketType {self.number}"
     )
@@ -262,12 +264,14 @@ union SockAddr:
     -- one is shown as 127.0.0.1:80, [::1]:80, or its path
     """
     data SockAddrInet(port: PortNumber, host: HostAddress)
+
     data SockAddrInet6(
         port: PortNumber,
         flow: FlowInfo,
         host: HostAddress6,
         scope: ScopeID,
     )
+
     data SockAddrUnix(path: str)
 
     with:

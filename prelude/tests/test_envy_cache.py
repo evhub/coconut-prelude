@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8f429fca
+# __coconut_hash__ = 0x926b7d80
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_envy_cache.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -88,7 +93,7 @@ else:  #3 (line in Coconut source)
     try:  #3 (line in Coconut source)
         T = _coconut.typing  #3 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
 
 import pytest  #5 (line in Coconut source)
 
@@ -126,8 +131,8 @@ from prelude.System.Envy import toVar  #11 (line in Coconut source)
 from prelude.System.Envy import unsetEnvironment  #11 (line in Coconut source)
 from prelude.System.Envy import unsetEnvironment_  #11 (line in Coconut source)
 from prelude.System.Envy import _coconut_op_U2e_U21_U3d  #11 (line in Coconut source)
-from prelude.Data import Cache  #33 (line in Coconut source)
-from prelude.Data.Cache import LRU  #34 (line in Coconut source)
+import prelude.Data.Cache as Cache  #33 (line in Coconut source)
+import prelude.Data.Cache.LRU as LRU  #34 (line in Coconut source)
 import prelude.Data.Cache.LRU.IO as LRUIO  #35 (line in Coconut source)
 
 from .helpers import raised  #37 (line in Coconut source)
@@ -136,7 +141,7 @@ from .helpers import raised  #37 (line in Coconut source)
 # System.Envy:
 
 
-class PGConfig(_coconut.typing.NamedTuple("PGConfig", [("pgHost", 'str'), ("pg_port", 'int'), ("pgPassword", 'Maybe[str]'), ("pgLimit", 'Sum[int]'), ("pgTLS", 'bool')])):  #43 (line in Coconut source)
+class PGConfig(_coconut.NamedTuple("PGConfig", [("pgHost", 'str'), ("pg_port", 'int'), ("pgPassword", 'Maybe[str]'), ("pgLimit", 'Sum[int]'), ("pgTLS", 'bool')])):  #43 (line in Coconut source)
     __slots__ = ()  #43 (line in Coconut source)
     _coconut_is_data = True  #43 (line in Coconut source)
     __match_args__ = ('pgHost', 'pg_port', 'pgPassword', 'pgLimit', 'pgTLS')  #43 (line in Coconut source)
@@ -145,9 +150,9 @@ class PGConfig(_coconut.typing.NamedTuple("PGConfig", [("pgHost", 'str'), ("pg_p
     def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
     def __eq__(self, other):  #43 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #43 (line in Coconut source)
     def __hash__(self):  #43 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #43 (line in Coconut source)
     if not TYPE_CHECKING:  #43 (line in Coconut source)
         pgHost: str  #43 (line in Coconut source)
         pg_port: int  #43 (line in Coconut source)
@@ -164,7 +169,7 @@ class PGConfig(_coconut.typing.NamedTuple("PGConfig", [("pgHost", 'str'), ("pg_p
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('pgHost', 'pg_port', 'pgPassword', 'pgLimit', 'pgTLS'))  #43 (line in Coconut source)
 
 
-class Custom(_coconut.typing.NamedTuple("Custom", [("host", 'str'), ("port", 'int')])):  #52 (line in Coconut source)
+class Custom(_coconut.NamedTuple("Custom", [("host", 'str'), ("port", 'int')])):  #52 (line in Coconut source)
     __slots__ = ()  #52 (line in Coconut source)
     _coconut_is_data = True  #52 (line in Coconut source)
     __match_args__ = ('host', 'port')  #52 (line in Coconut source)
@@ -173,9 +178,9 @@ class Custom(_coconut.typing.NamedTuple("Custom", [("host", 'str'), ("port", 'in
     def __rmul__(self, other): return _coconut.NotImplemented  #52 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #52 (line in Coconut source)
     def __eq__(self, other):  #52 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #52 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #52 (line in Coconut source)
     def __hash__(self):  #52 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #52 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #52 (line in Coconut source)
     if not TYPE_CHECKING:  #52 (line in Coconut source)
         host: str  #52 (line in Coconut source)
         port: int  #52 (line in Coconut source)
@@ -217,8 +222,8 @@ def test_envy(monkeypatch: pytest.MonkeyPatch) -> None:  #65 (line in Coconut so
     monkeypatch.setenv("PG_PASSWORD", "x")  #76 (line in Coconut source)
     config = unIO(decodeWithDefaults(default))  #77 (line in Coconut source)
     assert config == PGConfig("db", 80, Just("x"), Sum(3), True)  #78 (line in Coconut source)
-# something optional doesn't have to be there, but it has to make sense if it is
-    class Optional(_coconut.typing.NamedTuple("Optional", [("pgPort", 'int'), ("envyNope", '_coconut.typing.Optional[int]'), ("envyMaybe", 'Maybe[int]')])):  #80 (line in Coconut source)
+    # something optional doesn't have to be there, but it has to make sense if it is
+    class Optional(_coconut.NamedTuple("Optional", [("pgPort", 'int'), ("envyNope", '_coconut.typing.Optional[int]'), ("envyMaybe", 'Maybe[int]')])):  #80 (line in Coconut source)
         __slots__ = ()  #80 (line in Coconut source)
         _coconut_is_data = True  #80 (line in Coconut source)
         __match_args__ = ('pgPort', 'envyNope', 'envyMaybe')  #80 (line in Coconut source)
@@ -227,13 +232,14 @@ def test_envy(monkeypatch: pytest.MonkeyPatch) -> None:  #65 (line in Coconut so
         def __rmul__(self, other): return _coconut.NotImplemented  #80 (line in Coconut source)
         __ne__ = _coconut.object.__ne__  #80 (line in Coconut source)
         def __eq__(self, other):  #80 (line in Coconut source)
-            return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #80 (line in Coconut source)
+            return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #80 (line in Coconut source)
         def __hash__(self):  #80 (line in Coconut source)
-            return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #80 (line in Coconut source)
+            return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #80 (line in Coconut source)
         if not TYPE_CHECKING:  #80 (line in Coconut source)
             pgPort: int  #80 (line in Coconut source)
             envyNope: _coconut.typing.Optional[int]  #80 (line in Coconut source)
             envyMaybe: Maybe[int]  #80 (line in Coconut source)
+            _coconut_data_hide_base_types = _coconut.data_hide_base_types()  #80 (line in Coconut source)
             _make = _coconut.classmethod(_coconut.data_fields_make)  #80 (line in Coconut source)
             _replace = _coconut.data_fields_replace  #80 (line in Coconut source)
             _asdict = _coconut.data_fields_asdict  #80 (line in Coconut source)
@@ -252,7 +258,7 @@ def test_envy(monkeypatch: pytest.MonkeyPatch) -> None:  #65 (line in Coconut so
         'Parse failure: could not parse variable "PG_PORT" into type int')  #88 (line in Coconut source)
     names = [v.variableName for v in toEnv(config).variables]  #90 (line in Coconut source)
     assert names[:4] == ["PG_HOST", "PG_PORT", "PG_PASSWORD", "PG_LIMIT"]  #91 (line in Coconut source)
-# and back again
+    # and back again
     assert unIO(setEnvironment_(config)) == Right(())  #93 (line in Coconut source)
     assert unIO(decodeEnv(PGConfig)) == Right(config)  #94 (line in Coconut source)
     assert unIO(unsetEnvironment_(config)) == Right(())  #95 (line in Coconut source)
@@ -269,7 +275,7 @@ def test_envy_custom(monkeypatch: pytest.MonkeyPatch) -> None:  #99 (line in Coc
     assert toEnv(Custom("a", 1)) == EnvList(  #103 (line in Coconut source)
         [EnvVar("CUSTOM_HOST", "a"), EnvVar("CUSTOM_PORT", "1")])  #104 (line in Coconut source)
     monkeypatch.setenv("APP_NAME", "n")  #106 (line in Coconut source)
-    class Settings(_coconut.typing.NamedTuple("Settings", [("settingsName", 'str')])):  #107 (line in Coconut source)
+    class Settings(_coconut.NamedTuple("Settings", [("settingsName", 'str')])):  #107 (line in Coconut source)
         __slots__ = ()  #107 (line in Coconut source)
         _coconut_is_data = True  #107 (line in Coconut source)
         __match_args__ = ('settingsName',)  #107 (line in Coconut source)
@@ -278,9 +284,9 @@ def test_envy_custom(monkeypatch: pytest.MonkeyPatch) -> None:  #99 (line in Coc
         def __rmul__(self, other): return _coconut.NotImplemented  #107 (line in Coconut source)
         __ne__ = _coconut.object.__ne__  #107 (line in Coconut source)
         def __eq__(self, other):  #107 (line in Coconut source)
-            return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #107 (line in Coconut source)
+            return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #107 (line in Coconut source)
         def __hash__(self):  #107 (line in Coconut source)
-            return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #107 (line in Coconut source)
+            return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #107 (line in Coconut source)
         if not TYPE_CHECKING:  #107 (line in Coconut source)
             settingsName: str  #107 (line in Coconut source)
             _make = _coconut.classmethod(_coconut.data_fields_make)  #107 (line in Coconut source)
@@ -306,13 +312,20 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_envy_custom)  #99 (line in
 
 
 def test_vars() -> None:  #121 (line in Coconut source)
-    cases = [("a b", str), (3, int), (-1.5, float), (True, bool), (Just(3), Maybe[int]), (nothing, Maybe[int]), (Sum(2), Sum[int])]  #122 (line in Coconut source)
-    assert [fromVar(tp, toVar(x)) for x, tp in cases] == [Just(x) for x, _ in cases]  #123 (line in Coconut source)
-    _coconut_type_expr_0 = lambda: not TYPE_CHECKING and _coconut.typing.Optional[int]  #124 (line in Coconut source)
-    assert (  #124 (line in Coconut source)
-        fromVar(int, "x") == nothing  #125 (line in Coconut source)
-        and fromVar(_coconut.Annotated['_coconut.typing.Optional[int]', _coconut_type_expr_0], "") == Just(None)  #126 (line in Coconut source)
-        and fromVar(bytes, "a") == Just(b"a"))  #127 (line in Coconut source)
+    cases = [  #122 (line in Coconut source)
+        ("a b", str),  #123 (line in Coconut source)
+        (3, int),  #124 (line in Coconut source)
+        (-1.5, float),  #125 (line in Coconut source)
+        (True, bool),  #126 (line in Coconut source)
+        (Just(3), Maybe[int]),  #127 (line in Coconut source)
+        (nothing, Maybe[int]),  #128 (line in Coconut source)
+        (Sum(2), Sum[int])]  #129 (line in Coconut source)
+    assert [fromVar(tp, toVar(x)) for x, tp in cases] == [Just(x) for x, _ in cases]  #131 (line in Coconut source)
+    _coconut_type_expr_0 = lambda: not TYPE_CHECKING and _coconut.typing.Optional[int]  #132 (line in Coconut source)
+    assert (  #132 (line in Coconut source)
+        fromVar(int, "x") == nothing  #133 (line in Coconut source)
+        and fromVar(_coconut.Annotated['_coconut.typing.Optional[int]', _coconut_type_expr_0], "") == Just(None)  #134 (line in Coconut source)
+        and fromVar(bytes, "a") == Just(b"a"))  #135 (line in Coconut source)
 
 
 # Data.Cache:
@@ -321,112 +334,112 @@ def test_vars() -> None:  #121 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_vars)  #121 (line in Coconut source)
 
 
-def test_cache() -> None:  #134 (line in Coconut source)
-    cache = unIO(Cache.newCache(nothing))  #135 (line in Coconut source)
-    unIO(Cache.insert(cache, "a", 1))  #136 (line in Coconut source)
-    unIO(Cache.insert_(cache, Just(TimeSpec(100, 0)), "b", 2))  #137 (line in Coconut source)
-    unIO(Cache.insert_(cache, Just(TimeSpec(-1, 0)), "c", 3))  #138 (line in Coconut source)
-    assert unIO(Cache.size(cache)) == 3 and sorted(unIO(Cache.keys(cache))) == [  #139 (line in Coconut source)
-        "a", "b", "c"]  #140 (line in Coconut source)
-    assert [unIO(Cache.lookup_(cache, k)) for k in "abcd"] == [  #142 (line in Coconut source)
-        Just(1), Just(2), nothing, nothing]  #143 (line in Coconut source)
-    assert unIO(Cache.size(cache)) == 3  #145 (line in Coconut source)
-    assert unIO(Cache.lookup(cache, "c")) == nothing and unIO(Cache.size(cache)) == 2  #146 (line in Coconut source)
-    copied = unIO(Cache.copyCache(cache))  #147 (line in Coconut source)
-    unIO(Cache.delete(cache, "a"))  #148 (line in Coconut source)
-    assert (  #149 (line in Coconut source)
-        unIO(Cache.lookup(cache, "a")) == nothing  #150 (line in Coconut source)
-        and unIO(Cache.lookup(copied, "a")) == Just(1))  #151 (line in Coconut source)
-    unIO(Cache.filterWithKey(lambda k, x: x == 1, copied))  #153 (line in Coconut source)
-    assert unIO(Cache.toList(copied)) == [("a", 1, nothing),]  #154 (line in Coconut source)
-    unIO(Cache.purge(copied))  #155 (line in Coconut source)
-    assert unIO(Cache.size(copied)) == 0  #156 (line in Coconut source)
+def test_cache() -> None:  #142 (line in Coconut source)
+    cache = unIO(Cache.newCache(nothing))  #143 (line in Coconut source)
+    unIO(Cache.insert(cache, "a", 1))  #144 (line in Coconut source)
+    unIO(Cache.insert_(cache, Just(TimeSpec(100, 0)), "b", 2))  #145 (line in Coconut source)
+    unIO(Cache.insert_(cache, Just(TimeSpec(-1, 0)), "c", 3))  #146 (line in Coconut source)
+    assert unIO(Cache.size(cache)) == 3 and sorted(unIO(Cache.keys(cache))) == [  #147 (line in Coconut source)
+        "a", "b", "c"]  #148 (line in Coconut source)
+    assert [unIO(Cache.lookup_(cache, k)) for k in "abcd"] == [  #150 (line in Coconut source)
+        Just(1), Just(2), nothing, nothing]  #151 (line in Coconut source)
+    assert unIO(Cache.size(cache)) == 3  #153 (line in Coconut source)
+    assert unIO(Cache.lookup(cache, "c")) == nothing and unIO(Cache.size(cache)) == 2  #154 (line in Coconut source)
+    copied = unIO(Cache.copyCache(cache))  #155 (line in Coconut source)
+    unIO(Cache.delete(cache, "a"))  #156 (line in Coconut source)
+    assert (  #157 (line in Coconut source)
+        unIO(Cache.lookup(cache, "a")) == nothing  #158 (line in Coconut source)
+        and unIO(Cache.lookup(copied, "a")) == Just(1))  #159 (line in Coconut source)
+    unIO(Cache.filterWithKey(lambda k, x: x == 1, copied))  #161 (line in Coconut source)
+    assert unIO(Cache.toList(copied)) == [("a", 1, nothing),]  #162 (line in Coconut source)
+    unIO(Cache.purge(copied))  #163 (line in Coconut source)
+    assert unIO(Cache.size(copied)) == 0  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cache)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cache)  #142 (line in Coconut source)
 
 
-def test_cache_expiration() -> None:  #159 (line in Coconut source)
-    cache = unIO(Cache.newCache(Just(TimeSpec(-1, 0))))  #160 (line in Coconut source)
-    unIO(Cache.insert(cache, "old", 1))  #161 (line in Coconut source)
-    lasting = Cache.setDefaultExpiration(cache, Just(TimeSpec(100, 0)))  #162 (line in Coconut source)
-    before = unIO(getTime(Monotonic()))  #163 (line in Coconut source)
-    unIO(Cache.insert(lasting, "new", 2))  #164 (line in Coconut source)
-    assert (  #165 (line in Coconut source)
-        Cache.defaultExpiration(cache) == Just(TimeSpec(-1, 0))  #166 (line in Coconut source)
-        and unIO(Cache.size(cache)) == 2)  #167 (line in Coconut source)
-    unIO(Cache.purgeExpired(cache))  #169 (line in Coconut source)
-    [(k, x, expiration)] = unIO(Cache.toList(cache))  #170 (line in Coconut source)
-    assert (  #171 (line in Coconut source)
-        (k, x) == ("new", 2)  #172 (line in Coconut source)
-        and (isinstance)(expiration, Just)  #173 (line in Coconut source)
-        and expiration.x >= before + TimeSpec(100, 0))  #174 (line in Coconut source)
+def test_cache_expiration() -> None:  #167 (line in Coconut source)
+    cache = unIO(Cache.newCache(Just(TimeSpec(-1, 0))))  #168 (line in Coconut source)
+    unIO(Cache.insert(cache, "old", 1))  #169 (line in Coconut source)
+    lasting = Cache.setDefaultExpiration(cache, Just(TimeSpec(100, 0)))  #170 (line in Coconut source)
+    before = unIO(getTime(Monotonic()))  #171 (line in Coconut source)
+    unIO(Cache.insert(lasting, "new", 2))  #172 (line in Coconut source)
+    assert (  #173 (line in Coconut source)
+        Cache.defaultExpiration(cache) == Just(TimeSpec(-1, 0))  #174 (line in Coconut source)
+        and unIO(Cache.size(cache)) == 2)  #175 (line in Coconut source)
+    unIO(Cache.purgeExpired(cache))  #177 (line in Coconut source)
+    [(k, x, expiration)] = unIO(Cache.toList(cache))  #178 (line in Coconut source)
+    assert (  #179 (line in Coconut source)
+        (k, x) == ("new", 2)  #180 (line in Coconut source)
+        and (isinstance)(expiration, Just)  #181 (line in Coconut source)
+        and expiration.x >= before + TimeSpec(100, 0))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cache_expiration)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cache_expiration)  #167 (line in Coconut source)
 
 
-def test_fetch_with_cache() -> None:  #178 (line in Coconut source)
-    cache = unIO(Cache.newCache(nothing))  #179 (line in Coconut source)
-    fetched: T.List[int] = []  #180 (line in Coconut source)
-    @_coconut_tco  # type: ignore  #181 (line in Coconut source)
-    def _coconut_lambda_0(n: int):  # type: ignore  #181 (line in Coconut source)
-        return _coconut_tail_call_of(IO)(lambda: fetched.append(n) or n * n)  # type: ignore  #181 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  # type: ignore  #181 (line in Coconut source)
+def test_fetch_with_cache() -> None:  #186 (line in Coconut source)
+    cache = unIO(Cache.newCache(nothing))  #187 (line in Coconut source)
+    fetched: T.List[int] = []  #188 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #189 (line in Coconut source)
+    def _coconut_lambda_0(n: int):  # type: ignore  #189 (line in Coconut source)
+        return _coconut_tail_call_of(IO)(lambda: fetched.append(n) or n * n)  # type: ignore  #189 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"int": lambda: int})  # type: ignore  #189 (line in Coconut source)
 
 
 
-    square = _coconut_lambda_0  # type: ignore  #181 (line in Coconut source)
-    assert [unIO(Cache.fetchWithCache(cache, n, square)) for n in (2, 3, 2, 3)] == [  #182 (line in Coconut source)
-        4, 9, 4, 9]  #183 (line in Coconut source)
-    assert fetched == [2, 3]  #185 (line in Coconut source)
+    square = _coconut_lambda_0  # type: ignore  #189 (line in Coconut source)
+    assert [unIO(Cache.fetchWithCache(cache, n, square)) for n in (2, 3, 2, 3)] == [  #190 (line in Coconut source)
+        4, 9, 4, 9]  #191 (line in Coconut source)
+    assert fetched == [2, 3]  #193 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fetch_with_cache)  #178 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fetch_with_cache)  #186 (line in Coconut source)
 
 
-def test_lru() -> None:  #188 (line in Coconut source)
-    items: T.List[(_coconut.typing.Tuple[str, int])] = [("a", 1), ("b", 2), ("c", 3)]  #189 (line in Coconut source)
-    lru = LRU.fromList(3, items)  #190 (line in Coconut source)
-    assert LRU.toList(lru) == [("a", 1), ("b", 2), ("c", 3)] and LRU.maxSize(lru) == 3  #191 (line in Coconut source)
-    used, found = LRU.lookup("c", lru)  #192 (line in Coconut source)
-    assert found == Just(3) and [k for k, _ in LRU.toList(used)] == ["c", "a", "b"]  #193 (line in Coconut source)
-    assert LRU.lookup("z", lru) == (lru, nothing)  #194 (line in Coconut source)
-    full, dropped = LRU.insertInforming("d", 4, used)  #195 (line in Coconut source)
-    assert dropped == Just(("b", 2)) and LRU.toList(full) == [  #196 (line in Coconut source)
-        ("d", 4), ("c", 3), ("a", 1)]  #197 (line in Coconut source)
-    assert LRU.toList(LRU.insert("a", 0, full)) == [("a", 0), ("d", 4), ("c", 3)]  #199 (line in Coconut source)
-    deleted, gone = LRU.delete("c", full)  #200 (line in Coconut source)
-    assert (  #201 (line in Coconut source)
-        gone == Just(3)  #202 (line in Coconut source)
-        and LRU.size(deleted) == 2  #203 (line in Coconut source)
-        and LRU.delete("c", deleted)[1] == nothing)  #204 (line in Coconut source)
-    rest, popped = LRU.pop(deleted)  #206 (line in Coconut source)
-    assert popped == Just(("a", 1)) and LRU.toList(rest) == [("d", 4),]  #207 (line in Coconut source)
-    assert LRU.pop(LRU.newLRU(1))[1] == nothing  #208 (line in Coconut source)
-    assert LRU.size(reduce(lambda m, n: LRU.insert(n, n, m), range(50), LRU.newLRU())) == 50  #209 (line in Coconut source)
-    assert (isinstance)(raised(lambda: LRU.newLRU(0)), ValueError)  #210 (line in Coconut source)
+def test_lru() -> None:  #196 (line in Coconut source)
+    items: T.List[(_coconut.typing.Tuple[str, int])] = [("a", 1), ("b", 2), ("c", 3)]  #197 (line in Coconut source)
+    lru = LRU.fromList(3, items)  #198 (line in Coconut source)
+    assert LRU.toList(lru) == [("a", 1), ("b", 2), ("c", 3)] and LRU.maxSize(lru) == 3  #199 (line in Coconut source)
+    used, found = LRU.lookup("c", lru)  #200 (line in Coconut source)
+    assert found == Just(3) and [k for k, _ in LRU.toList(used)] == ["c", "a", "b"]  #201 (line in Coconut source)
+    assert LRU.lookup("z", lru) == (lru, nothing)  #202 (line in Coconut source)
+    full, dropped = LRU.insertInforming("d", 4, used)  #203 (line in Coconut source)
+    assert dropped == Just(("b", 2)) and LRU.toList(full) == [  #204 (line in Coconut source)
+        ("d", 4), ("c", 3), ("a", 1)]  #205 (line in Coconut source)
+    assert LRU.toList(LRU.insert("a", 0, full)) == [("a", 0), ("d", 4), ("c", 3)]  #207 (line in Coconut source)
+    deleted, gone = LRU.delete("c", full)  #208 (line in Coconut source)
+    assert (  #209 (line in Coconut source)
+        gone == Just(3)  #210 (line in Coconut source)
+        and LRU.size(deleted) == 2  #211 (line in Coconut source)
+        and LRU.delete("c", deleted)[1] == nothing)  #212 (line in Coconut source)
+    rest, popped = LRU.pop(deleted)  #214 (line in Coconut source)
+    assert popped == Just(("a", 1)) and LRU.toList(rest) == [("d", 4),]  #215 (line in Coconut source)
+    assert LRU.pop(LRU.newLRU(1))[1] == nothing  #216 (line in Coconut source)
+    assert LRU.size(reduce(lambda m, n: LRU.insert(n, n, m), range(50), LRU.newLRU())) == 50  #217 (line in Coconut source)
+    assert (isinstance)(raised(lambda: LRU.newLRU(0)), ValueError)  #218 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lru)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lru)  #196 (line in Coconut source)
 
 
-def test_lru_io() -> None:  #213 (line in Coconut source)
-    cache = unIO(LRUIO.newAtomicLRU(2))  #214 (line in Coconut source)
-    unIO(LRUIO.insert("a", 1, cache))  #215 (line in Coconut source)
-    unIO(LRUIO.insert("b", 2, cache))  #216 (line in Coconut source)
-    assert unIO(LRUIO.lookup("a", cache)) == Just(1)  #217 (line in Coconut source)
-    unIO(LRUIO.insert("c", 3, cache))  #218 (line in Coconut source)
-    assert (  #219 (line in Coconut source)
-        unIO(LRUIO.toList(cache)) == [("c", 3), ("a", 1)]  #220 (line in Coconut source)
-        and unIO(LRUIO.lookup("b", cache)) == nothing)  #221 (line in Coconut source)
-    assert unIO(LRUIO.maxSize(cache)) == 2 and unIO(LRUIO.size(cache)) == 2  #223 (line in Coconut source)
-    unIO(LRUIO.modifyAtomicLRU(_coconut_partial(LRU.insert, "d", 4), cache))  #224 (line in Coconut source)
-    unIO(LRUIO.modifyAtomicLRU_(_coconut_base_compose(_coconut_partial(LRU.insert, "e", 5), (pure, 0, False)), cache))  #225 (line in Coconut source)
-    assert unIO(LRUIO.delete("e", cache)) == Just(5) and unIO(LRUIO.pop(cache)) == Just(  #226 (line in Coconut source)
-        ("d", 4))  #227 (line in Coconut source)
-    assert unIO(LRUIO.pop(cache)) == nothing  #229 (line in Coconut source)
-    assert unIO(LRUIO.toList(unIO(LRUIO.fromList(None, [(1, 2), (3, 4)])))) == [  #230 (line in Coconut source)
-        (1, 2), (3, 4)]  #231 (line in Coconut source)
+def test_lru_io() -> None:  #221 (line in Coconut source)
+    cache = unIO(LRUIO.newAtomicLRU(2))  #222 (line in Coconut source)
+    unIO(LRUIO.insert("a", 1, cache))  #223 (line in Coconut source)
+    unIO(LRUIO.insert("b", 2, cache))  #224 (line in Coconut source)
+    assert unIO(LRUIO.lookup("a", cache)) == Just(1)  #225 (line in Coconut source)
+    unIO(LRUIO.insert("c", 3, cache))  #226 (line in Coconut source)
+    assert (  #227 (line in Coconut source)
+        unIO(LRUIO.toList(cache)) == [("c", 3), ("a", 1)]  #228 (line in Coconut source)
+        and unIO(LRUIO.lookup("b", cache)) == nothing)  #229 (line in Coconut source)
+    assert unIO(LRUIO.maxSize(cache)) == 2 and unIO(LRUIO.size(cache)) == 2  #231 (line in Coconut source)
+    unIO(LRUIO.modifyAtomicLRU(_coconut_partial(LRU.insert, "d", 4), cache))  #232 (line in Coconut source)
+    unIO(LRUIO.modifyAtomicLRU_(_coconut_base_compose(_coconut_partial(LRU.insert, "e", 5), (pure, 0, False)), cache))  #233 (line in Coconut source)
+    assert unIO(LRUIO.delete("e", cache)) == Just(5) and unIO(LRUIO.pop(cache)) == Just(  #234 (line in Coconut source)
+        ("d", 4))  #235 (line in Coconut source)
+    assert unIO(LRUIO.pop(cache)) == nothing  #237 (line in Coconut source)
+    assert unIO(LRUIO.toList(unIO(LRUIO.fromList(None, [(1, 2), (3, 4)])))) == [  #238 (line in Coconut source)
+        (1, 2), (3, 4)]  #239 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lru_io)  #213 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lru_io)  #221 (line in Coconut source)

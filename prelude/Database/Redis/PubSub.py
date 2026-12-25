@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb7248999
+# __coconut_hash__ = 0xb439085b
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Database/Redis/PubSub.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -45,8 +45,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -59,8 +64,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -98,7 +106,7 @@ else:  #13 (line in Coconut source)
     try:  #13 (line in Coconut source)
         T = _coconut.typing  #13 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #13 (line in Coconut source)
 
 from prelude.base.classes import asTypeOf  #15 (line in Coconut source)
 from prelude.base.classes import bind  #15 (line in Coconut source)
@@ -186,7 +194,7 @@ def _unjoined(xs: _Channels, ys: _Channels) -> _Channels:  #66 (line in Coconut 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unjoined)  #66 (line in Coconut source)
 
 
-class PubSub(_coconut.typing.NamedTuple("PubSub", [("subs", '_Channels'), ("unsubs", '_Channels'), ("psubs", '_Channels'), ("punsubs", '_Channels')])):  #71 (line in Coconut source)
+class PubSub(_coconut.NamedTuple("PubSub", [("subs", '_Channels'), ("unsubs", '_Channels'), ("psubs", '_Channels'), ("punsubs", '_Channels')])):  #71 (line in Coconut source)
     """
     data PubSub
     -- changes to what a connection is subscribed to, which can be combined with
@@ -200,9 +208,9 @@ class PubSub(_coconut.typing.NamedTuple("PubSub", [("subs", '_Channels'), ("unsu
     def __rmul__(self, other): return _coconut.NotImplemented  #71 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #71 (line in Coconut source)
     def __eq__(self, other):  #71 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #71 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #71 (line in Coconut source)
     def __hash__(self):  #71 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #71 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #71 (line in Coconut source)
     if not TYPE_CHECKING:  #71 (line in Coconut source)
         subs: _Channels  #71 (line in Coconut source)
         unsubs: _Channels  #71 (line in Coconut source)
@@ -331,8 +339,8 @@ class _coconut_union_Message(_coconut.union_base):  #152 (line in Coconut source
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Message]]'  #152 (line in Coconut source)
     else:  #152 (line in Coconut source)
         _coconut_union_variants = ('ChannelMessage', 'PMessage')  #152 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('Message'))(_coconut_union_Message)  #152 (line in Coconut source)
-class ChannelMessage(_coconut_union_Message, _coconut.typing.NamedTuple("ChannelMessage", [("msgChannel", 'bytes'), ("msgMessage", 'bytes')]), _coconut.union_variant):  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_Message = _coconut.class_named(_coconut_py_str('Message'))(_coconut_union_Message)  #152 (line in Coconut source)
+class ChannelMessage(_coconut_union_Message, _coconut.NamedTuple("ChannelMessage", [("msgChannel", 'bytes'), ("msgMessage", 'bytes')]), _coconut.union_variant):  #158 (line in Coconut source)
     __slots__ = ()  #158 (line in Coconut source)
     _coconut_is_data = True  #158 (line in Coconut source)
     __match_args__ = ('msgChannel', 'msgMessage')  #158 (line in Coconut source)
@@ -341,9 +349,9 @@ class ChannelMessage(_coconut_union_Message, _coconut.typing.NamedTuple("Channel
     def __rmul__(self, other): return _coconut.NotImplemented  #158 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #158 (line in Coconut source)
     def __eq__(self, other):  #158 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #158 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #158 (line in Coconut source)
     def __hash__(self):  #158 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #158 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #158 (line in Coconut source)
     if not TYPE_CHECKING:  #158 (line in Coconut source)
         msgChannel: bytes  #158 (line in Coconut source)
         msgMessage: bytes  #158 (line in Coconut source)
@@ -355,7 +363,7 @@ class ChannelMessage(_coconut_union_Message, _coconut.typing.NamedTuple("Channel
         if _coconut.namedtuple_fields_use_overrides: (msgChannel, msgMessage,) = _coconut.data_field_getters(2)  #158 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #158 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('msgChannel', 'msgMessage'))  #158 (line in Coconut source)
-class PMessage(_coconut_union_Message, _coconut.typing.NamedTuple("PMessage", [("msgPattern", 'bytes'), ("msgChannel", 'bytes'), ("msgMessage", 'bytes')]), _coconut.union_variant):  #159 (line in Coconut source)
+class PMessage(_coconut_union_Message, _coconut.NamedTuple("PMessage", [("msgPattern", 'bytes'), ("msgChannel", 'bytes'), ("msgMessage", 'bytes')]), _coconut.union_variant):  #159 (line in Coconut source)
     __slots__ = ()  #159 (line in Coconut source)
     _coconut_is_data = True  #159 (line in Coconut source)
     __match_args__ = ('msgPattern', 'msgChannel', 'msgMessage')  #159 (line in Coconut source)
@@ -364,9 +372,9 @@ class PMessage(_coconut_union_Message, _coconut.typing.NamedTuple("PMessage", [(
     def __rmul__(self, other): return _coconut.NotImplemented  #159 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #159 (line in Coconut source)
     def __eq__(self, other):  #159 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #159 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #159 (line in Coconut source)
     def __hash__(self):  #159 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #159 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #159 (line in Coconut source)
     if not TYPE_CHECKING:  #159 (line in Coconut source)
         msgPattern: bytes  #159 (line in Coconut source)
         msgChannel: bytes  #159 (line in Coconut source)
@@ -395,8 +403,8 @@ class _coconut_union__PubSubReply(_coconut.union_base):  #162 (line in Coconut s
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union__PubSubReply]]'  #162 (line in Coconut source)
     else:  #162 (line in Coconut source)
         _coconut_union_variants = ('_Subscribed', '_PSubscribed', '_Unsubscribed', '_PUnsubscribed', '_Msg')  #162 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('_PubSubReply'))(_coconut_union__PubSubReply)  #162 (line in Coconut source)
-class _Subscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_Subscribed", [("channel", 'bytes')]), _coconut.union_variant):  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union__PubSubReply = _coconut.class_named(_coconut_py_str('_PubSubReply'))(_coconut_union__PubSubReply)  #162 (line in Coconut source)
+class _Subscribed(_coconut_union__PubSubReply, _coconut.NamedTuple("_Subscribed", [("channel", 'bytes')]), _coconut.union_variant):  #163 (line in Coconut source)
     __slots__ = ()  #163 (line in Coconut source)
     _coconut_is_data = True  #163 (line in Coconut source)
     __match_args__ = ('channel',)  #163 (line in Coconut source)
@@ -405,9 +413,9 @@ class _Subscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_Subs
     def __rmul__(self, other): return _coconut.NotImplemented  #163 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #163 (line in Coconut source)
     def __eq__(self, other):  #163 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #163 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #163 (line in Coconut source)
     def __hash__(self):  #163 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #163 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #163 (line in Coconut source)
     if not TYPE_CHECKING:  #163 (line in Coconut source)
         channel: bytes  #163 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #163 (line in Coconut source)
@@ -418,7 +426,7 @@ class _Subscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_Subs
         if _coconut.namedtuple_fields_use_overrides: (channel,) = _coconut.data_field_getters(1)  #163 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #163 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('channel',))  #163 (line in Coconut source)
-class _PSubscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_PSubscribed", [("pattern", 'bytes')]), _coconut.union_variant):  #164 (line in Coconut source)
+class _PSubscribed(_coconut_union__PubSubReply, _coconut.NamedTuple("_PSubscribed", [("pattern", 'bytes')]), _coconut.union_variant):  #164 (line in Coconut source)
     __slots__ = ()  #164 (line in Coconut source)
     _coconut_is_data = True  #164 (line in Coconut source)
     __match_args__ = ('pattern',)  #164 (line in Coconut source)
@@ -427,9 +435,9 @@ class _PSubscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_PSu
     def __rmul__(self, other): return _coconut.NotImplemented  #164 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #164 (line in Coconut source)
     def __eq__(self, other):  #164 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #164 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #164 (line in Coconut source)
     def __hash__(self):  #164 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #164 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #164 (line in Coconut source)
     if not TYPE_CHECKING:  #164 (line in Coconut source)
         pattern: bytes  #164 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #164 (line in Coconut source)
@@ -440,7 +448,7 @@ class _PSubscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_PSu
         if _coconut.namedtuple_fields_use_overrides: (pattern,) = _coconut.data_field_getters(1)  #164 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #164 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('pattern',))  #164 (line in Coconut source)
-class _Unsubscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_Unsubscribed", [("channel", 'bytes'), ("left", 'int')]), _coconut.union_variant):  #165 (line in Coconut source)
+class _Unsubscribed(_coconut_union__PubSubReply, _coconut.NamedTuple("_Unsubscribed", [("channel", 'bytes'), ("left", 'int')]), _coconut.union_variant):  #165 (line in Coconut source)
     __slots__ = ()  #165 (line in Coconut source)
     _coconut_is_data = True  #165 (line in Coconut source)
     __match_args__ = ('channel', 'left')  #165 (line in Coconut source)
@@ -449,9 +457,9 @@ class _Unsubscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_Un
     def __rmul__(self, other): return _coconut.NotImplemented  #165 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #165 (line in Coconut source)
     def __eq__(self, other):  #165 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #165 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #165 (line in Coconut source)
     def __hash__(self):  #165 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #165 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #165 (line in Coconut source)
     if not TYPE_CHECKING:  #165 (line in Coconut source)
         channel: bytes  #165 (line in Coconut source)
         left: int  #165 (line in Coconut source)
@@ -463,7 +471,7 @@ class _Unsubscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_Un
         if _coconut.namedtuple_fields_use_overrides: (channel, left,) = _coconut.data_field_getters(2)  #165 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #165 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('channel', 'left'))  #165 (line in Coconut source)
-class _PUnsubscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_PUnsubscribed", [("pattern", 'bytes'), ("left", 'int')]), _coconut.union_variant):  #166 (line in Coconut source)
+class _PUnsubscribed(_coconut_union__PubSubReply, _coconut.NamedTuple("_PUnsubscribed", [("pattern", 'bytes'), ("left", 'int')]), _coconut.union_variant):  #166 (line in Coconut source)
     __slots__ = ()  #166 (line in Coconut source)
     _coconut_is_data = True  #166 (line in Coconut source)
     __match_args__ = ('pattern', 'left')  #166 (line in Coconut source)
@@ -472,9 +480,9 @@ class _PUnsubscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_P
     def __rmul__(self, other): return _coconut.NotImplemented  #166 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #166 (line in Coconut source)
     def __eq__(self, other):  #166 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #166 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #166 (line in Coconut source)
     def __hash__(self):  #166 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #166 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #166 (line in Coconut source)
     if not TYPE_CHECKING:  #166 (line in Coconut source)
         pattern: bytes  #166 (line in Coconut source)
         left: int  #166 (line in Coconut source)
@@ -486,7 +494,7 @@ class _PUnsubscribed(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_P
         if _coconut.namedtuple_fields_use_overrides: (pattern, left,) = _coconut.data_field_getters(2)  #166 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #166 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('pattern', 'left'))  #166 (line in Coconut source)
-class _Msg(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_Msg", [("message", 'Message')]), _coconut.union_variant):  #167 (line in Coconut source)
+class _Msg(_coconut_union__PubSubReply, _coconut.NamedTuple("_Msg", [("message", 'Message')]), _coconut.union_variant):  #167 (line in Coconut source)
     __slots__ = ()  #167 (line in Coconut source)
     _coconut_is_data = True  #167 (line in Coconut source)
     __match_args__ = ('message',)  #167 (line in Coconut source)
@@ -495,9 +503,9 @@ class _Msg(_coconut_union__PubSubReply, _coconut.typing.NamedTuple("_Msg", [("me
     def __rmul__(self, other): return _coconut.NotImplemented  #167 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #167 (line in Coconut source)
     def __eq__(self, other):  #167 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #167 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #167 (line in Coconut source)
     def __hash__(self):  #167 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #167 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #167 (line in Coconut source)
     if not TYPE_CHECKING:  #167 (line in Coconut source)
         message: Message  #167 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #167 (line in Coconut source)
@@ -522,6 +530,7 @@ _KINDS: dict[bytes, (_coconut.typing.Tuple[T.Any, _coconut.typing.Sequence[T.Any
     b"pmessage": (_coconut_base_compose(PMessage, (_Msg, 0, False)), (bytes, bytes, bytes)),  #172 (line in Coconut source)
     b"subscribe": (lambda name, _: _Subscribed(name), (bytes, int)),  #173 (line in Coconut source)
     b"psubscribe": (lambda name, _: _PSubscribed(name), (bytes, int)),  #174 (line in Coconut source)
+    # (without a name if it wasn't subscribed to anything)
     b"unsubscribe": (  #176 (line in Coconut source)
         lambda name, left: _Unsubscribed(maybe(b"", ident, name), left), (Maybe[bytes], int)),  #177 (line in Coconut source)
     b"punsubscribe": (  #179 (line in Coconut source)
@@ -589,7 +598,7 @@ def _change(conn: _PP.Connection, changes: PubSub) -> IO[Unit]:  #208 (line in C
     _coconut_where_hook_0 = conn.hooks.sendPubSubHook  #211 (line in Coconut source)
 
 
-# One connection for one callback:
+    # One connection for one callback:
 
 
     return _coconut_tail_call_of(mapM_)(_coconut_where_hook_0(_coconut_base_compose(renderRequest, (_coconut_partial(_PP.send, conn), 0, False))), changes.requests())  #210 (line in Coconut source)
@@ -764,7 +773,7 @@ else:  #275 (line in Coconut source)
 
 
 
-class _ChannelData(_coconut.typing.NamedTuple("_ChannelData", [("subscribed", 'TVar[_Callbacks]'), ("toSubscribe", 'TVar[frozenset[bytes]]'), ("toRemove", 'TVar[frozenset[bytes]]')])):  #278 (line in Coconut source)
+class _ChannelData(_coconut.NamedTuple("_ChannelData", [("subscribed", 'TVar[_Callbacks]'), ("toSubscribe", 'TVar[frozenset[bytes]]'), ("toRemove", 'TVar[frozenset[bytes]]')])):  #278 (line in Coconut source)
     """
     The callbacks of each channel, and the channels that Redis hasn't
     confirmed yet that it's subscribed to, or not anymore.
@@ -779,9 +788,9 @@ class _ChannelData(_coconut.typing.NamedTuple("_ChannelData", [("subscribed", 'T
     def __rmul__(self, other): return _coconut.NotImplemented  #278 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #278 (line in Coconut source)
     def __eq__(self, other):  #278 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #278 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #278 (line in Coconut source)
     def __hash__(self):  #278 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #278 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #278 (line in Coconut source)
     if not TYPE_CHECKING:  #278 (line in Coconut source)
         subscribed: TVar[_Callbacks]  #278 (line in Coconut source)
         toSubscribe: TVar[frozenset[bytes]]  #278 (line in Coconut source)
@@ -795,7 +804,7 @@ class _ChannelData(_coconut.typing.NamedTuple("_ChannelData", [("subscribed", 'T
         __reduce__ = _coconut_data_reduce  #278 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('subscribed', 'toSubscribe', 'toRemove'))  #278 (line in Coconut source)
 
-class PubSubController(_coconut.typing.NamedTuple("PubSubController", [("changes", 'TBQueue[PubSub]'), ("channels", '_ChannelData'), ("patterns", '_ChannelData'), ("lastUsedCallbackId", 'TVar[int]')])):  #289 (line in Coconut source)
+class PubSubController(_coconut.NamedTuple("PubSubController", [("changes", 'TBQueue[PubSub]'), ("channels", '_ChannelData'), ("patterns", '_ChannelData'), ("lastUsedCallbackId", 'TVar[int]')])):  #289 (line in Coconut source)
     """
     data PubSubController
     -- which callbacks are registered for which channels
@@ -809,9 +818,9 @@ class PubSubController(_coconut.typing.NamedTuple("PubSubController", [("changes
     def __rmul__(self, other): return _coconut.NotImplemented  #289 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #289 (line in Coconut source)
     def __eq__(self, other):  #289 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #289 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #289 (line in Coconut source)
     def __hash__(self):  #289 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #289 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #289 (line in Coconut source)
     if not TYPE_CHECKING:  #289 (line in Coconut source)
         changes: TBQueue[PubSub]  #289 (line in Coconut source)
         channels: _ChannelData  #289 (line in Coconut source)
@@ -1446,7 +1455,7 @@ async def _supervised(  #628 (line in Coconut source)
         orElse)(  #640 (line in Coconut source)
         ((fmap)(Left, waitEitherCatchSTM(listener, sender))),  #639 (line in Coconut source)
         ((fmap)(Right, loaded))))  #640 (line in Coconut source)
-# (if one of them failed, that's what this waits for next)
+    # (if one of them failed, that's what this waits for next)
     await (void(onInitialLoad) if (isinstance)(first, Right) else _NOTHING)  #643 (line in Coconut source)
     ended = await waitEitherCatch(listener, sender)  #644 (line in Coconut source)
     return either(throwIO, const(_NOTHING), ended[0])  #645 (line in Coconut source)

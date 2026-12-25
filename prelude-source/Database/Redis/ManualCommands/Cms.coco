@@ -15,6 +15,7 @@ data CMSInfo(cmsInfoWidth: int, cmsInfoDepth: int, cmsInfoCount: int):
     """
     data CMSInfo = CMSInfo {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, CMSInfo] = record(
         CMSInfo, ["width", "depth", "count"], r

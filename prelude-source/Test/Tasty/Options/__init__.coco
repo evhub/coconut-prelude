@@ -84,6 +84,7 @@ data OptionSet(options: T.Mapping[OptionType, IsOption] = {}):
     -- a value for each of some options; a Monoid, in which the second value
     --  of an option wins
     """
+
     def __mappend__(self, other: OptionSet) -> OptionSet = OptionSet(
         {**self.options, **other.options}
     )

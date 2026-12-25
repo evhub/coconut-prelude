@@ -351,7 +351,12 @@ def _unique_sql(found: UniqueDef) -> str =
 
 def _create_table(definition: EntityDef, name: str, temporary: bool = False) -> str =
     match definition.entityId:
-        case Just(field) = _table_sql([f"{_escape(field.fieldDB)} {showSqlType(field.fieldSqlType)} PRIMARY KEY{_default_sql(field)}", *columns])
+        case Just(field) = _table_sql(
+            [
+                f"{_escape(field.fieldDB)} {showSqlType(field.fieldSqlType)} PRIMARY KEY{_default_sql(field)}",
+                *columns,
+            ]
+        )
         case Nothing() = _table_sql([*columns, f"PRIMARY KEY ({keys})"])
     where:
         columns = [_column_sql(field, temporary) for field in definition.entityFields]

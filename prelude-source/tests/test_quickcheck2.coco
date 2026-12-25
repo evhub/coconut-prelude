@@ -47,6 +47,7 @@ def test_random_functions_shrink() -> None:
     def prop_constant(f: Q.Fun[str, int]) -> bool = (
         f("banana") == f("monkey") or f("banana") == f("elephant")
     )
+
     failure = check(prop_constant)
     assert failure.failingTestCase[0].endswith("_->0}")
     assert failure.failingTestCase[0].count("->") <= 3
@@ -88,6 +89,7 @@ def test_modifiers() -> None:
         a.getNegative < 0 and b.getNonPositive <= 0
         and c.getOrdered == sorted(c.getOrdered) and d.getASCIIString.isascii()
     )
+
     assert Q.isSuccess(check(prop_modifiers))
     def prop_blind(x: Q.Blind[int], y: Q.Fixed[int], z: Q.Large[int]) -> bool = False
     assert check(prop_blind).failingTestCase[0] == "(*)"
@@ -170,6 +172,7 @@ def test_tables() -> None:
     def prop_table(xs: list[int]) -> Q.Property = Q.tabulate(
         "Signs", ["neg" if x < 0 else "pos" for x in xs], True
     )
+
     result = check(prop_table)
     assert set(result.tables["Signs"]) == {"neg", "pos"}
     assert f"Signs ({sum(result.tables['Signs'].values())} in total):" in result.output
@@ -184,9 +187,11 @@ def test_coverage() -> None:
     enough = check(Q.checkCoverage(prop_enough))
     assert Q.isSuccess(enough)
     assert enough.numTests > 100
+
     def prop_coin(b: bool) -> Q.Property = Q.tabulate(
         "Coin", [str(b)], Q.coverTable("Coin", [("True", 40)], True)
     )
+
     assert Q.isSuccess(check(Q.checkCoverage(prop_coin)))
 
 
@@ -201,6 +206,7 @@ def test_verbose_and_examples(capsys: T.Any) -> None:
     def prop_size(xs: list[int]) -> Q.Property = Q.label(
         "long" if len(xs) > 2 else "short", True
     )
+
     unIO(Q.verboseCheckWithResult(quiet, Q.once(prop_size)))
     assert capsys.readouterr().out == "Passed:\n[]\n\n"
     unIO(Q.labelledExamplesWith(quiet, prop_size))

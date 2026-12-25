@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa97c4154
+# __coconut_hash__ = 0x842e4caa
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Toml/Codec/Combinator.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -45,8 +45,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -59,8 +64,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, fmap, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -99,7 +107,7 @@ else:  #14 (line in Coconut source)
     try:  #14 (line in Coconut source)
         T = _coconut.typing  #14 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #14 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #14 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #14 (line in Coconut source)
 
 from prelude.base.classes import asTypeOf  #16 (line in Coconut source)
 from prelude.base.classes import bind  #16 (line in Coconut source)
@@ -625,7 +633,7 @@ def validateIf(  #274 (line in Coconut source)
     _coconut_where_message_0 = f"Value does not pass the validation for key: {prettyKey(key_(name))}"  #283 (line in Coconut source)
 
 
-# Arrays:
+    # Arrays:
 
 
     return _coconut_tail_call_of(validate)(lambda x: Right(x) if pred(x) else Left(_coconut_where_message_0), b, name)  #282 (line in Coconut source)
@@ -1042,19 +1050,19 @@ def _map_entry(  #513 (line in Coconut source)
     if _coconut_case_match_check_0:  #520 (line in Coconut source)
         k = _coconut_match_set_name_k  #520 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #520 (line in Coconut source)
-        return (done[0], _written(valCodec(k), entry[1]).unTomlState(done[1])[1])  #520 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #521 (line in Coconut source)
-        if TYPE_CHECKING:  #521 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #521 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Left):  #521 (line in Coconut source)
-            _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #521 (line in Coconut source)
-            if _coconut_match_temp_17 is not None:  #521 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #521 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #521 (line in Coconut source)
-            return (nothing, done[1])  #521 (line in Coconut source)
+        return (done[0], _written(valCodec(k), entry[1]).unTomlState(done[1])[1])  #521 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #523 (line in Coconut source)
+        if TYPE_CHECKING:  #523 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #523 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Left):  #523 (line in Coconut source)
+            _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #523 (line in Coconut source)
+            if _coconut_match_temp_17 is not None:  #523 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #523 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #523 (line in Coconut source)
+            return (nothing, done[1])  #523 (line in Coconut source)
 
 
-# Tuples:
+    # Tuples:
 
 
     if _coconut_case_match_check_0 is False:  #519 (line in Coconut source)
@@ -1071,179 +1079,179 @@ def _map_entry(  #513 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_map_entry)  #513 (line in Coconut source)
 
 
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #527 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #527 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #529 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #529 (line in Coconut source)
 
-@_coconut_tco  #530 (line in Coconut source)
-def pair(codec1: TomlCodec[_coconut_typevar_A_17], codec2: TomlCodec[_coconut_typevar_B_1]) -> TomlCodec[(_coconut.typing.Tuple[_coconut_typevar_A_17, _coconut_typevar_B_1])]:  #527 (line in Coconut source)
+@_coconut_tco  #532 (line in Coconut source)
+def pair(codec1: TomlCodec[_coconut_typevar_A_17], codec2: TomlCodec[_coconut_typevar_B_1]) -> TomlCodec[(_coconut.typing.Tuple[_coconut_typevar_A_17, _coconut_typevar_B_1])]:  #529 (line in Coconut source)
     """
     pair :: TomlCodec a -> TomlCodec b -> TomlCodec (a, b)
-    """  #530 (line in Coconut source)
-    return _coconut_tail_call_of(_each)((codec1, codec2))  #531 (line in Coconut source)
+    """  #532 (line in Coconut source)
+    return _coconut_tail_call_of(_each)((codec1, codec2))  #533 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair)  #527 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair)  #529 (line in Coconut source)
 
 
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #534 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #534 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #534 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #536 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #536 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #536 (line in Coconut source)
 
-@_coconut_tco  #541 (line in Coconut source)
-def triple(  #534 (line in Coconut source)
-    codec1: TomlCodec[_coconut_typevar_A_18],  #535 (line in Coconut source)
-    codec2: TomlCodec[_coconut_typevar_B_2],  #536 (line in Coconut source)
-    codec3: TomlCodec[_coconut_typevar_C_0]  #537 (line in Coconut source)
-    ) -> TomlCodec[(_coconut.typing.Tuple[_coconut_typevar_A_18, _coconut_typevar_B_2, _coconut_typevar_C_0])]:  #538 (line in Coconut source)
+@_coconut_tco  #543 (line in Coconut source)
+def triple(  #536 (line in Coconut source)
+    codec1: TomlCodec[_coconut_typevar_A_18],  #537 (line in Coconut source)
+    codec2: TomlCodec[_coconut_typevar_B_2],  #538 (line in Coconut source)
+    codec3: TomlCodec[_coconut_typevar_C_0]  #539 (line in Coconut source)
+    ) -> TomlCodec[(_coconut.typing.Tuple[_coconut_typevar_A_18, _coconut_typevar_B_2, _coconut_typevar_C_0])]:  #540 (line in Coconut source)
     """
     triple :: TomlCodec a -> TomlCodec b -> TomlCodec c -> TomlCodec (a, b, c)
-    """  #541 (line in Coconut source)
-    return _coconut_tail_call_of(_each)((codec1, codec2, codec3))  #542 (line in Coconut source)
+    """  #543 (line in Coconut source)
+    return _coconut_tail_call_of(_each)((codec1, codec2, codec3))  #544 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(triple)  #534 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(triple)  #536 (line in Coconut source)
 
 
-@_coconut_tco  #545 (line in Coconut source)
-def _each(codecs: _coconut.typing.Sequence[T.Any]) -> TomlCodec[T.Any]:  #545 (line in Coconut source)
-    """A tuple, each of whose elements has its own codec."""  #546 (line in Coconut source)
-    return _coconut_tail_call_of(Codec)(  #547 (line in Coconut source)
-        lambda toml: asTypeOf(traverse(lambda c: _read(c, toml), [*codecs,]), Success([])).__fmap__(  #548 (line in Coconut source)
-            tuple),  #549 (line in Coconut source)
-        lambda xs: TomlState(lambda toml: (  #551 (line in Coconut source)
-            Just(xs),  #552 (line in Coconut source)
-            reduce(  #553 (line in Coconut source)
-                lambda t, item: _written(item[0], item[1]).unTomlState(t)[1],  #554 (line in Coconut source)
-                zip(codecs, xs),  #555 (line in Coconut source)
-                toml))))  #556 (line in Coconut source)
+@_coconut_tco  #547 (line in Coconut source)
+def _each(codecs: _coconut.typing.Sequence[T.Any]) -> TomlCodec[T.Any]:  #547 (line in Coconut source)
+    """A tuple, each of whose elements has its own codec."""  #548 (line in Coconut source)
+    return _coconut_tail_call_of(Codec)(  #549 (line in Coconut source)
+        lambda toml: asTypeOf(traverse(lambda c: _read(c, toml), [*codecs,]), Success([])).__fmap__(  #550 (line in Coconut source)
+            tuple),  #551 (line in Coconut source)
+        lambda xs: TomlState(lambda toml: (  #553 (line in Coconut source)
+            Just(xs),  #554 (line in Coconut source)
+            reduce(  #555 (line in Coconut source)
+                lambda t, item: _written(item[0], item[1]).unTomlState(t)[1],  #556 (line in Coconut source)
+                zip(codecs, xs),  #557 (line in Coconut source)
+                toml))))  #558 (line in Coconut source)
 
 
 # Monoids, which are mempty if they aren't there:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_each)  #545 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_each)  #547 (line in Coconut source)
 
 
-@_coconut_tco  #565 (line in Coconut source)
-def _monoid(tp: T.Any, codec: TomlCodec[T.Any]) -> TomlCodec[T.Any]:  #565 (line in Coconut source)
-    return _coconut_tail_call_of(dimap)(lambda x: Just(x.unwrap()), _coconut_partial(maybe, tp.__mempty__(), tp), dioptional(codec))  #566 (line in Coconut source)
+@_coconut_tco  #567 (line in Coconut source)
+def _monoid(tp: T.Any, codec: TomlCodec[T.Any]) -> TomlCodec[T.Any]:  #567 (line in Coconut source)
+    return _coconut_tail_call_of(dimap)(lambda x: Just(x.unwrap()), _coconut_partial(maybe, tp.__mempty__(), tp), dioptional(codec))  #568 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_monoid)  #565 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_monoid)  #567 (line in Coconut source)
 
 
-@_coconut_tco  #569 (line in Coconut source)
-def all(name: _Name) -> TomlCodec[All]:  #569 (line in Coconut source)
+@_coconut_tco  #571 (line in Coconut source)
+def all(name: _Name) -> TomlCodec[All]:  #571 (line in Coconut source)
     """
     all :: Key -> TomlCodec All
-    """  #572 (line in Coconut source)
-    return _coconut_tail_call_of(_monoid)(All, bool(name))  #573 (line in Coconut source)
+    """  #574 (line in Coconut source)
+    return _coconut_tail_call_of(_monoid)(All, bool(name))  #575 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #569 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #571 (line in Coconut source)
 
 
-@_coconut_tco  #576 (line in Coconut source)
-def any(name: _Name) -> TomlCodec[Any]:  #576 (line in Coconut source)
+@_coconut_tco  #578 (line in Coconut source)
+def any(name: _Name) -> TomlCodec[Any]:  #578 (line in Coconut source)
     """
     any :: Key -> TomlCodec Any
-    """  #579 (line in Coconut source)
-    return _coconut_tail_call_of(_monoid)(Any, bool(name))  #580 (line in Coconut source)
+    """  #581 (line in Coconut source)
+    return _coconut_tail_call_of(_monoid)(Any, bool(name))  #582 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #576 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #578 (line in Coconut source)
 
 
-@_coconut_tco  #583 (line in Coconut source)
-def sum(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Sum]:  #583 (line in Coconut source)
+@_coconut_tco  #585 (line in Coconut source)
+def sum(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Sum]:  #585 (line in Coconut source)
     """
     sum :: Num a => (Key -> TomlCodec a) -> Key -> TomlCodec (Sum a)
-    """  #586 (line in Coconut source)
-    return _coconut_tail_call_of(_monoid)(Sum, codec(name))  #587 (line in Coconut source)
+    """  #588 (line in Coconut source)
+    return _coconut_tail_call_of(_monoid)(Sum, codec(name))  #589 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #583 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #585 (line in Coconut source)
 
 
-@_coconut_tco  #590 (line in Coconut source)
-def product(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Product]:  #590 (line in Coconut source)
+@_coconut_tco  #592 (line in Coconut source)
+def product(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Product]:  #592 (line in Coconut source)
     """
     product :: Num a => (Key -> TomlCodec a) -> Key -> TomlCodec (Product a)
-    """  #593 (line in Coconut source)
-    return _coconut_tail_call_of(_monoid)(Product, codec(name))  #594 (line in Coconut source)
+    """  #595 (line in Coconut source)
+    return _coconut_tail_call_of(_monoid)(Product, codec(name))  #596 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(product)  #590 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(product)  #592 (line in Coconut source)
 
 
-@_coconut_tco  #597 (line in Coconut source)
-def first(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[First]:  #597 (line in Coconut source)
+@_coconut_tco  #599 (line in Coconut source)
+def first(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[First]:  #599 (line in Coconut source)
     """
     first :: (Key -> TomlCodec a) -> Key -> TomlCodec (First a)
-    """  #600 (line in Coconut source)
-    return _coconut_tail_call_of(diwrap)(First, dioptional(codec(name)))  #601 (line in Coconut source)
+    """  #602 (line in Coconut source)
+    return _coconut_tail_call_of(diwrap)(First, dioptional(codec(name)))  #603 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(first)  #597 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(first)  #599 (line in Coconut source)
 
 
-@_coconut_tco  #604 (line in Coconut source)
-def last(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Last]:  #604 (line in Coconut source)
+@_coconut_tco  #606 (line in Coconut source)
+def last(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Last]:  #606 (line in Coconut source)
     """
     last :: (Key -> TomlCodec a) -> Key -> TomlCodec (Last a)
-    """  #607 (line in Coconut source)
-    return _coconut_tail_call_of(diwrap)(Last, dioptional(codec(name)))  #608 (line in Coconut source)
+    """  #609 (line in Coconut source)
+    return _coconut_tail_call_of(diwrap)(Last, dioptional(codec(name)))  #610 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(last)  #604 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(last)  #606 (line in Coconut source)
 
 
-__all__ = [  #611 (line in Coconut source)
-    "match_",  #612 (line in Coconut source)
-    "whenLeftBiMapError",  #613 (line in Coconut source)
-    "bool",  #614 (line in Coconut source)
-    "integer",  #615 (line in Coconut source)
-    "int",  #616 (line in Coconut source)
-    "natural",  #617 (line in Coconut source)
-    "word",  #618 (line in Coconut source)
-    "word8",  #619 (line in Coconut source)
-    "double",  #620 (line in Coconut source)
-    "text",  #621 (line in Coconut source)
-    "float",  #622 (line in Coconut source)
-    "string",  #623 (line in Coconut source)
-    "byteString",  #624 (line in Coconut source)
-    "byteStringArray",  #625 (line in Coconut source)
-    "zonedTime",  #626 (line in Coconut source)
-    "localTime",  #627 (line in Coconut source)
-    "day",  #628 (line in Coconut source)
-    "timeOfDay",  #629 (line in Coconut source)
-    "textBy",  #630 (line in Coconut source)
-    "read",  #631 (line in Coconut source)
-    "enumBounded",  #632 (line in Coconut source)
-    "hardcoded",  #633 (line in Coconut source)
-    "validate",  #634 (line in Coconut source)
-    "validateIf",  #635 (line in Coconut source)
-    "arrayOf",  #636 (line in Coconut source)
-    "arrayNonEmptyOf",  #637 (line in Coconut source)
-    "arraySetOf",  #638 (line in Coconut source)
-    "arrayHashSetOf",  #639 (line in Coconut source)
-    "arrayIntSet",  #640 (line in Coconut source)
-    "table",  #641 (line in Coconut source)
-    "handleTableErrors",  #642 (line in Coconut source)
-    "mapTableErrors",  #643 (line in Coconut source)
-    "nonEmpty",  #644 (line in Coconut source)
-    "list",  #645 (line in Coconut source)
-    "set",  #646 (line in Coconut source)
-    "hashSet",  #647 (line in Coconut source)
-    "map",  #648 (line in Coconut source)
-    "hashMap",  #649 (line in Coconut source)
-    "tableMap",  #650 (line in Coconut source)
-    "tableHashMap",  #651 (line in Coconut source)
-    "pair",  #652 (line in Coconut source)
-    "triple",  #653 (line in Coconut source)
-    "all",  #654 (line in Coconut source)
-    "any",  #655 (line in Coconut source)
-    "sum",  #656 (line in Coconut source)
-    "product",  #657 (line in Coconut source)
-    "first",  #658 (line in Coconut source)
-    "last"]  #659 (line in Coconut source)
+__all__ = [  #613 (line in Coconut source)
+    "match_",  #614 (line in Coconut source)
+    "whenLeftBiMapError",  #615 (line in Coconut source)
+    "bool",  #616 (line in Coconut source)
+    "integer",  #617 (line in Coconut source)
+    "int",  #618 (line in Coconut source)
+    "natural",  #619 (line in Coconut source)
+    "word",  #620 (line in Coconut source)
+    "word8",  #621 (line in Coconut source)
+    "double",  #622 (line in Coconut source)
+    "text",  #623 (line in Coconut source)
+    "float",  #624 (line in Coconut source)
+    "string",  #625 (line in Coconut source)
+    "byteString",  #626 (line in Coconut source)
+    "byteStringArray",  #627 (line in Coconut source)
+    "zonedTime",  #628 (line in Coconut source)
+    "localTime",  #629 (line in Coconut source)
+    "day",  #630 (line in Coconut source)
+    "timeOfDay",  #631 (line in Coconut source)
+    "textBy",  #632 (line in Coconut source)
+    "read",  #633 (line in Coconut source)
+    "enumBounded",  #634 (line in Coconut source)
+    "hardcoded",  #635 (line in Coconut source)
+    "validate",  #636 (line in Coconut source)
+    "validateIf",  #637 (line in Coconut source)
+    "arrayOf",  #638 (line in Coconut source)
+    "arrayNonEmptyOf",  #639 (line in Coconut source)
+    "arraySetOf",  #640 (line in Coconut source)
+    "arrayHashSetOf",  #641 (line in Coconut source)
+    "arrayIntSet",  #642 (line in Coconut source)
+    "table",  #643 (line in Coconut source)
+    "handleTableErrors",  #644 (line in Coconut source)
+    "mapTableErrors",  #645 (line in Coconut source)
+    "nonEmpty",  #646 (line in Coconut source)
+    "list",  #647 (line in Coconut source)
+    "set",  #648 (line in Coconut source)
+    "hashSet",  #649 (line in Coconut source)
+    "map",  #650 (line in Coconut source)
+    "hashMap",  #651 (line in Coconut source)
+    "tableMap",  #652 (line in Coconut source)
+    "tableHashMap",  #653 (line in Coconut source)
+    "pair",  #654 (line in Coconut source)
+    "triple",  #655 (line in Coconut source)
+    "all",  #656 (line in Coconut source)
+    "any",  #657 (line in Coconut source)
+    "sum",  #658 (line in Coconut source)
+    "product",  #659 (line in Coconut source)
+    "first",  #660 (line in Coconut source)
+    "last"]  #661 (line in Coconut source)

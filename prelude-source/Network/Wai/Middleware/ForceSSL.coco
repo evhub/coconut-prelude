@@ -19,7 +19,9 @@ def _forceSSL(
     respond: Response -> IO[ResponseReceived],
 ) -> IO[ResponseReceived] =
     match req.requestHeaderHost:
-        case Just(host) if not appearsSecure(req) = respond(_redirect(b"https://" + host, req))
+        case Just(host) if not appearsSecure(req) = respond(
+            _redirect(b"https://" + host, req)
+        )
         case _ = app(req, respond)
 
 

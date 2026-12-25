@@ -164,6 +164,7 @@ def _is_loopback(host: str) -> bool:
 
 # Sending:
 
+
 def _is_for(req: Request, is_http_api: bool, cookie: Cookie) -> bool = (
     (
         foldCase(req.host) == foldCase(cookie.cookie_domain) if cookie.cookie_host_only
@@ -271,7 +272,9 @@ def insertCheckedCookie(cookie: Cookie, jar: CookieJar, is_http_api: bool) -> Co
     """
     match removeExistingCookieFromCookieJar(cookie, jar):
         case (Just(old), _) if old.cookie_http_only and not is_http_api = jar
-        case (Just(old), rest) = insertIntoCookieJar(cookie._replace(cookie_creation_time=old.cookie_creation_time), rest)
+        case (Just(old), rest) = insertIntoCookieJar(
+            cookie._replace(cookie_creation_time=old.cookie_creation_time), rest
+        )
         case (Nothing(), rest) = insertIntoCookieJar(cookie, rest)
 
 
@@ -314,6 +317,7 @@ def generateCookie(
         else \fmap(make, domain)
     ) where:
         domain = _cookie_domain(req.host, maybe(b"", ident, set_cookie.setCookieDomain))
+
         def make((cookie_domain, host_only)) -> Cookie = Cookie(
             cookie_name=set_cookie.setCookieName,
             cookie_value=set_cookie.setCookieValue,

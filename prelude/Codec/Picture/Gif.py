@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8e8f6ac7
+# __coconut_hash__ = 0xdf3947e3
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Codec/Picture/Gif.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -42,8 +42,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -57,7 +62,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -95,7 +100,7 @@ else:  #10 (line in Coconut source)
     try:  #10 (line in Coconut source)
         T = _coconut.typing  #10 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #10 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #10 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #10 (line in Coconut source)
 from struct import pack  #11 (line in Coconut source)
 from struct import unpack_from  #11 (line in Coconut source)
 
@@ -148,7 +153,7 @@ class _coconut_union_GifDisposalMethod(_coconut.union_base):  #42 (line in Cocon
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_GifDisposalMethod]]'  #42 (line in Coconut source)
     else:  #42 (line in Coconut source)
         _coconut_union_variants = ('DisposalAny', 'DisposalDoNot', 'DisposalRestoreBackground', 'DisposalRestorePrevious', 'DisposalUnknown')  #42 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('GifDisposalMethod'))(_coconut_union_GifDisposalMethod)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_GifDisposalMethod = _coconut.class_named(_coconut_py_str('GifDisposalMethod'))(_coconut_union_GifDisposalMethod)  #42 (line in Coconut source)
 class DisposalAny(_coconut_union_GifDisposalMethod, _coconut.collections.namedtuple("DisposalAny", ()), _coconut.union_variant):  #47 (line in Coconut source)
     __slots__ = ()  #47 (line in Coconut source)
     _coconut_is_data = True  #47 (line in Coconut source)
@@ -158,9 +163,9 @@ class DisposalAny(_coconut_union_GifDisposalMethod, _coconut.collections.namedtu
     def __rmul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
     def __eq__(self, other):  #47 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #47 (line in Coconut source)
     def __hash__(self):  #47 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #47 (line in Coconut source)
     if not TYPE_CHECKING:  #47 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #47 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
@@ -178,9 +183,9 @@ class DisposalDoNot(_coconut_union_GifDisposalMethod, _coconut.collections.named
     def __rmul__(self, other): return _coconut.NotImplemented  #48 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #48 (line in Coconut source)
     def __eq__(self, other):  #48 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #48 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #48 (line in Coconut source)
     def __hash__(self):  #48 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #48 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #48 (line in Coconut source)
     if not TYPE_CHECKING:  #48 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #48 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #48 (line in Coconut source)
@@ -198,9 +203,9 @@ class DisposalRestoreBackground(_coconut_union_GifDisposalMethod, _coconut.colle
     def __rmul__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #49 (line in Coconut source)
     def __eq__(self, other):  #49 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #49 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #49 (line in Coconut source)
     def __hash__(self):  #49 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #49 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #49 (line in Coconut source)
     if not TYPE_CHECKING:  #49 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #49 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #49 (line in Coconut source)
@@ -218,9 +223,9 @@ class DisposalRestorePrevious(_coconut_union_GifDisposalMethod, _coconut.collect
     def __rmul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #50 (line in Coconut source)
     def __eq__(self, other):  #50 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #50 (line in Coconut source)
     def __hash__(self):  #50 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #50 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #50 (line in Coconut source)
     if not TYPE_CHECKING:  #50 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #50 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #50 (line in Coconut source)
@@ -229,7 +234,7 @@ class DisposalRestorePrevious(_coconut_union_GifDisposalMethod, _coconut.collect
         __replace__ = _coconut.data_copy_replace  #50 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
 
-class DisposalUnknown(_coconut_union_GifDisposalMethod, _coconut.typing.NamedTuple("DisposalUnknown", [("code", 'int')]), _coconut.union_variant):  #51 (line in Coconut source)
+class DisposalUnknown(_coconut_union_GifDisposalMethod, _coconut.NamedTuple("DisposalUnknown", [("code", 'int')]), _coconut.union_variant):  #51 (line in Coconut source)
     __slots__ = ()  #51 (line in Coconut source)
     _coconut_is_data = True  #51 (line in Coconut source)
     __match_args__ = ('code',)  #51 (line in Coconut source)
@@ -238,9 +243,9 @@ class DisposalUnknown(_coconut_union_GifDisposalMethod, _coconut.typing.NamedTup
     def __rmul__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #51 (line in Coconut source)
     def __eq__(self, other):  #51 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #51 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #51 (line in Coconut source)
     def __hash__(self):  #51 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #51 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #51 (line in Coconut source)
     if not TYPE_CHECKING:  #51 (line in Coconut source)
         code: int  #51 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #51 (line in Coconut source)
@@ -270,7 +275,7 @@ class _coconut_union_GifLooping(_coconut.union_base):  #54 (line in Coconut sour
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_GifLooping]]'  #54 (line in Coconut source)
     else:  #54 (line in Coconut source)
         _coconut_union_variants = ('LoopingNever', 'LoopingForever', 'LoopingRepeat')  #54 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('GifLooping'))(_coconut_union_GifLooping)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_GifLooping = _coconut.class_named(_coconut_py_str('GifLooping'))(_coconut_union_GifLooping)  #54 (line in Coconut source)
 class LoopingNever(_coconut_union_GifLooping, _coconut.collections.namedtuple("LoopingNever", ()), _coconut.union_variant):  #58 (line in Coconut source)
     __slots__ = ()  #58 (line in Coconut source)
     _coconut_is_data = True  #58 (line in Coconut source)
@@ -280,9 +285,9 @@ class LoopingNever(_coconut_union_GifLooping, _coconut.collections.namedtuple("L
     def __rmul__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #58 (line in Coconut source)
     def __eq__(self, other):  #58 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #58 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #58 (line in Coconut source)
     def __hash__(self):  #58 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #58 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #58 (line in Coconut source)
     if not TYPE_CHECKING:  #58 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #58 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #58 (line in Coconut source)
@@ -300,9 +305,9 @@ class LoopingForever(_coconut_union_GifLooping, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #59 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #59 (line in Coconut source)
     def __eq__(self, other):  #59 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #59 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #59 (line in Coconut source)
     def __hash__(self):  #59 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #59 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #59 (line in Coconut source)
     if not TYPE_CHECKING:  #59 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #59 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #59 (line in Coconut source)
@@ -311,7 +316,7 @@ class LoopingForever(_coconut_union_GifLooping, _coconut.collections.namedtuple(
         __replace__ = _coconut.data_copy_replace  #59 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #59 (line in Coconut source)
 
-class LoopingRepeat(_coconut_union_GifLooping, _coconut.typing.NamedTuple("LoopingRepeat", [("times", 'int')]), _coconut.union_variant):  #60 (line in Coconut source)
+class LoopingRepeat(_coconut_union_GifLooping, _coconut.NamedTuple("LoopingRepeat", [("times", 'int')]), _coconut.union_variant):  #60 (line in Coconut source)
     __slots__ = ()  #60 (line in Coconut source)
     _coconut_is_data = True  #60 (line in Coconut source)
     __match_args__ = ('times',)  #60 (line in Coconut source)
@@ -320,9 +325,9 @@ class LoopingRepeat(_coconut_union_GifLooping, _coconut.typing.NamedTuple("Loopi
     def __rmul__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #60 (line in Coconut source)
     def __eq__(self, other):  #60 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #60 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #60 (line in Coconut source)
     def __hash__(self):  #60 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #60 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #60 (line in Coconut source)
     if not TYPE_CHECKING:  #60 (line in Coconut source)
         times: int  #60 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #60 (line in Coconut source)
@@ -342,7 +347,7 @@ else:  #54 (line in Coconut source)
     _coconut_union_GifLooping.__union__ = _coconut_union_GifLooping  #54 (line in Coconut source)
     GifLooping = _coconut_union_GifLooping  #54 (line in Coconut source)
 
-class GifFrame(_coconut.typing.NamedTuple("GifFrame", [("gfXOffset", 'int'), ("gfYOffset", 'int'), ("gfPalette", 'Maybe[Image[PixelRGB8]]'), ("gfTransparent", 'Maybe[int]'), ("gfDelay", 'int'), ("gfDisposal", 'GifDisposalMethod'), ("gfPixels", 'Image[Pixel8]')])):  #63 (line in Coconut source)
+class GifFrame(_coconut.NamedTuple("GifFrame", [("gfXOffset", 'int'), ("gfYOffset", 'int'), ("gfPalette", 'Maybe[Image[PixelRGB8]]'), ("gfTransparent", 'Maybe[int]'), ("gfDelay", 'int'), ("gfDisposal", 'GifDisposalMethod'), ("gfPixels", 'Image[Pixel8]')])):  #63 (line in Coconut source)
     """
     data GifFrame
     -- the palette can be left out if the whole file has one, and
@@ -358,9 +363,9 @@ class GifFrame(_coconut.typing.NamedTuple("GifFrame", [("gfXOffset", 'int'), ("g
     def __rmul__(self, other): return _coconut.NotImplemented  #63 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #63 (line in Coconut source)
     def __eq__(self, other):  #63 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #63 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #63 (line in Coconut source)
     def __hash__(self):  #63 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #63 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #63 (line in Coconut source)
     if not TYPE_CHECKING:  #63 (line in Coconut source)
         gfXOffset: int  #63 (line in Coconut source)
         gfYOffset: int  #63 (line in Coconut source)
@@ -378,14 +383,14 @@ class GifFrame(_coconut.typing.NamedTuple("GifFrame", [("gfXOffset", 'int'), ("g
         __reduce__ = _coconut_data_reduce  #63 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('gfXOffset', 'gfYOffset', 'gfPalette', 'gfTransparent', 'gfDelay', 'gfDisposal', 'gfPixels'))  #63 (line in Coconut source)
 
-class GifEncode(_coconut.typing.NamedTuple("GifEncode", [("geWidth", 'int'), ("geHeight", 'int'), ("gePalette", 'Maybe[Image[PixelRGB8]]'), ("geBackground", 'Maybe[int]'), ("geLooping", 'GifLooping'), ("geFrames", '_coconut.typing.Sequence[GifFrame]')])):  #79 (line in Coconut source)
+class GifEncode(_coconut.NamedTuple("GifEncode", [("geWidth", 'int'), ("geHeight", 'int'), ("gePalette", 'Maybe[Image[PixelRGB8]]'), ("geBackground", 'Maybe[int]'), ("geLooping", 'GifLooping'), ("geFrames", '_coconut.typing.Sequence[GifFrame]')])):  #79 (line in Coconut source)
     """
     data GifEncode
     -- everything that a GIF file can have, for encodeComplexGifImage
     """  #90 (line in Coconut source)
 
 
-# Reading:
+    # Reading:
 
 
     __slots__ = ()  #79 (line in Coconut source)
@@ -396,9 +401,9 @@ class GifEncode(_coconut.typing.NamedTuple("GifEncode", [("geWidth", 'int'), ("g
     def __rmul__(self, other): return _coconut.NotImplemented  #79 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #79 (line in Coconut source)
     def __eq__(self, other):  #79 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #79 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #79 (line in Coconut source)
     def __hash__(self):  #79 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #79 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #79 (line in Coconut source)
     if not TYPE_CHECKING:  #79 (line in Coconut source)
         geWidth: int  #79 (line in Coconut source)
         geHeight: int  #79 (line in Coconut source)
@@ -415,7 +420,7 @@ class GifEncode(_coconut.typing.NamedTuple("GifEncode", [("geWidth", 'int'), ("g
         __reduce__ = _coconut_data_reduce  #79 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('geWidth', 'geHeight', 'gePalette', 'geBackground', 'geLooping', 'geFrames'))  #79 (line in Coconut source)
 
-class _Control(_coconut.typing.NamedTuple("_Control", [("disposal", 'int'), ("transparent", '_coconut.typing.Optional[int]'), ("delay", 'int')])):  #96 (line in Coconut source)
+class _Control(_coconut.NamedTuple("_Control", [("disposal", 'int'), ("transparent", '_coconut.typing.Optional[int]'), ("delay", 'int')])):  #96 (line in Coconut source)
     __slots__ = ()  #96 (line in Coconut source)
     _coconut_is_data = True  #96 (line in Coconut source)
     __match_args__ = ('disposal', 'transparent', 'delay')  #96 (line in Coconut source)
@@ -424,9 +429,9 @@ class _Control(_coconut.typing.NamedTuple("_Control", [("disposal", 'int'), ("tr
     def __rmul__(self, other): return _coconut.NotImplemented  #96 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #96 (line in Coconut source)
     def __eq__(self, other):  #96 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #96 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #96 (line in Coconut source)
     def __hash__(self):  #96 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #96 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #96 (line in Coconut source)
     if not TYPE_CHECKING:  #96 (line in Coconut source)
         disposal: int  #96 (line in Coconut source)
         transparent: _coconut.typing.Optional[int]  #96 (line in Coconut source)
@@ -446,7 +451,7 @@ class _Control(_coconut.typing.NamedTuple("_Control", [("disposal", 'int'), ("tr
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('disposal', 'transparent', 'delay'))  #96 (line in Coconut source)
 
 
-class _Frame(_coconut.typing.NamedTuple("_Frame", [("control", '_Control'), ("left", 'int'), ("top", 'int'), ("width", 'int'), ("height", 'int'), ("palette", '_coconut.typing.Optional[bytes]'), ("indices", 'bytes')])):  #99 (line in Coconut source)
+class _Frame(_coconut.NamedTuple("_Frame", [("control", '_Control'), ("left", 'int'), ("top", 'int'), ("width", 'int'), ("height", 'int'), ("palette", '_coconut.typing.Optional[bytes]'), ("indices", 'bytes')])):  #99 (line in Coconut source)
     __slots__ = ()  #99 (line in Coconut source)
     _coconut_is_data = True  #99 (line in Coconut source)
     __match_args__ = ('control', 'left', 'top', 'width', 'height', 'palette', 'indices')  #99 (line in Coconut source)
@@ -455,9 +460,9 @@ class _Frame(_coconut.typing.NamedTuple("_Frame", [("control", '_Control'), ("le
     def __rmul__(self, other): return _coconut.NotImplemented  #99 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #99 (line in Coconut source)
     def __eq__(self, other):  #99 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #99 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #99 (line in Coconut source)
     def __hash__(self):  #99 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #99 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #99 (line in Coconut source)
     if not TYPE_CHECKING:  #99 (line in Coconut source)
         control: _Control  #99 (line in Coconut source)
         left: int  #99 (line in Coconut source)
@@ -476,7 +481,7 @@ class _Frame(_coconut.typing.NamedTuple("_Frame", [("control", '_Control'), ("le
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('control', 'left', 'top', 'width', 'height', 'palette', 'indices'))  #99 (line in Coconut source)
 
 
-class _Gif(_coconut.typing.NamedTuple("_Gif", [("width", 'int'), ("height", 'int'), ("palette", '_coconut.typing.Optional[bytes]'), ("background", 'int'), ("frames", '_coconut.typing.Sequence[_Frame]')])):  #110 (line in Coconut source)
+class _Gif(_coconut.NamedTuple("_Gif", [("width", 'int'), ("height", 'int'), ("palette", '_coconut.typing.Optional[bytes]'), ("background", 'int'), ("frames", '_coconut.typing.Sequence[_Frame]')])):  #110 (line in Coconut source)
     __slots__ = ()  #110 (line in Coconut source)
     _coconut_is_data = True  #110 (line in Coconut source)
     __match_args__ = ('width', 'height', 'palette', 'background', 'frames')  #110 (line in Coconut source)
@@ -485,9 +490,9 @@ class _Gif(_coconut.typing.NamedTuple("_Gif", [("width", 'int'), ("height", 'int
     def __rmul__(self, other): return _coconut.NotImplemented  #110 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #110 (line in Coconut source)
     def __eq__(self, other):  #110 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #110 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #110 (line in Coconut source)
     def __hash__(self):  #110 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #110 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #110 (line in Coconut source)
     if not TYPE_CHECKING:  #110 (line in Coconut source)
         width: int  #110 (line in Coconut source)
         height: int  #110 (line in Coconut source)
@@ -567,11 +572,14 @@ def _read(contents: bytes) -> _Gif:  #135 (line in Coconut source)
 
 
         _coconut_case_match_to_0 = tuple(contents[at:at + 2])  #143 (line in Coconut source)
+        _coconut_match_iterators_0 = _coconut_match_iterators()  #144 (line in Coconut source)
         _coconut_case_match_check_0 = False  # type: _coconut.bool  #144 (line in Coconut source)
         if TYPE_CHECKING:  #144 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #144 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] == 0x21) and (_coconut_case_match_to_0[1] == 0xF9):  #144 (line in Coconut source)
             _coconut_case_match_check_0 = True  #144 (line in Coconut source)
+        if _coconut_case_match_check_0 and _coconut_match_iterators_0 and not TYPE_CHECKING:  #144 (line in Coconut source)
+            _coconut_match_iterators_0.finish()  #144 (line in Coconut source)
         if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #144 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (0x21, 0xF9):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #144 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #144 (line in Coconut source)
@@ -587,6 +595,8 @@ def _read(contents: bytes) -> _Gif:  #135 (line in Coconut source)
                     _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #151 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] == 0x21):  #151 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #151 (line in Coconut source)
+                if _coconut_case_match_check_0 and _coconut_match_iterators_0 and not TYPE_CHECKING:  #151 (line in Coconut source)
+                    _coconut_match_iterators_0.finish()  #151 (line in Coconut source)
                 if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #151 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (0x21, _):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #151 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #151 (line in Coconut source)
@@ -597,6 +607,8 @@ def _read(contents: bytes) -> _Gif:  #135 (line in Coconut source)
                     _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #153 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] == 0x2C):  #153 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #153 (line in Coconut source)
+                if _coconut_case_match_check_0 and _coconut_match_iterators_0 and not TYPE_CHECKING:  #153 (line in Coconut source)
+                    _coconut_match_iterators_0.finish()  #153 (line in Coconut source)
                 if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #153 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (0x2C, _):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #153 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #153 (line in Coconut source)
@@ -620,7 +632,7 @@ def _read(contents: bytes) -> _Gif:  #135 (line in Coconut source)
 
                 if not _coconut_case_match_check_0:  #156 (line in Coconut source)
                     if (not TYPE_CHECKING and (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable)):  #156 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut.list(_coconut_case_match_to_0)  #156 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut.list(_coconut_match_iterators_0.take(_coconut_case_match_to_0))  #156 (line in Coconut source)
                         if (_coconut.len(_coconut_match_temp_5) >= 1) and (_coconut_match_temp_5[0] == 0x3B):  #156 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #156 (line in Coconut source)
                     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and (not _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types))):  #156 (line in Coconut source)
@@ -638,6 +650,8 @@ def _read(contents: bytes) -> _Gif:  #135 (line in Coconut source)
                     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #156 (line in Coconut source)
                         _coconut_match_temp_4 = True  #156 (line in Coconut source)
 
+            if _coconut_case_match_check_0 and _coconut_match_iterators_0 and not TYPE_CHECKING:  #156 (line in Coconut source)
+                _coconut_match_iterators_0.finish()  #156 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (_coconut_match_temp_1 or _coconut_match_temp_2 or _coconut_match_temp_3 or _coconut_match_temp_4):  #156 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case () or (0x3B, *_) or (0,) or (0, 0x3B):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #156 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #156 (line in Coconut source)
@@ -648,12 +662,14 @@ def _read(contents: bytes) -> _Gif:  #135 (line in Coconut source)
                 _coconut_match_set_name_kind = _coconut_sentinel  #158 (line in Coconut source)
                 kind = _coconut_sentinel  #158 (line in Coconut source)
             if (not TYPE_CHECKING and (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Iterable)):  #158 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut.list(_coconut_case_match_to_0)  #158 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut.list(_coconut_match_iterators_0.take(_coconut_case_match_to_0))  #158 (line in Coconut source)
                 if _coconut.len(_coconut_match_temp_6) >= 1:  #158 (line in Coconut source)
                     _coconut_match_set_name_kind = _coconut_match_temp_6[0]  #158 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #158 (line in Coconut source)
             if _coconut_case_match_check_0:  #158 (line in Coconut source)
                 kind = _coconut_match_set_name_kind  #158 (line in Coconut source)
+            if _coconut_case_match_check_0 and _coconut_match_iterators_0 and not TYPE_CHECKING:  #158 (line in Coconut source)
+                _coconut_match_iterators_0.finish()  #158 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and (not _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types))):  #158 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (kind, *_):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #158 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #158 (line in Coconut source)
@@ -820,7 +836,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_images)  #193 (line in Coconut
 def _painted(frame: _Frame, palette: bytes, each: int) -> (_coconut.typing.Tuple[bytes, bytes]):  #263 (line in Coconut source)
     """A frame's pixels, and which of their bits are to come from what's under them (or nothing, if none are)."""  #264 (line in Coconut source)
     transparent = frame.control.transparent  #265 (line in Coconut source)
-# (indices outside of the palette are its first color)
+    # (indices outside of the palette are its first color)
     tables = [  #267 (line in Coconut source)
         (plane + plane[:1] * 256)[:256]  #268 (line in Coconut source)
         for plane in (palette[0::3], palette[1::3], palette[2::3], b"\xff")[:each]]  #269 (line in Coconut source)
@@ -1116,7 +1132,7 @@ else:  #414 (line in Coconut source)
                         _coconut_tre_check_0 = _looping is _coconut_recursive_func_0  #417 (line in Coconut source)
                     except _coconut.NameError:  #417 (line in Coconut source)
                         _coconut_tre_check_0 = False  #417 (line in Coconut source)
-                    if _coconut_tre_check_0:  #417 (line in Coconut source)
+                    if not TYPE_CHECKING and _coconut_tre_check_0:  #417 (line in Coconut source)
                         (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(LoopingRepeat(0))  #417 (line in Coconut source)
                         continue  #417 (line in Coconut source)
                     else:  #417 (line in Coconut source)

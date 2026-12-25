@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2c2d730
+# __coconut_hash__ = 0xf911daad
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Transform.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -38,8 +38,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -53,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -92,7 +97,7 @@ else:  #7 (line in Coconut source)
     try:  #7 (line in Coconut source)
         T = _coconut.typing  #7 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #7 (line in Coconut source)
 
 from prelude.base.deriving import deriving  #9 (line in Coconut source)
 from prelude.base.deriving import Read  #9 (line in Coconut source)
@@ -114,7 +119,7 @@ from prelude.Statistics.Distribution import variance  #11 (line in Coconut sourc
 
 
 _coconut_typevar_D_0 = _coconut.typing.TypeVar("_coconut_typevar_D_0", infer_variance=True)  #30 (line in Coconut source)
-_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #48 (line in Coconut source)
+_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #49 (line in Coconut source)
 if TYPE_CHECKING:  #30 (line in Coconut source)
     class _coconut_data_fields_LinearTransform(_coconut.typing.Tuple['float', 'float', '_coconut_typevar_D_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_D_0]):  #30 (line in Coconut source)
         __match_args__ = ('linTransLocation', 'linTransScale', 'linTransDistr')  #30 (line in Coconut source)
@@ -133,7 +138,7 @@ if TYPE_CHECKING:  #30 (line in Coconut source)
         def linTransDistr(self) -> '_coconut_typevar_D_0':  #30 (line in Coconut source)
             raise _coconut.NotImplementedError()  #30 (line in Coconut source)
 else:  #30 (line in Coconut source)
-    class _coconut_data_fields_LinearTransform(_coconut.typing.NamedTuple("LinearTransform", [("linTransLocation", 'float'), ("linTransScale", 'float'), ("linTransDistr", '_coconut_typevar_D_0')]), _coconut.typing.Generic[_coconut_typevar_D_0]):  #30 (line in Coconut source)
+    class _coconut_data_fields_LinearTransform(_coconut.NamedTuple("LinearTransform", [("linTransLocation", 'float'), ("linTransScale", 'float'), ("linTransDistr", '_coconut_typevar_D_0')]), _coconut.typing.Generic[_coconut_typevar_D_0]):  #30 (line in Coconut source)
         __slots__ = ()  #30 (line in Coconut source)
 @deriving(Read)  #29 (line in Coconut source)
 class LinearTransform(_coconut_data_fields_LinearTransform[_coconut_typevar_D_0],  #30 (line in Coconut source)
@@ -143,6 +148,7 @@ class LinearTransform(_coconut_data_fields_LinearTransform[_coconut_typevar_D_0]
     -- of location + scale * a number from another distribution, for a positive
     --  scale
     """  #39 (line in Coconut source)
+
     __slots__ = ()  #30 (line in Coconut source)
     _coconut_is_data = True  #30 (line in Coconut source)
     __match_args__ = ('linTransLocation', 'linTransScale', 'linTransDistr')  #30 (line in Coconut source)
@@ -151,9 +157,9 @@ class LinearTransform(_coconut_data_fields_LinearTransform[_coconut_typevar_D_0]
     __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #30 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
     def __eq__(self, other):  #30 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #30 (line in Coconut source)
     def __hash__(self):  #30 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #30 (line in Coconut source)
     if not TYPE_CHECKING:  #30 (line in Coconut source)
         linTransLocation: float  #30 (line in Coconut source)
         linTransScale: float  #30 (line in Coconut source)
@@ -166,114 +172,114 @@ class LinearTransform(_coconut_data_fields_LinearTransform[_coconut_typevar_D_0]
         if _coconut.namedtuple_fields_use_overrides: (linTransLocation, linTransScale, linTransDistr,) = _coconut.data_field_getters(3)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
-    def _original(self, x: float) -> float:  #40 (line in Coconut source)
-        return ((x - self.linTransLocation) / self.linTransScale)  #41 (line in Coconut source)
+    def _original(self, x: float) -> float:  #41 (line in Coconut source)
+        return ((x - self.linTransLocation) / self.linTransScale)  #42 (line in Coconut source)
 
 
-    def _transformed(self, x: float) -> float:  #44 (line in Coconut source)
-        return (self.linTransLocation + self.linTransScale * x)  #45 (line in Coconut source)
+    def _transformed(self, x: float) -> float:  #45 (line in Coconut source)
+        return (self.linTransLocation + self.linTransScale * x)  #46 (line in Coconut source)
 
 
-    @_coconut_tco  #48 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_D_0], _coconut_typevar_E_0]) -> LinearTransform[_coconut_typevar_E_0]:  #48 (line in Coconut source)
-        return _coconut_tail_call_of(LinearTransform)(  #49 (line in Coconut source)
-            self.linTransLocation, self.linTransScale, func(self.linTransDistr))  #50 (line in Coconut source)
+    @_coconut_tco  #49 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_D_0], _coconut_typevar_E_0]) -> LinearTransform[_coconut_typevar_E_0]:  #49 (line in Coconut source)
+        return _coconut_tail_call_of(LinearTransform)(  #50 (line in Coconut source)
+            self.linTransLocation, self.linTransScale, func(self.linTransDistr))  #51 (line in Coconut source)
 
 
-    @_coconut_tco  #53 (line in Coconut source)
-    def __cumulative__(self, x: float) -> float:  #53 (line in Coconut source)
-        return _coconut_tail_call_of(cumulative)(  #53 (line in Coconut source)
-            self.linTransDistr, self._original(x))  #54 (line in Coconut source)
+    @_coconut_tco  #54 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #54 (line in Coconut source)
+        return _coconut_tail_call_of(cumulative)(  #54 (line in Coconut source)
+            self.linTransDistr, self._original(x))  #55 (line in Coconut source)
 
 
-    @_coconut_tco  #57 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(complCumulative)(  #57 (line in Coconut source)
-            self.linTransDistr, self._original(x))  #58 (line in Coconut source)
+    @_coconut_tco  #58 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #58 (line in Coconut source)
+        return _coconut_tail_call_of(complCumulative)(  #58 (line in Coconut source)
+            self.linTransDistr, self._original(x))  #59 (line in Coconut source)
 
 
-    def __density__(self, x: float) -> float:  #61 (line in Coconut source)
-        return (density(self.linTransDistr, self._original(x)) / self.linTransScale)  #62 (line in Coconut source)
+    def __density__(self, x: float) -> float:  #62 (line in Coconut source)
+        return (density(self.linTransDistr, self._original(x)) / self.linTransScale)  #63 (line in Coconut source)
 
 
-    def __logDensity__(self, x: float) -> float:  #65 (line in Coconut source)
-        return logDensity(self.linTransDistr, self._original(x)) - _math.log(self.linTransScale)  #66 (line in Coconut source)
+    def __logDensity__(self, x: float) -> float:  #66 (line in Coconut source)
+        return logDensity(self.linTransDistr, self._original(x)) - _math.log(self.linTransScale)  #67 (line in Coconut source)
 
 
-    @_coconut_tco  #68 (line in Coconut source)
-    def __quantile__(self, p: float) -> float:  #68 (line in Coconut source)
-        return _coconut_tail_call_of(self._transformed)(  #68 (line in Coconut source)
-            quantile(self.linTransDistr, p))  #69 (line in Coconut source)
+    @_coconut_tco  #69 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #69 (line in Coconut source)
+        return _coconut_tail_call_of(self._transformed)(  #69 (line in Coconut source)
+            quantile(self.linTransDistr, p))  #70 (line in Coconut source)
 
 
-    @_coconut_tco  #72 (line in Coconut source)
-    def __complQuantile__(self, p: float) -> float:  #72 (line in Coconut source)
-        return _coconut_tail_call_of(self._transformed)(  #72 (line in Coconut source)
-            complQuantile(self.linTransDistr, p))  #73 (line in Coconut source)
+    @_coconut_tco  #73 (line in Coconut source)
+    def __complQuantile__(self, p: float) -> float:  #73 (line in Coconut source)
+        return _coconut_tail_call_of(self._transformed)(  #73 (line in Coconut source)
+            complQuantile(self.linTransDistr, p))  #74 (line in Coconut source)
 
 
-    @_coconut_tco  #76 (line in Coconut source)
-    def __mean__(self) -> float:  #76 (line in Coconut source)
-        return _coconut_tail_call_of(self._transformed)(mean(self.linTransDistr))  #76 (line in Coconut source)
+    @_coconut_tco  #77 (line in Coconut source)
+    def __mean__(self) -> float:  #77 (line in Coconut source)
+        return _coconut_tail_call_of(self._transformed)(mean(self.linTransDistr))  #77 (line in Coconut source)
 
 
-    def __maybeMean__(self) -> Maybe[float]:  #78 (line in Coconut source)
-        return (fmap)(  #78 (line in Coconut source)
-            self._transformed,  #79 (line in Coconut source)
-            maybeMean(self.linTransDistr))  #78 (line in Coconut source)
+    def __maybeMean__(self) -> Maybe[float]:  #79 (line in Coconut source)
+        return (fmap)(  #79 (line in Coconut source)
+            self._transformed,  #80 (line in Coconut source)
+            maybeMean(self.linTransDistr))  #79 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #82 (line in Coconut source)
-        return self.linTransScale**2 * variance(  #82 (line in Coconut source)
-            self.linTransDistr)  #83 (line in Coconut source)
+    def __variance__(self) -> float:  #83 (line in Coconut source)
+        return self.linTransScale**2 * variance(  #83 (line in Coconut source)
+            self.linTransDistr)  #84 (line in Coconut source)
 
 
-    def __maybeVariance__(self) -> Maybe[float]:  #86 (line in Coconut source)
-        return (fmap)((_coconut_complex_partial(_coconut.operator.mul, {1: self.linTransScale**2}, 2, ())), maybeVariance(self.linTransDistr))  #87 (line in Coconut source)
+    def __maybeVariance__(self) -> Maybe[float]:  #87 (line in Coconut source)
+        return (fmap)((_coconut_complex_partial(_coconut.operator.mul, {1: self.linTransScale**2}, 2, ())), maybeVariance(self.linTransDistr))  #88 (line in Coconut source)
 
 
-    def __entropy__(self) -> float:  #89 (line in Coconut source)
-        return entropy(self.linTransDistr) + _math.log(  #89 (line in Coconut source)
-            self.linTransScale)  #90 (line in Coconut source)
+    def __entropy__(self) -> float:  #90 (line in Coconut source)
+        return entropy(self.linTransDistr) + _math.log(  #90 (line in Coconut source)
+            self.linTransScale)  #91 (line in Coconut source)
 
 
-    def __maybeEntropy__(self) -> Maybe[float]:  #93 (line in Coconut source)
-        return (fmap)((_coconut_complex_partial(_coconut.operator.add, {1: _math.log(self.linTransScale)}, 2, ())), maybeEntropy(self.linTransDistr))  #94 (line in Coconut source)
+    def __maybeEntropy__(self) -> Maybe[float]:  #94 (line in Coconut source)
+        return (fmap)((_coconut_complex_partial(_coconut.operator.add, {1: _math.log(self.linTransScale)}, 2, ())), maybeEntropy(self.linTransDistr))  #95 (line in Coconut source)
 
 
-    def __genContVar__(self, gen: T.Any) -> T.Any:  #96 (line in Coconut source)
-        return ((fmap)(self._transformed, genContVar(self.linTransDistr, gen)))  #97 (line in Coconut source)
+    def __genContVar__(self, gen: T.Any) -> T.Any:  #97 (line in Coconut source)
+        return ((fmap)(self._transformed, genContVar(self.linTransDistr, gen)))  #98 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('linTransLocation', 'linTransScale', 'linTransDistr'))  #96 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('linTransLocation', 'linTransScale', 'linTransDistr'))  #97 (line in Coconut source)
 
-def linTransFixedPoint(d: LinearTransform[T.Any]) -> float:  #101 (line in Coconut source)
+def linTransFixedPoint(d: LinearTransform[T.Any]) -> float:  #102 (line in Coconut source)
     """
     linTransFixedPoint :: LinearTransform d -> Double
     -- the number that stays where it is
-    """  #105 (line in Coconut source)
-    return d.linTransLocation / (1 - d.linTransScale)  #106 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return d.linTransLocation / (1 - d.linTransScale)  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(linTransFixedPoint)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(linTransFixedPoint)  #102 (line in Coconut source)
 
 
-_coconut_typevar_D_1 = _coconut.typing.TypeVar("_coconut_typevar_D_1", infer_variance=True)  #109 (line in Coconut source)
+_coconut_typevar_D_1 = _coconut.typing.TypeVar("_coconut_typevar_D_1", infer_variance=True)  #110 (line in Coconut source)
 
-@_coconut_tco  #113 (line in Coconut source)
-def scaleAround(x0: float, scale: float, d: _coconut_typevar_D_1) -> LinearTransform[_coconut_typevar_D_1]:  #109 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
+def scaleAround(x0: float, scale: float, d: _coconut_typevar_D_1) -> LinearTransform[_coconut_typevar_D_1]:  #110 (line in Coconut source)
     """
     scaleAround :: Double -> Double -> d -> LinearTransform d
     -- stretched around a number that stays where it is
-    """  #113 (line in Coconut source)
-    return _coconut_tail_call_of(LinearTransform)(x0 * (1 - scale), scale, d)  #114 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(LinearTransform)(x0 * (1 - scale), scale, d)  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleAround)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleAround)  #110 (line in Coconut source)
 
 
-__all__ = [  #117 (line in Coconut source)
-    "LinearTransform",  #118 (line in Coconut source)
-    "linTransFixedPoint",  #119 (line in Coconut source)
-    "scaleAround"]  #120 (line in Coconut source)
+__all__ = [  #118 (line in Coconut source)
+    "LinearTransform",  #119 (line in Coconut source)
+    "linTransFixedPoint",  #120 (line in Coconut source)
+    "scaleAround"]  #121 (line in Coconut source)

@@ -202,9 +202,11 @@ def test_temporary_files() -> None:
         )
         == (False, False)
     )
+
     def same(x: str, y: str) -> bool = unIO(I.withTempFile(f1 => I.withTempFile(f2 => (
         I.writeFileUTF8(f1, x) `seqM` I.writeFileUTF8(f2, y) `seqM` I.fileEq(f1, f2)
     ))))
+
     assert (same("a", "a"), same("a", "b")) == (True, False)
     assert (
         unIO(I.withTempFile(f => I.writeFileUTF8(f, "é\r\n") `seqM` I.readFileUTF8(f)))

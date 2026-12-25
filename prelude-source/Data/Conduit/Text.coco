@@ -71,6 +71,7 @@ class NewDecodeException(TextException):
     -- the name of the encoding, how far into the stream the invalid bytes are,
     --  and the first few of them
     """
+
     def __str__(self) -> str = (
         f"Data.Conduit.Text.decode: Error decoding stream of {self.args[0]} bytes. Error encountered in stream at offset "
         f"{self.args[1]}. Encountered at byte sequence {self.args[2]!r}"  # NOQA
@@ -81,6 +82,7 @@ class EncodeException(TextException):
     """
     EncodeException :: Codec -> Char -> TextException
     """
+
     def __str__(self) -> str = (
         f"Error encoding {self.args[0].name} when parsing char: {self.args[1]!r}"
     )
@@ -90,6 +92,7 @@ class LengthExceeded(TextException):
     """
     LengthExceeded :: Int -> TextException
     """
+
     def __str__(self) -> str = (
         f"Data.Conduit.Text.linesBounded: line too long: {self.args[0]}"
     )

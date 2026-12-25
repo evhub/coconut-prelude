@@ -71,6 +71,7 @@ data Paint(color: Color)
 @A.deriveJSON(A.defaultOptions._replace(unwrapUnaryRecords=True))
 data Email(getEmail: str)
 
+
 data Person(
     name: str,
     phone: int,
@@ -78,6 +79,7 @@ data Person(
     nickname: str = "",
     age: int? = None,
 )
+
 
 @A.deriveJSON(
     A.defaultOptions._replace(fieldLabelModifier=.lower() <.. .removeprefix("point"))

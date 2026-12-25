@@ -142,7 +142,9 @@ def _edit_for(event: Event) -> TextZipper -> TextZipper =
 def _edited(event: BrickEvent[T.Any, T.Any], e: Editor[T.Any]) -> Editor[T.Any] =
     match event:
         case VtyEvent(key) = applyEdit(_edit_for(key), e)
-        case MouseDown(name, _, _, at) if name == e.editorName = applyEdit(moveCursorClosest$((at.row, at.column)), e)
+        case MouseDown(name, _, _, at) if name == e.editorName = applyEdit(
+            moveCursorClosest$((at.row, at.column)), e
+        )
         case _ = e
 
 

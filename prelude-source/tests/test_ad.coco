@@ -271,12 +271,15 @@ def test_solving(method: T.Any) -> None:
 
 def test_descent() -> None:
     def bowl(xs: T.List[T.Any]) -> T.Any = (xs[0] - 1) ** 2 + 2 * (xs[1] + 3) ** 2
+
     def valley(xs: T.List[T.Any]) -> T.Any = (
         (1 - xs[0]) ** 2 + 100 * (xs[1] - xs[0] ** 2) ** 2
     )
+
     def near(xs: T.Any, ys: T.List[float], tolerance: float) -> bool = all(
         map((x, y) => abs(x - y) < tolerance, xs, ys)
     )
+
     assert near(last(gradientDescent(bowl, [0.0, 0.0])$[:200]), [1, -3], 1e-6)
     assert near(
         last(gradientAscent((xs => -bowl(xs)), [0.0, 0.0])$[:200]), [1, -3], 1e-6

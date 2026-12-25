@@ -16,6 +16,7 @@ data Numbered[A](number: int, value: A):
     data Numbered a = Numbered Int a
     -- an element and where it was, counting from 1; it's compared by value
     """
+
     def __eq__(self, other: T.Any) -> bool = (
         other `isinstance` Numbered and self.value == other.value
     )

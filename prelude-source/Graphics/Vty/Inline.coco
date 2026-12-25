@@ -67,7 +67,9 @@ def removeStyle(style: Style) -> InlineM[Unit] =
 def _without(style: Style, attr: Attr) -> Attr =
     match attr.attrStyle:
         case SetTo(before) = attr._replace(attrStyle=SetTo(before & ~style))
-        case _ = error("Graphics.Vty.Inline: Cannot removeStyle if applyStyle never used.")
+        case _ = error(
+            "Graphics.Vty.Inline: Cannot removeStyle if applyStyle never used."
+        )
 
 
 #: defaultAll :: InlineM ()
@@ -77,7 +79,9 @@ defaultAll: InlineM[Unit] = _change(const(defAttr))
 def _known(attr: Maybe[FixedAttr], default: bytes) -> (bytes; FixedAttr) =
     match attr:
         case Just(known) = (b"", known)
-        case Nothing() = (default, FixedAttr(defaultStyleMask, Nothing(), Nothing(), Nothing()))
+        case Nothing() = (
+            default, FixedAttr(defaultStyleMask, Nothing(), Nothing(), Nothing())
+        )
 
 
 @do

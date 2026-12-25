@@ -63,19 +63,34 @@ from prelude.tests.helpers import raised
 def _app(req: T.Any, respond: T.Any) -> T.Any =
     match req.pathInfo:
         case ["echo"] = consumeRequestBodyStrict(req) `bind` (body => respond(responseLBS(status200, [
-            ("X-Method", req.requestMethod), ("X-Length", show(req.requestBodyLength).encode())
+            ("X-Method", req.requestMethod),
+            ("X-Length", show(req.requestBodyLength).encode()),
         ], body)))
         case ["headers"] = respond(responseLBS(status200, [], b"\n".join(
-            k.original + b": " + v for k, v in req.requestHeaders if k.original != b"Host"
+            k.original + b": " + v
+            for k, v in req.requestHeaders
+            if k.original != b"Host"
         )))
         case ["query"] = respond(responseLBS(status200, [], req.rawQueryString))
-        case ["gzip"] = respond(responseLBS(status200, [("Content-Encoding", "gzip")], gzip.compress(b"unzipped")))
-        case ["stream"] = respond(responseStream(status200, [], (write, _) => mapM_(n => write(b"%d," % n), range(1000))))
+        case ["gzip"] = respond(
+            responseLBS(
+                status200, [("Content-Encoding", "gzip")], gzip.compress(b"unzipped")
+            )
+        )
+        case ["stream"] = respond(
+            responseStream(
+                status200, [], (write, _) => mapM_(n => write(b"%d," % n), range(1000))
+            )
+        )
         case ["redirect", n] if int(n) > 0 = respond(responseLBS(status302, [
             ("Location", f"/redirect/{int(n) - 1}"), ("Set-Cookie", f"seen{n}=1")
         ], b""))
-        case ["redirect", _] = respond(responseLBS(status200, [], maybe(b"", ident, _cookie(req))))
-        case ["slow"] = threadDelay(10**6) `bind` (_ => respond(responseLBS(status200, [], b"")))
+        case ["redirect", _] = respond(
+            responseLBS(status200, [], maybe(b"", ident, _cookie(req)))
+        )
+        case ["slow"] = threadDelay(10**6) `bind` (
+            _ => respond(responseLBS(status200, [], b""))
+        )
         case ["json"] = respond(responseLBS(status200, [], b'{"name": "Ann", "age": 3}'))
         case ["notjson"] = respond(responseLBS(status200, [], b"{"))
         case ["error"] = respond(responseLBS(status500, [], b"error"))
@@ -250,6 +265,7 @@ def test_multipart(tmp_path: T.Any) -> None:
             formDataBodyWithBoundary(b"XX", sent, parseRequest_(url + "/echo"))
             `bind` httpLbs$(?, _manager)
         )
+
         res = send(parts)
         assert res.responseBody == expected
         assert dict(res.responseHeaders)[mk(b"X-Length")] == b"KnownLength %d" % len(

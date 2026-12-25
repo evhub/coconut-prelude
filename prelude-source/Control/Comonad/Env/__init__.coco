@@ -18,6 +18,7 @@ data Env[E, A](environment: E, value: A):
     """
     data Env e a = Env e a
     """
+
     def __fmap__[B](self, func: A -> B) -> Env[E, B] = Env(
         self.environment, func(self.value)
     )
@@ -39,6 +40,7 @@ data EnvT(environment, lower):
     -- the environment comonad transformer: another comonad (lower)
     --  together with an environment (ask, asks, and local work on it too)
     """
+
     def __fmap__(self, func: T.Any) -> EnvT = EnvT(
         self.environment, fmap(func, self.lower)
     )

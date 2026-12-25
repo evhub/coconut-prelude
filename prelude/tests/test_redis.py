@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe8e066c6
+# __coconut_hash__ = 0xde2f75d4
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_redis.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -38,8 +38,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -52,8 +57,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -98,7 +106,7 @@ else:  #13 (line in Coconut source)
     try:  #13 (line in Coconut source)
         T = _coconut.typing  #13 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #13 (line in Coconut source)
 
 import pytest  #15 (line in Coconut source)
 
@@ -138,8 +146,8 @@ from prelude.base.io import IO  #52 (line in Coconut source)
 from prelude.base.io import unIO  #52 (line in Coconut source)
 from prelude.System.Timeout import timeout  #53 (line in Coconut source)
 from prelude.tests.helpers import raised  #54 (line in Coconut source)
-from prelude.Database import Redis  #55 (line in Coconut source)
-from prelude.Database.Redis import Sentinel  #56 (line in Coconut source)
+import prelude.Database.Redis as Redis  #55 (line in Coconut source)
+import prelude.Database.Redis.Sentinel as Sentinel  #56 (line in Coconut source)
 
 SERVER = shutil.which("redis-server")  #58 (line in Coconut source)
 
@@ -713,7 +721,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_xcreate_group)  #535 (line
 @needs_server  #551 (line in Coconut source)
 def test_force_error_reply(conn: Redis.Connection) -> None:  #552 (line in Coconut source)
     checked(conn, [(Redis.set("key", "value"), Redis.Ok()),])  #553 (line in Coconut source)
-# (it isn't a hash)
+    # (it isn't a hash)
     result = run(conn, Redis.hkeys("key"))  #555 (line in Coconut source)
     assert result.x.message.startswith(b"WRONGTYPE")  #556 (line in Coconut source)
     assert not result  #557 (line in Coconut source)
@@ -734,7 +742,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pipelining)  #560 (line in
 
 @needs_server  #568 (line in Coconut source)
 def test_constant_space_pipelining(conn: Redis.Connection) -> None:  #569 (line in Coconut source)
-# (more replies than would fit into the server's and the socket's buffers)
+    # (more replies than would fit into the server's and the socket's buffers)
     assert run(conn, (fmap)(len, replicateM(20000, Redis.echo("x" * 100)))) == 20000  #571 (line in Coconut source)
 
 
@@ -801,7 +809,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_geo)  #574 (line in Coconu
 @needs_server  #659 (line in Coconut source)
 def test_wait(conn: Redis.Connection) -> None:  #660 (line in Coconut source)
     checked(conn, [(Redis.set("wait:key", "value"), Redis.Ok()), (Redis.wait(0, 0), 0)])  #661 (line in Coconut source)
-# (which came with Redis 7.2)
+    # (which came with Redis 7.2)
     _coconut_case_match_to_0 = run(conn, Redis.waitaof(0, 0, 0))  #663 (line in Coconut source)
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #664 (line in Coconut source)
     if TYPE_CHECKING:  #664 (line in Coconut source)
@@ -820,7 +828,7 @@ def test_wait(conn: Redis.Connection) -> None:  #660 (line in Coconut source)
     if _coconut_case_match_check_0:  #664 (line in Coconut source)
         message = _coconut_match_set_name_message  #664 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #664 (line in Coconut source)
-        assert b"unknown command" in message, _coconut_assert_msg('b"unknown command" in message', 'message', message)  #665 (line in Coconut source)
+        assert b"unknown command" in message, TYPE_CHECKING or _coconut_assert_msg('b"unknown command" in message', 'message', message)  #665 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #666 (line in Coconut source)
         if TYPE_CHECKING:  #666 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #666 (line in Coconut source)
@@ -1023,7 +1031,7 @@ def test_transaction(conn: Redis.Connection) -> None:  #826 (line in Coconut sou
     @do  #844 (line in Coconut source)
     async def meddled() -> Redis.Redis[T.Any]:  #845 (line in Coconut source)
         await Redis.watch(["{same}foo",])  #846 (line in Coconut source)
-# (another connection changes what's watched)
+        # (another connection changes what's watched)
         await liftIO(IO(lambda: run(conn, Redis.set("{same}foo", "changed"))))  #848 (line in Coconut source)
         return Redis.multiExec(both())  #849 (line in Coconut source)
 
@@ -1097,7 +1105,7 @@ def test_functions(conn: Redis.Connection) -> None:  #890 (line in Coconut sourc
         (Redis.functionRestore(dumped), Redis.Ok()),  #913 (line in Coconut source)
         (Redis.fcall(str, "myfunc", [], ["hello",]), "hello"),  #914 (line in Coconut source)
         (Redis.functionFlushOpts(Redis.FlushOptsSync()), Redis.Ok())])  #915 (line in Coconut source)
-# (there's nothing to kill)
+    # (there's nothing to kill)
     assert not run(conn, Redis.functionKill)  #918 (line in Coconut source)
 
 
@@ -1360,10 +1368,10 @@ def test_authentication(server: T.Any, conn: Redis.Connection) -> None:  #1182 (
         (Redis.auth("pass"), Redis.Ok()),  #1190 (line in Coconut source)
         (Redis.configSet("requirepass", ""), Redis.Ok())])  #1191 (line in Coconut source)
     assert "NOAUTH" in repr(denied)  #1193 (line in Coconut source)
-# (now, there's no password)
+    # (now, there's no password)
     unexpected = raised(lambda: connected(connectAuth=Just("pass")))  #1195 (line in Coconut source)
     assert (isinstance)(unexpected, Redis.ConnectAuthError)  #1196 (line in Coconut source)
-    assert b"without any password configured" in unexpected.args[0].message, _coconut_assert_msg('b"without any password configured" in unexpected.args[0].message', 'unexpected.args[0].message', unexpected.args[0].message)  #1197 (line in Coconut source)
+    assert b"without any password configured" in unexpected.args[0].message, TYPE_CHECKING or _coconut_assert_msg('b"without any password configured" in unexpected.args[0].message', 'unexpected.args[0].message', unexpected.args[0].message)  #1197 (line in Coconut source)
     allowed = ["ACL", "SETUSER", "test", "on", ">pass", "~*", "&*", "+@all"]  #1198 (line in Coconut source)
     checked(conn, [(Redis.sendRequest(Redis.Status, allowed), Redis.Ok()),])  #1199 (line in Coconut source)
     test = dict(connectAuth=Just("pass"), connectUsername=Just("test"))  #1200 (line in Coconut source)
@@ -1394,7 +1402,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_databases)  #1208 (line in
 def test_quit(server: T.Any) -> None:  #1221 (line in Coconut source)
     conn = unIO(Redis.connect(server.info._replace(connectMaxConnections=1)))  #1222 (line in Coconut source)
     checked(conn, [(Redis.quit, Redis.Ok()),])  #1223 (line in Coconut source)
-# (its connection is gone, which is noticed by whoever uses it next, once)
+    # (its connection is gone, which is noticed by whoever uses it next, once)
     assert (isinstance)(raised(lambda: run(conn, ping)), Redis.ConnectionLostException)  #1225 (line in Coconut source)
     checked(conn, [(ping, Redis.Pong()),])  #1226 (line in Coconut source)
 
@@ -1577,7 +1585,7 @@ def test_pub_sub(conn: Redis.Connection) -> None:  #1316 (line in Coconut source
         Redis.ChannelMessage(b"chan1", b"hello"),  #1342 (line in Coconut source)
         Redis.ChannelMessage(b"chan2", b"there"),  #1343 (line in Coconut source)
         Redis.PMessage(b"pattern:*", b"pattern:x", b"world")]  #1344 (line in Coconut source)
-# (this doesn't wait for anything)
+    # (this doesn't wait for anything)
     assert run(conn, Redis.pubSub(mempty, callback)) == ()  #1347 (line in Coconut source)
 
 
@@ -1651,7 +1659,7 @@ def test_controller(conn: Redis.Connection) -> None:  #1390 (line in Coconut sou
         listening.says("bar2:zzz", "World")  #1402 (line in Coconut source)
         assert next_messages(messages, 1) == {("Bar2", b"bar2:zzz", b"World")}  #1403 (line in Coconut source)
 
-# subscribe to some of them again
+        # subscribe to some of them again
         unIO(Redis.addChannelsAndWait(  #1406 (line in Coconut source)
             ctrl, [("foo1", first("NewFoo1")),], [("bar1:*", first("NewBar1")),]))  #1407 (line in Coconut source)
         assert listening.channels() == {b"foo1", b"foo2"}  #1409 (line in Coconut source)
@@ -1659,7 +1667,7 @@ def test_controller(conn: Redis.Connection) -> None:  #1390 (line in Coconut sou
         assert next_messages(messages, 2) == {  #1411 (line in Coconut source)
             ("Foo1", b"abcdef"), ("NewFoo1", b"abcdef")}  #1412 (line in Coconut source)
 
-# and unsubscribe
+        # and unsubscribe
         unIO(  #1416 (line in Coconut source)
             Redis.removeChannelsAndWait(ctrl, ["foo1", "unused"], ["bar1:*", "unused:*"]))  #1417 (line in Coconut source)
         assert listening.channels() == {b"foo2"}  #1419 (line in Coconut source)
@@ -1752,7 +1760,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_with_pub_sub)  #1481 (line
 
 
 def test_hash_slots() -> None:  #1498 (line in Coconut source)
-# (from the cluster specification)
+    # (from the cluster specification)
     assert Redis.keyToSlot(b"123456789") == 0x31C3  #1500 (line in Coconut source)
     assert Redis.keyToSlot(b"{user1000}.following") == Redis.keyToSlot(  #1501 (line in Coconut source)
         b"{user1000}.followers")  #1502 (line in Coconut source)
@@ -1922,7 +1930,7 @@ def test_cluster(cluster: T.Any) -> None:  #1567 (line in Coconut source)
     checked(conn, [  #1570 (line in Coconut source)
         (Redis.flushall, Redis.Ok()),  #1571 (line in Coconut source)
         *((Redis.set(name, name), Redis.Ok()) for name in names)])  #1572 (line in Coconut source)
-# (which are sent to all of the nodes together)
+    # (which are sent to all of the nodes together)
     assert run(conn, mapM(Redis.get, names)) == [  #1575 (line in Coconut source)
         Right(Just(name.encode())) for name in names]  #1576 (line in Coconut source)
     assert all(  #1578 (line in Coconut source)
@@ -1968,7 +1976,7 @@ def test_moved_slot(cluster: T.Any) -> None:  #1607 (line in Coconut source)
     id_of = lambda server: ask(server, Redis.sendRequest(bytes, ["CLUSTER", "MYID"])).x  #1615 (line in Coconut source)
     checked(conn, [(Redis.set("moving", "1"), Redis.Ok()),])  #1616 (line in Coconut source)
 
-# while it moves, new keys are already at the new node
+    # while it moves, new keys are already at the new node
     assert ask(new, Redis.clusterSetSlotImporting(slot, id_of(old))) == Right(Redis.Ok())  #1619 (line in Coconut source)
     assert ask(old, Redis.clusterSetSlotMigrating(slot, id_of(new))) == Right(Redis.Ok())  #1620 (line in Coconut source)
     checked(conn, [  #1621 (line in Coconut source)
@@ -1980,7 +1988,7 @@ def test_moved_slot(cluster: T.Any) -> None:  #1607 (line in Coconut source)
         == Right(Redis.Ok()))  #1628 (line in Coconut source)
     checked(conn, [(Redis.get("moving"), Just(b"1")),])  #1630 (line in Coconut source)
 
-# and then the slot is
+    # and then the slot is
     each_told = [  #1633 (line in Coconut source)
         ask(server, Redis.clusterSetSlotNode(slot, id_of(new))) for server in (new, old)]  #1634 (line in Coconut source)
     assert each_told == [Right(Redis.Ok()),] * 2  #1636 (line in Coconut source)
@@ -2059,7 +2067,7 @@ def test_sentinel(tmp_path: T.Any) -> None:  #1654 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sentinel)  #1653 (line in Coconut source)
 
 
-class Pretended(_coconut.typing.NamedTuple("Pretended", [("replies", '_coconut.typing.Sequence[Redis.Reply]'), ("sent", 'T.List[str]')])):  #1706 (line in Coconut source)
+class Pretended(_coconut.NamedTuple("Pretended", [("replies", '_coconut.typing.Sequence[Redis.Reply]'), ("sent", 'T.List[str]')])):  #1706 (line in Coconut source)
     """A connection to a server that always says the same."""  #1707 (line in Coconut source)
     __slots__ = ()  #1706 (line in Coconut source)
     _coconut_is_data = True  #1706 (line in Coconut source)
@@ -2069,9 +2077,9 @@ class Pretended(_coconut.typing.NamedTuple("Pretended", [("replies", '_coconut.t
     def __rmul__(self, other): return _coconut.NotImplemented  #1706 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #1706 (line in Coconut source)
     def __eq__(self, other):  #1706 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #1706 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #1706 (line in Coconut source)
     def __hash__(self):  #1706 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #1706 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #1706 (line in Coconut source)
     if not TYPE_CHECKING:  #1706 (line in Coconut source)
         replies: _coconut.typing.Sequence[Redis.Reply]  #1706 (line in Coconut source)
         sent: T.List[str]  #1706 (line in Coconut source)
@@ -2169,7 +2177,7 @@ def test_newer_commands() -> None:  #1781 (line in Coconut source)
     metrics = bulks(  #1788 (line in Coconut source)
         "key-count", 2, "cpu-usec", 5, "network-bytes-in", 6, "network-bytes-out", 7)  #1789 (line in Coconut source)
     asked, found = told(stats, bulks(bulks(0, metrics)))  #1791 (line in Coconut source)
-    assert asked == "CLUSTER SLOT-STATS SLOTSRANGE 0 1", _coconut_assert_msg('asked == "CLUSTER SLOT-STATS SLOTSRANGE 0 1"', 'asked', asked)  #1792 (line in Coconut source)
+    assert asked == "CLUSTER SLOT-STATS SLOTSRANGE 0 1", TYPE_CHECKING or _coconut_assert_msg('asked == "CLUSTER SLOT-STATS SLOTSRANGE 0 1"', 'asked', asked)  #1792 (line in Coconut source)
     assert "KeyCount=Just(x=2)" in repr(found) and (isinstance)(found, Right)  #1793 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_newer_commands)  #1781 (line in Coconut source)

@@ -477,7 +477,9 @@ def test_bipartite_laws():
 
 
 def odd_cycle(g: AM.AdjacencyMap[int]) -> bool = match BA.detectParts(g):
-    case Left(around) = len(around) % 2 == 1 and AM.isSubgraphOf(AM.circuit(around), AM.symmetricClosure(g))
+    case Left(around) = len(around) % 2 == 1 and AM.isSubgraphOf(
+        AM.circuit(around), AM.symmetricClosure(g)
+    )
     case Right(parts) = AM.vertexList(g) == sorted(x.x for x in B.vertexList(parts))
 
 

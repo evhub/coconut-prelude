@@ -80,6 +80,7 @@ def test_validation() -> None:
     def check(name: str, age: int) -> Validation = liftA2(
         (,), validate(["no name"], bool, name), validate(["too young"], (.>=18), age)
     )
+
     assert check("Ann", 20) == Success(("Ann", 20))
     assert (check("", 20), check("", 5)) == (
         Failure(["no name"]), Failure(["no name", "too young"])

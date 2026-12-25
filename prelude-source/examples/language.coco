@@ -71,6 +71,7 @@ parens = between$(symbol("("), symbol(")"))
 
 keywords = {"let", "in", "if", "then", "else"}
 
+
 def keyword(word: str) -> Parsec[str] = lexeme(
     attempt(string(word) <* notFollowedBy(alphaNumChar))
 )
@@ -229,7 +230,9 @@ def defined(env: Env, source: str) -> Either[str, (str; Value; int)] =
     """What a line defines."""
     match parse(sc *> statement <* end, "input", source):
         case Left(err) = Left(errorBundlePretty(err))
-        case Right((name_, e)) = fmap((def ((value, steps)) => (name_, value, steps)), evaluate(env, e))
+        case Right((name_, e)) = fmap(
+            (def ((value, steps)) => (name_, value, steps)), evaluate(env, e)
+        )
 
 
 @do

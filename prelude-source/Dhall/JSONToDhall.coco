@@ -136,7 +136,11 @@ def typeCheckSchemaExpr(e: Expr) -> Either[Exception, Expr] =
     """
     match typeOf(e):
         case Right(Const("Type")) = Right(e)
-        case Right(tp) = Left(CompileError(rf"the schema isn't a type, since its own type is {\pretty(tp)}", e))
+        case Right(tp) = Left(
+            CompileError(
+                rf"the schema isn't a type, since its own type is {\pretty(tp)}", e
+            )
+        )
         case Left(err) = Left(err)
 
 
@@ -380,7 +384,12 @@ def _field_of(
     match (T.cast(Object, value).items.get(name), tp):
         case (None, App(Builtin("Optional"), inner)) = App(D.None_, inner)
         case (None, App(Builtin("List"), _)) if options.omissibleLists = ListLit(tp, ())
-        case (None, _) = _mismatch(tp, value, path, f"Key {name}, expected by the Dhall type, is not present in the JSON object")
+        case (None, _) = _mismatch(
+            tp,
+            value,
+            path,
+            f"Key {name}, expected by the Dhall type, is not present in the JSON object",
+        )
         case (x, _) = _expression(options, (*path, name), tp, T.cast(Value, x))
 
 

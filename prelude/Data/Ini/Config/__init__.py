@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe8d4d4ef
+# __coconut_hash__ = 0xb168d0ca
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../../prelude-source/Data/Ini/Config/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -48,8 +48,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-3])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -63,7 +68,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -101,7 +106,7 @@ else:  #16 (line in Coconut source)
     try:  #16 (line in Coconut source)
         T = _coconut.typing  #16 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #16 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #16 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #16 (line in Coconut source)
 
 from prelude.base.classes import Monadic  #18 (line in Coconut source)
 from prelude.base.types import Either  #19 (line in Coconut source)
@@ -135,7 +140,7 @@ if TYPE_CHECKING:  #32 (line in Coconut source)
         def run(self) -> '_coconut.typing.Callable[[RawIni], Either[str, _coconut_typevar_A_0]]':  #32 (line in Coconut source)
             raise _coconut.NotImplementedError()  #32 (line in Coconut source)
 else:  #32 (line in Coconut source)
-    class _coconut_data_fields_IniParser(_coconut.typing.NamedTuple("IniParser", [("run", '_coconut.typing.Callable[[RawIni], Either[str, _coconut_typevar_A_0]]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
+    class _coconut_data_fields_IniParser(_coconut.NamedTuple("IniParser", [("run", '_coconut.typing.Callable[[RawIni], Either[str, _coconut_typevar_A_0]]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
         __slots__ = ()  #32 (line in Coconut source)
 class IniParser(_coconut_data_fields_IniParser[_coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
     """newtype IniParser a; instance Alternative, Monad IniParser -- reads a file's sections"""  #33 (line in Coconut source)
@@ -148,9 +153,9 @@ class IniParser(_coconut_data_fields_IniParser[_coconut_typevar_A_0], Monadic[_c
     __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #32 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #32 (line in Coconut source)
     def __eq__(self, other):  #32 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #32 (line in Coconut source)
     def __hash__(self):  #32 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #32 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #32 (line in Coconut source)
     if not TYPE_CHECKING:  #32 (line in Coconut source)
         run: _coconut.typing.Callable[[RawIni], Either[str, _coconut_typevar_A_0]]  #32 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #32 (line in Coconut source)
@@ -210,7 +215,7 @@ if TYPE_CHECKING:  #58 (line in Coconut source)
         def run(self) -> '_coconut.typing.Callable[[IniSection], Either[str, _coconut_typevar_A_1]]':  #58 (line in Coconut source)
             raise _coconut.NotImplementedError()  #58 (line in Coconut source)
 else:  #58 (line in Coconut source)
-    class _coconut_data_fields_SectionParser(_coconut.typing.NamedTuple("SectionParser", [("run", '_coconut.typing.Callable[[IniSection], Either[str, _coconut_typevar_A_1]]')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #58 (line in Coconut source)
+    class _coconut_data_fields_SectionParser(_coconut.NamedTuple("SectionParser", [("run", '_coconut.typing.Callable[[IniSection], Either[str, _coconut_typevar_A_1]]')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #58 (line in Coconut source)
         __slots__ = ()  #58 (line in Coconut source)
 class SectionParser(_coconut_data_fields_SectionParser[_coconut_typevar_A_1], Monadic[_coconut_typevar_A_1], _coconut.typing.Generic[_coconut_typevar_A_1]):  #58 (line in Coconut source)
     """newtype SectionParser a; instance Alternative, Monad SectionParser -- reads a section's fields"""  #59 (line in Coconut source)
@@ -223,9 +228,9 @@ class SectionParser(_coconut_data_fields_SectionParser[_coconut_typevar_A_1], Mo
     __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #58 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #58 (line in Coconut source)
     def __eq__(self, other):  #58 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #58 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #58 (line in Coconut source)
     def __hash__(self):  #58 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #58 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #58 (line in Coconut source)
     if not TYPE_CHECKING:  #58 (line in Coconut source)
         run: _coconut.typing.Callable[[IniSection], Either[str, _coconut_typevar_A_1]]  #58 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #58 (line in Coconut source)
@@ -517,21 +522,22 @@ def _located(  #207 (line in Coconut source)
     if _coconut_case_match_check_2:  #213 (line in Coconut source)
         message = _coconut_match_set_name_message  #213 (line in Coconut source)
     if _coconut_case_match_check_2 is True:  #213 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(f"Line {value.vLineNo}, in section {_quoted(part.isName)}: {message}")  #213 (line in Coconut source)
-    if _coconut_case_match_check_2 is False:  #214 (line in Coconut source)
-        if TYPE_CHECKING:  #214 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #214 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #214 (line in Coconut source)
-            x = _coconut_sentinel  #214 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_2, Right):  #214 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #214 (line in Coconut source)
-            if _coconut_match_temp_3 is not None:  #214 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_3[0]  #214 (line in Coconut source)
-                _coconut_case_match_check_2 = True  #214 (line in Coconut source)
-        if _coconut_case_match_check_2:  #214 (line in Coconut source)
-            x = _coconut_match_set_name_x  #214 (line in Coconut source)
-        if _coconut_case_match_check_2 is True:  #214 (line in Coconut source)
-            return _coconut_tail_call_of(Right)(Just(x))  #214 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(  #213 (line in Coconut source)
+            f"Line {value.vLineNo}, in section {_quoted(part.isName)}: {message}")  #214 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #216 (line in Coconut source)
+        if TYPE_CHECKING:  #216 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #216 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #216 (line in Coconut source)
+            x = _coconut_sentinel  #216 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_2, Right):  #216 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #216 (line in Coconut source)
+            if _coconut_match_temp_3 is not None:  #216 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_3[0]  #216 (line in Coconut source)
+                _coconut_case_match_check_2 = True  #216 (line in Coconut source)
+        if _coconut_case_match_check_2:  #216 (line in Coconut source)
+            x = _coconut_match_set_name_x  #216 (line in Coconut source)
+        if _coconut_case_match_check_2 is True:  #216 (line in Coconut source)
+            return _coconut_tail_call_of(Right)(Just(x))  #216 (line in Coconut source)
 
 
     if _coconut_case_match_check_2 is False:  #212 (line in Coconut source)
@@ -548,169 +554,169 @@ def _located(  #207 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_located)  #207 (line in Coconut source)
 
 
-@_coconut_tco  #217 (line in Coconut source)
-def fieldDef(name: str, default: str) -> SectionParser[str]:  #217 (line in Coconut source)
-    """fieldDef :: Text -> Text -> SectionParser Text"""  #218 (line in Coconut source)
-    return _coconut_tail_call_of(fieldDefOf)(name, Right, default)  #219 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
+def fieldDef(name: str, default: str) -> SectionParser[str]:  #219 (line in Coconut source)
+    """fieldDef :: Text -> Text -> SectionParser Text"""  #220 (line in Coconut source)
+    return _coconut_tail_call_of(fieldDefOf)(name, Right, default)  #221 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fieldDef)  #217 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fieldDef)  #219 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #222 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #224 (line in Coconut source)
 
-@_coconut_tco  #227 (line in Coconut source)
-def fieldDefOf(  #222 (line in Coconut source)
-    name: str,  #223 (line in Coconut source)
-    parse: _coconut.typing.Callable[[str], Either[str, _coconut_typevar_A_11]],  #224 (line in Coconut source)
-    default:  #225 (line in Coconut source)
-    _coconut_typevar_A_11) -> SectionParser[_coconut_typevar_A_11]:  #226 (line in Coconut source)
-    """fieldDefOf :: Text -> (Text -> Either String a) -> a -> SectionParser a"""  #227 (line in Coconut source)
-    return _coconut_tail_call_of(fieldMbOf(name, parse).__fmap__)(_coconut_partial(maybe, default, ident))  #228 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fieldDefOf)  #222 (line in Coconut source)
+@_coconut_tco  #229 (line in Coconut source)
+def fieldDefOf(  #224 (line in Coconut source)
+    name: str,  #225 (line in Coconut source)
+    parse: _coconut.typing.Callable[[str], Either[str, _coconut_typevar_A_11]],  #226 (line in Coconut source)
+    default:  #227 (line in Coconut source)
+    _coconut_typevar_A_11) -> SectionParser[_coconut_typevar_A_11]:  #228 (line in Coconut source)
+    """fieldDefOf :: Text -> (Text -> Either String a) -> a -> SectionParser a"""  #229 (line in Coconut source)
+    return _coconut_tail_call_of(fieldMbOf(name, parse).__fmap__)(_coconut_partial(maybe, default, ident))  #230 (line in Coconut source)
 
 
-@_coconut_tco  #231 (line in Coconut source)
-def fieldFlag(name: str) -> SectionParser[bool]:  #231 (line in Coconut source)
-    """fieldFlag :: Text -> SectionParser Bool"""  #232 (line in Coconut source)
-    return _coconut_tail_call_of(fieldOf)(name, flag)  #233 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fieldDefOf)  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fieldFlag)  #231 (line in Coconut source)
+@_coconut_tco  #233 (line in Coconut source)
+def fieldFlag(name: str) -> SectionParser[bool]:  #233 (line in Coconut source)
+    """fieldFlag :: Text -> SectionParser Bool"""  #234 (line in Coconut source)
+    return _coconut_tail_call_of(fieldOf)(name, flag)  #235 (line in Coconut source)
 
 
-@_coconut_tco  #236 (line in Coconut source)
-def fieldFlagDef(name: str, default: bool) -> SectionParser[bool]:  #236 (line in Coconut source)
-    """fieldFlagDef :: Text -> Bool -> SectionParser Bool"""  #237 (line in Coconut source)
-    return _coconut_tail_call_of(fieldDefOf)(name, flag, default)  #238 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fieldFlag)  #233 (line in Coconut source)
+
+
+@_coconut_tco  #238 (line in Coconut source)
+def fieldFlagDef(name: str, default: bool) -> SectionParser[bool]:  #238 (line in Coconut source)
+    """fieldFlagDef :: Text -> Bool -> SectionParser Bool"""  #239 (line in Coconut source)
+    return _coconut_tail_call_of(fieldDefOf)(name, flag, default)  #240 (line in Coconut source)
 
 
 # What fields can be:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fieldFlagDef)  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fieldFlagDef)  #238 (line in Coconut source)
 
 
-def readable(typ: T.Any) -> _coconut.typing.Callable[[str], Either[str, T.Any]]:  #244 (line in Coconut source)
-    """readable :: (Read a, Typeable a) => Text -> Either String a -- readable(typ)(text), as read reads it"""  #245 (line in Coconut source)
-    return lambda text: maybe(  #246 (line in Coconut source)
-        Left(  #247 (line in Coconut source)
-            f"Unable to parse {_quoted(text)} as a value of type {getattr(unalias(typ), '__name__', typ)}"),  #248 (line in Coconut source)
-        Right,  #250 (line in Coconut source)
-        readMaybe(text, typ))  #251 (line in Coconut source)
+def readable(typ: T.Any) -> _coconut.typing.Callable[[str], Either[str, T.Any]]:  #246 (line in Coconut source)
+    """readable :: (Read a, Typeable a) => Text -> Either String a -- readable(typ)(text), as read reads it"""  #247 (line in Coconut source)
+    return lambda text: maybe(  #248 (line in Coconut source)
+        Left(  #249 (line in Coconut source)
+            f"Unable to parse {_quoted(text)} as a value of type {getattr(unalias(typ), '__name__', typ)}"),  #250 (line in Coconut source)
+        Right,  #252 (line in Coconut source)
+        readMaybe(text, typ))  #253 (line in Coconut source)
 
 
 #: number :: (Num a, Read a, Typeable a) => Text -> Either String a -- number(int), or number(float)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readable)  #244 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readable)  #246 (line in Coconut source)
 
 
-number = readable  #256 (line in Coconut source)
+number = readable  #258 (line in Coconut source)
 
 
-@_coconut_tco  #259 (line in Coconut source)
-def string(text: str) -> Either[str, str]:  #259 (line in Coconut source)
-    """string :: IsString a => Text -> Either String a"""  #260 (line in Coconut source)
-    return _coconut_tail_call_of(Right)(text)  #261 (line in Coconut source)
+@_coconut_tco  #261 (line in Coconut source)
+def string(text: str) -> Either[str, str]:  #261 (line in Coconut source)
+    """string :: IsString a => Text -> Either String a"""  #262 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(text)  #263 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(string)  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(string)  #261 (line in Coconut source)
 
 
-@_coconut_tco  #264 (line in Coconut source)
-def flag(text: str) -> Either[str, bool]:  #264 (line in Coconut source)
-    """flag :: Text -> Either String Bool -- true, yes, t, or y; or false, no, f, or n"""  #265 (line in Coconut source)
-    _coconut_case_match_to_3 = text.lower()  #266 (line in Coconut source)
-    _coconut_case_match_check_3 = False  # type: _coconut.bool  #267 (line in Coconut source)
-    if TYPE_CHECKING:  #267 (line in Coconut source)
-        _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #267 (line in Coconut source)
-    _coconut_case_match_check_3 = True  #267 (line in Coconut source)
-    if _coconut_case_match_check_3:  #267 (line in Coconut source)
-        _coconut_case_match_check_3 = False  #267 (line in Coconut source)
-        if not _coconut_case_match_check_3:  #267 (line in Coconut source)
-            if _coconut_case_match_to_3 == "true":  #267 (line in Coconut source)
-                _coconut_case_match_check_3 = True  #267 (line in Coconut source)
+@_coconut_tco  #266 (line in Coconut source)
+def flag(text: str) -> Either[str, bool]:  #266 (line in Coconut source)
+    """flag :: Text -> Either String Bool -- true, yes, t, or y; or false, no, f, or n"""  #267 (line in Coconut source)
+    _coconut_case_match_to_3 = text.lower()  #268 (line in Coconut source)
+    _coconut_case_match_check_3 = False  # type: _coconut.bool  #269 (line in Coconut source)
+    if TYPE_CHECKING:  #269 (line in Coconut source)
+        _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #269 (line in Coconut source)
+    _coconut_case_match_check_3 = True  #269 (line in Coconut source)
+    if _coconut_case_match_check_3:  #269 (line in Coconut source)
+        _coconut_case_match_check_3 = False  #269 (line in Coconut source)
+        if not _coconut_case_match_check_3:  #269 (line in Coconut source)
+            if _coconut_case_match_to_3 == "true":  #269 (line in Coconut source)
+                _coconut_case_match_check_3 = True  #269 (line in Coconut source)
 
-        if not _coconut_case_match_check_3:  #267 (line in Coconut source)
-            if _coconut_case_match_to_3 == "yes":  #267 (line in Coconut source)
-                _coconut_case_match_check_3 = True  #267 (line in Coconut source)
+        if not _coconut_case_match_check_3:  #269 (line in Coconut source)
+            if _coconut_case_match_to_3 == "yes":  #269 (line in Coconut source)
+                _coconut_case_match_check_3 = True  #269 (line in Coconut source)
 
-        if not _coconut_case_match_check_3:  #267 (line in Coconut source)
-            if _coconut_case_match_to_3 == "t":  #267 (line in Coconut source)
-                _coconut_case_match_check_3 = True  #267 (line in Coconut source)
+        if not _coconut_case_match_check_3:  #269 (line in Coconut source)
+            if _coconut_case_match_to_3 == "t":  #269 (line in Coconut source)
+                _coconut_case_match_check_3 = True  #269 (line in Coconut source)
 
-        if not _coconut_case_match_check_3:  #267 (line in Coconut source)
-            if _coconut_case_match_to_3 == "y":  #267 (line in Coconut source)
-                _coconut_case_match_check_3 = True  #267 (line in Coconut source)
+        if not _coconut_case_match_check_3:  #269 (line in Coconut source)
+            if _coconut_case_match_to_3 == "y":  #269 (line in Coconut source)
+                _coconut_case_match_check_3 = True  #269 (line in Coconut source)
 
-    if _coconut_case_match_check_3 is True:  #267 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(True)  #267 (line in Coconut source)
-    if _coconut_case_match_check_3 is False:  #268 (line in Coconut source)
-        if TYPE_CHECKING:  #268 (line in Coconut source)
-            _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #268 (line in Coconut source)
-        _coconut_case_match_check_3 = True  #268 (line in Coconut source)
-        if _coconut_case_match_check_3:  #268 (line in Coconut source)
-            _coconut_case_match_check_3 = False  #268 (line in Coconut source)
-            if not _coconut_case_match_check_3:  #268 (line in Coconut source)
-                if _coconut_case_match_to_3 == "false":  #268 (line in Coconut source)
-                    _coconut_case_match_check_3 = True  #268 (line in Coconut source)
+    if _coconut_case_match_check_3 is True:  #269 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(True)  #269 (line in Coconut source)
+    if _coconut_case_match_check_3 is False:  #270 (line in Coconut source)
+        if TYPE_CHECKING:  #270 (line in Coconut source)
+            _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #270 (line in Coconut source)
+        _coconut_case_match_check_3 = True  #270 (line in Coconut source)
+        if _coconut_case_match_check_3:  #270 (line in Coconut source)
+            _coconut_case_match_check_3 = False  #270 (line in Coconut source)
+            if not _coconut_case_match_check_3:  #270 (line in Coconut source)
+                if _coconut_case_match_to_3 == "false":  #270 (line in Coconut source)
+                    _coconut_case_match_check_3 = True  #270 (line in Coconut source)
 
-            if not _coconut_case_match_check_3:  #268 (line in Coconut source)
-                if _coconut_case_match_to_3 == "no":  #268 (line in Coconut source)
-                    _coconut_case_match_check_3 = True  #268 (line in Coconut source)
+            if not _coconut_case_match_check_3:  #270 (line in Coconut source)
+                if _coconut_case_match_to_3 == "no":  #270 (line in Coconut source)
+                    _coconut_case_match_check_3 = True  #270 (line in Coconut source)
 
-            if not _coconut_case_match_check_3:  #268 (line in Coconut source)
-                if _coconut_case_match_to_3 == "f":  #268 (line in Coconut source)
-                    _coconut_case_match_check_3 = True  #268 (line in Coconut source)
+            if not _coconut_case_match_check_3:  #270 (line in Coconut source)
+                if _coconut_case_match_to_3 == "f":  #270 (line in Coconut source)
+                    _coconut_case_match_check_3 = True  #270 (line in Coconut source)
 
-            if not _coconut_case_match_check_3:  #268 (line in Coconut source)
-                if _coconut_case_match_to_3 == "n":  #268 (line in Coconut source)
-                    _coconut_case_match_check_3 = True  #268 (line in Coconut source)
+            if not _coconut_case_match_check_3:  #270 (line in Coconut source)
+                if _coconut_case_match_to_3 == "n":  #270 (line in Coconut source)
+                    _coconut_case_match_check_3 = True  #270 (line in Coconut source)
 
-        if _coconut_case_match_check_3 is True:  #268 (line in Coconut source)
-            return _coconut_tail_call_of(Right)(False)  #268 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(f"Unable to parse {_quoted(text)} as a boolean")  #269 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(flag)  #264 (line in Coconut source)
+        if _coconut_case_match_check_3 is True:  #270 (line in Coconut source)
+            return _coconut_tail_call_of(Right)(False)  #270 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"Unable to parse {_quoted(text)} as a boolean")  #271 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #272 (line in Coconut source)
-
-@_coconut_tco  #277 (line in Coconut source)
-def listWithSeparator(  #272 (line in Coconut source)
-    separator: str,  #273 (line in Coconut source)
-    parse: _coconut.typing.Callable[[str], Either[str, _coconut_typevar_A_12]],  #274 (line in Coconut source)
-    text: str  #275 (line in Coconut source)
-    ) -> Either[str, T.List[_coconut_typevar_A_12]]:  #276 (line in Coconut source)
-    """listWithSeparator :: IsList l => Text -> (Text -> Either String (Item l)) -> Text -> Either String l"""  #277 (line in Coconut source)
-    return _coconut_tail_call_of(_all)([parse(item.strip()) for item in text.split(separator)])  #278 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(flag)  #266 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listWithSeparator)  #272 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #274 (line in Coconut source)
+
+@_coconut_tco  #279 (line in Coconut source)
+def listWithSeparator(  #274 (line in Coconut source)
+    separator: str,  #275 (line in Coconut source)
+    parse: _coconut.typing.Callable[[str], Either[str, _coconut_typevar_A_12]],  #276 (line in Coconut source)
+    text: str  #277 (line in Coconut source)
+    ) -> Either[str, T.List[_coconut_typevar_A_12]]:  #278 (line in Coconut source)
+    """listWithSeparator :: IsList l => Text -> (Text -> Either String (Item l)) -> Text -> Either String l"""  #279 (line in Coconut source)
+    return _coconut_tail_call_of(_all)([parse(item.strip()) for item in text.split(separator)])  #280 (line in Coconut source)
 
 
-__all__ = [  #281 (line in Coconut source)
-    "IniParser",  #282 (line in Coconut source)
-    "SectionParser",  #283 (line in Coconut source)
-    "parseIniFile",  #284 (line in Coconut source)
-    "section",  #285 (line in Coconut source)
-    "sections",  #286 (line in Coconut source)
-    "sectionOf",  #287 (line in Coconut source)
-    "sectionsOf",  #288 (line in Coconut source)
-    "sectionMb",  #289 (line in Coconut source)
-    "sectionDef",  #290 (line in Coconut source)
-    "field",  #291 (line in Coconut source)
-    "fieldOf",  #292 (line in Coconut source)
-    "fieldMb",  #293 (line in Coconut source)
-    "fieldMbOf",  #294 (line in Coconut source)
-    "fieldDef",  #295 (line in Coconut source)
-    "fieldDefOf",  #296 (line in Coconut source)
-    "fieldFlag",  #297 (line in Coconut source)
-    "fieldFlagDef",  #298 (line in Coconut source)
-    "readable",  #299 (line in Coconut source)
-    "number",  #300 (line in Coconut source)
-    "string",  #301 (line in Coconut source)
-    "flag",  #302 (line in Coconut source)
-    "listWithSeparator"]  #303 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listWithSeparator)  #274 (line in Coconut source)
+
+
+__all__ = [  #283 (line in Coconut source)
+    "IniParser",  #284 (line in Coconut source)
+    "SectionParser",  #285 (line in Coconut source)
+    "parseIniFile",  #286 (line in Coconut source)
+    "section",  #287 (line in Coconut source)
+    "sections",  #288 (line in Coconut source)
+    "sectionOf",  #289 (line in Coconut source)
+    "sectionsOf",  #290 (line in Coconut source)
+    "sectionMb",  #291 (line in Coconut source)
+    "sectionDef",  #292 (line in Coconut source)
+    "field",  #293 (line in Coconut source)
+    "fieldOf",  #294 (line in Coconut source)
+    "fieldMb",  #295 (line in Coconut source)
+    "fieldMbOf",  #296 (line in Coconut source)
+    "fieldDef",  #297 (line in Coconut source)
+    "fieldDefOf",  #298 (line in Coconut source)
+    "fieldFlag",  #299 (line in Coconut source)
+    "fieldFlagDef",  #300 (line in Coconut source)
+    "readable",  #301 (line in Coconut source)
+    "number",  #302 (line in Coconut source)
+    "string",  #303 (line in Coconut source)
+    "flag",  #304 (line in Coconut source)
+    "listWithSeparator"]  #305 (line in Coconut source)

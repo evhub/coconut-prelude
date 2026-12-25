@@ -89,6 +89,7 @@ def _kept[**P, K, V](func: (**P) -> T.Mapping[K, V]) -> (**P) -> MonoidalMap[K, 
     def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> MonoidalMap[K, V] = (
         MonoidalMap(func(*args, **kwargs))
     )
+
     return with_monoidal
 
 

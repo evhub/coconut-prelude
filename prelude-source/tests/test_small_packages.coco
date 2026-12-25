@@ -142,6 +142,7 @@ def test_fix_with_effects() -> None:
     def positive(layer: T.Any) -> Maybe[int] = (
         Just(value(layer)) if value(layer) > 0 else nothing
     )
+
     assert (
         foldFixM(positive, three()) == Just(3)
         and foldFixM(positive, Fix(Add(Fix(Lit(0)), Fix(Lit(2))))) == nothing

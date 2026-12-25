@@ -75,15 +75,27 @@ def test_match() -> None:
 
 def test_decompile() -> None:
     cases = {
-        "[*]": "[*]", "[.]": "[.]", "**[/]": "[.]", "x[.]": "x.", "[^~-]": "[^~-]", "[^!-]": "[^!-]", "/[a.]": "/a",
-        "/[.!^]": "/[/^!]", "[/!^]": "[/^!]", "<->[0-9]<->": "[0-9][0-9]<->", "a**/**/b": "a**/b", "[cab]": "[a-c]",
+        "[*]": "[*]",
+        "[.]": "[.]",
+        "**[/]": "[.]",
+        "x[.]": "x.",
+        "[^~-]": "[^~-]",
+        "[^!-]": "[^!-]",
+        "/[a.]": "/a",
+        "/[.!^]": "/[/^!]",
+        "[/!^]": "[/^!]",
+        "<->[0-9]<->": "[0-9][0-9]<->",
+        "a**/**/b": "a**/b",
+        "[cab]": "[a-c]",
         "<007->": "<7->", "[[:digit:]a-f]": "[0-9a-f]",
     }
     assert {pattern: decompile(\compile(pattern)) for pattern in cases} == cases
     assert show(\compile("a*")) == 'compile "a*"' and read('compile "a*"') == \compile(
         "a*"
     )
-    assert [\compile(decompile(\compile(p))) for p in cases] == [\compile(p) for p in cases]
+    assert [\compile(decompile(\compile(p))) for p in cases] == [
+        \compile(p) for p in cases
+    ]
 
 
 def test_compile_options() -> None:
@@ -115,18 +127,36 @@ def test_primitive() -> None:
 
 
 def test_simplify() -> None:
-    cases = {"./a": "a", ".//./a//b": "a/b", "a/././b/*": "a/b/*", "*": "*", ".a/b": ".a/b", "a/.": "a/."}
-    assert {pattern: decompile(simplify(\compile(pattern))) for pattern in cases} == cases
+    cases = {
+        "./a": "a",
+        ".//./a//b": "a/b",
+        "a/././b/*": "a/b/*",
+        "*": "*",
+        ".a/b": ".a/b",
+        "a/.": "a/.",
+    }
+    assert (
+        {pattern: decompile(simplify(\compile(pattern))) for pattern in cases} == cases
+    )
 
 
 def test_common_directory() -> None:
     cases = {
-        "[.]/*": ("", "[.]"), "foo/[.]bar/*": ("", "[.]"), "[.]foo/bar/*": ("", "[.]foo/bar/*"),
-        "foo.bar/baz/*": ("foo.bar/baz/", "*"), "[f]oo[.]/bar/*": ("foo./bar/", "*"), ".[.]/foo/*": ("../foo/", "*"),
+        "[.]/*": ("", "[.]"),
+        "foo/[.]bar/*": ("", "[.]"),
+        "[.]foo/bar/*": ("", "[.]foo/bar/*"),
+        "foo.bar/baz/*": ("foo.bar/baz/", "*"),
+        "[f]oo[.]/bar/*": ("foo./bar/", "*"),
+        ".[.]/foo/*": ("../foo/", "*"),
         "/usr/lib*": ("/usr/", "lib*"), "a/b": ("a/", "b"),
     }
-    assert {p: commonDirectory(p) for p in cases} == {p: (d, \compile(r)) for p, (d, r) in cases.items()}
-    assert [literal(d) <> r == \compile(p) for p in cases for d, r in [commonDirectory(p)]] == [True] * len(cases)
+    assert {p: commonDirectory(p) for p in cases} == {
+        p: (d, \compile(r)) for p, (d, r) in cases.items()
+    }
+    assert (
+        [literal(d) <> r == \compile(p) for p in cases for d, r in [commonDirectory(p)]]
+        == [True] * len(cases)
+    )
 
 
 def _tree(tmp_path: Path) -> None:
@@ -180,7 +210,9 @@ def test_glob(tmp_path: Path, monkeypatch: T.Any) -> None:
     # the separators are as they are in the pattern
     cases: T.Dict[(str; str), T.List[str]] = {
         ("System", "*//Glob///[U]*.hs"): ["System/FilePath//Glob///Utils.hs"],
-        ("System", "**//[GU]*.hs"): ["System/FilePath//Glob.hs", "System/FilePath/Glob//Utils.hs"],
+        ("System", "**//[GU]*.hs"): [
+            "System/FilePath//Glob.hs", "System/FilePath/Glob//Utils.hs"
+        ],
         ("System", "File**/"): ["System/FilePath/"],
         ("System", "File**///"): ["System/FilePath///"],
         ("System", "File*/"): ["System/FilePath/"],

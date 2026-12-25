@@ -465,7 +465,9 @@ def _in_history[S](
     def look(editor: Editor) -> (CmdM[Maybe[S]]; Editor) =
         turn = _reversed if forward else ident
         match find(listSave(state), turn(editor.history)):
-            case Just((found, log)) = (Result(Just(found)), editor._replace(history=turn(log)))
+            case Just((found, log)) = (
+                Result(Just(found)), editor._replace(history=turn(log))
+            )
             case Nothing() = (Result(Nothing()), editor)
 
     return Edit(look)
@@ -518,6 +520,7 @@ data SearchMode(searchTerm: Graphemes, foundHistory: InsertMode, forward: bool):
     """
     data SearchMode = SearchMode {searchTerm :: [Grapheme], foundHistory :: InsertMode, direction :: Direction}
     """
+
     def beforeCursor(
         self,
         prefix: Prefix,

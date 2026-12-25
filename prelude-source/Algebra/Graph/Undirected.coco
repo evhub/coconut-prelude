@@ -29,6 +29,7 @@ data Graph[A](expression: _G.Graph[A]) from Monadic[A], Algebraic:
     """
     newtype Graph a = UG (G.Graph a)
     """
+
     def __overlay__(self, other: T.Any) -> T.Any = Graph(
         _G.overlay(self.expression, other.expression)
     )

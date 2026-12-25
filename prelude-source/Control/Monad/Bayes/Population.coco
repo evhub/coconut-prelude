@@ -32,6 +32,7 @@ data PopulationT[A](run: Measure[Particles[A]]) from Monadic[A]:
     -- a model whose results are several, with weights. What's bound to it is
     --  done for each of them
     """
+
     @staticmethod
     def __pure__[B](x: B) -> PopulationT[B] = PopulationT(
         Measure.__pure__([(x, Log(0.0))])

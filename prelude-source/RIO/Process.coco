@@ -102,6 +102,7 @@ class ExecutableNotFound(ProcessException):
 
 class ExecutableNotFoundAt(ProcessException):
     """ExecutableNotFoundAt :: FilePath -> ProcessException"""
+
     def __str__(self) -> str = (
         f"Did not find executable at specified path: {self.args[0]}"
     )
@@ -109,6 +110,7 @@ class ExecutableNotFoundAt(ProcessException):
 
 class PathsInvalidInPath(ProcessException):
     """PathsInvalidInPath :: [FilePath] -> ProcessException"""
+
     def __str__(self) -> str = "\n".join([
         "Would need to add some paths to the PATH environment variable to continue, but they would be invalid "
         + f"because they contain a {show(_os.pathsep)}.",

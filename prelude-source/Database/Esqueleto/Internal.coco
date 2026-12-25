@@ -85,6 +85,7 @@ data SqlExpr[A](render: Render, tp: T.Any, simple: bool = True):
     --  operators with dots, whose other side can be a plain value:
     --  (p.age >=. 18) &&. (p.name !=. "Ann")
     """
+
     def __sqlCompare__(
         self,
         op: PersistFilter,
@@ -596,7 +597,16 @@ def case_(cases: (T.Any; T.Any)[], otherwise: T.Any) -> SqlExpr[T.Any] =
         _raw("WHEN"), _in_parens(_expr(cond)), _raw("THEN"), _in_parens(_expr(result))
     )]
     SqlExpr(
-        _all_of(" ", [_raw("CASE"), *parts, _raw("ELSE"), _in_parens(_expr(otherwise)), _raw("END")]),
+        _all_of(
+            " ",
+            [
+                _raw("CASE"),
+                *parts,
+                _raw("ELSE"),
+                _in_parens(_expr(otherwise)),
+                _raw("END"),
+            ],
+        ),
         _expr(cases[0][1]).tp if cases else _expr(otherwise).tp,
     )
 
@@ -1109,10 +1119,15 @@ def _labels(result: T.Any) -> T.List[(str; Render)] =
 def _refs_to(table_name: str, x: T.Any, start: int = 1) -> T.Any =
     """The results of a query that's a table, to the one around it."""
     match x:
-        case ref `isinstance` EntityRef = EntityRef(ref._entity, table_name, f"v{start}_", ref._nullable)
-        case expr `isinstance` SqlExpr = SqlExpr(_column(table_name, f"v{start}"), expr.tp)
+        case ref `isinstance` EntityRef = EntityRef(
+            ref._entity, table_name, f"v{start}_", ref._nullable
+        )
+        case expr `isinstance` SqlExpr = SqlExpr(
+            _column(table_name, f"v{start}"), expr.tp
+        )
         case _ if type(x) in (tuple, list) = tuple(
-            _refs_to(table_name, y, n) for n, y in zip(scan((+), [len(_leaves(y)) for y in x], start), x)
+            _refs_to(table_name, y, n)
+            for n, y in zip(scan((+), [len(_leaves(y)) for y in x], start), x)
         )
         case _ = _refs_to(table_name, val(x), start)
 

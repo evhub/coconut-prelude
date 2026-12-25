@@ -188,7 +188,9 @@ def test_pipes_prelude() -> None:
         (P.tee(P.take(2) >-> P.drain), [1, 2]),
         (P.tee(P.drain), [1, 2, 3, 4]),
     ]
-    assert [run(p, [1, 2, 3, 4]) for p, _ in cases] == [expected for _, expected in cases]
+    assert [run(p, [1, 2, 3, 4]) for p, _ in cases] == [
+        expected for _, expected in cases
+    ]
     assert run(P.concat, [[1], [], [2, 3]]) == [1, 2, 3]
     assert run(P.read, ["1", "x", "[2]"]) == [1, [2]]
     assert run(P.sequence, [pure(1), pure(2)]) == [1, 2]

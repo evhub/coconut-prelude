@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5f1ff02
+# __coconut_hash__ = 0x32ad9f8e
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Brick/Widgets/List.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -40,8 +40,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -54,8 +59,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -93,7 +101,7 @@ else:  #8 (line in Coconut source)
     try:  #8 (line in Coconut source)
         T = _coconut.typing  #8 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #8 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #8 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #8 (line in Coconut source)
 
 from prelude.base.classes import fmap  #10 (line in Coconut source)
 from prelude.base.classes import pure  #10 (line in Coconut source)
@@ -169,7 +177,7 @@ if TYPE_CHECKING:  #38 (line in Coconut source)
         def listScrollWrap(self) -> 'bool':  #38 (line in Coconut source)
             raise _coconut.NotImplementedError()  #38 (line in Coconut source)
 else:  #38 (line in Coconut source)
-    class _coconut_data_fields_List(_coconut.typing.NamedTuple("List", [("listElements", 'T.Tuple[_coconut_typevar_E_0, ...]'), ("listSelected", 'Maybe[int]'), ("listName", '_coconut_typevar_N_0'), ("listItemHeight", 'int'), ("listScrollWrap", 'bool')]), _coconut.typing.Generic[_coconut_typevar_N_0, _coconut_typevar_E_0]):  #38 (line in Coconut source)
+    class _coconut_data_fields_List(_coconut.NamedTuple("List", [("listElements", 'T.Tuple[_coconut_typevar_E_0, ...]'), ("listSelected", 'Maybe[int]'), ("listName", '_coconut_typevar_N_0'), ("listItemHeight", 'int'), ("listScrollWrap", 'bool')]), _coconut.typing.Generic[_coconut_typevar_N_0, _coconut_typevar_E_0]):  #38 (line in Coconut source)
         __slots__ = ()  #38 (line in Coconut source)
 class List(_coconut_data_fields_List[_coconut_typevar_N_0, _coconut_typevar_E_0], _coconut.typing.Generic[_coconut_typevar_N_0, _coconut_typevar_E_0]):  #38 (line in Coconut source)
     """
@@ -186,9 +194,9 @@ class List(_coconut_data_fields_List[_coconut_typevar_N_0, _coconut_typevar_E_0]
     def __rmul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #38 (line in Coconut source)
     def __eq__(self, other):  #38 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #38 (line in Coconut source)
     def __hash__(self):  #38 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #38 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #38 (line in Coconut source)
     if not TYPE_CHECKING:  #38 (line in Coconut source)
         listElements: T.Tuple[_coconut_typevar_E_0, ...]  #38 (line in Coconut source)
         listSelected: Maybe[int]  #38 (line in Coconut source)
@@ -232,7 +240,7 @@ class List(_coconut_data_fields_List[_coconut_typevar_N_0, _coconut_typevar_E_0]
         return _coconut_tail_call_of((fmap))(lambda elements: List(elements, *self[1:]), traverse(func, self.listElements))  #60 (line in Coconut source)
 
 
-#: listElementsL, listSelectedL, listNameL, listItemHeightL, listScrollWrapL :: Lens'
+    #: listElementsL, listSelectedL, listNameL, listItemHeightL, listScrollWrapL :: Lens'
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('listElements', 'listSelected', 'listName', 'listItemHeight', 'listScrollWrap'))  #60 (line in Coconut source)
 
@@ -256,7 +264,7 @@ def list_(name: _coconut_typevar_N_1, elements: _coconut.typing.Iterable[_coconu
     _coconut_where_everything_0 = tuple(elements)  #81 (line in Coconut source)
 
 
-# Events:
+    # Events:
 
 
     return List(  #78 (line in Coconut source)
@@ -295,7 +303,7 @@ def handleListEvent(event: Event) -> EventM[T.Any, List[T.Any, T.Any], Unit]:  #
                 if _coconut_match_temp_3 is not None:  #98 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #98 (line in Coconut source)
     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #98 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KUp(), ()) = _modified(listMoveUp)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #98 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KUp(), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #98 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #98 (line in Coconut source)
         return _coconut_tail_call_of(_modified)(listMoveUp)  #98 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #99 (line in Coconut source)
@@ -314,7 +322,7 @@ def handleListEvent(event: Event) -> EventM[T.Any, List[T.Any, T.Any], Unit]:  #
                         if _coconut_match_temp_7 is not None:  #99 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #99 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #99 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KDown(), ()) = _modified(listMoveDown)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #99 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KDown(), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #99 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #99 (line in Coconut source)
             return _coconut_tail_call_of(_modified)(listMoveDown)  #99 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #100 (line in Coconut source)
@@ -331,7 +339,7 @@ def handleListEvent(event: Event) -> EventM[T.Any, List[T.Any, T.Any], Unit]:  #
                         if _coconut_match_temp_11 is not None:  #100 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #100 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types)):  #100 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KHome(), ()) = _modified(listMoveToBeginning)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #100 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KHome(), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #100 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #100 (line in Coconut source)
             return _coconut_tail_call_of(_modified)(listMoveToBeginning)  #100 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #101 (line in Coconut source)
@@ -348,7 +356,7 @@ def handleListEvent(event: Event) -> EventM[T.Any, List[T.Any, T.Any], Unit]:  #
                         if _coconut_match_temp_15 is not None:  #101 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #101 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_14, _coconut.str_like_types)):  #101 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KEnd(), ()) = _modified(listMoveToEnd)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #101 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KEnd(), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #101 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #101 (line in Coconut source)
             return _coconut_tail_call_of(_modified)(listMoveToEnd)  #101 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #102 (line in Coconut source)
@@ -365,7 +373,7 @@ def handleListEvent(event: Event) -> EventM[T.Any, List[T.Any, T.Any], Unit]:  #
                         if _coconut_match_temp_19 is not None:  #102 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #102 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_18, _coconut.str_like_types)):  #102 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KPageDown(), ()) = listMovePageDown\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #102 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KPageDown(), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #102 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #102 (line in Coconut source)
             return listMovePageDown  #102 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #103 (line in Coconut source)
@@ -382,7 +390,7 @@ def handleListEvent(event: Event) -> EventM[T.Any, List[T.Any, T.Any], Unit]:  #
                         if _coconut_match_temp_23 is not None:  #103 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #103 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_22, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_22, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_22, _coconut.str_like_types)):  #103 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KPageUp(), ()) = listMovePageUp\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #103 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KPageUp(), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #103 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #103 (line in Coconut source)
             return listMovePageUp  #103 (line in Coconut source)
     return _coconut_tail_call_of(pure)(())  #104 (line in Coconut source)
@@ -415,7 +423,7 @@ def handleListEventVi(  #107 (line in Coconut source)
                 if (_coconut_match_temp_27 is not None) and (_coconut_match_temp_27[0] == "k"):  #117 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #117 (line in Coconut source)
     if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_26, _coconut.str_like_types)):  #117 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("k"), ()) = _modified(listMoveUp)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #117 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("k"), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #117 (line in Coconut source)
     if _coconut_case_match_check_1 is True:  #117 (line in Coconut source)
         return _coconut_tail_call_of(_modified)(listMoveUp)  #117 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #118 (line in Coconut source)
@@ -434,7 +442,7 @@ def handleListEventVi(  #107 (line in Coconut source)
                         if (_coconut_match_temp_31 is not None) and (_coconut_match_temp_31[0] == "j"):  #118 (line in Coconut source)
                             _coconut_case_match_check_1 = True  #118 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_30, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_30, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_30, _coconut.str_like_types)):  #118 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("j"), ()) = _modified(listMoveDown)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #118 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("j"), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #118 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #118 (line in Coconut source)
             return _coconut_tail_call_of(_modified)(listMoveDown)  #118 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #119 (line in Coconut source)
@@ -451,7 +459,7 @@ def handleListEventVi(  #107 (line in Coconut source)
                         if (_coconut_match_temp_35 is not None) and (_coconut_match_temp_35[0] == "g"):  #119 (line in Coconut source)
                             _coconut_case_match_check_1 = True  #119 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_34, _coconut.str_like_types)):  #119 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("g"), ()) = _modified(listMoveToBeginning)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #119 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("g"), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #119 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #119 (line in Coconut source)
             return _coconut_tail_call_of(_modified)(listMoveToBeginning)  #119 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #120 (line in Coconut source)
@@ -468,7 +476,7 @@ def handleListEventVi(  #107 (line in Coconut source)
                         if (_coconut_match_temp_39 is not None) and (_coconut_match_temp_39[0] == "G"):  #120 (line in Coconut source)
                             _coconut_case_match_check_1 = True  #120 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_38, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_38, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_38, _coconut.str_like_types)):  #120 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("G"), ()) = _modified(listMoveToEnd)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #120 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("G"), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #120 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #120 (line in Coconut source)
             return _coconut_tail_call_of(_modified)(listMoveToEnd)  #120 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #121 (line in Coconut source)
@@ -488,7 +496,7 @@ def handleListEventVi(  #107 (line in Coconut source)
                             if _coconut_match_temp_45 is not None:  #121 (line in Coconut source)
                                 _coconut_case_match_check_1 = True  #121 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_42, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_42, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_42, _coconut.str_like_types)):  #121 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("f"), (MCtrl(),)) = listMovePageDown\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #121 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("f"), (MCtrl(),))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #121 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #121 (line in Coconut source)
             return listMovePageDown  #121 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #122 (line in Coconut source)
@@ -508,7 +516,7 @@ def handleListEventVi(  #107 (line in Coconut source)
                             if _coconut_match_temp_51 is not None:  #122 (line in Coconut source)
                                 _coconut_case_match_check_1 = True  #122 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_48, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_48, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_48, _coconut.str_like_types)):  #122 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("b"), (MCtrl(),)) = listMovePageUp\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #122 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("b"), (MCtrl(),))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #122 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #122 (line in Coconut source)
             return listMovePageUp  #122 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #123 (line in Coconut source)
@@ -528,7 +536,7 @@ def handleListEventVi(  #107 (line in Coconut source)
                             if _coconut_match_temp_57 is not None:  #123 (line in Coconut source)
                                 _coconut_case_match_check_1 = True  #123 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_54, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_54, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_54, _coconut.str_like_types)):  #123 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("d"), (MCtrl(),)) = listMoveByPages(0.5)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #123 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("d"), (MCtrl(),))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #123 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #123 (line in Coconut source)
             return _coconut_tail_call_of(listMoveByPages)(0.5)  #123 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #124 (line in Coconut source)
@@ -548,7 +556,7 @@ def handleListEventVi(  #107 (line in Coconut source)
                             if _coconut_match_temp_63 is not None:  #124 (line in Coconut source)
                                 _coconut_case_match_check_1 = True  #124 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_60, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_60, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_60, _coconut.str_like_types)):  #124 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("u"), (MCtrl(),)) = listMoveByPages(-0.5)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #124 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("u"), (MCtrl(),))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #124 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #124 (line in Coconut source)
             return _coconut_tail_call_of(listMoveByPages)(-0.5)  #124 (line in Coconut source)
     return _coconut_tail_call_of(fallback)(event)  #125 (line in Coconut source)
@@ -588,7 +596,7 @@ async def listMoveByPages(pages: float) -> EventM[T.Any, List[T.Any, T.Any], Uni
             return pure(())  #138 (line in Coconut source)
 
 
-#: listMovePageUp, listMovePageDown :: (Foldable t, Splittable t, Ord n) => EventM n (GenericList n t e) ()
+    #: listMovePageUp, listMovePageDown :: (Foldable t, Splittable t, Ord n) => EventM n (GenericList n t e) ()
     if _coconut_case_match_check_2 is False:  #132 (line in Coconut source)
         if TYPE_CHECKING:  #132 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #132 (line in Coconut source)
@@ -633,7 +641,7 @@ _coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_var
 @_coconut_tco  #158 (line in Coconut source)
 def listMoveBy(amount: int, entries: List[_coconut_typevar_N_3, _coconut_typevar_E_3]) -> List[_coconut_typevar_N_3, _coconut_typevar_E_3]:  #157 (line in Coconut source)
     """listMoveBy :: (Foldable t, Splittable t) => Int -> GenericList n t e -> GenericList n t e"""  #158 (line in Coconut source)
-    _coconut_where_size_1 = len(entries.listElements)  #165 (line in Coconut source)
+    _coconut_where_size_1 = len(entries.listElements)  #168 (line in Coconut source)
 
 
     _coconut_case_match_to_3 = entries.listSelected  #159 (line in Coconut source)
@@ -651,16 +659,18 @@ def listMoveBy(amount: int, entries: List[_coconut_typevar_N_3, _coconut_typevar
         i = _coconut_match_set_name_i  #160 (line in Coconut source)
     if _coconut_case_match_check_3 is True:  #160 (line in Coconut source)
         return _coconut_tail_call_of(listMoveTo)(  #160 (line in Coconut source)
-            (i + amount) % max(1, _coconut_where_size_1) if entries.listScrollWrap else max(0, i + amount), entries)  #161 (line in Coconut source)
-    if _coconut_case_match_check_3 is False:  #163 (line in Coconut source)
-        if TYPE_CHECKING:  #163 (line in Coconut source)
-            _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #163 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_3, Nothing):  #163 (line in Coconut source)
-            _coconut_match_temp_67 = _coconut_match_fields(_coconut_case_match_to_3, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #163 (line in Coconut source)
-            if _coconut_match_temp_67 is not None:  #163 (line in Coconut source)
-                _coconut_case_match_check_3 = True  #163 (line in Coconut source)
-        if _coconut_case_match_check_3 is True:  #163 (line in Coconut source)
-            return _coconut_tail_call_of(listMoveTo)(0 if amount > 0 else max(0, _coconut_where_size_1 - 1), entries)  #163 (line in Coconut source)
+            (i + amount) % max(1, _coconut_where_size_1) if entries.listScrollWrap else max(  #161 (line in Coconut source)
+                0, i + amount),  #162 (line in Coconut source)
+            entries)  #164 (line in Coconut source)
+    if _coconut_case_match_check_3 is False:  #166 (line in Coconut source)
+        if TYPE_CHECKING:  #166 (line in Coconut source)
+            _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #166 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_3, Nothing):  #166 (line in Coconut source)
+            _coconut_match_temp_67 = _coconut_match_fields(_coconut_case_match_to_3, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #166 (line in Coconut source)
+            if _coconut_match_temp_67 is not None:  #166 (line in Coconut source)
+                _coconut_case_match_check_3 = True  #166 (line in Coconut source)
+        if _coconut_case_match_check_3 is True:  #166 (line in Coconut source)
+            return _coconut_tail_call_of(listMoveTo)(0 if amount > 0 else max(0, _coconut_where_size_1 - 1), entries)  #166 (line in Coconut source)
     if _coconut_case_match_check_3 is False:  #159 (line in Coconut source)
         if TYPE_CHECKING:  #159 (line in Coconut source)
             _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #159 (line in Coconut source)
@@ -676,457 +686,461 @@ def listMoveBy(amount: int, entries: List[_coconut_typevar_N_3, _coconut_typevar
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(listMoveBy)  #157 (line in Coconut source)
 
 
-_coconut_typevar_N_4 = _coconut.typing.TypeVar("_coconut_typevar_N_4", infer_variance=True)  #168 (line in Coconut source)
-_coconut_typevar_E_4 = _coconut.typing.TypeVar("_coconut_typevar_E_4", infer_variance=True)  #168 (line in Coconut source)
+_coconut_typevar_N_4 = _coconut.typing.TypeVar("_coconut_typevar_N_4", infer_variance=True)  #171 (line in Coconut source)
+_coconut_typevar_E_4 = _coconut.typing.TypeVar("_coconut_typevar_E_4", infer_variance=True)  #171 (line in Coconut source)
 
-@_coconut_tco  #169 (line in Coconut source)
-def listMoveUp(entries: List[_coconut_typevar_N_4, _coconut_typevar_E_4]) -> List[_coconut_typevar_N_4, _coconut_typevar_E_4]:  #168 (line in Coconut source)
-    """listMoveUp :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""  #169 (line in Coconut source)
-    return _coconut_tail_call_of(listMoveBy)(-1, entries)  #170 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listMoveUp)  #168 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
+def listMoveUp(entries: List[_coconut_typevar_N_4, _coconut_typevar_E_4]) -> List[_coconut_typevar_N_4, _coconut_typevar_E_4]:  #171 (line in Coconut source)
+    """listMoveUp :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""  #172 (line in Coconut source)
+    return _coconut_tail_call_of(listMoveBy)(-1, entries)  #173 (line in Coconut source)
 
 
-_coconut_typevar_N_5 = _coconut.typing.TypeVar("_coconut_typevar_N_5", infer_variance=True)  #173 (line in Coconut source)
-_coconut_typevar_E_5 = _coconut.typing.TypeVar("_coconut_typevar_E_5", infer_variance=True)  #173 (line in Coconut source)
-
-@_coconut_tco  #174 (line in Coconut source)
-def listMoveDown(entries: List[_coconut_typevar_N_5, _coconut_typevar_E_5]) -> List[_coconut_typevar_N_5, _coconut_typevar_E_5]:  #173 (line in Coconut source)
-    """listMoveDown :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""  #174 (line in Coconut source)
-    return _coconut_tail_call_of(listMoveBy)(1, entries)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listMoveUp)  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listMoveDown)  #173 (line in Coconut source)
+_coconut_typevar_N_5 = _coconut.typing.TypeVar("_coconut_typevar_N_5", infer_variance=True)  #176 (line in Coconut source)
+_coconut_typevar_E_5 = _coconut.typing.TypeVar("_coconut_typevar_E_5", infer_variance=True)  #176 (line in Coconut source)
+
+@_coconut_tco  #177 (line in Coconut source)
+def listMoveDown(entries: List[_coconut_typevar_N_5, _coconut_typevar_E_5]) -> List[_coconut_typevar_N_5, _coconut_typevar_E_5]:  #176 (line in Coconut source)
+    """listMoveDown :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""  #177 (line in Coconut source)
+    return _coconut_tail_call_of(listMoveBy)(1, entries)  #178 (line in Coconut source)
 
 
-_coconut_typevar_N_6 = _coconut.typing.TypeVar("_coconut_typevar_N_6", infer_variance=True)  #178 (line in Coconut source)
-_coconut_typevar_E_6 = _coconut.typing.TypeVar("_coconut_typevar_E_6", infer_variance=True)  #178 (line in Coconut source)
-
-@_coconut_tco  #179 (line in Coconut source)
-def listMoveToBeginning(entries: List[_coconut_typevar_N_6, _coconut_typevar_E_6]) -> List[_coconut_typevar_N_6, _coconut_typevar_E_6]:  #178 (line in Coconut source)
-    """listMoveToBeginning :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""  #179 (line in Coconut source)
-    return _coconut_tail_call_of(listMoveTo)(0, entries)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listMoveDown)  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listMoveToBeginning)  #178 (line in Coconut source)
+_coconut_typevar_N_6 = _coconut.typing.TypeVar("_coconut_typevar_N_6", infer_variance=True)  #181 (line in Coconut source)
+_coconut_typevar_E_6 = _coconut.typing.TypeVar("_coconut_typevar_E_6", infer_variance=True)  #181 (line in Coconut source)
+
+@_coconut_tco  #182 (line in Coconut source)
+def listMoveToBeginning(entries: List[_coconut_typevar_N_6, _coconut_typevar_E_6]) -> List[_coconut_typevar_N_6, _coconut_typevar_E_6]:  #181 (line in Coconut source)
+    """listMoveToBeginning :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""  #182 (line in Coconut source)
+    return _coconut_tail_call_of(listMoveTo)(0, entries)  #183 (line in Coconut source)
 
 
-_coconut_typevar_N_7 = _coconut.typing.TypeVar("_coconut_typevar_N_7", infer_variance=True)  #183 (line in Coconut source)
-_coconut_typevar_E_7 = _coconut.typing.TypeVar("_coconut_typevar_E_7", infer_variance=True)  #183 (line in Coconut source)
-
-@_coconut_tco  #184 (line in Coconut source)
-def listMoveToEnd(entries: List[_coconut_typevar_N_7, _coconut_typevar_E_7]) -> List[_coconut_typevar_N_7, _coconut_typevar_E_7]:  #183 (line in Coconut source)
-    """listMoveToEnd :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""  #184 (line in Coconut source)
-    return _coconut_tail_call_of(listMoveTo)(max(0, len(entries.listElements) - 1), entries)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listMoveToBeginning)  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listMoveToEnd)  #183 (line in Coconut source)
+_coconut_typevar_N_7 = _coconut.typing.TypeVar("_coconut_typevar_N_7", infer_variance=True)  #186 (line in Coconut source)
+_coconut_typevar_E_7 = _coconut.typing.TypeVar("_coconut_typevar_E_7", infer_variance=True)  #186 (line in Coconut source)
+
+@_coconut_tco  #187 (line in Coconut source)
+def listMoveToEnd(entries: List[_coconut_typevar_N_7, _coconut_typevar_E_7]) -> List[_coconut_typevar_N_7, _coconut_typevar_E_7]:  #186 (line in Coconut source)
+    """listMoveToEnd :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""  #187 (line in Coconut source)
+    return _coconut_tail_call_of(listMoveTo)(max(0, len(entries.listElements) - 1), entries)  #188 (line in Coconut source)
 
 
-_coconut_typevar_N_8 = _coconut.typing.TypeVar("_coconut_typevar_N_8", infer_variance=True)  #188 (line in Coconut source)
-_coconut_typevar_E_8 = _coconut.typing.TypeVar("_coconut_typevar_E_8", infer_variance=True)  #188 (line in Coconut source)
-
-@_coconut_tco  #189 (line in Coconut source)
-def listMoveToElement(element: _coconut_typevar_E_8, entries: List[_coconut_typevar_N_8, _coconut_typevar_E_8]) -> List[_coconut_typevar_N_8, _coconut_typevar_E_8]:  #188 (line in Coconut source)
-    """listMoveToElement :: (Eq e, …) => e -> GenericList n t e -> GenericList n t e"""  #189 (line in Coconut source)
-    return _coconut_tail_call_of(listFindBy)((_coconut_complex_partial(_coconut.operator.eq, {1: element}, 2, ())), entries._replace(listSelected=nothing))  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listMoveToEnd)  #186 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listMoveToElement)  #188 (line in Coconut source)
+_coconut_typevar_N_8 = _coconut.typing.TypeVar("_coconut_typevar_N_8", infer_variance=True)  #191 (line in Coconut source)
+_coconut_typevar_E_8 = _coconut.typing.TypeVar("_coconut_typevar_E_8", infer_variance=True)  #191 (line in Coconut source)
+
+@_coconut_tco  #192 (line in Coconut source)
+def listMoveToElement(element: _coconut_typevar_E_8, entries: List[_coconut_typevar_N_8, _coconut_typevar_E_8]) -> List[_coconut_typevar_N_8, _coconut_typevar_E_8]:  #191 (line in Coconut source)
+    """listMoveToElement :: (Eq e, …) => e -> GenericList n t e -> GenericList n t e"""  #192 (line in Coconut source)
+    return _coconut_tail_call_of(listFindBy)((_coconut_complex_partial(_coconut.operator.eq, {1: element}, 2, ())), entries._replace(listSelected=nothing))  #193 (line in Coconut source)
 
 
-_coconut_typevar_N_9 = _coconut.typing.TypeVar("_coconut_typevar_N_9", infer_variance=True)  #193 (line in Coconut source)
-_coconut_typevar_E_9 = _coconut.typing.TypeVar("_coconut_typevar_E_9", infer_variance=True)  #193 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listMoveToElement)  #191 (line in Coconut source)
 
-def listFindBy(p: _coconut.typing.Callable[[_coconut_typevar_E_9], bool], entries: List[_coconut_typevar_N_9, _coconut_typevar_E_9]) -> List[_coconut_typevar_N_9, _coconut_typevar_E_9]:  #193 (line in Coconut source)
+
+_coconut_typevar_N_9 = _coconut.typing.TypeVar("_coconut_typevar_N_9", infer_variance=True)  #196 (line in Coconut source)
+_coconut_typevar_E_9 = _coconut.typing.TypeVar("_coconut_typevar_E_9", infer_variance=True)  #196 (line in Coconut source)
+
+def listFindBy(p: _coconut.typing.Callable[[_coconut_typevar_E_9], bool], entries: List[_coconut_typevar_N_9, _coconut_typevar_E_9]) -> List[_coconut_typevar_N_9, _coconut_typevar_E_9]:  #196 (line in Coconut source)
     """
     listFindBy :: (Foldable t, Splittable t) => (e -> Bool) -> GenericList n t e -> GenericList n t e
     -- the next one after what's selected, or from the start if there isn't one
-    """  #197 (line in Coconut source)
-    _coconut_where_start_0 = fromMaybe(-1, entries.listSelected) + 1  #203 (line in Coconut source)
-    _coconut_where_size_2 = len(entries.listElements)  #204 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    _coconut_where_start_0 = fromMaybe(-1, entries.listSelected) + 1  #206 (line in Coconut source)
+    _coconut_where_size_2 = len(entries.listElements)  #207 (line in Coconut source)
 
 
-    return next((  #198 (line in Coconut source)
-        entries._replace(listSelected=Just(n))  #199 (line in Coconut source)
-        for n in _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: range(_coconut_where_start_0, _coconut_where_size_2), lambda: range(0, min(_coconut_where_start_0, _coconut_where_size_2)))))  #200 (line in Coconut source)
-        if p(entries.listElements[n]))  #201 (line in Coconut source)
-        , entries)  #202 (line in Coconut source)
+    return next((  #201 (line in Coconut source)
+        entries._replace(listSelected=Just(n))  #202 (line in Coconut source)
+        for n in _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: range(_coconut_where_start_0, _coconut_where_size_2), lambda: range(0, min(_coconut_where_start_0, _coconut_where_size_2)))))  #203 (line in Coconut source)
+        if p(entries.listElements[n]))  #204 (line in Coconut source)
+        , entries)  #205 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listFindBy)  #193 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listFindBy)  #196 (line in Coconut source)
 
 
-_coconut_typevar_N_10 = _coconut.typing.TypeVar("_coconut_typevar_N_10", infer_variance=True)  #207 (line in Coconut source)
-_coconut_typevar_E_10 = _coconut.typing.TypeVar("_coconut_typevar_E_10", infer_variance=True)  #207 (line in Coconut source)
+_coconut_typevar_N_10 = _coconut.typing.TypeVar("_coconut_typevar_N_10", infer_variance=True)  #210 (line in Coconut source)
+_coconut_typevar_E_10 = _coconut.typing.TypeVar("_coconut_typevar_E_10", infer_variance=True)  #210 (line in Coconut source)
 
-def listFindFirst(p: _coconut.typing.Callable[[_coconut_typevar_E_10], bool], entries: List[_coconut_typevar_N_10, _coconut_typevar_E_10]) -> Maybe[(_coconut.typing.Tuple[int, _coconut_typevar_E_10])]:  #207 (line in Coconut source)
-    """listFindFirst :: (e -> Bool) -> GenericList n t e -> Maybe (Int, e)"""  #208 (line in Coconut source)
-    return next((Just((n, x)) for n, x in enumerate(entries.listElements) if p(x)), nothing)  #209 (line in Coconut source)
+def listFindFirst(p: _coconut.typing.Callable[[_coconut_typevar_E_10], bool], entries: List[_coconut_typevar_N_10, _coconut_typevar_E_10]) -> Maybe[(_coconut.typing.Tuple[int, _coconut_typevar_E_10])]:  #210 (line in Coconut source)
+    """listFindFirst :: (e -> Bool) -> GenericList n t e -> Maybe (Int, e)"""  #211 (line in Coconut source)
+    return next((Just((n, x)) for n, x in enumerate(entries.listElements) if p(x)), nothing)  #212 (line in Coconut source)
 
 
 # Looking at it, and changing it:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listFindFirst)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listFindFirst)  #210 (line in Coconut source)
 
 
-_coconut_typevar_N_11 = _coconut.typing.TypeVar("_coconut_typevar_N_11", infer_variance=True)  #215 (line in Coconut source)
-_coconut_typevar_E_11 = _coconut.typing.TypeVar("_coconut_typevar_E_11", infer_variance=True)  #215 (line in Coconut source)
+_coconut_typevar_N_11 = _coconut.typing.TypeVar("_coconut_typevar_N_11", infer_variance=True)  #218 (line in Coconut source)
+_coconut_typevar_E_11 = _coconut.typing.TypeVar("_coconut_typevar_E_11", infer_variance=True)  #218 (line in Coconut source)
 
-@_coconut_tco  #216 (line in Coconut source)
-def listSelectedElement(entries: List[_coconut_typevar_N_11, _coconut_typevar_E_11]) -> Maybe[(_coconut.typing.Tuple[int, _coconut_typevar_E_11])]:  #215 (line in Coconut source)
-    """listSelectedElement :: GenericList n t e -> Maybe (Int, e)"""  #216 (line in Coconut source)
-    _coconut_case_match_to_4 = entries.listSelected  #217 (line in Coconut source)
-    _coconut_case_match_check_4 = False  # type: _coconut.bool  #218 (line in Coconut source)
-    if TYPE_CHECKING:  #218 (line in Coconut source)
-        _coconut_match_set_name_i = _coconut_sentinel  #218 (line in Coconut source)
-        i = _coconut_sentinel  #218 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_4, Just):  #218 (line in Coconut source)
-        _coconut_match_temp_68 = _coconut_match_fields(_coconut_case_match_to_4, Just, 'Just', 1)  # type: _coconut_matched_fields  #218 (line in Coconut source)
-        if _coconut_match_temp_68 is not None:  #218 (line in Coconut source)
-            _coconut_match_set_name_i = _coconut_match_temp_68[0]  #218 (line in Coconut source)
-            _coconut_case_match_check_4 = True  #218 (line in Coconut source)
-    if _coconut_case_match_check_4:  #218 (line in Coconut source)
-        i = _coconut_match_set_name_i  #218 (line in Coconut source)
-    if _coconut_case_match_check_4 and not (i < len(entries.listElements)):  #218 (line in Coconut source)
-        _coconut_case_match_check_4 = False  #218 (line in Coconut source)
-    if _coconut_case_match_check_4 is True:  #218 (line in Coconut source)
-        if TYPE_CHECKING:  #218 (line in Coconut source)
-            assert i < len(entries.listElements)  #218 (line in Coconut source)
-        return _coconut_tail_call_of(Just)((i, entries.listElements[i]))  #218 (line in Coconut source)
-    return nothing  #219 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listSelectedElement)  #215 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
+def listSelectedElement(entries: List[_coconut_typevar_N_11, _coconut_typevar_E_11]) -> Maybe[(_coconut.typing.Tuple[int, _coconut_typevar_E_11])]:  #218 (line in Coconut source)
+    """listSelectedElement :: GenericList n t e -> Maybe (Int, e)"""  #219 (line in Coconut source)
+    _coconut_case_match_to_4 = entries.listSelected  #220 (line in Coconut source)
+    _coconut_case_match_check_4 = False  # type: _coconut.bool  #221 (line in Coconut source)
+    if TYPE_CHECKING:  #221 (line in Coconut source)
+        _coconut_match_set_name_i = _coconut_sentinel  #221 (line in Coconut source)
+        i = _coconut_sentinel  #221 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_4, Just):  #221 (line in Coconut source)
+        _coconut_match_temp_68 = _coconut_match_fields(_coconut_case_match_to_4, Just, 'Just', 1)  # type: _coconut_matched_fields  #221 (line in Coconut source)
+        if _coconut_match_temp_68 is not None:  #221 (line in Coconut source)
+            _coconut_match_set_name_i = _coconut_match_temp_68[0]  #221 (line in Coconut source)
+            _coconut_case_match_check_4 = True  #221 (line in Coconut source)
+    if _coconut_case_match_check_4:  #221 (line in Coconut source)
+        i = _coconut_match_set_name_i  #221 (line in Coconut source)
+    if _coconut_case_match_check_4 and not (i < len(entries.listElements)):  #221 (line in Coconut source)
+        _coconut_case_match_check_4 = False  #221 (line in Coconut source)
+    if _coconut_case_match_check_4 is True:  #221 (line in Coconut source)
+        if TYPE_CHECKING:  #221 (line in Coconut source)
+            assert i < len(entries.listElements)  #221 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(  #221 (line in Coconut source)
+            (i, entries.listElements[i]))  #222 (line in Coconut source)
+    return nothing  #224 (line in Coconut source)
 
 
-@_coconut_tco  #222 (line in Coconut source)
-def _on_selected(func: _coconut.typing.Callable[[T.Any], T.Any], entries: List[T.Any, T.Any]) -> T.Any:  #222 (line in Coconut source)
-    _coconut_case_match_to_5 = entries.listSelected  #223 (line in Coconut source)
-    _coconut_case_match_check_5 = False  # type: _coconut.bool  #224 (line in Coconut source)
-    if TYPE_CHECKING:  #224 (line in Coconut source)
-        _coconut_case_match_to_5_orig = _coconut_case_match_to_5  #224 (line in Coconut source)
-        _coconut_match_set_name_i = _coconut_sentinel  #224 (line in Coconut source)
-        i = _coconut_sentinel  #224 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_5, Just):  #224 (line in Coconut source)
-        _coconut_match_temp_69 = _coconut_match_fields(_coconut_case_match_to_5, Just, 'Just', 1)  # type: _coconut_matched_fields  #224 (line in Coconut source)
-        if _coconut_match_temp_69 is not None:  #224 (line in Coconut source)
-            _coconut_match_set_name_i = _coconut_match_temp_69[0]  #224 (line in Coconut source)
-            _coconut_case_match_check_5 = True  #224 (line in Coconut source)
-    if _coconut_case_match_check_5:  #224 (line in Coconut source)
-        i = _coconut_match_set_name_i  #224 (line in Coconut source)
-    if _coconut_case_match_check_5 is True:  #224 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(lambda xs: entries._replace(listElements=xs), ix(i)(func)(entries.listElements))  #224 (line in Coconut source)
-    if _coconut_case_match_check_5 is False:  #225 (line in Coconut source)
-        if TYPE_CHECKING:  #225 (line in Coconut source)
-            _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #225 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_5, Nothing):  #225 (line in Coconut source)
-            _coconut_match_temp_70 = _coconut_match_fields(_coconut_case_match_to_5, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #225 (line in Coconut source)
-            if _coconut_match_temp_70 is not None:  #225 (line in Coconut source)
-                _coconut_case_match_check_5 = True  #225 (line in Coconut source)
-        if _coconut_case_match_check_5 is True:  #225 (line in Coconut source)
-            return _coconut_tail_call_of(pure)(entries)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listSelectedElement)  #218 (line in Coconut source)
 
 
-#: listSelectedElementL :: Traversal' (GenericList n t e) e
-    if _coconut_case_match_check_5 is False:  #223 (line in Coconut source)
-        if TYPE_CHECKING:  #223 (line in Coconut source)
-            _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #223 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_5, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_5, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #223 (line in Coconut source)
-                _coconut.match_already_handled()  #223 (line in Coconut source)
-            else:  #223 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_5)  #223 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_5)  #223 (line in Coconut source)
-
-    raise _coconut_MatchError('match entries.listSelected:', _coconut_case_match_to_5)  #223 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_selected)  #222 (line in Coconut source)
-
-
-listSelectedElementL: Traversal = traversal(_on_selected)  #229 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #229 (line in Coconut source)
-
-
-_coconut_typevar_N_12 = _coconut.typing.TypeVar("_coconut_typevar_N_12", infer_variance=True)  #232 (line in Coconut source)
-_coconut_typevar_E_12 = _coconut.typing.TypeVar("_coconut_typevar_E_12", infer_variance=True)  #232 (line in Coconut source)
-
-@_coconut_tco  #233 (line in Coconut source)
-def listModify(func: _coconut.typing.Callable[[_coconut_typevar_E_12], _coconut_typevar_E_12], entries: List[_coconut_typevar_N_12, _coconut_typevar_E_12]) -> List[_coconut_typevar_N_12, _coconut_typevar_E_12]:  #232 (line in Coconut source)
-    """listModify :: (e -> e) -> GenericList n t e -> GenericList n t e -- the one that's selected"""  #233 (line in Coconut source)
-    _coconut_case_match_to_6 = listSelectedElement(entries)  #234 (line in Coconut source)
-    _coconut_case_match_check_6 = False  # type: _coconut.bool  #235 (line in Coconut source)
-    if TYPE_CHECKING:  #235 (line in Coconut source)
-        _coconut_case_match_to_6_orig = _coconut_case_match_to_6  #235 (line in Coconut source)
-        _coconut_match_set_name_i = _coconut_sentinel  #235 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #235 (line in Coconut source)
-        i = _coconut_sentinel  #235 (line in Coconut source)
-        x = _coconut_sentinel  #235 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_6, Just):  #235 (line in Coconut source)
-        _coconut_match_temp_71 = _coconut_match_fields(_coconut_case_match_to_6, Just, 'Just', 1)  # type: _coconut_matched_fields  #235 (line in Coconut source)
-        if _coconut_match_temp_71 is not None:  #235 (line in Coconut source)
-            _coconut_match_temp_72 = _coconut_match_temp_71[0]  #235 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_72, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_72, _coconut.list) or _coconut.isinstance(_coconut_match_temp_72, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_72) == 2):  #235 (line in Coconut source)
-                _coconut_match_set_name_i = _coconut_match_temp_72[0]  #235 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_72[1]  #235 (line in Coconut source)
-                _coconut_case_match_check_6 = True  #235 (line in Coconut source)
-    if _coconut_case_match_check_6:  #235 (line in Coconut source)
-        i = _coconut_match_set_name_i  #235 (line in Coconut source)
-        x = _coconut_match_set_name_x  #235 (line in Coconut source)
-    if _coconut_case_match_check_6 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_72, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_72, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_72, _coconut.str_like_types)):  #235 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just((i, x)) = entries._replace(\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #235 (line in Coconut source)
-    if _coconut_case_match_check_6 is True:  #235 (line in Coconut source)
-        return _coconut_tail_call_of(entries._replace)(  #235 (line in Coconut source)
-            listElements=(*entries.listElements[:i], func(x), *entries.listElements[i + 1:]))  #236 (line in Coconut source)
-    if _coconut_case_match_check_6 is False:  #238 (line in Coconut source)
-        if TYPE_CHECKING:  #238 (line in Coconut source)
-            _coconut_case_match_to_6 = _coconut_case_match_to_6_orig  #238 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_6, Nothing):  #238 (line in Coconut source)
-            _coconut_match_temp_73 = _coconut_match_fields(_coconut_case_match_to_6, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #238 (line in Coconut source)
-            if _coconut_match_temp_73 is not None:  #238 (line in Coconut source)
-                _coconut_case_match_check_6 = True  #238 (line in Coconut source)
-        if _coconut_case_match_check_6 is True:  #238 (line in Coconut source)
-            return entries  #238 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def _on_selected(func: _coconut.typing.Callable[[T.Any], T.Any], entries: List[T.Any, T.Any]) -> T.Any:  #227 (line in Coconut source)
+    _coconut_case_match_to_5 = entries.listSelected  #228 (line in Coconut source)
+    _coconut_case_match_check_5 = False  # type: _coconut.bool  #229 (line in Coconut source)
+    if TYPE_CHECKING:  #229 (line in Coconut source)
+        _coconut_case_match_to_5_orig = _coconut_case_match_to_5  #229 (line in Coconut source)
+        _coconut_match_set_name_i = _coconut_sentinel  #229 (line in Coconut source)
+        i = _coconut_sentinel  #229 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_5, Just):  #229 (line in Coconut source)
+        _coconut_match_temp_69 = _coconut_match_fields(_coconut_case_match_to_5, Just, 'Just', 1)  # type: _coconut_matched_fields  #229 (line in Coconut source)
+        if _coconut_match_temp_69 is not None:  #229 (line in Coconut source)
+            _coconut_match_set_name_i = _coconut_match_temp_69[0]  #229 (line in Coconut source)
+            _coconut_case_match_check_5 = True  #229 (line in Coconut source)
+    if _coconut_case_match_check_5:  #229 (line in Coconut source)
+        i = _coconut_match_set_name_i  #229 (line in Coconut source)
+    if _coconut_case_match_check_5 is True:  #229 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #229 (line in Coconut source)
+            lambda xs: entries._replace(listElements=xs),  #230 (line in Coconut source)
+            ix(i)(func)(entries.listElements))  #229 (line in Coconut source)
+    if _coconut_case_match_check_5 is False:  #232 (line in Coconut source)
+        if TYPE_CHECKING:  #232 (line in Coconut source)
+            _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #232 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_5, Nothing):  #232 (line in Coconut source)
+            _coconut_match_temp_70 = _coconut_match_fields(_coconut_case_match_to_5, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #232 (line in Coconut source)
+            if _coconut_match_temp_70 is not None:  #232 (line in Coconut source)
+                _coconut_case_match_check_5 = True  #232 (line in Coconut source)
+        if _coconut_case_match_check_5 is True:  #232 (line in Coconut source)
+            return _coconut_tail_call_of(pure)(entries)  #232 (line in Coconut source)
 
 
-    if _coconut_case_match_check_6 is False:  #234 (line in Coconut source)
-        if TYPE_CHECKING:  #234 (line in Coconut source)
-            _coconut_case_match_to_6 = _coconut_case_match_to_6_orig  #234 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_6, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #234 (line in Coconut source)
-                _coconut.match_already_handled()  #234 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_6, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #234 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_6)  #234 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(_coconut_case_match_to_6)[0]  #234 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #234 (line in Coconut source)
-                    _coconut.match_already_handled()  #234 (line in Coconut source)
-                else:  #234 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #234 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #234 (line in Coconut source)
-            else:  #234 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_6)  #234 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_6)  #234 (line in Coconut source)
+    #: listSelectedElementL :: Traversal' (GenericList n t e) e
+    if _coconut_case_match_check_5 is False:  #228 (line in Coconut source)
+        if TYPE_CHECKING:  #228 (line in Coconut source)
+            _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #228 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_5, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_5, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #228 (line in Coconut source)
+                _coconut.match_already_handled()  #228 (line in Coconut source)
+            else:  #228 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_5)  #228 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_5)  #228 (line in Coconut source)
 
-    raise _coconut_MatchError('match listSelectedElement(entries):', _coconut_case_match_to_6)  #234 (line in Coconut source)
+    raise _coconut_MatchError('match entries.listSelected:', _coconut_case_match_to_5)  #228 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listModify)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_selected)  #227 (line in Coconut source)
 
 
-_coconut_typevar_N_13 = _coconut.typing.TypeVar("_coconut_typevar_N_13", infer_variance=True)  #241 (line in Coconut source)
-_coconut_typevar_E_13 = _coconut.typing.TypeVar("_coconut_typevar_E_13", infer_variance=True)  #241 (line in Coconut source)
-
-@_coconut_tco  #242 (line in Coconut source)
-def listInsert(position: int, element: _coconut_typevar_E_13, entries: List[_coconut_typevar_N_13, _coconut_typevar_E_13]) -> List[_coconut_typevar_N_13, _coconut_typevar_E_13]:  #241 (line in Coconut source)
-    """listInsert :: Int -> e -> GenericList n t e -> GenericList n t e -- what was selected still is"""  #242 (line in Coconut source)
-    _coconut_where_xs_0 = entries.listElements  #251 (line in Coconut source)
-    _coconut_where_at_0 = max(0, position)  #252 (line in Coconut source)
+listSelectedElementL: Traversal = traversal(_on_selected)  #236 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #236 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(entries._replace)(  #243 (line in Coconut source)
-        listElements=(*_coconut_where_xs_0[:_coconut_where_at_0], element, *_coconut_where_xs_0[_coconut_where_at_0:]),  #244 (line in Coconut source)
-        listSelected=Just(  #245 (line in Coconut source)
-            fromMaybe(  #246 (line in Coconut source)
-                0, entries.listSelected.__fmap__(lambda i: i + 1 if position <= i else i))))  #247 (line in Coconut source)
+_coconut_typevar_N_12 = _coconut.typing.TypeVar("_coconut_typevar_N_12", infer_variance=True)  #239 (line in Coconut source)
+_coconut_typevar_E_12 = _coconut.typing.TypeVar("_coconut_typevar_E_12", infer_variance=True)  #239 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listInsert)  #241 (line in Coconut source)
+@_coconut_tco  #240 (line in Coconut source)
+def listModify(func: _coconut.typing.Callable[[_coconut_typevar_E_12], _coconut_typevar_E_12], entries: List[_coconut_typevar_N_12, _coconut_typevar_E_12]) -> List[_coconut_typevar_N_12, _coconut_typevar_E_12]:  #239 (line in Coconut source)
+    """listModify :: (e -> e) -> GenericList n t e -> GenericList n t e -- the one that's selected"""  #240 (line in Coconut source)
+    _coconut_case_match_to_6 = listSelectedElement(entries)  #241 (line in Coconut source)
+    _coconut_case_match_check_6 = False  # type: _coconut.bool  #242 (line in Coconut source)
+    if TYPE_CHECKING:  #242 (line in Coconut source)
+        _coconut_case_match_to_6_orig = _coconut_case_match_to_6  #242 (line in Coconut source)
+        _coconut_match_set_name_i = _coconut_sentinel  #242 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut_sentinel  #242 (line in Coconut source)
+        i = _coconut_sentinel  #242 (line in Coconut source)
+        x = _coconut_sentinel  #242 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_6, Just):  #242 (line in Coconut source)
+        _coconut_match_temp_71 = _coconut_match_fields(_coconut_case_match_to_6, Just, 'Just', 1)  # type: _coconut_matched_fields  #242 (line in Coconut source)
+        if _coconut_match_temp_71 is not None:  #242 (line in Coconut source)
+            _coconut_match_temp_72 = _coconut_match_temp_71[0]  #242 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_72, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_72, _coconut.list) or _coconut.isinstance(_coconut_match_temp_72, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_72) == 2):  #242 (line in Coconut source)
+                _coconut_match_set_name_i = _coconut_match_temp_72[0]  #242 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_72[1]  #242 (line in Coconut source)
+                _coconut_case_match_check_6 = True  #242 (line in Coconut source)
+    if _coconut_case_match_check_6:  #242 (line in Coconut source)
+        i = _coconut_match_set_name_i  #242 (line in Coconut source)
+        x = _coconut_match_set_name_x  #242 (line in Coconut source)
+    if _coconut_case_match_check_6 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_72, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_72, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_72, _coconut.str_like_types)):  #242 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just((i, x))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #242 (line in Coconut source)
+    if _coconut_case_match_check_6 is True:  #242 (line in Coconut source)
+        return _coconut_tail_call_of(entries._replace)(  #242 (line in Coconut source)
+            listElements=(  #243 (line in Coconut source)
+                *entries.listElements[:i], func(x), *entries.listElements[i + 1:]))  #244 (line in Coconut source)
+    if _coconut_case_match_check_6 is False:  #247 (line in Coconut source)
+        if TYPE_CHECKING:  #247 (line in Coconut source)
+            _coconut_case_match_to_6 = _coconut_case_match_to_6_orig  #247 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_6, Nothing):  #247 (line in Coconut source)
+            _coconut_match_temp_73 = _coconut_match_fields(_coconut_case_match_to_6, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #247 (line in Coconut source)
+            if _coconut_match_temp_73 is not None:  #247 (line in Coconut source)
+                _coconut_case_match_check_6 = True  #247 (line in Coconut source)
+        if _coconut_case_match_check_6 is True:  #247 (line in Coconut source)
+            return entries  #247 (line in Coconut source)
 
 
-_coconut_typevar_N_14 = _coconut.typing.TypeVar("_coconut_typevar_N_14", infer_variance=True)  #255 (line in Coconut source)
-_coconut_typevar_E_14 = _coconut.typing.TypeVar("_coconut_typevar_E_14", infer_variance=True)  #255 (line in Coconut source)
+    if _coconut_case_match_check_6 is False:  #241 (line in Coconut source)
+        if TYPE_CHECKING:  #241 (line in Coconut source)
+            _coconut_case_match_to_6 = _coconut_case_match_to_6_orig  #241 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_6, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #241 (line in Coconut source)
+                _coconut.match_already_handled()  #241 (line in Coconut source)
+            elif _coconut.isinstance(_coconut_case_match_to_6, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #241 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_6)  #241 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(_coconut_case_match_to_6)[0]  #241 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #241 (line in Coconut source)
+                    _coconut.match_already_handled()  #241 (line in Coconut source)
+                else:  #241 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #241 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #241 (line in Coconut source)
+            else:  #241 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_6)  #241 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_6)  #241 (line in Coconut source)
 
-@_coconut_tco  #256 (line in Coconut source)
-def listRemove(position: int, entries: List[_coconut_typevar_N_14, _coconut_typevar_E_14]) -> List[_coconut_typevar_N_14, _coconut_typevar_E_14]:  #255 (line in Coconut source)
-    """listRemove :: Int -> GenericList n t e -> GenericList n t e -- if there's one there"""  #256 (line in Coconut source)
-    xs = entries.listElements  #257 (line in Coconut source)
-    if not 0 <= position < len(xs):  #258 (line in Coconut source)
-        return entries  #259 (line in Coconut source)
-    rest = xs[:position] + xs[position + 1:]  #260 (line in Coconut source)
-    selected = fromMaybe(0, entries.listSelected.__fmap__(  #261 (line in Coconut source)
-        lambda i: 0 if position == 0 else i - 1 if position <= i else i))  #262 (line in Coconut source)
-    return _coconut_tail_call_of(entries._replace)(  #264 (line in Coconut source)
-        listElements=rest, listSelected=Just(selected) if rest else nothing)  #265 (line in Coconut source)
+    raise _coconut_MatchError('match listSelectedElement(entries):', _coconut_case_match_to_6)  #241 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listModify)  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listRemove)  #255 (line in Coconut source)
+_coconut_typevar_N_13 = _coconut.typing.TypeVar("_coconut_typevar_N_13", infer_variance=True)  #250 (line in Coconut source)
+_coconut_typevar_E_13 = _coconut.typing.TypeVar("_coconut_typevar_E_13", infer_variance=True)  #250 (line in Coconut source)
+
+@_coconut_tco  #251 (line in Coconut source)
+def listInsert(position: int, element: _coconut_typevar_E_13, entries: List[_coconut_typevar_N_13, _coconut_typevar_E_13]) -> List[_coconut_typevar_N_13, _coconut_typevar_E_13]:  #250 (line in Coconut source)
+    """listInsert :: Int -> e -> GenericList n t e -> GenericList n t e -- what was selected still is"""  #251 (line in Coconut source)
+    _coconut_where_xs_0 = entries.listElements  #260 (line in Coconut source)
+    _coconut_where_at_0 = max(0, position)  #261 (line in Coconut source)
 
 
-_coconut_typevar_N_15 = _coconut.typing.TypeVar("_coconut_typevar_N_15", infer_variance=True)  #269 (line in Coconut source)
-_coconut_typevar_E_15 = _coconut.typing.TypeVar("_coconut_typevar_E_15", infer_variance=True)  #269 (line in Coconut source)
-_coconut_typevar_F_0 = _coconut.typing.TypeVar("_coconut_typevar_F_0", infer_variance=True)  #269 (line in Coconut source)
+    return _coconut_tail_call_of(entries._replace)(  #252 (line in Coconut source)
+        listElements=(*_coconut_where_xs_0[:_coconut_where_at_0], element, *_coconut_where_xs_0[_coconut_where_at_0:]),  #253 (line in Coconut source)
+        listSelected=Just(  #254 (line in Coconut source)
+            fromMaybe(  #255 (line in Coconut source)
+                0, entries.listSelected.__fmap__(lambda i: i + 1 if position <= i else i))))  #256 (line in Coconut source)
 
-def listReplace(  #269 (line in Coconut source)
-    elements: _coconut.typing.Iterable[_coconut_typevar_F_0],  #270 (line in Coconut source)
-    selected: Maybe[int],  #271 (line in Coconut source)
-    entries: List[_coconut_typevar_N_15, _coconut_typevar_E_15]  #272 (line in Coconut source)
-    ) -> List[_coconut_typevar_N_15, _coconut_typevar_F_0]:  #273 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listInsert)  #250 (line in Coconut source)
+
+
+_coconut_typevar_N_14 = _coconut.typing.TypeVar("_coconut_typevar_N_14", infer_variance=True)  #264 (line in Coconut source)
+_coconut_typevar_E_14 = _coconut.typing.TypeVar("_coconut_typevar_E_14", infer_variance=True)  #264 (line in Coconut source)
+
+@_coconut_tco  #265 (line in Coconut source)
+def listRemove(position: int, entries: List[_coconut_typevar_N_14, _coconut_typevar_E_14]) -> List[_coconut_typevar_N_14, _coconut_typevar_E_14]:  #264 (line in Coconut source)
+    """listRemove :: Int -> GenericList n t e -> GenericList n t e -- if there's one there"""  #265 (line in Coconut source)
+    xs = entries.listElements  #266 (line in Coconut source)
+    if not 0 <= position < len(xs):  #267 (line in Coconut source)
+        return entries  #268 (line in Coconut source)
+    rest = xs[:position] + xs[position + 1:]  #269 (line in Coconut source)
+    selected = fromMaybe(0, entries.listSelected.__fmap__(  #270 (line in Coconut source)
+        lambda i: 0 if position == 0 else i - 1 if position <= i else i))  #271 (line in Coconut source)
+    return _coconut_tail_call_of(entries._replace)(  #273 (line in Coconut source)
+        listElements=rest, listSelected=Just(selected) if rest else nothing)  #274 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listRemove)  #264 (line in Coconut source)
+
+
+_coconut_typevar_N_15 = _coconut.typing.TypeVar("_coconut_typevar_N_15", infer_variance=True)  #278 (line in Coconut source)
+_coconut_typevar_E_15 = _coconut.typing.TypeVar("_coconut_typevar_E_15", infer_variance=True)  #278 (line in Coconut source)
+_coconut_typevar_F_0 = _coconut.typing.TypeVar("_coconut_typevar_F_0", infer_variance=True)  #278 (line in Coconut source)
+
+def listReplace(  #278 (line in Coconut source)
+    elements: _coconut.typing.Iterable[_coconut_typevar_F_0],  #279 (line in Coconut source)
+    selected: Maybe[int],  #280 (line in Coconut source)
+    entries: List[_coconut_typevar_N_15, _coconut_typevar_E_15]  #281 (line in Coconut source)
+    ) -> List[_coconut_typevar_N_15, _coconut_typevar_F_0]:  #282 (line in Coconut source)
     """
     listReplace :: t e -> Maybe Int -> GenericList n t e -> GenericList n t e
     -- all of them, and which is selected; the first, if there isn't one there
-    """  #277 (line in Coconut source)
-    _coconut_where_xs_1 = tuple(elements)  #285 (line in Coconut source)
+    """  #286 (line in Coconut source)
+    _coconut_where_xs_1 = tuple(elements)  #294 (line in Coconut source)
 
 
-    return List(  #278 (line in Coconut source)
-        _coconut_where_xs_1,  #279 (line in Coconut source)
-        selected.__fmap__(lambda i: i if 0 <= i < len(_coconut_where_xs_1) else 0) if _coconut_where_xs_1 else nothing,  #280 (line in Coconut source)
-        entries.listName,  #281 (line in Coconut source)
-        entries.listItemHeight,  #282 (line in Coconut source)
-        entries.listScrollWrap)  #283 (line in Coconut source)
+    return List(  #287 (line in Coconut source)
+        _coconut_where_xs_1,  #288 (line in Coconut source)
+        selected.__fmap__(lambda i: i if 0 <= i < len(_coconut_where_xs_1) else 0) if _coconut_where_xs_1 else nothing,  #289 (line in Coconut source)
+        entries.listName,  #290 (line in Coconut source)
+        entries.listItemHeight,  #291 (line in Coconut source)
+        entries.listScrollWrap)  #292 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listReplace)  #269 (line in Coconut source)
-
-
-_coconut_typevar_N_16 = _coconut.typing.TypeVar("_coconut_typevar_N_16", infer_variance=True)  #288 (line in Coconut source)
-_coconut_typevar_E_16 = _coconut.typing.TypeVar("_coconut_typevar_E_16", infer_variance=True)  #288 (line in Coconut source)
-
-@_coconut_tco  #289 (line in Coconut source)
-def listClear(entries: List[_coconut_typevar_N_16, _coconut_typevar_E_16]) -> List[_coconut_typevar_N_16, _coconut_typevar_E_16]:  #288 (line in Coconut source)
-    """listClear :: Monoid (t e) => GenericList n t e -> GenericList n t e"""  #289 (line in Coconut source)
-    return _coconut_tail_call_of(entries._replace)(listElements=(), listSelected=nothing)  #290 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listReplace)  #278 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listClear)  #288 (line in Coconut source)
+_coconut_typevar_N_16 = _coconut.typing.TypeVar("_coconut_typevar_N_16", infer_variance=True)  #297 (line in Coconut source)
+_coconut_typevar_E_16 = _coconut.typing.TypeVar("_coconut_typevar_E_16", infer_variance=True)  #297 (line in Coconut source)
+
+@_coconut_tco  #298 (line in Coconut source)
+def listClear(entries: List[_coconut_typevar_N_16, _coconut_typevar_E_16]) -> List[_coconut_typevar_N_16, _coconut_typevar_E_16]:  #297 (line in Coconut source)
+    """listClear :: Monoid (t e) => GenericList n t e -> GenericList n t e"""  #298 (line in Coconut source)
+    return _coconut_tail_call_of(entries._replace)(listElements=(), listSelected=nothing)  #299 (line in Coconut source)
 
 
-_coconut_typevar_N_17 = _coconut.typing.TypeVar("_coconut_typevar_N_17", infer_variance=True)  #293 (line in Coconut source)
-_coconut_typevar_E_17 = _coconut.typing.TypeVar("_coconut_typevar_E_17", infer_variance=True)  #293 (line in Coconut source)
-
-@_coconut_tco  #294 (line in Coconut source)
-def listReverse(entries: List[_coconut_typevar_N_17, _coconut_typevar_E_17]) -> List[_coconut_typevar_N_17, _coconut_typevar_E_17]:  #293 (line in Coconut source)
-    """listReverse :: Reversible t => GenericList n t e -> GenericList n t e -- what was selected still is"""  #294 (line in Coconut source)
-    return _coconut_tail_call_of(entries._replace)(  #295 (line in Coconut source)
-        listElements=entries.listElements[::-1],  #296 (line in Coconut source)
-        listSelected=entries.listSelected.__fmap__(  #297 (line in Coconut source)
-            lambda i: len(entries.listElements) - 1 - i))  #298 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listClear)  #297 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listReverse)  #293 (line in Coconut source)
+_coconut_typevar_N_17 = _coconut.typing.TypeVar("_coconut_typevar_N_17", infer_variance=True)  #302 (line in Coconut source)
+_coconut_typevar_E_17 = _coconut.typing.TypeVar("_coconut_typevar_E_17", infer_variance=True)  #302 (line in Coconut source)
+
+@_coconut_tco  #303 (line in Coconut source)
+def listReverse(entries: List[_coconut_typevar_N_17, _coconut_typevar_E_17]) -> List[_coconut_typevar_N_17, _coconut_typevar_E_17]:  #302 (line in Coconut source)
+    """listReverse :: Reversible t => GenericList n t e -> GenericList n t e -- what was selected still is"""  #303 (line in Coconut source)
+    return _coconut_tail_call_of(entries._replace)(  #304 (line in Coconut source)
+        listElements=entries.listElements[::-1],  #305 (line in Coconut source)
+        listSelected=entries.listSelected.__fmap__(  #306 (line in Coconut source)
+            lambda i: len(entries.listElements) - 1 - i))  #307 (line in Coconut source)
 
 
-_coconut_typevar_N_18 = _coconut.typing.TypeVar("_coconut_typevar_N_18", infer_variance=True)  #303 (line in Coconut source)
-_coconut_typevar_E_18 = _coconut.typing.TypeVar("_coconut_typevar_E_18", infer_variance=True)  #303 (line in Coconut source)
-
-@_coconut_tco  #304 (line in Coconut source)
-def setScrollWrap(wrap: bool, entries: List[_coconut_typevar_N_18, _coconut_typevar_E_18]) -> List[_coconut_typevar_N_18, _coconut_typevar_E_18]:  #303 (line in Coconut source)
-    """setScrollWrap :: Bool -> GenericList n t e -> GenericList n t e -- does moving past the end go to the start?"""  #304 (line in Coconut source)
-    return _coconut_tail_call_of(entries._replace)(listScrollWrap=wrap)  #305 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listReverse)  #302 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setScrollWrap)  #303 (line in Coconut source)
+_coconut_typevar_N_18 = _coconut.typing.TypeVar("_coconut_typevar_N_18", infer_variance=True)  #312 (line in Coconut source)
+_coconut_typevar_E_18 = _coconut.typing.TypeVar("_coconut_typevar_E_18", infer_variance=True)  #312 (line in Coconut source)
+
+@_coconut_tco  #313 (line in Coconut source)
+def setScrollWrap(wrap: bool, entries: List[_coconut_typevar_N_18, _coconut_typevar_E_18]) -> List[_coconut_typevar_N_18, _coconut_typevar_E_18]:  #312 (line in Coconut source)
+    """setScrollWrap :: Bool -> GenericList n t e -> GenericList n t e -- does moving past the end go to the start?"""  #313 (line in Coconut source)
+    return _coconut_tail_call_of(entries._replace)(listScrollWrap=wrap)  #314 (line in Coconut source)
 
 
-def getScrollWrap(entries: List[T.Any, T.Any]) -> bool:  #308 (line in Coconut source)
-    """getScrollWrap :: GenericList n t e -> Bool"""  #309 (line in Coconut source)
-    return entries.listScrollWrap  #310 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setScrollWrap)  #312 (line in Coconut source)
+
+
+def getScrollWrap(entries: List[T.Any, T.Any]) -> bool:  #317 (line in Coconut source)
+    """getScrollWrap :: GenericList n t e -> Bool"""  #318 (line in Coconut source)
+    return entries.listScrollWrap  #319 (line in Coconut source)
 
 
 # Drawing:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getScrollWrap)  #308 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getScrollWrap)  #317 (line in Coconut source)
 
 
-_coconut_typevar_N_19 = _coconut.typing.TypeVar("_coconut_typevar_N_19", infer_variance=True)  #316 (line in Coconut source)
-_coconut_typevar_E_19 = _coconut.typing.TypeVar("_coconut_typevar_E_19", infer_variance=True)  #316 (line in Coconut source)
+_coconut_typevar_N_19 = _coconut.typing.TypeVar("_coconut_typevar_N_19", infer_variance=True)  #325 (line in Coconut source)
+_coconut_typevar_E_19 = _coconut.typing.TypeVar("_coconut_typevar_E_19", infer_variance=True)  #325 (line in Coconut source)
 
-@_coconut_tco  #326 (line in Coconut source)
-def renderList(  #316 (line in Coconut source)
-    draw: _coconut.typing.Callable[[bool, _coconut_typevar_E_19], Widget[_coconut_typevar_N_19]],  #317 (line in Coconut source)
-    focused: bool,  #318 (line in Coconut source)
-    entries: List[_coconut_typevar_N_19, _coconut_typevar_E_19]  #319 (line in Coconut source)
-    ) -> Widget[_coconut_typevar_N_19]:  #320 (line in Coconut source)
+@_coconut_tco  #335 (line in Coconut source)
+def renderList(  #325 (line in Coconut source)
+    draw: _coconut.typing.Callable[[bool, _coconut_typevar_E_19], Widget[_coconut_typevar_N_19]],  #326 (line in Coconut source)
+    focused: bool,  #327 (line in Coconut source)
+    entries: List[_coconut_typevar_N_19, _coconut_typevar_E_19]  #328 (line in Coconut source)
+    ) -> Widget[_coconut_typevar_N_19]:  #329 (line in Coconut source)
     """
     renderList :: (Traversable t, Splittable t, Ord n, Show n) =>
         (Bool -> e -> Widget n) -> Bool -> GenericList n t e -> Widget n
     -- from how to draw an element, and if it's selected; each is as tall as
     --  the list was made with, and only those that can be seen are drawn
-    """  #326 (line in Coconut source)
-    return _coconut_tail_call_of(renderListWithIndex)(lambda _, selected, x: draw(selected, x), focused, entries)  #327 (line in Coconut source)
+    """  #335 (line in Coconut source)
+    return _coconut_tail_call_of(renderListWithIndex)(lambda _, selected, x: draw(selected, x), focused, entries)  #336 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderList)  #316 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderList)  #325 (line in Coconut source)
 
 
-_coconut_typevar_N_20 = _coconut.typing.TypeVar("_coconut_typevar_N_20", infer_variance=True)  #330 (line in Coconut source)
-_coconut_typevar_E_20 = _coconut.typing.TypeVar("_coconut_typevar_E_20", infer_variance=True)  #330 (line in Coconut source)
+_coconut_typevar_N_20 = _coconut.typing.TypeVar("_coconut_typevar_N_20", infer_variance=True)  #339 (line in Coconut source)
+_coconut_typevar_E_20 = _coconut.typing.TypeVar("_coconut_typevar_E_20", infer_variance=True)  #339 (line in Coconut source)
 
-@_coconut_tco  #335 (line in Coconut source)
-def renderListWithIndex(  #330 (line in Coconut source)
-    draw: _coconut.typing.Callable[[int, bool, _coconut_typevar_E_20], Widget[_coconut_typevar_N_20]],  #331 (line in Coconut source)
-    focused: bool,  #332 (line in Coconut source)
-    entries: List[_coconut_typevar_N_20, _coconut_typevar_E_20]  #333 (line in Coconut source)
-    ) -> Widget[_coconut_typevar_N_20]:  #334 (line in Coconut source)
-    """renderListWithIndex :: (Int -> Bool -> e -> Widget n) -> Bool -> GenericList n t e -> Widget n"""  #335 (line in Coconut source)
-    height = entries.listItemHeight  #336 (line in Coconut source)
-    selected = fromMaybe(-1, entries.listSelected)  #337 (line in Coconut source)
-    chosen_attr = listSelectedFocusedAttr if focused else listSelectedAttr  #338 (line in Coconut source)
+@_coconut_tco  #344 (line in Coconut source)
+def renderListWithIndex(  #339 (line in Coconut source)
+    draw: _coconut.typing.Callable[[int, bool, _coconut_typevar_E_20], Widget[_coconut_typevar_N_20]],  #340 (line in Coconut source)
+    focused: bool,  #341 (line in Coconut source)
+    entries: List[_coconut_typevar_N_20, _coconut_typevar_E_20]  #342 (line in Coconut source)
+    ) -> Widget[_coconut_typevar_N_20]:  #343 (line in Coconut source)
+    """renderListWithIndex :: (Int -> Bool -> e -> Widget n) -> Bool -> GenericList n t e -> Widget n"""  #344 (line in Coconut source)
+    height = entries.listItemHeight  #345 (line in Coconut source)
+    selected = fromMaybe(-1, entries.listSelected)  #346 (line in Coconut source)
+    chosen_attr = listSelectedFocusedAttr if focused else listSelectedAttr  #347 (line in Coconut source)
 
-    @_coconut_tco  #340 (line in Coconut source)
-    def draw_one(n: int, x: _coconut_typevar_E_20) -> Widget[_coconut_typevar_N_20]:  #340 (line in Coconut source)
-        if n == selected:  #343 (line in Coconut source)
-            return _coconut_tail_call_of(visible)(withDefAttr(chosen_attr, draw(n, True, x)))  #342 (line in Coconut source)
-        return _coconut_tail_call_of(draw)(n, False, x)  #344 (line in Coconut source)
+    @_coconut_tco  #349 (line in Coconut source)
+    def draw_one(n: int, x: _coconut_typevar_E_20) -> Widget[_coconut_typevar_N_20]:  #349 (line in Coconut source)
+        if n == selected:  #352 (line in Coconut source)
+            return _coconut_tail_call_of(visible)(withDefAttr(chosen_attr, draw(n, True, x)))  #351 (line in Coconut source)
+        return _coconut_tail_call_of(draw)(n, False, x)  #353 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw_one, None, lambda: {"int": lambda: int, "_coconut_typevar_E_20": lambda: _coconut_typevar_E_20, "Widget": lambda: Widget, "_coconut_typevar_N_20": lambda: _coconut_typevar_N_20})  #340 (line in Coconut source)
-
-
-    @_coconut_tco  #347 (line in Coconut source)
-    def draw_all(  #347 (line in Coconut source)
-        context: Context[_coconut_typevar_N_20],  #348 (line in Coconut source)
-        state: RenderState[_coconut_typevar_N_20]) -> (  #349 (line in Coconut source)
-        _coconut.typing.Tuple[Result[_coconut_typevar_N_20], RenderState[_coconut_typevar_N_20]]):  #350 (line in Coconut source)
-        fits = -(-context.availHeight // height)  #351 (line in Coconut source)
-        start = max(0, max(0, selected) - fits + 1)  #352 (line in Coconut source)
-        shown = [  #353 (line in Coconut source)
-            draw_one(start + k, x)  #354 (line in Coconut source)
-            for k, x in enumerate(entries.listElements[start:start + fits * 2])]  #355 (line in Coconut source)
-        return _coconut_tail_call_of(viewport(entries.listName, Vertical(), padTop(Pad(start * height), vBox(shown))).render.run)(  #357 (line in Coconut source)
-            context, state)  #358 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw_all, None,  #347 (line in Coconut source)
-        lambda: {"Context": lambda: Context, "_coconut_typevar_N_20": lambda: _coconut_typevar_N_20, "RenderState": lambda: RenderState,  #348 (line in Coconut source)
-        "_coconut": lambda: _coconut, "Result": lambda: Result})  #350 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw_one, None, lambda: {"int": lambda: int, "_coconut_typevar_E_20": lambda: _coconut_typevar_E_20, "Widget": lambda: Widget, "_coconut_typevar_N_20": lambda: _coconut_typevar_N_20})  #349 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(withDefAttr)(listAttr, Widget(Greedy(), Greedy(), RenderM(draw_all)))  #361 (line in Coconut source)
+    @_coconut_tco  #356 (line in Coconut source)
+    def draw_all(  #356 (line in Coconut source)
+        context: Context[_coconut_typevar_N_20],  #357 (line in Coconut source)
+        state: RenderState[_coconut_typevar_N_20]) -> (  #358 (line in Coconut source)
+        _coconut.typing.Tuple[Result[_coconut_typevar_N_20], RenderState[_coconut_typevar_N_20]]):  #359 (line in Coconut source)
+        fits = -(-context.availHeight // height)  #360 (line in Coconut source)
+        start = max(0, max(0, selected) - fits + 1)  #361 (line in Coconut source)
+        shown = [  #362 (line in Coconut source)
+            draw_one(start + k, x)  #363 (line in Coconut source)
+            for k, x in enumerate(entries.listElements[start:start + fits * 2])]  #364 (line in Coconut source)
+        return _coconut_tail_call_of(viewport(entries.listName, Vertical(), padTop(Pad(start * height), vBox(shown))).render.run)(  #366 (line in Coconut source)
+            context, state)  #367 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw_all, None,  #356 (line in Coconut source)
+        lambda: {"Context": lambda: Context, "_coconut_typevar_N_20": lambda: _coconut_typevar_N_20, "RenderState": lambda: RenderState,  #357 (line in Coconut source)
+        "_coconut": lambda: _coconut, "Result": lambda: Result})  #359 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderListWithIndex)  #330 (line in Coconut source)
+    return _coconut_tail_call_of(withDefAttr)(listAttr, Widget(Greedy(), Greedy(), RenderM(draw_all)))  #370 (line in Coconut source)
 
 
-__all__ = [  #364 (line in Coconut source)
-    "List",  #365 (line in Coconut source)
-    "listElementsL",  #366 (line in Coconut source)
-    "listSelectedL",  #367 (line in Coconut source)
-    "listNameL",  #368 (line in Coconut source)
-    "listItemHeightL",  #369 (line in Coconut source)
-    "listScrollWrapL",  #370 (line in Coconut source)
-    "listAttr",  #371 (line in Coconut source)
-    "listSelectedAttr",  #372 (line in Coconut source)
-    "listSelectedFocusedAttr",  #373 (line in Coconut source)
-    "list_",  #374 (line in Coconut source)
-    "handleListEvent",  #375 (line in Coconut source)
-    "handleListEventVi",  #376 (line in Coconut source)
-    "listMoveByPages",  #377 (line in Coconut source)
-    "listMovePageUp",  #378 (line in Coconut source)
-    "listMovePageDown",  #379 (line in Coconut source)
-    "listMoveTo",  #380 (line in Coconut source)
-    "listMoveBy",  #381 (line in Coconut source)
-    "listMoveUp",  #382 (line in Coconut source)
-    "listMoveDown",  #383 (line in Coconut source)
-    "listMoveToBeginning",  #384 (line in Coconut source)
-    "listMoveToEnd",  #385 (line in Coconut source)
-    "listMoveToElement",  #386 (line in Coconut source)
-    "listFindBy",  #387 (line in Coconut source)
-    "listFindFirst",  #388 (line in Coconut source)
-    "listSelectedElement",  #389 (line in Coconut source)
-    "listSelectedElementL",  #390 (line in Coconut source)
-    "listModify",  #391 (line in Coconut source)
-    "listInsert",  #392 (line in Coconut source)
-    "listRemove",  #393 (line in Coconut source)
-    "listReplace",  #394 (line in Coconut source)
-    "listClear",  #395 (line in Coconut source)
-    "listReverse",  #396 (line in Coconut source)
-    "setScrollWrap",  #397 (line in Coconut source)
-    "getScrollWrap",  #398 (line in Coconut source)
-    "renderList",  #399 (line in Coconut source)
-    "renderListWithIndex"]  #400 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderListWithIndex)  #339 (line in Coconut source)
+
+
+__all__ = [  #373 (line in Coconut source)
+    "List",  #374 (line in Coconut source)
+    "listElementsL",  #375 (line in Coconut source)
+    "listSelectedL",  #376 (line in Coconut source)
+    "listNameL",  #377 (line in Coconut source)
+    "listItemHeightL",  #378 (line in Coconut source)
+    "listScrollWrapL",  #379 (line in Coconut source)
+    "listAttr",  #380 (line in Coconut source)
+    "listSelectedAttr",  #381 (line in Coconut source)
+    "listSelectedFocusedAttr",  #382 (line in Coconut source)
+    "list_",  #383 (line in Coconut source)
+    "handleListEvent",  #384 (line in Coconut source)
+    "handleListEventVi",  #385 (line in Coconut source)
+    "listMoveByPages",  #386 (line in Coconut source)
+    "listMovePageUp",  #387 (line in Coconut source)
+    "listMovePageDown",  #388 (line in Coconut source)
+    "listMoveTo",  #389 (line in Coconut source)
+    "listMoveBy",  #390 (line in Coconut source)
+    "listMoveUp",  #391 (line in Coconut source)
+    "listMoveDown",  #392 (line in Coconut source)
+    "listMoveToBeginning",  #393 (line in Coconut source)
+    "listMoveToEnd",  #394 (line in Coconut source)
+    "listMoveToElement",  #395 (line in Coconut source)
+    "listFindBy",  #396 (line in Coconut source)
+    "listFindFirst",  #397 (line in Coconut source)
+    "listSelectedElement",  #398 (line in Coconut source)
+    "listSelectedElementL",  #399 (line in Coconut source)
+    "listModify",  #400 (line in Coconut source)
+    "listInsert",  #401 (line in Coconut source)
+    "listRemove",  #402 (line in Coconut source)
+    "listReplace",  #403 (line in Coconut source)
+    "listClear",  #404 (line in Coconut source)
+    "listReverse",  #405 (line in Coconut source)
+    "setScrollWrap",  #406 (line in Coconut source)
+    "getScrollWrap",  #407 (line in Coconut source)
+    "renderList",  #408 (line in Coconut source)
+    "renderListWithIndex"]  #409 (line in Coconut source)

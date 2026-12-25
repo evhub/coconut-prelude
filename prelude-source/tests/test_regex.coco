@@ -102,7 +102,9 @@ def _random_pattern(gen: random.Random, depth: int) -> str:
     return match gen.randrange(7 if depth else 2):
         case 0 | 1 = gen.choice(["a", "b", "ab", "[ab]"])
         case 2 = f"({again()}|{again()})"
-        case 3 = f"({again()}){gen.choice(["*", "+", "?", "{2}", "{1,2}", "{0,2}", "{2,}"])}"
+        case 3 = (
+            f"({again()}){gen.choice(["*", "+", "?", "{2}", "{1,2}", "{0,2}", "{2,}"])}"
+        )
         case _ = again() + again()
 
 
@@ -122,7 +124,10 @@ def _expected(pattern: str, s: str) -> (int; int)?:
 
 def test_random_patterns() -> None:
     gen = random.Random(1)
-    cases = [(_random_pattern(gen, 3), "".join(gen.choices("ab", k=gen.randrange(7)))) for _ in range(500)]
+    cases = [
+        (_random_pattern(gen, 3), "".join(gen.choices("ab", k=gen.randrange(7))))
+        for _ in range(500)
+    ]
     assert [(p, s) for p, s in cases if (_places(p, s)[:1] or [None])[0] != _expected(p, s)] == []
 
 

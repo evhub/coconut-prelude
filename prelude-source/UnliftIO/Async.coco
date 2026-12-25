@@ -213,6 +213,7 @@ data Concurrently(runConcurrently: T.Any) from Wrapper:
     -- an Applicative that runs both sides at once, and an Alternative that
     --  races them (Conc does the same with fewer threads)
     """
+
     def __fmap__(self, func: T.Any -> T.Any) -> Concurrently = Concurrently(
         fmap(func, self.runConcurrently)
     )

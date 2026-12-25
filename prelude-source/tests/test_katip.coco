@@ -218,6 +218,7 @@ def test_colors() -> None:
     def severity(s: Severity) -> str = bracketFormat(
         True, V0(), item((), itemSeverity=s)
     ).split("][")[2]
+
     assert severity(InfoS()) == "Info"
     assert severity(WarningS()) == "\x1b[33mWarning\x1b[0m"
     assert severity(AlertS()) == "\x1b[31mAlert\x1b[0m"
@@ -481,10 +482,12 @@ def test_closing_scribes_that_fail() -> None:
         seen, scribe = await _recording()
         env = await initLogEnv("app", "test")
         closed = await newIORef([])
+
         def failing(name: str) -> Scribe = Scribe(
             _ => throwIO(OSError("full")),
             modifyIORef(closed, (. + [name])) `seqM` throwIO(ValueError(name)),
         )
+
         env2 = await registerScribe("a", failing("a"), defaultScribeSettings, env)
         env3 = await registerScribe("b", failing("b"), defaultScribeSettings, env2)
         env4 = await registerScribe("c", scribe, defaultScribeSettings, env3)

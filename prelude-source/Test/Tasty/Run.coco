@@ -601,7 +601,9 @@ def applyTopLevelPlusTestOptions(
     -- applies the options at the top of a tree
     """
     match tree:
-        case PlusTestOptions(change, inside) = applyTopLevelPlusTestOptions(change(options), inside)
+        case PlusTestOptions(change, inside) = applyTopLevelPlusTestOptions(
+            change(options), inside
+        )
         case _ = (options, tree)
 
 

@@ -94,8 +94,14 @@ def test_byte_ranges() -> None:
         (b"bytes=-500", Just([ByteRangeSuffix(500)])),
         (b"bytes=9500-", Just([ByteRangeFrom(9500)])),
         (b"bytes=0-0,-1", Just([ByteRangeFromTo(0, 0), ByteRangeSuffix(1)])),
-        (b"bytes=500-600,601-999", Just([ByteRangeFromTo(500, 600), ByteRangeFromTo(601, 999)])),
-        (b"bytes=500-700,601-999", Just([ByteRangeFromTo(500, 700), ByteRangeFromTo(601, 999)])),
+        (
+            b"bytes=500-600,601-999",
+            Just([ByteRangeFromTo(500, 600), ByteRangeFromTo(601, 999)]),
+        ),
+        (
+            b"bytes=500-700,601-999",
+            Just([ByteRangeFromTo(500, 700), ByteRangeFromTo(601, 999)]),
+        ),
         (b"bytes=5-3", nothing),
         (b"bytes=", nothing),
         (b"bytes=1", nothing),

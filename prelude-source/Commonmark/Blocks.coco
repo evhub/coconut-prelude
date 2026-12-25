@@ -1063,6 +1063,7 @@ blockQuoteSpec = BlockSpec(
 
 data ListData(listType: ListType, listSpacing: ListSpacing)
 
+
 data ListItemData(
     listItemType: ListType,
     listItemIndent: int,
@@ -1358,6 +1359,7 @@ indentedCodeSpec = BlockSpec(
     blockContinue=_indented_continue,
     blockFinalize=_indented_end,
 )
+
 
 data FencedData(
     fence: str,

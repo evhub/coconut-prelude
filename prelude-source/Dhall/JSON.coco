@@ -156,7 +156,9 @@ case def _json:
     case(Field(Union(_), name)) = Right(String(name))
     case(Lam(_, _, _) as e) =
         match alphaNormalize(e):
-            case Lam(_, Const("Type"), Lam(_, tp, x)) if tp in _json_types() = _made_of(e, _arbitrary(x))
+            case Lam(_, Const("Type"), Lam(_, tp, x)) if tp in _json_types() = _made_of(
+                e, _arbitrary(x)
+            )
             case _ = Left(CompileError(e, "A function isn't a value"))
     case(e) =
         (
@@ -349,9 +351,15 @@ case def _special:
     type(mode: SpecialDoubleMode, e: Expr) -> Expr
     case(mode, DoubleLit(x) if not _math.isfinite(x)) =
         match mode:
-            case UseYAMLEncoding() = TextLit((), "nan" if _math.isnan(x) else "inf" if x > 0 else "-inf")
+            case UseYAMLEncoding() = TextLit(
+                (), "nan" if _math.isnan(x) else "inf" if x > 0 else "-inf"
+            )
             case ForbidWithinJSON() = _not_a_number(x)
-            case ApproximateWithinJSON() = App(D.None_, D.Double) if _math.isnan(x) else DoubleLit(_math.copysign(1.7976931348623157e308, x))
+            case ApproximateWithinJSON() = (
+                App(D.None_, D.Double)
+                if _math.isnan(x)
+                else DoubleLit(_math.copysign(1.7976931348623157e308, x))
+            )
     case(mode, e) = overSubExpressions(_special$(mode), e)
 
 

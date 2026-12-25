@@ -47,6 +47,7 @@ union FetchStats:
     --  memoized computation (MemoCall), a time of waiting for fetches
     --  (FetchWait), or what a data source said (FetchDataSourceStats)
     """
+
     data FetchBatch(
         fetchDataSource: str,
         fetchBatchSize: int,
@@ -57,13 +58,16 @@ union FetchStats:
         fetchBatchId: int,
         fetchIds: CallId[],
     )
+
     data FetchCall(fetchReq: str, fetchStack: str[], fetchStatId: CallId)
     data MemoCall(memoStatId: CallId)
+
     data FetchWait(
         fetchWaitReqs: T.Mapping[str, int],
         fetchWaitStart: Timestamp,
         fetchWaitDuration: Microseconds,
     )
+
     data FetchDataSourceStats(
         fetchDsStatsCallId: CallId,
         fetchDsStatsDataSource: str,

@@ -26,6 +26,7 @@ data Scope[N, M, A](unscope: T.Any) from Monadic[A]:
     --  are F of terms: those come from outside, so they can be put in, or
     --  taken out, without going through them
     """
+
     def __eq__(self, other: T.Any) -> bool = (
         other `isinstance` Scope and fromScope(self) == fromScope(other)
     )

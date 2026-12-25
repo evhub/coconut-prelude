@@ -20,6 +20,7 @@ data Event[A](unE: Time -> Maybe[A]):
     """
     newtype Event a = E {unE :: [Maybe a]}
     """
+
     def __fmap__[B](self, func: A -> B) -> Event[B] = Event(
         time => self.unE(time).__fmap__(func)
     )

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9cce2def
+# __coconut_hash__ = 0xbaeec98c
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_fgl.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -37,8 +37,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -51,8 +56,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -91,7 +99,7 @@ else:  #6 (line in Coconut source)
     try:  #6 (line in Coconut source)
         T = _coconut.typing  #6 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
 from itertools import combinations  #7 (line in Coconut source)
 
 from prelude import Just  #9 (line in Coconut source)
@@ -248,13 +256,13 @@ def test_construction() -> None:  #121 (line in Coconut source)
     assert G.isEmpty(G.empty) and not G.isEmpty(a)  #128 (line in Coconut source)
     assert cyc3 == G.mkGraph(  #129 (line in Coconut source)
         [(1, "a"), (2, "b"), (3, "c")], [(3, 1, "ca"), (1, 2, "ab"), (2, 3, "bc")])  #130 (line in Coconut source)
-    assert g3 == g3b, _coconut_assert_msg('g3 == g3b', 'g3', g3, 'g3b', g3b)  #132 (line in Coconut source)
+    assert g3 == g3b, TYPE_CHECKING or _coconut_assert_msg('g3 == g3b', 'g3', g3, 'g3b', g3b)  #132 (line in Coconut source)
     assert G.newNodes(2, dag4) == [5, 6] and G.newNodes(2, G.empty) == [0, 1]  #133 (line in Coconut source)
     assert (G.order(dag4), G.size(dag4), G.nodeRange(dag4)) == (4, 5, (1, 4))  #134 (line in Coconut source)
     assert "no node 7" in str(raised(lambda: G.insEdge((1, 7, ()), dag4)))  #135 (line in Coconut source)
     assert "no node 7" in str(raised(lambda: G.mkGraph([(1, "a"),], [(1, 7, ()),])))  #136 (line in Coconut source)
     assert "already" in str(raised(lambda: G.insert(([], 1, 1, []), dag4)))  #137 (line in Coconut source)
-# changing a label keeps the edges
+    # changing a label keeps the edges
     assert G.labEdges(G.insNode((1, 10), dag4)) == G.labEdges(dag4)  #139 (line in Coconut source)
 
 
@@ -313,7 +321,7 @@ def test_instances() -> None:  #183 (line in Coconut source)
         == G.nemap(str, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), d3)  #194 (line in Coconut source)
         == G.nmap(str, G.emap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), d3)))  #195 (line in Coconut source)
     assert G.gmap(ident, clr508) == clr508 and hash(g3) == hash(g3b)  #197 (line in Coconut source)
-# in any order of the edges between two nodes, but as many times
+    # in any order of the edges between two nodes, but as many times
     assert e3 == G.mkGraph(G.labNodes(e3), G.labEdges(e3)) != G.delLEdge((1, 2, "a"), e3)  #199 (line in Coconut source)
     assert G.OrdGr(ab) > G.OrdGr(a) and G.OrdGr(ab) <= G.OrdGr(ab)  #200 (line in Coconut source)
 
@@ -337,10 +345,10 @@ def test_basic() -> None:  #203 (line in Coconut source)
     assert G.ufold(lambda c, n: n + G.outdeg_(c) + G.indeg_(c), 0, dag4) == 5  #219 (line in Coconut source)
     assert G.gfiltermap(lambda c: Just(c) if G.node_(c) != 2 else nothing, dag4) == G.delNode(  #220 (line in Coconut source)
         2, dag4)  #221 (line in Coconut source)
-# the number of nodes on the longest path down from the first one
+    # the number of nodes on the longest path down from the first one
     height = gfold(  #224 (line in Coconut source)
         G.suc_, lambda _, n: n + 1, (lambda x, n: maybe(n, _coconut_partial(max, n), x), 0), [1,], ucycle(6))  #225 (line in Coconut source)
-    assert height == 6, _coconut_assert_msg('height == 6', 'height', height)  #227 (line in Coconut source)
+    assert height == 6, TYPE_CHECKING or _coconut_assert_msg('height == 6', 'height', height)  #227 (line in Coconut source)
 
 
 # The queries:
@@ -350,7 +358,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_basic)  #203 (line in Coco
 
 
 def test_depth_first() -> None:  #233 (line in Coconut source)
-# (from Introduction to Algorithms, where the components are abe, cd, fg, and h)
+    # (from Introduction to Algorithms, where the components are abe, cd, fg, and h)
     assert sorted(map(sorted, G.scc(clr489))) == [[1, 2, 5], [3, 4], [6, 7], [8,]]  #235 (line in Coconut source)
     assert (len)((G.edges)(G.condensation(clr489))) == 5  #236 (line in Coconut source)
     assert G.dff([1,], dag4) == [TreeNode(1, [TreeNode(2, [TreeNode(3), TreeNode(4)]),]),]  #237 (line in Coconut source)
@@ -398,7 +406,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_path_length)  #274 (line in Co
 
 
 def test_shortest_paths() -> None:  #278 (line in Coconut source)
-# (from Introduction to Algorithms)
+    # (from Introduction to Algorithms)
     assert [(p.unLPath[0]) for p in G.spTree(1, clr528)] == [  #280 (line in Coconut source)
         (1, 0), (4, 5), (5, 7), (2, 8), (3, 9)]  #281 (line in Coconut source)
     assert G.sp(1, 3, clr528) == Just([1, 4, 2, 3]) and G.sp(1, 2, a) == nothing  #283 (line in Coconut source)
@@ -427,7 +435,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_breadth_first)  #293 (line
 
 
 def test_spanning_tree() -> None:  #304 (line in Coconut source)
-# (from Introduction to Algorithms, where its total is 37)
+    # (from Introduction to Algorithms, where its total is 37)
     tree = G.msTree(undir(clr508))  #306 (line in Coconut source)
     assert sum((p.unLPath[0][1] for p in tree)) == 37 and len(tree) == 9  #307 (line in Coconut source)
     path = G.msPath(tree, 5, 9)  #308 (line in Coconut source)
@@ -484,7 +492,7 @@ def test_articulation_points() -> None:  #343 (line in Coconut source)
         [v for v in vs if G.noComponents(G.delNode(v, g)) > 1] for vs, g in connected]  #352 (line in Coconut source)
     parts = [G.bcc(g) for _, g in connected]  #354 (line in Coconut source)
     assert all((G.isConnected(p) and not G.ap(p) for ps in parts for p in ps))  #355 (line in Coconut source)
-# every edge is in one of them
+    # every edge is in one of them
     assert [sorted((e for p in ps for e in G.labEdges(p))) for ps in parts] == [  #357 (line in Coconut source)
         sorted(G.labEdges(g)) for _, g in connected]  #358 (line in Coconut source)
 
@@ -544,82 +552,88 @@ def test_max_flow() -> None:  #396 (line in Coconut source)
         (sum((f for _, w, (f, _) in flows if w == v))  #401 (line in Coconut source)
         == sum((f for u, _, (f, _) in flows if u == v))  #402 (line in Coconut source)
         for v in (2, 3, 4, 5)))  #403 (line in Coconut source)
-    cases = [(vs, es, g, s, t) for vs, es, g in _graphs[:60] for s in vs[:2] for t in vs[-2:] if s != t]  #405 (line in Coconut source)
-    cuts = [_smallest_cut(vs, es, s, t) for vs, es, _, s, t in cases]  #406 (line in Coconut source)
-    assert [G.maxFlow(g, s, t) for _, _, g, s, t in cases] == cuts  #407 (line in Coconut source)
-    networks = [G.nemap(const(()), lambda l: (l, 0), g) for _, _, g, _, _ in cases]  #408 (line in Coconut source)
-    assert [G.ekSimple(n, s, t)[1] for n, (_, _, _, s, t) in zip(networks, cases)] == cuts  #409 (line in Coconut source)
-    assert G.ekList(G.ekFused(networks[0], *cases[0][3:])[0], *cases[0][3:])[1] == 0  #410 (line in Coconut source)
+    cases = [  #405 (line in Coconut source)
+        (vs, es, g, s, t)  #406 (line in Coconut source)
+        for vs, es, g in _graphs[:60]  #407 (line in Coconut source)
+        for s in vs[:2]  #408 (line in Coconut source)
+        for t in vs[-2:]  #409 (line in Coconut source)
+        if s != t]  #410 (line in Coconut source)
+    cuts = [_smallest_cut(vs, es, s, t) for vs, es, _, s, t in cases]  #412 (line in Coconut source)
+    assert [G.maxFlow(g, s, t) for _, _, g, s, t in cases] == cuts  #413 (line in Coconut source)
+    networks = [G.nemap(const(()), lambda l: (l, 0), g) for _, _, g, _, _ in cases]  #414 (line in Coconut source)
+    assert (  #415 (line in Coconut source)
+        [G.ekSimple(n, s, t)[1] for n, (_, _, _, s, t) in zip(networks, cases)] == cuts)  #416 (line in Coconut source)
+    assert G.ekList(G.ekFused(networks[0], *cases[0][3:])[0], *cases[0][3:])[1] == 0  #418 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_max_flow)  #396 (line in Coconut source)
 
 
-def test_deep_graphs() -> None:  #413 (line in Coconut source)
-    n = 5000  #414 (line in Coconut source)
-    g = ucycle(n)  #415 (line in Coconut source)
-    assert (  #416 (line in Coconut source)
-        G.dfs([1,], g)  #417 (line in Coconut source)
-        == G.bfs(1, g)  #418 (line in Coconut source)
-        == list(range(1, n + 1))  #419 (line in Coconut source)
-        == G.topsort(G.delEdge((n, 1), g)))  #420 (line in Coconut source)
-    assert len(G.scc(g)) == 1 and G.esp(1, n, g) == list(range(1, n + 1))  #422 (line in Coconut source)
-    assert G.sp(1, n, G.emap(const(1), g)) == Just(list(range(1, n + 1)))  #423 (line in Coconut source)
-    assert G.ap(undir(g)) == []  #424 (line in Coconut source)
-    assert len(G.delNodes(range(1, n), star(n))) == 1  #425 (line in Coconut source)
+def test_deep_graphs() -> None:  #421 (line in Coconut source)
+    n = 5000  #422 (line in Coconut source)
+    g = ucycle(n)  #423 (line in Coconut source)
+    assert (  #424 (line in Coconut source)
+        G.dfs([1,], g)  #425 (line in Coconut source)
+        == G.bfs(1, g)  #426 (line in Coconut source)
+        == list(range(1, n + 1))  #427 (line in Coconut source)
+        == G.topsort(G.delEdge((n, 1), g)))  #428 (line in Coconut source)
+    assert len(G.scc(g)) == 1 and G.esp(1, n, g) == list(range(1, n + 1))  #430 (line in Coconut source)
+    assert G.sp(1, n, G.emap(const(1), g)) == Just(list(range(1, n + 1)))  #431 (line in Coconut source)
+    assert G.ap(undir(g)) == []  #432 (line in Coconut source)
+    assert len(G.delNodes(range(1, n), star(n))) == 1  #433 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_deep_graphs)  #413 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_deep_graphs)  #421 (line in Coconut source)
 
 
-def test_heaps() -> None:  #428 (line in Coconut source)
-    xs = [6, 9, 2, 13, 6, 8, 14, 9, 10, 7, 5]  #429 (line in Coconut source)
-    assert heapsort(xs) == sorted(xs)  #430 (line in Coconut source)
+def test_heaps() -> None:  #436 (line in Coconut source)
+    xs = [6, 9, 2, 13, 6, 8, 14, 9, 10, 7, 5]  #437 (line in Coconut source)
+    assert heapsort(xs) == sorted(xs)  #438 (line in Coconut source)
 
 
 # Node maps:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_heaps)  #428 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_heaps)  #436 (line in Coconut source)
 
 
-def test_node_maps() -> None:  #436 (line in Coconut source)
-    g, m = NM.mkMapGraph(["a", "b", "c", "a"], [("a", "b", 1), ("b", "c", 2)])  #437 (line in Coconut source)
-    assert g == G.mkGraph([(0, "a"), (1, "b"), (2, "c")], [(0, 1, 1), (1, 2, 2)])  #438 (line in Coconut source)
-    assert (NM.lookupNode("c", m), NM.memberNode("d", m), NM.mkNode_(m, "d")) == (  #439 (line in Coconut source)
-        Just(2), False, (3, "d"))  #440 (line in Coconut source)
-    assert NM.mkNodes(m, ["d", "a", "d", "e"])[0] == [  #442 (line in Coconut source)
-        (3, "d"), (0, "a"), (3, "d"), (4, "e")]  #443 (line in Coconut source)
-    h, m2, node = NM.insMapNode(NM.fromGraph(g), "d", g)  #445 (line in Coconut source)
-    assert node == (3, "d") and (G.edges)(NM.insMapEdge(m2, ("d", "a", 3), h)) == [  #446 (line in Coconut source)
-        (0, 1), (1, 2), (3, 0)]  #447 (line in Coconut source)
-    assert (  #449 (line in Coconut source)
-        (G.nodes)(NM.delMapNode(m, "b", g)) == [0, 2]  #450 (line in Coconut source)
-        and (G.edges)(NM.delMapEdge(m, ("a", "b"), g)) == [(1, 2),])  #451 (line in Coconut source)
-    assert NM.mkEdge(m, ("a", "z", 1)) == nothing  #453 (line in Coconut source)
-    assert "insMapEdge" in str(raised(lambda: NM.insMapEdge(m, ("a", "z", 1), g)))  #454 (line in Coconut source)
+def test_node_maps() -> None:  #444 (line in Coconut source)
+    g, m = NM.mkMapGraph(["a", "b", "c", "a"], [("a", "b", 1), ("b", "c", 2)])  #445 (line in Coconut source)
+    assert g == G.mkGraph([(0, "a"), (1, "b"), (2, "c")], [(0, 1, 1), (1, 2, 2)])  #446 (line in Coconut source)
+    assert (NM.lookupNode("c", m), NM.memberNode("d", m), NM.mkNode_(m, "d")) == (  #447 (line in Coconut source)
+        Just(2), False, (3, "d"))  #448 (line in Coconut source)
+    assert NM.mkNodes(m, ["d", "a", "d", "e"])[0] == [  #450 (line in Coconut source)
+        (3, "d"), (0, "a"), (3, "d"), (4, "e")]  #451 (line in Coconut source)
+    h, m2, node = NM.insMapNode(NM.fromGraph(g), "d", g)  #453 (line in Coconut source)
+    assert node == (3, "d") and (G.edges)(NM.insMapEdge(m2, ("d", "a", 3), h)) == [  #454 (line in Coconut source)
+        (0, 1), (1, 2), (3, 0)]  #455 (line in Coconut source)
+    assert (  #457 (line in Coconut source)
+        (G.nodes)(NM.delMapNode(m, "b", g)) == [0, 2]  #458 (line in Coconut source)
+        and (G.edges)(NM.delMapEdge(m, ("a", "b"), g)) == [(1, 2),])  #459 (line in Coconut source)
+    assert NM.mkEdge(m, ("a", "z", 1)) == nothing  #461 (line in Coconut source)
+    assert "insMapEdge" in str(raised(lambda: NM.insMapEdge(m, ("a", "z", 1), g)))  #462 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_node_maps)  #436 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_node_maps)  #444 (line in Coconut source)
 
 
-def test_node_map_monad() -> None:  #457 (line in Coconut source)
-    @do  #458 (line in Coconut source)
-    async def build() -> T.Any:  #459 (line in Coconut source)
-        ns = await NM.insMapNodesM(["a", "b"])  #460 (line in Coconut source)
-        await NM.insMapEdgeM(("a", "b", 1))  #461 (line in Coconut source)
-        _, c = await NM.insMapNodeM("c")  #462 (line in Coconut source)
-        await NM.insMapEdgesM([("b", c, 2), (c, "a", 3)])  #463 (line in Coconut source)
-        await NM.delMapEdgeM(("a", "b"))  #464 (line in Coconut source)
-        edge = await NM.mkEdgeM(("c", "b", 4))  #465 (line in Coconut source)
-        return pure((ns, edge))  #466 (line in Coconut source)
+def test_node_map_monad() -> None:  #465 (line in Coconut source)
+    @do  #466 (line in Coconut source)
+    async def build() -> T.Any:  #467 (line in Coconut source)
+        ns = await NM.insMapNodesM(["a", "b"])  #468 (line in Coconut source)
+        await NM.insMapEdgeM(("a", "b", 1))  #469 (line in Coconut source)
+        _, c = await NM.insMapNodeM("c")  #470 (line in Coconut source)
+        await NM.insMapEdgesM([("b", c, 2), (c, "a", 3)])  #471 (line in Coconut source)
+        await NM.delMapEdgeM(("a", "b"))  #472 (line in Coconut source)
+        edge = await NM.mkEdgeM(("c", "b", 4))  #473 (line in Coconut source)
+        return pure((ns, edge))  #474 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(build, None, lambda: {"T": lambda: T})  #458 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(build, None, lambda: {"T": lambda: T})  #466 (line in Coconut source)
 
 
-    result, (_, g) = NM.run(G.empty, build())  #468 (line in Coconut source)
-    assert result == ([(0, "a"), (1, "b")], Just((2, 1, 4)))  #469 (line in Coconut source)
-    assert G.labEdges(g) == [(1, 2, 2), (2, 0, 3)] and NM.run_(G.empty, build()) == g  #470 (line in Coconut source)
+    result, (_, g) = NM.run(G.empty, build())  #476 (line in Coconut source)
+    assert result == ([(0, "a"), (1, "b")], Just((2, 1, 4)))  #477 (line in Coconut source)
+    assert G.labEdges(g) == [(1, 2, 2), (2, 0, 3)] and NM.run_(G.empty, build()) == g  #478 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_node_map_monad)  #457 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_node_map_monad)  #465 (line in Coconut source)

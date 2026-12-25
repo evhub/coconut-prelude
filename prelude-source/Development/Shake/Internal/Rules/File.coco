@@ -404,7 +404,11 @@ def _new_answer(
 
 case def _rebuild_with:
     type(
-        opts: ShakeOptions, key: FileQ, rules: UserRules[Mode], old: Maybe[Answer], matches: T.List[(int; Mode)]
+        opts: ShakeOptions,
+        key: FileQ,
+        rules: UserRules[Mode],
+        old: Maybe[Answer],
+        matches: T.List[(int; Mode)],
     ) -> Action[RunResult[FileR]]
     case(opts, key, _, old, []) =
         liftAction(_made(opts, True, "Error, file does not exist and no rule available:", key)) `bind` (
@@ -618,7 +622,11 @@ def makeDirectories(paths: str$[]) -> IO[Unit] =
     ) |> _ => ())
 
 
-def _file_rule(name: str, matches: str -> bool, act: str -> Action[T.Any]) -> Rules[Unit] =
+def _file_rule(
+    name: str,
+    matches: str -> bool,
+    act: str -> Action[T.Any],
+) -> Rules[Unit] =
     addUserRule(FileRule(name, path => (
         Just(ModeDirect(liftAction(makeDirectories([path])) `bind` (_ => act(path))))
         if matches(path)

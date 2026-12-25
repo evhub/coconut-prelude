@@ -79,12 +79,14 @@ union Event:
     -- modifiers are a tuple
     """
     data EvKey(key: Key, modifiers: T.Tuple[Modifier, ...])
+
     data EvMouseDown(
         column: int,
         row: int,
         button: Button,
         modifiers: T.Tuple[Modifier, ...],
     )
+
     data EvMouseUp(column: int, row: int, released: Maybe[Button])
     data EvResize(width: int, height: int)
     data EvPaste(content: bytes)

@@ -25,22 +25,27 @@ union Event:
     """
     data Added(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
     data Modified(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
+
     data ModifiedAttributes(
         eventPath: str,
         eventTime: UTCTime,
         eventIsDirectory: EventIsDirectory,
     )
+
     data Removed(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
+
     data WatchedDirectoryRemoved(
         eventPath: str,
         eventTime: UTCTime,
         eventIsDirectory: EventIsDirectory,
     )
+
     data CloseWrite(
         eventPath: str,
         eventTime: UTCTime,
         eventIsDirectory: EventIsDirectory,
     )
+
     data Unknown(
         eventPath: str,
         eventTime: UTCTime,

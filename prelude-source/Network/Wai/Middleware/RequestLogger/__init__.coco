@@ -172,6 +172,7 @@ union OutputFormat:
     data DetailedWithSettings(settings: DetailedSettings)
     data CustomOutputFormat(formatter: OutputFormatter)
     data CustomOutputFormatWithDetails(formatter: OutputFormatterWithDetails)
+
     data CustomOutputFormatWithDetailsAndHeaders(
         formatter: OutputFormatterWithDetailsAndHeaders,
     )
@@ -403,8 +404,20 @@ def _form_fields(req: Request, body: bytes) -> IO[Param[]] =
     match getRequestBodyType(req):
         case Nothing() = IO.__pure__([])
         case Just(body_type) = (
-            sinkRequestBodyEx(noLimitParseRequestBodyOptions, lbsBackEnd, body_type, _body_again(req, body).requestBody)
-            `bind` (def ((fields, files)) => IO.__pure__([*fields, *((name, b"FILE: " + info.fileName) for name, info in files)]))
+            sinkRequestBodyEx(
+                noLimitParseRequestBodyOptions,
+                lbsBackEnd,
+                body_type,
+                _body_again(req, body).requestBody,
+            )
+            `bind` (
+                def ((fields, files)) => IO.__pure__(
+                    [
+                        *fields,
+                        *((name, b"FILE: " + info.fileName) for name, info in files),
+                    ]
+                )
+            )
         )
 
 

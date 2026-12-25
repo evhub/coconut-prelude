@@ -299,6 +299,7 @@ def test_versions() -> None:
         ),
         "other" %> (out => log("o") `seqM` writeFile_(out, "")),
     )
+
     build(rules(1), "foo.txt", "other")
     build(rules(1), "foo.txt", "other")
     build(rules(2), "foo.txt", "other")
@@ -502,6 +503,7 @@ def test_oracles() -> None:
             out => askOracle(Name()) `bind` (x => log("!") `seqM` writeFile_(out, x))
         ),
     )
+
     build(rules("one"), "out")
     build(rules("one"), "out")
     build(rules("two"), "out")

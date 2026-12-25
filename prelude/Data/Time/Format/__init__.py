@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x84d893de
+# __coconut_hash__ = 0xa01bad74
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -59,8 +59,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-3])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -74,7 +79,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -113,7 +118,7 @@ else:  #28 (line in Coconut source)
     try:  #28 (line in Coconut source)
         T = _coconut.typing  #28 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #28 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #28 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #28 (line in Coconut source)
 import re as _re  #29 (line in Coconut source)
 from fractions import Fraction as _Fraction  #30 (line in Coconut source)
 
@@ -162,7 +167,7 @@ from prelude.Text.ParserCombinators.ReadP import ReadP  #72 (line in Coconut sou
 from prelude.Text.ParserCombinators.ReadP import readS_to_P  #72 (line in Coconut source)
 
 
-class TimeLocale(_coconut.typing.NamedTuple("TimeLocale", [("wDays", 'T.List[(_coconut.typing.Tuple[str, str])]'), ("months", 'T.List[(_coconut.typing.Tuple[str, str])]'), ("amPm", '(_coconut.typing.Tuple[str, str])'), ("dateTimeFmt", 'str'), ("dateFmt", 'str'), ("timeFmt", 'str'), ("time12Fmt", 'str'), ("knownTimeZones", 'T.List[TimeZone]')])):  #75 (line in Coconut source)
+class TimeLocale(_coconut.NamedTuple("TimeLocale", [("wDays", 'T.List[(_coconut.typing.Tuple[str, str])]'), ("months", 'T.List[(_coconut.typing.Tuple[str, str])]'), ("amPm", '(_coconut.typing.Tuple[str, str])'), ("dateTimeFmt", 'str'), ("dateFmt", 'str'), ("timeFmt", 'str'), ("time12Fmt", 'str'), ("knownTimeZones", 'T.List[TimeZone]')])):  #75 (line in Coconut source)
     """
     data TimeLocale = TimeLocale {wDays :: [(String, String)], months :: [(String, String)], amPm :: (String, String),
                                   dateTimeFmt, dateFmt, timeFmt, time12Fmt :: String, knownTimeZones :: [TimeZone]}
@@ -177,9 +182,9 @@ class TimeLocale(_coconut.typing.NamedTuple("TimeLocale", [("wDays", 'T.List[(_c
     def __rmul__(self, other): return _coconut.NotImplemented  #75 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #75 (line in Coconut source)
     def __eq__(self, other):  #75 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #75 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #75 (line in Coconut source)
     def __hash__(self):  #75 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #75 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #75 (line in Coconut source)
     if not TYPE_CHECKING:  #75 (line in Coconut source)
         wDays: T.List[(_coconut.typing.Tuple[str, str])]  #75 (line in Coconut source)
         months: T.List[(_coconut.typing.Tuple[str, str])]  #75 (line in Coconut source)
@@ -199,7 +204,7 @@ class TimeLocale(_coconut.typing.NamedTuple("TimeLocale", [("wDays", 'T.List[(_c
     __record_syntax__ = True  #91 (line in Coconut source)
 
 
-#: defaultTimeLocale :: TimeLocale
+    #: defaultTimeLocale :: TimeLocale
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('wDays', 'months', 'amPm', 'dateTimeFmt', 'dateFmt', 'timeFmt', 'time12Fmt', 'knownTimeZones'))  #91 (line in Coconut source)
 
 defaultTimeLocale: TimeLocale = TimeLocale([  #95 (line in Coconut source)
@@ -237,7 +242,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #95 (l
 # Formatting:
 
 
-class _Parts(_coconut.typing.NamedTuple("_Parts", [("day_", '_coconut.typing.Optional[Day]'), ("tod_", '_coconut.typing.Optional[TimeOfDay]'), ("zone_", '_coconut.typing.Optional[TimeZone]'), ("posix_", '_coconut.typing.Optional[NominalDiffTime]')])):  #136 (line in Coconut source)
+class _Parts(_coconut.NamedTuple("_Parts", [("day_", '_coconut.typing.Optional[Day]'), ("tod_", '_coconut.typing.Optional[TimeOfDay]'), ("zone_", '_coconut.typing.Optional[TimeZone]'), ("posix_", '_coconut.typing.Optional[NominalDiffTime]')])):  #136 (line in Coconut source)
     """The parts of a time that the specifiers can show (a specifier for a part that's missing raises TypeError)."""  #137 (line in Coconut source)
     __slots__ = ()  #136 (line in Coconut source)
     _coconut_is_data = True  #136 (line in Coconut source)
@@ -247,9 +252,9 @@ class _Parts(_coconut.typing.NamedTuple("_Parts", [("day_", '_coconut.typing.Opt
     def __rmul__(self, other): return _coconut.NotImplemented  #136 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #136 (line in Coconut source)
     def __eq__(self, other):  #136 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #136 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #136 (line in Coconut source)
     def __hash__(self):  #136 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #136 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #136 (line in Coconut source)
     if not TYPE_CHECKING:  #136 (line in Coconut source)
         day_: _coconut.typing.Optional[Day]  #136 (line in Coconut source)
         tod_: _coconut.typing.Optional[TimeOfDay]  #136 (line in Coconut source)
@@ -373,7 +378,7 @@ if TYPE_CHECKING:  #172 (line in Coconut source)
         if _coconut.is_instance(t, _coconut_case_instance_6):  #188 (line in Coconut source)
             _coconut_case_t_8 = _coconut_sentinel  #188 (line in Coconut source)
             return _parts(utcToZonedTime(utc, _coconut_case_t_8))  #188 (line in Coconut source)
-# (Python's own times, which System.Directory's functions give)
+        # (Python's own times, which System.Directory's functions give)
         _coconut_case_item_1 = t  #190 (line in Coconut source)
         _coconut_case_instance_7 = _coconut.instance_of(_datetime.datetime, _coconut.typing.cast(_datetime.datetime, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #190 (line in Coconut source)
         if _coconut.bool():  #190 (line in Coconut source)
@@ -557,7 +562,7 @@ else:  #172 (line in Coconut source)
                         _coconut_tre_check_0 = _parts is _coconut_recursive_func_0  #188 (line in Coconut source)
                     except _coconut.NameError:  #188 (line in Coconut source)
                         _coconut_tre_check_0 = False  #188 (line in Coconut source)
-                    if _coconut_tre_check_0:  #188 (line in Coconut source)
+                    if not TYPE_CHECKING and _coconut_tre_check_0:  #188 (line in Coconut source)
                         (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(utcToZonedTime(utc, t))  #188 (line in Coconut source)
                         continue  #188 (line in Coconut source)
                     else:  #188 (line in Coconut source)
@@ -581,7 +586,7 @@ else:  #172 (line in Coconut source)
                             _coconut_tre_check_0 = _parts is _coconut_recursive_func_0  #190 (line in Coconut source)
                         except _coconut.NameError:  #190 (line in Coconut source)
                             _coconut_tre_check_0 = False  #190 (line in Coconut source)
-                        if _coconut_tre_check_0:  #190 (line in Coconut source)
+                        if not TYPE_CHECKING and _coconut_tre_check_0:  #190 (line in Coconut source)
                             (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(_local(t))  #190 (line in Coconut source)
                             continue  #190 (line in Coconut source)
                         else:  #190 (line in Coconut source)
@@ -606,7 +611,7 @@ else:  #172 (line in Coconut source)
                         _coconut_tre_check_0 = _parts is _coconut_recursive_func_0  #191 (line in Coconut source)
                     except _coconut.NameError:  #191 (line in Coconut source)
                         _coconut_tre_check_0 = False  #191 (line in Coconut source)
-                    if _coconut_tre_check_0:  #191 (line in Coconut source)
+                    if not TYPE_CHECKING and _coconut_tre_check_0:  #191 (line in Coconut source)
                         (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(  #191 (line in Coconut source)
                             ZonedTime(_local(t), TimeZone(_coconut_where_minutes_0, False, t.tzname() or "")))  #192 (line in Coconut source)
                         continue  #191 (line in Coconut source)
@@ -631,7 +636,7 @@ else:  #172 (line in Coconut source)
                         _coconut_tre_check_0 = _parts is _coconut_recursive_func_0  #195 (line in Coconut source)
                     except _coconut.NameError:  #195 (line in Coconut source)
                         _coconut_tre_check_0 = False  #195 (line in Coconut source)
-                    if _coconut_tre_check_0:  #195 (line in Coconut source)
+                    if not TYPE_CHECKING and _coconut_tre_check_0:  #195 (line in Coconut source)
                         (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(fromGregorian(t.year, t.month, t.day))  #195 (line in Coconut source)
                         continue  #195 (line in Coconut source)
                     else:  #195 (line in Coconut source)
@@ -653,7 +658,7 @@ else:  #172 (line in Coconut source)
                         _coconut_tre_check_0 = _parts is _coconut_recursive_func_0  #196 (line in Coconut source)
                     except _coconut.NameError:  #196 (line in Coconut source)
                         _coconut_tre_check_0 = False  #196 (line in Coconut source)
-                    if _coconut_tre_check_0:  #196 (line in Coconut source)
+                    if not TYPE_CHECKING and _coconut_tre_check_0:  #196 (line in Coconut source)
                         (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(_tod_of(t))  #196 (line in Coconut source)
                         continue  #196 (line in Coconut source)
                     else:  #196 (line in Coconut source)
@@ -682,7 +687,7 @@ else:  #172 (line in Coconut source)
 
 
 
-class _Num(_coconut.typing.NamedTuple("_Num", [("value", 'int'), ("pad", 'str'), ("width", 'int')])):  #201 (line in Coconut source)
+class _Num(_coconut.NamedTuple("_Num", [("value", 'int'), ("pad", 'str'), ("width", 'int')])):  #201 (line in Coconut source)
     """A number, padded by default with pad to width."""  #202 (line in Coconut source)
 
 
@@ -694,9 +699,9 @@ class _Num(_coconut.typing.NamedTuple("_Num", [("value", 'int'), ("pad", 'str'),
     def __rmul__(self, other): return _coconut.NotImplemented  #201 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #201 (line in Coconut source)
     def __eq__(self, other):  #201 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #201 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #201 (line in Coconut source)
     def __hash__(self):  #201 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #201 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #201 (line in Coconut source)
     if not TYPE_CHECKING:  #201 (line in Coconut source)
         value: int  #201 (line in Coconut source)
         pad: str  #201 (line in Coconut source)
@@ -710,7 +715,7 @@ class _Num(_coconut.typing.NamedTuple("_Num", [("value", 'int'), ("pad", 'str'),
         __reduce__ = _coconut_data_reduce  #201 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'pad', 'width'))  #201 (line in Coconut source)
 
-class _Text(_coconut.typing.NamedTuple("_Text", [("text", 'str')])):  #205 (line in Coconut source)
+class _Text(_coconut.NamedTuple("_Text", [("text", 'str')])):  #205 (line in Coconut source)
     """Text, which the padding modifiers don't change."""  #206 (line in Coconut source)
 
 
@@ -722,9 +727,9 @@ class _Text(_coconut.typing.NamedTuple("_Text", [("text", 'str')])):  #205 (line
     def __rmul__(self, other): return _coconut.NotImplemented  #205 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #205 (line in Coconut source)
     def __eq__(self, other):  #205 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #205 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #205 (line in Coconut source)
     def __hash__(self):  #205 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #205 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #205 (line in Coconut source)
     if not TYPE_CHECKING:  #205 (line in Coconut source)
         text: str  #205 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #205 (line in Coconut source)
@@ -736,7 +741,7 @@ class _Text(_coconut.typing.NamedTuple("_Text", [("text", 'str')])):  #205 (line
         __reduce__ = _coconut_data_reduce  #205 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('text',))  #205 (line in Coconut source)
 
-class _Sub(_coconut.typing.NamedTuple("_Sub", [("fmt", 'str')])):  #209 (line in Coconut source)
+class _Sub(_coconut.NamedTuple("_Sub", [("fmt", 'str')])):  #209 (line in Coconut source)
     """A format that the specifier stands for."""  #210 (line in Coconut source)
 
 
@@ -748,9 +753,9 @@ class _Sub(_coconut.typing.NamedTuple("_Sub", [("fmt", 'str')])):  #209 (line in
     def __rmul__(self, other): return _coconut.NotImplemented  #209 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #209 (line in Coconut source)
     def __eq__(self, other):  #209 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #209 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #209 (line in Coconut source)
     def __hash__(self):  #209 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #209 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #209 (line in Coconut source)
     if not TYPE_CHECKING:  #209 (line in Coconut source)
         fmt: str  #209 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #209 (line in Coconut source)
@@ -780,8 +785,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sec_fraction)  #216 (line in C
 
 
 _specs: T.Dict[str, _coconut.typing.Callable[[_Parts, TimeLocale], T.Any]] = {  #222 (line in Coconut source)
+    # time zones
     "z": lambda p, _l: _Text(timeZoneOffsetString_(None, p.zone)),  #224 (line in Coconut source)
     "Z": lambda p, _l: _Text(p.zone.timeZoneName or timeZoneOffsetString_(None, p.zone)),  #225 (line in Coconut source)
+    # times of day
     "c": lambda _p, loc: _Sub(loc.dateTimeFmt),  #227 (line in Coconut source)
     "R": lambda _p, _l: _Sub("%H:%M"),  #228 (line in Coconut source)
     "T": lambda _p, _l: _Sub("%H:%M:%S"),  #229 (line in Coconut source)
@@ -798,6 +805,7 @@ _specs: T.Dict[str, _coconut.typing.Callable[[_Parts, TimeLocale], T.Any]] = {  
     "q": lambda p, _l: _Text(_sec_fraction(p.tod)),  #240 (line in Coconut source)
     "Q": lambda p, _l: _Text(("." + _sec_fraction(p.tod)).rstrip("0").rstrip(".")),  #241 (line in Coconut source)
     "s": lambda p, _l: _Num(_to_pico(p.posix) // _PICO, "0", 1),  #242 (line in Coconut source)
+    # days
     "D": lambda _p, _l: _Sub("%m/%d/%y"),  #244 (line in Coconut source)
     "F": lambda _p, _l: _Sub("%Y-%m-%d"),  #245 (line in Coconut source)
     "x": lambda _p, loc: _Sub(loc.dateFmt),  #246 (line in Coconut source)
@@ -824,7 +832,7 @@ _specs: T.Dict[str, _coconut.typing.Callable[[_Parts, TimeLocale], T.Any]] = {  
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #222 (line in Coconut source)
 
 
-class _Duration(_coconut.typing.NamedTuple("_Duration", [("months", 'int'), ("pico", 'int')])):  #270 (line in Coconut source)
+class _Duration(_coconut.NamedTuple("_Duration", [("months", 'int'), ("pico", 'int')])):  #270 (line in Coconut source)
     """A length of time to show, in months and picoseconds."""  #271 (line in Coconut source)
 
 
@@ -836,9 +844,9 @@ class _Duration(_coconut.typing.NamedTuple("_Duration", [("months", 'int'), ("pi
     def __rmul__(self, other): return _coconut.NotImplemented  #270 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #270 (line in Coconut source)
     def __eq__(self, other):  #270 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #270 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #270 (line in Coconut source)
     def __hash__(self):  #270 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #270 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #270 (line in Coconut source)
     if not TYPE_CHECKING:  #270 (line in Coconut source)
         months: int  #270 (line in Coconut source)
         pico: int  #270 (line in Coconut source)
@@ -865,7 +873,7 @@ def _decimal_seconds(pico: int) -> _Text:  #280 (line in Coconut source)
     _coconut_where_seconds_0, _coconut_where_rest_0 = divmod(abs(pico), _PICO)  #284 (line in Coconut source)
 
 
-#: the specifiers for lengths of time
+    #: the specifiers for lengths of time
     return _Text(  #281 (line in Coconut source)
         ("-" if pico < 0 else "") + f"{_coconut_where_seconds_0}.{_coconut_where_rest_0:012d}".rstrip("0").rstrip("."))  #282 (line in Coconut source)
 

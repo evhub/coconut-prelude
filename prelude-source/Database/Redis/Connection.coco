@@ -40,6 +40,7 @@ union Connection:
     --  is connected to several nodes
     """
     data NonClusteredConnection(pool: Pool[_PP.Connection])
+
     data ClusteredConnection(
         pool: Pool[_Cluster.Connection],
         refreshShardMap: IO[_Cluster.ShardMap],

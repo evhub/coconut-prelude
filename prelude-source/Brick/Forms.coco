@@ -319,6 +319,7 @@ def radioCustomField[N](
     radioCustomField :: (Ord n, Show n, Eq a) =>
         Char -> Char -> Char -> Lens' s a -> [(a, n, Text)] -> s -> FormFieldState s e n
     """
+
     def option(
         value: T.Any,
         name: N,

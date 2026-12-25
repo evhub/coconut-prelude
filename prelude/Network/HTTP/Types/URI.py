@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1fe2f2cb
+# __coconut_hash__ = 0x5020dae1
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/URI.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -47,8 +47,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-3])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -61,8 +66,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -153,7 +161,7 @@ class _coconut_union_EscapeItem(_coconut.union_base):  #36 (line in Coconut sour
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_EscapeItem]]'  #36 (line in Coconut source)
     else:  #36 (line in Coconut source)
         _coconut_union_variants = ('QE', 'QN')  #36 (line in Coconut source)
-class QE(_coconut_union_EscapeItem, _coconut.typing.NamedTuple("QE", [("contents", 'bytes')]), _coconut.union_variant):  #41 (line in Coconut source)
+class QE(_coconut_union_EscapeItem, _coconut.NamedTuple("QE", [("contents", 'bytes')]), _coconut.union_variant):  #41 (line in Coconut source)
     __slots__ = ()  #41 (line in Coconut source)
     _coconut_is_data = True  #41 (line in Coconut source)
     __match_args__ = ('contents',)  #41 (line in Coconut source)
@@ -162,9 +170,9 @@ class QE(_coconut_union_EscapeItem, _coconut.typing.NamedTuple("QE", [("contents
     def __rmul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #41 (line in Coconut source)
     def __eq__(self, other):  #41 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #41 (line in Coconut source)
     def __hash__(self):  #41 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #41 (line in Coconut source)
     if not TYPE_CHECKING:  #41 (line in Coconut source)
         contents: bytes  #41 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #41 (line in Coconut source)
@@ -175,7 +183,7 @@ class QE(_coconut_union_EscapeItem, _coconut.typing.NamedTuple("QE", [("contents
         if _coconut.namedtuple_fields_use_overrides: (contents,) = _coconut.data_field_getters(1)  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('contents',))  #41 (line in Coconut source)
-class QN(_coconut_union_EscapeItem, _coconut.typing.NamedTuple("QN", [("contents", 'bytes')]), _coconut.union_variant):  #42 (line in Coconut source)
+class QN(_coconut_union_EscapeItem, _coconut.NamedTuple("QN", [("contents", 'bytes')]), _coconut.union_variant):  #42 (line in Coconut source)
     __slots__ = ()  #42 (line in Coconut source)
     _coconut_is_data = True  #42 (line in Coconut source)
     __match_args__ = ('contents',)  #42 (line in Coconut source)
@@ -184,9 +192,9 @@ class QN(_coconut_union_EscapeItem, _coconut.typing.NamedTuple("QN", [("contents
     def __rmul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #42 (line in Coconut source)
     def __eq__(self, other):  #42 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #42 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #42 (line in Coconut source)
     def __hash__(self):  #42 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #42 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #42 (line in Coconut source)
     if not TYPE_CHECKING:  #42 (line in Coconut source)
         contents: bytes  #42 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #42 (line in Coconut source)
@@ -263,7 +271,7 @@ def urlDecode(replace_plus: bool, s: bytes) -> bytes:  #75 (line in Coconut sour
     _coconut_where_spaced_0 = s.replace(b"+", b" ") if replace_plus else s  #82 (line in Coconut source)
 
 
-# Queries:
+    # Queries:
 
 
     return _coconut_tail_call_of(_ESCAPE.sub)(lambda found: bytes([int(found.group(1), 16),]), _coconut_where_spaced_0)  #81 (line in Coconut source)
@@ -389,7 +397,7 @@ def parseQueryReplacePlus(replace_plus: bool, s: bytes) -> Query:  #158 (line in
     _coconut_where_items_0 = (s[1:] if s.startswith(b"?") else s).replace(b";", b"&").split(b"&")  #167 (line in Coconut source)
 
 
-#: parseQuery :: ByteString -> Query
+    #: parseQuery :: ByteString -> Query
     return [  #163 (line in Coconut source)
         _parse_item(replace_plus, item)  #164 (line in Coconut source)
         for item in (_coconut_where_items_0[:-1] if _coconut_where_items_0[-1] == b"" else _coconut_where_items_0)]  #165 (line in Coconut source)
@@ -516,179 +524,180 @@ def renderQueryBuilderPartialEscape(qmark: bool, query: PartialEscapeQuery) -> B
 
 # Paths:
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderQueryBuilderPartialEscape)  #212 (line in Coconut source)
 
 
-def _encode_segments(segments: _coconut.typing.Iterable[str]) -> _coconut.typing.Iterable[bytes]:  #221 (line in Coconut source)
-    return map(  #221 (line in Coconut source)
-        _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.encode()) if TYPE_CHECKING else _coconut.operator.methodcaller("encode")), (_coconut_partial(urlEncode, False), 0, False)), segments)  #222 (line in Coconut source)
+def _encode_segments(segments: _coconut.typing.Iterable[str]) -> _coconut.typing.Iterable[bytes]:  #222 (line in Coconut source)
+    return map(  #222 (line in Coconut source)
+        _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.encode()) if TYPE_CHECKING else _coconut.operator.methodcaller("encode")), (_coconut_partial(urlEncode, False), 0, False)), segments)  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_encode_segments)  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_encode_segments)  #222 (line in Coconut source)
 
 
-@_coconut_tco  #226 (line in Coconut source)
-def encodePathSegments(segments: _coconut.typing.Iterable[str]) -> Builder:  #226 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def encodePathSegments(segments: _coconut.typing.Iterable[str]) -> Builder:  #227 (line in Coconut source)
     """
     encodePathSegments :: [Text] -> Builder
     -- with a / before each
-    """  #230 (line in Coconut source)
-    return _coconut_tail_call_of((byteString))(  #231 (line in Coconut source)
-        (b"".join)(  #235 (line in Coconut source)
-        (map)((_coconut_left_section(_coconut.operator.add, b"/")),  #234 (line in Coconut source)
-        (_encode_segments)(segments))))  #233 (line in Coconut source)
+    """  #231 (line in Coconut source)
+    return _coconut_tail_call_of((byteString))(  #232 (line in Coconut source)
+        (b"".join)(  #236 (line in Coconut source)
+        (map)((_coconut_left_section(_coconut.operator.add, b"/")),  #235 (line in Coconut source)
+        (_encode_segments)(segments))))  #234 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodePathSegments)  #226 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodePathSegments)  #227 (line in Coconut source)
 
 
-@_coconut_tco  #240 (line in Coconut source)
-def encodePathSegmentsRelative(segments: _coconut.typing.Iterable[str]) -> Builder:  #240 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
+def encodePathSegmentsRelative(segments: _coconut.typing.Iterable[str]) -> Builder:  #241 (line in Coconut source)
     """
     encodePathSegmentsRelative :: [Text] -> Builder
     -- with a / between each two
-    """  #244 (line in Coconut source)
-    return _coconut_tail_call_of((byteString))(  #245 (line in Coconut source)
-        (b"/".join)(  #248 (line in Coconut source)
-        (_encode_segments)(segments)))  #247 (line in Coconut source)
+    """  #245 (line in Coconut source)
+    return _coconut_tail_call_of((byteString))(  #246 (line in Coconut source)
+        (b"/".join)(  #249 (line in Coconut source)
+        (_encode_segments)(segments)))  #248 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodePathSegmentsRelative)  #240 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodePathSegmentsRelative)  #241 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #253 (line in Coconut source)
-    def decodePathSegments(path: bytes) -> _coconut.typing.Sequence[str]:  #253 (line in Coconut source)
+if TYPE_CHECKING:  #254 (line in Coconut source)
+    def decodePathSegments(path: bytes) -> _coconut.typing.Sequence[str]:  #254 (line in Coconut source)
         """
     decodePathSegments :: ByteString -> [Text]
     -- each decoded, so a segment can have a / in it
-    """  #253 (line in Coconut source)
+    """  #254 (line in Coconut source)
 
-        _coconut_case_item_0 = path  #259 (line in Coconut source)
-        if _coconut.bool():  #259 (line in Coconut source)
-            return []  #259 (line in Coconut source)
-        return [  #260 (line in Coconut source)
-            (_lenient)((urlDecode)(False, segment))  #261 (line in Coconut source)
-            for segment in (path[1:] if path.startswith(b"/") else path).split(b"/")]  #262 (line in Coconut source)
+        _coconut_case_item_0 = path  #260 (line in Coconut source)
+        if _coconut.bool():  #260 (line in Coconut source)
+            return []  #260 (line in Coconut source)
+        return [  #261 (line in Coconut source)
+            (_lenient)((urlDecode)(False, segment))  #262 (line in Coconut source)
+            for segment in (path[1:] if path.startswith(b"/") else path).split(b"/")]  #263 (line in Coconut source)
 
 
-else:  #253 (line in Coconut source)
-    @_coconut_match_params('0 path', {"path": 'bytes', "return": '_coconut.typing.Sequence[str]'})  #253 (line in Coconut source)
-    def decodePathSegments(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #253 (line in Coconut source)
+else:  #254 (line in Coconut source)
+    @_coconut_match_params('0 path', {"path": 'bytes', "return": '_coconut.typing.Sequence[str]'})  #254 (line in Coconut source)
+    def decodePathSegments(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #254 (line in Coconut source)
         """
     decodePathSegments :: ByteString -> [Text]
     -- each decoded, so a segment can have a / in it
-    """  #253 (line in Coconut source)
+    """  #254 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #253 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #253 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #254 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #254 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #253 (line in Coconut source)
-        if not _coconut_match_check_1:  #259 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #259 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #259 (line in Coconut source)
-                if not _coconut_match_kwargs:  #259 (line in Coconut source)
-                    _coconut_match_check_1 = True  #259 (line in Coconut source)
-            if _coconut_match_check_1:  #259 (line in Coconut source)
-                _coconut_match_check_1 = False  #259 (line in Coconut source)
-                if not _coconut_match_check_1:  #259 (line in Coconut source)
-                    if _coconut_match_temp_4 == b"":  #259 (line in Coconut source)
-                        _coconut_match_check_1 = True  #259 (line in Coconut source)
-
-                if not _coconut_match_check_1:  #259 (line in Coconut source)
-                    if _coconut_match_temp_4 == b"/":  #259 (line in Coconut source)
-                        _coconut_match_check_1 = True  #259 (line in Coconut source)
-
-            if _coconut_match_check_1:  #259 (line in Coconut source)
-
-                return []  #259 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #254 (line in Coconut source)
         if not _coconut_match_check_1:  #260 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("path" in _coconut_match_kwargs)):  #260 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("path")  #260 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_match_temp_5  #260 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #260 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #260 (line in Coconut source)
                 if not _coconut_match_kwargs:  #260 (line in Coconut source)
                     _coconut_match_check_1 = True  #260 (line in Coconut source)
             if _coconut_match_check_1:  #260 (line in Coconut source)
-                path = _coconut_match_set_name_path  #260 (line in Coconut source)
+                _coconut_match_check_1 = False  #260 (line in Coconut source)
+                if not _coconut_match_check_1:  #260 (line in Coconut source)
+                    if _coconut_match_temp_4 == b"":  #260 (line in Coconut source)
+                        _coconut_match_check_1 = True  #260 (line in Coconut source)
 
-                return [(_lenient)((urlDecode)(False, segment))  #261 (line in Coconut source)
-                    for segment in (path[1:] if path.startswith(b"/") else path).split(b"/")]  #262 (line in Coconut source)
+                if not _coconut_match_check_1:  #260 (line in Coconut source)
+                    if _coconut_match_temp_4 == b"/":  #260 (line in Coconut source)
+                        _coconut_match_check_1 = True  #260 (line in Coconut source)
+
+            if _coconut_match_check_1:  #260 (line in Coconut source)
+
+                return []  #260 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #261 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("path" in _coconut_match_kwargs)):  #261 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("path")  #261 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut_match_temp_5  #261 (line in Coconut source)
+                if not _coconut_match_kwargs:  #261 (line in Coconut source)
+                    _coconut_match_check_1 = True  #261 (line in Coconut source)
+            if _coconut_match_check_1:  #261 (line in Coconut source)
+                path = _coconut_match_set_name_path  #261 (line in Coconut source)
+
+                return [(_lenient)((urlDecode)(False, segment))  #262 (line in Coconut source)
+                    for segment in (path[1:] if path.startswith(b"/") else path).split(b"/")]  #263 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #253 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def decodePathSegments', _coconut_match_args, _coconut_match_kwargs)  #253 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #254 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def decodePathSegments', _coconut_match_args, _coconut_match_kwargs)  #254 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #266 (line in Coconut source)
-def encodePath(segments: _coconut.typing.Iterable[str], query: Query) -> Builder:  #266 (line in Coconut source)
+@_coconut_tco  #267 (line in Coconut source)
+def encodePath(segments: _coconut.typing.Iterable[str], query: Query) -> Builder:  #267 (line in Coconut source)
     """
     encodePath :: [Text] -> Query -> Builder
-    """  #269 (line in Coconut source)
-    return _coconut_tail_call_of((mappend))(encodePathSegments(segments), renderQueryBuilder(True, query))  #270 (line in Coconut source)
+    """  #270 (line in Coconut source)
+    return _coconut_tail_call_of((mappend))(encodePathSegments(segments), renderQueryBuilder(True, query))  #271 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodePath)  #266 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodePath)  #267 (line in Coconut source)
 
 
-def decodePath(path: bytes) -> (_coconut.typing.Tuple[_coconut.typing.Sequence[str], Query]):  #273 (line in Coconut source)
+def decodePath(path: bytes) -> (_coconut.typing.Tuple[_coconut.typing.Sequence[str], Query]):  #274 (line in Coconut source)
     """
     decodePath :: ByteString -> ([Text], Query)
-    """  #276 (line in Coconut source)
-    _coconut_where_segments_0, _coconut_where__question_0, _coconut_where_query_0 = path.partition(b"?")  #278 (line in Coconut source)
+    """  #277 (line in Coconut source)
+    _coconut_where_segments_0, _coconut_where__question_0, _coconut_where_query_0 = path.partition(b"?")  #279 (line in Coconut source)
 
 
-    return (decodePathSegments(_coconut_where_segments_0), parseQuery(_coconut_where_query_0))  #277 (line in Coconut source)
+    return (decodePathSegments(_coconut_where_segments_0), parseQuery(_coconut_where_query_0))  #278 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodePath)  #273 (line in Coconut source)
-
-
-_ORIGIN = re.compile(br"https?://[^/]*")  #281 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodePath)  #274 (line in Coconut source)
 
 
-def extractPath(url: bytes) -> bytes:  #284 (line in Coconut source)
+_ORIGIN = re.compile(br"https?://[^/]*")  #282 (line in Coconut source)
+
+
+def extractPath(url: bytes) -> bytes:  #285 (line in Coconut source)
     """
     extractPath :: ByteString -> ByteString
     -- without the http://host at the start, if there is one
-    """  #288 (line in Coconut source)
-    return _ORIGIN.sub(b"", url, count=1) or b"/" if _ORIGIN.match(url) else url or b"/"  #289 (line in Coconut source)
+    """  #289 (line in Coconut source)
+    return _ORIGIN.sub(b"", url, count=1) or b"/" if _ORIGIN.match(url) else url or b"/"  #290 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractPath)  #284 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractPath)  #285 (line in Coconut source)
 
 
-__all__ = [  #292 (line in Coconut source)
-    "QueryItem",  #293 (line in Coconut source)
-    "Query",  #294 (line in Coconut source)
-    "QueryText",  #295 (line in Coconut source)
-    "SimpleQueryItem",  #296 (line in Coconut source)
-    "SimpleQuery",  #297 (line in Coconut source)
-    "QE",  #298 (line in Coconut source)
-    "QN",  #299 (line in Coconut source)
-    "PartialEscapeQueryItem",  #300 (line in Coconut source)
-    "PartialEscapeQuery",  #301 (line in Coconut source)
-    "EscapeItem",  #302 (line in Coconut source)
-    "urlEncode",  #303 (line in Coconut source)
-    "urlEncodeBuilder",  #304 (line in Coconut source)
-    "urlDecode",  #305 (line in Coconut source)
-    "renderQuery",  #306 (line in Coconut source)
-    "renderQueryBuilder",  #307 (line in Coconut source)
-    "simpleQueryToQuery",  #308 (line in Coconut source)
-    "renderSimpleQuery",  #309 (line in Coconut source)
-    "queryTextToQuery",  #310 (line in Coconut source)
-    "queryToQueryText",  #311 (line in Coconut source)
-    "renderQueryText",  #312 (line in Coconut source)
-    "parseQueryReplacePlus",  #313 (line in Coconut source)
-    "parseQuery",  #314 (line in Coconut source)
-    "parseQueryText",  #315 (line in Coconut source)
-    "parseSimpleQuery",  #316 (line in Coconut source)
-    "renderQueryPartialEscape",  #317 (line in Coconut source)
-    "renderQueryBuilderPartialEscape",  #318 (line in Coconut source)
-    "encodePathSegments",  #319 (line in Coconut source)
-    "encodePathSegmentsRelative",  #320 (line in Coconut source)
-    "decodePathSegments",  #321 (line in Coconut source)
-    "encodePath",  #322 (line in Coconut source)
-    "decodePath",  #323 (line in Coconut source)
-    "extractPath"]  #324 (line in Coconut source)
+__all__ = [  #293 (line in Coconut source)
+    "QueryItem",  #294 (line in Coconut source)
+    "Query",  #295 (line in Coconut source)
+    "QueryText",  #296 (line in Coconut source)
+    "SimpleQueryItem",  #297 (line in Coconut source)
+    "SimpleQuery",  #298 (line in Coconut source)
+    "QE",  #299 (line in Coconut source)
+    "QN",  #300 (line in Coconut source)
+    "PartialEscapeQueryItem",  #301 (line in Coconut source)
+    "PartialEscapeQuery",  #302 (line in Coconut source)
+    "EscapeItem",  #303 (line in Coconut source)
+    "urlEncode",  #304 (line in Coconut source)
+    "urlEncodeBuilder",  #305 (line in Coconut source)
+    "urlDecode",  #306 (line in Coconut source)
+    "renderQuery",  #307 (line in Coconut source)
+    "renderQueryBuilder",  #308 (line in Coconut source)
+    "simpleQueryToQuery",  #309 (line in Coconut source)
+    "renderSimpleQuery",  #310 (line in Coconut source)
+    "queryTextToQuery",  #311 (line in Coconut source)
+    "queryToQueryText",  #312 (line in Coconut source)
+    "renderQueryText",  #313 (line in Coconut source)
+    "parseQueryReplacePlus",  #314 (line in Coconut source)
+    "parseQuery",  #315 (line in Coconut source)
+    "parseQueryText",  #316 (line in Coconut source)
+    "parseSimpleQuery",  #317 (line in Coconut source)
+    "renderQueryPartialEscape",  #318 (line in Coconut source)
+    "renderQueryBuilderPartialEscape",  #319 (line in Coconut source)
+    "encodePathSegments",  #320 (line in Coconut source)
+    "encodePathSegmentsRelative",  #321 (line in Coconut source)
+    "decodePathSegments",  #322 (line in Coconut source)
+    "encodePath",  #323 (line in Coconut source)
+    "decodePath",  #324 (line in Coconut source)
+    "extractPath"]  #325 (line in Coconut source)

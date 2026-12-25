@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x50636dd5
+# __coconut_hash__ = 0xdeff1d6c
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_megaparsec_transformers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -88,7 +93,7 @@ else:  #3 (line in Coconut source)
     try:  #3 (line in Coconut source)
         T = _coconut.typing  #3 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
 
 from prelude import Just  #5 (line in Coconut source)
 from prelude import Left  #5 (line in Coconut source)
@@ -214,9 +219,9 @@ def test_alternatives_restore_the_state():  #92 (line in Coconut source)
     pair: T.Any = (_coconut_op_U3c_U2a)(number(), char("!"))  #93 (line in Coconut source)
     assert run_state((_coconut_op_U3c_U7c_U3e)(try_(pair), number()), "5") == Right((5, 5))  #94 (line in Coconut source)
     assert run_state((_coconut_op_U3c_U7c_U3e)(try_(pair), number()), "5!") == Right((5, 5))  #95 (line in Coconut source)
-# without try_, it has consumed input
+    # without try_, it has consumed input
     assert isLeft(run_state((_coconut_op_U3c_U7c_U3e)(pair, number()), "5"))  #97 (line in Coconut source)
-# a parser on the left, and an action on the right
+    # a parser on the left, and an action on the right
     assert run_state((_coconut_op_U3c_U7c_U3e)(char("a"), number()), "5") == Right((5, 5))  #99 (line in Coconut source)
     assert run_state((_coconut_op_U3c_U7c_U3e)(char("a"), number()), "a") == Right(("a", 0))  #100 (line in Coconut source)
 
@@ -230,7 +235,7 @@ def test_labels():  #103 (line in Coconut source)
 
 
 def test_lookAhead():  #109 (line in Coconut source)
-# the result is kept, but neither the state nor the position
+    # the result is kept, but neither the state nor the position
     assert run_state(_pair(lookAhead(number()), number()), "5") == Right(((5, 5), 5))  #111 (line in Coconut source)
     assert run_state((_coconut_op_U2a_U3e)(notFollowedBy(number()), char("x")), "x") == Right(("x", 0))  #112 (line in Coconut source)
     assert isLeft(run_state(notFollowedBy(number()), "5"))  #113 (line in Coconut source)
@@ -253,7 +258,7 @@ def test_observing_and_withRecovery():  #123 (line in Coconut source)
     assert good == Right((Right(5), 5))  #125 (line in Coconut source)
     failed: T.Any = run_state(observing((_coconut_op_U2a_U3e)(put(100), number())), "x", 1)  #126 (line in Coconut source)
     assert (isinstance)(failed.x[0], Left)  #127 (line in Coconut source)
-    assert failed.x[1] == 1, _coconut_assert_msg('failed.x[1] == 1', 'failed.x[1]', failed.x[1])  #128 (line in Coconut source)
+    assert failed.x[1] == 1, TYPE_CHECKING or _coconut_assert_msg('failed.x[1] == 1', 'failed.x[1]', failed.x[1])  #128 (line in Coconut source)
     recovered = withRecovery(lambda _: (_coconut_op_U2a_U3e)(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1000}, 2, ()))), pure(-1)), number())  #129 (line in Coconut source)
     assert run_state(recovered, "5") == Right((5, 5))  #130 (line in Coconut source)
     assert run_state(recovered, "x") == Right((-1, 1000))  #131 (line in Coconut source)
@@ -293,7 +298,7 @@ def test_writer():  #149 (line in Coconut source)
 
     run: T.Any = lambda p: parse(runWriterT(p), "", "1,2")  #156 (line in Coconut source)
     assert run(sepBy(logged(), char(","))) == Right(([1, 2], ["saw 1", "saw 2"]))  #157 (line in Coconut source)
-# lookAhead forgets what was written
+    # lookAhead forgets what was written
     assert run((_coconut_op_U2a_U3e)(lookAhead(logged()), logged())) == Right((1, ["saw 1",]))  #159 (line in Coconut source)
 
 
@@ -316,12 +321,12 @@ def test_nested_transformers():  #162 (line in Coconut source)
     assert run((_coconut_op_U3c_U7c_U3e)(try_((_coconut_op_U3c_U2a)(item(), char("!"))), item()), "3") == Right((3, 30))  #173 (line in Coconut source)
     observed: T.Any = run(observing((_coconut_op_U3c_U2a)(item(), char("!"))), "3")  #174 (line in Coconut source)
     assert (isinstance)(observed.x[0], Left)  #175 (line in Coconut source)
-    assert observed.x[1] == 0, _coconut_assert_msg('observed.x[1] == 0', 'observed.x[1]', observed.x[1])  #176 (line in Coconut source)
+    assert observed.x[1] == 0, TYPE_CHECKING or _coconut_assert_msg('observed.x[1] == 0', 'observed.x[1]', observed.x[1])  #176 (line in Coconut source)
 
 
 
 def test_recursive_grammar():  #179 (line in Coconut source)
-# [1,[2,3]], counting the brackets
+    # [1,[2,3]], counting the brackets
     @_coconut_tco  #181 (line in Coconut source)
     def nested() -> T.Any:  #181 (line in Coconut source)
         return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))(number(), between((_coconut_op_U2a_U3e)(  #181 (line in Coconut source)
@@ -330,59 +335,59 @@ def test_recursive_grammar():  #179 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(nested, None, lambda: {"T": lambda: T})  #181 (line in Coconut source)
 
 
-    assert run_state(nested(), "[1,[2,3]]") == Right(([1, [2, 3]], 206))  #184 (line in Coconut source)
-    assert isLeft(run_state(nested(), "[1,[2,3]"))  #185 (line in Coconut source)
+    assert run_state(nested(), "[1,[2,3]]") == Right(([1, [2, 3]], 206))  #185 (line in Coconut source)
+    assert isLeft(run_state(nested(), "[1,[2,3]"))  #186 (line in Coconut source)
 
 
 
-def test_deep_stacks():  #188 (line in Coconut source)
-    many_items = ",".join(["1",] * 5000)  #189 (line in Coconut source)
-    result: T.Any = run_state(sepBy(number(), char(",")), many_items)  #190 (line in Coconut source)
-    assert result.x[1] == 5000, _coconut_assert_msg('result.x[1] == 5000', 'result.x[1]', result.x[1])  #191 (line in Coconut source)
+def test_deep_stacks():  #189 (line in Coconut source)
+    many_items = ",".join(["1",] * 5000)  #190 (line in Coconut source)
+    result: T.Any = run_state(sepBy(number(), char(",")), many_items)  #191 (line in Coconut source)
+    assert result.x[1] == 5000, TYPE_CHECKING or _coconut_assert_msg('result.x[1] == 5000', 'result.x[1]', result.x[1])  #192 (line in Coconut source)
 
 
 
-def test_a_plain_block_goes_on_in_a_transformer():  #194 (line in Coconut source)
-    @do  #195 (line in Coconut source)
-    async def block() -> StateT[int, Parsec, str]:  #196 (line in Coconut source)
-# the first two are only parsers, until the block gets to modify
-        await char("a")  #198 (line in Coconut source)
-        rest = await many(char("b"))  #199 (line in Coconut source)
-        await modify((_coconut_complex_partial(_coconut.operator.add, {1: len(rest)}, 2, ())))  #200 (line in Coconut source)
-        return pure(rest)  #201 (line in Coconut source)
+def test_a_plain_block_goes_on_in_a_transformer():  #195 (line in Coconut source)
+    @do  #196 (line in Coconut source)
+    async def block() -> StateT[int, Parsec, str]:  #197 (line in Coconut source)
+        # the first two are only parsers, until the block gets to modify
+        await char("a")  #199 (line in Coconut source)
+        rest = await many(char("b"))  #200 (line in Coconut source)
+        await modify((_coconut_complex_partial(_coconut.operator.add, {1: len(rest)}, 2, ())))  #201 (line in Coconut source)
+        return pure(rest)  #202 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(block, None, lambda: {"StateT": lambda: StateT, "int": lambda: int, "Parsec": lambda: Parsec, "str": lambda: str})  #195 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(block, None, lambda: {"StateT": lambda: StateT, "int": lambda: int, "Parsec": lambda: Parsec, "str": lambda: str})  #196 (line in Coconut source)
 
 
-    assert run_state(block(), "abb") == Right((["b", "b"], 2))  #203 (line in Coconut source)
-    assert run_state(many(block()), "abbab") == Right(([["b", "b"], ["b",]], 3))  #204 (line in Coconut source)
-
-
-
-def test_lexer():  #207 (line in Coconut source)
-    spaces = L.space(space1, L.skipLineComment("//"), L.skipBlockComment("/*", "*/"))  #208 (line in Coconut source)
-    lexeme: T.Any = _coconut_partial(L.lexeme, spaces)  #209 (line in Coconut source)
-    assert run_state(many(lexeme(number())), "1 2 /* x */ 3 // y") == Right(  #210 (line in Coconut source)
-        ([1, 2, 3], 6))  #211 (line in Coconut source)
-    assert run_state(L.signed(spaces, number()), "- 5") == Right((-5, 5))  #213 (line in Coconut source)
-    assert run_state(L.nonIndented(spaces, number()), "5") == Right((5, 5))  #214 (line in Coconut source)
-    assert isLeft(run_state(L.nonIndented(spaces, number()), " 5"))  #215 (line in Coconut source)
-    line = L.space((_coconut_op_U2a_U3e)(  #216 (line in Coconut source)
-        string(" "), pure(())), (_coconut_op_U3c_U2a)(  #217 (line in Coconut source)
-        pure(()), L.skipLineComment("#")),  #218 (line in Coconut source)
-        L.skipBlockComment("/*", "*/"))  #219 (line in Coconut source)
-    header: T.Any = L.lexeme(line, number()).__bind__(  #221 (line in Coconut source)
-        lambda n: pure(L.IndentMany(nothing, lambda xs: pure((n, xs)), L.lexeme(line, number()))))  #222 (line in Coconut source)
-    assert run_state(L.indentBlock(spaces, header), "1\n  2\n  3\n") == Right(  #224 (line in Coconut source)
-        ((1, [2, 3]), 6))  #225 (line in Coconut source)
+    assert run_state(block(), "abb") == Right((["b", "b"], 2))  #204 (line in Coconut source)
+    assert run_state(many(block()), "abbab") == Right(([["b", "b"], ["b",]], 3))  #205 (line in Coconut source)
 
 
 
-def test_errors():  #229 (line in Coconut source)
-    err = raised(lambda: parse(T.cast(T.Any, number()), "", "1"))  #230 (line in Coconut source)
-    assert (isinstance)(err, TypeError)  #231 (line in Coconut source)
-    assert "monad transformer" in str(err)  #232 (line in Coconut source)
-    assert (isinstance)(raised(lambda: label("x", T.cast(T.Any, 5))), TypeError)  #233 (line in Coconut source)
-    assert parse(asParsec(pure(1)), "", "") == Right(1)  #234 (line in Coconut source)
-    assert parse(evalStateT(get, 3), "", "") == Right(3)  #235 (line in Coconut source)
+def test_lexer():  #208 (line in Coconut source)
+    spaces = L.space(space1, L.skipLineComment("//"), L.skipBlockComment("/*", "*/"))  #209 (line in Coconut source)
+    lexeme: T.Any = _coconut_partial(L.lexeme, spaces)  #210 (line in Coconut source)
+    assert run_state(many(lexeme(number())), "1 2 /* x */ 3 // y") == Right(  #211 (line in Coconut source)
+        ([1, 2, 3], 6))  #212 (line in Coconut source)
+    assert run_state(L.signed(spaces, number()), "- 5") == Right((-5, 5))  #214 (line in Coconut source)
+    assert run_state(L.nonIndented(spaces, number()), "5") == Right((5, 5))  #215 (line in Coconut source)
+    assert isLeft(run_state(L.nonIndented(spaces, number()), " 5"))  #216 (line in Coconut source)
+    line = L.space((_coconut_op_U2a_U3e)(  #217 (line in Coconut source)
+        string(" "), pure(())), (_coconut_op_U3c_U2a)(  #218 (line in Coconut source)
+        pure(()), L.skipLineComment("#")),  #219 (line in Coconut source)
+        L.skipBlockComment("/*", "*/"))  #220 (line in Coconut source)
+    header: T.Any = L.lexeme(line, number()).__bind__(  #222 (line in Coconut source)
+        lambda n: pure(L.IndentMany(nothing, lambda xs: pure((n, xs)), L.lexeme(line, number()))))  #223 (line in Coconut source)
+    assert run_state(L.indentBlock(spaces, header), "1\n  2\n  3\n") == Right(  #225 (line in Coconut source)
+        ((1, [2, 3]), 6))  #226 (line in Coconut source)
+
+
+
+def test_errors():  #230 (line in Coconut source)
+    err = raised(lambda: parse(T.cast(T.Any, number()), "", "1"))  #231 (line in Coconut source)
+    assert (isinstance)(err, TypeError)  #232 (line in Coconut source)
+    assert "monad transformer" in str(err)  #233 (line in Coconut source)
+    assert (isinstance)(raised(lambda: label("x", T.cast(T.Any, 5))), TypeError)  #234 (line in Coconut source)
+    assert parse(asParsec(pure(1)), "", "") == Right(1)  #235 (line in Coconut source)
+    assert parse(evalStateT(get, 3), "", "") == Right(3)  #236 (line in Coconut source)

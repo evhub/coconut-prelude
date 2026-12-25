@@ -324,9 +324,13 @@ def _discriminated(
     items: T.Mapping[str, Value],
 ) -> str$[] =
     match items.get(by.propertyName):
-        case String(name) = _errors(config, Ref(by.mapping.get(name, name)), Object(items))
+        case String(name) = _errors(
+            config, Ref(by.mapping.get(name, name)), Object(items)
+        )
         case None = [f"discriminator property {by.propertyName!r} is missing"]
-        case other = [f"failed to parse discriminator property {by.propertyName!r}: {_show(other)}"]
+        case other = [
+            f"failed to parse discriminator property {by.propertyName!r}: {_show(other)}"
+        ]
 
 
 def _property_errors(config: Config, schema: Schema, key: str, x: Value) -> str$[] =

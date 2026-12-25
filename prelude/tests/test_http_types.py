@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8614667a
+# __coconut_hash__ = 0x94f09c67
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_http_types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -139,14 +144,14 @@ from prelude.Test.QuickCheck import assertProperty  #56 (line in Coconut source)
 
 
 def test_status() -> None:  #59 (line in Coconut source)
-    assert status404 is notFound404, _coconut_assert_msg('status404 is notFound404', 'status404', status404, 'notFound404', notFound404)  #60 (line in Coconut source)
+    assert status404 is notFound404, TYPE_CHECKING or _coconut_assert_msg('status404 is notFound404', 'status404', status404, 'notFound404', notFound404)  #60 (line in Coconut source)
     assert Status(404, b"Nope") == notFound404 and hash(Status(404)) == hash(notFound404)  #61 (line in Coconut source)
     assert show(status200) == 'Status {statusCode = 200, statusMessage = "OK"}'  #62 (line in Coconut source)
     assert (  #63 (line in Coconut source)
         statusIsClientError(status404)  #64 (line in Coconut source)
         and not statusIsServerError(status404)  #65 (line in Coconut source)
         and statusIsSuccessful(status200))  #66 (line in Coconut source)
-    assert status200 < status404, _coconut_assert_msg('status200 < status404', 'status200', status200, 'status404', status404)  #68 (line in Coconut source)
+    assert status200 < status404, TYPE_CHECKING or _coconut_assert_msg('status200 < status404', 'status200', status200, 'status404', status404)  #68 (line in Coconut source)
     assert (  #69 (line in Coconut source)
         toEnum(404, Status).statusMessage == b"Not Found" and fromEnum(status404) == 404)  #70 (line in Coconut source)
     assert (minBound(Status).statusCode, maxBound(Status).statusCode) == (100, 511)  #72 (line in Coconut source)
@@ -177,97 +182,99 @@ def test_byte_ranges() -> None:  #89 (line in Coconut source)
         (b"bytes=500-999", Just([ByteRangeFromTo(500, 999),])),  #93 (line in Coconut source)
         (b"bytes=-500", Just([ByteRangeSuffix(500),])),  #94 (line in Coconut source)
         (b"bytes=9500-", Just([ByteRangeFrom(9500),])),  #95 (line in Coconut source)
-        (b"bytes=0-0,-1", Just([ByteRangeFromTo(0, 0), ByteRangeSuffix(1)])),  #96 (line in Coconut source)
-        (b"bytes=500-600,601-999", Just([ByteRangeFromTo(500, 600), ByteRangeFromTo(601, 999)])),  #97 (line in Coconut source)
-        (b"bytes=500-700,601-999", Just([ByteRangeFromTo(500, 700), ByteRangeFromTo(601, 999)])),  #98 (line in Coconut source)
-        (b"bytes=5-3", nothing),  #99 (line in Coconut source)
-        (b"bytes=", nothing),  #100 (line in Coconut source)
-        (b"bytes=1", nothing)]  #101 (line in Coconut source)
-    assert [parseByteRanges(s) for s, _ in cases] == [expected for _, expected in cases]  #103 (line in Coconut source)
-    assert renderByteRange(ByteRangeFrom(2048)) == b"2048-"  #104 (line in Coconut source)
-    assert (  #105 (line in Coconut source)
-        renderByteRanges([ByteRangeFrom(2048), ByteRangeSuffix(20)])  #106 (line in Coconut source)
-        == b"bytes=2048-,-20")  #107 (line in Coconut source)
+        (b"bytes=0-0,-1", Just([ByteRangeFromTo(0, 0), ByteRangeSuffix(1)])), (  #96 (line in Coconut source)
+            b"bytes=500-600,601-999",  #98 (line in Coconut source)
+            Just([ByteRangeFromTo(500, 600), ByteRangeFromTo(601, 999)])), (  #99 (line in Coconut source)
+            b"bytes=500-700,601-999",  #102 (line in Coconut source)
+            Just([ByteRangeFromTo(500, 700), ByteRangeFromTo(601, 999)])),  #103 (line in Coconut source)
+        (b"bytes=5-3", nothing),  #105 (line in Coconut source)
+        (b"bytes=", nothing),  #106 (line in Coconut source)
+        (b"bytes=1", nothing)]  #107 (line in Coconut source)
+    assert [parseByteRanges(s) for s, _ in cases] == [expected for _, expected in cases]  #109 (line in Coconut source)
+    assert renderByteRange(ByteRangeFrom(2048)) == b"2048-"  #110 (line in Coconut source)
+    assert (  #111 (line in Coconut source)
+        renderByteRanges([ByteRangeFrom(2048), ByteRangeSuffix(20)])  #112 (line in Coconut source)
+        == b"bytes=2048-,-20")  #113 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_byte_ranges)  #89 (line in Coconut source)
 
 
-def test_queries() -> None:  #111 (line in Coconut source)
-    query = [(b"a", Just(b"1")), (b"b", nothing), (b"c", Just(b"x y"))]  #112 (line in Coconut source)
-    assert parseQuery(b"?a=1&b&c=x+y") == query == parseQuery(b"a=1;b;c=x%20y")  #113 (line in Coconut source)
-    assert (  #114 (line in Coconut source)
-        parseQuery(b"") == []  #115 (line in Coconut source)
-        and parseQuery(b"&") == [(b"", nothing),]  #116 (line in Coconut source)
-        and parseQuery(b"a&") == [(b"a", nothing),])  #117 (line in Coconut source)
-    assert parseQueryReplacePlus(False, b"a+b=1+2") == [(b"a+b", Just(b"1+2")),]  #119 (line in Coconut source)
-    assert renderQuery(True, query) == b"?a=1&b&c=x%20y" and renderQuery(True, []) == b""  #120 (line in Coconut source)
-    assert renderQuery(False, query) == b"a=1&b&c=x%20y"  #121 (line in Coconut source)
-    assert renderSimpleQuery(True, [(b"q", b"a&b"),]) == b"?q=a%26b"  #122 (line in Coconut source)
-    assert parseSimpleQuery(b"a&b=") == [(b"a", b""), (b"b", b"")]  #123 (line in Coconut source)
-    assert parseQueryText(b"k=%D7%A9&bad=%FF") == [  #124 (line in Coconut source)
-        ("k", Just("ש")), ("bad", Just("\ufffd"))]  #125 (line in Coconut source)
-    assert (toLazyByteString)(renderQueryText(True, [("k", Just("ש")),])) == b"?k=%D7%A9"  #127 (line in Coconut source)
-    said = 'They said: "שלום"'.encode()  #128 (line in Coconut source)
-    assert renderQueryPartialEscape(True, [(b"a", [QN(b"x:z + "), QE(said)]),]) == (  #129 (line in Coconut source)
-        b"?a=x:z + They%20said%3A%20%22%D7%A9%D7%9C%D7%95%D7%9D%22")  #130 (line in Coconut source)
+def test_queries() -> None:  #117 (line in Coconut source)
+    query = [(b"a", Just(b"1")), (b"b", nothing), (b"c", Just(b"x y"))]  #118 (line in Coconut source)
+    assert parseQuery(b"?a=1&b&c=x+y") == query == parseQuery(b"a=1;b;c=x%20y")  #119 (line in Coconut source)
+    assert (  #120 (line in Coconut source)
+        parseQuery(b"") == []  #121 (line in Coconut source)
+        and parseQuery(b"&") == [(b"", nothing),]  #122 (line in Coconut source)
+        and parseQuery(b"a&") == [(b"a", nothing),])  #123 (line in Coconut source)
+    assert parseQueryReplacePlus(False, b"a+b=1+2") == [(b"a+b", Just(b"1+2")),]  #125 (line in Coconut source)
+    assert renderQuery(True, query) == b"?a=1&b&c=x%20y" and renderQuery(True, []) == b""  #126 (line in Coconut source)
+    assert renderQuery(False, query) == b"a=1&b&c=x%20y"  #127 (line in Coconut source)
+    assert renderSimpleQuery(True, [(b"q", b"a&b"),]) == b"?q=a%26b"  #128 (line in Coconut source)
+    assert parseSimpleQuery(b"a&b=") == [(b"a", b""), (b"b", b"")]  #129 (line in Coconut source)
+    assert parseQueryText(b"k=%D7%A9&bad=%FF") == [  #130 (line in Coconut source)
+        ("k", Just("ש")), ("bad", Just("\ufffd"))]  #131 (line in Coconut source)
+    assert (toLazyByteString)(renderQueryText(True, [("k", Just("ש")),])) == b"?k=%D7%A9"  #133 (line in Coconut source)
+    said = 'They said: "שלום"'.encode()  #134 (line in Coconut source)
+    assert renderQueryPartialEscape(True, [(b"a", [QN(b"x:z + "), QE(said)]),]) == (  #135 (line in Coconut source)
+        b"?a=x:z + They%20said%3A%20%22%D7%A9%D7%9C%D7%95%D7%9D%22")  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_queries)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_queries)  #117 (line in Coconut source)
 
 
-def test_query_like() -> None:  #134 (line in Coconut source)
-    assert toQuery([("a", "1"), ("b", Just("2")), ("c", nothing)]) == [  #135 (line in Coconut source)
-        (b"a", Just(b"1")), (b"b", Just(b"2")), (b"c", nothing)]  #136 (line in Coconut source)
-    assert toQuery([Just((b"a", b"1")), nothing]) == [(b"a", Just(b"1")),]  #138 (line in Coconut source)
-    assert toQuery({"a": "é"}) == [(b"a", Just("é".encode())),]  #139 (line in Coconut source)
+def test_query_like() -> None:  #140 (line in Coconut source)
+    assert toQuery([("a", "1"), ("b", Just("2")), ("c", nothing)]) == [  #141 (line in Coconut source)
+        (b"a", Just(b"1")), (b"b", Just(b"2")), (b"c", nothing)]  #142 (line in Coconut source)
+    assert toQuery([Just((b"a", b"1")), nothing]) == [(b"a", Just(b"1")),]  #144 (line in Coconut source)
+    assert toQuery({"a": "é"}) == [(b"a", Just("é".encode())),]  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_query_like)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_query_like)  #140 (line in Coconut source)
 
 
-def test_urls() -> None:  #142 (line in Coconut source)
-    assert (  #143 (line in Coconut source)
-        urlEncode(True, b"a b/~:%") == b"a%20b%2F~%3A%25"  #144 (line in Coconut source)
-        and urlEncode(False, b"a b/~:%") == b"a%20b%2F~:%25")  #145 (line in Coconut source)
-    assert (  #147 (line in Coconut source)
-        urlDecode(True, b"a+b%20c%Q%4") == b"a b c%Q%4"  #148 (line in Coconut source)
-        and urlDecode(False, b"a+b%2b") == b"a+b+")  #149 (line in Coconut source)
-    def _coconut_lambda_0(s: bytes, query: bool):  #152 (line in Coconut source)
-        return urlDecode(query, urlEncode(query, s)) == s  #152 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #151 (line in Coconut source)
-        lambda: {"bytes": lambda: bytes, "bool": lambda: bool})  #152 (line in Coconut source)
+def test_urls() -> None:  #148 (line in Coconut source)
+    assert (  #149 (line in Coconut source)
+        urlEncode(True, b"a b/~:%") == b"a%20b%2F~%3A%25"  #150 (line in Coconut source)
+        and urlEncode(False, b"a b/~:%") == b"a%20b%2F~:%25")  #151 (line in Coconut source)
+    assert (  #153 (line in Coconut source)
+        urlDecode(True, b"a+b%20c%Q%4") == b"a b c%Q%4"  #154 (line in Coconut source)
+        and urlDecode(False, b"a+b%2b") == b"a+b+")  #155 (line in Coconut source)
+    def _coconut_lambda_0(s: bytes, query: bool):  #158 (line in Coconut source)
+        return urlDecode(query, urlEncode(query, s)) == s  #158 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None,  #157 (line in Coconut source)
+        lambda: {"bytes": lambda: bytes, "bool": lambda: bool})  #158 (line in Coconut source)
 
 
 
-    assertProperty(_coconut_lambda_0)  #151 (line in Coconut source)
+    assertProperty(_coconut_lambda_0)  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_urls)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_urls)  #148 (line in Coconut source)
 
 
-def test_paths() -> None:  #156 (line in Coconut source)
-    assert (  #157 (line in Coconut source)
-        (toLazyByteString)(encodePathSegments(["foo", "bar1", "~baz"]))  #158 (line in Coconut source)
-        == b"/foo/bar1/~baz")  #159 (line in Coconut source)
-    assert (  #161 (line in Coconut source)
-        (toLazyByteString)(encodePathSegments(["foo bar", "baz/bin"]))  #162 (line in Coconut source)
-        == b"/foo%20bar/baz%2Fbin")  #163 (line in Coconut source)
-    assert (  #165 (line in Coconut source)
-        (toLazyByteString)(encodePathSegments(["שלום",])) == b"/%D7%A9%D7%9C%D7%95%D7%9D")  #166 (line in Coconut source)
-    assert (toLazyByteString)(encodePathSegmentsRelative(["a", "b c"])) == b"a/b%20c"  #168 (line in Coconut source)
-    assert [decodePathSegments(p) for p in (b"", b"/", b"/a", b"a/", b"/a%2Fb//c")] == [  #169 (line in Coconut source)
-        [], [], ["a",], ["a", ""], ["a/b", "", "c"]]  #170 (line in Coconut source)
-    assert decodePath(b"/a%20b/c?d=e") == (["a b", "c"], [(b"d", Just(b"e")),])  #172 (line in Coconut source)
-    assert (toLazyByteString)(encodePath(["a b",], [(b"d", Just(b"e")),])) == b"/a%20b?d=e"  #173 (line in Coconut source)
-    assert [  #174 (line in Coconut source)
-        extractPath(url)  #175 (line in Coconut source)
-        for url in (  #176 (line in Coconut source)
-            b"/path",  #177 (line in Coconut source)
-            b"http://example.com:8080/path",  #178 (line in Coconut source)
-            b"http://example.com",  #179 (line in Coconut source)
-            b"",  #180 (line in Coconut source)
-            b"www.google.com/some/path")  #181 (line in Coconut source)
-        ] == [b"/path", b"/path", b"/", b"/", b"www.google.com/some/path"]  #183 (line in Coconut source)
+def test_paths() -> None:  #162 (line in Coconut source)
+    assert (  #163 (line in Coconut source)
+        (toLazyByteString)(encodePathSegments(["foo", "bar1", "~baz"]))  #164 (line in Coconut source)
+        == b"/foo/bar1/~baz")  #165 (line in Coconut source)
+    assert (  #167 (line in Coconut source)
+        (toLazyByteString)(encodePathSegments(["foo bar", "baz/bin"]))  #168 (line in Coconut source)
+        == b"/foo%20bar/baz%2Fbin")  #169 (line in Coconut source)
+    assert (  #171 (line in Coconut source)
+        (toLazyByteString)(encodePathSegments(["שלום",])) == b"/%D7%A9%D7%9C%D7%95%D7%9D")  #172 (line in Coconut source)
+    assert (toLazyByteString)(encodePathSegmentsRelative(["a", "b c"])) == b"a/b%20c"  #174 (line in Coconut source)
+    assert [decodePathSegments(p) for p in (b"", b"/", b"/a", b"a/", b"/a%2Fb//c")] == [  #175 (line in Coconut source)
+        [], [], ["a",], ["a", ""], ["a/b", "", "c"]]  #176 (line in Coconut source)
+    assert decodePath(b"/a%20b/c?d=e") == (["a b", "c"], [(b"d", Just(b"e")),])  #178 (line in Coconut source)
+    assert (toLazyByteString)(encodePath(["a b",], [(b"d", Just(b"e")),])) == b"/a%20b?d=e"  #179 (line in Coconut source)
+    assert [  #180 (line in Coconut source)
+        extractPath(url)  #181 (line in Coconut source)
+        for url in (  #182 (line in Coconut source)
+            b"/path",  #183 (line in Coconut source)
+            b"http://example.com:8080/path",  #184 (line in Coconut source)
+            b"http://example.com",  #185 (line in Coconut source)
+            b"",  #186 (line in Coconut source)
+            b"www.google.com/some/path")  #187 (line in Coconut source)
+        ] == [b"/path", b"/path", b"/", b"/", b"www.google.com/some/path"]  #189 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_paths)  #156 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_paths)  #162 (line in Coconut source)

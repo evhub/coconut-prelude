@@ -20,6 +20,7 @@ data BFInfo(
     """
     data BFInfo = BFInfo {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, BFInfo] = record(
         BFInfo,

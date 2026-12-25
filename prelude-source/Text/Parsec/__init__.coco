@@ -249,6 +249,7 @@ data ParseError(errorPos: SourcePos, messages: T.Tuple[Message, ...]):
     -- where parsing failed (errorPos) and why (errorMessages); str(err)
     --  gives Parsec's message
     """
+
     def __str__(self) -> str = (
         str(self.errorPos) + ":" + showErrorMessages(self.messages)
     )

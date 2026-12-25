@@ -277,6 +277,7 @@ data NameMatcher[A](runNameMatcher: Name -> Maybe[A]):
     -- an Alternative. Wherever a function takes one, a Name or a str is one
     --  for just that name.
     """
+
     def __fmap__[B](self, func: A -> B) -> NameMatcher[B] = NameMatcher(
         name => \fmap(func, self.runNameMatcher(name))
     )
@@ -340,6 +341,7 @@ data AttrParser[A](
     newtype AttrParser a
     -- a Monad and an Alternative that uses up attributes, in any order
     """
+
     @staticmethod
     def __pure__(x: T.Any) -> AttrParser[T.Any] = AttrParser(
         attributes => Right((attributes, x))

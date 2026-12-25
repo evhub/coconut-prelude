@@ -312,6 +312,7 @@ data Mul[A](getMul: A) from Newtype:
     newtype Mul a = Mul {getMul :: a}
     -- the Monoid under times (as Product is for numbers)
     """
+
     def __mappend__(self, other: Mul[A]) -> Mul[A] = Mul(
         times(self.getMul, other.getMul)
     )

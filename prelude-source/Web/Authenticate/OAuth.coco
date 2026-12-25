@@ -458,7 +458,11 @@ def _credential_from(res: Response[bytes]) -> Either[Response[bytes], Credential
 def _or_throw(what: str, result: Either[Response[bytes], Credential]) -> IO[Credential] =
     match result:
         case Right(cred) = IO.__pure__(cred)
-        case Left(res) = throwIO(OAuthException(f"{what} Failed: {res.responseBody.decode('utf-8', 'replace')}"))
+        case Left(res) = throwIO(
+            OAuthException(
+                f"{what} Failed: {res.responseBody.decode('utf-8', 'replace')}"
+            )
+        )
 
 
 @do

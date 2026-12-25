@@ -21,6 +21,7 @@ data ReflexiveRelation[A](related: Relation[A]) from Algebraic:
     """
     newtype ReflexiveRelation a = ReflexiveRelation {fromReflexive :: Relation a}
     """
+
     def __overlay__(self, other: T.Any) -> ReflexiveRelation[A] = ReflexiveRelation(
         overlay(self.related, other.related)
     )

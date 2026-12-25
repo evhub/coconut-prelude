@@ -133,7 +133,9 @@ def punctuateV(alignment: Alignment, between: Box, boxes: Box$[]) -> Box =
 
 def _with_word(lines: T.Tuple[str, ...], word: str, width: int) -> T.Tuple[str, ...] =
     match lines:
-        case (*done, last) if len(last) + len(word) + 1 <= width = (*done, last + " " + word)
+        case (*done, last) if len(last) + len(word) + 1 <= width = (
+            *done, last + " " + word
+        )
         case _ = (*lines, word)
 
 
@@ -251,7 +253,9 @@ def _rendered(rows: int, cols: int, content: Content) -> T.List[str] =
         case Col(boxes) = _resized(rows, cols, top, left, [
             line for box in boxes for line in _rendered(box.rows, cols, box.content)
         ])
-        case SubBox(across, down, box) = _resized(rows, cols, across, down, _rendered(box.rows, box.cols, box.content))
+        case SubBox(across, down, box) = _resized(
+            rows, cols, across, down, _rendered(box.rows, box.cols, box.content)
+        )
 
 
 def printBox(box: Box) -> IO[Unit] =

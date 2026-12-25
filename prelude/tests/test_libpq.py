@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x38e85e33
+# __coconut_hash__ = 0xb69adcf7
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_libpq.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -38,8 +38,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -53,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -93,7 +98,7 @@ else:  #8 (line in Coconut source)
     try:  #8 (line in Coconut source)
         T = _coconut.typing  #8 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #8 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #8 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #8 (line in Coconut source)
 
 import pytest  #10 (line in Coconut source)
 
@@ -194,10 +199,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_conninfo)  #65 (line in Co
 
 
 def test_passwords() -> None:  #88 (line in Coconut source)
-# (as in PostgreSQL's documentation: "md5", then md5(md5(password, user), salt))
+    # (as in PostgreSQL's documentation: "md5", then md5(md5(password, user), salt))
     assert md5_password(b"postgres", b"secret", b"\x01\x02\x03\x04").startswith(b"md5")  #90 (line in Coconut source)
     assert len(md5_password(b"postgres", b"secret", b"\x01\x02\x03\x04")) == 35  #91 (line in Coconut source)
-# RFC 4013's examples
+    # RFC 4013's examples
     assert [saslprep(text) for text in ("I\u00adX", "user", "USER", "\u00aa", "\u2168")] == [  #93 (line in Coconut source)
         "IX", "user", "USER", "a", "IX"]  #94 (line in Coconut source)
 
@@ -240,7 +245,7 @@ def test_results(conn: PQ.Connection) -> None:  #118 (line in Coconut source)
     assert (PQ.cmdStatus(inserted), PQ.cmdTuples(inserted)) == (Just(b"INSERT 0 2"), Just(b"2")) or (  #129 (line in Coconut source)
         PQ.cmdTuples(inserted) == Just(2))  #130 (line in Coconut source)
     assert run(conn, "").status == PQ.EmptyQuery()  #132 (line in Coconut source)
-# the last of several is what there is
+    # the last of several is what there is
     assert run(conn, "SELECT 1; SELECT 2").rows == [[b"2",],]  #134 (line in Coconut source)
 
 
@@ -255,7 +260,7 @@ def test_errors(conn: PQ.Connection) -> None:  #138 (line in Coconut source)
     assert PQ.resultErrorField(result, PQ.DiagStatementPosition()) == Just(b"15")  #142 (line in Coconut source)
     assert b'relation "nowhere" does not exist' in fromJust(  #143 (line in Coconut source)
         PQ.resultErrorMessage(result))  #144 (line in Coconut source)
-# and the connection still works
+    # and the connection still works
     assert run(conn, "SELECT 1").rows == [[b"1",],]  #147 (line in Coconut source)
 
 
@@ -308,7 +313,7 @@ def test_copying(conn: PQ.Connection) -> None:  #184 (line in Coconut source)
     assert [unIO(PQ.getCopyData(conn)) for _ in range(3)] == [  #191 (line in Coconut source)
         PQ.CopyOutRow(b"7\n"), PQ.CopyOutRow(b"89\n"), PQ.CopyOutDone()]  #192 (line in Coconut source)
     assert unIO(PQ.getResult(conn)).commandTag == b"COPY 2"  #194 (line in Coconut source)
-# one that's left in the middle doesn't hurt the next query
+    # one that's left in the middle doesn't hurt the next query
     run(conn, "COPY t TO STDOUT")  #196 (line in Coconut source)
     assert run(conn, "SELECT count(*) FROM t").rows == [[b"2",],]  #197 (line in Coconut source)
 
@@ -375,7 +380,7 @@ def test_logins(server: T.Any) -> None:  #238 (line in Coconut source)
     assert user("scram", "pencil", "sslmode=disable") == b"scram f"  #250 (line in Coconut source)
     assert user("md5", "crayon", "sslmode=disable") == b"md5 f"  #251 (line in Coconut source)
     assert user("plain", "chalk", "sslmode=require") == b"plain t"  #252 (line in Coconut source)
-# a password that isn't ASCII is normalized
+    # a password that isn't ASCII is normalized
     assert user("secure", "ix marker") == b"secure t"  #254 (line in Coconut source)
     wrong = [  #255 (line in Coconut source)
         raised(lambda: user("scram", "pen")),  #256 (line in Coconut source)
@@ -406,68 +411,68 @@ def test_certificates(server: T.Any) -> None:  #269 (line in Coconut source)
         "bool": lambda: bool})  #273 (line in Coconut source)
 
 
-    assert connects("localhost", "verify-full") and connects("elsewhere", "verify-ca")  #277 (line in Coconut source)
-    assert not connects("elsewhere", "verify-full")  #278 (line in Coconut source)
+    assert connects("localhost", "verify-full") and connects("elsewhere", "verify-ca")  #278 (line in Coconut source)
+    assert not connects("elsewhere", "verify-full")  #279 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_certificates)  #268 (line in Coconut source)
 
 
-@needs_postgres  #281 (line in Coconut source)
-def test_no_server(server: T.Any) -> None:  #282 (line in Coconut source)
-    closed = raised(lambda: unIO(PQ.connectdb("host=/nowhere port=1")))  #283 (line in Coconut source)
-    assert (isinstance)(closed, PQ.LibPQError)  #284 (line in Coconut source)
-# the first of several that answers is the one
-    opened = unIO(  #286 (line in Coconut source)
-        PQ.connectdb(f"host=/nowhere,{server.folder} port={server.port} user=postgres"))  #287 (line in Coconut source)
-    assert unIO(PQ.host(opened)) == Just(server.folder.encode())  #289 (line in Coconut source)
-    unIO(PQ.finish(opened))  #290 (line in Coconut source)
+@needs_postgres  #282 (line in Coconut source)
+def test_no_server(server: T.Any) -> None:  #283 (line in Coconut source)
+    closed = raised(lambda: unIO(PQ.connectdb("host=/nowhere port=1")))  #284 (line in Coconut source)
+    assert (isinstance)(closed, PQ.LibPQError)  #285 (line in Coconut source)
+    # the first of several that answers is the one
+    opened = unIO(  #287 (line in Coconut source)
+        PQ.connectdb(f"host=/nowhere,{server.folder} port={server.port} user=postgres"))  #288 (line in Coconut source)
+    assert unIO(PQ.host(opened)) == Just(server.folder.encode())  #290 (line in Coconut source)
+    unIO(PQ.finish(opened))  #291 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_server)  #281 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_server)  #282 (line in Coconut source)
 
 
-@needs_postgres  #293 (line in Coconut source)
-def test_escaping(conn: PQ.Connection) -> None:  #294 (line in Coconut source)
-    awkward = "it's \\ \"so\" é\n"  #295 (line in Coconut source)
-    [[same]] = run(  #296 (line in Coconut source)
-        conn, "SELECT '" + PQ.escapeStringConn(conn, awkward.encode()).decode() + "'"  #297 (line in Coconut source)
-        ).rows  #298 (line in Coconut source)
-    assert same == awkward.encode()  #299 (line in Coconut source)
-    data_ = bytes(range(256))  #300 (line in Coconut source)
-    [[shown]] = run(  #301 (line in Coconut source)
-        conn, "SELECT '" + PQ.escapeByteaConn(conn, data_).decode() + "'::bytea"  #302 (line in Coconut source)
-        ).rows  #303 (line in Coconut source)
-    assert PQ.unescapeBytea((b"" if shown is None else shown)) == Just(data_)  #304 (line in Coconut source)
-    run(conn, "SET bytea_output = 'escape'")  #305 (line in Coconut source)
-    [[old]] = run(  #306 (line in Coconut source)
-        conn, "SELECT '" + PQ.escapeByteaConn(conn, data_).decode() + "'::bytea"  #307 (line in Coconut source)
-        ).rows  #308 (line in Coconut source)
-    assert PQ.unescapeBytea((b"" if old is None else old)) == Just(data_)  #309 (line in Coconut source)
-    assert PQ.escapeIdentifier(conn, b'a"b') == b'"a""b"'  #310 (line in Coconut source)
+@needs_postgres  #294 (line in Coconut source)
+def test_escaping(conn: PQ.Connection) -> None:  #295 (line in Coconut source)
+    awkward = "it's \\ \"so\" é\n"  #296 (line in Coconut source)
+    [[same]] = run(  #297 (line in Coconut source)
+        conn, "SELECT '" + PQ.escapeStringConn(conn, awkward.encode()).decode() + "'"  #298 (line in Coconut source)
+        ).rows  #299 (line in Coconut source)
+    assert same == awkward.encode()  #300 (line in Coconut source)
+    data_ = bytes(range(256))  #301 (line in Coconut source)
+    [[shown]] = run(  #302 (line in Coconut source)
+        conn, "SELECT '" + PQ.escapeByteaConn(conn, data_).decode() + "'::bytea"  #303 (line in Coconut source)
+        ).rows  #304 (line in Coconut source)
+    assert PQ.unescapeBytea((b"" if shown is None else shown)) == Just(data_)  #305 (line in Coconut source)
+    run(conn, "SET bytea_output = 'escape'")  #306 (line in Coconut source)
+    [[old]] = run(  #307 (line in Coconut source)
+        conn, "SELECT '" + PQ.escapeByteaConn(conn, data_).decode() + "'::bytea"  #308 (line in Coconut source)
+        ).rows  #309 (line in Coconut source)
+    assert PQ.unescapeBytea((b"" if old is None else old)) == Just(data_)  #310 (line in Coconut source)
+    assert PQ.escapeIdentifier(conn, b'a"b') == b'"a""b"'  #311 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_escaping)  #293 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_escaping)  #294 (line in Coconut source)
 
 
-@needs_postgres  #313 (line in Coconut source)
-def test_notices(conn: PQ.Connection) -> None:  #314 (line in Coconut source)
-    run(conn, "DO $$ BEGIN RAISE NOTICE 'hi'; END $$")  #315 (line in Coconut source)
-    assert (  #316 (line in Coconut source)
-        b"hi" in fromJust(unIO(PQ.getNotice(conn)))  #317 (line in Coconut source)
-        and unIO(PQ.getNotice(conn)) == nothing)  #318 (line in Coconut source)
+@needs_postgres  #314 (line in Coconut source)
+def test_notices(conn: PQ.Connection) -> None:  #315 (line in Coconut source)
+    run(conn, "DO $$ BEGIN RAISE NOTICE 'hi'; END $$")  #316 (line in Coconut source)
+    assert (  #317 (line in Coconut source)
+        b"hi" in fromJust(unIO(PQ.getNotice(conn)))  #318 (line in Coconut source)
+        and unIO(PQ.getNotice(conn)) == nothing)  #319 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_notices)  #313 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_notices)  #314 (line in Coconut source)
 
 
-@needs_postgres  #322 (line in Coconut source)
-def test_lost(conn: PQ.Connection) -> None:  #323 (line in Coconut source)
-    lost = raised(lambda: run(conn, "SELECT pg_terminate_backend(pg_backend_pid())"))  #324 (line in Coconut source)
-    assert lost is None or (isinstance)(lost, PQ.LibPQError)  #325 (line in Coconut source)
-    assert (isinstance)(raised(lambda: run(conn, "SELECT 1")), PQ.LibPQError)  #326 (line in Coconut source)
-    assert unIO(PQ.status(conn)) == PQ.ConnectionBad()  #327 (line in Coconut source)
-    unIO(PQ.reset(conn))  #328 (line in Coconut source)
-    assert run(conn, "SELECT 1").rows == [[b"1",],]  #329 (line in Coconut source)
+@needs_postgres  #323 (line in Coconut source)
+def test_lost(conn: PQ.Connection) -> None:  #324 (line in Coconut source)
+    lost = raised(lambda: run(conn, "SELECT pg_terminate_backend(pg_backend_pid())"))  #325 (line in Coconut source)
+    assert lost is None or (isinstance)(lost, PQ.LibPQError)  #326 (line in Coconut source)
+    assert (isinstance)(raised(lambda: run(conn, "SELECT 1")), PQ.LibPQError)  #327 (line in Coconut source)
+    assert unIO(PQ.status(conn)) == PQ.ConnectionBad()  #328 (line in Coconut source)
+    unIO(PQ.reset(conn))  #329 (line in Coconut source)
+    assert run(conn, "SELECT 1").rows == [[b"1",],]  #330 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lost)  #322 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lost)  #323 (line in Coconut source)

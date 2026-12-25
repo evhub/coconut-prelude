@@ -416,6 +416,7 @@ _dimension_names = (
 
 def _described(dim: Dim) -> str:
     """Such as "length / time (m s^-1)"."""
+
     def shown(powers: T.Any) -> str = (
         " * ".join(name if n == 1 else f"{name}^{n}" for name, n in powers) or "1"
     )

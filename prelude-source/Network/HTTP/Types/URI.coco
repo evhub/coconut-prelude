@@ -218,6 +218,7 @@ def renderQueryBuilderPartialEscape(qmark: bool, query: PartialEscapeQuery) -> B
 
 # Paths:
 
+
 def _encode_segments(segments: str$[]) -> bytes$[] = map(
     .encode() ..> urlEncode$(False), segments
 )

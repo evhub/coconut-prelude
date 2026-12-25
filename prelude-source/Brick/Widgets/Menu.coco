@@ -275,7 +275,9 @@ def menuWithDispatcher[S, N, K](
 
     def handle(trigger: EntryTrigger[K]) -> EventM[N, S, Unit] =
         match trigger:
-            case TriggerEvent(ByKey(key)) = invoke(lookupVtyEvent(key.kbKey, key.kbMods, dispatcher))
+            case TriggerEvent(ByKey(key)) = invoke(
+                lookupVtyEvent(key.kbKey, key.kbMods, dispatcher)
+            )
             case TriggerEvent(ByEvent(event)) = invoke(lookupEvent(event, dispatcher))
             case TriggerAction(action) = action
 
@@ -299,7 +301,9 @@ def entryWithKeybinding[K](
     """
     key = match trigger:
         case TriggerEvent(ByKey(fixed)) = Just(fixed)
-        case TriggerEvent(ByEvent(event)) = listToMaybe(bindingsForEvent(dispatcher, event))
+        case TriggerEvent(ByEvent(event)) = listToMaybe(
+            bindingsForEvent(dispatcher, event)
+        )
         case TriggerAction(_) = nothing
     shown = [
         withDefAttr(menuEntryKeybindingAttr, txt(ppBinding(bound.x)))

@@ -171,11 +171,13 @@ union Benchmark:
       BenchGroup :: String -> [Benchmark] -> Benchmark
     -- one or more of them (whose second kind is called Bench here)
     """
+
     data Environment(
         setup: IO[T.Any],
         cleanup: T.Any -> IO[T.Any],
         func: T.Any -> Benchmark,
     )
+
     data Bench(name: str, run: Benchmarkable)
     data BenchGroup(name: str, benchmarks: T.Tuple[Benchmark, ...])
 

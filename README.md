@@ -515,6 +515,11 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.52.2
+
+- Compiled with coconut-develop 3.4.0.post0.dev57, in which every case of a `match` sees all of an iterator's items.
+- `Toml.Codec.Generic` no longer depends on the order that modules are imported in.
+
 ## Changes in 0.52.1
 
 - Compiled with coconut-develop 3.4.0.post0.dev44, and formatted by it.

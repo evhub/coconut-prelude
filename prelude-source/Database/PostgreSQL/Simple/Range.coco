@@ -53,6 +53,7 @@ data PGRange[A](lower: RangeBound[A], upper: RangeBound[A]):
     data PGRange a = PGRange (RangeBound a) (RangeBound a)
     -- any two empty ranges are equal
     """
+
     def __eq__(self, other: object) -> bool = other `isinstance` PGRange and (
         (self.lower, self.upper) == (other.lower, other.upper)
         or isEmpty(self)

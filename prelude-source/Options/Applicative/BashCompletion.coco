@@ -127,7 +127,10 @@ def bashCompletionQuery(
         case Left(CompletesArg(completer)) = completer.runCompleter(word)
         case Left(CompletesOptions(p, policy)) = _run_all(
             mapParser(
-                (unreachable, o) => _completions(richness, word, unreachable, policy `isinstance` AllPositionals, o), p
+                (unreachable, o) => _completions(
+                    richness, word, unreachable, policy `isinstance` AllPositionals, o
+                ),
+                p,
             )
         )
         case _ = IO.__pure__([])
@@ -147,7 +150,9 @@ def _completions(
 ) -> IO[T.List[str]] =
     """What word could be completed to with an option."""
     match o.optMain:
-        case ArgReader(_, completer) = IO.__pure__([]) if unreachable else completer.runCompleter(word)
+        case ArgReader(_, completer) = (
+            IO.__pure__([]) if unreachable else completer.runCompleter(word)
+        )
         case CmdReader(_, commands) = IO.__pure__([
             _described(name, sub.infoProgDesc, richness and richness[1])
             for name, sub in commands

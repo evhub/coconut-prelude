@@ -22,6 +22,7 @@ data PreorderRelation[A](related: Relation[A]) from Algebraic:
     """
     newtype PreorderRelation a = PreorderRelation {fromPreorder :: Relation a}
     """
+
     def __overlay__(self, other: T.Any) -> PreorderRelation[A] = PreorderRelation(
         overlay(self.related, other.related)
     )

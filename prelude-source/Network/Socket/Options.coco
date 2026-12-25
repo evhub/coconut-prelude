@@ -29,6 +29,7 @@ data SocketOption(level: int, name: int):
     data SocketOption = SockOpt CInt CInt
     -- the level that has the option, and its number there
     """
+
     def __show__(self) -> str = (
         _names.get((self.level, self.name)) ?? f"SockOpt {self.level} {self.name}"
     )

@@ -51,6 +51,7 @@ data Semi(getSemi: T.Any) from Wrapper:
     newtype Semi m a b = Semi {getSemi :: m}
     -- a Semigroup's values, composed with its <>
     """
+
     def __andThen__(self, other: Semi) -> Semi = Semi(
         other.getSemi `mappend` self.getSemi
     )

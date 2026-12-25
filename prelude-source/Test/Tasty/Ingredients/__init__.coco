@@ -31,10 +31,12 @@ union Ingredient:
     -- a reporter runs the tests, and is given their statuses; a manager does
     --  anything else with them. Both say whether everything went well
     """
+
     data TestReporter(
         options: Option[],
         report: (OptionSet, TestTree) -> Maybe[Reporter],
     )
+
     data TestManager(options: Option[], manage: (OptionSet, TestTree) -> Maybe[IO[bool]])
 
 

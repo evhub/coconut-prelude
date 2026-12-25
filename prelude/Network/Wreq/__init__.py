@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x639fdff7
+# __coconut_hash__ = 0x57e29d1f
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Network/Wreq/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -40,7 +40,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -60,8 +60,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -74,8 +79,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -113,7 +121,7 @@ else:  #28 (line in Coconut source)
     try:  #28 (line in Coconut source)
         T = _coconut.typing  #28 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #28 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #28 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #28 (line in Coconut source)
 
 from prelude.base.classes import fmap  #30 (line in Coconut source)
 from prelude.base.classes import bind  #30 (line in Coconut source)
@@ -559,7 +567,7 @@ def asJSON(tp: T.Any, res: Response[bytes]) -> T.Any:  #345 (line in Coconut sou
     -- the response with its body decoded as a type (which is given first), or
     --  a JSONError if it isn't one, or if the response isn't JSON at all
     """  #350 (line in Coconut source)
-    _coconut_where_content_type_0 = dict(res.responseHeaders[::-1]).get(hContentType, b"unknown")  #356 (line in Coconut source)
+    _coconut_where_content_type_0 = dict(res.responseHeaders[::-1]).get(hContentType, b"unknown")  #358 (line in Coconut source)
 
 
     _coconut_case_match_to_0 = _is_json(_coconut_where_content_type_0), eitherDecode(tp, res.responseBody)  #351 (line in Coconut source)
@@ -569,49 +577,50 @@ def asJSON(tp: T.Any, res: Response[bytes]) -> T.Any:  #345 (line in Coconut sou
     if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] is False):  #352 (line in Coconut source)
         _coconut_case_match_check_0 = True  #352 (line in Coconut source)
     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #352 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (False, _) = throwM(JSONError(f"content type of response is {show(content_type)}"))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #352 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (False, _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #352 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #352 (line in Coconut source)
-        return _coconut_tail_call_of(throwM)(JSONError(f"content type of response is {show(_coconut_where_content_type_0)}"))  #352 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #353 (line in Coconut source)
-        if not TYPE_CHECKING:  #353 (line in Coconut source)
-            _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_0) if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence)) else -1  #353 (line in Coconut source)
-        if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #353 (line in Coconut source)
-            if TYPE_CHECKING:  #353 (line in Coconut source)
-                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #353 (line in Coconut source)
-                _coconut_match_set_name_err = _coconut_sentinel  #353 (line in Coconut source)
-                err = _coconut_sentinel  #353 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #353 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_case_match_to_0[1]  #353 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Left):  #353 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #353 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #353 (line in Coconut source)
-                        _coconut_match_set_name_err = _coconut_match_temp_1[0]  #353 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #353 (line in Coconut source)
-            if _coconut_case_match_check_0:  #353 (line in Coconut source)
-                err = _coconut_match_set_name_err  #353 (line in Coconut source)
-            if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #353 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, Left(err)) = throwM(JSONError(err))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #353 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #353 (line in Coconut source)
-            return _coconut_tail_call_of(throwM)(JSONError(err))  #353 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #354 (line in Coconut source)
-        if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #354 (line in Coconut source)
-            if TYPE_CHECKING:  #354 (line in Coconut source)
-                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #354 (line in Coconut source)
-                _coconut_match_set_name_value = _coconut_sentinel  #354 (line in Coconut source)
-                value = _coconut_sentinel  #354 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #354 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_case_match_to_0[1]  #354 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Right):  #354 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #354 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #354 (line in Coconut source)
-                        _coconut_match_set_name_value = _coconut_match_temp_3[0]  #354 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #354 (line in Coconut source)
-            if _coconut_case_match_check_0:  #354 (line in Coconut source)
-                value = _coconut_match_set_name_value  #354 (line in Coconut source)
-            if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #354 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, Right(value)) = pure(\\fmap(const(value), res))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #354 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #354 (line in Coconut source)
-            return _coconut_tail_call_of(pure)(fmap(const(value), res))  #354 (line in Coconut source)
+        return _coconut_tail_call_of(throwM)(  #352 (line in Coconut source)
+            JSONError(f"content type of response is {show(_coconut_where_content_type_0)}"))  #353 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #355 (line in Coconut source)
+        if not TYPE_CHECKING:  #355 (line in Coconut source)
+            _coconut_case_fact_0 = _coconut.len(_coconut_case_match_to_0) if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence)) else -1  #355 (line in Coconut source)
+        if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #355 (line in Coconut source)
+            if TYPE_CHECKING:  #355 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #355 (line in Coconut source)
+                _coconut_match_set_name_err = _coconut_sentinel  #355 (line in Coconut source)
+                err = _coconut_sentinel  #355 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #355 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_case_match_to_0[1]  #355 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Left):  #355 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #355 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #355 (line in Coconut source)
+                        _coconut_match_set_name_err = _coconut_match_temp_1[0]  #355 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #355 (line in Coconut source)
+            if _coconut_case_match_check_0:  #355 (line in Coconut source)
+                err = _coconut_match_set_name_err  #355 (line in Coconut source)
+            if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #355 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, Left(err))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #355 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #355 (line in Coconut source)
+            return _coconut_tail_call_of(throwM)(JSONError(err))  #355 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #356 (line in Coconut source)
+        if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #356 (line in Coconut source)
+            if TYPE_CHECKING:  #356 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #356 (line in Coconut source)
+                _coconut_match_set_name_value = _coconut_sentinel  #356 (line in Coconut source)
+                value = _coconut_sentinel  #356 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #356 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_case_match_to_0[1]  #356 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Right):  #356 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #356 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #356 (line in Coconut source)
+                        _coconut_match_set_name_value = _coconut_match_temp_3[0]  #356 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #356 (line in Coconut source)
+            if _coconut_case_match_check_0:  #356 (line in Coconut source)
+                value = _coconut_match_set_name_value  #356 (line in Coconut source)
+            if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #356 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, Right(value))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #356 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #356 (line in Coconut source)
+            return _coconut_tail_call_of(pure)(fmap(const(value), res))  #356 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #351 (line in Coconut source)
         if TYPE_CHECKING:  #351 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #351 (line in Coconut source)
@@ -637,244 +646,244 @@ def asJSON(tp: T.Any, res: Response[bytes]) -> T.Any:  #345 (line in Coconut sou
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asJSON)  #345 (line in Coconut source)
 
 
-@_coconut_tco  #359 (line in Coconut source)
-def asValue(res: Response[bytes]) -> T.Any:  #359 (line in Coconut source)
+@_coconut_tco  #361 (line in Coconut source)
+def asValue(res: Response[bytes]) -> T.Any:  #361 (line in Coconut source)
     """
     asValue :: MonadThrow m => Response ByteString -> m (Response Value)
-    """  #362 (line in Coconut source)
-    return _coconut_tail_call_of(asJSON)(Value, res)  #363 (line in Coconut source)
+    """  #364 (line in Coconut source)
+    return _coconut_tail_call_of(asJSON)(Value, res)  #365 (line in Coconut source)
 
 
 # Authentication (for the auth lens):
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asValue)  #359 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asValue)  #361 (line in Coconut source)
 
 
-@_coconut_tco  #369 (line in Coconut source)
-def basicAuth(user: bytes, password: bytes) -> Auth:  #369 (line in Coconut source)
+@_coconut_tco  #371 (line in Coconut source)
+def basicAuth(user: bytes, password: bytes) -> Auth:  #371 (line in Coconut source)
     """
     basicAuth :: ByteString -> ByteString -> Auth
-    """  #372 (line in Coconut source)
-    return _coconut_tail_call_of(BasicAuth)(user, password)  #373 (line in Coconut source)
+    """  #374 (line in Coconut source)
+    return _coconut_tail_call_of(BasicAuth)(user, password)  #375 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(basicAuth)  #369 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(basicAuth)  #371 (line in Coconut source)
 
 
-@_coconut_tco  #376 (line in Coconut source)
-def oauth1Auth(  #376 (line in Coconut source)
-    consumer_token: bytes,  #377 (line in Coconut source)
-    consumer_secret: bytes,  #378 (line in Coconut source)
-    token: bytes,  #379 (line in Coconut source)
-    secret: bytes  #380 (line in Coconut source)
-    ) -> Auth:  #381 (line in Coconut source)
+@_coconut_tco  #378 (line in Coconut source)
+def oauth1Auth(  #378 (line in Coconut source)
+    consumer_token: bytes,  #379 (line in Coconut source)
+    consumer_secret: bytes,  #380 (line in Coconut source)
+    token: bytes,  #381 (line in Coconut source)
+    secret: bytes  #382 (line in Coconut source)
+    ) -> Auth:  #383 (line in Coconut source)
     """
     oauth1Auth :: ByteString -> ByteString -> ByteString -> ByteString -> Auth
     -- the application's token and secret, and then the user's (see
     --  Web.Authenticate.OAuth for how to get those)
-    """  #386 (line in Coconut source)
-    return _coconut_tail_call_of(OAuth1)(consumer_token, consumer_secret, token, secret)  #387 (line in Coconut source)
+    """  #388 (line in Coconut source)
+    return _coconut_tail_call_of(OAuth1)(consumer_token, consumer_secret, token, secret)  #389 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(oauth1Auth)  #376 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(oauth1Auth)  #378 (line in Coconut source)
 
 
-@_coconut_tco  #390 (line in Coconut source)
-def oauth2Bearer(token: bytes) -> Auth:  #390 (line in Coconut source)
+@_coconut_tco  #392 (line in Coconut source)
+def oauth2Bearer(token: bytes) -> Auth:  #392 (line in Coconut source)
     """
     oauth2Bearer :: ByteString -> Auth
-    """  #393 (line in Coconut source)
-    return _coconut_tail_call_of(OAuth2Bearer)(token)  #394 (line in Coconut source)
+    """  #395 (line in Coconut source)
+    return _coconut_tail_call_of(OAuth2Bearer)(token)  #396 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(oauth2Bearer)  #390 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(oauth2Bearer)  #392 (line in Coconut source)
 
 
-@_coconut_tco  #397 (line in Coconut source)
-def oauth2Token(token: bytes) -> Auth:  #397 (line in Coconut source)
+@_coconut_tco  #399 (line in Coconut source)
+def oauth2Token(token: bytes) -> Auth:  #399 (line in Coconut source)
     """
     oauth2Token :: ByteString -> Auth
     -- the kind that GitHub uses
-    """  #401 (line in Coconut source)
-    return _coconut_tail_call_of(OAuth2Token)(token)  #402 (line in Coconut source)
+    """  #403 (line in Coconut source)
+    return _coconut_tail_call_of(OAuth2Token)(token)  #404 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(oauth2Token)  #397 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(oauth2Token)  #399 (line in Coconut source)
 
 
-@_coconut_tco  #405 (line in Coconut source)
-def awsAuth(version: AWSAuthVersion, key: bytes, secret: bytes) -> Auth:  #405 (line in Coconut source)
+@_coconut_tco  #407 (line in Coconut source)
+def awsAuth(version: AWSAuthVersion, key: bytes, secret: bytes) -> Auth:  #407 (line in Coconut source)
     """
     awsAuth :: AWSAuthVersion -> ByteString -> ByteString -> Auth
     -- signs requests to Amazon's services, with an access key and its secret;
     --  the version is AWSv4()
-    """  #410 (line in Coconut source)
-    return _coconut_tail_call_of(AWSAuth)(version, key, secret, nothing)  #411 (line in Coconut source)
+    """  #412 (line in Coconut source)
+    return _coconut_tail_call_of(AWSAuth)(version, key, secret, nothing)  #413 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(awsAuth)  #405 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(awsAuth)  #407 (line in Coconut source)
 
 
-@_coconut_tco  #414 (line in Coconut source)
-def awsSessionTokenAuth(  #414 (line in Coconut source)
-    version: AWSAuthVersion,  #415 (line in Coconut source)
-    key: bytes,  #416 (line in Coconut source)
-    secret: bytes,  #417 (line in Coconut source)
-    session_token: bytes  #418 (line in Coconut source)
-    ) -> Auth:  #419 (line in Coconut source)
+@_coconut_tco  #416 (line in Coconut source)
+def awsSessionTokenAuth(  #416 (line in Coconut source)
+    version: AWSAuthVersion,  #417 (line in Coconut source)
+    key: bytes,  #418 (line in Coconut source)
+    secret: bytes,  #419 (line in Coconut source)
+    session_token: bytes  #420 (line in Coconut source)
+    ) -> Auth:  #421 (line in Coconut source)
     """
     awsSessionTokenAuth :: AWSAuthVersion -> ByteString -> ByteString -> ByteString -> Auth
-    """  #422 (line in Coconut source)
-    return _coconut_tail_call_of(AWSAuth)(version, key, secret, Just(session_token))  #423 (line in Coconut source)
+    """  #424 (line in Coconut source)
+    return _coconut_tail_call_of(AWSAuth)(version, key, secret, Just(session_token))  #425 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(awsSessionTokenAuth)  #414 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(awsSessionTokenAuth)  #416 (line in Coconut source)
 
 
-@_coconut_tco  #426 (line in Coconut source)
-def awsFullAuth(  #426 (line in Coconut source)
-    version: AWSAuthVersion,  #427 (line in Coconut source)
-    key: bytes,  #428 (line in Coconut source)
-    secret: bytes,  #429 (line in Coconut source)
-    session_token: Maybe[bytes],  #430 (line in Coconut source)
-    service_and_region: Maybe[(_coconut.typing.Tuple[bytes, bytes])]  #431 (line in Coconut source)
-    ) -> Auth:  #432 (line in Coconut source)
+@_coconut_tco  #428 (line in Coconut source)
+def awsFullAuth(  #428 (line in Coconut source)
+    version: AWSAuthVersion,  #429 (line in Coconut source)
+    key: bytes,  #430 (line in Coconut source)
+    secret: bytes,  #431 (line in Coconut source)
+    session_token: Maybe[bytes],  #432 (line in Coconut source)
+    service_and_region: Maybe[(_coconut.typing.Tuple[bytes, bytes])]  #433 (line in Coconut source)
+    ) -> Auth:  #434 (line in Coconut source)
     """
     awsFullAuth :: AWSAuthVersion -> ByteString -> ByteString -> Maybe ByteString -> Maybe (ByteString, ByteString) -> Auth
     -- for hosts whose names don't say which service and region they're for
-    """  #436 (line in Coconut source)
-    return _coconut_tail_call_of(AWSFullAuth)(version, key, secret, session_token, service_and_region)  #437 (line in Coconut source)
+    """  #438 (line in Coconut source)
+    return _coconut_tail_call_of(AWSFullAuth)(version, key, secret, session_token, service_and_region)  #439 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(awsFullAuth)  #426 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(awsFullAuth)  #428 (line in Coconut source)
 
 
-@_coconut_tco  #440 (line in Coconut source)
-def httpProxy(host: bytes, port: int) -> Proxy:  #440 (line in Coconut source)
+@_coconut_tco  #442 (line in Coconut source)
+def httpProxy(host: bytes, port: int) -> Proxy:  #442 (line in Coconut source)
     """
     httpProxy :: ByteString -> Int -> Proxy
-    """  #443 (line in Coconut source)
-    return _coconut_tail_call_of(Proxy)(host, port)  #444 (line in Coconut source)
+    """  #445 (line in Coconut source)
+    return _coconut_tail_call_of(Proxy)(host, port)  #446 (line in Coconut source)
 
 
 # Parts of a form:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(httpProxy)  #440 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(httpProxy)  #442 (line in Coconut source)
 
 
-@_coconut_tco  #450 (line in Coconut source)
-def partText(name: str, value: str) -> Part:  #450 (line in Coconut source)
+@_coconut_tco  #452 (line in Coconut source)
+def partText(name: str, value: str) -> Part:  #452 (line in Coconut source)
     """
     partText :: Text -> Text -> Part
-    """  #453 (line in Coconut source)
-    return _coconut_tail_call_of(partBS)(name, value.encode())  #454 (line in Coconut source)
+    """  #455 (line in Coconut source)
+    return _coconut_tail_call_of(partBS)(name, value.encode())  #456 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(partText)  #450 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(partText)  #452 (line in Coconut source)
 
 
-partString = partText  #457 (line in Coconut source)
+partString = partText  #459 (line in Coconut source)
 
 
-__all__ = [  #460 (line in Coconut source)
-    "defaults",  #461 (line in Coconut source)
-    "Proxy",  #462 (line in Coconut source)
-    "Response",  #463 (line in Coconut source)
-    "HistoriedResponse",  #464 (line in Coconut source)
-    "Cookie",  #465 (line in Coconut source)
-    "Link",  #466 (line in Coconut source)
-    "Status",  #467 (line in Coconut source)
-    "atto",  #468 (line in Coconut source)
-    "atto_",  #469 (line in Coconut source)
-    "auth",  #470 (line in Coconut source)
-    "checkResponse",  #471 (line in Coconut source)
-    "cookie",  #472 (line in Coconut source)
-    "cookieDomain",  #473 (line in Coconut source)
-    "cookieExpiryTime",  #474 (line in Coconut source)
-    "cookieName",  #475 (line in Coconut source)
-    "cookiePath",  #476 (line in Coconut source)
-    "cookieValue",  #477 (line in Coconut source)
-    "cookies",  #478 (line in Coconut source)
-    "header",  #479 (line in Coconut source)
-    "headers",  #480 (line in Coconut source)
-    "hrFinalRequest",  #481 (line in Coconut source)
-    "hrFinalResponse",  #482 (line in Coconut source)
-    "hrRedirects",  #483 (line in Coconut source)
-    "linkParams",  #484 (line in Coconut source)
-    "linkURL",  #485 (line in Coconut source)
-    "manager",  #486 (line in Coconut source)
-    "param",  #487 (line in Coconut source)
-    "params",  #488 (line in Coconut source)
-    "partContentType",  #489 (line in Coconut source)
-    "partFileName",  #490 (line in Coconut source)
-    "partGetBody",  #491 (line in Coconut source)
-    "partName",  #492 (line in Coconut source)
-    "proxy",  #493 (line in Coconut source)
-    "redirects",  #494 (line in Coconut source)
-    "responseBody",  #495 (line in Coconut source)
-    "responseCookie",  #496 (line in Coconut source)
-    "responseCookieJar",  #497 (line in Coconut source)
-    "responseHeader",  #498 (line in Coconut source)
-    "responseHeaders",  #499 (line in Coconut source)
-    "responseLink",  #500 (line in Coconut source)
-    "responseStatus",  #501 (line in Coconut source)
-    "statusCode",  #502 (line in Coconut source)
-    "statusMessage",  #503 (line in Coconut source)
-    "AWSAuth",  #504 (line in Coconut source)
-    "AWSAuthVersion",  #505 (line in Coconut source)
-    "AWSFullAuth",  #506 (line in Coconut source)
-    "AWSv4",  #507 (line in Coconut source)
-    "Auth",  #508 (line in Coconut source)
-    "BasicAuth",  #509 (line in Coconut source)
-    "FormParam",  #510 (line in Coconut source)
-    "JSONError",  #511 (line in Coconut source)
-    "OAuth1",  #512 (line in Coconut source)
-    "OAuth2Bearer",  #513 (line in Coconut source)
-    "OAuth2Token",  #514 (line in Coconut source)
-    "Options",  #515 (line in Coconut source)
-    "Payload",  #516 (line in Coconut source)
-    "Raw",  #517 (line in Coconut source)
-    "Part",  #518 (line in Coconut source)
-    "partBS",  #519 (line in Coconut source)
-    "partFile",  #520 (line in Coconut source)
-    "partFileSource",  #521 (line in Coconut source)
-    "partLBS",  #522 (line in Coconut source)
-    "getWith",  #523 (line in Coconut source)
-    "get",  #524 (line in Coconut source)
-    "postWith",  #525 (line in Coconut source)
-    "post",  #526 (line in Coconut source)
-    "putWith",  #527 (line in Coconut source)
-    "put",  #528 (line in Coconut source)
-    "patchWith",  #529 (line in Coconut source)
-    "patch",  #530 (line in Coconut source)
-    "headWith",  #531 (line in Coconut source)
-    "head_",  #532 (line in Coconut source)
-    "optionsWith",  #533 (line in Coconut source)
-    "options",  #534 (line in Coconut source)
-    "deleteWith",  #535 (line in Coconut source)
-    "delete",  #536 (line in Coconut source)
-    "customMethodWith",  #537 (line in Coconut source)
-    "customMethod",  #538 (line in Coconut source)
-    "customPayloadMethodWith",  #539 (line in Coconut source)
-    "customPayloadMethod",  #540 (line in Coconut source)
-    "customHistoriedMethodWith",  #541 (line in Coconut source)
-    "customHistoriedMethod",  #542 (line in Coconut source)
-    "customHistoriedPayloadMethodWith",  #543 (line in Coconut source)
-    "customHistoriedPayloadMethod",  #544 (line in Coconut source)
-    "foldGetWith",  #545 (line in Coconut source)
-    "foldGet",  #546 (line in Coconut source)
-    "withManager",  #547 (line in Coconut source)
-    "asJSON",  #548 (line in Coconut source)
-    "asValue",  #549 (line in Coconut source)
-    "basicAuth",  #550 (line in Coconut source)
-    "oauth1Auth",  #551 (line in Coconut source)
-    "oauth2Bearer",  #552 (line in Coconut source)
-    "oauth2Token",  #553 (line in Coconut source)
-    "awsAuth",  #554 (line in Coconut source)
-    "awsSessionTokenAuth",  #555 (line in Coconut source)
-    "awsFullAuth",  #556 (line in Coconut source)
-    "httpProxy",  #557 (line in Coconut source)
-    "partText",  #558 (line in Coconut source)
-    "partString"]  #559 (line in Coconut source)
+__all__ = [  #462 (line in Coconut source)
+    "defaults",  #463 (line in Coconut source)
+    "Proxy",  #464 (line in Coconut source)
+    "Response",  #465 (line in Coconut source)
+    "HistoriedResponse",  #466 (line in Coconut source)
+    "Cookie",  #467 (line in Coconut source)
+    "Link",  #468 (line in Coconut source)
+    "Status",  #469 (line in Coconut source)
+    "atto",  #470 (line in Coconut source)
+    "atto_",  #471 (line in Coconut source)
+    "auth",  #472 (line in Coconut source)
+    "checkResponse",  #473 (line in Coconut source)
+    "cookie",  #474 (line in Coconut source)
+    "cookieDomain",  #475 (line in Coconut source)
+    "cookieExpiryTime",  #476 (line in Coconut source)
+    "cookieName",  #477 (line in Coconut source)
+    "cookiePath",  #478 (line in Coconut source)
+    "cookieValue",  #479 (line in Coconut source)
+    "cookies",  #480 (line in Coconut source)
+    "header",  #481 (line in Coconut source)
+    "headers",  #482 (line in Coconut source)
+    "hrFinalRequest",  #483 (line in Coconut source)
+    "hrFinalResponse",  #484 (line in Coconut source)
+    "hrRedirects",  #485 (line in Coconut source)
+    "linkParams",  #486 (line in Coconut source)
+    "linkURL",  #487 (line in Coconut source)
+    "manager",  #488 (line in Coconut source)
+    "param",  #489 (line in Coconut source)
+    "params",  #490 (line in Coconut source)
+    "partContentType",  #491 (line in Coconut source)
+    "partFileName",  #492 (line in Coconut source)
+    "partGetBody",  #493 (line in Coconut source)
+    "partName",  #494 (line in Coconut source)
+    "proxy",  #495 (line in Coconut source)
+    "redirects",  #496 (line in Coconut source)
+    "responseBody",  #497 (line in Coconut source)
+    "responseCookie",  #498 (line in Coconut source)
+    "responseCookieJar",  #499 (line in Coconut source)
+    "responseHeader",  #500 (line in Coconut source)
+    "responseHeaders",  #501 (line in Coconut source)
+    "responseLink",  #502 (line in Coconut source)
+    "responseStatus",  #503 (line in Coconut source)
+    "statusCode",  #504 (line in Coconut source)
+    "statusMessage",  #505 (line in Coconut source)
+    "AWSAuth",  #506 (line in Coconut source)
+    "AWSAuthVersion",  #507 (line in Coconut source)
+    "AWSFullAuth",  #508 (line in Coconut source)
+    "AWSv4",  #509 (line in Coconut source)
+    "Auth",  #510 (line in Coconut source)
+    "BasicAuth",  #511 (line in Coconut source)
+    "FormParam",  #512 (line in Coconut source)
+    "JSONError",  #513 (line in Coconut source)
+    "OAuth1",  #514 (line in Coconut source)
+    "OAuth2Bearer",  #515 (line in Coconut source)
+    "OAuth2Token",  #516 (line in Coconut source)
+    "Options",  #517 (line in Coconut source)
+    "Payload",  #518 (line in Coconut source)
+    "Raw",  #519 (line in Coconut source)
+    "Part",  #520 (line in Coconut source)
+    "partBS",  #521 (line in Coconut source)
+    "partFile",  #522 (line in Coconut source)
+    "partFileSource",  #523 (line in Coconut source)
+    "partLBS",  #524 (line in Coconut source)
+    "getWith",  #525 (line in Coconut source)
+    "get",  #526 (line in Coconut source)
+    "postWith",  #527 (line in Coconut source)
+    "post",  #528 (line in Coconut source)
+    "putWith",  #529 (line in Coconut source)
+    "put",  #530 (line in Coconut source)
+    "patchWith",  #531 (line in Coconut source)
+    "patch",  #532 (line in Coconut source)
+    "headWith",  #533 (line in Coconut source)
+    "head_",  #534 (line in Coconut source)
+    "optionsWith",  #535 (line in Coconut source)
+    "options",  #536 (line in Coconut source)
+    "deleteWith",  #537 (line in Coconut source)
+    "delete",  #538 (line in Coconut source)
+    "customMethodWith",  #539 (line in Coconut source)
+    "customMethod",  #540 (line in Coconut source)
+    "customPayloadMethodWith",  #541 (line in Coconut source)
+    "customPayloadMethod",  #542 (line in Coconut source)
+    "customHistoriedMethodWith",  #543 (line in Coconut source)
+    "customHistoriedMethod",  #544 (line in Coconut source)
+    "customHistoriedPayloadMethodWith",  #545 (line in Coconut source)
+    "customHistoriedPayloadMethod",  #546 (line in Coconut source)
+    "foldGetWith",  #547 (line in Coconut source)
+    "foldGet",  #548 (line in Coconut source)
+    "withManager",  #549 (line in Coconut source)
+    "asJSON",  #550 (line in Coconut source)
+    "asValue",  #551 (line in Coconut source)
+    "basicAuth",  #552 (line in Coconut source)
+    "oauth1Auth",  #553 (line in Coconut source)
+    "oauth2Bearer",  #554 (line in Coconut source)
+    "oauth2Token",  #555 (line in Coconut source)
+    "awsAuth",  #556 (line in Coconut source)
+    "awsSessionTokenAuth",  #557 (line in Coconut source)
+    "awsFullAuth",  #558 (line in Coconut source)
+    "httpProxy",  #559 (line in Coconut source)
+    "partText",  #560 (line in Coconut source)
+    "partString"]  #561 (line in Coconut source)

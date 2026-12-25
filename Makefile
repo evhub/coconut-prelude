@@ -1,6 +1,6 @@
 # the version of Coconut that everything is compiled, formatted, and checked with; a new one
 # can format or check things differently, so raise it along with whatever that changes
-COCONUT_VERSION = 3.4.0.post0.dev44
+COCONUT_VERSION = 3.4.0.post0.dev57
 
 # target, --strict, and --pure come from [tool.coconut] in pyproject.toml
 COCONUT = coconut "prelude-source" prelude --jobs sys

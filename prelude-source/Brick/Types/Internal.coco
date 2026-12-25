@@ -331,12 +331,14 @@ union BrickEvent[N, E]:
     """
     data VtyEvent(event: Event)
     data AppEvent(event: E)
+
     data MouseDown(
         name: N,
         button: Button,
         modifiers: T.Tuple[Modifier, ...],
         location: Location,
     )
+
     data MouseUp(name: N, buttonReleased: Maybe[Button], location: Location)
 
 

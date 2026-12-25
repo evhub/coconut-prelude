@@ -260,13 +260,17 @@ def _arrows(c: T.Mapping[str, str], docs: Doc[]) -> Doc =
 
 
 def _lambdas(c: T.Mapping[str, str], e: Expr) -> T.List[Doc] = match _bare(e):
-    case Lam(name, tp, body) = [_binder(c, c["\\"], c["\\"], name, tp), *_lambdas(c, body)]
+    case Lam(name, tp, body) = [
+        _binder(c, c["\\"], c["\\"], name, tp), *_lambdas(c, body)
+    ]
     case other = [_expression(c, other)]
 
 
 def _foralls(c: T.Mapping[str, str], e: Expr) -> T.List[Doc] = match _bare(e):
     case Pi("_", tp, body) = [_operators(c, 0, tp), *_foralls(c, body)]
-    case Pi(name, tp, body) = [_binder(c, c["forall"].rstrip(), c["forall"], name, tp), *_foralls(c, body)]
+    case Pi(name, tp, body) = [
+        _binder(c, c["forall"].rstrip(), c["forall"], name, tp), *_foralls(c, body)
+    ]
     case other = [_expression(c, other)]
 
 
@@ -283,7 +287,9 @@ def _binder(c: T.Mapping[str, str], long: str, short: str, name: str, tp: Expr) 
 
 def _branches(c: T.Mapping[str, str], e: Expr) -> Doc:
     def parts(e: Expr) -> T.List[Doc] = match _bare(e):
-        case BoolIf(condition, yes, no) = [_expression(c, condition), _expression(c, yes), *parts(no)]
+        case BoolIf(condition, yes, no) = [
+            _expression(c, condition), _expression(c, yes), *parts(no)
+        ]
         case other = [_expression(c, other)]
 
     first, *others = parts(e)
@@ -311,7 +317,9 @@ def _branches(c: T.Mapping[str, str], e: Expr) -> Doc:
 def _bindings(c: T.Mapping[str, str], e: Expr) -> Doc:
     def parts(e: Expr) -> T.List[Pair] = match e:
         case Let(name, tp, x, body) = [_twice(_binding(c, name, tp, x)), *parts(body)]
-        case other = [(_cat("in ", _expression(c, other)), _cat("in  ", _expression(c, other)))]
+        case other = [
+            (_cat("in ", _expression(c, other)), _cat("in  ", _expression(c, other)))
+        ]
 
     pairs = parts(e)
     return _either(
@@ -430,7 +438,9 @@ def _completion(c: T.Mapping[str, str], n: int, schema: Expr, x: Expr) -> Doc:
 def _selector(c: T.Mapping[str, str], e: Expr) -> Doc = match _bare(e):
     case Field(record, label) = _cat(_selector(c, record), ".", _any_label(label))
     case Project(record, labels) = _cat(_selector(c, record), ".", _labels(labels))
-    case ProjectByType(record, tp) = _cat(_selector(c, record), ".(", _expression(c, tp), ")")
+    case ProjectByType(record, tp) = _cat(
+        _selector(c, record), ".(", _expression(c, tp), ")"
+    )
     case other = _primitive(c, other)
 
 
@@ -592,7 +602,9 @@ def _key_value(
 def _long_value(c: T.Mapping[str, str], x: Expr, value_doc: Expr -> Doc) -> Doc = match _bare(x):
     case Some(inner) = _cat(" Some", _long_argument(c, inner, True))
     case ToMap(inner, None) = _cat(" toMap", _long_argument(c, inner, False))
-    case ShowConstructor(inner) = _cat(" showConstructor", _long_argument(c, inner, False))
+    case ShowConstructor(inner) = _cat(
+        " showConstructor", _long_argument(c, inner, False)
+    )
     case Op("::", schema, inner) = _cat(" ", _completion(c, 2, schema, inner))
     case RecordLit(_) = _cat(hardline, "  ", value_doc(x))
     case ListLit(_, items) if items = _cat(hardline, "  ", value_doc(x))
@@ -603,7 +615,9 @@ def _long_argument(c: T.Mapping[str, str], x: Expr, brackets: bool) -> Doc = mat
     case Op("::", schema, inner) = _cat(" ", _completion(c, 2, schema, inner))
     case other = _cat(
         hardline,
-        "  " if brackets and (other `isinstance` RecordLit or other `isinstance` ListLit and other.items) else "    ",
+        "  " if brackets and (
+            other `isinstance` RecordLit or other `isinstance` ListLit and other.items
+        ) else "    ",
         _import_level(c, x),
     )
 

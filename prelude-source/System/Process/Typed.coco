@@ -76,6 +76,7 @@ data StreamSpec[A](
     --  ssCreate gets the config and any pipe, and returns that and what to do
     --  when the process is done with
     """
+
     def __fmap__[B](self, func: A -> B) -> StreamSpec[B] = StreamSpec(
         self.ssStream,
         (pc, h) => self.ssCreate(pc, h).__fmap__(

@@ -93,6 +93,7 @@ type Pair = (int; str)
 
 data Color(red: int, green: int, blue: int):
     """Stored as #rrggbb."""
+
     def __toSQLData__(self) -> SQLData = SQLText(
         f"#{self.red:02x}{self.green:02x}{self.blue:02x}"
     )

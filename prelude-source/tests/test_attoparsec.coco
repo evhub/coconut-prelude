@@ -294,10 +294,18 @@ def test_numbers() -> None:
     assert ok(decimal, "012a") == (12, "a") and ok(hexadecimal, "fFg") == (255, "g")
     assert [ok(signed(decimal), s)[0] for s in ("-1", "+2", "3")] == [-1, 2, 3]
     cases = [
-        ("1", 1, ""), ("-1.5", -1.5, ""), ("+12e2x", 1200, "x"), ("1.", 1, ""), ("1.5e", 1.5, "e"), ("1e-2", 0.01, ""), ("2E+1", 20, ""),
+        ("1", 1, ""),
+        ("-1.5", -1.5, ""),
+        ("+12e2x", 1200, "x"),
+        ("1.", 1, ""),
+        ("1.5e", 1.5, "e"),
+        ("1e-2", 0.01, ""),
+        ("2E+1", 20, ""),
     ]
     assert [ok(double, s) for s, _, _ in cases] == [(x, rest) for _, x, rest in cases]
-    assert [in_pieces(double, s) for s, _, _ in cases] == [Done(rest, x) for _, x, rest in cases]
+    assert [in_pieces(double, s) for s, _, _ in cases] == [
+        Done(rest, x) for _, x, rest in cases
+    ]
     assert (
         ok(double, ".5") == ": Failed reading: takeWhile1 at '.5'"
         and ok(double, "-") == ": not enough input at ''"

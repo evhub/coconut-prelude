@@ -869,6 +869,7 @@ data XInfoConsumersResponse(
     data XInfoConsumersResponse = XInfoConsumersResponse {..}
     -- data structure that is returned as a result of xinfoConsumers
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, XInfoConsumersResponse] = record(
         XInfoConsumersResponse, ["name", "pending", "idle", "inactive"], r
@@ -899,6 +900,7 @@ data XInfoGroupsResponse(
     data XInfoGroupsResponse = XInfoGroupsResponse {..}
     -- result of the xinfoGroups call
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, XInfoGroupsResponse] = record(
         XInfoGroupsResponse,
@@ -921,6 +923,7 @@ union XInfoStreamResponse:
     -- information about a stream; an empty one has no first and last entry.
     --  (Haskell's XInfoStreamResponse constructor is XInfoStreamFullResponse here)
     """
+
     data XInfoStreamFullResponse(
         xinfoStreamLength: int,
         xinfoStreamRadixTreeKeys: int,
@@ -933,6 +936,7 @@ union XInfoStreamResponse:
         xinfoStreamFirstEntry: StreamsRecord,
         xinfoStreamLastEntry: StreamsRecord,
     )
+
     data XInfoStreamEmptyResponse(
         xinfoStreamLength: int,
         xinfoStreamRadixTreeKeys: int,

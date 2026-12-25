@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3eee5f08
+# __coconut_hash__ = 0xa86986c2
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../../prelude-source/Control/Monad/IO/Unlift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -50,8 +50,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-3])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -65,7 +70,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -103,7 +108,7 @@ else:  #18 (line in Coconut source)
     try:  #18 (line in Coconut source)
         T = _coconut.typing  #18 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #18 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #18 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #18 (line in Coconut source)
 from functools import wraps as _wraps  #19 (line in Coconut source)
 
 from prelude.base.classes import Monadic  #21 (line in Coconut source)
@@ -250,7 +255,7 @@ def withRunInIO(inner: _Inner) -> T.Any:  #56 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withRunInIO)  #56 (line in Coconut source)
 
 
-class UnliftIO(_coconut.typing.NamedTuple("UnliftIO", [("unliftIO", '_coconut.typing.Callable[[T.Any], IO[T.Any]]')])):  #64 (line in Coconut source)
+class UnliftIO(_coconut.NamedTuple("UnliftIO", [("unliftIO", '_coconut.typing.Callable[[T.Any], IO[T.Any]]')])):  #64 (line in Coconut source)
     """
     newtype UnliftIO m = UnliftIO {unliftIO :: forall a. m a -> IO a}
     -- a function that turns actions into IO
@@ -265,9 +270,9 @@ class UnliftIO(_coconut.typing.NamedTuple("UnliftIO", [("unliftIO", '_coconut.ty
     def __rmul__(self, other): return _coconut.NotImplemented  #64 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #64 (line in Coconut source)
     def __eq__(self, other):  #64 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #64 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #64 (line in Coconut source)
     def __hash__(self):  #64 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #64 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #64 (line in Coconut source)
     if not TYPE_CHECKING:  #64 (line in Coconut source)
         unliftIO: _coconut.typing.Callable[[T.Any], IO[T.Any]]  #64 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #64 (line in Coconut source)
@@ -430,53 +435,57 @@ def unlifted(func: _coconut.typing.Callable[..., T.Any], *which: int) -> _coconu
     MonadUnliftIO, where which are the positions of the arguments that are
     actions, or functions that return actions: e.g. unlifted(timeout, 1).
     """  #139 (line in Coconut source)
-    @_wraps(func)  #140 (line in Coconut source)
-    @_coconut_tco  #141 (line in Coconut source)
-    def in_any_monad(*args):  #141 (line in Coconut source)
-        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(  #141 (line in Coconut source)
-            _run_arg(run, arg) if i in which else arg for i, arg in enumerate(args))))  #142 (line in Coconut source)
 
-    return in_any_monad  #144 (line in Coconut source)
+    @_wraps(func)  #141 (line in Coconut source)
+    @_coconut_tco  #142 (line in Coconut source)
+    def in_any_monad(*args):  #142 (line in Coconut source)
+        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(  #142 (line in Coconut source)
+            _run_arg(run, arg) if i in which else arg for i, arg in enumerate(args))))  #143 (line in Coconut source)
+
+
+    return in_any_monad  #146 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlifted)  #134 (line in Coconut source)
 
 
-def _run_unmasker(run: _coconut.typing.Callable[[T.Any], T.Any], body: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #147 (line in Coconut source)
-    """A function that gets one that runs an action unmasked, and returns an action, for IO."""  #148 (line in Coconut source)
-    return lambda unmask: run(body(lambda m: liftIO(unmask(run(m)))))  #149 (line in Coconut source)
+def _run_unmasker(run: _coconut.typing.Callable[[T.Any], T.Any], body: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #149 (line in Coconut source)
+    """A function that gets one that runs an action unmasked, and returns an action, for IO."""  #150 (line in Coconut source)
+    return lambda unmask: run(body(lambda m: liftIO(unmask(run(m)))))  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_unmasker)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_unmasker)  #149 (line in Coconut source)
 
 
-def _with_unmask(func: _coconut.typing.Callable[..., T.Any], at: int, *which: int) -> _coconut.typing.Callable[..., T.Any]:  #152 (line in Coconut source)
-    """unlifted, where the argument numbered at is a function that gets one that runs an action unmasked."""  #153 (line in Coconut source)
-    @_wraps(func)  #154 (line in Coconut source)
-    @_coconut_tco  #155 (line in Coconut source)
-    def in_any_monad(*args):  #155 (line in Coconut source)
-        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(  #155 (line in Coconut source)
-            _run_unmasker(run, arg) if i == at else _run_arg(run, arg) if i in which else arg  #156 (line in Coconut source)
-            for i, arg in enumerate(args))))  #157 (line in Coconut source)
+def _with_unmask(func: _coconut.typing.Callable[..., T.Any], at: int, *which: int) -> _coconut.typing.Callable[..., T.Any]:  #154 (line in Coconut source)
+    """unlifted, where the argument numbered at is a function that gets one that runs an action unmasked."""  #155 (line in Coconut source)
 
-    return in_any_monad  #159 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_unmask)  #152 (line in Coconut source)
+    @_wraps(func)  #157 (line in Coconut source)
+    @_coconut_tco  #158 (line in Coconut source)
+    def in_any_monad(*args):  #158 (line in Coconut source)
+        return _coconut_tail_call_of(withRunInIO)(lambda run: func(*(  #158 (line in Coconut source)
+            _run_unmasker(run, arg) if i == at else _run_arg(run, arg) if i in which else arg  #159 (line in Coconut source)
+            for i, arg in enumerate(args))))  #160 (line in Coconut source)
 
 
-__all__ = [  #162 (line in Coconut source)
-    "MonadIO",  #163 (line in Coconut source)
-    "liftIO",  #164 (line in Coconut source)
-    "MonadUnliftIO",  #165 (line in Coconut source)
-    "withRunInIO",  #166 (line in Coconut source)
-    "UnliftIO",  #167 (line in Coconut source)
-    "unliftIO",  #168 (line in Coconut source)
-    "askUnliftIO",  #169 (line in Coconut source)
-    "askRunInIO",  #170 (line in Coconut source)
-    "withUnliftIO",  #171 (line in Coconut source)
-    "toIO",  #172 (line in Coconut source)
-    "wrappedWithRunInIO",  #173 (line in Coconut source)
-    "liftIOOp",  #174 (line in Coconut source)
-    "lifted",  #175 (line in Coconut source)
-    "unlifted"]  #176 (line in Coconut source)
+    return in_any_monad  #163 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_unmask)  #154 (line in Coconut source)
+
+
+__all__ = [  #166 (line in Coconut source)
+    "MonadIO",  #167 (line in Coconut source)
+    "liftIO",  #168 (line in Coconut source)
+    "MonadUnliftIO",  #169 (line in Coconut source)
+    "withRunInIO",  #170 (line in Coconut source)
+    "UnliftIO",  #171 (line in Coconut source)
+    "unliftIO",  #172 (line in Coconut source)
+    "askUnliftIO",  #173 (line in Coconut source)
+    "askRunInIO",  #174 (line in Coconut source)
+    "withUnliftIO",  #175 (line in Coconut source)
+    "toIO",  #176 (line in Coconut source)
+    "wrappedWithRunInIO",  #177 (line in Coconut source)
+    "liftIOOp",  #178 (line in Coconut source)
+    "lifted",  #179 (line in Coconut source)
+    "unlifted"]  #180 (line in Coconut source)

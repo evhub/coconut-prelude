@@ -299,6 +299,7 @@ def test_system_and_tai():
     def leap(day) = (
         Just(37 if day >= ymd(2017, 1, 1) else 36) if day >= ymd(2015, 7, 1) else nothing
     )
+
     second = UTCTime(ymd(2016, 12, 31), secondsToDiffTime(86400))
     after = UTCTime(ymd(2017, 1, 1), secondsToDiffTime(0))
     assert (
@@ -379,19 +380,37 @@ def test_iso8601_formats():
         (timeOfDayAndOffsetFormat(basic), (tod, hoursToTimeZone(1)), "130430+0100"),
         (durationDaysFormat, CalendarDiffDays(14, 3), "P1Y2M3D"),
         (durationDaysFormat, CalendarDiffDays(0, 0), "P0D"),
-        (durationTimeFormat, CalendarDiffTime(1, secondsToNominalDiffTime(90061.5)), "P1M1DT1H1M1.5S"),
-        (durationTimeFormat, CalendarDiffTime(0, secondsToNominalDiffTime(-60)), "PT-1M"),
+        (
+            durationTimeFormat,
+            CalendarDiffTime(1, secondsToNominalDiffTime(90061.5)),
+            "P1M1DT1H1M1.5S",
+        ),
+        (
+            durationTimeFormat,
+            CalendarDiffTime(0, secondsToNominalDiffTime(-60)),
+            "PT-1M",
+        ),
         (alternativeDurationDaysFormat(ext), CalendarDiffDays(14, 3), "P0001-02-03"),
         (
             alternativeDurationTimeFormat(basic),
             CalendarDiffTime(14, secondsToNominalDiffTime(90061)),
             "P00010201T010101",
         ),
-        (intervalFormat(calendarFormat(ext), durationDaysFormat), (day, CalendarDiffDays(1, 0)), "2024-01-05/P1M"),
-        (recurringIntervalFormat(yearFormat, yearFormat), (3, 1999, 2000), "R3/1999/2000"),
+        (
+            intervalFormat(calendarFormat(ext), durationDaysFormat),
+            (day, CalendarDiffDays(1, 0)),
+            "2024-01-05/P1M",
+        ),
+        (
+            recurringIntervalFormat(yearFormat, yearFormat),
+            (3, 1999, 2000),
+            "R3/1999/2000",
+        ),
     ]
     assert [formatShow(fmt, x) for fmt, x, _ in cases] == [s for *_, s in cases]
-    assert [formatParseM(fmt, s) `asTypeOf` nothing for fmt, _, s in cases] == [Just(x) for _, x, _ in cases]
+    assert [formatParseM(fmt, s) `asTypeOf` nothing for fmt, _, s in cases] == [
+        Just(x) for _, x, _ in cases
+    ]
     assert (formatParseM(durationDaysFormat, "P2W1D") `asTypeOf` nothing) == Just(
         CalendarDiffDays(0, 15)
     )

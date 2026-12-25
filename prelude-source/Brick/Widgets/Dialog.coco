@@ -78,7 +78,10 @@ def dialog[A, N](
     """
     match buttons:
         case Just((first, entries)) = Dialog(
-            title, tuple(entries), width, focusSetCurrent(first, focusRing([name for _, name, _ in entries]))
+            title,
+            tuple(entries),
+            width,
+            focusSetCurrent(first, focusRing([name for _, name, _ in entries])),
         )
         case Nothing() = Dialog(title, (), width, focusRing([]))
 

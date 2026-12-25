@@ -89,6 +89,7 @@ data Summary(
     data Summary
     -- how many of a group's properties are at each stage
     """
+
     def __mappend__(self, other: Summary) -> Summary = Summary(
         *map((+), tuple(self), tuple(other))
     )

@@ -429,7 +429,9 @@ def parseRequestBodyEx[C](
     """
     match getRequestBodyType(req):
         case Nothing() = IO.__pure__(([], []))
-        case Just(body_type) = sinkRequestBodyEx(options, back_end, body_type, getRequestBodyChunk(req))
+        case Just(body_type) = sinkRequestBodyEx(
+            options, back_end, body_type, getRequestBodyChunk(req)
+        )
 
 
 def sinkRequestBody[C](
@@ -455,7 +457,9 @@ def sinkRequestBodyEx[C](
     """
     match body_type:
         case UrlEncoded() = IO(() => (_url_encoded(options, popper), []))
-        case Multipart(boundary) = IO(() => _Parts(options, back_end, boundary, popper).parse())
+        case Multipart(boundary) = IO(
+            () => _Parts(options, back_end, boundary, popper).parse()
+        )
 
 
 def _url_encoded(options: ParseRequestBodyOptions, popper: IO[bytes]) -> Param[]:

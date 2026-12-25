@@ -17,12 +17,14 @@ union SpanOp:
         | Skip Int -- a hole
         | RowEnd Int -- there's nothing in the rest of the line
     """
+
     data TextSpan(
         textSpanAttr: Attr,
         textSpanOutputWidth: int,
         textSpanCharWidth: int,
         textSpanText: str,
     )
+
     data Skip(width: int)
     data RowEnd(width: int)
 

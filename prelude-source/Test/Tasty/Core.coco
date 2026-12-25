@@ -377,11 +377,13 @@ union _Located:
     """A tree in which each node has its options and path, and options aren't changed or asked for any more."""
     data _Test(options: OptionSet, path: Path, test: T.Any)
     data _Group(options: OptionSet, path: Path, name: str, trees: _Located[])
+
     data _Resource(
         options: OptionSet,
         resource: ResourceSpec,
         tree: IO[T.Any] -> _Located,
     )
+
     data _After(
         options: OptionSet,
         dependency: DependencyType,

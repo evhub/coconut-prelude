@@ -364,7 +364,9 @@ def _inserted[R](conn: SqlBackend, record: R) -> IO[Key[R]]:
         return _execute(conn, sql, values).__fmap__(_ => _natural_key(record))
     rows = match conn.connInsertSql(definition, sql):
         case ISRSingle(returning) = _rows(conn, returning, values)
-        case ISRInsertGet(first, query) = _execute(conn, first, values).__bind__(_ => _rows(conn, query, []))
+        case ISRInsertGet(first, query) = _execute(conn, first, values).__bind__(
+            _ => _rows(conn, query, [])
+        )
     return rows.__bind__(found => _key_from(entity, found[0]))
 
 

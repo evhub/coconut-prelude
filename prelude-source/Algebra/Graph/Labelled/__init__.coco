@@ -184,6 +184,7 @@ def hasEdge(x: T.Any, y: T.Any, g: Graph[T.Any, T.Any]) -> bool =
 
 def edgeLabel[E, A](x: A, y: A, g: Graph[E, A]) -> E:
     """edgeLabel :: (Eq a, Monoid e) => a -> a -> Graph e a -> e -- mempty if there's no edge"""
+
     def connected(e: T.Any, first: T.Any, second: T.Any) -> T.Any = (
         mappend(
             mappend(first[0], e if first[1] and second[2] else mempty `asTypeOf` e),
@@ -192,6 +193,7 @@ def edgeLabel[E, A](x: A, y: A, g: Graph[E, A]) -> E:
         first[1] or second[1],
         first[2] or second[2],
     )
+
     # (the label, and whether there are x and y)
     return foldg((mempty, False, False), v => (mempty, v == x, v == y), connected, g)[0]
 

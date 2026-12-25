@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6c3fe30
+# __coconut_hash__ = 0x27fb3890
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../../prelude-source/Text/HTML/Scalpel/Select.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -45,8 +45,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-3])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -60,7 +65,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -98,7 +103,7 @@ else:  #13 (line in Coconut source)
     try:  #13 (line in Coconut source)
         T = _coconut.typing  #13 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #13 (line in Coconut source)
 
 from prelude.base.types import error  #15 (line in Coconut source)
 from prelude.Text.HTML.TagSoup.Type import Attribute  #16 (line in Coconut source)
@@ -112,7 +117,7 @@ from prelude.Text.Regex.Base import matchTest  #17 (line in Coconut source)
 # Predicates:
 
 
-class AttributePredicate(_coconut.typing.NamedTuple("AttributePredicate", [("check", '_coconut.typing.Callable[[_coconut.typing.Sequence[Attribute[str]]], bool]')])):  #23 (line in Coconut source)
+class AttributePredicate(_coconut.NamedTuple("AttributePredicate", [("check", '_coconut.typing.Callable[[_coconut.typing.Sequence[Attribute[str]]], bool]')])):  #23 (line in Coconut source)
     """
     data AttributePredicate
     -- something that a tag's attributes can be, or not
@@ -125,9 +130,9 @@ class AttributePredicate(_coconut.typing.NamedTuple("AttributePredicate", [("che
     def __rmul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
     def __eq__(self, other):  #23 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #23 (line in Coconut source)
     def __hash__(self):  #23 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #23 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #23 (line in Coconut source)
     if not TYPE_CHECKING:  #23 (line in Coconut source)
         check: _coconut.typing.Callable[[_coconut.typing.Sequence[Attribute[str]]], bool]  #23 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
@@ -160,9 +165,9 @@ class AnyAttribute(_coconut.collections.namedtuple("AnyAttribute", ())):  #31 (l
     def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
     def __eq__(self, other):  #31 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #31 (line in Coconut source)
     def __hash__(self):  #31 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #31 (line in Coconut source)
     if not TYPE_CHECKING:  #31 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #31 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
@@ -425,7 +430,7 @@ class _coconut_union_SelectNode(_coconut.union_base):  #95 (line in Coconut sour
                                     _coconut_match_check_1 = True  #119 (line in Coconut source)
                 if _coconut_match_check_1:  #119 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_16, _coconut.str_like_types)):  #119 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def matches\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #119 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(SelectAny(()), TagText(_))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #119 (line in Coconut source)
 
                     return True  #119 (line in Coconut source)
 
@@ -479,8 +484,8 @@ class _coconut_union_SelectNode(_coconut.union_base):  #95 (line in Coconut sour
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #95 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('SelectNode'))(_coconut_union_SelectNode)  #95 (line in Coconut source)
-class SelectNamed(_coconut_union_SelectNode, _coconut.typing.NamedTuple("SelectNamed", [("name", 'str'), ("predicates", '_coconut.typing.Sequence[AttributePredicate]')]), _coconut.union_variant):  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_SelectNode = _coconut.class_named(_coconut_py_str('SelectNode'))(_coconut_union_SelectNode)  #95 (line in Coconut source)
+class SelectNamed(_coconut_union_SelectNode, _coconut.NamedTuple("SelectNamed", [("name", 'str'), ("predicates", '_coconut.typing.Sequence[AttributePredicate]')]), _coconut.union_variant):  #99 (line in Coconut source)
     __slots__ = ()  #99 (line in Coconut source)
     _coconut_is_data = True  #99 (line in Coconut source)
     __match_args__ = ('name', 'predicates')  #99 (line in Coconut source)
@@ -489,9 +494,9 @@ class SelectNamed(_coconut_union_SelectNode, _coconut.typing.NamedTuple("SelectN
     def __rmul__(self, other): return _coconut.NotImplemented  #99 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #99 (line in Coconut source)
     def __eq__(self, other):  #99 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #99 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #99 (line in Coconut source)
     def __hash__(self):  #99 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #99 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #99 (line in Coconut source)
     if not TYPE_CHECKING:  #99 (line in Coconut source)
         name: str  #99 (line in Coconut source)
         predicates: _coconut.typing.Sequence[AttributePredicate]  #99 (line in Coconut source)
@@ -503,7 +508,7 @@ class SelectNamed(_coconut_union_SelectNode, _coconut.typing.NamedTuple("SelectN
         if _coconut.namedtuple_fields_use_overrides: (name, predicates,) = _coconut.data_field_getters(2)  #99 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #99 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'predicates'))  #99 (line in Coconut source)
-class SelectAny(_coconut_union_SelectNode, _coconut.typing.NamedTuple("SelectAny", [("predicates", '_coconut.typing.Sequence[AttributePredicate]')]), _coconut.union_variant):  #100 (line in Coconut source)
+class SelectAny(_coconut_union_SelectNode, _coconut.NamedTuple("SelectAny", [("predicates", '_coconut.typing.Sequence[AttributePredicate]')]), _coconut.union_variant):  #100 (line in Coconut source)
     __slots__ = ()  #100 (line in Coconut source)
     _coconut_is_data = True  #100 (line in Coconut source)
     __match_args__ = ('predicates',)  #100 (line in Coconut source)
@@ -512,9 +517,9 @@ class SelectAny(_coconut_union_SelectNode, _coconut.typing.NamedTuple("SelectAny
     def __rmul__(self, other): return _coconut.NotImplemented  #100 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #100 (line in Coconut source)
     def __eq__(self, other):  #100 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #100 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #100 (line in Coconut source)
     def __hash__(self):  #100 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #100 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #100 (line in Coconut source)
     if not TYPE_CHECKING:  #100 (line in Coconut source)
         predicates: _coconut.typing.Sequence[AttributePredicate]  #100 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #100 (line in Coconut source)
@@ -534,9 +539,9 @@ class SelectText(_coconut_union_SelectNode, _coconut.collections.namedtuple("Sel
     def __rmul__(self, other): return _coconut.NotImplemented  #101 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #101 (line in Coconut source)
     def __eq__(self, other):  #101 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #101 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #101 (line in Coconut source)
     def __hash__(self):  #101 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #101 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #101 (line in Coconut source)
     if not TYPE_CHECKING:  #101 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #101 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #101 (line in Coconut source)
@@ -560,11 +565,12 @@ else:  #128 (line in Coconut source)
 
 
 
-class Selector(_coconut.typing.NamedTuple("Selector", [("steps", '_coconut.typing.Sequence[Step]')])):  #131 (line in Coconut source)
+class Selector(_coconut.NamedTuple("Selector", [("steps", '_coconut.typing.Sequence[Step]')])):  #131 (line in Coconut source)
     """
     newtype Selector
     -- what to find, inside of what, …, and how deep each has to be, if it matters
     """  #135 (line in Coconut source)
+
     __slots__ = ()  #131 (line in Coconut source)
     _coconut_is_data = True  #131 (line in Coconut source)
     __match_args__ = ('steps',)  #131 (line in Coconut source)
@@ -573,9 +579,9 @@ class Selector(_coconut.typing.NamedTuple("Selector", [("steps", '_coconut.typin
     def __rmul__(self, other): return _coconut.NotImplemented  #131 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #131 (line in Coconut source)
     def __eq__(self, other):  #131 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #131 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #131 (line in Coconut source)
     def __hash__(self):  #131 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #131 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #131 (line in Coconut source)
     if not TYPE_CHECKING:  #131 (line in Coconut source)
         steps: _coconut.typing.Sequence[Step]  #131 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #131 (line in Coconut source)
@@ -586,603 +592,604 @@ class Selector(_coconut.typing.NamedTuple("Selector", [("steps", '_coconut.typin
         if _coconut.namedtuple_fields_use_overrides: (steps,) = _coconut.data_field_getters(1)  #131 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #131 (line in Coconut source)
 
-    def __floordiv__(self, other: _coconut.typing.Union[Selector, str]) -> Selector:  #136 (line in Coconut source)
-        return Selector(  #136 (line in Coconut source)
-            (*self.steps, *toSelector(other).steps))  #137 (line in Coconut source)
+    def __floordiv__(self, other: _coconut.typing.Union[Selector, str]) -> Selector:  #137 (line in Coconut source)
+        return Selector(  #137 (line in Coconut source)
+            (*self.steps, *toSelector(other).steps))  #138 (line in Coconut source)
 
 
-    def __rfloordiv__(self, other: str) -> Selector:  #140 (line in Coconut source)
-        return toSelector(other) // self  #140 (line in Coconut source)
+    def __rfloordiv__(self, other: str) -> Selector:  #141 (line in Coconut source)
+        return toSelector(other) // self  #141 (line in Coconut source)
 
 
-    @_coconut_tco  #142 (line in Coconut source)
-    def __matmul__(  #142 (line in Coconut source)
-        self,  #143 (line in Coconut source)
-        predicates: _coconut.typing.Union[AttributePredicate, _coconut.typing.Sequence[AttributePredicate]]  #144 (line in Coconut source)
-        ) -> Selector:  #145 (line in Coconut source)
-        _coconut_where_more_0 = (  #147 (line in Coconut source)
-            (predicates,)  #148 (line in Coconut source)
-            if (isinstance)(predicates, AttributePredicate)  #149 (line in Coconut source)
-            else predicates)  #150 (line in Coconut source)
+    @_coconut_tco  #143 (line in Coconut source)
+    def __matmul__(  #143 (line in Coconut source)
+        self,  #144 (line in Coconut source)
+        predicates: _coconut.typing.Union[AttributePredicate, _coconut.typing.Sequence[AttributePredicate]]  #145 (line in Coconut source)
+        ) -> Selector:  #146 (line in Coconut source)
+        _coconut_where_more_0 = (  #148 (line in Coconut source)
+            (predicates,)  #149 (line in Coconut source)
+            if (isinstance)(predicates, AttributePredicate)  #150 (line in Coconut source)
+            else predicates)  #151 (line in Coconut source)
 
-        return _coconut_tail_call_of(self._with_last)(lambda node, depth: (node.constrained(_coconut_where_more_0), depth))  #146 (line in Coconut source)
-
-
-    def _with_last(self, func: _coconut.typing.Callable[[SelectNode, _coconut.typing.Optional[int]], Step]) -> Selector:  #153 (line in Coconut source)
-        return Selector((*self.steps[:-1], func(*self.steps[-1])))  #154 (line in Coconut source)
+        return _coconut_tail_call_of(self._with_last)(lambda node, depth: (node.constrained(_coconut_where_more_0), depth))  #147 (line in Coconut source)
 
 
+    def _with_last(self, func: _coconut.typing.Callable[[SelectNode, _coconut.typing.Optional[int]], Step]) -> Selector:  #154 (line in Coconut source)
+        return Selector((*self.steps[:-1], func(*self.steps[-1])))  #155 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('steps',))  #154 (line in Coconut source)
 
-def tagSelector(name: str) -> Selector:  #157 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('steps',))  #155 (line in Coconut source)
+
+def tagSelector(name: str) -> Selector:  #158 (line in Coconut source)
     """
     tagSelector :: String -> Selector
     -- a tag with this name, of whatever case
-    """  #161 (line in Coconut source)
-    return Selector(((SelectNamed(name.lower(), ()), None),))  #162 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return Selector(((SelectNamed(name.lower(), ()), None),))  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagSelector)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagSelector)  #158 (line in Coconut source)
 
 
-@_coconut_tco  #165 (line in Coconut source)
-def toSelector(selector: _coconut.typing.Union[Selector, str]) -> Selector:  #165 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def toSelector(selector: _coconut.typing.Union[Selector, str]) -> Selector:  #166 (line in Coconut source)
     """
     fromString :: String -> Selector
-    """  #168 (line in Coconut source)
-    if (isinstance)(selector, Selector):  #169 (line in Coconut source)
-        return selector  #169 (line in Coconut source)
-    return _coconut_tail_call_of(tagSelector)(selector)  #169 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    if (isinstance)(selector, Selector):  #170 (line in Coconut source)
+        return selector  #170 (line in Coconut source)
+    return _coconut_tail_call_of(tagSelector)(selector)  #170 (line in Coconut source)
 
 
 #: anySelector :: Selector
 #: -- any tag, or text
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSelector)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSelector)  #166 (line in Coconut source)
 
 
-anySelector = Selector(((SelectAny(()), None),))  #174 (line in Coconut source)
+anySelector = Selector(((SelectAny(()), None),))  #175 (line in Coconut source)
 
 #: AnyTag :: TagName
 #: -- any tag, `@` some predicates
-AnyTag = anySelector  #178 (line in Coconut source)
+AnyTag = anySelector  #179 (line in Coconut source)
 
 #: textSelector :: Selector
-textSelector = Selector(((SelectText(), None),))  #181 (line in Coconut source)
+textSelector = Selector(((SelectText(), None),))  #182 (line in Coconut source)
 
 
-@_coconut_tco  #184 (line in Coconut source)
-def atDepth(selector: _coconut.typing.Union[Selector, str], depth: int) -> Selector:  #184 (line in Coconut source)
+@_coconut_tco  #185 (line in Coconut source)
+def atDepth(selector: _coconut.typing.Union[Selector, str], depth: int) -> Selector:  #185 (line in Coconut source)
     """
     atDepth :: Selector -> Int -> Selector
     -- only so many tags deep inside of what comes before it, as in
     --  tagSelector("ul") // "li" `atDepth` 1 for its own items
-    """  #189 (line in Coconut source)
-    return _coconut_tail_call_of(toSelector(selector)._with_last)(lambda node, _: (node, depth))  #190 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    return _coconut_tail_call_of(toSelector(selector)._with_last)(lambda node, _: (node, depth))  #191 (line in Coconut source)
 
 
 # Pages:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atDepth)  #184 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atDepth)  #185 (line in Coconut source)
 
 
-class Node(_coconut.typing.NamedTuple("Node", [("start", 'int'), ("end", 'int'), ("inside", 'T.Any'), ("nested", 'bool')])):  #196 (line in Coconut source)
+class Node(_coconut.NamedTuple("Node", [("start", 'int'), ("end", 'int'), ("inside", 'T.Any'), ("nested", 'bool')])):  #197 (line in Coconut source)
     """
     What starts at a tag and ends at another one (which is the same one for
     text and for tags that aren't closed), by their numbers, with the nodes
     inside of it. If all of those were closed before what they're in was, it's
     nested.
-    """  #202 (line in Coconut source)
-    __slots__ = ()  #196 (line in Coconut source)
-    _coconut_is_data = True  #196 (line in Coconut source)
-    __match_args__ = ('start', 'end', 'inside', 'nested')  #196 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #196 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #196 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #196 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #196 (line in Coconut source)
-    def __eq__(self, other):  #196 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #196 (line in Coconut source)
-    def __hash__(self):  #196 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #196 (line in Coconut source)
-    if not TYPE_CHECKING:  #196 (line in Coconut source)
-        start: int  #196 (line in Coconut source)
-        end: int  #196 (line in Coconut source)
-        inside: T.Any  #196 (line in Coconut source)
-        nested: bool  #196 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #196 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #196 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #196 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #196 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #196 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (start, end, inside, nested,) = _coconut.data_field_getters(4)  #196 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #196 (line in Coconut source)
+    """  #203 (line in Coconut source)
 
-    def holds(self, other: Node) -> bool:  #203 (line in Coconut source)
-        return (self.start < other.start and other.end < self.end)  #204 (line in Coconut source)
+    __slots__ = ()  #197 (line in Coconut source)
+    _coconut_is_data = True  #197 (line in Coconut source)
+    __match_args__ = ('start', 'end', 'inside', 'nested')  #197 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #197 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #197 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #197 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #197 (line in Coconut source)
+    def __eq__(self, other):  #197 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #197 (line in Coconut source)
+    def __hash__(self):  #197 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #197 (line in Coconut source)
+    if not TYPE_CHECKING:  #197 (line in Coconut source)
+        start: int  #197 (line in Coconut source)
+        end: int  #197 (line in Coconut source)
+        inside: T.Any  #197 (line in Coconut source)
+        nested: bool  #197 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #197 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #197 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #197 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #197 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #197 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (start, end, inside, nested,) = _coconut.data_field_getters(4)  #197 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #197 (line in Coconut source)
+
+    def holds(self, other: Node) -> bool:  #205 (line in Coconut source)
+        return (self.start < other.start and other.end < self.end)  #206 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('start', 'end', 'inside', 'nested'))  #203 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('start', 'end', 'inside', 'nested'))  #205 (line in Coconut source)
 
-class TagSpec(_coconut.typing.NamedTuple("TagSpec", [("tags", '_coconut.typing.Sequence[Tag[str]]'), ("forest", '_coconut.typing.Sequence[Node]'), ("nested", 'bool'), ("place", 'int'), ("inChroot", 'bool')])):  #208 (line in Coconut source)
+class TagSpec(_coconut.NamedTuple("TagSpec", [("tags", '_coconut.typing.Sequence[Tag[str]]'), ("forest", '_coconut.typing.Sequence[Node]'), ("nested", 'bool'), ("place", 'int'), ("inChroot", 'bool')])):  #210 (line in Coconut source)
     """
     type TagSpec str = (TagVector str, TagForest, SelectContext)
     -- part of a page: all of its tags, and which nodes are in this part.
     --  Also where that was among what a selector found, if one did.
-    """  #213 (line in Coconut source)
+    """  #215 (line in Coconut source)
 
 
-    __slots__ = ()  #208 (line in Coconut source)
-    _coconut_is_data = True  #208 (line in Coconut source)
-    __match_args__ = ('tags', 'forest', 'nested', 'place', 'inChroot')  #208 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #208 (line in Coconut source)
-    def __eq__(self, other):  #208 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #208 (line in Coconut source)
-    def __hash__(self):  #208 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #208 (line in Coconut source)
-    if not TYPE_CHECKING:  #208 (line in Coconut source)
-        tags: _coconut.typing.Sequence[Tag[str]]  #208 (line in Coconut source)
-        forest: _coconut.typing.Sequence[Node]  #208 (line in Coconut source)
-        nested: bool  #208 (line in Coconut source)
-        place: int  #208 (line in Coconut source)
-        inChroot: bool  #208 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #208 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #208 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #208 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #208 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #208 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (tags, forest, nested, place, inChroot,) = _coconut.data_field_getters(5)  #208 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #208 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tags', 'forest', 'nested', 'place', 'inChroot'))  #208 (line in Coconut source)
+    __slots__ = ()  #210 (line in Coconut source)
+    _coconut_is_data = True  #210 (line in Coconut source)
+    __match_args__ = ('tags', 'forest', 'nested', 'place', 'inChroot')  #210 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #210 (line in Coconut source)
+    def __eq__(self, other):  #210 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #210 (line in Coconut source)
+    def __hash__(self):  #210 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #210 (line in Coconut source)
+    if not TYPE_CHECKING:  #210 (line in Coconut source)
+        tags: _coconut.typing.Sequence[Tag[str]]  #210 (line in Coconut source)
+        forest: _coconut.typing.Sequence[Node]  #210 (line in Coconut source)
+        nested: bool  #210 (line in Coconut source)
+        place: int  #210 (line in Coconut source)
+        inChroot: bool  #210 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #210 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #210 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #210 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #210 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #210 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (tags, forest, nested, place, inChroot,) = _coconut.data_field_getters(5)  #210 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #210 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tags', 'forest', 'nested', 'place', 'inChroot'))  #210 (line in Coconut source)
 
-def tagsToSpec(tags: _coconut.typing.Sequence[Tag[str]]) -> TagSpec:  #216 (line in Coconut source)
+def tagsToSpec(tags: _coconut.typing.Sequence[Tag[str]]) -> TagSpec:  #218 (line in Coconut source)
     """
     tagsToSpec :: StringLike str => [Tag str] -> TagSpec str
-    """  #219 (line in Coconut source)
-    _coconut_where_forest_0 = tuple(  #221 (line in Coconut source)
-        _unlinked(  #222 (line in Coconut source)
-            reduce(_coconut_partial(_enclosed, tags, _ends(tags)), reversed(range(len(tags))), ())))  #223 (line in Coconut source)
+    """  #221 (line in Coconut source)
+    _coconut_where_forest_0 = tuple(  #223 (line in Coconut source)
+        _unlinked(  #224 (line in Coconut source)
+            reduce(_coconut_partial(_enclosed, tags, _ends(tags)), reversed(range(len(tags))), ())))  #225 (line in Coconut source)
 
 
-    return TagSpec(tags, _coconut_where_forest_0, all(map(((lambda _coconut_obj: _coconut_obj.nested) if TYPE_CHECKING else _coconut.operator.attrgetter("nested")), _coconut_where_forest_0)), 0, False)  #220 (line in Coconut source)
+    return TagSpec(tags, _coconut_where_forest_0, all(map(((lambda _coconut_obj: _coconut_obj.nested) if TYPE_CHECKING else _coconut.operator.attrgetter("nested")), _coconut_where_forest_0)), 0, False)  #222 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagsToSpec)  #216 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #228 (line in Coconut source)
-    def _name_of(tag: Tag[str]) -> _coconut.typing.Optional[str]:  #228 (line in Coconut source)
-
-        _coconut_case_fields_4 = _coconut_match_fields(None, TagOpen, 'TagOpen', 2)  # type: _coconut_matched_fields  #230 (line in Coconut source)
-        _coconut_case_fields_5 = _coconut_match_fields(None, TagClose, 'TagClose', 1)  # type: _coconut_matched_fields  #231 (line in Coconut source)
-        if _coconut.isinstance(tag, TagOpen):  #230 (line in Coconut source)
-            _coconut_case_name_0 = _coconut.fields_of(TagOpen)(tag)[0]  #230 (line in Coconut source)
-            return _coconut_case_name_0  #230 (line in Coconut source)
-        if _coconut.isinstance(tag, TagClose):  #231 (line in Coconut source)
-            _coconut_case_name_1 = _coconut.fields_of(TagClose)(tag)[0]  #231 (line in Coconut source)
-            return _coconut_case_name_1  #231 (line in Coconut source)
-        return None  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagsToSpec)  #218 (line in Coconut source)
 
 
-else:  #228 (line in Coconut source)
-    @_coconut_match_params('1 tag', {"tag": 'Tag[str]', "return": '_coconut.typing.Optional[str]'})  #228 (line in Coconut source)
-    def _name_of(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #228 (line in Coconut source)
+if TYPE_CHECKING:  #230 (line in Coconut source)
+    def _name_of(tag: Tag[str]) -> _coconut.typing.Optional[str]:  #230 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #228 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #228 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, TagOpen, 'TagOpen', 2)  # type: _coconut_matched_fields  #232 (line in Coconut source)
+        _coconut_case_fields_5 = _coconut_match_fields(None, TagClose, 'TagClose', 1)  # type: _coconut_matched_fields  #233 (line in Coconut source)
+        if _coconut.isinstance(tag, TagOpen):  #232 (line in Coconut source)
+            _coconut_case_name_0 = _coconut.fields_of(TagOpen)(tag)[0]  #232 (line in Coconut source)
+            return _coconut_case_name_0  #232 (line in Coconut source)
+        if _coconut.isinstance(tag, TagClose):  #233 (line in Coconut source)
+            _coconut_case_name_1 = _coconut.fields_of(TagClose)(tag)[0]  #233 (line in Coconut source)
+            return _coconut_case_name_1  #233 (line in Coconut source)
+        return None  #234 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #228 (line in Coconut source)
-        if not _coconut_match_check_2:  #230 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #230 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_match_args[0]  #230 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_25, TagOpen):  #230 (line in Coconut source)
-                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, TagOpen, 'TagOpen', 2)  # type: _coconut_matched_fields  #230 (line in Coconut source)
-                    if _coconut_match_temp_26 is not None:  #230 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_26[0]  #230 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #230 (line in Coconut source)
-                            _coconut_match_check_2 = True  #230 (line in Coconut source)
-            if _coconut_match_check_2:  #230 (line in Coconut source)
-                name = _coconut_match_set_name_name  #230 (line in Coconut source)
 
-                return name  #230 (line in Coconut source)
+else:  #230 (line in Coconut source)
+    @_coconut_match_params('1 tag', {"tag": 'Tag[str]', "return": '_coconut.typing.Optional[str]'})  #230 (line in Coconut source)
+    def _name_of(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #230 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #231 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #231 (line in Coconut source)
-                _coconut_match_temp_27 = _coconut_match_args[0]  #231 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_27, TagClose):  #231 (line in Coconut source)
-                    _coconut_match_temp_28 = _coconut_match_fields(_coconut_match_temp_27, TagClose, 'TagClose', 1)  # type: _coconut_matched_fields  #231 (line in Coconut source)
-                    if _coconut_match_temp_28 is not None:  #231 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_28[0]  #231 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #231 (line in Coconut source)
-                            _coconut_match_check_2 = True  #231 (line in Coconut source)
-            if _coconut_match_check_2:  #231 (line in Coconut source)
-                name = _coconut_match_set_name_name  #231 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #230 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #230 (line in Coconut source)
 
-                return name  #231 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #230 (line in Coconut source)
         if not _coconut_match_check_2:  #232 (line in Coconut source)
             if _coconut_match_args_len == 1:  #232 (line in Coconut source)
-                if not _coconut_match_kwargs:  #232 (line in Coconut source)
-                    _coconut_match_check_2 = True  #232 (line in Coconut source)
+                _coconut_match_temp_25 = _coconut_match_args[0]  #232 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_25, TagOpen):  #232 (line in Coconut source)
+                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, TagOpen, 'TagOpen', 2)  # type: _coconut_matched_fields  #232 (line in Coconut source)
+                    if _coconut_match_temp_26 is not None:  #232 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_26[0]  #232 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #232 (line in Coconut source)
+                            _coconut_match_check_2 = True  #232 (line in Coconut source)
             if _coconut_match_check_2:  #232 (line in Coconut source)
+                name = _coconut_match_set_name_name  #232 (line in Coconut source)
 
-                return None  #232 (line in Coconut source)
+                return name  #232 (line in Coconut source)
 
+        if not _coconut_match_check_2:  #233 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #233 (line in Coconut source)
+                _coconut_match_temp_27 = _coconut_match_args[0]  #233 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_27, TagClose):  #233 (line in Coconut source)
+                    _coconut_match_temp_28 = _coconut_match_fields(_coconut_match_temp_27, TagClose, 'TagClose', 1)  # type: _coconut_matched_fields  #233 (line in Coconut source)
+                    if _coconut_match_temp_28 is not None:  #233 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_28[0]  #233 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #233 (line in Coconut source)
+                            _coconut_match_check_2 = True  #233 (line in Coconut source)
+            if _coconut_match_check_2:  #233 (line in Coconut source)
+                name = _coconut_match_set_name_name  #233 (line in Coconut source)
 
+                return name  #233 (line in Coconut source)
 
-        if _coconut_match_check_2 is False:  #228 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _name_of', _coconut_match_args, _coconut_match_kwargs)  #228 (line in Coconut source)
+        if not _coconut_match_check_2:  #234 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #234 (line in Coconut source)
+                if not _coconut_match_kwargs:  #234 (line in Coconut source)
+                    _coconut_match_check_2 = True  #234 (line in Coconut source)
+            if _coconut_match_check_2:  #234 (line in Coconut source)
 
-
-
-
-def _ends(tags: _coconut.typing.Sequence[Tag[str]]) -> T.Mapping[int, int]:  #235 (line in Coconut source)
-    """Where each tag that's closed is closed."""  #236 (line in Coconut source)
-    if TYPE_CHECKING:  #242 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((i, opens)) for [i, _coconut_wildcard, opens] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #245 (line in Coconut source)
-    else:  #242 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #242 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #242 (line in Coconut source)
-            if TYPE_CHECKING:  #242 (line in Coconut source)
-                _coconut_match_set_name_i = _coconut_sentinel  #242 (line in Coconut source)
-                _coconut_match_set_name_opens = _coconut_sentinel  #242 (line in Coconut source)
-                i = _coconut_sentinel  #242 (line in Coconut source)
-                opens = _coconut_sentinel  #242 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #245 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #242 (line in Coconut source)
-            if not (_coconut_match_args_len == 1):  #242 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((i, _, opens))', _coconut_match_args, _coconut_match_kwargs)  #242 (line in Coconut source)
-            _coconut_match_temp_29 = _coconut_match_args[0]  #242 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_29, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_29, _coconut.list) or _coconut.isinstance(_coconut_match_temp_29, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_29) == 3)):  #242 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((i, _, opens))', _coconut_match_args, _coconut_match_kwargs)  #242 (line in Coconut source)
-            _coconut_match_set_name_i = _coconut_match_temp_29[0]  #242 (line in Coconut source)
-            _coconut_match_set_name_opens = _coconut_match_temp_29[2]  #242 (line in Coconut source)
-            if _coconut_match_kwargs:  #242 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((i, _, opens))', _coconut_match_args, _coconut_match_kwargs)  #242 (line in Coconut source)
-            i = _coconut_match_set_name_i  #242 (line in Coconut source)
-            opens = _coconut_match_set_name_opens  #242 (line in Coconut source)
-            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_29, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_29, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_29, _coconut.str_like_types)):  #242 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((i, _, opens))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #242 (line in Coconut source)
-            return (i, opens)  #245 (line in Coconut source)
-
-    _coconut_where_by_name_0 = (  #242 (line in Coconut source)
-        (_coconut_lambda_partial(collectby, _coconut.operator.itemgetter((1)), value_func=(((lambda _coconut_lambda_arg_0: ([((i, opens)) for [i, _coconut_wildcard, opens] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))))(  #245 (line in Coconut source)
-        (filter)(_coconut_base_compose(_coconut.operator.itemgetter((1)), ((_coconut_complex_partial(_coconut.operator.is_not, {1: None}, 2, ())), 0, False)),  #244 (line in Coconut source)
-        [(i, _name_of(tag), (isinstance)(tag, TagOpen)) for i, tag in enumerate(tags)])))  #243 (line in Coconut source)
+                return None  #234 (line in Coconut source)
 
 
-    return {  #237 (line in Coconut source)
-        start: end  #238 (line in Coconut source)
-        for closes in _coconut_where_by_name_0.values()  #239 (line in Coconut source)
-        for _, (start, end) in _coconut_iter_getitem(scan(_closing, closes, ((), (0, 0))), _coconut.slice(1, None))}  #240 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ends)  #235 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #230 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _name_of', _coconut_match_args, _coconut_match_kwargs)  #230 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #249 (line in Coconut source)
-    def _closing(state: (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])]), tag: (_coconut.typing.Tuple[int, bool])) -> (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])]):  #249 (line in Coconut source)
-        """The tags of one name that are open, and the start and end of one that just closed."""  #249 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #249 (line in Coconut source)
-            if _coconut.isinstance(state, _coconut.tuple) and _coconut.len(state) == 2:  #249 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = state[0]  #249 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #249 (line in Coconut source)
-                    if _coconut.isinstance(tag, _coconut.tuple) and _coconut.len(tag) == 2:  #249 (line in Coconut source)
-                        pass  #249 (line in Coconut source)
-                    else:  #249 (line in Coconut source)
-                        _coconut.match_must_be_total(_coconut.tuple_leftover(tag, tag if not _coconut.isinstance(tag, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #249 (line in Coconut source)
-                elif _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 0:  #249 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #249 (line in Coconut source)
-                    if _coconut.isinstance(tag, _coconut.tuple) and _coconut.len(tag) == 2:  #249 (line in Coconut source)
-                        pass  #249 (line in Coconut source)
-                    else:  #249 (line in Coconut source)
-                        _coconut.match_must_be_total(_coconut.tuple_leftover(tag, tag if not _coconut.isinstance(tag, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #249 (line in Coconut source)
-                else:  #249 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #249 (line in Coconut source)
-            else:  #249 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(state, state if not _coconut.isinstance(state, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #249 (line in Coconut source)
-        _coconut_case_item_1 = state  #252 (line in Coconut source)
-        _coconut_case_item_2 = tag  #252 (line in Coconut source)
-        if _coconut.bool():  #252 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence)  #252 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_1) == 2  #252 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_2, _coconut.abc.Sequence)  #252 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_2) == 2  #252 (line in Coconut source)
-            _coconut_case_opened_0 = _coconut_case_item_1[0]  # pyright: ignore[reportGeneralTypeIssues]  #252 (line in Coconut source)
-            _coconut_case_i_0 = _coconut_case_item_2[0]  # pyright: ignore[reportGeneralTypeIssues]  #252 (line in Coconut source)
-            opens = _coconut_case_item_2[1]  # pyright: ignore[reportGeneralTypeIssues]  #252 (line in Coconut source)
-            if opens:  #252 (line in Coconut source)
-                return ((_coconut_case_i_0, _coconut_case_opened_0), (_coconut_case_i_0, _coconut_case_i_0))  #252 (line in Coconut source)
-        _coconut_case_item_3 = state  #253 (line in Coconut source)
-        _coconut_case_item_4 = tag  #253 (line in Coconut source)
-        if _coconut.bool():  #253 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_3, _coconut.abc.Sequence)  #253 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_3) == 2  #253 (line in Coconut source)
-            _coconut_case_item_5 = _coconut_case_item_3[0]  # pyright: ignore[reportGeneralTypeIssues]  #253 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_5, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_5, (_coconut.str, _coconut.bytes))  #253 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_5) == 2  #253 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_4, _coconut.abc.Sequence)  #253 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_4) == 2  #253 (line in Coconut source)
-            start = _coconut_case_item_5[0]  # pyright: ignore[reportGeneralTypeIssues]  #253 (line in Coconut source)
-            _coconut_case_opened_1 = _coconut_case_item_5[1]  # pyright: ignore[reportGeneralTypeIssues]  #253 (line in Coconut source)
-            _coconut_case_i_1 = _coconut_case_item_4[0]  # pyright: ignore[reportGeneralTypeIssues]  #253 (line in Coconut source)
-            return (_coconut_case_opened_1, (start, _coconut_case_i_1))  #253 (line in Coconut source)
-        _coconut_case_item_6 = state  #254 (line in Coconut source)
-        _coconut_case_item_7 = tag  #254 (line in Coconut source)
+
+def _ends(tags: _coconut.typing.Sequence[Tag[str]]) -> T.Mapping[int, int]:  #237 (line in Coconut source)
+    """Where each tag that's closed is closed."""  #238 (line in Coconut source)
+    if TYPE_CHECKING:  #244 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((i, opens)) for [i, _coconut_wildcard, opens] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #247 (line in Coconut source)
+    else:  #244 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #244 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #244 (line in Coconut source)
+            if TYPE_CHECKING:  #244 (line in Coconut source)
+                _coconut_match_set_name_i = _coconut_sentinel  #244 (line in Coconut source)
+                _coconut_match_set_name_opens = _coconut_sentinel  #244 (line in Coconut source)
+                i = _coconut_sentinel  #244 (line in Coconut source)
+                opens = _coconut_sentinel  #244 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #247 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #244 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #244 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((i, _, opens))', _coconut_match_args, _coconut_match_kwargs)  #244 (line in Coconut source)
+            _coconut_match_temp_29 = _coconut_match_args[0]  #244 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_29, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_29, _coconut.list) or _coconut.isinstance(_coconut_match_temp_29, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_29) == 3)):  #244 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((i, _, opens))', _coconut_match_args, _coconut_match_kwargs)  #244 (line in Coconut source)
+            _coconut_match_set_name_i = _coconut_match_temp_29[0]  #244 (line in Coconut source)
+            _coconut_match_set_name_opens = _coconut_match_temp_29[2]  #244 (line in Coconut source)
+            if _coconut_match_kwargs:  #244 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((i, _, opens))', _coconut_match_args, _coconut_match_kwargs)  #244 (line in Coconut source)
+            i = _coconut_match_set_name_i  #244 (line in Coconut source)
+            opens = _coconut_match_set_name_opens  #244 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_29, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_29, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_29, _coconut.str_like_types)):  #244 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((i, _, opens))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #244 (line in Coconut source)
+            return (i, opens)  #247 (line in Coconut source)
+
+    _coconut_where_by_name_0 = (  #244 (line in Coconut source)
+        (_coconut_lambda_partial(collectby, _coconut.operator.itemgetter((1)), value_func=(((lambda _coconut_lambda_arg_0: ([((i, opens)) for [i, _coconut_wildcard, opens] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))))(  #247 (line in Coconut source)
+        (filter)(_coconut_base_compose(_coconut.operator.itemgetter((1)), ((_coconut_complex_partial(_coconut.operator.is_not, {1: None}, 2, ())), 0, False)),  #246 (line in Coconut source)
+        [(i, _name_of(tag), (isinstance)(tag, TagOpen)) for i, tag in enumerate(tags)])))  #245 (line in Coconut source)
+
+
+    return {  #239 (line in Coconut source)
+        start: end  #240 (line in Coconut source)
+        for closes in _coconut_where_by_name_0.values()  #241 (line in Coconut source)
+        for _, (start, end) in _coconut_iter_getitem(scan(_closing, closes, ((), (0, 0))), _coconut.slice(1, None))}  #242 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ends)  #237 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #251 (line in Coconut source)
+    def _closing(state: (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])]), tag: (_coconut.typing.Tuple[int, bool])) -> (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])]):  #251 (line in Coconut source)
+        """The tags of one name that are open, and the start and end of one that just closed."""  #251 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #251 (line in Coconut source)
+            if _coconut.isinstance(state, _coconut.tuple) and _coconut.len(state) == 2:  #251 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = state[0]  #251 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #251 (line in Coconut source)
+                    if _coconut.isinstance(tag, _coconut.tuple) and _coconut.len(tag) == 2:  #251 (line in Coconut source)
+                        pass  #251 (line in Coconut source)
+                    else:  #251 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(tag, tag if not _coconut.isinstance(tag, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #251 (line in Coconut source)
+                elif _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 0:  #251 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #251 (line in Coconut source)
+                    if _coconut.isinstance(tag, _coconut.tuple) and _coconut.len(tag) == 2:  #251 (line in Coconut source)
+                        pass  #251 (line in Coconut source)
+                    else:  #251 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(tag, tag if not _coconut.isinstance(tag, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #251 (line in Coconut source)
+                else:  #251 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #251 (line in Coconut source)
+            else:  #251 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(state, state if not _coconut.isinstance(state, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #251 (line in Coconut source)
+        _coconut_case_item_1 = state  #254 (line in Coconut source)
+        _coconut_case_item_2 = tag  #254 (line in Coconut source)
         if _coconut.bool():  #254 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_6, _coconut.abc.Sequence)  #254 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_6) == 2  #254 (line in Coconut source)
-            _coconut_case_item_8 = _coconut_case_item_6[0]  # pyright: ignore[reportGeneralTypeIssues]  #254 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_8, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_8, (_coconut.str, _coconut.bytes))  #254 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_8) == 0  #254 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_7, _coconut.abc.Sequence)  #254 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_7) == 2  #254 (line in Coconut source)
-            _coconut_case_i_2 = _coconut_case_item_7[0]  # pyright: ignore[reportGeneralTypeIssues]  #254 (line in Coconut source)
-            return ((), (_coconut_case_i_2, _coconut_case_i_2))  #254 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence)  #254 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_1) == 2  #254 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_2, _coconut.abc.Sequence)  #254 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_2) == 2  #254 (line in Coconut source)
+            _coconut_case_opened_0 = _coconut_case_item_1[0]  # pyright: ignore[reportGeneralTypeIssues]  #254 (line in Coconut source)
+            _coconut_case_i_0 = _coconut_case_item_2[0]  # pyright: ignore[reportGeneralTypeIssues]  #254 (line in Coconut source)
+            opens = _coconut_case_item_2[1]  # pyright: ignore[reportGeneralTypeIssues]  #254 (line in Coconut source)
+            if opens:  #254 (line in Coconut source)
+                return ((_coconut_case_i_0, _coconut_case_opened_0), (_coconut_case_i_0, _coconut_case_i_0))  #254 (line in Coconut source)
+        _coconut_case_item_3 = state  #255 (line in Coconut source)
+        _coconut_case_item_4 = tag  #255 (line in Coconut source)
+        if _coconut.bool():  #255 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_3, _coconut.abc.Sequence)  #255 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_3) == 2  #255 (line in Coconut source)
+            _coconut_case_item_5 = _coconut_case_item_3[0]  # pyright: ignore[reportGeneralTypeIssues]  #255 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_5, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_5, (_coconut.str, _coconut.bytes))  #255 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_5) == 2  #255 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_4, _coconut.abc.Sequence)  #255 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_4) == 2  #255 (line in Coconut source)
+            start = _coconut_case_item_5[0]  # pyright: ignore[reportGeneralTypeIssues]  #255 (line in Coconut source)
+            _coconut_case_opened_1 = _coconut_case_item_5[1]  # pyright: ignore[reportGeneralTypeIssues]  #255 (line in Coconut source)
+            _coconut_case_i_1 = _coconut_case_item_4[0]  # pyright: ignore[reportGeneralTypeIssues]  #255 (line in Coconut source)
+            return (_coconut_case_opened_1, (start, _coconut_case_i_1))  #255 (line in Coconut source)
+        _coconut_case_item_6 = state  #256 (line in Coconut source)
+        _coconut_case_item_7 = tag  #256 (line in Coconut source)
+        if _coconut.bool():  #256 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_6, _coconut.abc.Sequence)  #256 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_6) == 2  #256 (line in Coconut source)
+            _coconut_case_item_8 = _coconut_case_item_6[0]  # pyright: ignore[reportGeneralTypeIssues]  #256 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_8, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_8, (_coconut.str, _coconut.bytes))  #256 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_8) == 0  #256 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_7, _coconut.abc.Sequence)  #256 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_7) == 2  #256 (line in Coconut source)
+            _coconut_case_i_2 = _coconut_case_item_7[0]  # pyright: ignore[reportGeneralTypeIssues]  #256 (line in Coconut source)
+            return ((), (_coconut_case_i_2, _coconut_case_i_2))  #256 (line in Coconut source)
 
 
-# The nodes from a tag on are a linked list. The tag before takes those that
-#  start inside of it, and leaves those that end outside of it after itself
-#  (where Haskell would then find what's in them, but not in it, twice).
+        # The nodes from a tag on are a linked list. The tag before takes those that
+        #  start inside of it, and leaves those that end outside of it after itself
+        #  (where Haskell would then find what's in them, but not in it, twice).
 
 
-        raise _coconut.NotImplementedError  #249 (line in Coconut source)
-else:  #249 (line in Coconut source)
-    @_coconut_match_params('2 state, tag', {"state": '(_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])])', "tag": '(_coconut.typing.Tuple[int, bool])', "return": '(_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])])'})  #249 (line in Coconut source)
-    def _closing(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #249 (line in Coconut source)
-        """The tags of one name that are open, and the start and end of one that just closed."""  #249 (line in Coconut source)
+        raise _coconut.NotImplementedError  #251 (line in Coconut source)
+else:  #251 (line in Coconut source)
+    @_coconut_match_params('2 state, tag', {"state": '(_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])])', "tag": '(_coconut.typing.Tuple[int, bool])', "return": '(_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])])'})  #251 (line in Coconut source)
+    def _closing(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #251 (line in Coconut source)
+        """The tags of one name that are open, and the start and end of one that just closed."""  #251 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #249 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #249 (line in Coconut source)
+        _coconut_match_check_3 = False  # type: _coconut.bool  #251 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #251 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #249 (line in Coconut source)
-        if not _coconut_match_check_3:  #252 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #252 (line in Coconut source)
-                _coconut_match_temp_30 = _coconut_match_args[0]  #252 (line in Coconut source)
-                _coconut_match_temp_31 = _coconut_match_args[1]  #252 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_30, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_30, _coconut.list) or _coconut.isinstance(_coconut_match_temp_30, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_30) == 2) and ((_coconut.isinstance(_coconut_match_temp_31, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_31, _coconut.list) or _coconut.isinstance(_coconut_match_temp_31, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_31) == 2):  #252 (line in Coconut source)
-                    _coconut_match_set_name_opened = _coconut_match_temp_30[0]  #252 (line in Coconut source)
-                    _coconut_match_set_name_i = _coconut_match_temp_31[0]  #252 (line in Coconut source)
-                    _coconut_match_set_name_opens = _coconut_match_temp_31[1]  #252 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #252 (line in Coconut source)
-                        _coconut_match_check_3 = True  #252 (line in Coconut source)
-            if _coconut_match_check_3:  #252 (line in Coconut source)
-                opened = _coconut_match_set_name_opened  #252 (line in Coconut source)
-                i = _coconut_match_set_name_i  #252 (line in Coconut source)
-                opens = _coconut_match_set_name_opens  #252 (line in Coconut source)
-                if opens:  #252 (line in Coconut source)
-                    if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_30, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_30, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_30, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_31, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_31, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_31, _coconut.str_like_types)):  #252 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _closing\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #252 (line in Coconut source)
-
-                    return ((i, opened), (i, i))  #252 (line in Coconut source)
-                else:  #252 (line in Coconut source)
-                    _coconut_match_check_3 = False  #252 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #253 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #253 (line in Coconut source)
-                _coconut_match_temp_32 = _coconut_match_args[0]  #253 (line in Coconut source)
-                _coconut_match_temp_33 = _coconut_match_args[1]  #253 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_32, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_32, _coconut.list) or _coconut.isinstance(_coconut_match_temp_32, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_32) == 2) and ((_coconut.isinstance(_coconut_match_temp_33, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_33, _coconut.list) or _coconut.isinstance(_coconut_match_temp_33, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_33) == 2):  #253 (line in Coconut source)
-                    _coconut_match_temp_34 = _coconut_match_temp_32[0]  #253 (line in Coconut source)
-                    _coconut_match_set_name_i = _coconut_match_temp_33[0]  #253 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list) or _coconut.isinstance(_coconut_match_temp_34, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_34) == 2):  #253 (line in Coconut source)
-                        _coconut_match_set_name_start = _coconut_match_temp_34[0]  #253 (line in Coconut source)
-                        _coconut_match_set_name_opened = _coconut_match_temp_34[1]  #253 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #253 (line in Coconut source)
-                            _coconut_match_check_3 = True  #253 (line in Coconut source)
-            if _coconut_match_check_3:  #253 (line in Coconut source)
-                start = _coconut_match_set_name_start  #253 (line in Coconut source)
-                opened = _coconut_match_set_name_opened  #253 (line in Coconut source)
-                i = _coconut_match_set_name_i  #253 (line in Coconut source)
-                if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_32, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_32, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_32, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_34, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_33, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_33, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_33, _coconut.str_like_types)):  #253 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _closing\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #253 (line in Coconut source)
-
-                return (opened, (start, i))  #253 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #251 (line in Coconut source)
         if not _coconut_match_check_3:  #254 (line in Coconut source)
             if _coconut_match_args_len == 2:  #254 (line in Coconut source)
-                _coconut_match_temp_35 = _coconut_match_args[0]  #254 (line in Coconut source)
-                _coconut_match_temp_36 = _coconut_match_args[1]  #254 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list) or _coconut.isinstance(_coconut_match_temp_35, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_35) == 2) and ((_coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_36, _coconut.list) or _coconut.isinstance(_coconut_match_temp_36, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_36) == 2):  #254 (line in Coconut source)
-                    _coconut_match_temp_37 = _coconut_match_temp_35[0]  #254 (line in Coconut source)
-                    _coconut_match_set_name_i = _coconut_match_temp_36[0]  #254 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_37, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_37, _coconut.list) or _coconut.isinstance(_coconut_match_temp_37, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_37) == 0):  #254 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #254 (line in Coconut source)
-                            _coconut_match_check_3 = True  #254 (line in Coconut source)
+                _coconut_match_temp_30 = _coconut_match_args[0]  #254 (line in Coconut source)
+                _coconut_match_temp_31 = _coconut_match_args[1]  #254 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_30, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_30, _coconut.list) or _coconut.isinstance(_coconut_match_temp_30, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_30) == 2) and ((_coconut.isinstance(_coconut_match_temp_31, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_31, _coconut.list) or _coconut.isinstance(_coconut_match_temp_31, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_31) == 2):  #254 (line in Coconut source)
+                    _coconut_match_set_name_opened = _coconut_match_temp_30[0]  #254 (line in Coconut source)
+                    _coconut_match_set_name_i = _coconut_match_temp_31[0]  #254 (line in Coconut source)
+                    _coconut_match_set_name_opens = _coconut_match_temp_31[1]  #254 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #254 (line in Coconut source)
+                        _coconut_match_check_3 = True  #254 (line in Coconut source)
             if _coconut_match_check_3:  #254 (line in Coconut source)
+                opened = _coconut_match_set_name_opened  #254 (line in Coconut source)
                 i = _coconut_match_set_name_i  #254 (line in Coconut source)
-                if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_35, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_37, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_37, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_37, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_36, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_36, _coconut.str_like_types)):  #254 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _closing\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #254 (line in Coconut source)
+                opens = _coconut_match_set_name_opens  #254 (line in Coconut source)
+                if opens:  #254 (line in Coconut source)
+                    if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_30, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_30, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_30, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_31, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_31, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_31, _coconut.str_like_types)):  #254 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((opened, _), (i, opens) if opens)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #254 (line in Coconut source)
 
-                return ((), (i, i))  #254 (line in Coconut source)
+                    return ((i, opened), (i, i))  #254 (line in Coconut source)
+                else:  #254 (line in Coconut source)
+                    _coconut_match_check_3 = False  #254 (line in Coconut source)
 
+        if not _coconut_match_check_3:  #255 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #255 (line in Coconut source)
+                _coconut_match_temp_32 = _coconut_match_args[0]  #255 (line in Coconut source)
+                _coconut_match_temp_33 = _coconut_match_args[1]  #255 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_32, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_32, _coconut.list) or _coconut.isinstance(_coconut_match_temp_32, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_32) == 2) and ((_coconut.isinstance(_coconut_match_temp_33, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_33, _coconut.list) or _coconut.isinstance(_coconut_match_temp_33, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_33) == 2):  #255 (line in Coconut source)
+                    _coconut_match_temp_34 = _coconut_match_temp_32[0]  #255 (line in Coconut source)
+                    _coconut_match_set_name_i = _coconut_match_temp_33[0]  #255 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list) or _coconut.isinstance(_coconut_match_temp_34, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_34) == 2):  #255 (line in Coconut source)
+                        _coconut_match_set_name_start = _coconut_match_temp_34[0]  #255 (line in Coconut source)
+                        _coconut_match_set_name_opened = _coconut_match_temp_34[1]  #255 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #255 (line in Coconut source)
+                            _coconut_match_check_3 = True  #255 (line in Coconut source)
+            if _coconut_match_check_3:  #255 (line in Coconut source)
+                start = _coconut_match_set_name_start  #255 (line in Coconut source)
+                opened = _coconut_match_set_name_opened  #255 (line in Coconut source)
+                i = _coconut_match_set_name_i  #255 (line in Coconut source)
+                if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_32, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_32, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_32, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_34, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_33, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_33, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_33, _coconut.str_like_types)):  #255 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(((start, opened), _), (i, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #255 (line in Coconut source)
 
+                return (opened, (start, i))  #255 (line in Coconut source)
 
+        if not _coconut_match_check_3:  #256 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #256 (line in Coconut source)
+                _coconut_match_temp_35 = _coconut_match_args[0]  #256 (line in Coconut source)
+                _coconut_match_temp_36 = _coconut_match_args[1]  #256 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list) or _coconut.isinstance(_coconut_match_temp_35, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_35) == 2) and ((_coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_36, _coconut.list) or _coconut.isinstance(_coconut_match_temp_36, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_36) == 2):  #256 (line in Coconut source)
+                    _coconut_match_temp_37 = _coconut_match_temp_35[0]  #256 (line in Coconut source)
+                    _coconut_match_set_name_i = _coconut_match_temp_36[0]  #256 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_37, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_37, _coconut.list) or _coconut.isinstance(_coconut_match_temp_37, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_37) == 0):  #256 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #256 (line in Coconut source)
+                            _coconut_match_check_3 = True  #256 (line in Coconut source)
+            if _coconut_match_check_3:  #256 (line in Coconut source)
+                i = _coconut_match_set_name_i  #256 (line in Coconut source)
+                if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_35, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_37, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_37, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_37, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_36, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_36, _coconut.str_like_types)):  #256 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(((), _), (i, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #256 (line in Coconut source)
 
-
-
-
-
-        if _coconut_match_check_3 is False:  #249 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _closing', _coconut_match_args, _coconut_match_kwargs)  #249 (line in Coconut source)
-
-
-
-
-def _enclosed(  #262 (line in Coconut source)
-    tags: _coconut.typing.Sequence[Tag[str]],  #263 (line in Coconut source)
-    ends: T.Mapping[int, int],  #264 (line in Coconut source)
-    after: T.Any,  #265 (line in Coconut source)
-    i: int  #266 (line in Coconut source)
-    ) -> T.Any:  #267 (line in Coconut source)
-    if not (isinstance)(tags[i], (TagOpen, TagText)):  #268 (line in Coconut source)
-        return after  #269 (line in Coconut source)
-    end = ends.get(i, i)  #270 (line in Coconut source)
-    inside, rest = _starting_before(end, after, ())  #271 (line in Coconut source)
-    kept = [node for node in inside if node.end <= end]  #272 (line in Coconut source)
-    moved = [node for node in inside if node.end > end]  #273 (line in Coconut source)
-    return (  #274 (line in Coconut source)
-        Node(i, end, tuple(kept), not moved and all(map(((lambda _coconut_obj: _coconut_obj.nested) if TYPE_CHECKING else _coconut.operator.attrgetter("nested")), inside))),  #275 (line in Coconut source)
-        reduce(lambda others, node: (node, others), reversed(moved), rest))  #276 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_enclosed)  #262 (line in Coconut source)
-
-
-@_coconut_tco  #280 (line in Coconut source)
-def _starting_before(end: int, nodes: T.Any, found: T.Any) -> (_coconut.typing.Tuple[T.List[Node], T.Any]):  #280 (line in Coconut source)
-    while True:  #280 (line in Coconut source)
-        if nodes and nodes[0].start < end:  #281 (line in Coconut source)
-            try:  #281 (line in Coconut source)
-                _coconut_tre_check_0 = _starting_before is _coconut_recursive_func_0  #281 (line in Coconut source)
-            except _coconut.NameError:  #281 (line in Coconut source)
-                _coconut_tre_check_0 = False  #281 (line in Coconut source)
-            if _coconut_tre_check_0:  #281 (line in Coconut source)
-                (end, nodes, found,) = (end, nodes[1], (nodes[0], found),)  #281 (line in Coconut source)
-                continue  #281 (line in Coconut source)
-            else:  #281 (line in Coconut source)
-                return _coconut_tail_call_of(_starting_before)(end, nodes[1], (nodes[0], found))  #281 (line in Coconut source)
-        return ([*_unlinked(found),][::-1], nodes)  #282 (line in Coconut source)
-        return None  #280 (line in Coconut source)
+                return ((), (i, i))  #256 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = _starting_before  #280 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_starting_before)  #280 (line in Coconut source)
 
 
-@_coconut_tco  #286 (line in Coconut source)
-def _unlinked(nodes: T.Any) -> _coconut.typing.Iterable[Node]:  #286 (line in Coconut source)
-    return _coconut_tail_call_of(unfold)(lambda rest: rest or None, nodes)  #287 (line in Coconut source)
+
+
+
+
+        if _coconut_match_check_3 is False:  #251 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _closing', _coconut_match_args, _coconut_match_kwargs)  #251 (line in Coconut source)
+
+
+
+
+def _enclosed(  #264 (line in Coconut source)
+    tags: _coconut.typing.Sequence[Tag[str]],  #265 (line in Coconut source)
+    ends: T.Mapping[int, int],  #266 (line in Coconut source)
+    after: T.Any,  #267 (line in Coconut source)
+    i: int  #268 (line in Coconut source)
+    ) -> T.Any:  #269 (line in Coconut source)
+    if not (isinstance)(tags[i], (TagOpen, TagText)):  #270 (line in Coconut source)
+        return after  #271 (line in Coconut source)
+    end = ends.get(i, i)  #272 (line in Coconut source)
+    inside, rest = _starting_before(end, after, ())  #273 (line in Coconut source)
+    kept = [node for node in inside if node.end <= end]  #274 (line in Coconut source)
+    moved = [node for node in inside if node.end > end]  #275 (line in Coconut source)
+    return (  #276 (line in Coconut source)
+        Node(i, end, tuple(kept), not moved and all(map(((lambda _coconut_obj: _coconut_obj.nested) if TYPE_CHECKING else _coconut.operator.attrgetter("nested")), inside))),  #277 (line in Coconut source)
+        reduce(lambda others, node: (node, others), reversed(moved), rest))  #278 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_enclosed)  #264 (line in Coconut source)
+
+
+@_coconut_tco  #282 (line in Coconut source)
+def _starting_before(end: int, nodes: T.Any, found: T.Any) -> (_coconut.typing.Tuple[T.List[Node], T.Any]):  #282 (line in Coconut source)
+    while True:  #282 (line in Coconut source)
+        if nodes and nodes[0].start < end:  #283 (line in Coconut source)
+            try:  #283 (line in Coconut source)
+                _coconut_tre_check_0 = _starting_before is _coconut_recursive_func_0  #283 (line in Coconut source)
+            except _coconut.NameError:  #283 (line in Coconut source)
+                _coconut_tre_check_0 = False  #283 (line in Coconut source)
+            if _coconut_tre_check_0:  #283 (line in Coconut source)
+                (end, nodes, found,) = (end, nodes[1], (nodes[0], found),)  #283 (line in Coconut source)
+                continue  #283 (line in Coconut source)
+            else:  #283 (line in Coconut source)
+                return _coconut_tail_call_of(_starting_before)(end, nodes[1], (nodes[0], found))  #283 (line in Coconut source)
+        return ([*_unlinked(found),][::-1], nodes)  #284 (line in Coconut source)
+        return None  #282 (line in Coconut source)
+
+
+_coconut_recursive_func_0 = _starting_before  #282 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_starting_before)  #282 (line in Coconut source)
+
+
+@_coconut_tco  #288 (line in Coconut source)
+def _unlinked(nodes: T.Any) -> _coconut.typing.Iterable[Node]:  #288 (line in Coconut source)
+    return _coconut_tail_call_of(unfold)(lambda rest: rest or None, nodes)  #289 (line in Coconut source)
 
 
 # Finding what a selector matches, by going through a stack of nodes that
 #  haven't been looked at, each of which is the ith of its siblings:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unlinked)  #286 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unlinked)  #288 (line in Coconut source)
 
 
-class Search(_coconut.typing.NamedTuple("Search", [("steps", '_coconut.typing.Sequence[Step]'), ("forest", '_coconut.typing.Sequence[Node]'), ("i", 'int'), ("root", '_coconut.typing.Sequence[Node]'), ("depth", 'int')])):  #294 (line in Coconut source)
+class Search(_coconut.NamedTuple("Search", [("steps", '_coconut.typing.Sequence[Step]'), ("forest", '_coconut.typing.Sequence[Node]'), ("i", 'int'), ("root", '_coconut.typing.Sequence[Node]'), ("depth", 'int')])):  #296 (line in Coconut source)
     """
     Where to look next, and for what. root is where the first of the steps
     is being looked for, and depth is how many nodes of it this is in.
-    """  #298 (line in Coconut source)
+    """  #300 (line in Coconut source)
 
 
-    __slots__ = ()  #294 (line in Coconut source)
-    _coconut_is_data = True  #294 (line in Coconut source)
-    __match_args__ = ('steps', 'forest', 'i', 'root', 'depth')  #294 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #294 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #294 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #294 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #294 (line in Coconut source)
-    def __eq__(self, other):  #294 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #294 (line in Coconut source)
-    def __hash__(self):  #294 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #294 (line in Coconut source)
-    if not TYPE_CHECKING:  #294 (line in Coconut source)
-        steps: _coconut.typing.Sequence[Step]  #294 (line in Coconut source)
-        forest: _coconut.typing.Sequence[Node]  #294 (line in Coconut source)
-        i: int  #294 (line in Coconut source)
-        root: _coconut.typing.Sequence[Node]  #294 (line in Coconut source)
-        depth: int  #294 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #294 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #294 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #294 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #294 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #294 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (steps, forest, i, root, depth,) = _coconut.data_field_getters(5)  #294 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #294 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('steps', 'forest', 'i', 'root', 'depth'))  #294 (line in Coconut source)
+    __slots__ = ()  #296 (line in Coconut source)
+    _coconut_is_data = True  #296 (line in Coconut source)
+    __match_args__ = ('steps', 'forest', 'i', 'root', 'depth')  #296 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #296 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #296 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #296 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #296 (line in Coconut source)
+    def __eq__(self, other):  #296 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #296 (line in Coconut source)
+    def __hash__(self):  #296 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #296 (line in Coconut source)
+    if not TYPE_CHECKING:  #296 (line in Coconut source)
+        steps: _coconut.typing.Sequence[Step]  #296 (line in Coconut source)
+        forest: _coconut.typing.Sequence[Node]  #296 (line in Coconut source)
+        i: int  #296 (line in Coconut source)
+        root: _coconut.typing.Sequence[Node]  #296 (line in Coconut source)
+        depth: int  #296 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #296 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #296 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #296 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #296 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #296 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (steps, forest, i, root, depth,) = _coconut.data_field_getters(5)  #296 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #296 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('steps', 'forest', 'i', 'root', 'depth'))  #296 (line in Coconut source)
 
-def select(selector: _coconut.typing.Union[Selector, str], spec: TagSpec) -> T.List[TagSpec]:  #301 (line in Coconut source)
+def select(selector: _coconut.typing.Union[Selector, str], spec: TagSpec) -> T.List[TagSpec]:  #303 (line in Coconut source)
     """
     select :: StringLike str => Selector -> TagSpec str -> [TagSpec str]
     -- each part that a selector matches, from the start, including those
     --  that are inside of each other
-    """  #306 (line in Coconut source)
-    _coconut_where_start_0 = (Search(toSelector(selector).steps, spec.forest, 0, spec.forest, 0), ())  #311 (line in Coconut source)
+    """  #308 (line in Coconut source)
+    _coconut_where_start_0 = (Search(toSelector(selector).steps, spec.forest, 0, spec.forest, 0), ())  #313 (line in Coconut source)
 
 
-    return [  #307 (line in Coconut source)
-        TagSpec(spec.tags, (node,), spec.nested, i, True)  #308 (line in Coconut source)
-        for i, node in enumerate(flatten(unfold(_coconut_partial(_searched, spec), _coconut_where_start_0)))]  #309 (line in Coconut source)
+    return [  #309 (line in Coconut source)
+        TagSpec(spec.tags, (node,), spec.nested, i, True)  #310 (line in Coconut source)
+        for i, node in enumerate(flatten(unfold(_coconut_partial(_searched, spec), _coconut_where_start_0)))]  #311 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(select)  #301 (line in Coconut source)
-
-
-def _searched(spec: TagSpec, searches: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[_coconut.typing.Sequence[Node], T.Any])]:  #314 (line in Coconut source)
-    """What's found at the first place to look, and where to go on."""  #315 (line in Coconut source)
-    if not searches:  #316 (line in Coconut source)
-        return None  #317 (line in Coconut source)
-    here, others = searches  #318 (line in Coconut source)
-    if here.i == len(here.forest):  #319 (line in Coconut source)
-        return ((), others)  #320 (line in Coconut source)
-    node = here.forest[here.i]  #321 (line in Coconut source)
-    (wanted, limit), *later = here.steps  #322 (line in Coconut source)
-    beyond = (here._replace(i=here.i + 1), others)  #323 (line in Coconut source)
-    depth = (  #324 (line in Coconut source)
-        0 if limit is None else here.depth if spec.nested else _depth(node, here.root))  #325 (line in Coconut source)
-    if limit is not None and depth > limit:  #327 (line in Coconut source)
-        return ((), beyond)  #328 (line in Coconut source)
-    inside = (Search(here.steps, node.inside, 0, here.root, here.depth + 1), beyond)  #329 (line in Coconut source)
-    if (limit is not None and depth < limit) or not wanted.matches(  #330 (line in Coconut source)
-        spec.tags[node.start]):  #331 (line in Coconut source)
-        return ((), inside)  #333 (line in Coconut source)
-    if not later:  #334 (line in Coconut source)
-        return ((node,), inside)  #335 (line in Coconut source)
-    beside = () if spec.nested else tuple(_overlapping(node, here.forest[here.i + 1:]))  #336 (line in Coconut source)
-    return ((), (Search(later, (*node.inside, *beside), 0, (node, *beside), 1), beyond))  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(select)  #303 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_searched)  #314 (line in Coconut source)
+def _searched(spec: TagSpec, searches: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[_coconut.typing.Sequence[Node], T.Any])]:  #316 (line in Coconut source)
+    """What's found at the first place to look, and where to go on."""  #317 (line in Coconut source)
+    if not searches:  #318 (line in Coconut source)
+        return None  #319 (line in Coconut source)
+    here, others = searches  #320 (line in Coconut source)
+    if here.i == len(here.forest):  #321 (line in Coconut source)
+        return ((), others)  #322 (line in Coconut source)
+    node = here.forest[here.i]  #323 (line in Coconut source)
+    (wanted, limit), *later = here.steps  #324 (line in Coconut source)
+    beyond = (here._replace(i=here.i + 1), others)  #325 (line in Coconut source)
+    depth = (  #326 (line in Coconut source)
+        0 if limit is None else here.depth if spec.nested else _depth(node, here.root))  #327 (line in Coconut source)
+    if limit is not None and depth > limit:  #329 (line in Coconut source)
+        return ((), beyond)  #330 (line in Coconut source)
+    inside = (Search(here.steps, node.inside, 0, here.root, here.depth + 1), beyond)  #331 (line in Coconut source)
+    if (limit is not None and depth < limit) or not wanted.matches(  #332 (line in Coconut source)
+        spec.tags[node.start]):  #333 (line in Coconut source)
+        return ((), inside)  #335 (line in Coconut source)
+    if not later:  #336 (line in Coconut source)
+        return ((node,), inside)  #337 (line in Coconut source)
+    beside = () if spec.nested else tuple(_overlapping(node, here.forest[here.i + 1:]))  #338 (line in Coconut source)
+    return ((), (Search(later, (*node.inside, *beside), 0, (node, *beside), 1), beyond))  #339 (line in Coconut source)
 
 
-def _depth(node: Node, forest: _coconut.typing.Sequence[Node]) -> int:  #340 (line in Coconut source)
-    """How many of the nodes in a forest another one is in, which may be of different branches."""  #341 (line in Coconut source)
-    return sum((1 + _depth(node, other.inside) for other in forest if other.holds(node)))  #342 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_searched)  #316 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_depth)  #340 (line in Coconut source)
+def _depth(node: Node, forest: _coconut.typing.Sequence[Node]) -> int:  #342 (line in Coconut source)
+    """How many of the nodes in a forest another one is in, which may be of different branches."""  #343 (line in Coconut source)
+    return sum((1 + _depth(node, other.inside) for other in forest if other.holds(node)))  #344 (line in Coconut source)
 
 
-def _overlapping(node: Node, forest: _coconut.typing.Sequence[Node]) -> _coconut.typing.Iterable[Node]:  #345 (line in Coconut source)
-    """The nodes that are in this one, although they're in the forest beside it."""  #346 (line in Coconut source)
-    return [node_or_deeper for other in forest for node_or_deeper in (  #347 (line in Coconut source)
-        (other,) if node.holds(other)  #348 (line in Coconut source)
-        else () if node.end < other.start or other.end < node.start  #349 (line in Coconut source)
-        else _overlapping(node, other.inside))]  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_depth)  #342 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_overlapping)  #345 (line in Coconut source)
+def _overlapping(node: Node, forest: _coconut.typing.Sequence[Node]) -> _coconut.typing.Iterable[Node]:  #347 (line in Coconut source)
+    """The nodes that are in this one, although they're in the forest beside it."""  #348 (line in Coconut source)
+    return [node_or_deeper for other in forest for node_or_deeper in (  #349 (line in Coconut source)
+        (other,) if node.holds(other)  #350 (line in Coconut source)
+        else () if node.end < other.start or other.end < node.start  #351 (line in Coconut source)
+        else _overlapping(node, other.inside))]  #352 (line in Coconut source)
 
 
-__all__ = [  #354 (line in Coconut source)
-    "AttributePredicate",  #355 (line in Coconut source)
-    "AnyAttribute",  #356 (line in Coconut source)
-    "hasClass",  #357 (line in Coconut source)
-    "notP",  #358 (line in Coconut source)
-    "match",  #359 (line in Coconut source)
-    "SelectNode",  #360 (line in Coconut source)
-    "Selector",  #361 (line in Coconut source)
-    "tagSelector",  #362 (line in Coconut source)
-    "toSelector",  #363 (line in Coconut source)
-    "anySelector",  #364 (line in Coconut source)
-    "AnyTag",  #365 (line in Coconut source)
-    "textSelector",  #366 (line in Coconut source)
-    "atDepth",  #367 (line in Coconut source)
-    "Node",  #368 (line in Coconut source)
-    "TagSpec",  #369 (line in Coconut source)
-    "tagsToSpec",  #370 (line in Coconut source)
-    "Search",  #371 (line in Coconut source)
-    "select", "_coconut_op_U40_U3d_U3d", "_coconut_op_U40_U3d_U7e",  #372 (line in Coconut source)
-    "AttributeName",  #375 (line in Coconut source)
-    "Step",  #376 (line in Coconut source)
-    "SelectNamed",  #377 (line in Coconut source)
-    "SelectAny",  #378 (line in Coconut source)
-    "SelectText"]  #379 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_overlapping)  #347 (line in Coconut source)
+
+
+__all__ = [  #356 (line in Coconut source)
+    "AttributePredicate",  #357 (line in Coconut source)
+    "AnyAttribute",  #358 (line in Coconut source)
+    "hasClass",  #359 (line in Coconut source)
+    "notP",  #360 (line in Coconut source)
+    "match",  #361 (line in Coconut source)
+    "SelectNode",  #362 (line in Coconut source)
+    "Selector",  #363 (line in Coconut source)
+    "tagSelector",  #364 (line in Coconut source)
+    "toSelector",  #365 (line in Coconut source)
+    "anySelector",  #366 (line in Coconut source)
+    "AnyTag",  #367 (line in Coconut source)
+    "textSelector",  #368 (line in Coconut source)
+    "atDepth",  #369 (line in Coconut source)
+    "Node",  #370 (line in Coconut source)
+    "TagSpec",  #371 (line in Coconut source)
+    "tagsToSpec",  #372 (line in Coconut source)
+    "Search",  #373 (line in Coconut source)
+    "select", "_coconut_op_U40_U3d_U3d", "_coconut_op_U40_U3d_U7e",  #374 (line in Coconut source)
+    "AttributeName",  #377 (line in Coconut source)
+    "Step",  #378 (line in Coconut source)
+    "SelectNamed",  #379 (line in Coconut source)
+    "SelectAny",  #380 (line in Coconut source)
+    "SelectText"]  #381 (line in Coconut source)

@@ -318,6 +318,7 @@ data PowerSet[A](getPowerSet: T.FrozenSet[A]) from Newtype, _Semiring:
     newtype PowerSet a = PowerSet {getPowerSet :: Set a}
     -- all of some values of a Monoid, which <.> puts together in every way
     """
+
     def __mappend__(self, other: T.Any) -> PowerSet[A] = PowerSet(
         self.getPowerSet | other.getPowerSet
     )

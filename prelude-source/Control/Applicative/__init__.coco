@@ -49,6 +49,7 @@ data ZipList(getZipList: T.Any$[]) from Wrapper:
     --  ZipList([f, g]) <*> ZipList([x, y]) == ZipList([f(x), g(y)]), and
     --  pure(x) is the infinite ZipList(repeat(x))
     """
+
     def __fmap__(self, func: T.Any) -> ZipList = ZipList(
         _to_list_if_sized(self.getZipList, map(func, self.getZipList))
     )
@@ -159,6 +160,7 @@ data WrappedMonad(unwrapMonad: T.Any):
     -- the Functor, Applicative, and Alternative that a type gets from its
     --  Monad (from __bind__ and __pure__ alone)
     """
+
     def __fmap__(self, func: T.Any) -> WrappedMonad = WrappedMonad(
         self.unwrapMonad `bind` (func ..> pure)
     )
@@ -192,6 +194,7 @@ data WrappedArrow(unwrapArrow: T.Any):
     newtype WrappedArrow a b c = WrapArrow {unwrapArrow :: a b c}
     -- the Functor and Applicative (over its output) of any arrow
     """
+
     def __fmap__(self, func: T.Any) -> WrappedArrow = WrappedArrow(
         self.unwrapArrow `andThen` arr(func)
     )

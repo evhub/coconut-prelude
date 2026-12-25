@@ -141,12 +141,14 @@ union OptReader:
     -- what an option does: reads an argument, is a flag, or is a positional
     --  argument or a set of commands (with the title of its group, if any)
     """
+
     data OptionReader(
         names: T.Tuple[str, ...],
         reader: ReadM,
         completer: Completer,
         no_arg_error: str -> ParseError,
     )
+
     data FlagReader(names: T.Tuple[str, ...], active: T.Any)
     data ArgReader(reader: ReadM, completer: Completer)
     data CmdReader(group: str?, commands: T.Tuple[(str; ParserInfo), ...])

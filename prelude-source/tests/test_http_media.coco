@@ -110,7 +110,10 @@ def test_accept():
 def test_rfc_9110_example():
     accepted = "text/*;q=0.3, text/plain;q=0.7, text/plain;format=flowed, text/plain;format=fixed;q=0.4, */*;q=0.5"
     cases = [
-        ("text/plain;format=flowed", 1000), ("text/plain", 700), ("text/html", 300), ("image/jpeg", 500),
+        ("text/plain;format=flowed", 1000),
+        ("text/plain", 700),
+        ("text/html", 300),
+        ("image/jpeg", 500),
         ("text/plain;format=fixed", 400), ("text/html;level=3", 300)
     ]
     qualities = maybe([], list, parseQuality(MediaType, accepted))

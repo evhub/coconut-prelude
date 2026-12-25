@@ -244,12 +244,16 @@ def test_pOr_pAnd(future) -> None:
 
     foo = NotFound("foo")
     cases = [(pOr, True), (pAnd, False)]
-    assert [run(try_(pure(x) `op` throw(foo))) for op, x in cases] == [Right(True), Right(False)]
+    assert [run(try_(pure(x) `op` throw(foo))) for op, x in cases] == [
+        Right(True), Right(False)
+    ]
     assert [run(try_(throw(foo) `op` pure(x))) for op, x in cases] == [Left(foo)] * 2
 
     # if one of them has to wait, the other can be what decides
     late = n => FriendsOf(n) `bind` const(throw(foo))
-    assert [run(try_(late(1) `op` pure(x))) for op, x in cases] == [Right(True), Right(False)]
+    assert [run(try_(late(1) `op` pure(x))) for op, x in cases] == [
+        Right(True), Right(False)
+    ]
     run(FriendsOf(1))
     assert [run(try_(late(1) `op` pure(x))) for op, x in cases] == [Left(foo)] * 2
     assert [run(try_(late(2) `op` pure(not x))) for op, x in cases] == [Left(foo)] * 2

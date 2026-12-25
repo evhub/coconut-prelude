@@ -280,7 +280,9 @@ def draw(config: KeyConfig[Command], board: Board) -> T.List[Widget[str]] =
 
 def drawBottom(adding: Maybe[Editor[str]]) -> Widget[str] =
     match adding:
-        case Just(written) = str_("New task: ") <+> renderEditor(vBox <.. map$(str_), True, written)
+        case Just(written) = str_("New task: ") <+> renderEditor(
+            vBox <.. map$(str_), True, written
+        )
         case Nothing() = str_("? for help")
 
 

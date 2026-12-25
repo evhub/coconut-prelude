@@ -104,7 +104,10 @@ case def main:
     case(["type"]) = putStrLn(\pretty(auto(type Fleet).expected))
     case([name, path]) =
         match readMaybe(name, Environment):
-            case Just(env) = catch(inputFile(type Fleet, path) >>>= (fleet => report(fleet(env))), str ..> die)
+            case Just(env) = catch(
+                inputFile(type Fleet, path) >>>= (fleet => report(fleet(env))),
+                str ..> die,
+            )
             case Nothing() = usage
     case(_) = usage
 

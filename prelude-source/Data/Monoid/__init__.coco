@@ -175,6 +175,7 @@ data Endo[A](appEndo: A -> A) from Newtype:
     newtype Endo a = Endo {appEndo :: a -> a}
     -- the Monoid of endomorphisms under composition
     """
+
     def __mappend__(self, other: Endo[A]) -> Endo[A] = Endo(
         self.appEndo .. other.appEndo
     )
@@ -191,6 +192,7 @@ data Dual[A](getDual: A) from Newtype:
     newtype Dual a = Dual {getDual :: a}
     -- the dual Monoid, with mappend's arguments flipped
     """
+
     def __mappend__(self, other: Dual[A]) -> Dual[A] = Dual(
         mappend(other.getDual, self.getDual)
     )

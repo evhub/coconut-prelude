@@ -338,7 +338,9 @@ def _search(env: Env, p: Parser, arg: str) -> _Found =
     match (env.policy, parseWord(arg)):
         case (AllPositionals(), _) = _search_arg(env, p, arg)
         case (_, Nothing()) = _search_arg(env, p, arg)
-        case (ForwardOptions(), Just(word)) = _search_opt(env, p, word) `alt` _search_arg(env, p, arg)
+        case (ForwardOptions(), Just(word)) = (
+            _search_opt(env, p, word) `alt` _search_arg(env, p, arg)
+        )
         case (_, Just(word)) = _search_opt(env, p, word)
 
 

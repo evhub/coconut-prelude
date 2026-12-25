@@ -402,11 +402,19 @@ def test_max_flow() -> None:
         == sum(f for u, _, (f, _) in flows if u == v)
         for v in (2, 3, 4, 5)
     )
-    cases = [(vs, es, g, s, t) for vs, es, g in _graphs[:60] for s in vs[:2] for t in vs[-2:] if s != t]
+    cases = [
+        (vs, es, g, s, t)
+        for vs, es, g in _graphs[:60]
+        for s in vs[:2]
+        for t in vs[-2:]
+        if s != t
+    ]
     cuts = [_smallest_cut(vs, es, s, t) for vs, es, _, s, t in cases]
     assert [G.maxFlow(g, s, t) for _, _, g, s, t in cases] == cuts
     networks = [G.nemap(const(()), l => (l, 0), g) for _, _, g, _, _ in cases]
-    assert [G.ekSimple(n, s, t)[1] for n, (_, _, _, s, t) in zip(networks, cases)] == cuts
+    assert (
+        [G.ekSimple(n, s, t)[1] for n, (_, _, _, s, t) in zip(networks, cases)] == cuts
+    )
     assert G.ekList(G.ekFused(networks[0], *cases[0][3:])[0], *cases[0][3:])[1] == 0
 
 

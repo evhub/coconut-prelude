@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7addd089
+# __coconut_hash__ = 0xe09054f8
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_http_api_data.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -88,7 +93,7 @@ else:  #3 (line in Coconut source)
     try:  #3 (line in Coconut source)
         T = _coconut.typing  #3 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
 
 from prelude import EQ  #5 (line in Coconut source)
 from prelude import LT  #5 (line in Coconut source)
@@ -165,7 +170,7 @@ class _coconut_union_Color(_coconut.union_base):  #63 (line in Coconut source)
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Color]]'  #63 (line in Coconut source)
     else:  #63 (line in Coconut source)
         _coconut_union_variants = ('Red', 'DarkBlue')  #63 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('Color'))(_coconut_union_Color)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_Color = _coconut.class_named(_coconut_py_str('Color'))(_coconut_union_Color)  #63 (line in Coconut source)
 class Red(_coconut_union_Color, _coconut.collections.namedtuple("Red", ()), _coconut.union_variant):  #64 (line in Coconut source)
     __slots__ = ()  #64 (line in Coconut source)
     _coconut_is_data = True  #64 (line in Coconut source)
@@ -175,9 +180,9 @@ class Red(_coconut_union_Color, _coconut.collections.namedtuple("Red", ()), _coc
     def __rmul__(self, other): return _coconut.NotImplemented  #64 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #64 (line in Coconut source)
     def __eq__(self, other):  #64 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #64 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #64 (line in Coconut source)
     def __hash__(self):  #64 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #64 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #64 (line in Coconut source)
     if not TYPE_CHECKING:  #64 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #64 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #64 (line in Coconut source)
@@ -195,9 +200,9 @@ class DarkBlue(_coconut_union_Color, _coconut.collections.namedtuple("DarkBlue",
     def __rmul__(self, other): return _coconut.NotImplemented  #65 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #65 (line in Coconut source)
     def __eq__(self, other):  #65 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #65 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #65 (line in Coconut source)
     def __hash__(self):  #65 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #65 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #65 (line in Coconut source)
     if not TYPE_CHECKING:  #65 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #65 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #65 (line in Coconut source)
@@ -215,7 +220,7 @@ else:  #63 (line in Coconut source)
     _coconut_union_Color.__union__ = _coconut_union_Color  #63 (line in Coconut source)
     Color = _coconut_union_Color  #63 (line in Coconut source)
 
-class UserId(_coconut.typing.NamedTuple("UserId", [("n", 'int')])):  #68 (line in Coconut source)
+class UserId(_coconut.NamedTuple("UserId", [("n", 'int')])):  #68 (line in Coconut source)
     __slots__ = ()  #68 (line in Coconut source)
     _coconut_is_data = True  #68 (line in Coconut source)
     __match_args__ = ('n',)  #68 (line in Coconut source)
@@ -224,9 +229,9 @@ class UserId(_coconut.typing.NamedTuple("UserId", [("n", 'int')])):  #68 (line i
     def __rmul__(self, other): return _coconut.NotImplemented  #68 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #68 (line in Coconut source)
     def __eq__(self, other):  #68 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #68 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #68 (line in Coconut source)
     def __hash__(self):  #68 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #68 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #68 (line in Coconut source)
     if not TYPE_CHECKING:  #68 (line in Coconut source)
         n: int  #68 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #68 (line in Coconut source)
@@ -326,128 +331,129 @@ def test_errors() -> None:  #142 (line in Coconut source)
         (Color, "green", "could not parse: `green'"),  #148 (line in Coconut source)
         (Month, "2020-13", "could not parse: `2020-13'"),  #149 (line in Coconut source)
         (Day, "2020-02-30", "could not parse: `2020-02-30'")]  #150 (line in Coconut source)
-    assert [parseUrlPiece(tp, s) for tp, s, _ in cases] == [Left(message) for _, _, message in cases]  #152 (line in Coconut source)
-    assert parseUrlPiece(LenientData[int], "x") == Right(LenientData(Left(cases[0][2])))  #153 (line in Coconut source)
-    _coconut_type_expr_0 = lambda: not TYPE_CHECKING and _coconut.typing.Optional[int]  #154 (line in Coconut source)
-    assert (parseUrlPiece(_coconut.Annotated['_coconut.typing.Optional[int]', _coconut_type_expr_0], "3"), parseHeader(int, b"\xff")) == (  #154 (line in Coconut source)
-        Right(3), Left('could not decode "\\255"'))  #155 (line in Coconut source)
+    assert [parseUrlPiece(tp, s) for tp, s, _ in cases] == [  #152 (line in Coconut source)
+        Left(message) for _, _, message in cases]  #153 (line in Coconut source)
+    assert parseUrlPiece(LenientData[int], "x") == Right(LenientData(Left(cases[0][2])))  #155 (line in Coconut source)
+    _coconut_type_expr_0 = lambda: not TYPE_CHECKING and _coconut.typing.Optional[int]  #156 (line in Coconut source)
+    assert (parseUrlPiece(_coconut.Annotated['_coconut.typing.Optional[int]', _coconut_type_expr_0], "3"), parseHeader(int, b"\xff")) == (  #156 (line in Coconut source)
+        Right(3), Left('could not decode "\\255"'))  #157 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #142 (line in Coconut source)
 
 
-def test_encoded_and_bounded() -> None:  #159 (line in Coconut source)
-    assert toLazyByteString(toEncodedUrlPiece("a b/c")) == b"a%20b%2Fc"  #160 (line in Coconut source)
-    assert toLazyByteString(toEncodedQueryParam("a b/c")) == b"a%20b%2Fc"  #161 (line in Coconut source)
-    assert parseBoundedTextData(Ordering, "LT") == Right(LT())  #162 (line in Coconut source)
-    assert (parseBoundedHeader(bool, b"true"), parseBoundedHeader(bool, b"True")) == (  #163 (line in Coconut source)
-        Right(True), Left("could not parse: `\"True\"'"))  #164 (line in Coconut source)
-    assert readTextData(MaybeInt, "Just 3") == Right(Just(3))  #166 (line in Coconut source)
+def test_encoded_and_bounded() -> None:  #161 (line in Coconut source)
+    assert toLazyByteString(toEncodedUrlPiece("a b/c")) == b"a%20b%2Fc"  #162 (line in Coconut source)
+    assert toLazyByteString(toEncodedQueryParam("a b/c")) == b"a%20b%2Fc"  #163 (line in Coconut source)
+    assert parseBoundedTextData(Ordering, "LT") == Right(LT())  #164 (line in Coconut source)
+    assert (parseBoundedHeader(bool, b"true"), parseBoundedHeader(bool, b"True")) == (  #165 (line in Coconut source)
+        Right(True), Left("could not parse: `\"True\"'"))  #166 (line in Coconut source)
+    assert readTextData(MaybeInt, "Just 3") == Right(Just(3))  #168 (line in Coconut source)
 
 
 # Forms:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_encoded_and_bounded)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_encoded_and_bounded)  #161 (line in Coconut source)
 
 
-class User(_coconut.typing.NamedTuple("User", [("name", 'str'), ("age", 'int'), ("email", 'Maybe[str]'), ("tags", '_coconut.typing.Sequence[str]')])):  #171 (line in Coconut source)
-    __slots__ = ()  #171 (line in Coconut source)
-    _coconut_is_data = True  #171 (line in Coconut source)
-    __match_args__ = ('name', 'age', 'email', 'tags')  #171 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #171 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #171 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #171 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #171 (line in Coconut source)
-    def __eq__(self, other):  #171 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #171 (line in Coconut source)
-    def __hash__(self):  #171 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #171 (line in Coconut source)
-    if not TYPE_CHECKING:  #171 (line in Coconut source)
-        name: str  #171 (line in Coconut source)
-        age: int  #171 (line in Coconut source)
-        email: Maybe[str]  #171 (line in Coconut source)
-        tags: _coconut.typing.Sequence[str]  #171 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #171 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #171 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #171 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #171 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #171 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (name, age, email, tags,) = _coconut.data_field_getters(4)  #171 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #171 (line in Coconut source)
-    def __new__(cls, name: str, age: int, email: Maybe[str], tags: _coconut.typing.Sequence[str]=[]):  #171 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (name, age, email, tags))  #171 (line in Coconut source)
-    if not TYPE_CHECKING:  #171 (line in Coconut source)
-        _coconut_data_defaults = {3: __new__.__defaults__[0]}  #171 (line in Coconut source)
-        _field_defaults = {"tags": __new__.__defaults__[0]}  #171 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'age', 'email', 'tags'))  #171 (line in Coconut source)
+class User(_coconut.NamedTuple("User", [("name", 'str'), ("age", 'int'), ("email", 'Maybe[str]'), ("tags", '_coconut.typing.Sequence[str]')])):  #173 (line in Coconut source)
+    __slots__ = ()  #173 (line in Coconut source)
+    _coconut_is_data = True  #173 (line in Coconut source)
+    __match_args__ = ('name', 'age', 'email', 'tags')  #173 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #173 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #173 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #173 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #173 (line in Coconut source)
+    def __eq__(self, other):  #173 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #173 (line in Coconut source)
+    def __hash__(self):  #173 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #173 (line in Coconut source)
+    if not TYPE_CHECKING:  #173 (line in Coconut source)
+        name: str  #173 (line in Coconut source)
+        age: int  #173 (line in Coconut source)
+        email: Maybe[str]  #173 (line in Coconut source)
+        tags: _coconut.typing.Sequence[str]  #173 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #173 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #173 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #173 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #173 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #173 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name, age, email, tags,) = _coconut.data_field_getters(4)  #173 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #173 (line in Coconut source)
+    def __new__(cls, name: str, age: int, email: Maybe[str], tags: _coconut.typing.Sequence[str]=[]):  #173 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (name, age, email, tags))  #173 (line in Coconut source)
+    if not TYPE_CHECKING:  #173 (line in Coconut source)
+        _coconut_data_defaults = {3: __new__.__defaults__[0]}  #173 (line in Coconut source)
+        _field_defaults = {"tags": __new__.__defaults__[0]}  #173 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'age', 'email', 'tags'))  #173 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #174 (line in Coconut source)
-    Pairs = _coconut.TypeAliasType("Pairs", '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, int])]')  # type: _coconut.typing.TypeAlias  #174 (line in Coconut source)
-else:  #174 (line in Coconut source)
-    Pairs = _coconut_type_alias('Pairs', '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, int])]', _coconut.globals())  #174 (line in Coconut source)
+if TYPE_CHECKING:  #176 (line in Coconut source)
+    Pairs = _coconut.TypeAliasType("Pairs", '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, int])]')  # type: _coconut.typing.TypeAlias  #176 (line in Coconut source)
+else:  #176 (line in Coconut source)
+    Pairs = _coconut_type_alias('Pairs', '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, int])]', _coconut.globals())  #176 (line in Coconut source)
 
 
 
-def test_forms() -> None:  #177 (line in Coconut source)
-    ann = User("Ann B", 3, nothing, ["x", "y"])  #178 (line in Coconut source)
-    assert urlEncodeAsForm(ann) == b"name=Ann%20B&age=3&tags=x&tags=y"  #179 (line in Coconut source)
-    assert urlEncodeAsFormStable(ann) == b"age=3&name=Ann%20B&tags=x&tags=y"  #180 (line in Coconut source)
-    assert ([  #181 (line in Coconut source)
-            urlDecodeAsForm(User, s)  #183 (line in Coconut source)
-            for s in [urlEncodeAsForm(ann), b"age=3&tags=x&tags=y&name=Ann+B"]]  #184 (line in Coconut source)
-        == [Right(ann),] * 2)  #186 (line in Coconut source)
-    assert urlDecodeAsForm(User, b"name=%C3%A9&age=1&email=e%40x") == Right(  #188 (line in Coconut source)
-        User("é", 1, Just("e@x"), []))  #189 (line in Coconut source)
-    assert [urlDecodeAsForm(User, s) for s in [b"name=a", b"name=a&name=b&age=1", b"name=a&age=x", b"a=b=c"]] == [  #191 (line in Coconut source)
-        Left('Could not find key "age"'),  #192 (line in Coconut source)
-        Left('Duplicate key "name"'),  #193 (line in Coconut source)
-        Left("could not parse: `x' (input does not start with a digit)"),  #194 (line in Coconut source)
-        Left("not a valid pair: a=b=c")]  #195 (line in Coconut source)
+def test_forms() -> None:  #179 (line in Coconut source)
+    ann = User("Ann B", 3, nothing, ["x", "y"])  #180 (line in Coconut source)
+    assert urlEncodeAsForm(ann) == b"name=Ann%20B&age=3&tags=x&tags=y"  #181 (line in Coconut source)
+    assert urlEncodeAsFormStable(ann) == b"age=3&name=Ann%20B&tags=x&tags=y"  #182 (line in Coconut source)
+    assert ([  #183 (line in Coconut source)
+            urlDecodeAsForm(User, s)  #185 (line in Coconut source)
+            for s in [urlEncodeAsForm(ann), b"age=3&tags=x&tags=y&name=Ann+B"]]  #186 (line in Coconut source)
+        == [Right(ann),] * 2)  #188 (line in Coconut source)
+    assert urlDecodeAsForm(User, b"name=%C3%A9&age=1&email=e%40x") == Right(  #190 (line in Coconut source)
+        User("é", 1, Just("e@x"), []))  #191 (line in Coconut source)
+    assert [urlDecodeAsForm(User, s) for s in [b"name=a", b"name=a&name=b&age=1", b"name=a&age=x", b"a=b=c"]] == [  #193 (line in Coconut source)
+        Left('Could not find key "age"'),  #194 (line in Coconut source)
+        Left('Duplicate key "name"'),  #195 (line in Coconut source)
+        Left("could not parse: `x' (input does not start with a digit)"),  #196 (line in Coconut source)
+        Left("not a valid pair: a=b=c")]  #197 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_forms)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_forms)  #179 (line in Coconut source)
 
 
-def test_form_values() -> None:  #199 (line in Coconut source)
-    form = toForm([("b", 1), ("a", 2), ("b", 3)])  #200 (line in Coconut source)
-    assert show(form) == 'fromList [("a","2"),("b","1"),("b","3")]'  #201 (line in Coconut source)
-    assert show(Just(form)) == 'Just (fromList [("a","2"),("b","1"),("b","3")])'  #202 (line in Coconut source)
-    _coconut_type_expr_1 = lambda: not TYPE_CHECKING and T.Dict[str, _coconut.typing.Sequence[int]]  #203 (line in Coconut source)
-    assert fromForm(_coconut.Annotated['T.Dict[str, _coconut.typing.Sequence[int]]', _coconut_type_expr_1], form) == Right({"b": [1, 3], "a": [2,]})  #203 (line in Coconut source)
-    assert fromForm(Pairs, form) == Right([("b", 1), ("b", 3), ("a", 2)])  #204 (line in Coconut source)
-    assert toForm({"b": [1, 3], "a": [2,]}) == form  #205 (line in Coconut source)
-    assert toListStable((_coconut_op_U3c_U3e)(form, toForm([("a", 4),]))) == [  #206 (line in Coconut source)
-        ("a", "2"), ("a", "4"), ("b", "1"), ("b", "3")]  #207 (line in Coconut source)
-    assert (parseAll(int, "b", form), parseAll(int, "c", form)) == (  #209 (line in Coconut source)
-        Right([1, 3]), Right([]))  #210 (line in Coconut source)
-    assert (parseUnique(int, "a", form), lookupMaybe("c", form)) == (  #212 (line in Coconut source)
-        Right(2), Right(nothing))  #213 (line in Coconut source)
-    assert urlDecodeForm(b"a&b=") == Right(toForm([("a", ""), ("b", "")]))  #215 (line in Coconut source)
+def test_form_values() -> None:  #201 (line in Coconut source)
+    form = toForm([("b", 1), ("a", 2), ("b", 3)])  #202 (line in Coconut source)
+    assert show(form) == 'fromList [("a","2"),("b","1"),("b","3")]'  #203 (line in Coconut source)
+    assert show(Just(form)) == 'Just (fromList [("a","2"),("b","1"),("b","3")])'  #204 (line in Coconut source)
+    _coconut_type_expr_1 = lambda: not TYPE_CHECKING and T.Dict[str, _coconut.typing.Sequence[int]]  #205 (line in Coconut source)
+    assert fromForm(_coconut.Annotated['T.Dict[str, _coconut.typing.Sequence[int]]', _coconut_type_expr_1], form) == Right({"b": [1, 3], "a": [2,]})  #205 (line in Coconut source)
+    assert fromForm(Pairs, form) == Right([("b", 1), ("b", 3), ("a", 2)])  #206 (line in Coconut source)
+    assert toForm({"b": [1, 3], "a": [2,]}) == form  #207 (line in Coconut source)
+    assert toListStable((_coconut_op_U3c_U3e)(form, toForm([("a", 4),]))) == [  #208 (line in Coconut source)
+        ("a", "2"), ("a", "4"), ("b", "1"), ("b", "3")]  #209 (line in Coconut source)
+    assert (parseAll(int, "b", form), parseAll(int, "c", form)) == (  #211 (line in Coconut source)
+        Right([1, 3]), Right([]))  #212 (line in Coconut source)
+    assert (parseUnique(int, "a", form), lookupMaybe("c", form)) == (  #214 (line in Coconut source)
+        Right(2), Right(nothing))  #215 (line in Coconut source)
+    assert urlDecodeForm(b"a&b=") == Right(toForm([("a", ""), ("b", "")]))  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_form_values)  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_form_values)  #201 (line in Coconut source)
 
 
-def test_form_options() -> None:  #218 (line in Coconut source)
-    opts = FormOptions(((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper")))  #219 (line in Coconut source)
-    user = User("A", 1, Just("e"))  #220 (line in Coconut source)
-    form = genericToForm(opts, user)  #221 (line in Coconut source)
-    assert toListStable(form) == [("AGE", "1"), ("EMAIL", "e"), ("NAME", "A")]  #222 (line in Coconut source)
-    assert genericFromForm(opts, User, form) == Right(user)  #223 (line in Coconut source)
+def test_form_options() -> None:  #220 (line in Coconut source)
+    opts = FormOptions(((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper")))  #221 (line in Coconut source)
+    user = User("A", 1, Just("e"))  #222 (line in Coconut source)
+    form = genericToForm(opts, user)  #223 (line in Coconut source)
+    assert toListStable(form) == [("AGE", "1"), ("EMAIL", "e"), ("NAME", "A")]  #224 (line in Coconut source)
+    assert genericFromForm(opts, User, form) == Right(user)  #225 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_form_options)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_form_options)  #220 (line in Coconut source)
 
 
-def test_text_read() -> None:  #226 (line in Coconut source)
-    assert (hexadecimal("0xffg"), hexadecimal("ff"), hexadecimal("0X1")) == (  #227 (line in Coconut source)
-        Right((255, "g")), Right((255, "")), Right((1, "")))  #228 (line in Coconut source)
-    assert [rational(s) for s in ["-3.5e1x", "+3", "3.foo", "3e", ".3"]] == [  #230 (line in Coconut source)
-        Right((-35.0, "x")),  #231 (line in Coconut source)
-        Right((3.0, "")),  #232 (line in Coconut source)
-        Right((3.0, ".foo")),  #233 (line in Coconut source)
-        Right((3.0, "e")),  #234 (line in Coconut source)
-        Left("input does not start with a digit")]  #235 (line in Coconut source)
+def test_text_read() -> None:  #228 (line in Coconut source)
+    assert (hexadecimal("0xffg"), hexadecimal("ff"), hexadecimal("0X1")) == (  #229 (line in Coconut source)
+        Right((255, "g")), Right((255, "")), Right((1, "")))  #230 (line in Coconut source)
+    assert [rational(s) for s in ["-3.5e1x", "+3", "3.foo", "3e", ".3"]] == [  #232 (line in Coconut source)
+        Right((-35.0, "x")),  #233 (line in Coconut source)
+        Right((3.0, "")),  #234 (line in Coconut source)
+        Right((3.0, ".foo")),  #235 (line in Coconut source)
+        Right((3.0, "e")),  #236 (line in Coconut source)
+        Left("input does not start with a digit")]  #237 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text_read)  #226 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_text_read)  #228 (line in Coconut source)

@@ -439,7 +439,9 @@ def hSeekEndEntryOffset(handle: T.Any, index: Maybe[TarIndex]) -> IO[int] =
     """
     match index:
         case Just(found) = hSeekEntryOffset(handle, found.end) `seqM` pure(found.end)
-        case Nothing() = hFileSize(handle) `bind` (size => _end_from(handle, 0) if size else pure(0))
+        case Nothing() = hFileSize(handle) `bind` (
+            size => _end_from(handle, 0) if size else pure(0)
+        )
 
 
 __all__ = [

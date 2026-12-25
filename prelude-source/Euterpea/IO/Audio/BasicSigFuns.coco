@@ -34,6 +34,7 @@ data Table(size: int, samples: float[], normalized: bool = False):
     data Table
     -- samples of a function from 0 to 1, with one more for its end
     """
+
     def __showsPrec__(self, _: int) -> str -> str = (
         f"Table with {self.size} entries: {list(self.samples)}"+.
     )

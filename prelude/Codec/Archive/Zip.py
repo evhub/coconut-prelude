@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x52b52635
+# __coconut_hash__ = 0xb64291b5
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Codec/Archive/Zip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -54,8 +54,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -69,7 +74,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -114,7 +119,7 @@ else:  #29 (line in Coconut source)
     try:  #29 (line in Coconut source)
         T = _coconut.typing  #29 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #29 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #29 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #29 (line in Coconut source)
 import zlib as _zlib  #30 (line in Coconut source)
 
 from prelude.base.io import IO  #32 (line in Coconut source)
@@ -150,7 +155,7 @@ class _coconut_union_CompressionMethod(_coconut.union_base):  #43 (line in Cocon
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_CompressionMethod]]'  #43 (line in Coconut source)
     else:  #43 (line in Coconut source)
         _coconut_union_variants = ('Deflate', 'NoCompression')  #43 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('CompressionMethod'))(_coconut_union_CompressionMethod)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_CompressionMethod = _coconut.class_named(_coconut_py_str('CompressionMethod'))(_coconut_union_CompressionMethod)  #43 (line in Coconut source)
 class Deflate(_coconut_union_CompressionMethod, _coconut.collections.namedtuple("Deflate", ()), _coconut.union_variant):  #47 (line in Coconut source)
     __slots__ = ()  #47 (line in Coconut source)
     _coconut_is_data = True  #47 (line in Coconut source)
@@ -160,9 +165,9 @@ class Deflate(_coconut_union_CompressionMethod, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
     def __eq__(self, other):  #47 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #47 (line in Coconut source)
     def __hash__(self):  #47 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #47 (line in Coconut source)
     if not TYPE_CHECKING:  #47 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #47 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
@@ -180,9 +185,9 @@ class NoCompression(_coconut_union_CompressionMethod, _coconut.collections.named
     def __rmul__(self, other): return _coconut.NotImplemented  #48 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #48 (line in Coconut source)
     def __eq__(self, other):  #48 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #48 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #48 (line in Coconut source)
     def __hash__(self):  #48 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #48 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #48 (line in Coconut source)
     if not TYPE_CHECKING:  #48 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #48 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #48 (line in Coconut source)
@@ -211,7 +216,7 @@ class _coconut_union_EncryptionMethod(_coconut.union_base):  #51 (line in Coconu
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_EncryptionMethod]]'  #51 (line in Coconut source)
     else:  #51 (line in Coconut source)
         _coconut_union_variants = ('NoEncryption', 'PKWAREEncryption')  #51 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('EncryptionMethod'))(_coconut_union_EncryptionMethod)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_EncryptionMethod = _coconut.class_named(_coconut_py_str('EncryptionMethod'))(_coconut_union_EncryptionMethod)  #51 (line in Coconut source)
 class NoEncryption(_coconut_union_EncryptionMethod, _coconut.collections.namedtuple("NoEncryption", ()), _coconut.union_variant):  #56 (line in Coconut source)
     __slots__ = ()  #56 (line in Coconut source)
     _coconut_is_data = True  #56 (line in Coconut source)
@@ -221,9 +226,9 @@ class NoEncryption(_coconut_union_EncryptionMethod, _coconut.collections.namedtu
     def __rmul__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #56 (line in Coconut source)
     def __eq__(self, other):  #56 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #56 (line in Coconut source)
     def __hash__(self):  #56 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #56 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #56 (line in Coconut source)
     if not TYPE_CHECKING:  #56 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #56 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #56 (line in Coconut source)
@@ -232,7 +237,7 @@ class NoEncryption(_coconut_union_EncryptionMethod, _coconut.collections.namedtu
         __replace__ = _coconut.data_copy_replace  #56 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
 
-class PKWAREEncryption(_coconut_union_EncryptionMethod, _coconut.typing.NamedTuple("PKWAREEncryption", [("check", 'int')]), _coconut.union_variant):  #57 (line in Coconut source)
+class PKWAREEncryption(_coconut_union_EncryptionMethod, _coconut.NamedTuple("PKWAREEncryption", [("check", 'int')]), _coconut.union_variant):  #57 (line in Coconut source)
     __slots__ = ()  #57 (line in Coconut source)
     _coconut_is_data = True  #57 (line in Coconut source)
     __match_args__ = ('check',)  #57 (line in Coconut source)
@@ -241,9 +246,9 @@ class PKWAREEncryption(_coconut_union_EncryptionMethod, _coconut.typing.NamedTup
     def __rmul__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #57 (line in Coconut source)
     def __eq__(self, other):  #57 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #57 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #57 (line in Coconut source)
     def __hash__(self):  #57 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #57 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #57 (line in Coconut source)
     if not TYPE_CHECKING:  #57 (line in Coconut source)
         check: int  #57 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #57 (line in Coconut source)
@@ -263,7 +268,7 @@ else:  #51 (line in Coconut source)
     _coconut_union_EncryptionMethod.__union__ = _coconut_union_EncryptionMethod  #51 (line in Coconut source)
     EncryptionMethod = _coconut_union_EncryptionMethod  #51 (line in Coconut source)
 
-class Entry(_coconut.typing.NamedTuple("Entry", [("eRelativePath", 'str'), ("eCompressionMethod", 'CompressionMethod'), ("eEncryptionMethod", 'EncryptionMethod'), ("eLastModified", 'int'), ("eCRC32", 'int'), ("eCompressedSize", 'int'), ("eUncompressedSize", 'int'), ("eExtraField", 'bytes'), ("eFileComment", 'bytes'), ("eVersionMadeBy", 'int'), ("eInternalFileAttributes", 'int'), ("eExternalFileAttributes", 'int'), ("eCompressedData", 'bytes')])):  #60 (line in Coconut source)
+class Entry(_coconut.NamedTuple("Entry", [("eRelativePath", 'str'), ("eCompressionMethod", 'CompressionMethod'), ("eEncryptionMethod", 'EncryptionMethod'), ("eLastModified", 'int'), ("eCRC32", 'int'), ("eCompressedSize", 'int'), ("eUncompressedSize", 'int'), ("eExtraField", 'bytes'), ("eFileComment", 'bytes'), ("eVersionMadeBy", 'int'), ("eInternalFileAttributes", 'int'), ("eExternalFileAttributes", 'int'), ("eCompressedData", 'bytes')])):  #60 (line in Coconut source)
     """
     data Entry
     -- a file (or if its path ends in a /, a directory) in an archive. Made with
@@ -280,9 +285,9 @@ class Entry(_coconut.typing.NamedTuple("Entry", [("eRelativePath", 'str'), ("eCo
     def __rmul__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #60 (line in Coconut source)
     def __eq__(self, other):  #60 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #60 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #60 (line in Coconut source)
     def __hash__(self):  #60 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #60 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #60 (line in Coconut source)
     if not TYPE_CHECKING:  #60 (line in Coconut source)
         eRelativePath: str  #60 (line in Coconut source)
         eCompressionMethod: CompressionMethod  #60 (line in Coconut source)
@@ -306,7 +311,7 @@ class Entry(_coconut.typing.NamedTuple("Entry", [("eRelativePath", 'str'), ("eCo
         __reduce__ = _coconut_data_reduce  #60 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('eRelativePath', 'eCompressionMethod', 'eEncryptionMethod', 'eLastModified', 'eCRC32', 'eCompressedSize', 'eUncompressedSize', 'eExtraField', 'eFileComment', 'eVersionMadeBy', 'eInternalFileAttributes', 'eExternalFileAttributes', 'eCompressedData'))  #60 (line in Coconut source)
 
-class Archive(_coconut.typing.NamedTuple("Archive", [("zEntries", 'T.List[Entry]'), ("zSignature", 'Maybe[bytes]'), ("zComment", 'bytes')])):  #83 (line in Coconut source)
+class Archive(_coconut.NamedTuple("Archive", [("zEntries", 'T.List[Entry]'), ("zSignature", 'Maybe[bytes]'), ("zComment", 'bytes')])):  #83 (line in Coconut source)
     """
     data Archive = Archive {zEntries :: [Entry], zSignature :: Maybe ByteString, zComment :: ByteString}
     -- a Binary, which fromArchive and toArchive are encode and decode for
@@ -320,9 +325,9 @@ class Archive(_coconut.typing.NamedTuple("Archive", [("zEntries", 'T.List[Entry]
     def __rmul__(self, other): return _coconut.NotImplemented  #83 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #83 (line in Coconut source)
     def __eq__(self, other):  #83 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #83 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #83 (line in Coconut source)
     def __hash__(self):  #83 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #83 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #83 (line in Coconut source)
     if not TYPE_CHECKING:  #83 (line in Coconut source)
         zEntries: T.List[Entry]  #83 (line in Coconut source)
         zSignature: Maybe[bytes]  #83 (line in Coconut source)
@@ -373,7 +378,7 @@ class _coconut_union_ZipOption(_coconut.union_base):  #100 (line in Coconut sour
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_ZipOption]]'  #100 (line in Coconut source)
     else:  #100 (line in Coconut source)
         _coconut_union_variants = ('OptRecursive', 'OptVerbose', 'OptDestination', 'OptLocation', 'OptPreserveSymbolicLinks')  #100 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('ZipOption'))(_coconut_union_ZipOption)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_ZipOption = _coconut.class_named(_coconut_py_str('ZipOption'))(_coconut_union_ZipOption)  #100 (line in Coconut source)
 class OptRecursive(_coconut_union_ZipOption, _coconut.collections.namedtuple("OptRecursive", ()), _coconut.union_variant):  #110 (line in Coconut source)
     __slots__ = ()  #110 (line in Coconut source)
     _coconut_is_data = True  #110 (line in Coconut source)
@@ -383,9 +388,9 @@ class OptRecursive(_coconut_union_ZipOption, _coconut.collections.namedtuple("Op
     def __rmul__(self, other): return _coconut.NotImplemented  #110 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #110 (line in Coconut source)
     def __eq__(self, other):  #110 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #110 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #110 (line in Coconut source)
     def __hash__(self):  #110 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #110 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #110 (line in Coconut source)
     if not TYPE_CHECKING:  #110 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #110 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #110 (line in Coconut source)
@@ -403,9 +408,9 @@ class OptVerbose(_coconut_union_ZipOption, _coconut.collections.namedtuple("OptV
     def __rmul__(self, other): return _coconut.NotImplemented  #111 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #111 (line in Coconut source)
     def __eq__(self, other):  #111 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #111 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #111 (line in Coconut source)
     def __hash__(self):  #111 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #111 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #111 (line in Coconut source)
     if not TYPE_CHECKING:  #111 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #111 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #111 (line in Coconut source)
@@ -414,7 +419,7 @@ class OptVerbose(_coconut_union_ZipOption, _coconut.collections.namedtuple("OptV
         __replace__ = _coconut.data_copy_replace  #111 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #111 (line in Coconut source)
 
-class OptDestination(_coconut_union_ZipOption, _coconut.typing.NamedTuple("OptDestination", [("path", 'str')]), _coconut.union_variant):  #112 (line in Coconut source)
+class OptDestination(_coconut_union_ZipOption, _coconut.NamedTuple("OptDestination", [("path", 'str')]), _coconut.union_variant):  #112 (line in Coconut source)
     __slots__ = ()  #112 (line in Coconut source)
     _coconut_is_data = True  #112 (line in Coconut source)
     __match_args__ = ('path',)  #112 (line in Coconut source)
@@ -423,9 +428,9 @@ class OptDestination(_coconut_union_ZipOption, _coconut.typing.NamedTuple("OptDe
     def __rmul__(self, other): return _coconut.NotImplemented  #112 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #112 (line in Coconut source)
     def __eq__(self, other):  #112 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #112 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #112 (line in Coconut source)
     def __hash__(self):  #112 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #112 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #112 (line in Coconut source)
     if not TYPE_CHECKING:  #112 (line in Coconut source)
         path: str  #112 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #112 (line in Coconut source)
@@ -436,7 +441,7 @@ class OptDestination(_coconut_union_ZipOption, _coconut.typing.NamedTuple("OptDe
         if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #112 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #112 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path',))  #112 (line in Coconut source)
-class OptLocation(_coconut_union_ZipOption, _coconut.typing.NamedTuple("OptLocation", [("path", 'str'), ("append", 'bool')]), _coconut.union_variant):  #113 (line in Coconut source)
+class OptLocation(_coconut_union_ZipOption, _coconut.NamedTuple("OptLocation", [("path", 'str'), ("append", 'bool')]), _coconut.union_variant):  #113 (line in Coconut source)
     __slots__ = ()  #113 (line in Coconut source)
     _coconut_is_data = True  #113 (line in Coconut source)
     __match_args__ = ('path', 'append')  #113 (line in Coconut source)
@@ -445,9 +450,9 @@ class OptLocation(_coconut_union_ZipOption, _coconut.typing.NamedTuple("OptLocat
     def __rmul__(self, other): return _coconut.NotImplemented  #113 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #113 (line in Coconut source)
     def __eq__(self, other):  #113 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #113 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #113 (line in Coconut source)
     def __hash__(self):  #113 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #113 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #113 (line in Coconut source)
     if not TYPE_CHECKING:  #113 (line in Coconut source)
         path: str  #113 (line in Coconut source)
         append: bool  #113 (line in Coconut source)
@@ -468,9 +473,9 @@ class OptPreserveSymbolicLinks(_coconut_union_ZipOption, _coconut.collections.na
     def __rmul__(self, other): return _coconut.NotImplemented  #114 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #114 (line in Coconut source)
     def __eq__(self, other):  #114 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #114 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #114 (line in Coconut source)
     def __hash__(self):  #114 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #114 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #114 (line in Coconut source)
     if not TYPE_CHECKING:  #114 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #114 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #114 (line in Coconut source)
@@ -815,7 +820,7 @@ def fromEncryptedEntry(password: str, entry: Entry) -> Maybe[bytes]:  #291 (line
             return nothing  #306 (line in Coconut source)
 
 
-# Times, which archives have to the nearest two seconds, from 1980 to 2107:
+    # Times, which archives have to the nearest two seconds, from 1980 to 2107:
 
 
     if _coconut_case_match_check_0 is False:  #297 (line in Coconut source)
@@ -1177,7 +1182,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_signature_at)  #505 (line in C
 def _archive_in(contents: bytes) -> Archive:  #512 (line in Coconut source)
     end = _find_end(contents, len(contents))  #513 (line in Coconut source)
     *_, count_, size, start, comment_size = _END.unpack_from(contents, end)  #514 (line in Coconut source)
-# (a program that extracts the archive can be before it)
+    # (a program that extracts the archive can be before it)
     shift = (  #516 (line in Coconut source)
         0  #517 (line in Coconut source)
         if contents[start:start + 4] in (b"PK\1\2", b"PK\5\6")  #518 (line in Coconut source)
@@ -1334,7 +1339,7 @@ else:  #595 (line in Coconut source)
                     path = _coconut_match_set_name_path  #598 (line in Coconut source)
                     location = _coconut_match_set_name_location  #598 (line in Coconut source)
                     if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_13, _coconut.str_like_types)):  #598 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _located\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #598 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(path, [OptLocation(location, True)] + _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #598 (line in Coconut source)
 
                     return _coconut_tail_call_of(_os.path.join)(location, path)  #598 (line in Coconut source)
 
@@ -1357,7 +1362,7 @@ else:  #595 (line in Coconut source)
                         path = _coconut_match_set_name_path  #599 (line in Coconut source)
                         location = _coconut_match_set_name_location  #599 (line in Coconut source)
                         if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_16, _coconut.str_like_types)):  #599 (line in Coconut source)
-                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _located\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #599 (line in Coconut source)
+                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(path, [OptLocation(location, False)] + _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #599 (line in Coconut source)
 
                         return _coconut_tail_call_of(_os.path.join)(  #599 (line in Coconut source)
                             location, _os.path.basename(path))  #600 (line in Coconut source)
@@ -1376,13 +1381,13 @@ else:  #595 (line in Coconut source)
                         path = _coconut_match_set_name_path  #602 (line in Coconut source)
                         rest = _coconut_match_set_name_rest  #602 (line in Coconut source)
                         if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_19, _coconut.str_like_types)):  #602 (line in Coconut source)
-                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _located\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #602 (line in Coconut source)
+                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(path, [_] + rest)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #602 (line in Coconut source)
 
                         try:  #602 (line in Coconut source)
                             _coconut_tre_check_0 = _located is _coconut_recursive_func_1  #602 (line in Coconut source)
                         except _coconut.NameError:  #602 (line in Coconut source)
                             _coconut_tre_check_0 = False  #602 (line in Coconut source)
-                        if _coconut_tre_check_0:  #602 (line in Coconut source)
+                        if not TYPE_CHECKING and _coconut_tre_check_0:  #602 (line in Coconut source)
                             (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(path, rest)  #602 (line in Coconut source)
                             continue  #602 (line in Coconut source)
                         else:  #602 (line in Coconut source)
@@ -1501,7 +1506,7 @@ def _with_contents(opts: _coconut.typing.Sequence[ZipOption], inside: _coconut.t
         return [path,]  #659 (line in Coconut source)
     real = _os.path.realpath(path)  #660 (line in Coconut source)
     if real in inside:  #661 (line in Coconut source)
-# (a link to a directory that it's in, which would never end)
+        # (a link to a directory that it's in, which would never end)
         return []  #663 (line in Coconut source)
     inner = sorted(_os.listdir(path))  #664 (line in Coconut source)
     found = flatten(  #665 (line in Coconut source)
@@ -1521,7 +1526,7 @@ def _add_files(opts: _coconut.typing.Sequence[ZipOption], archive: Archive, path
         if OptRecursive() in opts  #677 (line in Coconut source)
         else paths)  #678 (line in Coconut source)
     entries = [_read_entry(opts, path) for path in dict.fromkeys(every)]  #680 (line in Coconut source)
-# (the first of any that end up with the same path)
+    # (the first of any that end up with the same path)
     added = {entry.eRelativePath: entry for entry in reversed(entries)}  #682 (line in Coconut source)
     kept = [  #683 (line in Coconut source)
         entry  #684 (line in Coconut source)
@@ -1613,7 +1618,7 @@ else:  #722 (line in Coconut source)
                 if _coconut_match_check_4:  #725 (line in Coconut source)
                     path = _coconut_match_set_name_path  #725 (line in Coconut source)
                     if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_23, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_23, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_23, _coconut.str_like_types)):  #725 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _destination\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #725 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([OptDestination(path)] + _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #725 (line in Coconut source)
 
                     return path  #725 (line in Coconut source)
 
@@ -1628,13 +1633,13 @@ else:  #722 (line in Coconut source)
                 if _coconut_match_check_4:  #726 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #726 (line in Coconut source)
                     if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_26, _coconut.str_like_types)):  #726 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _destination\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #726 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([_] + rest)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #726 (line in Coconut source)
 
                     try:  #726 (line in Coconut source)
                         _coconut_tre_check_0 = _destination is _coconut_recursive_func_2  #726 (line in Coconut source)
                     except _coconut.NameError:  #726 (line in Coconut source)
                         _coconut_tre_check_0 = False  #726 (line in Coconut source)
-                    if _coconut_tre_check_0:  #726 (line in Coconut source)
+                    if not TYPE_CHECKING and _coconut_tre_check_0:  #726 (line in Coconut source)
                         (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(rest)  #726 (line in Coconut source)
                         continue  #726 (line in Coconut source)
                     else:  #726 (line in Coconut source)
@@ -1779,7 +1784,7 @@ def _extract(opts: _coconut.typing.Sequence[ZipOption], archive: Archive) -> Uni
         filter, isEntrySymbolicLink),  #820 (line in Coconut source)
         _coconut_builtin_partial(filter, _coconut_forward_compose(isEntrySymbolicLink, (_coconut.operator.not_)))))(  #821 (line in Coconut source)
         archive.zEntries)  #819 (line in Coconut source)
-# (links are last, so that nothing is written through them)
+    # (links are last, so that nothing is written through them)
     consume(map(_coconut_partial(_write_entry, opts), others))  #824 (line in Coconut source)
     consume(map(_coconut_partial(_write_link, opts), links))  #825 (line in Coconut source)
     return ()  #826 (line in Coconut source)

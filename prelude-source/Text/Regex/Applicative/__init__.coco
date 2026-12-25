@@ -174,13 +174,19 @@ def comap[A](func: T.Any -> T.Any, re: RE[A]) -> RE[A] =
     """
     match _asRE(re):
         case _Symbol(test) = _Symbol(test .. func)
-        case _Literal(symbols, result) = reduce(_with_symbol$(func), symbols, T.cast(T.Any, _Value(result)))
+        case _Literal(symbols, result) = reduce(
+            _with_symbol$(func), symbols, T.cast(T.Any, _Value(result))
+        )
         case _Alt(left, right) = _Alt(comap(func, left), comap(func, right))
         case _Ap(funcs, args) = _Ap(comap(func, funcs), comap(func, args))
         case _Map(f, mapped) = _Map(f, comap(func, mapped))
         case _CatMaybes(maybes) = _CatMaybes(comap(func, maybes))
-        case _Rep(greediness, f, initial, repeated) = _Rep(greediness, f, initial, comap(func, repeated))
-        case _Matched(matched) = _Map(_with_symbols$(func), _Matched(comap(func, matched)))
+        case _Rep(greediness, f, initial, repeated) = _Rep(
+            greediness, f, initial, comap(func, repeated)
+        )
+        case _Matched(matched) = _Map(
+            _with_symbols$(func), _Matched(comap(func, matched))
+        )
         case other = other
 
 

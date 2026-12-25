@@ -204,7 +204,9 @@ data PgInterval(getPgInterval: NominalDiffTime):
     @staticmethod
     def __fromPersistValue__(value: PersistValue) -> Either[str, PgInterval] =
         match value:
-            case PersistText(text) = parseCalendarDiffTime(text.encode()).__bind__(_interval)
+            case PersistText(text) = parseCalendarDiffTime(text.encode()).__bind__(
+                _interval
+            )
             case _ = Left(fromPersistValueError("PgInterval", "interval", value))
 
     @staticmethod
@@ -232,7 +234,9 @@ data PostgresArray[A](getPostgresArray: T.List[A]):
         tp: T.Any = T.Any,
     ) -> Either[str, PostgresArray[T.Any]] =
         match value:
-            case PersistArray(xs) = either(Left, PostgresArray ..> Right, mapM(persistParser(tp), list(xs)))
+            case PersistArray(xs) = either(
+                Left, PostgresArray ..> Right, mapM(persistParser(tp), list(xs))
+            )
             case _ = Left(fromPersistValueError("PostgresArray", "array", value))
 
     @staticmethod

@@ -242,14 +242,22 @@ def test_what_types_check():
 def app(tries: T.Any, request: T.Any, respond: T.Any) -> T.Any =
     match request.rawPathInfo:
         case b"/thing" = respond(
-            responseLBS(status200, [("X-A", b"b"), ("Set-Cookie", b"k=v")], b'{"flag":true,"text":"t"}')
+            responseLBS(
+                status200,
+                [("X-A", b"b"), ("Set-Cookie", b"k=v")],
+                b'{"flag":true,"text":"t"}',
+            )
         )
         case b"/accept" = respond(
-            responseLBS(status200, [], fromJust(lookup(mk(b"Accept"), request.requestHeaders)))
+            responseLBS(
+                status200, [], fromJust(lookup(mk(b"Accept"), request.requestHeaders))
+            )
         )
         case b"/big" = respond(responseLBS(status200, [], b"abcde" * 1000))
         case b"/missing" = respond(responseLBS(status404, [], b"nothing here"))
-        case b"/slow" = threadDelay(2_000_000) `bind` (_ => respond(responseLBS(status200, [], b"")))
+        case b"/slow" = threadDelay(2_000_000) `bind` (
+            _ => respond(responseLBS(status200, [], b""))
+        )
         case b"/third" = atomicModifyIORef(tries, n => (n + 1, n)) `bind` (n => respond(
             responseLBS(status504 if n < 2 else status200, [], str(n).encode())
         ))

@@ -38,9 +38,11 @@ def test_modes(tmp_path, with_file):
     path = tmp_path / "file"
     path.write_bytes(b"Hello World\n")
     os.chmod(path, 0o741)
+
     def run(mode: IOMode, func) = unIO(
         asIO(with_file(str(path), mode, h => IO(() => func(h))))
     )
+
     assert run(ReadMode(), .read()) == b"Hello World\n"
     assert run(ReadWriteMode(), .read(5)) == b"Hello"
     assert (

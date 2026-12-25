@@ -49,11 +49,13 @@ from prelude.Data.IORef import IORef, newIORef, atomicModifyIORef
 
 union ReleaseMap:
     """What a ResourceT has to free, how many threads are using it, and the key for the next thing."""
+
     data _Open(
         next_key: int,
         threads: int,
         releases: T.Mapping[int, ReleaseType -> IO[T.Any]],
     )
+
     data _Closed()
 
 

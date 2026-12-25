@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x758aa372
+# __coconut_hash__ = 0x9638abf6
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -44,8 +44,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -59,7 +64,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -135,7 +140,7 @@ class _coconut_union_TextAlignment(_coconut.union_base):  #33 (line in Coconut s
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_TextAlignment]]'  #33 (line in Coconut source)
     else:  #33 (line in Coconut source)
         _coconut_union_variants = ('BaselineText', 'BoxAlignedText')  #33 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('TextAlignment'))(_coconut_union_TextAlignment)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_TextAlignment = _coconut.class_named(_coconut_py_str('TextAlignment'))(_coconut_union_TextAlignment)  #33 (line in Coconut source)
 class BaselineText(_coconut_union_TextAlignment, _coconut.collections.namedtuple("BaselineText", ()), _coconut.union_variant):  #39 (line in Coconut source)
     __slots__ = ()  #39 (line in Coconut source)
     _coconut_is_data = True  #39 (line in Coconut source)
@@ -145,9 +150,9 @@ class BaselineText(_coconut_union_TextAlignment, _coconut.collections.namedtuple
     def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
     def __eq__(self, other):  #39 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #39 (line in Coconut source)
     def __hash__(self):  #39 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #39 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #39 (line in Coconut source)
     if not TYPE_CHECKING:  #39 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #39 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #39 (line in Coconut source)
@@ -156,7 +161,7 @@ class BaselineText(_coconut_union_TextAlignment, _coconut.collections.namedtuple
         __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
 
-class BoxAlignedText(_coconut_union_TextAlignment, _coconut.typing.NamedTuple("BoxAlignedText", [("x", 'float'), ("y", 'float')]), _coconut.union_variant):  #40 (line in Coconut source)
+class BoxAlignedText(_coconut_union_TextAlignment, _coconut.NamedTuple("BoxAlignedText", [("x", 'float'), ("y", 'float')]), _coconut.union_variant):  #40 (line in Coconut source)
     __slots__ = ()  #40 (line in Coconut source)
     _coconut_is_data = True  #40 (line in Coconut source)
     __match_args__ = ('x', 'y')  #40 (line in Coconut source)
@@ -165,9 +170,9 @@ class BoxAlignedText(_coconut_union_TextAlignment, _coconut.typing.NamedTuple("B
     def __rmul__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #40 (line in Coconut source)
     def __eq__(self, other):  #40 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #40 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #40 (line in Coconut source)
     def __hash__(self):  #40 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #40 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #40 (line in Coconut source)
     if not TYPE_CHECKING:  #40 (line in Coconut source)
         x: float  #40 (line in Coconut source)
         y: float  #40 (line in Coconut source)
@@ -188,7 +193,7 @@ else:  #33 (line in Coconut source)
     _coconut_union_TextAlignment.__union__ = _coconut_union_TextAlignment  #33 (line in Coconut source)
     TextAlignment = _coconut_union_TextAlignment  #33 (line in Coconut source)
 
-class Text(_coconut.typing.NamedTuple("Text", [("transformation", 'Transformation'), ("alignment", 'TextAlignment'), ("content", 'str')])):  #43 (line in Coconut source)
+class Text(_coconut.NamedTuple("Text", [("transformation", 'Transformation'), ("alignment", 'TextAlignment'), ("content", 'str')])):  #43 (line in Coconut source)
     """
     data Text n = Text (T2 n) (TextAlignment n) String
     """  #46 (line in Coconut source)
@@ -201,9 +206,9 @@ class Text(_coconut.typing.NamedTuple("Text", [("transformation", 'Transformatio
     def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
     def __eq__(self, other):  #43 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #43 (line in Coconut source)
     def __hash__(self):  #43 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #43 (line in Coconut source)
     if not TYPE_CHECKING:  #43 (line in Coconut source)
         transformation: Transformation  #43 (line in Coconut source)
         alignment: TextAlignment  #43 (line in Coconut source)
@@ -219,6 +224,7 @@ class Text(_coconut.typing.NamedTuple("Text", [("transformation", 'Transformatio
     @_coconut_tco  #48 (line in Coconut source)
     def __transform__(self, t: Transformation) -> Text:  #48 (line in Coconut source)
         return _coconut_tail_call_of(self._replace)(  #48 (line in Coconut source)
+            # its size is only in its style
             transformation=t.__mappend__(self.transformation).__mappend__(  #50 (line in Coconut source)
                 scaling(1 / avgScale(t))))  #51 (line in Coconut source)
 
@@ -300,13 +306,13 @@ def baselineText(s: str) -> QDiagram:  #98 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(baselineText)  #98 (line in Coconut source)
 
 
-class Font(_coconut.typing.NamedTuple("Font", [("getFont", 'str')]), Innermost):  #108 (line in Coconut source)
+class Font(_coconut.NamedTuple("Font", [("getFont", 'str')]), Innermost):  #108 (line in Coconut source)
     """
     newtype Font = Font (Last String)
     """  #111 (line in Coconut source)
 
 
-#: _Font :: Iso' Font String
+    #: _Font :: Iso' Font String
     __slots__ = ()  #108 (line in Coconut source)
     _coconut_is_data = True  #108 (line in Coconut source)
     __match_args__ = ('getFont',)  #108 (line in Coconut source)
@@ -315,9 +321,9 @@ class Font(_coconut.typing.NamedTuple("Font", [("getFont", 'str')]), Innermost):
     __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #108 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #108 (line in Coconut source)
     def __eq__(self, other):  #108 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #108 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #108 (line in Coconut source)
     def __hash__(self):  #108 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #108 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #108 (line in Coconut source)
     if not TYPE_CHECKING:  #108 (line in Coconut source)
         getFont: str  #108 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #108 (line in Coconut source)
@@ -352,7 +358,7 @@ _font = _coconut_forward_compose(mapping(_Font), atAttr(Font))  #126 (line in Co
 # sizes:
 
 
-class FontSize(_coconut.typing.NamedTuple("FontSize", [("size", 'Recommend_[float]')])):  #132 (line in Coconut source)
+class FontSize(_coconut.NamedTuple("FontSize", [("size", 'Recommend_[float]')])):  #132 (line in Coconut source)
     """
     newtype FontSize n = FontSize (Recommend (Last n))
     """  #135 (line in Coconut source)
@@ -365,9 +371,9 @@ class FontSize(_coconut.typing.NamedTuple("FontSize", [("size", 'Recommend_[floa
     def __rmul__(self, other): return _coconut.NotImplemented  #132 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #132 (line in Coconut source)
     def __eq__(self, other):  #132 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #132 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #132 (line in Coconut source)
     def __hash__(self):  #132 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #132 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #132 (line in Coconut source)
     if not TYPE_CHECKING:  #132 (line in Coconut source)
         size: Recommend_[float]  #132 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #132 (line in Coconut source)
@@ -384,7 +390,7 @@ class FontSize(_coconut.typing.NamedTuple("FontSize", [("size", 'Recommend_[floa
             else other)  #141 (line in Coconut source)
 
 
-#: _FontSize :: Iso' (FontSize n) (Recommend n)
+    #: _FontSize :: Iso' (FontSize n) (Recommend n)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('size',))  #138 (line in Coconut source)
 
@@ -520,7 +526,7 @@ class _coconut_union_FontSlant(_coconut.union_base):  #223 (line in Coconut sour
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_FontSlant]]'  #223 (line in Coconut source)
     else:  #223 (line in Coconut source)
         _coconut_union_variants = ('FontSlantNormal', 'FontSlantItalic', 'FontSlantOblique')  #223 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('FontSlant'))(_coconut_union_FontSlant)  #223 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_FontSlant = _coconut.class_named(_coconut_py_str('FontSlant'))(_coconut_union_FontSlant)  #223 (line in Coconut source)
 class FontSlantNormal(_coconut_union_FontSlant, _coconut.collections.namedtuple("FontSlantNormal", ()), _coconut.union_variant):  #227 (line in Coconut source)
     __slots__ = ()  #227 (line in Coconut source)
     _coconut_is_data = True  #227 (line in Coconut source)
@@ -530,9 +536,9 @@ class FontSlantNormal(_coconut_union_FontSlant, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #227 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #227 (line in Coconut source)
     def __eq__(self, other):  #227 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #227 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #227 (line in Coconut source)
     def __hash__(self):  #227 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #227 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #227 (line in Coconut source)
     if not TYPE_CHECKING:  #227 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #227 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #227 (line in Coconut source)
@@ -550,9 +556,9 @@ class FontSlantItalic(_coconut_union_FontSlant, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #228 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #228 (line in Coconut source)
     def __eq__(self, other):  #228 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #228 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #228 (line in Coconut source)
     def __hash__(self):  #228 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #228 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #228 (line in Coconut source)
     if not TYPE_CHECKING:  #228 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #228 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #228 (line in Coconut source)
@@ -570,9 +576,9 @@ class FontSlantOblique(_coconut_union_FontSlant, _coconut.collections.namedtuple
     def __rmul__(self, other): return _coconut.NotImplemented  #229 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #229 (line in Coconut source)
     def __eq__(self, other):  #229 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #229 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #229 (line in Coconut source)
     def __hash__(self):  #229 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #229 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #229 (line in Coconut source)
     if not TYPE_CHECKING:  #229 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #229 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #229 (line in Coconut source)
@@ -590,7 +596,7 @@ else:  #223 (line in Coconut source)
     _coconut_union_FontSlant.__union__ = _coconut_union_FontSlant  #223 (line in Coconut source)
     FontSlant = _coconut_union_FontSlant  #223 (line in Coconut source)
 
-class _Slant(_coconut.typing.NamedTuple("_Slant", [("slant", 'FontSlant')]), Innermost):  #232 (line in Coconut source)
+class _Slant(_coconut.NamedTuple("_Slant", [("slant", 'FontSlant')]), Innermost):  #232 (line in Coconut source)
     __slots__ = ()  #232 (line in Coconut source)
     _coconut_is_data = True  #232 (line in Coconut source)
     __match_args__ = ('slant',)  #232 (line in Coconut source)
@@ -599,9 +605,9 @@ class _Slant(_coconut.typing.NamedTuple("_Slant", [("slant", 'FontSlant')]), Inn
     __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #232 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #232 (line in Coconut source)
     def __eq__(self, other):  #232 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #232 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #232 (line in Coconut source)
     def __hash__(self):  #232 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #232 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #232 (line in Coconut source)
     if not TYPE_CHECKING:  #232 (line in Coconut source)
         slant: FontSlant  #232 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #232 (line in Coconut source)
@@ -667,7 +673,7 @@ class _coconut_union_FontWeight(_coconut.union_base):  #260 (line in Coconut sou
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_FontWeight]]'  #260 (line in Coconut source)
     else:  #260 (line in Coconut source)
         _coconut_union_variants = ('FontWeightNormal', 'FontWeightBold', 'FontWeightBolder', 'FontWeightLighter', 'FontWeightThin', 'FontWeightUltraLight', 'FontWeightLight', 'FontWeightMedium', 'FontWeightSemiBold', 'FontWeightUltraBold', 'FontWeightHeavy')  #260 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('FontWeight'))(_coconut_union_FontWeight)  #260 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_FontWeight = _coconut.class_named(_coconut_py_str('FontWeight'))(_coconut_union_FontWeight)  #260 (line in Coconut source)
 class FontWeightNormal(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightNormal", ()), _coconut.union_variant):  #264 (line in Coconut source)
     __slots__ = ()  #264 (line in Coconut source)
     _coconut_is_data = True  #264 (line in Coconut source)
@@ -677,9 +683,9 @@ class FontWeightNormal(_coconut_union_FontWeight, _coconut.collections.namedtupl
     def __rmul__(self, other): return _coconut.NotImplemented  #264 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #264 (line in Coconut source)
     def __eq__(self, other):  #264 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #264 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #264 (line in Coconut source)
     def __hash__(self):  #264 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #264 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #264 (line in Coconut source)
     if not TYPE_CHECKING:  #264 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #264 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #264 (line in Coconut source)
@@ -697,9 +703,9 @@ class FontWeightBold(_coconut_union_FontWeight, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #265 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #265 (line in Coconut source)
     def __eq__(self, other):  #265 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #265 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #265 (line in Coconut source)
     def __hash__(self):  #265 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #265 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #265 (line in Coconut source)
     if not TYPE_CHECKING:  #265 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #265 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #265 (line in Coconut source)
@@ -717,9 +723,9 @@ class FontWeightBolder(_coconut_union_FontWeight, _coconut.collections.namedtupl
     def __rmul__(self, other): return _coconut.NotImplemented  #266 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #266 (line in Coconut source)
     def __eq__(self, other):  #266 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #266 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #266 (line in Coconut source)
     def __hash__(self):  #266 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #266 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #266 (line in Coconut source)
     if not TYPE_CHECKING:  #266 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #266 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #266 (line in Coconut source)
@@ -737,9 +743,9 @@ class FontWeightLighter(_coconut_union_FontWeight, _coconut.collections.namedtup
     def __rmul__(self, other): return _coconut.NotImplemented  #267 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #267 (line in Coconut source)
     def __eq__(self, other):  #267 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #267 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #267 (line in Coconut source)
     def __hash__(self):  #267 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #267 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #267 (line in Coconut source)
     if not TYPE_CHECKING:  #267 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #267 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #267 (line in Coconut source)
@@ -757,9 +763,9 @@ class FontWeightThin(_coconut_union_FontWeight, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #268 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #268 (line in Coconut source)
     def __eq__(self, other):  #268 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #268 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #268 (line in Coconut source)
     def __hash__(self):  #268 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #268 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #268 (line in Coconut source)
     if not TYPE_CHECKING:  #268 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #268 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #268 (line in Coconut source)
@@ -777,9 +783,9 @@ class FontWeightUltraLight(_coconut_union_FontWeight, _coconut.collections.named
     def __rmul__(self, other): return _coconut.NotImplemented  #269 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #269 (line in Coconut source)
     def __eq__(self, other):  #269 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #269 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #269 (line in Coconut source)
     def __hash__(self):  #269 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #269 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #269 (line in Coconut source)
     if not TYPE_CHECKING:  #269 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #269 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #269 (line in Coconut source)
@@ -797,9 +803,9 @@ class FontWeightLight(_coconut_union_FontWeight, _coconut.collections.namedtuple
     def __rmul__(self, other): return _coconut.NotImplemented  #270 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #270 (line in Coconut source)
     def __eq__(self, other):  #270 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #270 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #270 (line in Coconut source)
     def __hash__(self):  #270 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #270 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #270 (line in Coconut source)
     if not TYPE_CHECKING:  #270 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #270 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #270 (line in Coconut source)
@@ -817,9 +823,9 @@ class FontWeightMedium(_coconut_union_FontWeight, _coconut.collections.namedtupl
     def __rmul__(self, other): return _coconut.NotImplemented  #271 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #271 (line in Coconut source)
     def __eq__(self, other):  #271 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #271 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #271 (line in Coconut source)
     def __hash__(self):  #271 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #271 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #271 (line in Coconut source)
     if not TYPE_CHECKING:  #271 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #271 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #271 (line in Coconut source)
@@ -837,9 +843,9 @@ class FontWeightSemiBold(_coconut_union_FontWeight, _coconut.collections.namedtu
     def __rmul__(self, other): return _coconut.NotImplemented  #272 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #272 (line in Coconut source)
     def __eq__(self, other):  #272 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #272 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #272 (line in Coconut source)
     def __hash__(self):  #272 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #272 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #272 (line in Coconut source)
     if not TYPE_CHECKING:  #272 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #272 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #272 (line in Coconut source)
@@ -857,9 +863,9 @@ class FontWeightUltraBold(_coconut_union_FontWeight, _coconut.collections.namedt
     def __rmul__(self, other): return _coconut.NotImplemented  #273 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #273 (line in Coconut source)
     def __eq__(self, other):  #273 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #273 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #273 (line in Coconut source)
     def __hash__(self):  #273 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #273 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #273 (line in Coconut source)
     if not TYPE_CHECKING:  #273 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #273 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #273 (line in Coconut source)
@@ -877,9 +883,9 @@ class FontWeightHeavy(_coconut_union_FontWeight, _coconut.collections.namedtuple
     def __rmul__(self, other): return _coconut.NotImplemented  #274 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #274 (line in Coconut source)
     def __eq__(self, other):  #274 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #274 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #274 (line in Coconut source)
     def __hash__(self):  #274 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #274 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #274 (line in Coconut source)
     if not TYPE_CHECKING:  #274 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #274 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #274 (line in Coconut source)
@@ -897,7 +903,7 @@ else:  #260 (line in Coconut source)
     _coconut_union_FontWeight.__union__ = _coconut_union_FontWeight  #260 (line in Coconut source)
     FontWeight = _coconut_union_FontWeight  #260 (line in Coconut source)
 
-class _Weight(_coconut.typing.NamedTuple("_Weight", [("weight", 'FontWeight')]), Innermost):  #277 (line in Coconut source)
+class _Weight(_coconut.NamedTuple("_Weight", [("weight", 'FontWeight')]), Innermost):  #277 (line in Coconut source)
     __slots__ = ()  #277 (line in Coconut source)
     _coconut_is_data = True  #277 (line in Coconut source)
     __match_args__ = ('weight',)  #277 (line in Coconut source)
@@ -906,9 +912,9 @@ class _Weight(_coconut.typing.NamedTuple("_Weight", [("weight", 'FontWeight')]),
     __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #277 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #277 (line in Coconut source)
     def __eq__(self, other):  #277 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #277 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #277 (line in Coconut source)
     def __hash__(self):  #277 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #277 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #277 (line in Coconut source)
     if not TYPE_CHECKING:  #277 (line in Coconut source)
         weight: FontWeight  #277 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #277 (line in Coconut source)

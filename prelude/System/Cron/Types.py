@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe6d6bf09
+# __coconut_hash__ = 0x21f7cb53
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/System/Cron/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -47,8 +47,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -62,7 +67,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -100,7 +105,7 @@ else:  #15 (line in Coconut source)
     try:  #15 (line in Coconut source)
         T = _coconut.typing  #15 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #15 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #15 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #15 (line in Coconut source)
 
 from prelude.base.types import Just  #17 (line in Coconut source)
 from prelude.base.types import Maybe  #17 (line in Coconut source)
@@ -133,7 +138,7 @@ class _coconut_union_BaseField(_coconut.union_base):  #24 (line in Coconut sourc
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #24 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('BaseField'))(_coconut_union_BaseField)  #24 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_BaseField = _coconut.class_named(_coconut_py_str('BaseField'))(_coconut_union_BaseField)  #24 (line in Coconut source)
 class Star(_coconut_union_BaseField, _coconut.collections.namedtuple("Star", ()), _coconut.union_variant):  #31 (line in Coconut source)
     __slots__ = ()  #31 (line in Coconut source)
     _coconut_is_data = True  #31 (line in Coconut source)
@@ -143,9 +148,9 @@ class Star(_coconut_union_BaseField, _coconut.collections.namedtuple("Star", ())
     def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
     def __eq__(self, other):  #31 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #31 (line in Coconut source)
     def __hash__(self):  #31 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #31 (line in Coconut source)
     if not TYPE_CHECKING:  #31 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #31 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
@@ -154,7 +159,7 @@ class Star(_coconut_union_BaseField, _coconut.collections.namedtuple("Star", ())
         __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
 
-class SpecificField(_coconut_union_BaseField, _coconut.typing.NamedTuple("SpecificField", [("specificField", 'int')]), _coconut.union_variant):  #32 (line in Coconut source)
+class SpecificField(_coconut_union_BaseField, _coconut.NamedTuple("SpecificField", [("specificField", 'int')]), _coconut.union_variant):  #32 (line in Coconut source)
     __slots__ = ()  #32 (line in Coconut source)
     _coconut_is_data = True  #32 (line in Coconut source)
     __match_args__ = ('specificField',)  #32 (line in Coconut source)
@@ -163,9 +168,9 @@ class SpecificField(_coconut_union_BaseField, _coconut.typing.NamedTuple("Specif
     def __rmul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #32 (line in Coconut source)
     def __eq__(self, other):  #32 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #32 (line in Coconut source)
     def __hash__(self):  #32 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #32 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #32 (line in Coconut source)
     if not TYPE_CHECKING:  #32 (line in Coconut source)
         specificField: int  #32 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #32 (line in Coconut source)
@@ -176,7 +181,7 @@ class SpecificField(_coconut_union_BaseField, _coconut.typing.NamedTuple("Specif
         if _coconut.namedtuple_fields_use_overrides: (specificField,) = _coconut.data_field_getters(1)  #32 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('specificField',))  #32 (line in Coconut source)
-class RangeField(_coconut_union_BaseField, _coconut.typing.NamedTuple("RangeField", [("rfBegin", 'int'), ("rfEnd", 'int')]), _coconut.union_variant):  #33 (line in Coconut source)
+class RangeField(_coconut_union_BaseField, _coconut.NamedTuple("RangeField", [("rfBegin", 'int'), ("rfEnd", 'int')]), _coconut.union_variant):  #33 (line in Coconut source)
     __slots__ = ()  #33 (line in Coconut source)
     _coconut_is_data = True  #33 (line in Coconut source)
     __match_args__ = ('rfBegin', 'rfEnd')  #33 (line in Coconut source)
@@ -185,9 +190,9 @@ class RangeField(_coconut_union_BaseField, _coconut.typing.NamedTuple("RangeFiel
     def __rmul__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #33 (line in Coconut source)
     def __eq__(self, other):  #33 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #33 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #33 (line in Coconut source)
     def __hash__(self):  #33 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #33 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #33 (line in Coconut source)
     if not TYPE_CHECKING:  #33 (line in Coconut source)
         rfBegin: int  #33 (line in Coconut source)
         rfEnd: int  #33 (line in Coconut source)
@@ -239,8 +244,8 @@ class _coconut_union_CronField(_coconut.union_base):  #39 (line in Coconut sourc
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #39 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('CronField'))(_coconut_union_CronField)  #39 (line in Coconut source)
-class Field(_coconut_union_CronField, _coconut.typing.NamedTuple("Field", [("field", 'BaseField')]), _coconut.union_variant):  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_CronField = _coconut.class_named(_coconut_py_str('CronField'))(_coconut_union_CronField)  #39 (line in Coconut source)
+class Field(_coconut_union_CronField, _coconut.NamedTuple("Field", [("field", 'BaseField')]), _coconut.union_variant):  #45 (line in Coconut source)
     __slots__ = ()  #45 (line in Coconut source)
     _coconut_is_data = True  #45 (line in Coconut source)
     __match_args__ = ('field',)  #45 (line in Coconut source)
@@ -257,7 +262,7 @@ class Field(_coconut_union_CronField, _coconut.typing.NamedTuple("Field", [("fie
         if _coconut.namedtuple_fields_use_overrides: (field,) = _coconut.data_field_getters(1)  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('field',))  #45 (line in Coconut source)
-class ListField(_coconut_union_CronField, _coconut.typing.NamedTuple("ListField", [("fields", 'NonEmpty[BaseField]')]), _coconut.union_variant):  #46 (line in Coconut source)
+class ListField(_coconut_union_CronField, _coconut.NamedTuple("ListField", [("fields", 'NonEmpty[BaseField]')]), _coconut.union_variant):  #46 (line in Coconut source)
     __slots__ = ()  #46 (line in Coconut source)
     _coconut_is_data = True  #46 (line in Coconut source)
     __match_args__ = ('fields',)  #46 (line in Coconut source)
@@ -274,7 +279,7 @@ class ListField(_coconut_union_CronField, _coconut.typing.NamedTuple("ListField"
         if _coconut.namedtuple_fields_use_overrides: (fields,) = _coconut.data_field_getters(1)  #46 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('fields',))  #46 (line in Coconut source)
-class StepField(_coconut_union_CronField, _coconut.typing.NamedTuple("StepField", [("sfField", 'BaseField'), ("sfStepping", 'int')]), _coconut.union_variant):  #47 (line in Coconut source)
+class StepField(_coconut_union_CronField, _coconut.NamedTuple("StepField", [("sfField", 'BaseField'), ("sfStepping", 'int')]), _coconut.union_variant):  #47 (line in Coconut source)
     __slots__ = ()  #47 (line in Coconut source)
     _coconut_is_data = True  #47 (line in Coconut source)
     __match_args__ = ('sfField', 'sfStepping')  #47 (line in Coconut source)
@@ -428,7 +433,7 @@ def mkStepField(field: BaseField, step: int) -> Maybe[CronField]:  #84 (line in 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkStepField)  #84 (line in Coconut source)
 
 
-class Minutes(_coconut.typing.NamedTuple("Minutes", [("minuteSpec", 'CronField')])):  #95 (line in Coconut source)
+class Minutes(_coconut.NamedTuple("Minutes", [("minuteSpec", 'CronField')])):  #95 (line in Coconut source)
     """newtype MinuteSpec = Minutes {minuteSpec :: CronField}"""  #96 (line in Coconut source)
     __slots__ = ()  #95 (line in Coconut source)
     _coconut_is_data = True  #95 (line in Coconut source)
@@ -438,9 +443,9 @@ class Minutes(_coconut.typing.NamedTuple("Minutes", [("minuteSpec", 'CronField')
     def __rmul__(self, other): return _coconut.NotImplemented  #95 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #95 (line in Coconut source)
     def __eq__(self, other):  #95 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #95 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #95 (line in Coconut source)
     def __hash__(self):  #95 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #95 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #95 (line in Coconut source)
     if not TYPE_CHECKING:  #95 (line in Coconut source)
         minuteSpec: CronField  #95 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #95 (line in Coconut source)
@@ -459,7 +464,7 @@ class Minutes(_coconut.typing.NamedTuple("Minutes", [("minuteSpec", 'CronField')
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('minuteSpec',))  #97 (line in Coconut source)
 
-class Hours(_coconut.typing.NamedTuple("Hours", [("hourSpec", 'CronField')])):  #100 (line in Coconut source)
+class Hours(_coconut.NamedTuple("Hours", [("hourSpec", 'CronField')])):  #100 (line in Coconut source)
     """newtype HourSpec = Hours {hourSpec :: CronField}"""  #101 (line in Coconut source)
     __slots__ = ()  #100 (line in Coconut source)
     _coconut_is_data = True  #100 (line in Coconut source)
@@ -469,9 +474,9 @@ class Hours(_coconut.typing.NamedTuple("Hours", [("hourSpec", 'CronField')])):  
     def __rmul__(self, other): return _coconut.NotImplemented  #100 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #100 (line in Coconut source)
     def __eq__(self, other):  #100 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #100 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #100 (line in Coconut source)
     def __hash__(self):  #100 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #100 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #100 (line in Coconut source)
     if not TYPE_CHECKING:  #100 (line in Coconut source)
         hourSpec: CronField  #100 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #100 (line in Coconut source)
@@ -490,7 +495,7 @@ class Hours(_coconut.typing.NamedTuple("Hours", [("hourSpec", 'CronField')])):  
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('hourSpec',))  #102 (line in Coconut source)
 
-class DaysOfMonth(_coconut.typing.NamedTuple("DaysOfMonth", [("dayOfMonthSpec", 'CronField')])):  #105 (line in Coconut source)
+class DaysOfMonth(_coconut.NamedTuple("DaysOfMonth", [("dayOfMonthSpec", 'CronField')])):  #105 (line in Coconut source)
     """newtype DayOfMonthSpec = DaysOfMonth {dayOfMonthSpec :: CronField}"""  #106 (line in Coconut source)
     __slots__ = ()  #105 (line in Coconut source)
     _coconut_is_data = True  #105 (line in Coconut source)
@@ -500,9 +505,9 @@ class DaysOfMonth(_coconut.typing.NamedTuple("DaysOfMonth", [("dayOfMonthSpec", 
     def __rmul__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #105 (line in Coconut source)
     def __eq__(self, other):  #105 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #105 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #105 (line in Coconut source)
     def __hash__(self):  #105 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #105 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #105 (line in Coconut source)
     if not TYPE_CHECKING:  #105 (line in Coconut source)
         dayOfMonthSpec: CronField  #105 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #105 (line in Coconut source)
@@ -521,7 +526,7 @@ class DaysOfMonth(_coconut.typing.NamedTuple("DaysOfMonth", [("dayOfMonthSpec", 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('dayOfMonthSpec',))  #107 (line in Coconut source)
 
-class Months(_coconut.typing.NamedTuple("Months", [("monthSpec", 'CronField')])):  #110 (line in Coconut source)
+class Months(_coconut.NamedTuple("Months", [("monthSpec", 'CronField')])):  #110 (line in Coconut source)
     """newtype MonthSpec = Months {monthSpec :: CronField}"""  #111 (line in Coconut source)
     __slots__ = ()  #110 (line in Coconut source)
     _coconut_is_data = True  #110 (line in Coconut source)
@@ -531,9 +536,9 @@ class Months(_coconut.typing.NamedTuple("Months", [("monthSpec", 'CronField')]))
     def __rmul__(self, other): return _coconut.NotImplemented  #110 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #110 (line in Coconut source)
     def __eq__(self, other):  #110 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #110 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #110 (line in Coconut source)
     def __hash__(self):  #110 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #110 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #110 (line in Coconut source)
     if not TYPE_CHECKING:  #110 (line in Coconut source)
         monthSpec: CronField  #110 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #110 (line in Coconut source)
@@ -552,7 +557,7 @@ class Months(_coconut.typing.NamedTuple("Months", [("monthSpec", 'CronField')]))
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('monthSpec',))  #112 (line in Coconut source)
 
-class DaysOfWeek(_coconut.typing.NamedTuple("DaysOfWeek", [("dayOfWeekSpec", 'CronField')])):  #115 (line in Coconut source)
+class DaysOfWeek(_coconut.NamedTuple("DaysOfWeek", [("dayOfWeekSpec", 'CronField')])):  #115 (line in Coconut source)
     """
     newtype DayOfWeekSpec = DaysOfWeek {dayOfWeekSpec :: CronField}
     -- Sunday is both 0 and 7
@@ -565,9 +570,9 @@ class DaysOfWeek(_coconut.typing.NamedTuple("DaysOfWeek", [("dayOfWeekSpec", 'Cr
     def __rmul__(self, other): return _coconut.NotImplemented  #115 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #115 (line in Coconut source)
     def __eq__(self, other):  #115 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #115 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #115 (line in Coconut source)
     def __hash__(self):  #115 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #115 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #115 (line in Coconut source)
     if not TYPE_CHECKING:  #115 (line in Coconut source)
         dayOfWeekSpec: CronField  #115 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #115 (line in Coconut source)
@@ -728,7 +733,7 @@ else:  #130 (line in Coconut source)
                         _coconut_tre_check_0 = _within is _coconut_recursive_func_0  #138 (line in Coconut source)
                     except _coconut.NameError:  #138 (line in Coconut source)
                         _coconut_tre_check_0 = False  #138 (line in Coconut source)
-                    if _coconut_tre_check_0:  #138 (line in Coconut source)
+                    if not TYPE_CHECKING and _coconut_tre_check_0:  #138 (line in Coconut source)
                         (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(least, most, f)  #138 (line in Coconut source)
                         continue  #138 (line in Coconut source)
                     else:  #138 (line in Coconut source)
@@ -863,7 +868,7 @@ def mkDayOfWeekSpec(field: CronField) -> Maybe[DaysOfWeek]:  #186 (line in Cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkDayOfWeekSpec)  #186 (line in Coconut source)
 
 
-class CronSchedule(_coconut.typing.NamedTuple("CronSchedule", [("minute", 'Minutes'), ("hour", 'Hours'), ("dayOfMonth", 'DaysOfMonth'), ("month", 'Months'), ("dayOfWeek", 'DaysOfWeek')])):  #197 (line in Coconut source)
+class CronSchedule(_coconut.NamedTuple("CronSchedule", [("minute", 'Minutes'), ("hour", 'Hours'), ("dayOfMonth", 'DaysOfMonth'), ("month", 'Months'), ("dayOfWeek", 'DaysOfWeek')])):  #197 (line in Coconut source)
     """
     data CronSchedule = CronSchedule {minute :: MinuteSpec, hour :: HourSpec, dayOfMonth :: DayOfMonthSpec, month :: MonthSpec, dayOfWeek :: DayOfWeekSpec}
     -- which minutes to run something in. If both its day of the month and of
@@ -877,9 +882,9 @@ class CronSchedule(_coconut.typing.NamedTuple("CronSchedule", [("minute", 'Minut
     def __rmul__(self, other): return _coconut.NotImplemented  #197 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #197 (line in Coconut source)
     def __eq__(self, other):  #197 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #197 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #197 (line in Coconut source)
     def __hash__(self):  #197 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #197 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #197 (line in Coconut source)
     if not TYPE_CHECKING:  #197 (line in Coconut source)
         minute: Minutes  #197 (line in Coconut source)
         hour: Hours  #197 (line in Coconut source)
@@ -898,8 +903,8 @@ class CronSchedule(_coconut.typing.NamedTuple("CronSchedule", [("minute", 'Minut
         return "CronSchedule " + _written(self)  #209 (line in Coconut source)
 
 
-#: everyMinute :: CronSchedule
-#: -- * * * * *
+    #: everyMinute :: CronSchedule
+    #: -- * * * * *
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('minute', 'hour', 'dayOfMonth', 'month', 'dayOfWeek'))  #209 (line in Coconut source)
 
@@ -934,7 +939,7 @@ yearly = monthly._replace(month=Months(Field(SpecificField(1))))  #240 (line in 
 # Crontabs:
 
 
-class CronCommand(_coconut.typing.NamedTuple("CronCommand", [("cronCommand", 'str')])):  #246 (line in Coconut source)
+class CronCommand(_coconut.NamedTuple("CronCommand", [("cronCommand", 'str')])):  #246 (line in Coconut source)
     """newtype CronCommand = CronCommand {cronCommand :: Text}"""  #247 (line in Coconut source)
     __slots__ = ()  #246 (line in Coconut source)
     _coconut_is_data = True  #246 (line in Coconut source)
@@ -944,9 +949,9 @@ class CronCommand(_coconut.typing.NamedTuple("CronCommand", [("cronCommand", 'st
     def __rmul__(self, other): return _coconut.NotImplemented  #246 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #246 (line in Coconut source)
     def __eq__(self, other):  #246 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #246 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #246 (line in Coconut source)
     def __hash__(self):  #246 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #246 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #246 (line in Coconut source)
     if not TYPE_CHECKING:  #246 (line in Coconut source)
         cronCommand: str  #246 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #246 (line in Coconut source)
@@ -977,8 +982,8 @@ class _coconut_union_CrontabEntry(_coconut.union_base):  #251 (line in Coconut s
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #251 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('CrontabEntry'))(_coconut_union_CrontabEntry)  #251 (line in Coconut source)
-class CommandEntry(_coconut_union_CrontabEntry, _coconut.typing.NamedTuple("CommandEntry", [("schedule", 'CronSchedule'), ("command", 'CronCommand')]), _coconut.union_variant):  #253 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_CrontabEntry = _coconut.class_named(_coconut_py_str('CrontabEntry'))(_coconut_union_CrontabEntry)  #251 (line in Coconut source)
+class CommandEntry(_coconut_union_CrontabEntry, _coconut.NamedTuple("CommandEntry", [("schedule", 'CronSchedule'), ("command", 'CronCommand')]), _coconut.union_variant):  #253 (line in Coconut source)
     __slots__ = ()  #253 (line in Coconut source)
     _coconut_is_data = True  #253 (line in Coconut source)
     __match_args__ = ('schedule', 'command')  #253 (line in Coconut source)
@@ -987,9 +992,9 @@ class CommandEntry(_coconut_union_CrontabEntry, _coconut.typing.NamedTuple("Comm
     def __rmul__(self, other): return _coconut.NotImplemented  #253 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #253 (line in Coconut source)
     def __eq__(self, other):  #253 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #253 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #253 (line in Coconut source)
     def __hash__(self):  #253 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #253 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #253 (line in Coconut source)
     if not TYPE_CHECKING:  #253 (line in Coconut source)
         schedule: CronSchedule  #253 (line in Coconut source)
         command: CronCommand  #253 (line in Coconut source)
@@ -1001,7 +1006,7 @@ class CommandEntry(_coconut_union_CrontabEntry, _coconut.typing.NamedTuple("Comm
         if _coconut.namedtuple_fields_use_overrides: (schedule, command,) = _coconut.data_field_getters(2)  #253 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #253 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('schedule', 'command'))  #253 (line in Coconut source)
-class EnvVariable(_coconut_union_CrontabEntry, _coconut.typing.NamedTuple("EnvVariable", [("name", 'str'), ("value", 'str')]), _coconut.union_variant):  #254 (line in Coconut source)
+class EnvVariable(_coconut_union_CrontabEntry, _coconut.NamedTuple("EnvVariable", [("name", 'str'), ("value", 'str')]), _coconut.union_variant):  #254 (line in Coconut source)
     __slots__ = ()  #254 (line in Coconut source)
     _coconut_is_data = True  #254 (line in Coconut source)
     __match_args__ = ('name', 'value')  #254 (line in Coconut source)
@@ -1010,9 +1015,9 @@ class EnvVariable(_coconut_union_CrontabEntry, _coconut.typing.NamedTuple("EnvVa
     def __rmul__(self, other): return _coconut.NotImplemented  #254 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #254 (line in Coconut source)
     def __eq__(self, other):  #254 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #254 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #254 (line in Coconut source)
     def __hash__(self):  #254 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #254 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #254 (line in Coconut source)
     if not TYPE_CHECKING:  #254 (line in Coconut source)
         name: str  #254 (line in Coconut source)
         value: str  #254 (line in Coconut source)
@@ -1032,7 +1037,7 @@ else:  #251 (line in Coconut source)
     _coconut_union_CrontabEntry.__union__ = _coconut_union_CrontabEntry  #251 (line in Coconut source)
     CrontabEntry = _coconut_union_CrontabEntry  #251 (line in Coconut source)
 
-class Crontab(_coconut.typing.NamedTuple("Crontab", [("crontabEntries", 'T.List[CrontabEntry]')])):  #260 (line in Coconut source)
+class Crontab(_coconut.NamedTuple("Crontab", [("crontabEntries", 'T.List[CrontabEntry]')])):  #260 (line in Coconut source)
     """newtype Crontab = Crontab {crontabEntries :: [CrontabEntry]}"""  #261 (line in Coconut source)
     __slots__ = ()  #260 (line in Coconut source)
     _coconut_is_data = True  #260 (line in Coconut source)
@@ -1042,9 +1047,9 @@ class Crontab(_coconut.typing.NamedTuple("Crontab", [("crontabEntries", 'T.List[
     def __rmul__(self, other): return _coconut.NotImplemented  #260 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #260 (line in Coconut source)
     def __eq__(self, other):  #260 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #260 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #260 (line in Coconut source)
     def __hash__(self):  #260 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #260 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #260 (line in Coconut source)
     if not TYPE_CHECKING:  #260 (line in Coconut source)
         crontabEntries: T.List[CrontabEntry]  #260 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #260 (line in Coconut source)
@@ -1181,7 +1186,7 @@ else:  #265 (line in Coconut source)
                         _coconut_tre_check_0 = _written is _coconut_recursive_func_1  #271 (line in Coconut source)
                     except _coconut.NameError:  #271 (line in Coconut source)
                         _coconut_tre_check_0 = False  #271 (line in Coconut source)
-                    if _coconut_tre_check_0:  #271 (line in Coconut source)
+                    if not TYPE_CHECKING and _coconut_tre_check_0:  #271 (line in Coconut source)
                         (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(f)  #271 (line in Coconut source)
                         continue  #271 (line in Coconut source)
                     else:  #271 (line in Coconut source)
@@ -1305,7 +1310,7 @@ else:  #265 (line in Coconut source)
                         _coconut_tre_check_0 = _written is _coconut_recursive_func_1  #279 (line in Coconut source)
                     except _coconut.NameError:  #279 (line in Coconut source)
                         _coconut_tre_check_0 = False  #279 (line in Coconut source)
-                    if _coconut_tre_check_0:  #279 (line in Coconut source)
+                    if not TYPE_CHECKING and _coconut_tre_check_0:  #279 (line in Coconut source)
                         (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(spec[0])  #279 (line in Coconut source)
                         continue  #279 (line in Coconut source)
                     else:  #279 (line in Coconut source)

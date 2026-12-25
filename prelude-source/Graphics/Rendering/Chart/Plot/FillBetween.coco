@@ -64,7 +64,9 @@ def _render[X, Y](
     ]
     filled = withFillStyle(p.style, fillPointPath(points))
     return match p.line:
-        case Just(style) if points = filled.__bind__(_ => withLineStyle(style, strokePointPath(points)))
+        case Just(style) if points = filled.__bind__(
+            _ => withLineStyle(style, strokePointPath(points))
+        )
         case _ = filled
 
 

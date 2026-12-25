@@ -53,6 +53,7 @@ data PositionRange(posRangeStart: Position, posRangeEnd: Position):
     """
     data PositionRange = PositionRange {posRangeStart :: Position, posRangeEnd :: Position}
     """
+
     def __show__(self) -> str = (
         f"{self.posRangeStart.__show__()}-{self.posRangeEnd.__show__()}"
     )

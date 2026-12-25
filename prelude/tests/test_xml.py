@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x294681ad
+# __coconut_hash__ = 0x16404bf5
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_xml.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -88,9 +93,11 @@ else:  #3 (line in Coconut source)
     try:  #3 (line in Coconut source)
         T = _coconut.typing  #3 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
 
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude")  # NOQA (every name)  #5 (line in Coconut source)
 from prelude import *  # NOQA (every name)  #5 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (every name)  #5 (line in Coconut source)
 from prelude import _coconut_op_U3e_U3d_U3e  #6 (line in Coconut source)
 from prelude import _coconut_op_U3e_U3e_U3e  #6 (line in Coconut source)
 from prelude import _coconut_op_U3c_U3e  #6 (line in Coconut source)
@@ -107,8 +114,12 @@ from prelude.Data.Conduit import _coconut_op_U2e_U7c  #13 (line in Coconut sourc
 from prelude.Data.Conduit.Attoparsec import ParseError  #14 (line in Coconut source)
 from prelude.Data.XML.Types import Name  #15 (line in Coconut source)
 from prelude.Data.XML.Types import toName  #15 (line in Coconut source)
+_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Text.XML")  # NOQA (every name)  #16 (line in Coconut source)
 from prelude.Text.XML import *  # NOQA (every name)  #16 (line in Coconut source)
+_coconut_star_import_1.finish()  # NOQA (every name)  #16 (line in Coconut source)
+_coconut_star_import_2 = _coconut_star_import(_coconut.globals(), "prelude.Text.XML.Cursor")  # NOQA (every name)  #17 (line in Coconut source)
 from prelude.Text.XML.Cursor import *  # NOQA (every name)  #17 (line in Coconut source)
+_coconut_star_import_2.finish()  # NOQA (every name)  #17 (line in Coconut source)
 from prelude.Text.XML.Cursor import _coconut_op_U24_U2f_U2f  #18 (line in Coconut source)
 from prelude.Text.XML.Cursor import _coconut_op_U26_U2f  #18 (line in Coconut source)
 from prelude.Text.XML.Cursor import _coconut_op_U26_U2f_U2f  #18 (line in Coconut source)
@@ -155,7 +166,7 @@ def test_parse() -> None:  #46 (line in Coconut source)
         {"href": '/?x=1&y="2"', "b": "AB"},  #59 (line in Coconut source)
         ["1 < ", Element("b"), "two\nlines<raw>", NodeComment("c")])  #60 (line in Coconut source)
     assert document.documentEpilogue == (MiscComment(" after "),)  #62 (line in Coconut source)
-    assert document.documentRoot.elementAttributes["b"] == "AB", _coconut_assert_msg('document.documentRoot.elementAttributes["b"] == "AB"', 'document.documentRoot.elementAttributes["b"]', document.documentRoot.elementAttributes["b"])  #63 (line in Coconut source)
+    assert document.documentRoot.elementAttributes["b"] == "AB", TYPE_CHECKING or _coconut_assert_msg('document.documentRoot.elementAttributes["b"] == "AB"', 'document.documentRoot.elementAttributes["b"]', document.documentRoot.elementAttributes["b"])  #63 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parse)  #46 (line in Coconut source)
@@ -206,7 +217,7 @@ def test_entities() -> None:  #87 (line in Coconut source)
         assert False  #95 (line in Coconut source)
     assert parseText_(PS(psDecodeEntities=decodeHtmlEntities), "<a>&nbsp;&eacute;</a>").documentRoot.elementNodes == [  #96 (line in Coconut source)
         NodeContent("\xa0é"),]  #97 (line in Coconut source)
-# an entity that has itself in it, and ones that grow
+    # an entity that has itself in it, and ones that grow
     laughs = "".join((f'<!ENTITY l{i + 1} "{f"&l{i};" * 10}">' for i in range(20)))  #100 (line in Coconut source)
     for_all = [  #101 (line in Coconut source)
         parseText(PS(), text)  #102 (line in Coconut source)
@@ -277,7 +288,7 @@ def test_encodings() -> None:  #159 (line in Coconut source)
         == [Element("a", {}, ["é€",]),] * 5)  #169 (line in Coconut source)
     assert parseLBS_(PS(), declared.encode("latin-1")).documentRoot == Element(  #171 (line in Coconut source)
         "a", {}, ["é",])  #172 (line in Coconut source)
-# the same a byte at a time
+    # the same a byte at a time
     streamed = [  #175 (line in Coconut source)
         runConduit((_coconut_op_U2e_U7c)(  #176 (line in Coconut source)
             C.yieldMany((document[i:i + 1] for i in range(len(document)))),  #177 (line in Coconut source)
@@ -392,7 +403,7 @@ def test_cursor() -> None:  #256 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cursor)  #256 (line in Coconut source)
 
 
-class Person(_coconut.typing.NamedTuple("Person", [("age", 'int'), ("name", 'str')])):  #296 (line in Coconut source)
+class Person(_coconut.NamedTuple("Person", [("age", 'int'), ("name", 'str')])):  #296 (line in Coconut source)
     __slots__ = ()  #296 (line in Coconut source)
     _coconut_is_data = True  #296 (line in Coconut source)
     __match_args__ = ('age', 'name')  #296 (line in Coconut source)
@@ -401,9 +412,9 @@ class Person(_coconut.typing.NamedTuple("Person", [("age", 'int'), ("name", 'str
     def __rmul__(self, other): return _coconut.NotImplemented  #296 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #296 (line in Coconut source)
     def __eq__(self, other):  #296 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #296 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #296 (line in Coconut source)
     def __hash__(self):  #296 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #296 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #296 (line in Coconut source)
     if not TYPE_CHECKING:  #296 (line in Coconut source)
         age: int  #296 (line in Coconut source)
         name: str  #296 (line in Coconut source)
@@ -423,109 +434,110 @@ def test_stream_parse() -> None:  #299 (line in Coconut source)
         P.requireAttr("age"),  #302 (line in Coconut source)
         lambda age: (fmap)(lambda name: Person(int(age), name), P.content))  #303 (line in Coconut source)
     parse_people = P.tagNoAttr("people", P.many(parse_person))  #305 (line in Coconut source)
-    @_coconut_tco  #306 (line in Coconut source)
-    def parse(p: T.Any, text: bytes) -> T.Any:  #306 (line in Coconut source)
-        return _coconut_tail_call_of(unIO)(  #306 (line in Coconut source)
-            runConduit((_coconut_op_U2e_U7c)(P.parseLBS(PS(), text), P.force("people required", p))))  #307 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parse, None, lambda: {"T": lambda: T, "bytes": lambda: bytes})  #306 (line in Coconut source)
+    @_coconut_tco  #307 (line in Coconut source)
+    def parse(p: T.Any, text: bytes) -> T.Any:  #307 (line in Coconut source)
+        return _coconut_tail_call_of(unIO)(  #307 (line in Coconut source)
+            runConduit((_coconut_op_U2e_U7c)(P.parseLBS(PS(), text), P.force("people required", p))))  #308 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parse, None, lambda: {"T": lambda: T, "bytes": lambda: bytes})  #307 (line in Coconut source)
 
 
-    people = (  #309 (line in Coconut source)
-        b'<?xml version="1.0"?>\n<people> <person age="25">Michael</person> <person age="2">Eliezer</person> </people>')  #310 (line in Coconut source)
-    assert parse(parse_people, people) == [Person(25, "Michael"), Person(2, "Eliezer")]  #312 (line in Coconut source)
-    err = raised(lambda: parse(parse_people, b"<nobody/>"))  #313 (line in Coconut source)
-    assert (  #314 (line in Coconut source)
-        (isinstance)(err, P.XmlException)  #315 (line in Coconut source)
-        and str(err) == "Error while parsing XML: people required")  #316 (line in Coconut source)
-    assert (  #318 (line in Coconut source)
-        (isinstance)(  #320 (line in Coconut source)
-        raised(lambda: parse(parse_people, b"<people><dog/></people>")),  #319 (line in Coconut source)
-        P.InvalidEndElement))  #320 (line in Coconut source)
-    skipping = P.tagIgnoreAttrs("people", P.manySkipping(parse_person))  #322 (line in Coconut source)
-    assert parse(skipping, b'<people x="1"><dog><cat/></dog>hi<person age="1">A</person>.</people>') == [  #323 (line in Coconut source)
-        Person(1, "A"),]  #324 (line in Coconut source)
+    people = (  #311 (line in Coconut source)
+        b'<?xml version="1.0"?>\n<people> <person age="25">Michael</person> <person age="2">Eliezer</person> </people>')  #312 (line in Coconut source)
+    assert parse(parse_people, people) == [Person(25, "Michael"), Person(2, "Eliezer")]  #314 (line in Coconut source)
+    err = raised(lambda: parse(parse_people, b"<nobody/>"))  #315 (line in Coconut source)
+    assert (  #316 (line in Coconut source)
+        (isinstance)(err, P.XmlException)  #317 (line in Coconut source)
+        and str(err) == "Error while parsing XML: people required")  #318 (line in Coconut source)
+    assert (  #320 (line in Coconut source)
+        (isinstance)(  #322 (line in Coconut source)
+        raised(lambda: parse(parse_people, b"<people><dog/></people>")),  #321 (line in Coconut source)
+        P.InvalidEndElement))  #322 (line in Coconut source)
+    skipping = P.tagIgnoreAttrs("people", P.manySkipping(parse_person))  #324 (line in Coconut source)
+    assert parse(skipping, b'<people x="1"><dog><cat/></dog>hi<person age="1">A</person>.</people>') == [  #325 (line in Coconut source)
+        Person(1, "A"),]  #326 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stream_parse)  #299 (line in Coconut source)
 
 
-def test_stream_combinators() -> None:  #328 (line in Coconut source)
-    @_coconut_tco  #329 (line in Coconut source)
-    def parse(p: T.Any, text: str) -> T.Any:  #329 (line in Coconut source)
-        return _coconut_tail_call_of(runConduitPure)((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(  #329 (line in Coconut source)
-            C.yieldMany([text,]), P.parseText(PS())), p))  #330 (line in Coconut source)
+def test_stream_combinators() -> None:  #330 (line in Coconut source)
+    @_coconut_tco  #331 (line in Coconut source)
+    def parse(p: T.Any, text: str) -> T.Any:  #331 (line in Coconut source)
+        return _coconut_tail_call_of(runConduitPure)((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(  #331 (line in Coconut source)
+            C.yieldMany([text,]), P.parseText(PS())), p))  #332 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parse, None, lambda: {"T": lambda: T, "str": lambda: str})  #329 (line in Coconut source)
-
-
-    @_coconut_tco  #332 (line in Coconut source)
-    def taken(p: T.Any, text: str) -> T.Any:  #332 (line in Coconut source)
-        return _coconut_tail_call_of(parse)((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(  #332 (line in Coconut source)
-            p, R.renderText(COMPACT)), C.fold), text)  #333 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(taken, None, lambda: {"T": lambda: T, "str": lambda: str})  #332 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parse, None, lambda: {"T": lambda: T, "str": lambda: str})  #331 (line in Coconut source)
 
 
-    either_of = P.choose(  #335 (line in Coconut source)
-        [P.tagNoAttr("a", P.content), P.tagNoAttr(P.anyOf(["b", "c"]), pure("other"))])  #336 (line in Coconut source)
-    assert [parse(either_of, text) for text in ("<a>1<!-- --> 2</a>", "<c/>", "<d/>")] == [  #338 (line in Coconut source)
-        Just("1 2"), Just("other"), nothing]  #339 (line in Coconut source)
-    assert (  #341 (line in Coconut source)
-        taken(P.takeTree("a", P.ignoreAttrs), "<a><b>1</b><a/></a>")  #342 (line in Coconut source)
-        == "<a><b>1</b><a/></a>")  #343 (line in Coconut source)
+    @_coconut_tco  #335 (line in Coconut source)
+    def taken(p: T.Any, text: str) -> T.Any:  #335 (line in Coconut source)
+        return _coconut_tail_call_of(parse)((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(  #335 (line in Coconut source)
+            p, R.renderText(COMPACT)), C.fold), text)  #336 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(taken, None, lambda: {"T": lambda: T, "str": lambda: str})  #335 (line in Coconut source)
+
+
+    either_of = P.choose(  #339 (line in Coconut source)
+        [P.tagNoAttr("a", P.content), P.tagNoAttr(P.anyOf(["b", "c"]), pure("other"))])  #340 (line in Coconut source)
+    assert [parse(either_of, text) for text in ("<a>1<!-- --> 2</a>", "<c/>", "<d/>")] == [  #342 (line in Coconut source)
+        Just("1 2"), Just("other"), nothing]  #343 (line in Coconut source)
     assert (  #345 (line in Coconut source)
-        taken(  #346 (line in Coconut source)
-            P.tagNoAttr("a", (_coconut_op_U3e_U3e_U3e)(P.ignoreTree("b", P.ignoreAttrs), P.takeAnyTreeContent)),  #347 (line in Coconut source)
-            "<a><b>1</b><c/></a>")  #348 (line in Coconut source)
-        == "<c/>")  #350 (line in Coconut source)
-    both = P.tag_(  #352 (line in Coconut source)
-        "a", (_coconut_op_U3c_U2a_U3e)(fmap(lambda x: lambda y: (x, y), P.attr("x")), P.optionalAttr("y")), lambda x: pure(x))  #353 (line in Coconut source)
-    assert parse(both, '<a y="1"/>') == Just((nothing, Just("1")))  #355 (line in Coconut source)
-    assert parse(both, '<a z="1"/>') == nothing  #356 (line in Coconut source)
-    named = P.tag(  #357 (line in Coconut source)
-        P.matching(lambda name: name.nameLocalName.startswith("h")),  #358 (line in Coconut source)
-        lambda name: pure(name),  #359 (line in Coconut source)
-        lambda name: pure(name))  #360 (line in Coconut source)
-    assert parse(named, "<h1/>") == Just(Name("h1"))  #362 (line in Coconut source)
-    assert taken(P.tagNoAttr("a", P.manyYield(P.tagNoAttr("b", (fmap)(lambda x: X.EventComment(x), P.content)))), "<a><b>1</b><b/></a>") == (  #363 (line in Coconut source)
-        "<!--1--><!---->")  #364 (line in Coconut source)
+        taken(P.takeTree("a", P.ignoreAttrs), "<a><b>1</b><a/></a>")  #346 (line in Coconut source)
+        == "<a><b>1</b><a/></a>")  #347 (line in Coconut source)
+    assert (  #349 (line in Coconut source)
+        taken(  #350 (line in Coconut source)
+            P.tagNoAttr("a", (_coconut_op_U3e_U3e_U3e)(P.ignoreTree("b", P.ignoreAttrs), P.takeAnyTreeContent)),  #351 (line in Coconut source)
+            "<a><b>1</b><c/></a>")  #352 (line in Coconut source)
+        == "<c/>")  #354 (line in Coconut source)
+    both = P.tag_(  #356 (line in Coconut source)
+        "a", (_coconut_op_U3c_U2a_U3e)(fmap(lambda x: lambda y: (x, y), P.attr("x")), P.optionalAttr("y")), lambda x: pure(x))  #357 (line in Coconut source)
+    assert parse(both, '<a y="1"/>') == Just((nothing, Just("1")))  #359 (line in Coconut source)
+    assert parse(both, '<a z="1"/>') == nothing  #360 (line in Coconut source)
+    named = P.tag(  #361 (line in Coconut source)
+        P.matching(lambda name: name.nameLocalName.startswith("h")),  #362 (line in Coconut source)
+        lambda name: pure(name),  #363 (line in Coconut source)
+        lambda name: pure(name))  #364 (line in Coconut source)
+    assert parse(named, "<h1/>") == Just(Name("h1"))  #366 (line in Coconut source)
+    assert taken(P.tagNoAttr("a", P.manyYield(P.tagNoAttr("b", (fmap)(lambda x: X.EventComment(x), P.content)))), "<a><b>1</b><b/></a>") == (  #367 (line in Coconut source)
+        "<!--1--><!---->")  #368 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stream_combinators)  #328 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stream_combinators)  #330 (line in Coconut source)
 
 
-def test_stream_render() -> None:  #368 (line in Coconut source)
-    link = R.tag(  #369 (line in Coconut source)
-        "a", (_coconut_op_U3c_U3e)(  #370 (line in Coconut source)
-        R.attr("href", "/?x=1&y=2"), R.optionalAttr("id", nothing)),  #371 (line in Coconut source)
-        R.content("1 < 2"))  #372 (line in Coconut source)
-    assert runConduitPure((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(R.document(link), R.renderText(RS())), C.fold)) == (  #374 (line in Coconut source)
-        '<?xml version="1.0" encoding="UTF-8"?><a href="/?x=1&amp;y=2">1 &lt; 2</a>')  #375 (line in Coconut source)
-    assert (  #377 (line in Coconut source)
-        runConduitPure((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(  #378 (line in Coconut source)
-            R.document(R.tag("a", mempty, pure(()))), R.renderBytes(COMPACT)), C.fold))  #379 (line in Coconut source)
-        == b"<a/>")  #381 (line in Coconut source)
+def test_stream_render() -> None:  #372 (line in Coconut source)
+    link = R.tag(  #373 (line in Coconut source)
+        "a", (_coconut_op_U3c_U3e)(  #374 (line in Coconut source)
+        R.attr("href", "/?x=1&y=2"), R.optionalAttr("id", nothing)),  #375 (line in Coconut source)
+        R.content("1 < 2"))  #376 (line in Coconut source)
+    assert runConduitPure((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(R.document(link), R.renderText(RS())), C.fold)) == (  #378 (line in Coconut source)
+        '<?xml version="1.0" encoding="UTF-8"?><a href="/?x=1&amp;y=2">1 &lt; 2</a>')  #379 (line in Coconut source)
+    assert (  #381 (line in Coconut source)
+        runConduitPure((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(  #382 (line in Coconut source)
+            R.document(R.tag("a", mempty, pure(()))), R.renderBytes(COMPACT)), C.fold))  #383 (line in Coconut source)
+        == b"<a/>")  #385 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stream_render)  #368 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stream_render)  #372 (line in Coconut source)
 
 
-def test_types() -> None:  #385 (line in Coconut source)
-    element = U.parseText_(PS(), '<a b="&c;d">1<e/>&f;</a>').documentRoot  #386 (line in Coconut source)
-    assert (X.attributeText("b", element), X.elementText(element)) == (  #387 (line in Coconut source)
-        Just("&c;d"), ["1", "&", "f", ";"])  #388 (line in Coconut source)
-    assert ((_coconut_op_U3e_U3e_U3e_U3d)(X.elementChildren(element), _coconut_partial(X.isNamed, "e"))) == [  #390 (line in Coconut source)
-        X.Element(Name("e"))._replace(elementAttributes=[], elementNodes=[]),]  #391 (line in Coconut source)
-    assert (  #393 (line in Coconut source)
-        X.hasAttribute("b", element) == [element,]  #394 (line in Coconut source)
-        and X.hasAttributeText("b", ((lambda _coconut_obj: _coconut_obj.startswith("x")) if TYPE_CHECKING else _coconut.operator.methodcaller("startswith", "x")), element) == [])  #395 (line in Coconut source)
-    assert fromXMLElement(element) == Left(frozenset({"c", "f"}))  #397 (line in Coconut source)
-    ours = root("<a b='1'>2<!--3--></a>")  #398 (line in Coconut source)
-    assert fromXMLElement(toXMLElement(ours)) == Right(ours)  #399 (line in Coconut source)
-    events = U.toEvents(U.parseText_(PS(), "<!DOCTYPE a><a>1</a>"))  #400 (line in Coconut source)
-    assert (  #401 (line in Coconut source)
-        events[1:3] == [X.EventBeginDoctype("a", nothing), X.EventEndDoctype()]  #402 (line in Coconut source)
-        and len(events) == 7)  #403 (line in Coconut source)
+def test_types() -> None:  #389 (line in Coconut source)
+    element = U.parseText_(PS(), '<a b="&c;d">1<e/>&f;</a>').documentRoot  #390 (line in Coconut source)
+    assert (X.attributeText("b", element), X.elementText(element)) == (  #391 (line in Coconut source)
+        Just("&c;d"), ["1", "&", "f", ";"])  #392 (line in Coconut source)
+    assert ((_coconut_op_U3e_U3e_U3e_U3d)(X.elementChildren(element), _coconut_partial(X.isNamed, "e"))) == [  #394 (line in Coconut source)
+        X.Element(Name("e"))._replace(elementAttributes=[], elementNodes=[]),]  #395 (line in Coconut source)
+    assert (  #397 (line in Coconut source)
+        X.hasAttribute("b", element) == [element,]  #398 (line in Coconut source)
+        and X.hasAttributeText("b", ((lambda _coconut_obj: _coconut_obj.startswith("x")) if TYPE_CHECKING else _coconut.operator.methodcaller("startswith", "x")), element) == [])  #399 (line in Coconut source)
+    assert fromXMLElement(element) == Left(frozenset({"c", "f"}))  #401 (line in Coconut source)
+    ours = root("<a b='1'>2<!--3--></a>")  #402 (line in Coconut source)
+    assert fromXMLElement(toXMLElement(ours)) == Right(ours)  #403 (line in Coconut source)
+    events = U.toEvents(U.parseText_(PS(), "<!DOCTYPE a><a>1</a>"))  #404 (line in Coconut source)
+    assert (  #405 (line in Coconut source)
+        events[1:3] == [X.EventBeginDoctype("a", nothing), X.EventEndDoctype()]  #406 (line in Coconut source)
+        and len(events) == 7)  #407 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_types)  #385 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_types)  #389 (line in Coconut source)

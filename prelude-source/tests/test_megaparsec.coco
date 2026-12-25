@@ -59,12 +59,16 @@ def shown(p: T.Any, s: T.Any, name: str = "") -> str:
 
 def fails(cases: T.Any) -> None:
     """Checks the error of each (parser, input, error, rest of the input)."""
-    assert [(prs(p, s), rest(p, s)) for p, s, _, _ in cases] == [(e, left) for _, _, e, left in cases]
+    assert [(prs(p, s), rest(p, s)) for p, s, _, _ in cases] == [
+        (e, left) for _, _, e, left in cases
+    ]
 
 
 def parses(cases: T.Any) -> None:
     """Checks the result of each (parser, input, result, rest of the input)."""
-    assert [(prs(p, s), rest(p, s)) for p, s, _, _ in cases] == [(x, left) for _, _, x, left in cases]
+    assert [(prs(p, s), rest(p, s)) for p, s, _, _ in cases] == [
+        (x, left) for _, _, x, left in cases
+    ]
 
 
 a_or_ba: T.Any = char("a") <|> (char("b") *> char("a"))
@@ -376,6 +380,7 @@ def test_combinators() -> None:
     def count_down(i: int) -> T.Any = (
         asParsec(pure(0)) if i == 0 else x.__bind__(_ => count_down(i - 1))
     )
+
     assert prs(count_down(n), "x" * n) == 0
 
 
@@ -431,30 +436,81 @@ def message(s: T.Any, *errors: T.Any) -> str =
 def test_error_messages() -> None:
     x = etok("x")
     cases = [
-        (message("", err(0, none)), "1:1:\n  |\n1 | <empty line>\n  | ^\nunknown parse error\n"),
-        (message("\tsomething", err(1, utok("s") <> x)), "1:9:\n  |\n1 |         something\n  |         ^\nunexpected 's'\nexpecting 'x'\n"),
-        (message("abc\x01def\x01ghi", err(4, utok("d") <> x)), "1:4:\n  |\n1 | abc\x01def\x01ghi\n  |    ^\nunexpected 'd'\nexpecting 'x'\n"),
-        (message("日本\tx", err(3, utok("x") <> etok("d"))), "1:9:\n  |\n1 | 日本    x\n  |         ^\nunexpected 'x'\nexpecting 'd'\n"),
-        (message(b"\xad" * 8 + b"x", err(8, utok(b"x") <> etok(b"d"))), "1:1:\n  |\n1 | " + "\xad" * 8 + "x\n  | ^\nunexpected 'x'\nexpecting 'd'\n"),
-        (message("abc\n", err(3, utok("\n") <> elabel("end of line"))), "1:4:\n  |\n1 | abc\n  |    ^\nunexpected newline\nexpecting end of line\n"),
-        (message("\tfoobar", err(1, utoks("foo") <> utoks("rar"))), "1:9:\n  |\n1 |         foobar\n  |         ^^^\nunexpected \"rar\"\n"),
-        (message("\tfoobar", errFancy(1, fancy(ErrorCustom(CustomErr(5))))), "1:9:\n  |\n1 |         foobar\n  |         ^^^^^\ncustom thing\n"),
-        (message("foobar\n", err(4, utoks("foobar") <> etoks("foobar"))), "1:5:\n  |\n1 | foobar\n  |     ^^^\nunexpected \"foobar\"\nexpecting \"foobar\"\n"),
-        (message("", err(3, ueof <> x)), "1:1:\n  |\n1 | <empty line>\n  | ^\nunexpected end of input\nexpecting 'x'\n"),
-        (message("구구 이면", err(3, utok("이") <> etok("구"))), "1:6:\n  |\n1 | 구구 이면\n  |      ^^\nunexpected '이'\nexpecting '구'\n"),
         (
-            message("something\ngood\n", err(2, utok("m") <> x), err(10, utok("g") <> etok("y"))),
+            message("", err(0, none)),
+            "1:1:\n  |\n1 | <empty line>\n  | ^\nunknown parse error\n",
+        ),
+        (
+            message("\tsomething", err(1, utok("s") <> x)),
+            "1:9:\n  |\n1 |         something\n  |         ^\nunexpected 's'\nexpecting 'x'\n",
+        ),
+        (
+            message("abc\x01def\x01ghi", err(4, utok("d") <> x)),
+            "1:4:\n  |\n1 | abc\x01def\x01ghi\n  |    ^\nunexpected 'd'\nexpecting 'x'\n",
+        ),
+        (
+            message("日本\tx", err(3, utok("x") <> etok("d"))),
+            "1:9:\n  |\n1 | 日本    x\n  |         ^\nunexpected 'x'\nexpecting 'd'\n",
+        ),
+        (
+            message(b"\xad" * 8 + b"x", err(8, utok(b"x") <> etok(b"d"))),
+            "1:1:\n  |\n1 | " + "\xad" * 8 + "x\n  | ^\nunexpected 'x'\nexpecting 'd'\n",
+        ),
+        (
+            message("abc\n", err(3, utok("\n") <> elabel("end of line"))),
+            "1:4:\n  |\n1 | abc\n  |    ^\nunexpected newline\nexpecting end of line\n",
+        ),
+        (
+            message("\tfoobar", err(1, utoks("foo") <> utoks("rar"))),
+            "1:9:\n  |\n1 |         foobar\n  |         ^^^\nunexpected \"rar\"\n",
+        ),
+        (
+            message("\tfoobar", errFancy(1, fancy(ErrorCustom(CustomErr(5))))),
+            "1:9:\n  |\n1 |         foobar\n  |         ^^^^^\ncustom thing\n",
+        ),
+        (
+            message("foobar\n", err(4, utoks("foobar") <> etoks("foobar"))),
+            "1:5:\n  |\n1 | foobar\n  |     ^^^\nunexpected \"foobar\"\nexpecting \"foobar\"\n",
+        ),
+        (
+            message("", err(3, ueof <> x)),
+            "1:1:\n  |\n1 | <empty line>\n  | ^\nunexpected end of input\nexpecting 'x'\n",
+        ),
+        (
+            message("구구 이면", err(3, utok("이") <> etok("구"))),
+            "1:6:\n  |\n1 | 구구 이면\n  |      ^^\nunexpected '이'\nexpecting '구'\n",
+        ),
+        (
+            message(
+                "something\ngood\n",
+                err(2, utok("m") <> x),
+                err(10, utok("g") <> etok("y")),
+            ),
             "1:3:\n  |\n1 | something\n  |   ^\nunexpected 'm'\nexpecting 'x'\n\n2:1:\n  |\n2 | good\n  | ^\nunexpected 'g'\nexpecting 'y'\n",
         ),
         (parseErrorPretty(none <> err(0, none)), "offset=0:\nunknown parse error\n"),
-        (str(err(0, utoks("foo") <> etoks("bar") <> etoks("baz"))), 'offset=0:\nunexpected "foo"\nexpecting "bar" or "baz"\n'),
-        (parseErrorPretty(errFancy(0, fancy(ErrorFail("foo")) <> fancy(ErrorFail("bar")))), "offset=0:\nbar\nfoo\n"),
+        (
+            str(err(0, utoks("foo") <> etoks("bar") <> etoks("baz"))),
+            'offset=0:\nunexpected "foo"\nexpecting "bar" or "baz"\n',
+        ),
+        (
+            parseErrorPretty(
+                errFancy(0, fancy(ErrorFail("foo")) <> fancy(ErrorFail("bar")))
+            ),
+            "offset=0:\nbar\nfoo\n",
+        ),
         (parseErrorTextPretty(errFancy(0, none <> fancy(ErrorFail("x")))), "x\n"),
-        (parseErrorTextPretty(FancyError(0, frozenset())), "unknown fancy parse error\n"),
+        (
+            parseErrorTextPretty(FancyError(0, frozenset())),
+            "unknown fancy parse error\n",
+        ),
         (showErrorItem(Tokens("\r\n")), "crlf newline"),
         (showErrorItem(Tokens("a\tb")), '"a<tab>b"'),
         (showErrorItem(Tokens(" ")), "space"),
-        (parseErrorTextPretty(err(0, elabel("a") <> elabel("b") <> elabel("c"))), "expecting a, b, or c\n"),
+        (
+            parseErrorTextPretty(err(0, elabel("a") <> elabel("b") <> elabel("c"))),
+            "expecting a, b, or c\n",
+        ),
     ]
     assert [actual for actual, _ in cases] == [expected for _, expected in cases]
     # the prefix of the line is still known when a second error is on it
@@ -616,12 +672,30 @@ data Word(text: str, column: int):
 
 def test_debug(capsys: T.Any) -> None:
     cases = [
-        (dbg("char", char("a")), "ab", "char> IN: \"ab\"\nchar> MATCH (COK): 'a'\nchar> VALUE: \"a\"\nchar> HINTS: []\n\n"),
-        (dbg("a or b", \optional(char("a") <|> char("b"))), "", "a or b> IN: <EMPTY>\na or b> MATCH (EOK): <EMPTY>\na or b> VALUE: Nothing\na or b> HINTS: ['a','b']\n\n"),
-        (dbg("chars", char("a") *> char("c")), "abc", "chars> IN: \"abc\"\nchars> MATCH (CERR): 'a'\nchars> ERROR:\nchars> offset=1:\nchars> unexpected 'b'\nchars> expecting 'c'\n\n"),
-        (dbg_("p", asParsec(pure(1))), "x", "p> IN: 'x'\np> MATCH (EOK): <EMPTY>\np> VALUE: NOT SHOWN\np> HINTS: []\n\n"),
+        (
+            dbg("char", char("a")),
+            "ab",
+            "char> IN: \"ab\"\nchar> MATCH (COK): 'a'\nchar> VALUE: \"a\"\nchar> HINTS: []\n\n",
+        ),
+        (
+            dbg("a or b", \optional(char("a") <|> char("b"))),
+            "",
+            "a or b> IN: <EMPTY>\na or b> MATCH (EOK): <EMPTY>\na or b> VALUE: Nothing\na or b> HINTS: ['a','b']\n\n",
+        ),
+        (
+            dbg("chars", char("a") *> char("c")),
+            "abc",
+            "chars> IN: \"abc\"\nchars> MATCH (CERR): 'a'\nchars> ERROR:\nchars> offset=1:\nchars> unexpected 'b'\nchars> expecting 'c'\n\n",
+        ),
+        (
+            dbg_("p", asParsec(pure(1))),
+            "x",
+            "p> IN: 'x'\np> MATCH (EOK): <EMPTY>\np> VALUE: NOT SHOWN\np> HINTS: []\n\n",
+        ),
     ]
-    assert [(parse(p, "", s), capsys.readouterr().err)[1] for p, s, _ in cases] == [e for _, _, e in cases]
+    assert [(parse(p, "", s), capsys.readouterr().err)[1] for p, s, _ in cases] == [
+        e for _, _, e in cases
+    ]
 
 
 def test_do_notation_and_transformers() -> None:

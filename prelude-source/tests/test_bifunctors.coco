@@ -290,7 +290,12 @@ def test_choose() -> None:
     p = choose(_split, Predicate((.>0)), Predicate(is_word))
     assert [p(x) for x in (1, -1, "a", "1")] == [True, False, True, False]
     c = chosen(defaultComparison, defaultComparison)
-    cases = [(Left(1), Left(2)), (Left(3), Right(0)), (Right(0), Left(3)), (Right(2), Right(1))]
+    cases = [
+        (Left(1), Left(2)),
+        (Left(3), Right(0)),
+        (Right(0), Left(3)),
+        (Right(2), Right(1)),
+    ]
     assert [c(x, y) for x, y in cases] == [LT(), LT(), GT(), GT()]
     e = chosen(defaultEquivalence, defaultEquivalence)
     assert e(Left(1), Left(1)) and not e(Left(1), Right(1)) and e(Right(1), Right(1))

@@ -174,7 +174,9 @@ async def outputPicture(context: DisplayContext, pic: Picture) -> IO[Unit]:
     state = await readIORef(output.assumedStateRef)
     ops = displayOpsForPic(pic, context.contextRegion)
     before: DisplayOps = match state.prevOutputOps:
-        case Just(shown) if len(shown) == len(ops) and _across(shown) == _across(ops) = shown
+        case Just(shown) if len(shown) == len(ops) and _across(shown) == _across(ops) = (
+            shown
+        )
         case _ = ()
     rows = [
         _row(links, context, y, row) for y, row in enumerate(ops)

@@ -71,7 +71,9 @@ def test_parses() -> None:
         "a &lt; b": "<html>a &lt; b</html>",
         "": "<html/>",
     }
-    assert {html: parseLT(html) for html in cases} == {html: _xml(xml) for html, xml in cases.items()}
+    assert {html: parseLT(html) for html in cases} == {
+        html: _xml(xml) for html, xml in cases.items()
+    }
     page = "<html><head><title>foo</title></head><body><p>Hello World</p></body></html>"
     doctype = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "x">\n'
     assert parseLBS((doctype + page).encode()) == parseLT(page) == _xml(page)

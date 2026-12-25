@@ -303,9 +303,11 @@ def test_stream_parse() -> None:
         age => P.content |> fmap$(name => Person(int(age), name)),
     )
     parse_people = P.tagNoAttr("people", P.many(parse_person))
+
     def parse(p: T.Any, text: bytes) -> T.Any = unIO(
         runConduit(P.parseLBS(PS(), text) .| P.force("people required", p))
     )
+
     people = (
         b'<?xml version="1.0"?>\n<people> <person age="25">Michael</person> <person age="2">Eliezer</person> </people>'
     )
@@ -329,9 +331,11 @@ def test_stream_combinators() -> None:
     def parse(p: T.Any, text: str) -> T.Any = runConduitPure(
         C.yieldMany([text]) .| P.parseText(PS()) .| p
     )
+
     def taken(p: T.Any, text: str) -> T.Any = parse(
         p .| R.renderText(COMPACT) .| C.fold, text
     )
+
     either_of = P.choose(
         [P.tagNoAttr("a", P.content), P.tagNoAttr(P.anyOf(["b", "c"]), pure("other"))]
     )

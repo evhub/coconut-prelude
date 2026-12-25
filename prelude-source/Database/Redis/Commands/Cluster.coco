@@ -222,6 +222,7 @@ data ClusterSlotsResponse(clusterSlotsResponseEntries: ClusterSlotsResponseEntry
     """
     data ClusterSlotsResponse = ClusterSlotsResponse {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, ClusterSlotsResponse] = (
         decode(type ClusterSlotsResponseEntry[], r) |> fmap$(ClusterSlotsResponse)
@@ -309,6 +310,7 @@ union ClusterSlotStatsQuery:
         ClusterSlotStatsOrderBy ClusterSlotStatsMetric ClusterSlotStatsOrderByOpts
     """
     data ClusterSlotStatsSlotsRange(start: int, end: int)
+
     data ClusterSlotStatsOrderBy(
         metric: ClusterSlotStatsMetric,
         opts: ClusterSlotStatsOrderByOpts,
@@ -321,6 +323,7 @@ data ClusterSlotStatsResponse(
     """
     data ClusterSlotStatsResponse = ClusterSlotStatsResponse {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, ClusterSlotStatsResponse] = (
         decode(type ClusterSlotStatsResponseEntry[], r)
@@ -481,6 +484,7 @@ data ClusterMigrationStatusResponse(clusterMigrationStatusTasks: ClusterMigratio
     """
     data ClusterMigrationStatusResponse = ClusterMigrationStatusResponse {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, ClusterMigrationStatusResponse] = (
         decode(type ClusterMigrationTask[], r) |> fmap$(ClusterMigrationStatusResponse)

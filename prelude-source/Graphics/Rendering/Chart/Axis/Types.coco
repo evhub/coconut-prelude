@@ -352,7 +352,9 @@ def _mapping[X](axis: AxisT[X], size: RectSize) -> _Mapping[X]:
     y_of = def (p: Point) => ad.tropweiv(up, p.y)
     return match axis.edge:
         case E_Top() = _Mapping(Point(0, h), Point(w, h), Vector(0, 1), x_at(h), x_of)
-        case E_Bottom() = _Mapping(Point(0, 0), Point(w, 0), Vector(0, -1), x_at(0), x_of)
+        case E_Bottom() = _Mapping(
+            Point(0, 0), Point(w, 0), Vector(0, -1), x_at(0), x_of
+        )
         case E_Left() = _Mapping(Point(w, h), Point(w, 0), Vector(1, 0), y_at(w), y_of)
         case E_Right() = _Mapping(Point(0, h), Point(0, 0), Vector(-1, 0), y_at(0), y_of)
 

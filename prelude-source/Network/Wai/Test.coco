@@ -267,7 +267,10 @@ def assertContentType(content_type: bytes | str, res: SResponse) -> Session[Unit
     -- (whatever's after a semicolon in either of them doesn't count)
     """
     match lookup(hContentType, res.simpleHeaders):
-        case Nothing() = _assert(False, () => f"Expected content type {_to_bytes(content_type)}, but no content type provided")
+        case Nothing() = _assert(
+            False,
+            () => f"Expected content type {_to_bytes(content_type)}, but no content type provided",
+        )
         case Just(actual) = _assert(
             _to_bytes(content_type).split(b";")[0] == actual.split(b";")[0],
             () => f"Expected content type {_to_bytes(content_type)}, but received {actual}",
@@ -299,8 +302,13 @@ def assertHeader(name: T.Any, value: bytes, res: SResponse) -> Session[Unit] =
     assertHeader :: HasCallStack => CI ByteString -> ByteString -> SResponse -> Session ()
     """
     match lookup(_header_name(name), res.simpleHeaders):
-        case Nothing() = _assert(False, () => f"Expected header {name} to be {value}, but it was not present")
-        case Just(actual) = _assert(actual == value, () => f"Expected header {name} to be {value}, but received {actual}")
+        case Nothing() = _assert(
+            False, () => f"Expected header {name} to be {value}, but it was not present"
+        )
+        case Just(actual) = _assert(
+            actual == value,
+            () => f"Expected header {name} to be {value}, but received {actual}",
+        )
 
 
 def assertNoHeader(name: T.Any, res: SResponse) -> Session[Unit] =
@@ -309,7 +317,9 @@ def assertNoHeader(name: T.Any, res: SResponse) -> Session[Unit] =
     """
     match lookup(_header_name(name), res.simpleHeaders):
         case Nothing() = _assert(True, () => "")
-        case Just(actual) = _assert(False, () => f"Unexpected header {name} containing {actual}")
+        case Just(actual) = _assert(
+            False, () => f"Unexpected header {name} containing {actual}"
+        )
 
 
 def assertClientCookieExists(message: str, name: bytes) -> Session[Unit] =

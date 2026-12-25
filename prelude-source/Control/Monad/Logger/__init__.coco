@@ -162,6 +162,7 @@ class MonadLogger(T.Protocol):
         monadLoggerLog :: ToLogStr msg => Loc -> LogSource -> LogLevel -> msg -> m ()
     -- a transformer without the method logs in its inner monad
     """
+
     @staticmethod
     def __monadLoggerLog__(
         loc: SrcLoc,

@@ -179,6 +179,8 @@ def Capture[A](name: str, tp: TypeForm[A]) -> CaptureOf[(A;), (A;)] =
 
 @T.overload
 def Capture_[A](mods: (T.Type[Strict] | T.Type[Required] | Description)[], name: str, tp: TypeForm[A]) -> CaptureOf[(A;), (A;)]: ...  # pyright: ignore[reportOverlappingOverload]
+
+
 @T.overload
 def Capture_[A](
     mods: (T.Type[Lenient] | T.Type[Required] | Description)[],
@@ -229,18 +231,24 @@ def QueryParam[A](name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[A];), (Mayb
 
 @T.overload
 def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict] | Description)[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
+
+
 @T.overload
 def QueryParam_[A](
     mods: (T.Type[Required] | T.Type[Strict] | Description)[],
     name: str,
     tp: TypeForm[A],
 ) -> QueryParamOf[(A;), (A;)]: ...
+
+
 @T.overload
 def QueryParam_[A](
     mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient] | Description)[],
     name: str,
     tp: TypeForm[A],
 ) -> QueryParamOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
+
+
 @T.overload
 def QueryParam_[A](
     mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient] | Description)[],
@@ -304,18 +312,24 @@ def Header[A](name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)] 
 
 @T.overload
 def Header_[A](mods: (T.Type[Optional] | T.Type[Strict] | Description)[], name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
+
+
 @T.overload
 def Header_[A](
     mods: (T.Type[Required] | T.Type[Strict] | Description)[],
     name: str,
     tp: TypeForm[A],
 ) -> HeaderOf[(A;), (A;)]: ...
+
+
 @T.overload
 def Header_[A](
     mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient] | Description)[],
     name: str,
     tp: TypeForm[A],
 ) -> HeaderOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
+
+
 @T.overload
 def Header_[A](
     mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient] | Description)[],
@@ -362,6 +376,8 @@ case def ReqBody[A]:
 
 @T.overload
 def ReqBody_[A](mods: (T.Type[Strict] | T.Type[Required] | Description)[], ctypes: ContentTypes, tp: TypeForm[A]) -> ReqBodyOf[(A;), (A;)]: ...  # pyright: ignore[reportOverlappingOverload]
+
+
 @T.overload
 def ReqBody_[A](
     mods: (T.Type[Lenient] | T.Type[Required] | Description)[],

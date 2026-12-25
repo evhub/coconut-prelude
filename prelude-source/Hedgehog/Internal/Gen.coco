@@ -122,6 +122,7 @@ data _Applied(steps: T.Tuple[T.Any, ...]):
     step is a function to apply to the result so far, or None to apply the
     result to the next value.
     """
+
     def __call__(self, nodes: T.List[Node[T.Any]]) -> Node[T.Any] = _Tree.zipNodes(
         self.of_values, nodes
     )

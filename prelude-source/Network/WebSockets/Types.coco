@@ -36,6 +36,7 @@ union Message:
     -- the bools are bits that are reserved for extensions of the protocol
     """
     data Control(message: ControlMessage)
+
     data Data(
         message: DataMessage,
         rsv1: bool = False,

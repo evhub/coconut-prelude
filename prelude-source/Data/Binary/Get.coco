@@ -274,7 +274,9 @@ def _start(m: Get[T.Any], bs: bytes, offset: int, done: bool) -> Decoder =
 def _finished(decoder: Decoder) -> (bytes; int; T.Any) =
     match decoder:
         case Done(rest, offset, x) = (rest, offset, x)
-        case Fail(_, offset, msg) = error(f"Data.Binary.Get.runGet at position {offset}: {msg}")
+        case Fail(_, offset, msg) = error(
+            f"Data.Binary.Get.runGet at position {offset}: {msg}"
+        )
         case Partial(_) = error("Data.Binary.Get: a finished decoder needed more input")
 
 

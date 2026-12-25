@@ -517,7 +517,9 @@ def _map_entry(
     entry: (T.Any; T.Any),
 ) -> (T.Any; TOML) =
     match keys.backward(entry[0]):
-        case Right(k) = (done[0], _written(valCodec(k), entry[1]).unTomlState(done[1])[1])
+        case Right(k) = (
+            done[0], _written(valCodec(k), entry[1]).unTomlState(done[1])[1]
+        )
         case Left(_) = (nothing, done[1])
 
 

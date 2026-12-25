@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x29298a2e
+# __coconut_hash__ = 0x138024b0
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_hakyll.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -37,8 +37,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -52,7 +57,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -98,13 +103,15 @@ else:  #13 (line in Coconut source)
     try:  #13 (line in Coconut source)
         T = _coconut.typing  #13 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #13 (line in Coconut source)
 import urllib.request as _request  #14 (line in Coconut source)
 from http.client import HTTPException as _HTTPException  #15 (line in Coconut source)
 
 import pytest  #17 (line in Coconut source)
 
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude")  #19 (line in Coconut source)
 from prelude import *  #19 (line in Coconut source)
+_coconut_star_import_0.finish()  #19 (line in Coconut source)
 from prelude import _coconut_op_U3c_U3e  #20 (line in Coconut source)
 from prelude import _coconut_op_U3c_U7c_U3e  #20 (line in Coconut source)
 from prelude import _coconut_op_U3e_U3e_U3e_U3d  #20 (line in Coconut source)
@@ -122,7 +129,9 @@ from prelude.Data.IORef import readIORef  #29 (line in Coconut source)
 from prelude.Data.IORef import writeIORef  #29 (line in Coconut source)
 from prelude.Data.Maybe import fromJust  #30 (line in Coconut source)
 from prelude.Data.Maybe import fromMaybe  #30 (line in Coconut source)
+_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Hakyll")  #31 (line in Coconut source)
 from prelude.Hakyll import *  #31 (line in Coconut source)
+_coconut_star_import_1.finish()  #31 (line in Coconut source)
 from prelude.Hakyll import _coconut_op_U2e_U26_U26_U2e  #32 (line in Coconut source)
 from prelude.Hakyll import _coconut_op_U2e_U7c_U7c_U2e  #32 (line in Coconut source)
 from prelude.Hakyll.Core.Compiler.Internal import CompilerDone  #33 (line in Coconut source)
@@ -162,9 +171,9 @@ from prelude.tests.helpers import raised  #65 (line in Coconut source)
 from prelude.System.Exit import ExitFailure  #66 (line in Coconut source)
 from prelude.System.Exit import ExitSuccess  #66 (line in Coconut source)
 from prelude.Text.HTML.TagSoup import TagOpen  #67 (line in Coconut source)
-from prelude.Hakyll import Commands  #68 (line in Coconut source)
-from prelude.Hakyll.Core import Logger  #69 (line in Coconut source)
-from prelude.Hakyll.Core import Runtime  #70 (line in Coconut source)
+import prelude.Hakyll.Commands as Commands  #68 (line in Coconut source)
+import prelude.Hakyll.Core.Logger as Logger  #69 (line in Coconut source)
+import prelude.Hakyll.Core.Runtime as Runtime  #70 (line in Coconut source)
 import prelude.Hakyll.Core.Store as Stores  #71 (line in Coconut source)
 
 
@@ -660,7 +669,7 @@ def test_parse_page() -> None:  #509 (line in Coconut source)
     long_metadata, long_body = _parsed_page(  #512 (line in Coconut source)
         "---\ndescription: A long description that would look better if it\n"  #513 (line in Coconut source)
         + "             spanned multiple lines and was indented\n---\nHello I am dog\n")  #514 (line in Coconut source)
-    assert long_body == "Hello I am dog\n", _coconut_assert_msg('long_body == "Hello I am dog\\n"', 'long_body', long_body)  #516 (line in Coconut source)
+    assert long_body == "Hello I am dog\n", TYPE_CHECKING or _coconut_assert_msg('long_body == "Hello I am dog\\n"', 'long_body', long_body)  #516 (line in Coconut source)
     assert lookupString("description", long_metadata) == Just(  #517 (line in Coconut source)
         "A long description that would look better if it spanned multiple lines and was indented")  #518 (line in Coconut source)
 
@@ -1054,10 +1063,10 @@ def test_feeds() -> None:  #876 (line in Coconut source)
     assert (isinstance)(bad, CompilerError)  #878 (line in Coconut source)
     assert "Generated feed contains invalid XML" in compilerErrorMessages(bad.errors)[0]  #879 (line in Coconut source)
     rss = _with_url(_feed(renderRss, "valid xml")).value.itemBody  #880 (line in Coconut source)
-    assert "<pubDate>Mon, 22 Oct 2012 14:35:24 UT</pubDate>" in rss, _coconut_assert_msg('"<pubDate>Mon, 22 Oct 2012 14:35:24 UT</pubDate>" in rss', 'rss', rss)  #881 (line in Coconut source)
-    assert "<guid>example.org/example.md</guid>" in rss, _coconut_assert_msg('"<guid>example.org/example.md</guid>" in rss', 'rss', rss)  #882 (line in Coconut source)
+    assert "<pubDate>Mon, 22 Oct 2012 14:35:24 UT</pubDate>" in rss, TYPE_CHECKING or _coconut_assert_msg('"<pubDate>Mon, 22 Oct 2012 14:35:24 UT</pubDate>" in rss', 'rss', rss)  #881 (line in Coconut source)
+    assert "<guid>example.org/example.md</guid>" in rss, TYPE_CHECKING or _coconut_assert_msg('"<guid>example.org/example.md</guid>" in rss', 'rss', rss)  #882 (line in Coconut source)
     atom = _with_url(_feed(renderAtom, "valid xml")).value.itemBody  #883 (line in Coconut source)
-    assert "<published>2012-10-22T14:35:24Z</published>" in atom, _coconut_assert_msg('"<published>2012-10-22T14:35:24Z</published>" in atom', 'atom', atom)  #884 (line in Coconut source)
+    assert "<published>2012-10-22T14:35:24Z</published>" in atom, TYPE_CHECKING or _coconut_assert_msg('"<published>2012-10-22T14:35:24Z</published>" in atom', 'atom', atom)  #884 (line in Coconut source)
     json = _with_url(renderJson(  #885 (line in Coconut source)
         _FEED._replace(feedAuthorEmail="a@example.org"), (_coconut_op_U3c_U3e)(  #886 (line in Coconut source)
         constField("description", 'a "b"\n'), defaultContext),  #887 (line in Coconut source)
@@ -1092,8 +1101,8 @@ def test_meta_fields() -> None:  #895 (line in Coconut source)
         "headline": "</script>",  #914 (line in Coconut source)
         "datePublished": "2012-10-22T14:35:24"}  #915 (line in Coconut source)
     embedded = _done("example.md", _filled('$jsonld("embed")$', jsonld))  #917 (line in Coconut source)
-    assert embedded == f'<script type="application/ld+json">{raw}</script>', _coconut_assert_msg('embedded == f\'<script type="application/ld+json">{raw}</script>\'', 'embedded', embedded)  #918 (line in Coconut source)
-    assert "</script>" not in raw, _coconut_assert_msg('"</script>" not in raw', 'raw', raw)  #919 (line in Coconut source)
+    assert embedded == f'<script type="application/ld+json">{raw}</script>', TYPE_CHECKING or _coconut_assert_msg('embedded == f\'<script type="application/ld+json">{raw}</script>\'', 'embedded', embedded)  #918 (line in Coconut source)
+    assert "</script>" not in raw, TYPE_CHECKING or _coconut_assert_msg('"</script>" not in raw', 'raw', raw)  #919 (line in Coconut source)
     assert "invalid argument" in _errors("example.md", _filled('$jsonld("x")$', jsonld))[  #920 (line in Coconut source)
         0]  #921 (line in Coconut source)
 
@@ -1163,9 +1172,9 @@ def test_markdown() -> None:  #979 (line in Coconut source)
         "a.md",  #981 (line in Coconut source)
         "# A *title*\n\n\"Quoted\" -- ~~gone~~ H~2~O^[note]^\n\n| a | b |\n|---|---|\n| 1 | 2 |\n")  #982 (line in Coconut source)
     html = _done("a.md", markdownCompiler).itemBody  #984 (line in Coconut source)
-    assert '<h1 id="a-title">A <em>title</em></h1>' in html, _coconut_assert_msg('\'<h1 id="a-title">A <em>title</em></h1>\' in html', 'html', html)  #985 (line in Coconut source)
-    assert "“Quoted” – <del>gone</del>" in html, _coconut_assert_msg('"\u201cQuoted\u201d \u2013 <del>gone</del>" in html', 'html', html)  #986 (line in Coconut source)
-    assert "<td>1</td>" in html, _coconut_assert_msg('"<td>1</td>" in html', 'html', html)  #987 (line in Coconut source)
+    assert '<h1 id="a-title">A <em>title</em></h1>' in html, TYPE_CHECKING or _coconut_assert_msg('\'<h1 id="a-title">A <em>title</em></h1>\' in html', 'html', html)  #985 (line in Coconut source)
+    assert "“Quoted” – <del>gone</del>" in html, TYPE_CHECKING or _coconut_assert_msg('"\u201cQuoted\u201d \u2013 <del>gone</del>" in html', 'html', html)  #986 (line in Coconut source)
+    assert "<td>1</td>" in html, TYPE_CHECKING or _coconut_assert_msg('"<td>1</td>" in html', 'html', html)  #987 (line in Coconut source)
     _write_file("a.html", "<p>as it is")  #988 (line in Coconut source)
     assert _done("a.html", markdownCompiler).itemBody == "<p>as it is"  #989 (line in Coconut source)
     assert "I don't know how to read" in _errors("images/favicon.ico", markdownCompiler)[  #990 (line in Coconut source)
@@ -1255,9 +1264,9 @@ def test_run() -> None:  #1045 (line in Coconut source)
     assert _site("example.html") == "<p>This is an example.</p>"  #1073 (line in Coconut source)
     assert _site("bodies.txt").splitlines()[0] == "This is an example."  #1074 (line in Coconut source)
     assert _site("partial.html.out") == _FILES["partial.html.out"]  #1075 (line in Coconut source)
-# nothing has changed
+    # nothing has changed
     assert _made(_run(rules)[1]) == []  #1077 (line in Coconut source)
-# only what depends on a file is made again
+    # only what depends on a file is made again
     _write_file("partial-helper.html", "changed $body$")  #1079 (line in Coconut source)
     assert _made(_run(rules)[1]) == ["partial-helper.html", "partial.html.out"]  #1080 (line in Coconut source)
     assert "changed This is an example." in _site("partial.html.out")  #1081 (line in Coconut source)
@@ -1429,9 +1438,9 @@ class _Unwritable(_coconut.collections.namedtuple("_Unwritable", ())):  #1209 (l
     def __rmul__(self, other): return _coconut.NotImplemented  #1209 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #1209 (line in Coconut source)
     def __eq__(self, other):  #1209 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #1209 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #1209 (line in Coconut source)
     def __hash__(self):  #1209 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #1209 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #1209 (line in Coconut source)
     if not TYPE_CHECKING:  #1209 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #1209 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #1209 (line in Coconut source)
@@ -1601,109 +1610,110 @@ def test_tmp_files() -> None:  #1328 (line in Coconut source)
 
 # The program
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tmp_files)  #1328 (line in Coconut source)
 
 
-def _command(*args: str) -> Options:  #1342 (line in Coconut source)
-    return T.cast(  #1342 (line in Coconut source)
-        T.Any, defaultParserPure(_CONFIG, args)  #1343 (line in Coconut source)
-        ).value  #1344 (line in Coconut source)
+def _command(*args: str) -> Options:  #1343 (line in Coconut source)
+    return T.cast(  #1343 (line in Coconut source)
+        T.Any, defaultParserPure(_CONFIG, args)  #1344 (line in Coconut source)
+        ).value  #1345 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_command)  #1342 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_command)  #1343 (line in Coconut source)
 
 
-def test_command_line() -> None:  #1347 (line in Coconut source)
-    assert _command("build") == Options(False, Build(RunModeNormal()))  #1348 (line in Coconut source)
-    assert _command("-v", "build", "--dry-run") == Options(  #1349 (line in Coconut source)
-        True, Build(RunModePrintOutOfDate()))  #1350 (line in Coconut source)
-    assert _command("check", "--internal-links") == Options(False, Check(True))  #1352 (line in Coconut source)
-    assert _command("watch", "--port", "8001", "--no-server").optCommand == Watch(  #1353 (line in Coconut source)
-        "127.0.0.1", 8001, True)  #1354 (line in Coconut source)
-    assert _command("server", "--host", "0.0.0.0").optCommand == Server("0.0.0.0", 8000)  #1356 (line in Coconut source)
+def test_command_line() -> None:  #1348 (line in Coconut source)
+    assert _command("build") == Options(False, Build(RunModeNormal()))  #1349 (line in Coconut source)
+    assert _command("-v", "build", "--dry-run") == Options(  #1350 (line in Coconut source)
+        True, Build(RunModePrintOutOfDate()))  #1351 (line in Coconut source)
+    assert _command("check", "--internal-links") == Options(False, Check(True))  #1353 (line in Coconut source)
+    assert _command("watch", "--port", "8001", "--no-server").optCommand == Watch(  #1354 (line in Coconut source)
+        "127.0.0.1", 8001, True)  #1355 (line in Coconut source)
+    assert _command("server", "--host", "0.0.0.0").optCommand == Server("0.0.0.0", 8000)  #1357 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_command_line)  #1347 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_command_line)  #1348 (line in Coconut source)
 
 
-def _main(*args: str, rules: T.Any=pure(())) -> (_coconut.typing.Tuple[T.Any, str]):  #1359 (line in Coconut source)
-    with _contextlib.redirect_stdout(_io.StringIO()) as out:  #1360 (line in Coconut source)
-        code = unIO(hakyllWithExitCodeAndArgs(_CONFIG, _command(*args), rules))  #1361 (line in Coconut source)
-    return code, out.getvalue()  #1362 (line in Coconut source)
+def _main(*args: str, rules: T.Any=pure(())) -> (_coconut.typing.Tuple[T.Any, str]):  #1360 (line in Coconut source)
+    with _contextlib.redirect_stdout(_io.StringIO()) as out:  #1361 (line in Coconut source)
+        code = unIO(hakyllWithExitCodeAndArgs(_CONFIG, _command(*args), rules))  #1362 (line in Coconut source)
+    return code, out.getvalue()  #1363 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_main)  #1359 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_main)  #1360 (line in Coconut source)
 
 
-def test_check_and_clean() -> None:  #1365 (line in Coconut source)
-    page = lambda text: create("sub/a.html", route(idRoute), compile_(makeItem(text)))  #1366 (line in Coconut source)
-    good = '<a href="">1</a> <a href="a.html#x">2</a> <a href="/sub/a%2Ehtml?q">3</a> <a href="mailto:x">4</a>'  #1367 (line in Coconut source)
-    assert _main("build", rules=page(good))[0] == ExitSuccess()  #1368 (line in Coconut source)
-    assert _main("check", "--internal-links") == (  #1369 (line in Coconut source)
-        ExitSuccess(), "Checking file _testsite/sub/a.html\n")  #1370 (line in Coconut source)
-    assert (  #1372 (line in Coconut source)
-        _main("rebuild", rules=page('<a href="/a.html">1</a><a href="b.html">2</a>'))[0]  #1373 (line in Coconut source)
-        == ExitSuccess())  #1374 (line in Coconut source)
-    code, out = _main("check", "--internal-links")  #1376 (line in Coconut source)
-    assert code == ExitFailure(1)  #1377 (line in Coconut source)
-    assert out.splitlines()[1:] == [  #1378 (line in Coconut source)
-        '  [ERROR] Broken link to "/a.html"', '  [ERROR] Broken link to "b.html"']  #1379 (line in Coconut source)
-    assert _main("clean")[0] == ExitSuccess()  #1381 (line in Coconut source)
-    assert not os.path.exists("_testsite") and not os.path.exists("_teststore")  #1382 (line in Coconut source)
+def test_check_and_clean() -> None:  #1366 (line in Coconut source)
+    page = lambda text: create("sub/a.html", route(idRoute), compile_(makeItem(text)))  #1367 (line in Coconut source)
+    good = '<a href="">1</a> <a href="a.html#x">2</a> <a href="/sub/a%2Ehtml?q">3</a> <a href="mailto:x">4</a>'  #1368 (line in Coconut source)
+    assert _main("build", rules=page(good))[0] == ExitSuccess()  #1369 (line in Coconut source)
+    assert _main("check", "--internal-links") == (  #1370 (line in Coconut source)
+        ExitSuccess(), "Checking file _testsite/sub/a.html\n")  #1371 (line in Coconut source)
+    assert (  #1373 (line in Coconut source)
+        _main("rebuild", rules=page('<a href="/a.html">1</a><a href="b.html">2</a>'))[0]  #1374 (line in Coconut source)
+        == ExitSuccess())  #1375 (line in Coconut source)
+    code, out = _main("check", "--internal-links")  #1377 (line in Coconut source)
+    assert code == ExitFailure(1)  #1378 (line in Coconut source)
+    assert out.splitlines()[1:] == [  #1379 (line in Coconut source)
+        '  [ERROR] Broken link to "/a.html"', '  [ERROR] Broken link to "b.html"']  #1380 (line in Coconut source)
+    assert _main("clean")[0] == ExitSuccess()  #1382 (line in Coconut source)
+    assert not os.path.exists("_testsite") and not os.path.exists("_teststore")  #1383 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_check_and_clean)  #1365 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_check_and_clean)  #1366 (line in Coconut source)
 
 
-def _free_port() -> int:  #1385 (line in Coconut source)
-    with _socket.socket() as sock:  #1386 (line in Coconut source)
-        sock.bind(("127.0.0.1", 0))  #1387 (line in Coconut source)
-        return sock.getsockname()[1]  #1388 (line in Coconut source)
+def _free_port() -> int:  #1386 (line in Coconut source)
+    with _socket.socket() as sock:  #1387 (line in Coconut source)
+        sock.bind(("127.0.0.1", 0))  #1388 (line in Coconut source)
+        return sock.getsockname()[1]  #1389 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_free_port)  #1385 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_free_port)  #1386 (line in Coconut source)
 
 
-def _until(ready: _coconut.typing.Callable[[], bool], tries: int=400) -> None:  #1391 (line in Coconut source)
-    assert tries, "it took too long"  #1392 (line in Coconut source)
-    if not ready():  #1393 (line in Coconut source)
-        _time.sleep(0.05)  #1394 (line in Coconut source)
-        _until(ready, tries - 1)  #1395 (line in Coconut source)
+def _until(ready: _coconut.typing.Callable[[], bool], tries: int=400) -> None:  #1392 (line in Coconut source)
+    assert tries, "it took too long"  #1393 (line in Coconut source)
+    if not ready():  #1394 (line in Coconut source)
+        _time.sleep(0.05)  #1395 (line in Coconut source)
+        _until(ready, tries - 1)  #1396 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_until)  #1391 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_until)  #1392 (line in Coconut source)
 
 
-def _fetched(url: str) -> str:  #1398 (line in Coconut source)
-    try:  #1399 (line in Coconut source)
-        with _request.build_opener(_request.ProxyHandler({})).open(  #1400 (line in Coconut source)
-            url, timeout=5  #1401 (line in Coconut source)
-            ) as response:  #1402 (line in Coconut source)
-            return response.read().decode()  #1403 (line in Coconut source)
-    except (OSError, _HTTPException):  #1404 (line in Coconut source)
-# (it isn't ready yet, or the page is just being written)
-        return ""  #1406 (line in Coconut source)
+def _fetched(url: str) -> str:  #1399 (line in Coconut source)
+    try:  #1400 (line in Coconut source)
+        with _request.build_opener(_request.ProxyHandler({})).open(  #1401 (line in Coconut source)
+            url, timeout=5  #1402 (line in Coconut source)
+            ) as response:  #1403 (line in Coconut source)
+            return response.read().decode()  #1404 (line in Coconut source)
+    except (OSError, _HTTPException):  #1405 (line in Coconut source)
+        # (it isn't ready yet, or the page is just being written)
+        return ""  #1407 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fetched)  #1398 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fetched)  #1399 (line in Coconut source)
 
 
-def test_watch() -> None:  #1409 (line in Coconut source)
-    port = _free_port()  #1410 (line in Coconut source)
-    rules = match_("*.md", route(setExtension("html")), compile_(getResourceBody))  #1411 (line in Coconut source)
-    logger, _ = unIO(Logger.newInMem)  #1412 (line in Coconut source)
-    before = frozenset(_threading.enumerate())  #1413 (line in Coconut source)
-    watching = unIO(forkIO(  #1414 (line in Coconut source)
-        Commands.watch(_CONFIG, logger, "127.0.0.1", port, True, rules)))  #1415 (line in Coconut source)
-    url = f"http://127.0.0.1:{port}/example.html"  #1417 (line in Coconut source)
-    try:  #1418 (line in Coconut source)
-        _until(lambda: "This is an example." in _fetched(url))  #1419 (line in Coconut source)
-        _time.sleep(0.3)  #1420 (line in Coconut source)
-        _write_file("example.md", "Something new.")  #1421 (line in Coconut source)
-        _until(lambda: "Something new." in _fetched(url))  #1422 (line in Coconut source)
-    finally:  #1423 (line in Coconut source)
-        unIO(killThread(watching))  #1424 (line in Coconut source)
-# everything that it started has stopped
-    _until(lambda: frozenset(_threading.enumerate()) <= before)  #1426 (line in Coconut source)
+def test_watch() -> None:  #1410 (line in Coconut source)
+    port = _free_port()  #1411 (line in Coconut source)
+    rules = match_("*.md", route(setExtension("html")), compile_(getResourceBody))  #1412 (line in Coconut source)
+    logger, _ = unIO(Logger.newInMem)  #1413 (line in Coconut source)
+    before = frozenset(_threading.enumerate())  #1414 (line in Coconut source)
+    watching = unIO(forkIO(  #1415 (line in Coconut source)
+        Commands.watch(_CONFIG, logger, "127.0.0.1", port, True, rules)))  #1416 (line in Coconut source)
+    url = f"http://127.0.0.1:{port}/example.html"  #1418 (line in Coconut source)
+    try:  #1419 (line in Coconut source)
+        _until(lambda: "This is an example." in _fetched(url))  #1420 (line in Coconut source)
+        _time.sleep(0.3)  #1421 (line in Coconut source)
+        _write_file("example.md", "Something new.")  #1422 (line in Coconut source)
+        _until(lambda: "Something new." in _fetched(url))  #1423 (line in Coconut source)
+    finally:  #1424 (line in Coconut source)
+        unIO(killThread(watching))  #1425 (line in Coconut source)
+    # everything that it started has stopped
+    _until(lambda: frozenset(_threading.enumerate()) <= before)  #1427 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_watch)  #1409 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_watch)  #1410 (line in Coconut source)

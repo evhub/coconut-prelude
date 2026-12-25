@@ -22,6 +22,7 @@ data Prefactored[A](prefValue: A, prefFactors: Coprimes[A]):
     data Prefactored a = Prefactored { prefValue :: a, prefFactors :: Coprimes a Word }
     -- a number, and coprime factors of it. Multiplying keeps the factors; adding doesn't.
     """
+
     def _with(self, func: (T.Any, T.Any) -> T.Any, other: T.Any) -> T.Any = fromValue(
         func(
             self.prefValue,

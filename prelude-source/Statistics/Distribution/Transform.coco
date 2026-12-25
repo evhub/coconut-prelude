@@ -37,6 +37,7 @@ data LinearTransform[D](
     -- of location + scale * a number from another distribution, for a positive
     --  scale
     """
+
     def _original(self, x: float) -> float = (
         (x - self.linTransLocation) / self.linTransScale
     )

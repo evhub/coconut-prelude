@@ -45,7 +45,10 @@ union FontFaceSrc:
             case FontFaceSrcUrl(url, None) = _call("url", Literal(url))
             # (clay leaves the space between the two out)
             case FontFaceSrcUrl(url, fmt) = noCommas(
-                (_call("url", Literal(url)), _call("format", Literal(_name(T.cast(FontFaceFormat, fmt)))))
+                (
+                    _call("url", Literal(url)),
+                    _call("format", Literal(_name(T.cast(FontFaceFormat, fmt)))),
+                )
             )
 
 

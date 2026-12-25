@@ -67,12 +67,14 @@ union Auth:
     data BasicAuth(user: bytes, password: bytes)
     data OAuth2Bearer(token: bytes)
     data OAuth2Token(token: bytes)
+
     data AWSAuth(
         version: AWSAuthVersion,
         key: bytes,
         secret: bytes,
         sessionToken: Maybe[bytes],
     )
+
     data AWSFullAuth(
         version: AWSAuthVersion,
         key: bytes,
@@ -80,6 +82,7 @@ union Auth:
         sessionToken: Maybe[bytes],
         serviceAndRegion: Maybe[(bytes; bytes)],
     )
+
     data OAuth1(consumerToken: bytes, consumerSecret: bytes, token: bytes, secret: bytes)
 
 

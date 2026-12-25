@@ -83,6 +83,7 @@ data Codec[I, O](codecRead: TOML -> T.Any, codecWrite: T.Any -> T.Any):
     -- it's an Applicative, for the parts of a type, and an Alternative, for
     --  its constructors
     """
+
     @staticmethod
     def __pure__[B](x: B) -> Codec[T.Any, B] = Codec(
         _ => Success(x), _ => TomlState.__pure__(x)

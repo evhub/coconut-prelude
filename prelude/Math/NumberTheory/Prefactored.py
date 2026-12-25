@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb447d47
+# __coconut_hash__ = 0xfc1f2f29
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Math/NumberTheory/Prefactored.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -42,8 +42,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -56,8 +61,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -95,7 +103,7 @@ else:  #10 (line in Coconut source)
     try:  #10 (line in Coconut source)
         T = _coconut.typing  #10 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #10 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #10 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #10 (line in Coconut source)
 from math import prod as _prod  #11 (line in Coconut source)
 
 from prelude.Math.NumberTheory.Euclidean.Coprimes import Coprimes  #13 (line in Coconut source)
@@ -123,21 +131,22 @@ if TYPE_CHECKING:  #20 (line in Coconut source)
         def prefFactors(self) -> 'Coprimes[_coconut_typevar_A_0]':  #20 (line in Coconut source)
             raise _coconut.NotImplementedError()  #20 (line in Coconut source)
 else:  #20 (line in Coconut source)
-    class _coconut_data_fields_Prefactored(_coconut.typing.NamedTuple("Prefactored", [("prefValue", '_coconut_typevar_A_0'), ("prefFactors", 'Coprimes[_coconut_typevar_A_0]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #20 (line in Coconut source)
+    class _coconut_data_fields_Prefactored(_coconut.NamedTuple("Prefactored", [("prefValue", '_coconut_typevar_A_0'), ("prefFactors", 'Coprimes[_coconut_typevar_A_0]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #20 (line in Coconut source)
         __slots__ = ()  #20 (line in Coconut source)
 class Prefactored(_coconut_data_fields_Prefactored[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #20 (line in Coconut source)
     """
     data Prefactored a = Prefactored { prefValue :: a, prefFactors :: Coprimes a Word }
     -- a number, and coprime factors of it. Multiplying keeps the factors; adding doesn't.
     """  #24 (line in Coconut source)
+
     __slots__ = ()  #20 (line in Coconut source)
     _coconut_is_data = True  #20 (line in Coconut source)
     __match_args__ = ('prefValue', 'prefFactors')  #20 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
     def __eq__(self, other):  #20 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #20 (line in Coconut source)
     def __hash__(self):  #20 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #20 (line in Coconut source)
     if not TYPE_CHECKING:  #20 (line in Coconut source)
         prefValue: _coconut_typevar_A_0  #20 (line in Coconut source)
         prefFactors: Coprimes[_coconut_typevar_A_0]  #20 (line in Coconut source)
@@ -149,127 +158,127 @@ class Prefactored(_coconut_data_fields_Prefactored[_coconut_typevar_A_0], _cocon
         if _coconut.namedtuple_fields_use_overrides: (prefValue, prefFactors,) = _coconut.data_field_getters(2)  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
 
-    @_coconut_tco  #25 (line in Coconut source)
-    def _with(self, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], other: T.Any) -> T.Any:  #25 (line in Coconut source)
-        return _coconut_tail_call_of(fromValue)(  #25 (line in Coconut source)
-            func(  #26 (line in Coconut source)
-                self.prefValue,  #27 (line in Coconut source)
-                other.prefValue if (isinstance)(other, Prefactored) else other))  #28 (line in Coconut source)
+    @_coconut_tco  #26 (line in Coconut source)
+    def _with(self, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], other: T.Any) -> T.Any:  #26 (line in Coconut source)
+        return _coconut_tail_call_of(fromValue)(  #26 (line in Coconut source)
+            func(  #27 (line in Coconut source)
+                self.prefValue,  #28 (line in Coconut source)
+                other.prefValue if (isinstance)(other, Prefactored) else other))  #29 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #32 (line in Coconut source)
-    def __add__(self, other: T.Any) -> T.Any:  # type: ignore[override]  #32 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other)  # type: ignore[override]  #32 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #33 (line in Coconut source)
+    def __add__(self, other: T.Any) -> T.Any:  # type: ignore[override]  #33 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other)  # type: ignore[override]  #33 (line in Coconut source)
 
 
-    __radd__ = __add__  #34 (line in Coconut source)
+    __radd__ = __add__  #35 (line in Coconut source)
 
-    @_coconut_tco  #36 (line in Coconut source)
-    def __sub__(self, other: T.Any) -> T.Any:  #36 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut_minus), other)  #36 (line in Coconut source)
-
-
-    @_coconut_tco  #38 (line in Coconut source)
-    def __rsub__(self, other: T.Any) -> T.Any:  #38 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)(flip((_coconut_minus)), other)  #38 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def __sub__(self, other: T.Any) -> T.Any:  #37 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut_minus), other)  #37 (line in Coconut source)
 
 
-    def __mul__(self, other: T.Any) -> T.Any:  # type: ignore[override]  #40 (line in Coconut source)
-        y: T.Any = other if (isinstance)(other, Prefactored) else fromValue(other)  #41 (line in Coconut source)
-        return Prefactored(  #42 (line in Coconut source)
-            self.prefValue * y.prefValue,  #43 (line in Coconut source)
-            (mappend)(self.prefFactors, y.prefFactors))  #44 (line in Coconut source)
+    @_coconut_tco  #39 (line in Coconut source)
+    def __rsub__(self, other: T.Any) -> T.Any:  #39 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)(flip((_coconut_minus)), other)  #39 (line in Coconut source)
 
 
-    __rmul__ = __mul__  #47 (line in Coconut source)
-
-    def __pow__(self, n: int) -> T.Any:  # type: ignore  #49 (line in Coconut source)
-        return Prefactored(self.prefValue**n, Coprimes([(x, k * n) for x, k in self.prefFactors.unCoprimes] if n else []))  # type: ignore  #49 (line in Coconut source)
-
-
-    def __neg__(self) -> T.Any:  # type: ignore  #54 (line in Coconut source)
-        return Prefactored(-self.prefValue, self.prefFactors)  # type: ignore  #54 (line in Coconut source)
+    def __mul__(self, other: T.Any) -> T.Any:  # type: ignore[override]  #41 (line in Coconut source)
+        y: T.Any = other if (isinstance)(other, Prefactored) else fromValue(other)  #42 (line in Coconut source)
+        return Prefactored(  #43 (line in Coconut source)
+            self.prefValue * y.prefValue,  #44 (line in Coconut source)
+            (mappend)(self.prefFactors, y.prefFactors))  #45 (line in Coconut source)
 
 
-    def __abs__(self) -> T.Any:  # type: ignore  #56 (line in Coconut source)
-        return Prefactored(abs(self.prefValue), self.prefFactors)  # type: ignore  #56 (line in Coconut source)
+    __rmul__ = __mul__  #48 (line in Coconut source)
+
+    def __pow__(self, n: int) -> T.Any:  # type: ignore  #50 (line in Coconut source)
+        return Prefactored(self.prefValue**n, Coprimes([(x, k * n) for x, k in self.prefFactors.unCoprimes] if n else []))  # type: ignore  #50 (line in Coconut source)
 
 
-    def __signum__(self) -> T.Any:  # type: ignore  #58 (line in Coconut source)
-        return Prefactored(signum(self.prefValue), Coprimes([]))  # type: ignore  #58 (line in Coconut source)
+    def __neg__(self) -> T.Any:  # type: ignore  #55 (line in Coconut source)
+        return Prefactored(-self.prefValue, self.prefFactors)  # type: ignore  #55 (line in Coconut source)
 
 
-    def __plus__(self, other: T.Any) -> T.Any:  #60 (line in Coconut source)
-        return self + other  #60 (line in Coconut source)
+    def __abs__(self) -> T.Any:  # type: ignore  #57 (line in Coconut source)
+        return Prefactored(abs(self.prefValue), self.prefFactors)  # type: ignore  #57 (line in Coconut source)
 
 
-    def __times__(self, other: T.Any) -> T.Any:  #62 (line in Coconut source)
-        return self * other  #62 (line in Coconut source)
+    def __signum__(self) -> T.Any:  # type: ignore  #59 (line in Coconut source)
+        return Prefactored(signum(self.prefValue), Coprimes([]))  # type: ignore  #59 (line in Coconut source)
 
 
-    def __negate__(self) -> T.Any:  #64 (line in Coconut source)
-        return -self  #64 (line in Coconut source)
+    def __plus__(self, other: T.Any) -> T.Any:  #61 (line in Coconut source)
+        return self + other  #61 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore  #66 (line in Coconut source)
-    def __fromNatural__(self, n: int) -> T.Any:  # type: ignore  #66 (line in Coconut source)
-        return _coconut_tail_call_of(fromValue)(self.prefValue * 0 + n)  # type: ignore  #66 (line in Coconut source)
+    def __times__(self, other: T.Any) -> T.Any:  #63 (line in Coconut source)
+        return self * other  #63 (line in Coconut source)
 
 
-    def __factorise__(self) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[Prime[T.Any], int])]:  #68 (line in Coconut source)
-        return [(Prime(fromValue(p.unPrime)), k * n)  #69 (line in Coconut source)
-            for x, n in self.prefFactors.unCoprimes  #70 (line in Coconut source)
-            for p, k in factorise(x)]  #71 (line in Coconut source)
+    def __negate__(self) -> T.Any:  #65 (line in Coconut source)
+        return -self  #65 (line in Coconut source)
 
 
-    @_coconut_tco  #74 (line in Coconut source)
-    def __isPrime__(self) -> Maybe[Prime[T.Any]]:  #74 (line in Coconut source)
-        _coconut_case_match_to_0 = self.prefFactors.unCoprimes  #75 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #76 (line in Coconut source)
-        if TYPE_CHECKING:  #76 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #76 (line in Coconut source)
-            x = _coconut_sentinel  #76 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #76 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #76 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2) and (_coconut_match_temp_0[1] == 1):  #76 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_0[0]  #76 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #76 (line in Coconut source)
-        if _coconut_case_match_check_0:  #76 (line in Coconut source)
-            x = _coconut_match_set_name_x  #76 (line in Coconut source)
-        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #76 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [(x, 1)]:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #76 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #76 (line in Coconut source)
-            return _coconut_tail_call_of(fmap)(lambda p: Prime(fromValue(p.unPrime)), isPrime(x))  #77 (line in Coconut source)
-        if _coconut_case_match_check_0 is False:  #78 (line in Coconut source)
-            return nothing  #79 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #67 (line in Coconut source)
+    def __fromNatural__(self, n: int) -> T.Any:  # type: ignore  #67 (line in Coconut source)
+        return _coconut_tail_call_of(fromValue)(self.prefValue * 0 + n)  # type: ignore  #67 (line in Coconut source)
+
+
+    def __factorise__(self) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[Prime[T.Any], int])]:  #69 (line in Coconut source)
+        return [(Prime(fromValue(p.unPrime)), k * n)  #70 (line in Coconut source)
+            for x, n in self.prefFactors.unCoprimes  #71 (line in Coconut source)
+            for p, k in factorise(x)]  #72 (line in Coconut source)
+
+
+    @_coconut_tco  #75 (line in Coconut source)
+    def __isPrime__(self) -> Maybe[Prime[T.Any]]:  #75 (line in Coconut source)
+        _coconut_case_match_to_0 = self.prefFactors.unCoprimes  #76 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #77 (line in Coconut source)
+        if TYPE_CHECKING:  #77 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #77 (line in Coconut source)
+            x = _coconut_sentinel  #77 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 1):  #77 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #77 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2) and (_coconut_match_temp_0[1] == 1):  #77 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_0[0]  #77 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #77 (line in Coconut source)
+        if _coconut_case_match_check_0:  #77 (line in Coconut source)
+            x = _coconut_match_set_name_x  #77 (line in Coconut source)
+        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #77 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [(x, 1)]:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #77 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #77 (line in Coconut source)
+            return _coconut_tail_call_of(fmap)(lambda p: Prime(fromValue(p.unPrime)), isPrime(x))  #78 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #79 (line in Coconut source)
+            return nothing  #80 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('prefValue', 'prefFactors'))  #79 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('prefValue', 'prefFactors'))  #80 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #82 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #83 (line in Coconut source)
 
-def fromValue(x: _coconut_typevar_A_1) -> Prefactored[_coconut_typevar_A_1]:  #82 (line in Coconut source)
+def fromValue(x: _coconut_typevar_A_1) -> Prefactored[_coconut_typevar_A_1]:  #83 (line in Coconut source)
     """
     fromValue :: (Eq a, GcdDomain a) => a -> Prefactored a
-    """  #85 (line in Coconut source)
-    return Prefactored(x, singleton(x, 1))  #86 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return Prefactored(x, singleton(x, 1))  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromValue)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromValue)  #83 (line in Coconut source)
 
 
-def fromFactors(factors: Coprimes[T.Any]) -> Prefactored[T.Any]:  #89 (line in Coconut source)
+def fromFactors(factors: Coprimes[T.Any]) -> Prefactored[T.Any]:  #90 (line in Coconut source)
     """
     fromFactors :: Semiring a => Coprimes a Word -> Prefactored a
-    """  #92 (line in Coconut source)
-    return Prefactored(_prod((x**k for x, k in factors.unCoprimes)), factors)  #93 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return Prefactored(_prod((x**k for x, k in factors.unCoprimes)), factors)  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromFactors)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromFactors)  #90 (line in Coconut source)
 
 
-__all__ = [  #96 (line in Coconut source)
-    "Prefactored",  #97 (line in Coconut source)
-    "fromValue",  #98 (line in Coconut source)
-    "fromFactors"]  #99 (line in Coconut source)
+__all__ = [  #97 (line in Coconut source)
+    "Prefactored",  #98 (line in Coconut source)
+    "fromValue",  #99 (line in Coconut source)
+    "fromFactors"]  #100 (line in Coconut source)

@@ -186,6 +186,7 @@ def test_streams() -> None:
     def numbered(n: int) -> Cofree = Cofree.lazy(
         n, () => V2(numbered(2 * n), numbered(2 * n + 1))
     )
+
     tree = numbered(1)
     assert index(tree, ()) == 1
     assert index(tree, ("x", "y", "y")) == 11

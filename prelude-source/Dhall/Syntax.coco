@@ -52,6 +52,7 @@ union Expr:
         def __eq__(self, other: T.Any) -> bool = (
             other `isinstance` DoubleLit and repr(self.value) == repr(other.value)
         )
+
         def __ne__(self, other: T.Any) -> bool = not self == other
         def __hash__(self) -> int = hash(repr(self.value))
 
@@ -188,6 +189,7 @@ reservedIdentifiers: T.FrozenSet[str] = BUILTINS | {
 
 union ImportType:
     data Local(prefix: str, path: Path)  # the prefix is "", ".", "..", or "~"
+
     data Remote(
         scheme: str,
         authority: str,
@@ -195,6 +197,7 @@ union ImportType:
         query: str? = None,
         headers: Expr? = None,
     )
+
     data Env(name: str)
     data Missing()
 

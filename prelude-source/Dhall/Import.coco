@@ -72,9 +72,13 @@ union ImportFailure:
         def __str__(self) -> str =
             match self:
                 case Cycle(import_) = f"Cyclic import: {prettyImport(import_)}"
-                case ReferentiallyOpaque(import_) = f"Referentially opaque import: {prettyImport(import_)}"
+                case ReferentiallyOpaque(import_) = (
+                    f"Referentially opaque import: {prettyImport(import_)}"
+                )
                 case MissingFile(path) = f"Missing file {path}"
-                case MissingEnvironmentVariable(name) = f"Missing environment variable: {name}"
+                case MissingEnvironmentVariable(name) = (
+                    f"Missing environment variable: {name}"
+                )
                 case HashMismatch(expected, actual) =
                     f"Import integrity check failed\n\nExpected hash:\n\n↳ {expected.hex()}\n\nActual hash:\n\n↳ {actual.hex()}"
                 case NotCORSCompliant(_, _) = "Not CORS compliant"
@@ -110,7 +114,10 @@ class MissingImports(Exception):
         match self.errors:
             case () = "Error: No valid imports"
             case (error,) = str(error)
-            case errors = "Error: Failed to resolve imports. Error list:\n\n" + "\n\n".join(map(str, errors))
+            case errors = (
+                "Error: Failed to resolve imports. Error list:\n\n"
+                + "\n\n".join(map(str, errors))
+            )
 
 
 def _is_final(err: MissingImports) -> bool =
@@ -435,12 +442,18 @@ def _read_http(status: Status, url: Remote, headers: Headers) -> (bytes; str[]):
 
     where = prettyImport(Import(_without_headers(url)))
     try:
-        req = reduce((req, header) => addRequestHeader(*header, req), headers, unIO(parseRequest(where)))
+        req = reduce(
+            (req, header) => addRequestHeader(*header, req),
+            headers,
+            unIO(parseRequest(where)),
+        )
         res = unIO(httpBS(req))
     except (HttpException, OSError) as err:
         raise _failed_import(status, HTTPFailure(where, str(err))) from None
     if res.responseStatus.statusCode >= 300:
-        raise _failed_import(status, HTTPFailure(where, f"HTTP status {res.responseStatus.statusCode}"))
+        raise _failed_import(
+            status, HTTPFailure(where, f"HTTP status {res.responseStatus.statusCode}")
+        )
     return (
         res.responseBody,
         [

@@ -525,7 +525,9 @@ def _between(
         (node, s, t), rest = stack
         return match node:
             case Overlay(x, y) = ((node, s, t, i), (((x, s, t), ((y, s, t), rest)), i))
-            case Connect(x, y) = ((node, s, t, i), (((x, s, i), ((y, i, t), rest)), i + 1))
+            case Connect(x, y) = (
+                (node, s, t, i), (((x, s, i), ((y, i, t), rest)), i + 1)
+            )
             case _ = ((node, s, t, i), (rest, i))
 
     return list(unfold(step, (((g, *ends), ()), new)))
@@ -581,6 +583,7 @@ def context[A](pred: A -> bool, g: Graph[A]) -> Maybe[Context[A]]:
     context :: (a -> Bool) -> Graph a -> Maybe (Context a)
     -- of the vertices that satisfy it, or Nothing if none do
     """
+
     # (whether it has any of them, what's before them, what's after them, and all of its vertices)
     def connected(x: T.Any, y: T.Any) -> T.Any = (
         x[0] or y[0],

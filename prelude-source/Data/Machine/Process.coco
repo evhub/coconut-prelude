@@ -236,9 +236,11 @@ def _giving(xs: T.Any, after: _P) -> _P =
     """Gives everything in xs (which is only looked at as far as it's needed), and then goes on with another machine."""
     _next_of(iter(xs)) where:
         end = object()
+
         def _next_of(it: T.Iterator[T.Any]) -> _P = Later(
             memoize(1)(() => _given(next(it, end), it))
         )
+
         def _given(x: T.Any, it: T.Iterator[T.Any]) -> _P = (
             after if x is end else Yield(x, _next_of(it))
         )

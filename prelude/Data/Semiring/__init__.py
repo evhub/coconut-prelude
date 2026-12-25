@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x300f132d
+# __coconut_hash__ = 0xa14112a3
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Data/Semiring/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -61,8 +61,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -75,8 +80,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -114,7 +122,7 @@ else:  #29 (line in Coconut source)
     try:  #29 (line in Coconut source)
         T = _coconut.typing  #29 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #29 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #29 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #29 (line in Coconut source)
 from decimal import Decimal as _Decimal  #30 (line in Coconut source)
 from numbers import Number as _Number  #31 (line in Coconut source)
 from collections.abc import Mapping as _Mapping  #32 (line in Coconut source)
@@ -1620,7 +1628,7 @@ if TYPE_CHECKING:  #299 (line in Coconut source)
         def getAdd(self) -> '_coconut_typevar_A_1':  #299 (line in Coconut source)
             raise _coconut.NotImplementedError()  #299 (line in Coconut source)
 else:  #299 (line in Coconut source)
-    class _coconut_data_fields_Add(_coconut.typing.NamedTuple("Add", [("getAdd", '_coconut_typevar_A_1')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #299 (line in Coconut source)
+    class _coconut_data_fields_Add(_coconut.NamedTuple("Add", [("getAdd", '_coconut_typevar_A_1')]), _coconut.typing.Generic[_coconut_typevar_A_1]):  #299 (line in Coconut source)
         __slots__ = ()  #299 (line in Coconut source)
 class Add(_coconut_data_fields_Add[_coconut_typevar_A_1], Newtype, _coconut.typing.Generic[_coconut_typevar_A_1]):  #299 (line in Coconut source)
     """
@@ -1635,9 +1643,9 @@ class Add(_coconut_data_fields_Add[_coconut_typevar_A_1], Newtype, _coconut.typi
     __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #299 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #299 (line in Coconut source)
     def __eq__(self, other):  #299 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #299 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #299 (line in Coconut source)
     def __hash__(self):  #299 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #299 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #299 (line in Coconut source)
     if not TYPE_CHECKING:  #299 (line in Coconut source)
         getAdd: _coconut_typevar_A_1  #299 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #299 (line in Coconut source)
@@ -1670,13 +1678,14 @@ if TYPE_CHECKING:  #310 (line in Coconut source)
         def getMul(self) -> '_coconut_typevar_A_2':  #310 (line in Coconut source)
             raise _coconut.NotImplementedError()  #310 (line in Coconut source)
 else:  #310 (line in Coconut source)
-    class _coconut_data_fields_Mul(_coconut.typing.NamedTuple("Mul", [("getMul", '_coconut_typevar_A_2')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #310 (line in Coconut source)
+    class _coconut_data_fields_Mul(_coconut.NamedTuple("Mul", [("getMul", '_coconut_typevar_A_2')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #310 (line in Coconut source)
         __slots__ = ()  #310 (line in Coconut source)
 class Mul(_coconut_data_fields_Mul[_coconut_typevar_A_2], Newtype, _coconut.typing.Generic[_coconut_typevar_A_2]):  #310 (line in Coconut source)
     """
     newtype Mul a = Mul {getMul :: a}
     -- the Monoid under times (as Product is for numbers)
     """  #314 (line in Coconut source)
+
     __slots__ = ()  #310 (line in Coconut source)
     _coconut_is_data = True  #310 (line in Coconut source)
     __match_args__ = ('getMul',)  #310 (line in Coconut source)
@@ -1685,9 +1694,9 @@ class Mul(_coconut_data_fields_Mul[_coconut_typevar_A_2], Newtype, _coconut.typi
     __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #310 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #310 (line in Coconut source)
     def __eq__(self, other):  #310 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #310 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #310 (line in Coconut source)
     def __hash__(self):  #310 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #310 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #310 (line in Coconut source)
     if not TYPE_CHECKING:  #310 (line in Coconut source)
         getMul: _coconut_typevar_A_2  #310 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #310 (line in Coconut source)
@@ -1698,173 +1707,173 @@ class Mul(_coconut_data_fields_Mul[_coconut_typevar_A_2], Newtype, _coconut.typi
         if _coconut.namedtuple_fields_use_overrides: (getMul,) = _coconut.data_field_getters(1)  #310 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #310 (line in Coconut source)
 
-    def __mappend__(self, other: Mul[_coconut_typevar_A_2]) -> Mul[_coconut_typevar_A_2]:  #315 (line in Coconut source)
-        return Mul(  #315 (line in Coconut source)
-            times(self.getMul, other.getMul))  #316 (line in Coconut source)
+    def __mappend__(self, other: Mul[_coconut_typevar_A_2]) -> Mul[_coconut_typevar_A_2]:  #316 (line in Coconut source)
+        return Mul(  #316 (line in Coconut source)
+            times(self.getMul, other.getMul))  #317 (line in Coconut source)
 
 
-    @staticmethod  #319 (line in Coconut source)
-    def __mempty__() -> Mul[T.Any]:  #320 (line in Coconut source)
-        return Mul(one)  #320 (line in Coconut source)
+    @staticmethod  #320 (line in Coconut source)
+    def __mempty__() -> Mul[T.Any]:  #321 (line in Coconut source)
+        return Mul(one)  #321 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getMul',))  #320 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getMul',))  #321 (line in Coconut source)
 
-class Mod2(_coconut.typing.NamedTuple("Mod2", [("getMod2", 'bool')]), Wrapper):  #323 (line in Coconut source)
+class Mod2(_coconut.NamedTuple("Mod2", [("getMod2", 'bool')]), Wrapper):  #324 (line in Coconut source)
     """
     newtype Mod2 = Mod2 {getMod2 :: Bool}
     -- the integers modulo 2, where plus is xor
-    """  #327 (line in Coconut source)
-    __slots__ = ()  #323 (line in Coconut source)
-    _coconut_is_data = True  #323 (line in Coconut source)
-    __match_args__ = ('getMod2',)  #323 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #323 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #323 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #323 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #323 (line in Coconut source)
-    def __eq__(self, other):  #323 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #323 (line in Coconut source)
-    def __hash__(self):  #323 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #323 (line in Coconut source)
-    if not TYPE_CHECKING:  #323 (line in Coconut source)
-        getMod2: bool  #323 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #323 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #323 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #323 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #323 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #323 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getMod2,) = _coconut.data_field_getters(1)  #323 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #323 (line in Coconut source)
+    """  #328 (line in Coconut source)
+    __slots__ = ()  #324 (line in Coconut source)
+    _coconut_is_data = True  #324 (line in Coconut source)
+    __match_args__ = ('getMod2',)  #324 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #324 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #324 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #324 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #324 (line in Coconut source)
+    def __eq__(self, other):  #324 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #324 (line in Coconut source)
+    def __hash__(self):  #324 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #324 (line in Coconut source)
+    if not TYPE_CHECKING:  #324 (line in Coconut source)
+        getMod2: bool  #324 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #324 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #324 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #324 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #324 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #324 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getMod2,) = _coconut.data_field_getters(1)  #324 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #324 (line in Coconut source)
 
-    def __plus__(self, other: Mod2) -> Mod2:  #328 (line in Coconut source)
-        return Mod2(self.getMod2 != other.getMod2)  #328 (line in Coconut source)
-
-
-    def __times__(self, other: Mod2) -> Mod2:  #330 (line in Coconut source)
-        return Mod2(self.getMod2 and other.getMod2)  #330 (line in Coconut source)
+    def __plus__(self, other: Mod2) -> Mod2:  #329 (line in Coconut source)
+        return Mod2(self.getMod2 != other.getMod2)  #329 (line in Coconut source)
 
 
-    @staticmethod  #332 (line in Coconut source)
-    def __fromNatural__(n: int) -> Mod2:  #333 (line in Coconut source)
-        return Mod2(n % 2 == 1)  #333 (line in Coconut source)
+    def __times__(self, other: Mod2) -> Mod2:  #331 (line in Coconut source)
+        return Mod2(self.getMod2 and other.getMod2)  #331 (line in Coconut source)
 
 
-    def __negate__(self) -> Mod2:  #335 (line in Coconut source)
-        return self  #335 (line in Coconut source)
+    @staticmethod  #333 (line in Coconut source)
+    def __fromNatural__(n: int) -> Mod2:  #334 (line in Coconut source)
+        return Mod2(n % 2 == 1)  #334 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getMod2',))  #335 (line in Coconut source)
-
-@instance(Identity, Down, Const)  #338 (line in Coconut source)
-class _Wrapped(Wrapper):  #339 (line in Coconut source)
-    """A wrapper is a semiring in the same way as what it wraps."""  #340 (line in Coconut source)
-    @_coconut_tco  # type: ignore  #341 (line in Coconut source)
-    def __plus__(self, other: T.Any) -> T.Any:  # type: ignore  #341 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(plus(self.unwrap(), other.unwrap()))  # type: ignore  #341 (line in Coconut source)
-
-
-    @_coconut_tco  # type: ignore  #343 (line in Coconut source)
-    def __times__(self, other: T.Any) -> T.Any:  # type: ignore  #343 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(times(self.unwrap(), other.unwrap()))  # type: ignore  #343 (line in Coconut source)
-
-
-    @_coconut_tco  # type: ignore  #345 (line in Coconut source)
-    def __fromNatural__(self, n: int) -> T.Any:  # type: ignore  #345 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))((asTypeOf)(fromNatural(n), self.unwrap()))  # type: ignore  #345 (line in Coconut source)
-
-
-    @_coconut_tco  # type: ignore  #347 (line in Coconut source)
-    def __negate__(self) -> T.Any:  # type: ignore  #347 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(negate(self.unwrap()))  # type: ignore  #347 (line in Coconut source)
+    def __negate__(self) -> Mod2:  #336 (line in Coconut source)
+        return self  #336 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore  #347 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # type: ignore  #347 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getMod2',))  #336 (line in Coconut source)
 
-@instance(Dual)  #350 (line in Coconut source)
-class _Dual(Dual):  #351 (line in Coconut source)
-    """Dual swaps the arguments of plus and times."""  #352 (line in Coconut source)
-    @_coconut_tco  #353 (line in Coconut source)
-    def __plus__(self, other: Dual) -> Dual:  #353 (line in Coconut source)
-        return _coconut_tail_call_of(Dual)(plus(other.getDual, self.getDual))  #353 (line in Coconut source)
-
-
-    @_coconut_tco  #355 (line in Coconut source)
-    def __times__(self, other: Dual) -> Dual:  #355 (line in Coconut source)
-        return _coconut_tail_call_of(Dual)(times(other.getDual, self.getDual))  #355 (line in Coconut source)
+@instance(Identity, Down, Const)  #339 (line in Coconut source)
+class _Wrapped(Wrapper):  #340 (line in Coconut source)
+    """A wrapper is a semiring in the same way as what it wraps."""  #341 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #342 (line in Coconut source)
+    def __plus__(self, other: T.Any) -> T.Any:  # type: ignore  #342 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(plus(self.unwrap(), other.unwrap()))  # type: ignore  #342 (line in Coconut source)
 
 
-    @_coconut_tco  #357 (line in Coconut source)
-    def __fromNatural__(self, n: int) -> Dual:  #357 (line in Coconut source)
-        return _coconut_tail_call_of(Dual)(  #357 (line in Coconut source)
-            (asTypeOf)  #358 (line in Coconut source)
-            (  #357 (line in Coconut source)
-            fromNatural(n), self.getDual))  #358 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #344 (line in Coconut source)
+    def __times__(self, other: T.Any) -> T.Any:  # type: ignore  #344 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(times(self.unwrap(), other.unwrap()))  # type: ignore  #344 (line in Coconut source)
 
 
-    @_coconut_tco  #361 (line in Coconut source)
-    def __negate__(self) -> Dual:  #361 (line in Coconut source)
-        return _coconut_tail_call_of(Dual)(negate(self.getDual))  #361 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #346 (line in Coconut source)
+    def __fromNatural__(self, n: int) -> T.Any:  # type: ignore  #346 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))((asTypeOf)(fromNatural(n), self.unwrap()))  # type: ignore  #346 (line in Coconut source)
+
+
+    @_coconut_tco  # type: ignore  #348 (line in Coconut source)
+    def __negate__(self) -> T.Any:  # type: ignore  #348 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(negate(self.unwrap()))  # type: ignore  #348 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #361 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #361 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore  #348 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # type: ignore  #348 (line in Coconut source)
 
-@instance(Ap)  #364 (line in Coconut source)
-class _Ap(Ap):  #365 (line in Coconut source)
-    """Any Applicative is a semiring, elementwise."""  #366 (line in Coconut source)
-    @_coconut_tco  #367 (line in Coconut source)
-    def __plus__(self, other: Ap) -> Ap:  #367 (line in Coconut source)
-        return _coconut_tail_call_of(Ap)(liftA2(plus, self.getAp, other.getAp))  #367 (line in Coconut source)
-
-
-    @_coconut_tco  #369 (line in Coconut source)
-    def __times__(self, other: Ap) -> Ap:  #369 (line in Coconut source)
-        return _coconut_tail_call_of(Ap)(liftA2(times, self.getAp, other.getAp))  #369 (line in Coconut source)
+@instance(Dual)  #351 (line in Coconut source)
+class _Dual(Dual):  #352 (line in Coconut source)
+    """Dual swaps the arguments of plus and times."""  #353 (line in Coconut source)
+    @_coconut_tco  #354 (line in Coconut source)
+    def __plus__(self, other: Dual) -> Dual:  #354 (line in Coconut source)
+        return _coconut_tail_call_of(Dual)(plus(other.getDual, self.getDual))  #354 (line in Coconut source)
 
 
-    @_coconut_tco  #371 (line in Coconut source)
-    def __fromNatural__(self, n: int) -> Ap:  #371 (line in Coconut source)
-        return _coconut_tail_call_of(Ap)(  #371 (line in Coconut source)
-            (asTypeOf)  #372 (line in Coconut source)
-            (  #371 (line in Coconut source)
-            pure(fromNatural(n)), self.getAp))  #372 (line in Coconut source)
+    @_coconut_tco  #356 (line in Coconut source)
+    def __times__(self, other: Dual) -> Dual:  #356 (line in Coconut source)
+        return _coconut_tail_call_of(Dual)(times(other.getDual, self.getDual))  #356 (line in Coconut source)
 
 
-    @_coconut_tco  #375 (line in Coconut source)
-    def __negate__(self) -> Ap:  #375 (line in Coconut source)
-        return _coconut_tail_call_of(Ap)(fmap(negate, self.getAp))  #375 (line in Coconut source)
+    @_coconut_tco  #358 (line in Coconut source)
+    def __fromNatural__(self, n: int) -> Dual:  #358 (line in Coconut source)
+        return _coconut_tail_call_of(Dual)(  #358 (line in Coconut source)
+            (asTypeOf)  #359 (line in Coconut source)
+            (  #358 (line in Coconut source)
+            fromNatural(n), self.getDual))  #359 (line in Coconut source)
+
+
+    @_coconut_tco  #362 (line in Coconut source)
+    def __negate__(self) -> Dual:  #362 (line in Coconut source)
+        return _coconut_tail_call_of(Dual)(negate(self.getDual))  #362 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #375 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #375 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #362 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #362 (line in Coconut source)
 
-__all__ = [  #378 (line in Coconut source)
-    "Semiring",  #379 (line in Coconut source)
-    "Ring",  #380 (line in Coconut source)
-    "plus",  #381 (line in Coconut source)
-    "times",  #382 (line in Coconut source)
-    "zero",  #383 (line in Coconut source)
-    "one",  #384 (line in Coconut source)
-    "fromNatural",  #385 (line in Coconut source)
-    "power",  #386 (line in Coconut source)
-    "foldMapP",  #387 (line in Coconut source)
-    "foldMapT",  #388 (line in Coconut source)
-    "sum",  #389 (line in Coconut source)
-    "product",  #390 (line in Coconut source)
-    "sum_",  #391 (line in Coconut source)
-    "product_",  #392 (line in Coconut source)
-    "isZero",  #393 (line in Coconut source)
-    "isOne",  #394 (line in Coconut source)
-    "Add",  #395 (line in Coconut source)
-    "Mul",  #396 (line in Coconut source)
-    "Mod2",  #397 (line in Coconut source)
-    "negate",  #398 (line in Coconut source)
-    "fromInteger",  #399 (line in Coconut source)
-    "fromIntegral",  #400 (line in Coconut source)
-    "minus"]  #401 (line in Coconut source)
+@instance(Ap)  #365 (line in Coconut source)
+class _Ap(Ap):  #366 (line in Coconut source)
+    """Any Applicative is a semiring, elementwise."""  #367 (line in Coconut source)
+    @_coconut_tco  #368 (line in Coconut source)
+    def __plus__(self, other: Ap) -> Ap:  #368 (line in Coconut source)
+        return _coconut_tail_call_of(Ap)(liftA2(plus, self.getAp, other.getAp))  #368 (line in Coconut source)
+
+
+    @_coconut_tco  #370 (line in Coconut source)
+    def __times__(self, other: Ap) -> Ap:  #370 (line in Coconut source)
+        return _coconut_tail_call_of(Ap)(liftA2(times, self.getAp, other.getAp))  #370 (line in Coconut source)
+
+
+    @_coconut_tco  #372 (line in Coconut source)
+    def __fromNatural__(self, n: int) -> Ap:  #372 (line in Coconut source)
+        return _coconut_tail_call_of(Ap)(  #372 (line in Coconut source)
+            (asTypeOf)  #373 (line in Coconut source)
+            (  #372 (line in Coconut source)
+            pure(fromNatural(n)), self.getAp))  #373 (line in Coconut source)
+
+
+    @_coconut_tco  #376 (line in Coconut source)
+    def __negate__(self) -> Ap:  #376 (line in Coconut source)
+        return _coconut_tail_call_of(Ap)(fmap(negate, self.getAp))  #376 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #376 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #376 (line in Coconut source)
+
+__all__ = [  #379 (line in Coconut source)
+    "Semiring",  #380 (line in Coconut source)
+    "Ring",  #381 (line in Coconut source)
+    "plus",  #382 (line in Coconut source)
+    "times",  #383 (line in Coconut source)
+    "zero",  #384 (line in Coconut source)
+    "one",  #385 (line in Coconut source)
+    "fromNatural",  #386 (line in Coconut source)
+    "power",  #387 (line in Coconut source)
+    "foldMapP",  #388 (line in Coconut source)
+    "foldMapT",  #389 (line in Coconut source)
+    "sum",  #390 (line in Coconut source)
+    "product",  #391 (line in Coconut source)
+    "sum_",  #392 (line in Coconut source)
+    "product_",  #393 (line in Coconut source)
+    "isZero",  #394 (line in Coconut source)
+    "isOne",  #395 (line in Coconut source)
+    "Add",  #396 (line in Coconut source)
+    "Mul",  #397 (line in Coconut source)
+    "Mod2",  #398 (line in Coconut source)
+    "negate",  #399 (line in Coconut source)
+    "fromInteger",  #400 (line in Coconut source)
+    "fromIntegral",  #401 (line in Coconut source)
+    "minus"]  #402 (line in Coconut source)

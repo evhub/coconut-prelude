@@ -26,6 +26,7 @@ data LRU[K, V](maxSize: int?, now: int, queue: OrdPSQ[K, int, V]):
     -- maxSize is None if there isn't one, and now is how many uses there
     --  have been
     """
+
     def __fmap__[W](self, func: V -> W) -> LRU[K, W] = LRU(
         self.maxSize, self.now, PSQ.map((_k, _tick, x) => func(x), self.queue)
     )

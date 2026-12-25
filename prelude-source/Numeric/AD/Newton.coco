@@ -255,6 +255,7 @@ case def _descend_within:
 
 data _Slack(slack, rest):
     """Variables, and one more that says how much the constraints on them can be broken."""
+
     def __fmap__(self, func: T.Any) -> _Slack = _Slack(
         func(self.slack), \fmap(func, self.rest)
     )

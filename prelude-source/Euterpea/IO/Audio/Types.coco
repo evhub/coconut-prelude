@@ -78,23 +78,30 @@ data SigFun[A, B](run: (float, T.Iterator[A]) -> T.Iterator[B]) from Monadic[B]:
         _Applied(self, x)
 
     def __add__(self, other: T.Any) -> SigFun[A, T.Any] = _both(_operator.add, self, other)  # type: ignore[override]
+
     def __radd__(self, other: T.Any) -> SigFun[A, T.Any] = _both(
         _operator.add, other, self
     )
+
     def __sub__(self, other: T.Any) -> SigFun[A, T.Any] = _both(
         _operator.sub, self, other
     )
+
     def __rsub__(self, other: T.Any) -> SigFun[A, T.Any] = _both(
         _operator.sub, other, self
     )
+
     def __mul__(self, other: T.Any) -> SigFun[A, T.Any] = _both(_operator.mul, self, other)  # type: ignore[override]
     def __rmul__(self, other: T.Any) -> SigFun[A, T.Any] = _both(_operator.mul, other, self)  # type: ignore[override]
+
     def __truediv__(self, other: T.Any) -> SigFun[A, T.Any] = _both(
         _operator.truediv, self, other
     )
+
     def __rtruediv__(self, other: T.Any) -> SigFun[A, T.Any] = _both(
         _operator.truediv, other, self
     )
+
     def __neg__(self) -> SigFun[A, T.Any] = self.__fmap__(x => -T.cast(T.Any, x))
 
     def __repr__(self) -> str = "<SigFun>"

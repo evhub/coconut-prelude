@@ -149,7 +149,9 @@ def test_errors() -> None:
         (Month, "2020-13", "could not parse: `2020-13'"),
         (Day, "2020-02-30", "could not parse: `2020-02-30'"),
     ]
-    assert [parseUrlPiece(tp, s) for tp, s, _ in cases] == [Left(message) for _, _, message in cases]
+    assert [parseUrlPiece(tp, s) for tp, s, _ in cases] == [
+        Left(message) for _, _, message in cases
+    ]
     assert parseUrlPiece(LenientData[int], "x") == Right(LenientData(Left(cases[0][2])))
     assert (parseUrlPiece(type int?, "3"), parseHeader(int, b"\xff")) == (
         Right(3), Left('could not decode "\\255"')

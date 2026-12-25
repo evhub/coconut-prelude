@@ -27,6 +27,7 @@ union Primitive:
     """
     data Line(lineX0: Point, lineX1: Point)
     data Bezier(bezierX0: Point, bezierX1: Point, bezierX2: Point)
+
     data CubicBezier(
         cBezierX0: Point,
         cBezierX1: Point,

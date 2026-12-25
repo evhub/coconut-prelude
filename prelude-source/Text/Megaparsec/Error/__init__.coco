@@ -57,11 +57,13 @@ union ParseError:
     -- an error at some offset in the input: what was unexpected and
     --  everything that was expected, or one that the parser itself reported
     """
+
     data TrivialError(
         offset: int,
         unexpected: Maybe[ErrorItem],
         expected: T.FrozenSet[ErrorItem],
     )
+
     data FancyError(offset: int, errors: T.FrozenSet[ErrorFancy])
 
     with:

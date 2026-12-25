@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3e21b65b
+# __coconut_hash__ = 0x1b8fc686
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../../prelude-source/Database/Redis/Commands/Streams.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -38,8 +38,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-3])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -53,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -91,7 +96,7 @@ else:  #6 (line in Coconut source)
     try:  #6 (line in Coconut source)
         T = _coconut.typing  #6 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
 
 from prelude.base.types import Either  #8 (line in Coconut source)
 from prelude.base.types import Maybe  #8 (line in Coconut source)
@@ -109,13 +114,13 @@ from prelude.Database.Redis.Types import record  #11 (line in Coconut source)
 from prelude.Database.Redis.Types import Status  #11 (line in Coconut source)
 
 
-class XReadOpts(_coconut.typing.NamedTuple("XReadOpts", [("block", 'Maybe[int]'), ("recordCount", 'Maybe[int]')])):  #16 (line in Coconut source)
+class XReadOpts(_coconut.NamedTuple("XReadOpts", [("block", 'Maybe[int]'), ("recordCount", 'Maybe[int]')])):  #16 (line in Coconut source)
     """
     data XReadOpts = XReadOpts {..}
     """  #19 (line in Coconut source)
 
 
-#: defaultXreadOpts :: XReadOpts
+    #: defaultXreadOpts :: XReadOpts
     __slots__ = ()  #16 (line in Coconut source)
     _coconut_is_data = True  #16 (line in Coconut source)
     __match_args__ = ('block', 'recordCount')  #16 (line in Coconut source)
@@ -124,9 +129,9 @@ class XReadOpts(_coconut.typing.NamedTuple("XReadOpts", [("block", 'Maybe[int]')
     def __rmul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #16 (line in Coconut source)
     def __eq__(self, other):  #16 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #16 (line in Coconut source)
     def __hash__(self):  #16 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #16 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #16 (line in Coconut source)
     if not TYPE_CHECKING:  #16 (line in Coconut source)
         block: Maybe[int]  #16 (line in Coconut source)
         recordCount: Maybe[int]  #16 (line in Coconut source)
@@ -148,7 +153,7 @@ defaultXreadOpts: XReadOpts = XReadOpts()  #23 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #23 (line in Coconut source)
 
 
-class XReadResponse(_coconut.typing.NamedTuple("XReadResponse", [("stream", 'bytes'), ("records", '_coconut.typing.Sequence[StreamsRecord]')])):  #26 (line in Coconut source)
+class XReadResponse(_coconut.NamedTuple("XReadResponse", [("stream", 'bytes'), ("records", '_coconut.typing.Sequence[StreamsRecord]')])):  #26 (line in Coconut source)
     """
     data XReadResponse = XReadResponse {..}
     """  #29 (line in Coconut source)
@@ -162,9 +167,9 @@ class XReadResponse(_coconut.typing.NamedTuple("XReadResponse", [("stream", 'byt
     def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
     def __eq__(self, other):  #26 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #26 (line in Coconut source)
     def __hash__(self):  #26 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #26 (line in Coconut source)
     if not TYPE_CHECKING:  #26 (line in Coconut source)
         stream: bytes  #26 (line in Coconut source)
         records: _coconut.typing.Sequence[StreamsRecord]  #26 (line in Coconut source)
@@ -177,7 +182,7 @@ class XReadResponse(_coconut.typing.NamedTuple("XReadResponse", [("stream", 'byt
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('stream', 'records'))  #26 (line in Coconut source)
 
-class StreamsRecord(_coconut.typing.NamedTuple("StreamsRecord", [("recordId", 'bytes'), ("keyValues", '_coconut.typing.Sequence[(_coconut.typing.Tuple[bytes, bytes])]')])):  #32 (line in Coconut source)
+class StreamsRecord(_coconut.NamedTuple("StreamsRecord", [("recordId", 'bytes'), ("keyValues", '_coconut.typing.Sequence[(_coconut.typing.Tuple[bytes, bytes])]')])):  #32 (line in Coconut source)
     """
     data StreamsRecord = StreamsRecord {..}
     """  #35 (line in Coconut source)
@@ -191,9 +196,9 @@ class StreamsRecord(_coconut.typing.NamedTuple("StreamsRecord", [("recordId", 'b
     def __rmul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #32 (line in Coconut source)
     def __eq__(self, other):  #32 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #32 (line in Coconut source)
     def __hash__(self):  #32 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #32 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #32 (line in Coconut source)
     if not TYPE_CHECKING:  #32 (line in Coconut source)
         recordId: bytes  #32 (line in Coconut source)
         keyValues: _coconut.typing.Sequence[(_coconut.typing.Tuple[bytes, bytes])]  #32 (line in Coconut source)
@@ -323,13 +328,13 @@ def _internalTrimArgToList(opts: TrimOpts) -> T.List[T.Any]:  #50 (line in Cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_internalTrimArgToList)  #50 (line in Coconut source)
 
 
-class XAddOpts(_coconut.typing.NamedTuple("XAddOpts", [("xAddTrimOpts", 'Maybe[TrimOpts]'), ("xAddnoMkStream", 'bool')])):  #60 (line in Coconut source)
+class XAddOpts(_coconut.NamedTuple("XAddOpts", [("xAddTrimOpts", 'Maybe[TrimOpts]'), ("xAddnoMkStream", 'bool')])):  #60 (line in Coconut source)
     """
     data XAddOpts = XAddOpts {..}
     """  #63 (line in Coconut source)
 
 
-#: defaultXAddOpts :: XAddOpts
+    #: defaultXAddOpts :: XAddOpts
     __slots__ = ()  #60 (line in Coconut source)
     _coconut_is_data = True  #60 (line in Coconut source)
     __match_args__ = ('xAddTrimOpts', 'xAddnoMkStream')  #60 (line in Coconut source)
@@ -338,9 +343,9 @@ class XAddOpts(_coconut.typing.NamedTuple("XAddOpts", [("xAddTrimOpts", 'Maybe[T
     def __rmul__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #60 (line in Coconut source)
     def __eq__(self, other):  #60 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #60 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #60 (line in Coconut source)
     def __hash__(self):  #60 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #60 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #60 (line in Coconut source)
     if not TYPE_CHECKING:  #60 (line in Coconut source)
         xAddTrimOpts: Maybe[TrimOpts]  #60 (line in Coconut source)
         xAddnoMkStream: bool  #60 (line in Coconut source)
@@ -387,7 +392,7 @@ def xaddOpts(  #70 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(xaddOpts)  #70 (line in Coconut source)
 
 
-class TrimOpts(_coconut.typing.NamedTuple("TrimOpts", [("trimOptsStrategy", 'TrimStrategy'), ("trimOptsType", 'TrimType')])):  #94 (line in Coconut source)
+class TrimOpts(_coconut.NamedTuple("TrimOpts", [("trimOptsStrategy", 'TrimStrategy'), ("trimOptsType", 'TrimType')])):  #94 (line in Coconut source)
     """
     data TrimOpts = TrimOpts {..}
     """  #97 (line in Coconut source)
@@ -401,9 +406,9 @@ class TrimOpts(_coconut.typing.NamedTuple("TrimOpts", [("trimOptsStrategy", 'Tri
     def __rmul__(self, other): return _coconut.NotImplemented  #94 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #94 (line in Coconut source)
     def __eq__(self, other):  #94 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #94 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #94 (line in Coconut source)
     def __hash__(self):  #94 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #94 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #94 (line in Coconut source)
     if not TYPE_CHECKING:  #94 (line in Coconut source)
         trimOptsStrategy: TrimStrategy  #94 (line in Coconut source)
         trimOptsType: TrimType  #94 (line in Coconut source)
@@ -427,8 +432,8 @@ class _coconut_union_TrimStrategy(_coconut.union_base):  #100 (line in Coconut s
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_TrimStrategy]]'  #100 (line in Coconut source)
     else:  #100 (line in Coconut source)
         _coconut_union_variants = ('TrimMaxlen', 'TrimMinId')  #100 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('TrimStrategy'))(_coconut_union_TrimStrategy)  #100 (line in Coconut source)
-class TrimMaxlen(_coconut_union_TrimStrategy, _coconut.typing.NamedTuple("TrimMaxlen", [("length", 'int')]), _coconut.union_variant):  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_TrimStrategy = _coconut.class_named(_coconut_py_str('TrimStrategy'))(_coconut_union_TrimStrategy)  #100 (line in Coconut source)
+class TrimMaxlen(_coconut_union_TrimStrategy, _coconut.NamedTuple("TrimMaxlen", [("length", 'int')]), _coconut.union_variant):  #105 (line in Coconut source)
     __slots__ = ()  #105 (line in Coconut source)
     _coconut_is_data = True  #105 (line in Coconut source)
     __match_args__ = ('length',)  #105 (line in Coconut source)
@@ -437,9 +442,9 @@ class TrimMaxlen(_coconut_union_TrimStrategy, _coconut.typing.NamedTuple("TrimMa
     def __rmul__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #105 (line in Coconut source)
     def __eq__(self, other):  #105 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #105 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #105 (line in Coconut source)
     def __hash__(self):  #105 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #105 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #105 (line in Coconut source)
     if not TYPE_CHECKING:  #105 (line in Coconut source)
         length: int  #105 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #105 (line in Coconut source)
@@ -450,7 +455,7 @@ class TrimMaxlen(_coconut_union_TrimStrategy, _coconut.typing.NamedTuple("TrimMa
         if _coconut.namedtuple_fields_use_overrides: (length,) = _coconut.data_field_getters(1)  #105 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #105 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('length',))  #105 (line in Coconut source)
-class TrimMinId(_coconut_union_TrimStrategy, _coconut.typing.NamedTuple("TrimMinId", [("message", 'ByteString')]), _coconut.union_variant):  #106 (line in Coconut source)
+class TrimMinId(_coconut_union_TrimStrategy, _coconut.NamedTuple("TrimMinId", [("message", 'ByteString')]), _coconut.union_variant):  #106 (line in Coconut source)
     __slots__ = ()  #106 (line in Coconut source)
     _coconut_is_data = True  #106 (line in Coconut source)
     __match_args__ = ('message',)  #106 (line in Coconut source)
@@ -459,9 +464,9 @@ class TrimMinId(_coconut_union_TrimStrategy, _coconut.typing.NamedTuple("TrimMin
     def __rmul__(self, other): return _coconut.NotImplemented  #106 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #106 (line in Coconut source)
     def __eq__(self, other):  #106 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #106 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #106 (line in Coconut source)
     def __hash__(self):  #106 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #106 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #106 (line in Coconut source)
     if not TYPE_CHECKING:  #106 (line in Coconut source)
         message: ByteString  #106 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #106 (line in Coconut source)
@@ -492,7 +497,7 @@ class _coconut_union_TrimType(_coconut.union_base):  #109 (line in Coconut sourc
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_TrimType]]'  #109 (line in Coconut source)
     else:  #109 (line in Coconut source)
         _coconut_union_variants = ('TrimExact', 'TrimApprox')  #109 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('TrimType'))(_coconut_union_TrimType)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_TrimType = _coconut.class_named(_coconut_py_str('TrimType'))(_coconut_union_TrimType)  #109 (line in Coconut source)
 class TrimExact(_coconut_union_TrimType, _coconut.collections.namedtuple("TrimExact", ()), _coconut.union_variant):  #114 (line in Coconut source)
     __slots__ = ()  #114 (line in Coconut source)
     _coconut_is_data = True  #114 (line in Coconut source)
@@ -502,9 +507,9 @@ class TrimExact(_coconut_union_TrimType, _coconut.collections.namedtuple("TrimEx
     def __rmul__(self, other): return _coconut.NotImplemented  #114 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #114 (line in Coconut source)
     def __eq__(self, other):  #114 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #114 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #114 (line in Coconut source)
     def __hash__(self):  #114 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #114 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #114 (line in Coconut source)
     if not TYPE_CHECKING:  #114 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #114 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #114 (line in Coconut source)
@@ -513,7 +518,7 @@ class TrimExact(_coconut_union_TrimType, _coconut.collections.namedtuple("TrimEx
         __replace__ = _coconut.data_copy_replace  #114 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #114 (line in Coconut source)
 
-class TrimApprox(_coconut_union_TrimType, _coconut.typing.NamedTuple("TrimApprox", [("limit", 'Maybe[int]')]), _coconut.union_variant):  #115 (line in Coconut source)
+class TrimApprox(_coconut_union_TrimType, _coconut.NamedTuple("TrimApprox", [("limit", 'Maybe[int]')]), _coconut.union_variant):  #115 (line in Coconut source)
     __slots__ = ()  #115 (line in Coconut source)
     _coconut_is_data = True  #115 (line in Coconut source)
     __match_args__ = ('limit',)  #115 (line in Coconut source)
@@ -522,9 +527,9 @@ class TrimApprox(_coconut_union_TrimType, _coconut.typing.NamedTuple("TrimApprox
     def __rmul__(self, other): return _coconut.NotImplemented  #115 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #115 (line in Coconut source)
     def __eq__(self, other):  #115 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #115 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #115 (line in Coconut source)
     def __hash__(self):  #115 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #115 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #115 (line in Coconut source)
     if not TYPE_CHECKING:  #115 (line in Coconut source)
         limit: Maybe[int]  #115 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #115 (line in Coconut source)
@@ -616,13 +621,13 @@ def xreadGroup(  #161 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(xreadGroup)  #161 (line in Coconut source)
 
 
-class XReadGroupOpts(_coconut.typing.NamedTuple("XReadGroupOpts", [("xReadGroupBlock", 'Maybe[int]'), ("xReadGroupCount", 'Maybe[int]'), ("xReadGroupNoAck", 'bool')])):  #173 (line in Coconut source)
+class XReadGroupOpts(_coconut.NamedTuple("XReadGroupOpts", [("xReadGroupBlock", 'Maybe[int]'), ("xReadGroupCount", 'Maybe[int]'), ("xReadGroupNoAck", 'bool')])):  #173 (line in Coconut source)
     """
     data XReadGroupOpts = XReadGroupOpts {..}
     """  #180 (line in Coconut source)
 
 
-#: defaultXReadGroupOpts :: XReadGroupOpts
+    #: defaultXReadGroupOpts :: XReadGroupOpts
     __slots__ = ()  #173 (line in Coconut source)
     _coconut_is_data = True  #173 (line in Coconut source)
     __match_args__ = ('xReadGroupBlock', 'xReadGroupCount', 'xReadGroupNoAck')  #173 (line in Coconut source)
@@ -631,9 +636,9 @@ class XReadGroupOpts(_coconut.typing.NamedTuple("XReadGroupOpts", [("xReadGroupB
     def __rmul__(self, other): return _coconut.NotImplemented  #173 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #173 (line in Coconut source)
     def __eq__(self, other):  #173 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #173 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #173 (line in Coconut source)
     def __hash__(self):  #173 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #173 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #173 (line in Coconut source)
     if not TYPE_CHECKING:  #173 (line in Coconut source)
         xReadGroupBlock: Maybe[int]  #173 (line in Coconut source)
         xReadGroupCount: Maybe[int]  #173 (line in Coconut source)
@@ -838,7 +843,7 @@ class _coconut_union_XRefPolicy(_coconut.union_base):  #268 (line in Coconut sou
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #268 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('XRefPolicy'))(_coconut_union_XRefPolicy)  #268 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_XRefPolicy = _coconut.class_named(_coconut_py_str('XRefPolicy'))(_coconut_union_XRefPolicy)  #268 (line in Coconut source)
 class XRefPolicyKeepRef(_coconut_union_XRefPolicy, _coconut.collections.namedtuple("XRefPolicyKeepRef", ()), _coconut.union_variant):  #272 (line in Coconut source)
     __slots__ = ()  #272 (line in Coconut source)
     _coconut_is_data = True  #272 (line in Coconut source)
@@ -848,9 +853,9 @@ class XRefPolicyKeepRef(_coconut_union_XRefPolicy, _coconut.collections.namedtup
     def __rmul__(self, other): return _coconut.NotImplemented  #272 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #272 (line in Coconut source)
     def __eq__(self, other):  #272 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #272 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #272 (line in Coconut source)
     def __hash__(self):  #272 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #272 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #272 (line in Coconut source)
     if not TYPE_CHECKING:  #272 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #272 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #272 (line in Coconut source)
@@ -868,9 +873,9 @@ class XRefPolicyDelRef(_coconut_union_XRefPolicy, _coconut.collections.namedtupl
     def __rmul__(self, other): return _coconut.NotImplemented  #273 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #273 (line in Coconut source)
     def __eq__(self, other):  #273 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #273 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #273 (line in Coconut source)
     def __hash__(self):  #273 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #273 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #273 (line in Coconut source)
     if not TYPE_CHECKING:  #273 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #273 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #273 (line in Coconut source)
@@ -888,9 +893,9 @@ class XRefPolicyAcked(_coconut_union_XRefPolicy, _coconut.collections.namedtuple
     def __rmul__(self, other): return _coconut.NotImplemented  #274 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #274 (line in Coconut source)
     def __eq__(self, other):  #274 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #274 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #274 (line in Coconut source)
     def __hash__(self):  #274 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #274 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #274 (line in Coconut source)
     if not TYPE_CHECKING:  #274 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #274 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #274 (line in Coconut source)
@@ -907,13 +912,13 @@ else:  #268 (line in Coconut source)
     _coconut_union_XRefPolicy.__union__ = _coconut_union_XRefPolicy  #268 (line in Coconut source)
     XRefPolicy = _coconut_union_XRefPolicy  #268 (line in Coconut source)
 
-class XEntryDeletionOpts(_coconut.typing.NamedTuple("XEntryDeletionOpts", [("xEntryDeletionRefPolicy", 'XRefPolicy')])):  #284 (line in Coconut source)
+class XEntryDeletionOpts(_coconut.NamedTuple("XEntryDeletionOpts", [("xEntryDeletionRefPolicy", 'XRefPolicy')])):  #284 (line in Coconut source)
     """
     data XEntryDeletionOpts = XEntryDeletionOpts {..}
     """  #287 (line in Coconut source)
 
 
-#: defaultXEntryDeletionOpts :: XEntryDeletionOpts
+    #: defaultXEntryDeletionOpts :: XEntryDeletionOpts
     __slots__ = ()  #284 (line in Coconut source)
     _coconut_is_data = True  #284 (line in Coconut source)
     __match_args__ = ('xEntryDeletionRefPolicy',)  #284 (line in Coconut source)
@@ -922,9 +927,9 @@ class XEntryDeletionOpts(_coconut.typing.NamedTuple("XEntryDeletionOpts", [("xEn
     def __rmul__(self, other): return _coconut.NotImplemented  #284 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #284 (line in Coconut source)
     def __eq__(self, other):  #284 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #284 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #284 (line in Coconut source)
     def __hash__(self):  #284 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #284 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #284 (line in Coconut source)
     if not TYPE_CHECKING:  #284 (line in Coconut source)
         xEntryDeletionRefPolicy: XRefPolicy  #284 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #284 (line in Coconut source)
@@ -965,7 +970,7 @@ class _coconut_union_XEntryDeletionResult(_coconut.union_base):  #294 (line in C
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #294 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('XEntryDeletionResult'))(_coconut_union_XEntryDeletionResult)  #294 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_XEntryDeletionResult = _coconut.class_named(_coconut_py_str('XEntryDeletionResult'))(_coconut_union_XEntryDeletionResult)  #294 (line in Coconut source)
 class XEntryDeletionResultNotFound(_coconut_union_XEntryDeletionResult, _coconut.collections.namedtuple("XEntryDeletionResultNotFound", ()), _coconut.union_variant):  #299 (line in Coconut source)
     __slots__ = ()  #299 (line in Coconut source)
     _coconut_is_data = True  #299 (line in Coconut source)
@@ -975,9 +980,9 @@ class XEntryDeletionResultNotFound(_coconut_union_XEntryDeletionResult, _coconut
     def __rmul__(self, other): return _coconut.NotImplemented  #299 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #299 (line in Coconut source)
     def __eq__(self, other):  #299 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #299 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #299 (line in Coconut source)
     def __hash__(self):  #299 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #299 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #299 (line in Coconut source)
     if not TYPE_CHECKING:  #299 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #299 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #299 (line in Coconut source)
@@ -995,9 +1000,9 @@ class XEntryDeletionResultDeleted(_coconut_union_XEntryDeletionResult, _coconut.
     def __rmul__(self, other): return _coconut.NotImplemented  #300 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #300 (line in Coconut source)
     def __eq__(self, other):  #300 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #300 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #300 (line in Coconut source)
     def __hash__(self):  #300 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #300 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #300 (line in Coconut source)
     if not TYPE_CHECKING:  #300 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #300 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #300 (line in Coconut source)
@@ -1015,9 +1020,9 @@ class XEntryDeletionResultNotDeleted(_coconut_union_XEntryDeletionResult, _cocon
     def __rmul__(self, other): return _coconut.NotImplemented  #301 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #301 (line in Coconut source)
     def __eq__(self, other):  #301 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #301 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #301 (line in Coconut source)
     def __hash__(self):  #301 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #301 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #301 (line in Coconut source)
     if not TYPE_CHECKING:  #301 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #301 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #301 (line in Coconut source)
@@ -1041,13 +1046,13 @@ _DELETION: dict[_coconut.typing.Union[int, bytes], XEntryDeletionResult] = {  #3
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #309 (line in Coconut source)
 
 
-class XCfgSetOpts(_coconut.typing.NamedTuple("XCfgSetOpts", [("xCfgSetIdmpDuration", 'Maybe[int]'), ("xCfgSetIdmpMaxsize", 'Maybe[int]')])):  #316 (line in Coconut source)
+class XCfgSetOpts(_coconut.NamedTuple("XCfgSetOpts", [("xCfgSetIdmpDuration", 'Maybe[int]'), ("xCfgSetIdmpMaxsize", 'Maybe[int]')])):  #316 (line in Coconut source)
     """
     data XCfgSetOpts = XCfgSetOpts {..}
     """  #322 (line in Coconut source)
 
 
-#: defaultXCfgSetOpts :: XCfgSetOpts
+    #: defaultXCfgSetOpts :: XCfgSetOpts
     __slots__ = ()  #316 (line in Coconut source)
     _coconut_is_data = True  #316 (line in Coconut source)
     __match_args__ = ('xCfgSetIdmpDuration', 'xCfgSetIdmpMaxsize')  #316 (line in Coconut source)
@@ -1056,9 +1061,9 @@ class XCfgSetOpts(_coconut.typing.NamedTuple("XCfgSetOpts", [("xCfgSetIdmpDurati
     def __rmul__(self, other): return _coconut.NotImplemented  #316 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #316 (line in Coconut source)
     def __eq__(self, other):  #316 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #316 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #316 (line in Coconut source)
     def __hash__(self):  #316 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #316 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #316 (line in Coconut source)
     if not TYPE_CHECKING:  #316 (line in Coconut source)
         xCfgSetIdmpDuration: Maybe[int]  #316 (line in Coconut source)
         xCfgSetIdmpMaxsize: Maybe[int]  #316 (line in Coconut source)
@@ -1181,7 +1186,7 @@ class _coconut_union_XNackMode(_coconut.union_base):  #345 (line in Coconut sour
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #345 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('XNackMode'))(_coconut_union_XNackMode)  #345 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_XNackMode = _coconut.class_named(_coconut_py_str('XNackMode'))(_coconut_union_XNackMode)  #345 (line in Coconut source)
 class XNackSilent(_coconut_union_XNackMode, _coconut.collections.namedtuple("XNackSilent", ()), _coconut.union_variant):  #349 (line in Coconut source)
     __slots__ = ()  #349 (line in Coconut source)
     _coconut_is_data = True  #349 (line in Coconut source)
@@ -1191,9 +1196,9 @@ class XNackSilent(_coconut_union_XNackMode, _coconut.collections.namedtuple("XNa
     def __rmul__(self, other): return _coconut.NotImplemented  #349 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #349 (line in Coconut source)
     def __eq__(self, other):  #349 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #349 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #349 (line in Coconut source)
     def __hash__(self):  #349 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #349 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #349 (line in Coconut source)
     if not TYPE_CHECKING:  #349 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #349 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #349 (line in Coconut source)
@@ -1211,9 +1216,9 @@ class XNackFail(_coconut_union_XNackMode, _coconut.collections.namedtuple("XNack
     def __rmul__(self, other): return _coconut.NotImplemented  #350 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #350 (line in Coconut source)
     def __eq__(self, other):  #350 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #350 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #350 (line in Coconut source)
     def __hash__(self):  #350 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #350 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #350 (line in Coconut source)
     if not TYPE_CHECKING:  #350 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #350 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #350 (line in Coconut source)
@@ -1231,9 +1236,9 @@ class XNackFatal(_coconut_union_XNackMode, _coconut.collections.namedtuple("XNac
     def __rmul__(self, other): return _coconut.NotImplemented  #351 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #351 (line in Coconut source)
     def __eq__(self, other):  #351 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #351 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #351 (line in Coconut source)
     def __hash__(self):  #351 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #351 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #351 (line in Coconut source)
     if not TYPE_CHECKING:  #351 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #351 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #351 (line in Coconut source)
@@ -1250,13 +1255,13 @@ else:  #345 (line in Coconut source)
     _coconut_union_XNackMode.__union__ = _coconut_union_XNackMode  #345 (line in Coconut source)
     XNackMode = _coconut_union_XNackMode  #345 (line in Coconut source)
 
-class XNackOpts(_coconut.typing.NamedTuple("XNackOpts", [("xNackRetryCount", 'Maybe[int]'), ("xNackForce", 'bool')])):  #361 (line in Coconut source)
+class XNackOpts(_coconut.NamedTuple("XNackOpts", [("xNackRetryCount", 'Maybe[int]'), ("xNackForce", 'bool')])):  #361 (line in Coconut source)
     """
     data XNackOpts = XNackOpts {..}
     """  #364 (line in Coconut source)
 
 
-#: defaultXNackOpts :: XNackOpts
+    #: defaultXNackOpts :: XNackOpts
     __slots__ = ()  #361 (line in Coconut source)
     _coconut_is_data = True  #361 (line in Coconut source)
     __match_args__ = ('xNackRetryCount', 'xNackForce')  #361 (line in Coconut source)
@@ -1265,9 +1270,9 @@ class XNackOpts(_coconut.typing.NamedTuple("XNackOpts", [("xNackRetryCount", 'Ma
     def __rmul__(self, other): return _coconut.NotImplemented  #361 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #361 (line in Coconut source)
     def __eq__(self, other):  #361 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #361 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #361 (line in Coconut source)
     def __hash__(self):  #361 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #361 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #361 (line in Coconut source)
     if not TYPE_CHECKING:  #361 (line in Coconut source)
         xNackRetryCount: Maybe[int]  #361 (line in Coconut source)
         xNackForce: bool  #361 (line in Coconut source)
@@ -1392,14 +1397,14 @@ def xgroupCreateOpts(  #435 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(xgroupCreateOpts)  #435 (line in Coconut source)
 
 
-class XGroupCreateOpts(_coconut.typing.NamedTuple("XGroupCreateOpts", [("xGroupCreateMkStream", 'bool'), ("xGroupCreateEntriesRead", 'Maybe[ByteString]')])):  #460 (line in Coconut source)
+class XGroupCreateOpts(_coconut.NamedTuple("XGroupCreateOpts", [("xGroupCreateMkStream", 'bool'), ("xGroupCreateEntriesRead", 'Maybe[ByteString]')])):  #460 (line in Coconut source)
     """
     data XGroupCreateOpts = XGroupCreateOpts {..}
     -- additional parameters of the XGroupCreate
     """  #467 (line in Coconut source)
 
 
-#: defaultXGroupCreateOpts :: XGroupCreateOpts
+    #: defaultXGroupCreateOpts :: XGroupCreateOpts
     __slots__ = ()  #460 (line in Coconut source)
     _coconut_is_data = True  #460 (line in Coconut source)
     __match_args__ = ('xGroupCreateMkStream', 'xGroupCreateEntriesRead')  #460 (line in Coconut source)
@@ -1408,9 +1413,9 @@ class XGroupCreateOpts(_coconut.typing.NamedTuple("XGroupCreateOpts", [("xGroupC
     def __rmul__(self, other): return _coconut.NotImplemented  #460 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #460 (line in Coconut source)
     def __eq__(self, other):  #460 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #460 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #460 (line in Coconut source)
     def __hash__(self):  #460 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #460 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #460 (line in Coconut source)
     if not TYPE_CHECKING:  #460 (line in Coconut source)
         xGroupCreateMkStream: bool  #460 (line in Coconut source)
         xGroupCreateEntriesRead: Maybe[ByteString]  #460 (line in Coconut source)
@@ -1491,14 +1496,14 @@ def xgroupSetIdOpts(  #498 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(xgroupSetIdOpts)  #498 (line in Coconut source)
 
 
-class XGroupSetIdOpts(_coconut.typing.NamedTuple("XGroupSetIdOpts", [("xGroupSetIdEntriesRead", 'Maybe[ByteString]')])):  #522 (line in Coconut source)
+class XGroupSetIdOpts(_coconut.NamedTuple("XGroupSetIdOpts", [("xGroupSetIdEntriesRead", 'Maybe[ByteString]')])):  #522 (line in Coconut source)
     """
     data XGroupSetIdOpts = XGroupSetIdOpts {..}
     -- additional parameters for the xgroupSetId method
     """  #526 (line in Coconut source)
 
 
-#: defaultXGroupSetIdOpts :: XGroupSetIdOpts
+    #: defaultXGroupSetIdOpts :: XGroupSetIdOpts
     __slots__ = ()  #522 (line in Coconut source)
     _coconut_is_data = True  #522 (line in Coconut source)
     __match_args__ = ('xGroupSetIdEntriesRead',)  #522 (line in Coconut source)
@@ -1507,9 +1512,9 @@ class XGroupSetIdOpts(_coconut.typing.NamedTuple("XGroupSetIdOpts", [("xGroupSet
     def __rmul__(self, other): return _coconut.NotImplemented  #522 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #522 (line in Coconut source)
     def __eq__(self, other):  #522 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #522 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #522 (line in Coconut source)
     def __hash__(self):  #522 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #522 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #522 (line in Coconut source)
     if not TYPE_CHECKING:  #522 (line in Coconut source)
         xGroupSetIdEntriesRead: Maybe[ByteString]  #522 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #522 (line in Coconut source)
@@ -1621,7 +1626,7 @@ def xpendingSummary(  #589 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(xpendingSummary)  #589 (line in Coconut source)
 
 
-class XPendingSummaryResponse(_coconut.typing.NamedTuple("XPendingSummaryResponse", [("numPendingMessages", 'int'), ("smallestPendingMessageId", 'bytes'), ("largestPendingMessageId", 'bytes'), ("numPendingMessagesByconsumer", '_coconut.typing.Sequence[(_coconut.typing.Tuple[bytes, int])]')])):  #600 (line in Coconut source)
+class XPendingSummaryResponse(_coconut.NamedTuple("XPendingSummaryResponse", [("numPendingMessages", 'int'), ("smallestPendingMessageId", 'bytes'), ("largestPendingMessageId", 'bytes'), ("numPendingMessagesByconsumer", '_coconut.typing.Sequence[(_coconut.typing.Tuple[bytes, int])]')])):  #600 (line in Coconut source)
     """
     data XPendingSummaryResponse = XPendingSummaryResponse {..}
     """  #608 (line in Coconut source)
@@ -1635,9 +1640,9 @@ class XPendingSummaryResponse(_coconut.typing.NamedTuple("XPendingSummaryRespons
     def __rmul__(self, other): return _coconut.NotImplemented  #600 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #600 (line in Coconut source)
     def __eq__(self, other):  #600 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #600 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #600 (line in Coconut source)
     def __hash__(self):  #600 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #600 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #600 (line in Coconut source)
     if not TYPE_CHECKING:  #600 (line in Coconut source)
         numPendingMessages: int  #600 (line in Coconut source)
         smallestPendingMessageId: bytes  #600 (line in Coconut source)
@@ -1652,14 +1657,14 @@ class XPendingSummaryResponse(_coconut.typing.NamedTuple("XPendingSummaryRespons
         __reduce__ = _coconut_data_reduce  #600 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('numPendingMessages', 'smallestPendingMessageId', 'largestPendingMessageId', 'numPendingMessagesByconsumer'))  #600 (line in Coconut source)
 
-class XPendingDetailOpts(_coconut.typing.NamedTuple("XPendingDetailOpts", [("xPendingDetailConsumer", 'Maybe[ByteString]'), ("xPendingDetailIdle", 'Maybe[int]')])):  #611 (line in Coconut source)
+class XPendingDetailOpts(_coconut.NamedTuple("XPendingDetailOpts", [("xPendingDetailConsumer", 'Maybe[ByteString]'), ("xPendingDetailIdle", 'Maybe[int]')])):  #611 (line in Coconut source)
     """
     data XPendingDetailOpts = XPendingDetailOpts {..}
     -- additional parameters of the xpending call family
     """  #618 (line in Coconut source)
 
 
-#: defaultXPendingDetailOpts :: XPendingDetailOpts
+    #: defaultXPendingDetailOpts :: XPendingDetailOpts
     __slots__ = ()  #611 (line in Coconut source)
     _coconut_is_data = True  #611 (line in Coconut source)
     __match_args__ = ('xPendingDetailConsumer', 'xPendingDetailIdle')  #611 (line in Coconut source)
@@ -1668,9 +1673,9 @@ class XPendingDetailOpts(_coconut.typing.NamedTuple("XPendingDetailOpts", [("xPe
     def __rmul__(self, other): return _coconut.NotImplemented  #611 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #611 (line in Coconut source)
     def __eq__(self, other):  #611 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #611 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #611 (line in Coconut source)
     def __hash__(self):  #611 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #611 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #611 (line in Coconut source)
     if not TYPE_CHECKING:  #611 (line in Coconut source)
         xPendingDetailConsumer: Maybe[ByteString]  #611 (line in Coconut source)
         xPendingDetailIdle: Maybe[int]  #611 (line in Coconut source)
@@ -1694,7 +1699,7 @@ defaultXPendingDetailOpts: XPendingDetailOpts = XPendingDetailOpts()  #622 (line
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #622 (line in Coconut source)
 
 
-class XPendingDetailRecord(_coconut.typing.NamedTuple("XPendingDetailRecord", [("messageId", 'bytes'), ("consumer", 'bytes'), ("millisSinceLastDelivered", 'int'), ("numTimesDelivered", 'int')])):  #625 (line in Coconut source)
+class XPendingDetailRecord(_coconut.NamedTuple("XPendingDetailRecord", [("messageId", 'bytes'), ("consumer", 'bytes'), ("millisSinceLastDelivered", 'int'), ("numTimesDelivered", 'int')])):  #625 (line in Coconut source)
     """
     data XPendingDetailRecord = XPendingDetailRecord {..}
     -- details about message returned by the xpendingDetails
@@ -1709,9 +1714,9 @@ class XPendingDetailRecord(_coconut.typing.NamedTuple("XPendingDetailRecord", [(
     def __rmul__(self, other): return _coconut.NotImplemented  #625 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #625 (line in Coconut source)
     def __eq__(self, other):  #625 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #625 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #625 (line in Coconut source)
     def __hash__(self):  #625 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #625 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #625 (line in Coconut source)
     if not TYPE_CHECKING:  #625 (line in Coconut source)
         messageId: bytes  #625 (line in Coconut source)
         consumer: bytes  #625 (line in Coconut source)
@@ -1755,13 +1760,13 @@ def xpendingDetail(  #637 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(xpendingDetail)  #637 (line in Coconut source)
 
 
-class XClaimOpts(_coconut.typing.NamedTuple("XClaimOpts", [("xclaimIdle", 'Maybe[int]'), ("xclaimTime", 'Maybe[int]'), ("xclaimRetryCount", 'Maybe[int]'), ("xclaimForce", 'bool')])):  #665 (line in Coconut source)
+class XClaimOpts(_coconut.NamedTuple("XClaimOpts", [("xclaimIdle", 'Maybe[int]'), ("xclaimTime", 'Maybe[int]'), ("xclaimRetryCount", 'Maybe[int]'), ("xclaimForce", 'bool')])):  #665 (line in Coconut source)
     """
     data XClaimOpts = XClaimOpts {..}
     """  #673 (line in Coconut source)
 
 
-#: defaultXClaimOpts :: XClaimOpts
+    #: defaultXClaimOpts :: XClaimOpts
     __slots__ = ()  #665 (line in Coconut source)
     _coconut_is_data = True  #665 (line in Coconut source)
     __match_args__ = ('xclaimIdle', 'xclaimTime', 'xclaimRetryCount', 'xclaimForce')  #665 (line in Coconut source)
@@ -1770,9 +1775,9 @@ class XClaimOpts(_coconut.typing.NamedTuple("XClaimOpts", [("xclaimIdle", 'Maybe
     def __rmul__(self, other): return _coconut.NotImplemented  #665 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #665 (line in Coconut source)
     def __eq__(self, other):  #665 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #665 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #665 (line in Coconut source)
     def __hash__(self):  #665 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #665 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #665 (line in Coconut source)
     if not TYPE_CHECKING:  #665 (line in Coconut source)
         xclaimIdle: Maybe[int]  #665 (line in Coconut source)
         xclaimTime: Maybe[int]  #665 (line in Coconut source)
@@ -1915,14 +1920,14 @@ def xautoclaimOpts(  #757 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(xautoclaimOpts)  #757 (line in Coconut source)
 
 
-class XAutoclaimOpts(_coconut.typing.NamedTuple("XAutoclaimOpts", [("xAutoclaimCount", 'Maybe[int]')])):  #784 (line in Coconut source)
+class XAutoclaimOpts(_coconut.NamedTuple("XAutoclaimOpts", [("xAutoclaimCount", 'Maybe[int]')])):  #784 (line in Coconut source)
     """
     data XAutoclaimOpts = XAutoclaimOpts {..}
     -- additional parameters
     """  #788 (line in Coconut source)
 
 
-#: defaultXAutoclaimOpts :: XAutoclaimOpts
+    #: defaultXAutoclaimOpts :: XAutoclaimOpts
     __slots__ = ()  #784 (line in Coconut source)
     _coconut_is_data = True  #784 (line in Coconut source)
     __match_args__ = ('xAutoclaimCount',)  #784 (line in Coconut source)
@@ -1931,9 +1936,9 @@ class XAutoclaimOpts(_coconut.typing.NamedTuple("XAutoclaimOpts", [("xAutoclaimC
     def __rmul__(self, other): return _coconut.NotImplemented  #784 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #784 (line in Coconut source)
     def __eq__(self, other):  #784 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #784 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #784 (line in Coconut source)
     def __hash__(self):  #784 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #784 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #784 (line in Coconut source)
     if not TYPE_CHECKING:  #784 (line in Coconut source)
         xAutoclaimCount: Maybe[int]  #784 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #784 (line in Coconut source)
@@ -1973,7 +1978,7 @@ if TYPE_CHECKING:  #795 (line in Coconut source)
         def xAutoclaimDeletedMessages(self) -> '_coconut.typing.Sequence[bytes]':  #795 (line in Coconut source)
             raise _coconut.NotImplementedError()  #795 (line in Coconut source)
 else:  #795 (line in Coconut source)
-    class _coconut_data_fields_XAutoclaimResult(_coconut.typing.NamedTuple("XAutoclaimResult", [("xAutoclaimResultId", 'bytes'), ("xAutoclaimClaimedMessages", '_coconut.typing.Sequence[_coconut_typevar_A_0]'), ("xAutoclaimDeletedMessages", '_coconut.typing.Sequence[bytes]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #795 (line in Coconut source)
+    class _coconut_data_fields_XAutoclaimResult(_coconut.NamedTuple("XAutoclaimResult", [("xAutoclaimResultId", 'bytes'), ("xAutoclaimClaimedMessages", '_coconut.typing.Sequence[_coconut_typevar_A_0]'), ("xAutoclaimDeletedMessages", '_coconut.typing.Sequence[bytes]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #795 (line in Coconut source)
         __slots__ = ()  #795 (line in Coconut source)
 class XAutoclaimResult(_coconut_data_fields_XAutoclaimResult[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #795 (line in Coconut source)
     """
@@ -1983,7 +1988,7 @@ class XAutoclaimResult(_coconut_data_fields_XAutoclaimResult[_coconut_typevar_A_
     """  #804 (line in Coconut source)
 
 
-#: type XAutoclaimStreamsResult = XAutoclaimResult StreamsRecord
+    #: type XAutoclaimStreamsResult = XAutoclaimResult StreamsRecord
     __slots__ = ()  #795 (line in Coconut source)
     _coconut_is_data = True  #795 (line in Coconut source)
     __match_args__ = ('xAutoclaimResultId', 'xAutoclaimClaimedMessages', 'xAutoclaimDeletedMessages')  #795 (line in Coconut source)
@@ -1992,9 +1997,9 @@ class XAutoclaimResult(_coconut_data_fields_XAutoclaimResult[_coconut_typevar_A_
     def __rmul__(self, other): return _coconut.NotImplemented  #795 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #795 (line in Coconut source)
     def __eq__(self, other):  #795 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #795 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #795 (line in Coconut source)
     def __hash__(self):  #795 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #795 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #795 (line in Coconut source)
     if not TYPE_CHECKING:  #795 (line in Coconut source)
         xAutoclaimResultId: bytes  #795 (line in Coconut source)
         xAutoclaimClaimedMessages: _coconut.typing.Sequence[_coconut_typevar_A_0]  #795 (line in Coconut source)
@@ -2082,11 +2087,12 @@ else:  #859 (line in Coconut source)
 
 
 
-class XInfoConsumersResponse(_coconut.typing.NamedTuple("XInfoConsumersResponse", [("xinfoConsumerName", 'bytes'), ("xinfoConsumerNumPendingMessages", 'int'), ("xinfoConsumerIdleTime", 'int'), ("xinfoConsumerInactive", 'Maybe[int]')])):  #862 (line in Coconut source)
+class XInfoConsumersResponse(_coconut.NamedTuple("XInfoConsumersResponse", [("xinfoConsumerName", 'bytes'), ("xinfoConsumerNumPendingMessages", 'int'), ("xinfoConsumerIdleTime", 'int'), ("xinfoConsumerInactive", 'Maybe[int]')])):  #862 (line in Coconut source)
     """
     data XInfoConsumersResponse = XInfoConsumersResponse {..}
     -- data structure that is returned as a result of xinfoConsumers
     """  #871 (line in Coconut source)
+
     __slots__ = ()  #862 (line in Coconut source)
     _coconut_is_data = True  #862 (line in Coconut source)
     __match_args__ = ('xinfoConsumerName', 'xinfoConsumerNumPendingMessages', 'xinfoConsumerIdleTime', 'xinfoConsumerInactive')  #862 (line in Coconut source)
@@ -2095,9 +2101,9 @@ class XInfoConsumersResponse(_coconut.typing.NamedTuple("XInfoConsumersResponse"
     def __rmul__(self, other): return _coconut.NotImplemented  #862 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #862 (line in Coconut source)
     def __eq__(self, other):  #862 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #862 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #862 (line in Coconut source)
     def __hash__(self):  #862 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #862 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #862 (line in Coconut source)
     if not TYPE_CHECKING:  #862 (line in Coconut source)
         xinfoConsumerName: bytes  #862 (line in Coconut source)
         xinfoConsumerNumPendingMessages: int  #862 (line in Coconut source)
@@ -2111,358 +2117,361 @@ class XInfoConsumersResponse(_coconut.typing.NamedTuple("XInfoConsumersResponse"
         if _coconut.namedtuple_fields_use_overrides: (xinfoConsumerName, xinfoConsumerNumPendingMessages, xinfoConsumerIdleTime, xinfoConsumerInactive,) = _coconut.data_field_getters(4)  #862 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #862 (line in Coconut source)
 
-    @staticmethod  #872 (line in Coconut source)
-    @_coconut_tco  #873 (line in Coconut source)
-    def __decode__(r: Reply) -> Either[Reply, XInfoConsumersResponse]:  #873 (line in Coconut source)
-        return _coconut_tail_call_of(record)(  #873 (line in Coconut source)
-            XInfoConsumersResponse, ["name", "pending", "idle", "inactive"], r)  #874 (line in Coconut source)
+    @staticmethod  #873 (line in Coconut source)
+    @_coconut_tco  #874 (line in Coconut source)
+    def __decode__(r: Reply) -> Either[Reply, XInfoConsumersResponse]:  #874 (line in Coconut source)
+        return _coconut_tail_call_of(record)(  #874 (line in Coconut source)
+            XInfoConsumersResponse, ["name", "pending", "idle", "inactive"], r)  #875 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('xinfoConsumerName', 'xinfoConsumerNumPendingMessages', 'xinfoConsumerIdleTime', 'xinfoConsumerInactive'))  #873 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('xinfoConsumerName', 'xinfoConsumerNumPendingMessages', 'xinfoConsumerIdleTime', 'xinfoConsumerInactive'))  #874 (line in Coconut source)
 
-@_coconut_tco  #878 (line in Coconut source)
-def xinfoConsumers(  #878 (line in Coconut source)
-    stream: ByteString,  #879 (line in Coconut source)
-    group: ByteString  #880 (line in Coconut source)
-    ) -> Returning[_coconut.typing.Sequence[XInfoConsumersResponse]]:  #881 (line in Coconut source)
+@_coconut_tco  #879 (line in Coconut source)
+def xinfoConsumers(  #879 (line in Coconut source)
+    stream: ByteString,  #880 (line in Coconut source)
+    group: ByteString  #881 (line in Coconut source)
+    ) -> Returning[_coconut.typing.Sequence[XInfoConsumersResponse]]:  #882 (line in Coconut source)
     """
     xinfoConsumers :: RedisCtx m f => ByteString -> ByteString -> m (f [XInfoConsumersResponse])
     -- returns information about the list of the consumers beloging to the consumer
     --  group
-    """  #886 (line in Coconut source)
-    _coconut_type_expr_8 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[XInfoConsumersResponse]  #887 (line in Coconut source)
-    return _coconut_tail_call_of(sendRequest)(_coconut.Annotated['_coconut.typing.Sequence[XInfoConsumersResponse]', _coconut_type_expr_8], ["XINFO", "CONSUMERS", stream, group])  #887 (line in Coconut source)
+    """  #887 (line in Coconut source)
+    _coconut_type_expr_8 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[XInfoConsumersResponse]  #888 (line in Coconut source)
+    return _coconut_tail_call_of(sendRequest)(_coconut.Annotated['_coconut.typing.Sequence[XInfoConsumersResponse]', _coconut_type_expr_8], ["XINFO", "CONSUMERS", stream, group])  #888 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(xinfoConsumers)  #878 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(xinfoConsumers)  #879 (line in Coconut source)
 
 
-class XInfoGroupsResponse(_coconut.typing.NamedTuple("XInfoGroupsResponse", [("xinfoGroupsGroupName", 'bytes'), ("xinfoGroupsNumConsumers", 'int'), ("xinfoGroupsNumPendingMessages", 'int'), ("xinfoGroupsLastDeliveredMessageId", 'bytes'), ("xinfoGroupsEntriesRead", 'Maybe[int]'), ("xinfoGroupsLag", 'Maybe[int]')])):  #890 (line in Coconut source)
+class XInfoGroupsResponse(_coconut.NamedTuple("XInfoGroupsResponse", [("xinfoGroupsGroupName", 'bytes'), ("xinfoGroupsNumConsumers", 'int'), ("xinfoGroupsNumPendingMessages", 'int'), ("xinfoGroupsLastDeliveredMessageId", 'bytes'), ("xinfoGroupsEntriesRead", 'Maybe[int]'), ("xinfoGroupsLag", 'Maybe[int]')])):  #891 (line in Coconut source)
     """
     data XInfoGroupsResponse = XInfoGroupsResponse {..}
     -- result of the xinfoGroups call
-    """  #901 (line in Coconut source)
-    __slots__ = ()  #890 (line in Coconut source)
-    _coconut_is_data = True  #890 (line in Coconut source)
-    __match_args__ = ('xinfoGroupsGroupName', 'xinfoGroupsNumConsumers', 'xinfoGroupsNumPendingMessages', 'xinfoGroupsLastDeliveredMessageId', 'xinfoGroupsEntriesRead', 'xinfoGroupsLag')  #890 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #890 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #890 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #890 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #890 (line in Coconut source)
-    def __eq__(self, other):  #890 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #890 (line in Coconut source)
-    def __hash__(self):  #890 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #890 (line in Coconut source)
-    if not TYPE_CHECKING:  #890 (line in Coconut source)
-        xinfoGroupsGroupName: bytes  #890 (line in Coconut source)
-        xinfoGroupsNumConsumers: int  #890 (line in Coconut source)
-        xinfoGroupsNumPendingMessages: int  #890 (line in Coconut source)
-        xinfoGroupsLastDeliveredMessageId: bytes  #890 (line in Coconut source)
-        xinfoGroupsEntriesRead: Maybe[int]  #890 (line in Coconut source)
-        xinfoGroupsLag: Maybe[int]  #890 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #890 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #890 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #890 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #890 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #890 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (xinfoGroupsGroupName, xinfoGroupsNumConsumers, xinfoGroupsNumPendingMessages, xinfoGroupsLastDeliveredMessageId, xinfoGroupsEntriesRead, xinfoGroupsLag,) = _coconut.data_field_getters(6)  #890 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #890 (line in Coconut source)
+    """  #902 (line in Coconut source)
 
-    @staticmethod  #902 (line in Coconut source)
-    @_coconut_tco  #903 (line in Coconut source)
-    def __decode__(r: Reply) -> Either[Reply, XInfoGroupsResponse]:  #903 (line in Coconut source)
-        return _coconut_tail_call_of(record)(  #903 (line in Coconut source)
-            XInfoGroupsResponse,  #904 (line in Coconut source)
-            ["name", "consumers", "pending", "last-delivered-id", "entries-read", "lag"],  #905 (line in Coconut source)
-            r)  #906 (line in Coconut source)
+    __slots__ = ()  #891 (line in Coconut source)
+    _coconut_is_data = True  #891 (line in Coconut source)
+    __match_args__ = ('xinfoGroupsGroupName', 'xinfoGroupsNumConsumers', 'xinfoGroupsNumPendingMessages', 'xinfoGroupsLastDeliveredMessageId', 'xinfoGroupsEntriesRead', 'xinfoGroupsLag')  #891 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #891 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #891 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #891 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #891 (line in Coconut source)
+    def __eq__(self, other):  #891 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #891 (line in Coconut source)
+    def __hash__(self):  #891 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #891 (line in Coconut source)
+    if not TYPE_CHECKING:  #891 (line in Coconut source)
+        xinfoGroupsGroupName: bytes  #891 (line in Coconut source)
+        xinfoGroupsNumConsumers: int  #891 (line in Coconut source)
+        xinfoGroupsNumPendingMessages: int  #891 (line in Coconut source)
+        xinfoGroupsLastDeliveredMessageId: bytes  #891 (line in Coconut source)
+        xinfoGroupsEntriesRead: Maybe[int]  #891 (line in Coconut source)
+        xinfoGroupsLag: Maybe[int]  #891 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #891 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #891 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #891 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #891 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #891 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (xinfoGroupsGroupName, xinfoGroupsNumConsumers, xinfoGroupsNumPendingMessages, xinfoGroupsLastDeliveredMessageId, xinfoGroupsEntriesRead, xinfoGroupsLag,) = _coconut.data_field_getters(6)  #891 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #891 (line in Coconut source)
+
+    @staticmethod  #904 (line in Coconut source)
+    @_coconut_tco  #905 (line in Coconut source)
+    def __decode__(r: Reply) -> Either[Reply, XInfoGroupsResponse]:  #905 (line in Coconut source)
+        return _coconut_tail_call_of(record)(  #905 (line in Coconut source)
+            XInfoGroupsResponse,  #906 (line in Coconut source)
+            ["name", "consumers", "pending", "last-delivered-id", "entries-read", "lag"],  #907 (line in Coconut source)
+            r)  #908 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('xinfoGroupsGroupName', 'xinfoGroupsNumConsumers', 'xinfoGroupsNumPendingMessages', 'xinfoGroupsLastDeliveredMessageId', 'xinfoGroupsEntriesRead', 'xinfoGroupsLag'))  #903 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('xinfoGroupsGroupName', 'xinfoGroupsNumConsumers', 'xinfoGroupsNumPendingMessages', 'xinfoGroupsLastDeliveredMessageId', 'xinfoGroupsEntriesRead', 'xinfoGroupsLag'))  #905 (line in Coconut source)
 
-@_coconut_tco  #910 (line in Coconut source)
-def xinfoGroups(stream: ByteString) -> Returning[_coconut.typing.Sequence[XInfoGroupsResponse]]:  #910 (line in Coconut source)
+@_coconut_tco  #912 (line in Coconut source)
+def xinfoGroups(stream: ByteString) -> Returning[_coconut.typing.Sequence[XInfoGroupsResponse]]:  #912 (line in Coconut source)
     """
     xinfoGroups :: RedisCtx m f => ByteString -> m (f [XInfoGroupsResponse])
     -- returns information about the groups
-    """  #914 (line in Coconut source)
-    _coconut_type_expr_9 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[XInfoGroupsResponse]  #915 (line in Coconut source)
-    return _coconut_tail_call_of(sendRequest)(_coconut.Annotated['_coconut.typing.Sequence[XInfoGroupsResponse]', _coconut_type_expr_9], ["XINFO", "GROUPS", stream])  #915 (line in Coconut source)
+    """  #916 (line in Coconut source)
+    _coconut_type_expr_9 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[XInfoGroupsResponse]  #917 (line in Coconut source)
+    return _coconut_tail_call_of(sendRequest)(_coconut.Annotated['_coconut.typing.Sequence[XInfoGroupsResponse]', _coconut_type_expr_9], ["XINFO", "GROUPS", stream])  #917 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(xinfoGroups)  #910 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(xinfoGroups)  #912 (line in Coconut source)
 
 
-class _coconut_union_XInfoStreamResponse(_coconut.union_base):  #918 (line in Coconut source)
+class _coconut_union_XInfoStreamResponse(_coconut.union_base):  #920 (line in Coconut source)
     """
     data XInfoStreamResponse = XInfoStreamResponse {..} | XInfoStreamEmptyResponse {..}
     -- information about a stream; an empty one has no first and last entry.
     --  (Haskell's XInfoStreamResponse constructor is XInfoStreamFullResponse here)
-    """  #923 (line in Coconut source)
-    __slots__ = ()  #918 (line in Coconut source)
-    if TYPE_CHECKING:  #918 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[XInfoStreamFullResponse], _coconut.typing.Type[XInfoStreamEmptyResponse]], ...]]'  #918 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_XInfoStreamResponse]]'  #918 (line in Coconut source)
-    else:  #918 (line in Coconut source)
-        _coconut_union_variants = ('XInfoStreamFullResponse', 'XInfoStreamEmptyResponse')  #918 (line in Coconut source)
+    """  #925 (line in Coconut source)
 
-    @staticmethod  #948 (line in Coconut source)
-    @_coconut_tco  #949 (line in Coconut source)
-    def __decode__(r: Reply) -> Either[Reply, T.Any]:  #949 (line in Coconut source)
-        full = record(  #950 (line in Coconut source)
-            XInfoStreamFullResponse, [*_STREAM_INFO, "first-entry", "last-entry"], r)  #951 (line in Coconut source)
-        if (isinstance)(full, Right):  #953 (line in Coconut source)
-            return full  #953 (line in Coconut source)
-        return _coconut_tail_call_of(record)(  #953 (line in Coconut source)
-            XInfoStreamEmptyResponse, _STREAM_INFO, r)  #954 (line in Coconut source)
+    __slots__ = ()  #920 (line in Coconut source)
+    if TYPE_CHECKING:  #920 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[XInfoStreamFullResponse], _coconut.typing.Type[XInfoStreamEmptyResponse]], ...]]'  #920 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_XInfoStreamResponse]]'  #920 (line in Coconut source)
+    else:  #920 (line in Coconut source)
+        _coconut_union_variants = ('XInfoStreamFullResponse', 'XInfoStreamEmptyResponse')  #920 (line in Coconut source)
 
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #918 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('XInfoStreamResponse'))(_coconut_union_XInfoStreamResponse)  #918 (line in Coconut source)
-class XInfoStreamFullResponse(_coconut_union_XInfoStreamResponse, _coconut.typing.NamedTuple("XInfoStreamFullResponse", [("xinfoStreamLength", 'int'), ("xinfoStreamRadixTreeKeys", 'int'), ("xinfoStreamRadixTreeNodes", 'int'), ("xinfoMaxDeletedEntryId", 'Maybe[bytes]'), ("xinfoEntriesAdded", 'Maybe[int]'), ("xinfoRecordedFirstEntryId", 'Maybe[bytes]'), ("xinfoStreamNumGroups", 'int'), ("xinfoStreamLastEntryId", 'bytes'), ("xinfoStreamFirstEntry", 'StreamsRecord'), ("xinfoStreamLastEntry", 'StreamsRecord')]), _coconut.union_variant):  #924 (line in Coconut source)
-    __slots__ = ()  #924 (line in Coconut source)
-    _coconut_is_data = True  #924 (line in Coconut source)
-    __match_args__ = ('xinfoStreamLength', 'xinfoStreamRadixTreeKeys', 'xinfoStreamRadixTreeNodes', 'xinfoMaxDeletedEntryId', 'xinfoEntriesAdded', 'xinfoRecordedFirstEntryId', 'xinfoStreamNumGroups', 'xinfoStreamLastEntryId', 'xinfoStreamFirstEntry', 'xinfoStreamLastEntry')  #924 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #924 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #924 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #924 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #924 (line in Coconut source)
-    def __eq__(self, other):  #924 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #924 (line in Coconut source)
-    def __hash__(self):  #924 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #924 (line in Coconut source)
-    if not TYPE_CHECKING:  #924 (line in Coconut source)
-        xinfoStreamLength: int  #924 (line in Coconut source)
-        xinfoStreamRadixTreeKeys: int  #924 (line in Coconut source)
-        xinfoStreamRadixTreeNodes: int  #924 (line in Coconut source)
-        xinfoMaxDeletedEntryId: Maybe[bytes]  #924 (line in Coconut source)
-        xinfoEntriesAdded: Maybe[int]  #924 (line in Coconut source)
-        xinfoRecordedFirstEntryId: Maybe[bytes]  #924 (line in Coconut source)
-        xinfoStreamNumGroups: int  #924 (line in Coconut source)
-        xinfoStreamLastEntryId: bytes  #924 (line in Coconut source)
-        xinfoStreamFirstEntry: StreamsRecord  #924 (line in Coconut source)
-        xinfoStreamLastEntry: StreamsRecord  #924 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #924 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #924 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #924 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #924 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #924 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (xinfoStreamLength, xinfoStreamRadixTreeKeys, xinfoStreamRadixTreeNodes, xinfoMaxDeletedEntryId, xinfoEntriesAdded, xinfoRecordedFirstEntryId, xinfoStreamNumGroups, xinfoStreamLastEntryId, xinfoStreamFirstEntry, xinfoStreamLastEntry,) = _coconut.data_field_getters(10)  #924 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #924 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('xinfoStreamLength', 'xinfoStreamRadixTreeKeys', 'xinfoStreamRadixTreeNodes', 'xinfoMaxDeletedEntryId', 'xinfoEntriesAdded', 'xinfoRecordedFirstEntryId', 'xinfoStreamNumGroups', 'xinfoStreamLastEntryId', 'xinfoStreamFirstEntry', 'xinfoStreamLastEntry'))  #924 (line in Coconut source)
-class XInfoStreamEmptyResponse(_coconut_union_XInfoStreamResponse, _coconut.typing.NamedTuple("XInfoStreamEmptyResponse", [("xinfoStreamLength", 'int'), ("xinfoStreamRadixTreeKeys", 'int'), ("xinfoStreamRadixTreeNodes", 'int'), ("xinfoMaxDeletedEntryId", 'Maybe[bytes]'), ("xinfoEntriesAdded", 'Maybe[int]'), ("xinfoRecordedFirstEntryId", 'Maybe[bytes]'), ("xinfoStreamNumGroups", 'int'), ("xinfoStreamLastEntryId", 'bytes')]), _coconut.union_variant):  #936 (line in Coconut source)
-    __slots__ = ()  #936 (line in Coconut source)
-    _coconut_is_data = True  #936 (line in Coconut source)
-    __match_args__ = ('xinfoStreamLength', 'xinfoStreamRadixTreeKeys', 'xinfoStreamRadixTreeNodes', 'xinfoMaxDeletedEntryId', 'xinfoEntriesAdded', 'xinfoRecordedFirstEntryId', 'xinfoStreamNumGroups', 'xinfoStreamLastEntryId')  #936 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #936 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #936 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #936 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #936 (line in Coconut source)
-    def __eq__(self, other):  #936 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #936 (line in Coconut source)
-    def __hash__(self):  #936 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #936 (line in Coconut source)
-    if not TYPE_CHECKING:  #936 (line in Coconut source)
-        xinfoStreamLength: int  #936 (line in Coconut source)
-        xinfoStreamRadixTreeKeys: int  #936 (line in Coconut source)
-        xinfoStreamRadixTreeNodes: int  #936 (line in Coconut source)
-        xinfoMaxDeletedEntryId: Maybe[bytes]  #936 (line in Coconut source)
-        xinfoEntriesAdded: Maybe[int]  #936 (line in Coconut source)
-        xinfoRecordedFirstEntryId: Maybe[bytes]  #936 (line in Coconut source)
-        xinfoStreamNumGroups: int  #936 (line in Coconut source)
-        xinfoStreamLastEntryId: bytes  #936 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #936 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #936 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #936 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #936 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #936 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (xinfoStreamLength, xinfoStreamRadixTreeKeys, xinfoStreamRadixTreeNodes, xinfoMaxDeletedEntryId, xinfoEntriesAdded, xinfoRecordedFirstEntryId, xinfoStreamNumGroups, xinfoStreamLastEntryId,) = _coconut.data_field_getters(8)  #936 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #936 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('xinfoStreamLength', 'xinfoStreamRadixTreeKeys', 'xinfoStreamRadixTreeNodes', 'xinfoMaxDeletedEntryId', 'xinfoEntriesAdded', 'xinfoRecordedFirstEntryId', 'xinfoStreamNumGroups', 'xinfoStreamLastEntryId'))  #936 (line in Coconut source)
-
-if TYPE_CHECKING:  #918 (line in Coconut source)
-    XInfoStreamResponse = XInfoStreamFullResponse | XInfoStreamEmptyResponse  #918 (line in Coconut source)
-else:  #918 (line in Coconut source)
-    _coconut_union_XInfoStreamResponse.__union_variants__ = (XInfoStreamFullResponse, XInfoStreamEmptyResponse)  #918 (line in Coconut source)
-    _coconut_union_XInfoStreamResponse.__union__ = _coconut_union_XInfoStreamResponse  #918 (line in Coconut source)
-    XInfoStreamResponse = _coconut_union_XInfoStreamResponse  #918 (line in Coconut source)
-
-_STREAM_INFO = (  #958 (line in Coconut source)
-    "length",  #959 (line in Coconut source)
-    "radix-tree-keys",  #960 (line in Coconut source)
-    "radix-tree-nodes",  #961 (line in Coconut source)
-    "max-deleted-entry-id",  #962 (line in Coconut source)
-    "entries-added",  #963 (line in Coconut source)
-    "recorded-first-entry-id",  #964 (line in Coconut source)
-    "groups",  #965 (line in Coconut source)
-    "last-generated-id")  #966 (line in Coconut source)
+    @staticmethod  #952 (line in Coconut source)
+    @_coconut_tco  #953 (line in Coconut source)
+    def __decode__(r: Reply) -> Either[Reply, T.Any]:  #953 (line in Coconut source)
+        full = record(  #954 (line in Coconut source)
+            XInfoStreamFullResponse, [*_STREAM_INFO, "first-entry", "last-entry"], r)  #955 (line in Coconut source)
+        if (isinstance)(full, Right):  #957 (line in Coconut source)
+            return full  #957 (line in Coconut source)
+        return _coconut_tail_call_of(record)(  #957 (line in Coconut source)
+            XInfoStreamEmptyResponse, _STREAM_INFO, r)  #958 (line in Coconut source)
 
 
-@_coconut_tco  #970 (line in Coconut source)
-def xinfoStream(stream: ByteString) -> Returning[XInfoStreamResponse]:  #970 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #920 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_XInfoStreamResponse = _coconut.class_named(_coconut_py_str('XInfoStreamResponse'))(_coconut_union_XInfoStreamResponse)  #920 (line in Coconut source)
+class XInfoStreamFullResponse(_coconut_union_XInfoStreamResponse, _coconut.NamedTuple("XInfoStreamFullResponse", [("xinfoStreamLength", 'int'), ("xinfoStreamRadixTreeKeys", 'int'), ("xinfoStreamRadixTreeNodes", 'int'), ("xinfoMaxDeletedEntryId", 'Maybe[bytes]'), ("xinfoEntriesAdded", 'Maybe[int]'), ("xinfoRecordedFirstEntryId", 'Maybe[bytes]'), ("xinfoStreamNumGroups", 'int'), ("xinfoStreamLastEntryId", 'bytes'), ("xinfoStreamFirstEntry", 'StreamsRecord'), ("xinfoStreamLastEntry", 'StreamsRecord')]), _coconut.union_variant):  #927 (line in Coconut source)
+    __slots__ = ()  #927 (line in Coconut source)
+    _coconut_is_data = True  #927 (line in Coconut source)
+    __match_args__ = ('xinfoStreamLength', 'xinfoStreamRadixTreeKeys', 'xinfoStreamRadixTreeNodes', 'xinfoMaxDeletedEntryId', 'xinfoEntriesAdded', 'xinfoRecordedFirstEntryId', 'xinfoStreamNumGroups', 'xinfoStreamLastEntryId', 'xinfoStreamFirstEntry', 'xinfoStreamLastEntry')  #927 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #927 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #927 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #927 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #927 (line in Coconut source)
+    def __eq__(self, other):  #927 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #927 (line in Coconut source)
+    def __hash__(self):  #927 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #927 (line in Coconut source)
+    if not TYPE_CHECKING:  #927 (line in Coconut source)
+        xinfoStreamLength: int  #927 (line in Coconut source)
+        xinfoStreamRadixTreeKeys: int  #927 (line in Coconut source)
+        xinfoStreamRadixTreeNodes: int  #927 (line in Coconut source)
+        xinfoMaxDeletedEntryId: Maybe[bytes]  #927 (line in Coconut source)
+        xinfoEntriesAdded: Maybe[int]  #927 (line in Coconut source)
+        xinfoRecordedFirstEntryId: Maybe[bytes]  #927 (line in Coconut source)
+        xinfoStreamNumGroups: int  #927 (line in Coconut source)
+        xinfoStreamLastEntryId: bytes  #927 (line in Coconut source)
+        xinfoStreamFirstEntry: StreamsRecord  #927 (line in Coconut source)
+        xinfoStreamLastEntry: StreamsRecord  #927 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #927 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #927 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #927 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #927 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #927 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (xinfoStreamLength, xinfoStreamRadixTreeKeys, xinfoStreamRadixTreeNodes, xinfoMaxDeletedEntryId, xinfoEntriesAdded, xinfoRecordedFirstEntryId, xinfoStreamNumGroups, xinfoStreamLastEntryId, xinfoStreamFirstEntry, xinfoStreamLastEntry,) = _coconut.data_field_getters(10)  #927 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #927 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('xinfoStreamLength', 'xinfoStreamRadixTreeKeys', 'xinfoStreamRadixTreeNodes', 'xinfoMaxDeletedEntryId', 'xinfoEntriesAdded', 'xinfoRecordedFirstEntryId', 'xinfoStreamNumGroups', 'xinfoStreamLastEntryId', 'xinfoStreamFirstEntry', 'xinfoStreamLastEntry'))  #927 (line in Coconut source)
+
+class XInfoStreamEmptyResponse(_coconut_union_XInfoStreamResponse, _coconut.NamedTuple("XInfoStreamEmptyResponse", [("xinfoStreamLength", 'int'), ("xinfoStreamRadixTreeKeys", 'int'), ("xinfoStreamRadixTreeNodes", 'int'), ("xinfoMaxDeletedEntryId", 'Maybe[bytes]'), ("xinfoEntriesAdded", 'Maybe[int]'), ("xinfoRecordedFirstEntryId", 'Maybe[bytes]'), ("xinfoStreamNumGroups", 'int'), ("xinfoStreamLastEntryId", 'bytes')]), _coconut.union_variant):  #940 (line in Coconut source)
+    __slots__ = ()  #940 (line in Coconut source)
+    _coconut_is_data = True  #940 (line in Coconut source)
+    __match_args__ = ('xinfoStreamLength', 'xinfoStreamRadixTreeKeys', 'xinfoStreamRadixTreeNodes', 'xinfoMaxDeletedEntryId', 'xinfoEntriesAdded', 'xinfoRecordedFirstEntryId', 'xinfoStreamNumGroups', 'xinfoStreamLastEntryId')  #940 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #940 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #940 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #940 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #940 (line in Coconut source)
+    def __eq__(self, other):  #940 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #940 (line in Coconut source)
+    def __hash__(self):  #940 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #940 (line in Coconut source)
+    if not TYPE_CHECKING:  #940 (line in Coconut source)
+        xinfoStreamLength: int  #940 (line in Coconut source)
+        xinfoStreamRadixTreeKeys: int  #940 (line in Coconut source)
+        xinfoStreamRadixTreeNodes: int  #940 (line in Coconut source)
+        xinfoMaxDeletedEntryId: Maybe[bytes]  #940 (line in Coconut source)
+        xinfoEntriesAdded: Maybe[int]  #940 (line in Coconut source)
+        xinfoRecordedFirstEntryId: Maybe[bytes]  #940 (line in Coconut source)
+        xinfoStreamNumGroups: int  #940 (line in Coconut source)
+        xinfoStreamLastEntryId: bytes  #940 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #940 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #940 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #940 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #940 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #940 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (xinfoStreamLength, xinfoStreamRadixTreeKeys, xinfoStreamRadixTreeNodes, xinfoMaxDeletedEntryId, xinfoEntriesAdded, xinfoRecordedFirstEntryId, xinfoStreamNumGroups, xinfoStreamLastEntryId,) = _coconut.data_field_getters(8)  #940 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #940 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('xinfoStreamLength', 'xinfoStreamRadixTreeKeys', 'xinfoStreamRadixTreeNodes', 'xinfoMaxDeletedEntryId', 'xinfoEntriesAdded', 'xinfoRecordedFirstEntryId', 'xinfoStreamNumGroups', 'xinfoStreamLastEntryId'))  #940 (line in Coconut source)
+
+if TYPE_CHECKING:  #920 (line in Coconut source)
+    XInfoStreamResponse = XInfoStreamFullResponse | XInfoStreamEmptyResponse  #920 (line in Coconut source)
+else:  #920 (line in Coconut source)
+    _coconut_union_XInfoStreamResponse.__union_variants__ = (XInfoStreamFullResponse, XInfoStreamEmptyResponse)  #920 (line in Coconut source)
+    _coconut_union_XInfoStreamResponse.__union__ = _coconut_union_XInfoStreamResponse  #920 (line in Coconut source)
+    XInfoStreamResponse = _coconut_union_XInfoStreamResponse  #920 (line in Coconut source)
+
+_STREAM_INFO = (  #962 (line in Coconut source)
+    "length",  #963 (line in Coconut source)
+    "radix-tree-keys",  #964 (line in Coconut source)
+    "radix-tree-nodes",  #965 (line in Coconut source)
+    "max-deleted-entry-id",  #966 (line in Coconut source)
+    "entries-added",  #967 (line in Coconut source)
+    "recorded-first-entry-id",  #968 (line in Coconut source)
+    "groups",  #969 (line in Coconut source)
+    "last-generated-id")  #970 (line in Coconut source)
+
+
+@_coconut_tco  #974 (line in Coconut source)
+def xinfoStream(stream: ByteString) -> Returning[XInfoStreamResponse]:  #974 (line in Coconut source)
     """
     xinfoStream :: RedisCtx m f => ByteString -> m (f XInfoStreamResponse)
     -- get info about a stream
-    """  #974 (line in Coconut source)
-    return _coconut_tail_call_of(sendRequest)(XInfoStreamResponse, ["XINFO", "STREAM", stream])  #975 (line in Coconut source)
+    """  #978 (line in Coconut source)
+    return _coconut_tail_call_of(sendRequest)(XInfoStreamResponse, ["XINFO", "STREAM", stream])  #979 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(xinfoStream)  #970 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(xinfoStream)  #974 (line in Coconut source)
 
 
-@_coconut_tco  #978 (line in Coconut source)
-def xdel(stream: ByteString, messageIds: _coconut.typing.Sequence[ByteString]) -> Returning[int]:  #978 (line in Coconut source)
+@_coconut_tco  #982 (line in Coconut source)
+def xdel(stream: ByteString, messageIds: _coconut.typing.Sequence[ByteString]) -> Returning[int]:  #982 (line in Coconut source)
     """
     xdel :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
     -- delete messages from a stream
-    """  #982 (line in Coconut source)
-    return _coconut_tail_call_of(sendRequest)(int, ["XDEL", stream, *messageIds])  #983 (line in Coconut source)
+    """  #986 (line in Coconut source)
+    return _coconut_tail_call_of(sendRequest)(int, ["XDEL", stream, *messageIds])  #987 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(xdel)  #978 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(xdel)  #982 (line in Coconut source)
 
 
-@_coconut_tco  #986 (line in Coconut source)
-def xdelex(  #986 (line in Coconut source)
-    stream: ByteString,  #987 (line in Coconut source)
-    messageIds: _coconut.typing.Sequence[ByteString]  #988 (line in Coconut source)
-    ) -> Returning[_coconut.typing.Sequence[XEntryDeletionResult]]:  #989 (line in Coconut source)
+@_coconut_tco  #990 (line in Coconut source)
+def xdelex(  #990 (line in Coconut source)
+    stream: ByteString,  #991 (line in Coconut source)
+    messageIds: _coconut.typing.Sequence[ByteString]  #992 (line in Coconut source)
+    ) -> Returning[_coconut.typing.Sequence[XEntryDeletionResult]]:  #993 (line in Coconut source)
     """
     xdelex :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [XEntryDeletionResult])
     -- conditionally deletes entries from a stream
-    """  #993 (line in Coconut source)
-    return _coconut_tail_call_of(xdelexOpts)(stream, messageIds, defaultXEntryDeletionOpts)  #994 (line in Coconut source)
+    """  #997 (line in Coconut source)
+    return _coconut_tail_call_of(xdelexOpts)(stream, messageIds, defaultXEntryDeletionOpts)  #998 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(xdelex)  #986 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(xdelex)  #990 (line in Coconut source)
 
 
-@_coconut_tco  #997 (line in Coconut source)
-def xdelexOpts(  #997 (line in Coconut source)
-    stream: ByteString,  #998 (line in Coconut source)
-    messageIds: _coconut.typing.Sequence[ByteString],  #999 (line in Coconut source)
-    opts: XEntryDeletionOpts  #1000 (line in Coconut source)
-    ) -> Returning[_coconut.typing.Sequence[XEntryDeletionResult]]:  #1001 (line in Coconut source)
+@_coconut_tco  #1001 (line in Coconut source)
+def xdelexOpts(  #1001 (line in Coconut source)
+    stream: ByteString,  #1002 (line in Coconut source)
+    messageIds: _coconut.typing.Sequence[ByteString],  #1003 (line in Coconut source)
+    opts: XEntryDeletionOpts  #1004 (line in Coconut source)
+    ) -> Returning[_coconut.typing.Sequence[XEntryDeletionResult]]:  #1005 (line in Coconut source)
     """
     xdelexOpts :: RedisCtx m f => ByteString -> NonEmpty ByteString -> XEntryDeletionOpts -> m (f
         [XEntryDeletionResult])
     -- conditionally deletes entries from a stream
-    """  #1006 (line in Coconut source)
-    _coconut_type_expr_10 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[XEntryDeletionResult]  #1007 (line in Coconut source)
-    return _coconut_tail_call_of(sendRequest)(_coconut.Annotated['_coconut.typing.Sequence[XEntryDeletionResult]', _coconut_type_expr_10], [  #1007 (line in Coconut source)
-            "XDELEX",  #1010 (line in Coconut source)
-            stream,  #1011 (line in Coconut source)
-            *_xEntryDeletionOptsToArgs(opts),  #1012 (line in Coconut source)
-            *_xEntryIdsBlockArgs(messageIds)])  #1013 (line in Coconut source)
+    """  #1010 (line in Coconut source)
+    _coconut_type_expr_10 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[XEntryDeletionResult]  #1011 (line in Coconut source)
+    return _coconut_tail_call_of(sendRequest)(_coconut.Annotated['_coconut.typing.Sequence[XEntryDeletionResult]', _coconut_type_expr_10], [  #1011 (line in Coconut source)
+            "XDELEX",  #1014 (line in Coconut source)
+            stream,  #1015 (line in Coconut source)
+            *_xEntryDeletionOptsToArgs(opts),  #1016 (line in Coconut source)
+            *_xEntryIdsBlockArgs(messageIds)])  #1017 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(xdelexOpts)  #997 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(xdelexOpts)  #1001 (line in Coconut source)
 
 
-@_coconut_tco  #1018 (line in Coconut source)
-def xtrim(stream: ByteString, opts: TrimOpts) -> Returning[int]:  #1018 (line in Coconut source)
+@_coconut_tco  #1022 (line in Coconut source)
+def xtrim(stream: ByteString, opts: TrimOpts) -> Returning[int]:  #1022 (line in Coconut source)
     """
     xtrim :: RedisCtx m f => ByteString -> TrimOpts -> m (f Integer)
     -- set the upper bound for number of messages in a stream
-    """  #1022 (line in Coconut source)
-    return _coconut_tail_call_of(sendRequest)(int, ["XTRIM", stream, *_internalTrimArgToList(opts)])  #1023 (line in Coconut source)
+    """  #1026 (line in Coconut source)
+    return _coconut_tail_call_of(sendRequest)(int, ["XTRIM", stream, *_internalTrimArgToList(opts)])  #1027 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(xtrim)  #1018 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(xtrim)  #1022 (line in Coconut source)
 
 
-__all__ = [  #1026 (line in Coconut source)
-    "XReadOpts",  #1027 (line in Coconut source)
-    "defaultXreadOpts",  #1028 (line in Coconut source)
-    "XReadResponse",  #1029 (line in Coconut source)
-    "StreamsRecord",  #1030 (line in Coconut source)
-    "xadd",  #1031 (line in Coconut source)
-    "xaddOpts",  #1032 (line in Coconut source)
-    "TrimOpts",  #1033 (line in Coconut source)
-    "XAddOpts",  #1034 (line in Coconut source)
-    "defaultXAddOpts",  #1035 (line in Coconut source)
-    "TrimStrategy",  #1036 (line in Coconut source)
-    "TrimMaxlen",  #1037 (line in Coconut source)
-    "TrimMinId",  #1038 (line in Coconut source)
-    "TrimType",  #1039 (line in Coconut source)
-    "TrimExact",  #1040 (line in Coconut source)
-    "TrimApprox",  #1041 (line in Coconut source)
-    "trimOpts",  #1042 (line in Coconut source)
-    "xread",  #1043 (line in Coconut source)
-    "xreadOpts",  #1044 (line in Coconut source)
-    "xreadGroup",  #1045 (line in Coconut source)
-    "XReadGroupOpts",  #1046 (line in Coconut source)
-    "defaultXReadGroupOpts",  #1047 (line in Coconut source)
-    "xreadGroupOpts",  #1048 (line in Coconut source)
-    "xack",  #1049 (line in Coconut source)
-    "xackdel",  #1050 (line in Coconut source)
-    "xackdelOpts",  #1051 (line in Coconut source)
-    "XRefPolicy",  #1052 (line in Coconut source)
-    "XRefPolicyKeepRef",  #1053 (line in Coconut source)
-    "XRefPolicyDelRef",  #1054 (line in Coconut source)
-    "XRefPolicyAcked",  #1055 (line in Coconut source)
-    "XEntryDeletionOpts",  #1056 (line in Coconut source)
-    "defaultXEntryDeletionOpts",  #1057 (line in Coconut source)
-    "XEntryDeletionResult",  #1058 (line in Coconut source)
-    "XEntryDeletionResultNotFound",  #1059 (line in Coconut source)
-    "XEntryDeletionResultDeleted",  #1060 (line in Coconut source)
-    "XEntryDeletionResultNotDeleted",  #1061 (line in Coconut source)
-    "XCfgSetOpts",  #1062 (line in Coconut source)
-    "defaultXCfgSetOpts",  #1063 (line in Coconut source)
-    "xcfgset",  #1064 (line in Coconut source)
-    "XNackMode",  #1065 (line in Coconut source)
-    "XNackSilent",  #1066 (line in Coconut source)
-    "XNackFail",  #1067 (line in Coconut source)
-    "XNackFatal",  #1068 (line in Coconut source)
-    "XNackOpts",  #1069 (line in Coconut source)
-    "defaultXNackOpts",  #1070 (line in Coconut source)
-    "xidmprecord",  #1071 (line in Coconut source)
-    "xnack",  #1072 (line in Coconut source)
-    "xnackOpts",  #1073 (line in Coconut source)
-    "xgroupCreate",  #1074 (line in Coconut source)
-    "xgroupCreateOpts",  #1075 (line in Coconut source)
-    "XGroupCreateOpts",  #1076 (line in Coconut source)
-    "defaultXGroupCreateOpts",  #1077 (line in Coconut source)
-    "xgroupCreateConsumer",  #1078 (line in Coconut source)
-    "xgroupSetId",  #1079 (line in Coconut source)
-    "xgroupSetIdOpts",  #1080 (line in Coconut source)
-    "XGroupSetIdOpts",  #1081 (line in Coconut source)
-    "defaultXGroupSetIdOpts",  #1082 (line in Coconut source)
-    "xgroupDestroy",  #1083 (line in Coconut source)
-    "xgroupDelConsumer",  #1084 (line in Coconut source)
-    "xrange",  #1085 (line in Coconut source)
-    "xrevRange",  #1086 (line in Coconut source)
-    "xlen",  #1087 (line in Coconut source)
-    "xpendingSummary",  #1088 (line in Coconut source)
-    "XPendingSummaryResponse",  #1089 (line in Coconut source)
-    "XPendingDetailOpts",  #1090 (line in Coconut source)
-    "defaultXPendingDetailOpts",  #1091 (line in Coconut source)
-    "XPendingDetailRecord",  #1092 (line in Coconut source)
-    "xpendingDetail",  #1093 (line in Coconut source)
-    "XClaimOpts",  #1094 (line in Coconut source)
-    "defaultXClaimOpts",  #1095 (line in Coconut source)
-    "xclaim",  #1096 (line in Coconut source)
-    "xclaimJustIds",  #1097 (line in Coconut source)
-    "xautoclaim",  #1098 (line in Coconut source)
-    "xautoclaimOpts",  #1099 (line in Coconut source)
-    "XAutoclaimOpts",  #1100 (line in Coconut source)
-    "defaultXAutoclaimOpts",  #1101 (line in Coconut source)
-    "XAutoclaimResult",  #1102 (line in Coconut source)
-    "XAutoclaimStreamsResult",  #1103 (line in Coconut source)
-    "xautoclaimJustIds",  #1104 (line in Coconut source)
-    "xautoclaimJustIdsOpts",  #1105 (line in Coconut source)
-    "XAutoclaimJustIdsResult",  #1106 (line in Coconut source)
-    "XInfoConsumersResponse",  #1107 (line in Coconut source)
-    "xinfoConsumers",  #1108 (line in Coconut source)
-    "XInfoGroupsResponse",  #1109 (line in Coconut source)
-    "xinfoGroups",  #1110 (line in Coconut source)
-    "XInfoStreamResponse",  #1111 (line in Coconut source)
-    "XInfoStreamFullResponse",  #1112 (line in Coconut source)
-    "XInfoStreamEmptyResponse",  #1113 (line in Coconut source)
-    "xinfoStream",  #1114 (line in Coconut source)
-    "xdel",  #1115 (line in Coconut source)
-    "xdelex",  #1116 (line in Coconut source)
-    "xdelexOpts",  #1117 (line in Coconut source)
-    "xtrim"]  #1118 (line in Coconut source)
+__all__ = [  #1030 (line in Coconut source)
+    "XReadOpts",  #1031 (line in Coconut source)
+    "defaultXreadOpts",  #1032 (line in Coconut source)
+    "XReadResponse",  #1033 (line in Coconut source)
+    "StreamsRecord",  #1034 (line in Coconut source)
+    "xadd",  #1035 (line in Coconut source)
+    "xaddOpts",  #1036 (line in Coconut source)
+    "TrimOpts",  #1037 (line in Coconut source)
+    "XAddOpts",  #1038 (line in Coconut source)
+    "defaultXAddOpts",  #1039 (line in Coconut source)
+    "TrimStrategy",  #1040 (line in Coconut source)
+    "TrimMaxlen",  #1041 (line in Coconut source)
+    "TrimMinId",  #1042 (line in Coconut source)
+    "TrimType",  #1043 (line in Coconut source)
+    "TrimExact",  #1044 (line in Coconut source)
+    "TrimApprox",  #1045 (line in Coconut source)
+    "trimOpts",  #1046 (line in Coconut source)
+    "xread",  #1047 (line in Coconut source)
+    "xreadOpts",  #1048 (line in Coconut source)
+    "xreadGroup",  #1049 (line in Coconut source)
+    "XReadGroupOpts",  #1050 (line in Coconut source)
+    "defaultXReadGroupOpts",  #1051 (line in Coconut source)
+    "xreadGroupOpts",  #1052 (line in Coconut source)
+    "xack",  #1053 (line in Coconut source)
+    "xackdel",  #1054 (line in Coconut source)
+    "xackdelOpts",  #1055 (line in Coconut source)
+    "XRefPolicy",  #1056 (line in Coconut source)
+    "XRefPolicyKeepRef",  #1057 (line in Coconut source)
+    "XRefPolicyDelRef",  #1058 (line in Coconut source)
+    "XRefPolicyAcked",  #1059 (line in Coconut source)
+    "XEntryDeletionOpts",  #1060 (line in Coconut source)
+    "defaultXEntryDeletionOpts",  #1061 (line in Coconut source)
+    "XEntryDeletionResult",  #1062 (line in Coconut source)
+    "XEntryDeletionResultNotFound",  #1063 (line in Coconut source)
+    "XEntryDeletionResultDeleted",  #1064 (line in Coconut source)
+    "XEntryDeletionResultNotDeleted",  #1065 (line in Coconut source)
+    "XCfgSetOpts",  #1066 (line in Coconut source)
+    "defaultXCfgSetOpts",  #1067 (line in Coconut source)
+    "xcfgset",  #1068 (line in Coconut source)
+    "XNackMode",  #1069 (line in Coconut source)
+    "XNackSilent",  #1070 (line in Coconut source)
+    "XNackFail",  #1071 (line in Coconut source)
+    "XNackFatal",  #1072 (line in Coconut source)
+    "XNackOpts",  #1073 (line in Coconut source)
+    "defaultXNackOpts",  #1074 (line in Coconut source)
+    "xidmprecord",  #1075 (line in Coconut source)
+    "xnack",  #1076 (line in Coconut source)
+    "xnackOpts",  #1077 (line in Coconut source)
+    "xgroupCreate",  #1078 (line in Coconut source)
+    "xgroupCreateOpts",  #1079 (line in Coconut source)
+    "XGroupCreateOpts",  #1080 (line in Coconut source)
+    "defaultXGroupCreateOpts",  #1081 (line in Coconut source)
+    "xgroupCreateConsumer",  #1082 (line in Coconut source)
+    "xgroupSetId",  #1083 (line in Coconut source)
+    "xgroupSetIdOpts",  #1084 (line in Coconut source)
+    "XGroupSetIdOpts",  #1085 (line in Coconut source)
+    "defaultXGroupSetIdOpts",  #1086 (line in Coconut source)
+    "xgroupDestroy",  #1087 (line in Coconut source)
+    "xgroupDelConsumer",  #1088 (line in Coconut source)
+    "xrange",  #1089 (line in Coconut source)
+    "xrevRange",  #1090 (line in Coconut source)
+    "xlen",  #1091 (line in Coconut source)
+    "xpendingSummary",  #1092 (line in Coconut source)
+    "XPendingSummaryResponse",  #1093 (line in Coconut source)
+    "XPendingDetailOpts",  #1094 (line in Coconut source)
+    "defaultXPendingDetailOpts",  #1095 (line in Coconut source)
+    "XPendingDetailRecord",  #1096 (line in Coconut source)
+    "xpendingDetail",  #1097 (line in Coconut source)
+    "XClaimOpts",  #1098 (line in Coconut source)
+    "defaultXClaimOpts",  #1099 (line in Coconut source)
+    "xclaim",  #1100 (line in Coconut source)
+    "xclaimJustIds",  #1101 (line in Coconut source)
+    "xautoclaim",  #1102 (line in Coconut source)
+    "xautoclaimOpts",  #1103 (line in Coconut source)
+    "XAutoclaimOpts",  #1104 (line in Coconut source)
+    "defaultXAutoclaimOpts",  #1105 (line in Coconut source)
+    "XAutoclaimResult",  #1106 (line in Coconut source)
+    "XAutoclaimStreamsResult",  #1107 (line in Coconut source)
+    "xautoclaimJustIds",  #1108 (line in Coconut source)
+    "xautoclaimJustIdsOpts",  #1109 (line in Coconut source)
+    "XAutoclaimJustIdsResult",  #1110 (line in Coconut source)
+    "XInfoConsumersResponse",  #1111 (line in Coconut source)
+    "xinfoConsumers",  #1112 (line in Coconut source)
+    "XInfoGroupsResponse",  #1113 (line in Coconut source)
+    "xinfoGroups",  #1114 (line in Coconut source)
+    "XInfoStreamResponse",  #1115 (line in Coconut source)
+    "XInfoStreamFullResponse",  #1116 (line in Coconut source)
+    "XInfoStreamEmptyResponse",  #1117 (line in Coconut source)
+    "xinfoStream",  #1118 (line in Coconut source)
+    "xdel",  #1119 (line in Coconut source)
+    "xdelex",  #1120 (line in Coconut source)
+    "xdelexOpts",  #1121 (line in Coconut source)
+    "xtrim"]  #1122 (line in Coconut source)

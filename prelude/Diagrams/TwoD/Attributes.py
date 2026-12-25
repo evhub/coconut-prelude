@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2fc7e842
+# __coconut_hash__ = 0xa5693ee
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Attributes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -45,8 +45,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -60,7 +65,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -98,7 +103,7 @@ else:  #13 (line in Coconut source)
     try:  #13 (line in Coconut source)
         T = _coconut.typing  #13 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #13 (line in Coconut source)
 
 from prelude.Control.Lens.Iso import anon  #15 (line in Coconut source)
 from prelude.Control.Lens.Iso import iso  #15 (line in Coconut source)
@@ -134,7 +139,7 @@ else:  #28 (line in Coconut source)
 
 
 
-class GradientStop(_coconut.typing.NamedTuple("GradientStop", [("color", 'AlphaColour'), ("fraction", 'float')])):  #31 (line in Coconut source)
+class GradientStop(_coconut.NamedTuple("GradientStop", [("color", 'AlphaColour'), ("fraction", 'float')])):  #31 (line in Coconut source)
     """
     data GradientStop d = GradientStop {_stopColor :: SomeColor, _stopFraction :: d}
     -- a colour, and how far along a gradient it is, from 0 to 1
@@ -149,9 +154,9 @@ class GradientStop(_coconut.typing.NamedTuple("GradientStop", [("color", 'AlphaC
     def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
     def __eq__(self, other):  #31 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #31 (line in Coconut source)
     def __hash__(self):  #31 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #31 (line in Coconut source)
     if not TYPE_CHECKING:  #31 (line in Coconut source)
         color: AlphaColour  #31 (line in Coconut source)
         fraction: float  #31 (line in Coconut source)
@@ -191,7 +196,7 @@ class _coconut_union_SpreadMethod(_coconut.union_base):  #50 (line in Coconut so
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_SpreadMethod]]'  #50 (line in Coconut source)
     else:  #50 (line in Coconut source)
         _coconut_union_variants = ('GradPad', 'GradReflect', 'GradRepeat')  #50 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('SpreadMethod'))(_coconut_union_SpreadMethod)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_SpreadMethod = _coconut.class_named(_coconut_py_str('SpreadMethod'))(_coconut_union_SpreadMethod)  #50 (line in Coconut source)
 class GradPad(_coconut_union_SpreadMethod, _coconut.collections.namedtuple("GradPad", ()), _coconut.union_variant):  #56 (line in Coconut source)
     __slots__ = ()  #56 (line in Coconut source)
     _coconut_is_data = True  #56 (line in Coconut source)
@@ -201,9 +206,9 @@ class GradPad(_coconut_union_SpreadMethod, _coconut.collections.namedtuple("Grad
     def __rmul__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #56 (line in Coconut source)
     def __eq__(self, other):  #56 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #56 (line in Coconut source)
     def __hash__(self):  #56 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #56 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #56 (line in Coconut source)
     if not TYPE_CHECKING:  #56 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #56 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #56 (line in Coconut source)
@@ -221,9 +226,9 @@ class GradReflect(_coconut_union_SpreadMethod, _coconut.collections.namedtuple("
     def __rmul__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #57 (line in Coconut source)
     def __eq__(self, other):  #57 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #57 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #57 (line in Coconut source)
     def __hash__(self):  #57 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #57 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #57 (line in Coconut source)
     if not TYPE_CHECKING:  #57 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #57 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #57 (line in Coconut source)
@@ -241,9 +246,9 @@ class GradRepeat(_coconut_union_SpreadMethod, _coconut.collections.namedtuple("G
     def __rmul__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #58 (line in Coconut source)
     def __eq__(self, other):  #58 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #58 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #58 (line in Coconut source)
     def __hash__(self):  #58 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #58 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #58 (line in Coconut source)
     if not TYPE_CHECKING:  #58 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #58 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #58 (line in Coconut source)
@@ -261,7 +266,7 @@ else:  #50 (line in Coconut source)
     _coconut_union_SpreadMethod.__union__ = _coconut_union_SpreadMethod  #50 (line in Coconut source)
     SpreadMethod = _coconut_union_SpreadMethod  #50 (line in Coconut source)
 
-class LGradient(_coconut.typing.NamedTuple("LGradient", [("stops", 'T.List[GradientStop]'), ("start", 'Point'), ("end", 'Point'), ("trans", 'Transformation'), ("spreadMethod", 'SpreadMethod')])):  #61 (line in Coconut source)
+class LGradient(_coconut.NamedTuple("LGradient", [("stops", 'T.List[GradientStop]'), ("start", 'Point'), ("end", 'Point'), ("trans", 'Transformation'), ("spreadMethod", 'SpreadMethod')])):  #61 (line in Coconut source)
     """
     data LGradient n = LGradient {_lGradStops, _lGradStart, _lGradEnd, _lGradTrans, _lGradSpreadMethod}
     -- along a line
@@ -275,9 +280,9 @@ class LGradient(_coconut.typing.NamedTuple("LGradient", [("stops", 'T.List[Gradi
     def __rmul__(self, other): return _coconut.NotImplemented  #61 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #61 (line in Coconut source)
     def __eq__(self, other):  #61 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #61 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #61 (line in Coconut source)
     def __hash__(self):  #61 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #61 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #61 (line in Coconut source)
     if not TYPE_CHECKING:  #61 (line in Coconut source)
         stops: T.List[GradientStop]  #61 (line in Coconut source)
         start: Point  #61 (line in Coconut source)
@@ -311,7 +316,7 @@ class LGradient(_coconut.typing.NamedTuple("LGradient", [("stops", 'T.List[Gradi
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('stops', 'start', 'end', 'trans', 'spreadMethod'))  #73 (line in Coconut source)
 
-class RGradient(_coconut.typing.NamedTuple("RGradient", [("stops", 'T.List[GradientStop]'), ("center0", 'Point'), ("radius0", 'float'), ("center1", 'Point'), ("radius1", 'float'), ("trans", 'Transformation'), ("spreadMethod", 'SpreadMethod')])):  #78 (line in Coconut source)
+class RGradient(_coconut.NamedTuple("RGradient", [("stops", 'T.List[GradientStop]'), ("center0", 'Point'), ("radius0", 'float'), ("center1", 'Point'), ("radius1", 'float'), ("trans", 'Transformation'), ("spreadMethod", 'SpreadMethod')])):  #78 (line in Coconut source)
     """
     data RGradient n
         = RGradient {_rGradStops, _rGradCenter0, _rGradRadius0, _rGradCenter1, _rGradRadius1, _rGradTrans, _rGradSpreadMethod}
@@ -326,9 +331,9 @@ class RGradient(_coconut.typing.NamedTuple("RGradient", [("stops", 'T.List[Gradi
     def __rmul__(self, other): return _coconut.NotImplemented  #78 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #78 (line in Coconut source)
     def __eq__(self, other):  #78 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #78 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #78 (line in Coconut source)
     def __hash__(self):  #78 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #78 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #78 (line in Coconut source)
     if not TYPE_CHECKING:  #78 (line in Coconut source)
         stops: T.List[GradientStop]  #78 (line in Coconut source)
         center0: Point  #78 (line in Coconut source)
@@ -420,9 +425,9 @@ class _coconut_union_Texture(_coconut.union_base):  #118 (line in Coconut source
                 return RG(_coconut_case_g_1.__transform__(t))  #130 (line in Coconut source)
 
 
-#: _SC :: Prism' (Texture n) (AlphaColour Double)
-#: _LG :: Prism' (Texture n) (LGradient n)
-#: _RG :: Prism' (Texture n) (RGradient n)
+            #: _SC :: Prism' (Texture n) (AlphaColour Double)
+            #: _LG :: Prism' (Texture n) (LGradient n)
+            #: _RG :: Prism' (Texture n) (RGradient n)
             raise _coconut.NotImplementedError  #126 (line in Coconut source)
     else:  #126 (line in Coconut source)
         @_coconut_match_params('0 self, t', {"t": 'Transformation', "return": 'Texture'}, classdict=_coconut.locals())  #126 (line in Coconut source)
@@ -494,8 +499,8 @@ class _coconut_union_Texture(_coconut.union_base):  #118 (line in Coconut source
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #118 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('Texture'))(_coconut_union_Texture)  #118 (line in Coconut source)
-class SC(_coconut_union_Texture, _coconut.typing.NamedTuple("SC", [("color", 'AlphaColour')]), _coconut.union_variant):  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_Texture = _coconut.class_named(_coconut_py_str('Texture'))(_coconut_union_Texture)  #118 (line in Coconut source)
+class SC(_coconut_union_Texture, _coconut.NamedTuple("SC", [("color", 'AlphaColour')]), _coconut.union_variant):  #122 (line in Coconut source)
     __slots__ = ()  #122 (line in Coconut source)
     _coconut_is_data = True  #122 (line in Coconut source)
     __match_args__ = ('color',)  #122 (line in Coconut source)
@@ -504,9 +509,9 @@ class SC(_coconut_union_Texture, _coconut.typing.NamedTuple("SC", [("color", 'Al
     def __rmul__(self, other): return _coconut.NotImplemented  #122 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #122 (line in Coconut source)
     def __eq__(self, other):  #122 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #122 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #122 (line in Coconut source)
     def __hash__(self):  #122 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #122 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #122 (line in Coconut source)
     if not TYPE_CHECKING:  #122 (line in Coconut source)
         color: AlphaColour  #122 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #122 (line in Coconut source)
@@ -517,7 +522,7 @@ class SC(_coconut_union_Texture, _coconut.typing.NamedTuple("SC", [("color", 'Al
         if _coconut.namedtuple_fields_use_overrides: (color,) = _coconut.data_field_getters(1)  #122 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #122 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('color',))  #122 (line in Coconut source)
-class LG(_coconut_union_Texture, _coconut.typing.NamedTuple("LG", [("gradient", 'LGradient')]), _coconut.union_variant):  #123 (line in Coconut source)
+class LG(_coconut_union_Texture, _coconut.NamedTuple("LG", [("gradient", 'LGradient')]), _coconut.union_variant):  #123 (line in Coconut source)
     __slots__ = ()  #123 (line in Coconut source)
     _coconut_is_data = True  #123 (line in Coconut source)
     __match_args__ = ('gradient',)  #123 (line in Coconut source)
@@ -526,9 +531,9 @@ class LG(_coconut_union_Texture, _coconut.typing.NamedTuple("LG", [("gradient", 
     def __rmul__(self, other): return _coconut.NotImplemented  #123 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #123 (line in Coconut source)
     def __eq__(self, other):  #123 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #123 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #123 (line in Coconut source)
     def __hash__(self):  #123 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #123 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #123 (line in Coconut source)
     if not TYPE_CHECKING:  #123 (line in Coconut source)
         gradient: LGradient  #123 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #123 (line in Coconut source)
@@ -539,7 +544,7 @@ class LG(_coconut_union_Texture, _coconut.typing.NamedTuple("LG", [("gradient", 
         if _coconut.namedtuple_fields_use_overrides: (gradient,) = _coconut.data_field_getters(1)  #123 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #123 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('gradient',))  #123 (line in Coconut source)
-class RG(_coconut_union_Texture, _coconut.typing.NamedTuple("RG", [("gradient", 'RGradient')]), _coconut.union_variant):  #124 (line in Coconut source)
+class RG(_coconut_union_Texture, _coconut.NamedTuple("RG", [("gradient", 'RGradient')]), _coconut.union_variant):  #124 (line in Coconut source)
     __slots__ = ()  #124 (line in Coconut source)
     _coconut_is_data = True  #124 (line in Coconut source)
     __match_args__ = ('gradient',)  #124 (line in Coconut source)
@@ -548,9 +553,9 @@ class RG(_coconut_union_Texture, _coconut.typing.NamedTuple("RG", [("gradient", 
     def __rmul__(self, other): return _coconut.NotImplemented  #124 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #124 (line in Coconut source)
     def __eq__(self, other):  #124 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #124 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #124 (line in Coconut source)
     def __hash__(self):  #124 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #124 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #124 (line in Coconut source)
     if not TYPE_CHECKING:  #124 (line in Coconut source)
         gradient: RGradient  #124 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #124 (line in Coconut source)
@@ -626,7 +631,7 @@ def mkRadialGradient(  #166 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkRadialGradient)  #166 (line in Coconut source)
 
 
-class LineTexture(_coconut.typing.NamedTuple("LineTexture", [("getLineTexture", 'Texture')]), Innermost):  #183 (line in Coconut source)
+class LineTexture(_coconut.NamedTuple("LineTexture", [("getLineTexture", 'Texture')]), Innermost):  #183 (line in Coconut source)
     """
     newtype LineTexture n = LineTexture (Last (Texture n))
     """  #186 (line in Coconut source)
@@ -639,9 +644,9 @@ class LineTexture(_coconut.typing.NamedTuple("LineTexture", [("getLineTexture", 
     __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #183 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #183 (line in Coconut source)
     def __eq__(self, other):  #183 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #183 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #183 (line in Coconut source)
     def __hash__(self):  #183 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #183 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #183 (line in Coconut source)
     if not TYPE_CHECKING:  #183 (line in Coconut source)
         getLineTexture: Texture  #183 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #183 (line in Coconut source)
@@ -726,7 +731,7 @@ def lineRGradient(gradient: RGradient, x: _coconut_typevar_A_3) -> _coconut_type
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineRGradient)  #226 (line in Coconut source)
 
 
-class FillTexture(_coconut.typing.NamedTuple("FillTexture", [("texture", 'Recommend_[Texture]')])):  #236 (line in Coconut source)
+class FillTexture(_coconut.NamedTuple("FillTexture", [("texture", 'Recommend_[Texture]')])):  #236 (line in Coconut source)
     """
     newtype FillTexture n = FillTexture (Recommend (Last (Texture n)))
     """  #239 (line in Coconut source)
@@ -739,9 +744,9 @@ class FillTexture(_coconut.typing.NamedTuple("FillTexture", [("texture", 'Recomm
     def __rmul__(self, other): return _coconut.NotImplemented  #236 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #236 (line in Coconut source)
     def __eq__(self, other):  #236 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #236 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #236 (line in Coconut source)
     def __hash__(self):  #236 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #236 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #236 (line in Coconut source)
     if not TYPE_CHECKING:  #236 (line in Coconut source)
         texture: Recommend_[Texture]  #236 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #236 (line in Coconut source)

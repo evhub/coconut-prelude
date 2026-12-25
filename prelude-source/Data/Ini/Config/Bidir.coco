@@ -237,7 +237,13 @@ def getRawIni(file: Ini[T.Any]) -> RawIni =
     match file.last:
         case Just(raw) = raw
         case Nothing() = RawIni([
-            (part.name, IniSection(part.name.actualText, [_written(f, file.current) for f in part.fields]))
+            (
+                part.name,
+                IniSection(
+                    part.name.actualText,
+                    [_written(f, file.current) for f in part.fields],
+                ),
+            )
             for part in file.spec
         ])
 
@@ -292,7 +298,11 @@ def _parse_section(part: Section, raw: RawIni, value: T.Any) -> Either[str, T.An
             f"Unable to find section {show(part.name.normalizedText)}"
         )
         case found = reduce(
-            (so_far, f) => so_far.__bind__(_parse_field$(f, dict(reversed(found.isVals)))), part.fields, Right(value)
+            (so_far, f) => so_far.__bind__(
+                _parse_field$(f, dict(reversed(found.isVals)))
+            ),
+            part.fields,
+            Right(value),
         )
 
 

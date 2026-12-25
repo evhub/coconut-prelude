@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd11dbc7f
+# __coconut_hash__ = 0x8297a276
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Graphics/Vty/Picture.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -38,8 +38,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -53,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -91,7 +96,7 @@ else:  #6 (line in Coconut source)
     try:  #6 (line in Coconut source)
         T = _coconut.typing  #6 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #6 (line in Coconut source)
 
 from prelude.Graphics.Vty.Attributes import Attr  #8 (line in Coconut source)
 from prelude.Graphics.Vty.Image.Internal import Image  #9 (line in Coconut source)
@@ -110,7 +115,7 @@ class _coconut_union_Cursor(_coconut.union_base):  #12 (line in Coconut source)
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Cursor]]'  #12 (line in Coconut source)
     else:  #12 (line in Coconut source)
         _coconut_union_variants = ('NoCursor', 'PositionOnly', 'CursorAt', 'AbsoluteCursor')  #12 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('Cursor'))(_coconut_union_Cursor)  #12 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_Cursor = _coconut.class_named(_coconut_py_str('Cursor'))(_coconut_union_Cursor)  #12 (line in Coconut source)
 class NoCursor(_coconut_union_Cursor, _coconut.collections.namedtuple("NoCursor", ()), _coconut.union_variant):  #19 (line in Coconut source)
     __slots__ = ()  #19 (line in Coconut source)
     _coconut_is_data = True  #19 (line in Coconut source)
@@ -120,9 +125,9 @@ class NoCursor(_coconut_union_Cursor, _coconut.collections.namedtuple("NoCursor"
     def __rmul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #19 (line in Coconut source)
     def __eq__(self, other):  #19 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #19 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #19 (line in Coconut source)
     def __hash__(self):  #19 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #19 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #19 (line in Coconut source)
     if not TYPE_CHECKING:  #19 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #19 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #19 (line in Coconut source)
@@ -131,7 +136,7 @@ class NoCursor(_coconut_union_Cursor, _coconut.collections.namedtuple("NoCursor"
         __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
 
-class PositionOnly(_coconut_union_Cursor, _coconut.typing.NamedTuple("PositionOnly", [("absolute", 'bool'), ("column", 'int'), ("row", 'int')]), _coconut.union_variant):  #20 (line in Coconut source)
+class PositionOnly(_coconut_union_Cursor, _coconut.NamedTuple("PositionOnly", [("absolute", 'bool'), ("column", 'int'), ("row", 'int')]), _coconut.union_variant):  #20 (line in Coconut source)
     __slots__ = ()  #20 (line in Coconut source)
     _coconut_is_data = True  #20 (line in Coconut source)
     __match_args__ = ('absolute', 'column', 'row')  #20 (line in Coconut source)
@@ -140,9 +145,9 @@ class PositionOnly(_coconut_union_Cursor, _coconut.typing.NamedTuple("PositionOn
     def __rmul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
     def __eq__(self, other):  #20 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #20 (line in Coconut source)
     def __hash__(self):  #20 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #20 (line in Coconut source)
     if not TYPE_CHECKING:  #20 (line in Coconut source)
         absolute: bool  #20 (line in Coconut source)
         column: int  #20 (line in Coconut source)
@@ -155,7 +160,7 @@ class PositionOnly(_coconut_union_Cursor, _coconut.typing.NamedTuple("PositionOn
         if _coconut.namedtuple_fields_use_overrides: (absolute, column, row,) = _coconut.data_field_getters(3)  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('absolute', 'column', 'row'))  #20 (line in Coconut source)
-class CursorAt(_coconut_union_Cursor, _coconut.typing.NamedTuple("CursorAt", [("column", 'int'), ("row", 'int')]), _coconut.union_variant):  #21 (line in Coconut source)
+class CursorAt(_coconut_union_Cursor, _coconut.NamedTuple("CursorAt", [("column", 'int'), ("row", 'int')]), _coconut.union_variant):  #21 (line in Coconut source)
     __slots__ = ()  #21 (line in Coconut source)
     _coconut_is_data = True  #21 (line in Coconut source)
     __match_args__ = ('column', 'row')  #21 (line in Coconut source)
@@ -164,9 +169,9 @@ class CursorAt(_coconut_union_Cursor, _coconut.typing.NamedTuple("CursorAt", [("
     def __rmul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
     def __eq__(self, other):  #21 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #21 (line in Coconut source)
     def __hash__(self):  #21 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #21 (line in Coconut source)
     if not TYPE_CHECKING:  #21 (line in Coconut source)
         column: int  #21 (line in Coconut source)
         row: int  #21 (line in Coconut source)
@@ -178,7 +183,7 @@ class CursorAt(_coconut_union_Cursor, _coconut.typing.NamedTuple("CursorAt", [("
         if _coconut.namedtuple_fields_use_overrides: (column, row,) = _coconut.data_field_getters(2)  #21 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('column', 'row'))  #21 (line in Coconut source)
-class AbsoluteCursor(_coconut_union_Cursor, _coconut.typing.NamedTuple("AbsoluteCursor", [("column", 'int'), ("row", 'int')]), _coconut.union_variant):  #22 (line in Coconut source)
+class AbsoluteCursor(_coconut_union_Cursor, _coconut.NamedTuple("AbsoluteCursor", [("column", 'int'), ("row", 'int')]), _coconut.union_variant):  #22 (line in Coconut source)
     __slots__ = ()  #22 (line in Coconut source)
     _coconut_is_data = True  #22 (line in Coconut source)
     __match_args__ = ('column', 'row')  #22 (line in Coconut source)
@@ -187,9 +192,9 @@ class AbsoluteCursor(_coconut_union_Cursor, _coconut.typing.NamedTuple("Absolute
     def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
     def __eq__(self, other):  #22 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #22 (line in Coconut source)
     def __hash__(self):  #22 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #22 (line in Coconut source)
     if not TYPE_CHECKING:  #22 (line in Coconut source)
         column: int  #22 (line in Coconut source)
         row: int  #22 (line in Coconut source)
@@ -221,8 +226,8 @@ class _coconut_union_Background(_coconut.union_base):  #25 (line in Coconut sour
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Background]]'  #25 (line in Coconut source)
     else:  #25 (line in Coconut source)
         _coconut_union_variants = ('FilledBackground', 'ClearBackground')  #25 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('Background'))(_coconut_union_Background)  #25 (line in Coconut source)
-class FilledBackground(_coconut_union_Background, _coconut.typing.NamedTuple("FilledBackground", [("backgroundChar", 'str'), ("backgroundAttr", 'Attr')]), _coconut.union_variant):  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_Background = _coconut.class_named(_coconut_py_str('Background'))(_coconut_union_Background)  #25 (line in Coconut source)
+class FilledBackground(_coconut_union_Background, _coconut.NamedTuple("FilledBackground", [("backgroundChar", 'str'), ("backgroundAttr", 'Attr')]), _coconut.union_variant):  #30 (line in Coconut source)
     __slots__ = ()  #30 (line in Coconut source)
     _coconut_is_data = True  #30 (line in Coconut source)
     __match_args__ = ('backgroundChar', 'backgroundAttr')  #30 (line in Coconut source)
@@ -231,9 +236,9 @@ class FilledBackground(_coconut_union_Background, _coconut.typing.NamedTuple("Fi
     def __rmul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
     def __eq__(self, other):  #30 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #30 (line in Coconut source)
     def __hash__(self):  #30 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #30 (line in Coconut source)
     if not TYPE_CHECKING:  #30 (line in Coconut source)
         backgroundChar: str  #30 (line in Coconut source)
         backgroundAttr: Attr  #30 (line in Coconut source)
@@ -254,9 +259,9 @@ class ClearBackground(_coconut_union_Background, _coconut.collections.namedtuple
     def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
     def __eq__(self, other):  #31 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #31 (line in Coconut source)
     def __hash__(self):  #31 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #31 (line in Coconut source)
     if not TYPE_CHECKING:  #31 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #31 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
@@ -274,11 +279,11 @@ else:  #25 (line in Coconut source)
     _coconut_union_Background.__union__ = _coconut_union_Background  #25 (line in Coconut source)
     Background = _coconut_union_Background  #25 (line in Coconut source)
 
-class Picture(_coconut.typing.NamedTuple("Picture", [("picCursor", 'Cursor'), ("picLayers", 'T.Tuple[Image, ...]'), ("picBackground", 'Background')])):  #34 (line in Coconut source)
+class Picture(_coconut.NamedTuple("Picture", [("picCursor", 'Cursor'), ("picLayers", 'T.Tuple[Image, ...]'), ("picBackground", 'Background')])):  #34 (line in Coconut source)
     """data Picture = Picture {picCursor :: Cursor, picLayers :: [Image], picBackground :: Background}"""  #39 (line in Coconut source)
 
 
-#: emptyPicture :: Picture
+    #: emptyPicture :: Picture
     __slots__ = ()  #34 (line in Coconut source)
     _coconut_is_data = True  #34 (line in Coconut source)
     __match_args__ = ('picCursor', 'picLayers', 'picBackground')  #34 (line in Coconut source)
@@ -287,9 +292,9 @@ class Picture(_coconut.typing.NamedTuple("Picture", [("picCursor", 'Cursor'), ("
     def __rmul__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #34 (line in Coconut source)
     def __eq__(self, other):  #34 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #34 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #34 (line in Coconut source)
     def __hash__(self):  #34 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #34 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #34 (line in Coconut source)
     if not TYPE_CHECKING:  #34 (line in Coconut source)
         picCursor: Cursor  #34 (line in Coconut source)
         picLayers: T.Tuple[Image, ...]  #34 (line in Coconut source)

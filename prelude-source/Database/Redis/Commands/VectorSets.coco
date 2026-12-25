@@ -99,6 +99,7 @@ data VInfoResponse(
     """
     data VInfoResponse = VInfoResponse {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, VInfoResponse] = record(
         VInfoResponse,
@@ -118,6 +119,7 @@ data VLinksResponse(vLinksLayers: bytes[][]):
     """
     data VLinksResponse = VLinksResponse {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, VLinksResponse] = (
         decode(type bytes[][], r) |> fmap$(VLinksResponse)
@@ -128,6 +130,7 @@ data VLinksWithScoresResponse(vLinksWithScoresLayers: (bytes; float)[][]):
     """
     data VLinksWithScoresResponse = VLinksWithScoresResponse {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, VLinksWithScoresResponse] = (
         decode(:type (bytes; float)[][], r) |> fmap$(VLinksWithScoresResponse)

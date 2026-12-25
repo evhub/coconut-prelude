@@ -17,6 +17,7 @@ data TopkInfo(
     """
     data TopkInfo = TopkInfo {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, TopkInfo] = record(
         TopkInfo, ["k", "width", "depth", "decay"], r

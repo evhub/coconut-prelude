@@ -250,7 +250,11 @@ vi = defaultPrefs._replace(
 )
 
 
-def lines_typed(cases: (str; str)[], history: str$[] = (), prefs: Prefs = defaultPrefs) -> T.List[(str; T.Any)] =
+def lines_typed(
+    cases: (str; str)[],
+    history: str$[] = (),
+    prefs: Prefs = defaultPrefs,
+) -> T.List[(str; T.Any)] =
     """The cases that go wrong, each with what's typed in them, and the line that it should make."""
     [(keys, typed(keys + "\n", history, prefs)[0]) for keys, _ in cases] |> results => [
         result for result, (_, line) in zip(results, cases) if result[1] != Just(line)
@@ -424,14 +428,17 @@ def test_drawing() -> None:
             "", "a", "abc", "abcd", "abcde", "abcdefgh", "abXdefghijkl"
         ) for i in range(0, len(text) + 1, 2)
     ]
+
     def drawn(screen: Screen, old: T.Any, new: T.Any) -> Screen = show_all(
         drawLineDiff(4, old, new), 4, screen
     )
+
     def seen(screen: Screen) -> T.Any = (
         "\n".join(row.rstrip() for row in screen.rows).rstrip(),
         screen.row,
         screen.column,
     )
+
     empty_ = Screen(4, 24)
     assert [
         (old, new) for old in lines for new in lines

@@ -336,8 +336,12 @@ async def _draw[S](
         drawn,
     )
     shown = match cursor:
-        case Just(CursorLocation(Location(column, row), _, True)) = AbsoluteCursor(column, row)
-        case Just(CursorLocation(Location(column, row), _, _)) = PositionOnly(True, column, row)
+        case Just(CursorLocation(Location(column, row), _, True)) = AbsoluteCursor(
+            column, row
+        )
+        case Just(CursorLocation(Location(column, row), _, _)) = PositionOnly(
+            True, column, row
+        )
         case Nothing() = NoCursor()
     await vty.update(picture._replace(picCursor=shown))
     # (they've been done now)
@@ -354,7 +358,11 @@ def _clicked(
     """If it's a click on something that's clickable, says so."""
     match event:
         case VtyEvent(EvMouseDown(column, row, button, modifiers)) = _on_name(
-            drawn, layers, (column, row), (name, at) => MouseDown(name, button, modifiers, at), event
+            drawn,
+            layers,
+            (column, row),
+            (name, at) => MouseDown(name, button, modifiers, at),
+            event,
         )
         case VtyEvent(EvMouseUp(column, row, button)) = _on_name(
             drawn, layers, (column, row), (name, at) => MouseUp(name, button, at), event

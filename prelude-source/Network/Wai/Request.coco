@@ -62,9 +62,15 @@ def requestSizeCheck(limit: int, req: Request) -> IO[Request] =
     """
     match req.requestBodyLength:
         case KnownLength(size) = IO.__pure__(
-            req if size <= limit else req._replace(requestBody=throwIO(RequestSizeException(limit)))
+            req
+            if size <= limit
+            else req._replace(requestBody=throwIO(RequestSizeException(limit)))
         )
-        case _ = newIORef(0) `bind` (ref => IO.__pure__(req._replace(requestBody=_counted(ref, limit, req.requestBody))))
+        case _ = newIORef(0) `bind` (
+            ref => IO.__pure__(
+                req._replace(requestBody=_counted(ref, limit, req.requestBody))
+            )
+        )
 
 
 def _counted(ref: T.Any, limit: int, read: IO[bytes]) -> IO[bytes] =

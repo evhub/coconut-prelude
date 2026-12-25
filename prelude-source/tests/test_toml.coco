@@ -289,6 +289,8 @@ union Level:
 
 data Server(host: str, port: int)
 data User(name: str, admin: Maybe[bool])
+
+
 data Config(
     title: str,
     level: Level,
@@ -362,6 +364,8 @@ data Account(
     accountLimits: T.Mapping[str, int],
     note: str?,
 )
+
+
 data Flags(
     verbose: All,
     quiet: Any,
@@ -466,9 +470,18 @@ def test_combinators() -> None:
         (Toml.list(Toml.int("i"), "k"), [[], [1, 2]]),
         (Toml.nonEmpty(Toml.int("i"), "k"), [NE.fromList([1, 2])]),
         (Toml.set(Toml.int("i"), "k"), [frozenset({1, 2})]),
-        (Toml.map(Toml.int("i"), Toml.text("t"), "k"), [frozendict({1: "a", 2: "b"}), frozendict()]),
-        (Toml.tableMap(Toml._KeyText, Toml.int, "k"), [frozendict({"a": 1, "b.c": 2, '"': 3}), frozendict()]),
-        (Toml.tableMap(Toml._KeyInt, k => Toml.table(Toml.int("i"), k), "k"), [frozendict({1: 5, 2: 6})]),
+        (
+            Toml.map(Toml.int("i"), Toml.text("t"), "k"),
+            [frozendict({1: "a", 2: "b"}), frozendict()],
+        ),
+        (
+            Toml.tableMap(Toml._KeyText, Toml.int, "k"),
+            [frozendict({"a": 1, "b.c": 2, '"': 3}), frozendict()],
+        ),
+        (
+            Toml.tableMap(Toml._KeyInt, k => Toml.table(Toml.int("i"), k), "k"),
+            [frozendict({1: 5, 2: 6})],
+        ),
         (Toml.pair(Toml.int("a"), Toml.text("b")), [(1, "x")]),
         (Toml.triple(Toml.int("a"), Toml.text("b"), Toml.bool("c")), [(1, "x", True)]),
         (Toml.table(Toml.table(Toml.int("x"), "b.c"), "a"), [4]),
@@ -477,7 +490,9 @@ def test_combinators() -> None:
         (Toml.sum(Toml.int, "k"), [Sum(4)]),
         (Toml.first(Toml.int, "k"), [First(nothing), First(Just(1))]),
     ]
-    assert [roundtrip(codec, xs) for codec, xs in cases] == [[Right(x) for x in xs] for _, xs in cases]
+    assert [roundtrip(codec, xs) for codec, xs in cases] == [
+        [Right(x) for x in xs] for _, xs in cases
+    ]
 
 
 def test_ways_to_write_a_table() -> None:

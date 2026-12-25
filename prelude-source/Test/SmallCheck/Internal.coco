@@ -71,12 +71,14 @@ union PropertyFailure:
       | PropertyFalse (Maybe Reason)
     """
     data NotExist()
+
     data AtLeastTwo(
         first: T.List[Argument],
         because1: PropertySuccess,
         second: T.List[Argument],
         because2: PropertySuccess,
     )
+
     data CounterExample(arguments: T.List[Argument], because: PropertyFailure)
     data PropertyFalse(reason: Maybe[Reason])
 

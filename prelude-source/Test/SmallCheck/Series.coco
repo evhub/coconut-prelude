@@ -552,14 +552,20 @@ data _Case(matches: T.Any -> bool, fields: T.Any -> T.Any$[], types: T.Any$[]):
 def _by_case(rs: Series, *cases: _Case) -> Series =
     """The functions that do a different thing for each kind of value."""
     reduce(
-        (found, kind) => found >>- (funcs => alts(rs, *kind.types) |> fmap$(func => (*funcs, func))),
+        (found, kind) => found >>- (
+            funcs => alts(rs, *kind.types) |> fmap$(func => (*funcs, func))
+        ),
         cases,
         pure_(()),
     ) |> fmap$(funcs => x => _choose(cases, funcs, x))
 
 
 def _choose(cases: _Case$[], funcs: T.Any$[], x: T.Any) -> T.Any =
-    next(_call(func, kind.fields(x)) for kind, func in zip(cases, funcs) if kind.matches(x))
+    next(
+        _call(func, kind.fields(x))
+        for kind, func in zip(cases, funcs)
+        if kind.matches(x)
+    )
 
 
 def _via(rs: Series, tp: T.Any, func: T.Any -> T.Any) -> Series =

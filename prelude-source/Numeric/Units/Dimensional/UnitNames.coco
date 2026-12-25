@@ -29,6 +29,7 @@ data InterchangeName(name: str, authority: InterchangeNameAuthority, isAtomic: b
     """
     data InterchangeName = InterchangeName { name :: String, authority :: InterchangeNameAuthority, isAtomic :: Bool }
     """
+
     def __show__(self) -> str = (
         f"{self.name} (Issued by {type(self.authority).__name__})"
     )

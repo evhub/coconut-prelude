@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x63bead8
+# __coconut_hash__ = 0xa14acd46
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_unliftio_files.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -131,87 +136,88 @@ def test_modes(tmp_path, with_file):  #37 (line in Coconut source)
     path = tmp_path / "file"  #38 (line in Coconut source)
     path.write_bytes(b"Hello World\n")  #39 (line in Coconut source)
     os.chmod(path, 0o741)  #40 (line in Coconut source)
-    @_coconut_tco  #41 (line in Coconut source)
-    def run(mode: IOMode, func):  #41 (line in Coconut source)
-        return _coconut_tail_call_of(unIO)(  #41 (line in Coconut source)
-            asIO(with_file(str(path), mode, lambda h: IO(lambda: func(h)))))  #42 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"IOMode": lambda: IOMode})  #41 (line in Coconut source)
+    @_coconut_tco  #42 (line in Coconut source)
+    def run(mode: IOMode, func):  #42 (line in Coconut source)
+        return _coconut_tail_call_of(unIO)(  #42 (line in Coconut source)
+            asIO(with_file(str(path), mode, lambda h: IO(lambda: func(h)))))  #43 (line in Coconut source)
 
-
-    assert run(ReadMode(), ((lambda _coconut_obj: _coconut_obj.read()) if TYPE_CHECKING else _coconut.operator.methodcaller("read"))) == b"Hello World\n"  #44 (line in Coconut source)
-    assert run(ReadWriteMode(), ((lambda _coconut_obj: _coconut_obj.read(5)) if TYPE_CHECKING else _coconut.operator.methodcaller("read", 5))) == b"Hello"  #45 (line in Coconut source)
-    assert (  #46 (line in Coconut source)
-        run(ReadWriteMode(), lambda h: (h.readline(), h.write(b"Goodbye yall"))[0])  #47 (line in Coconut source)
-        == b"Hello World\n")  #48 (line in Coconut source)
-    assert contents(path) == b"Hello World\nGoodbye yall"  #50 (line in Coconut source)
-    run(AppendMode(), _coconut.operator.methodcaller("write", b"!"))  #51 (line in Coconut source)
-    assert contents(path) == b"Hello World\nGoodbye yall!"  #52 (line in Coconut source)
-    run(WriteMode(), _coconut.operator.methodcaller("write", b"Goodbye"))  #53 (line in Coconut source)
-    assert contents(path) == b"Goodbye"  #54 (line in Coconut source)
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o741  #55 (line in Coconut source)
-    assert os.listdir(tmp_path) == ["file",]  #56 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"IOMode": lambda: IOMode})  #42 (line in Coconut source)
 
 
-
-@pytest.mark.parametrize("with_file", ATOMIC)  #59 (line in Coconut source)
-@pytest.mark.parametrize("mode", [WriteMode(), ReadWriteMode(), AppendMode()])  #60 (line in Coconut source)
-@pytest.mark.parametrize("before", [[], [b"Hello World",]])  #61 (line in Coconut source)
-def test_exceptions_leave_nothing_behind(tmp_path, with_file, mode: IOMode, before):  #62 (line in Coconut source)
-    path = tmp_path / "file"  #63 (line in Coconut source)
-    consume(map(path.write_bytes, before))  #64 (line in Coconut source)
-    fail = lambda h: IO(lambda: (h.write(b"Goodbye"), 1 // 0)[1])  #65 (line in Coconut source)
-    assert (  #66 (line in Coconut source)
-        (isinstance)(  #68 (line in Coconut source)
-        raised(lambda: unIO(asIO(with_file(str(path), mode, fail)))),  #67 (line in Coconut source)
-        ZeroDivisionError))  #68 (line in Coconut source)
-    assert [contents(tmp_path / name) for name in os.listdir(tmp_path)] == before  #70 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions_leave_nothing_behind)  #59 (line in Coconut source)
-
-
-@pytest.mark.parametrize("with_file", ATOMIC)  #73 (line in Coconut source)
-def test_nobody_sees_it_half_written(tmp_path, with_file):  #74 (line in Coconut source)
-    path = tmp_path / "file"  #75 (line in Coconut source)
-    path.write_bytes(b"old")  #76 (line in Coconut source)
-
-    def write(h):  #78 (line in Coconut source)
-        h.write(b"new")  #79 (line in Coconut source)
-        h.flush()  #80 (line in Coconut source)
-        seen = contents(path)  #81 (line in Coconut source)
-        path.unlink()  #82 (line in Coconut source)
-        return seen  #83 (line in Coconut source)
-
-
-    assert (  #85 (line in Coconut source)
-        unIO(asIO(with_file(str(path), WriteMode(), lambda h: IO(lambda: write(h))))) == b"old")  #86 (line in Coconut source)
-    assert contents(path) == b"new"  #88 (line in Coconut source)
+    assert run(ReadMode(), ((lambda _coconut_obj: _coconut_obj.read()) if TYPE_CHECKING else _coconut.operator.methodcaller("read"))) == b"Hello World\n"  #46 (line in Coconut source)
+    assert run(ReadWriteMode(), ((lambda _coconut_obj: _coconut_obj.read(5)) if TYPE_CHECKING else _coconut.operator.methodcaller("read", 5))) == b"Hello"  #47 (line in Coconut source)
+    assert (  #48 (line in Coconut source)
+        run(ReadWriteMode(), lambda h: (h.readline(), h.write(b"Goodbye yall"))[0])  #49 (line in Coconut source)
+        == b"Hello World\n")  #50 (line in Coconut source)
+    assert contents(path) == b"Hello World\nGoodbye yall"  #52 (line in Coconut source)
+    run(AppendMode(), _coconut.operator.methodcaller("write", b"!"))  #53 (line in Coconut source)
+    assert contents(path) == b"Hello World\nGoodbye yall!"  #54 (line in Coconut source)
+    run(WriteMode(), _coconut.operator.methodcaller("write", b"Goodbye"))  #55 (line in Coconut source)
+    assert contents(path) == b"Goodbye"  #56 (line in Coconut source)
+    assert stat.S_IMODE(os.stat(path).st_mode) == 0o741  #57 (line in Coconut source)
+    assert os.listdir(tmp_path) == ["file",]  #58 (line in Coconut source)
 
 
 
-@pytest.mark.parametrize("write", WRITES)  #91 (line in Coconut source)
-def test_write(tmp_path, write, monkeypatch):  #92 (line in Coconut source)
-    monkeypatch.chdir(tmp_path)  #93 (line in Coconut source)
-    unIO(asIO(write("relative", b"Hello World")))  #94 (line in Coconut source)
-    unIO(asIO(ensureFileDurable("relative")))  #95 (line in Coconut source)
-    assert contents(tmp_path / "relative") == b"Hello World"  #96 (line in Coconut source)
-    umask = os.umask(0)  #97 (line in Coconut source)
-    os.umask(umask)  #98 (line in Coconut source)
-    assert stat.S_IMODE(os.stat("relative").st_mode) == 0o666 & ~umask  #99 (line in Coconut source)
+@pytest.mark.parametrize("with_file", ATOMIC)  #61 (line in Coconut source)
+@pytest.mark.parametrize("mode", [WriteMode(), ReadWriteMode(), AppendMode()])  #62 (line in Coconut source)
+@pytest.mark.parametrize("before", [[], [b"Hello World",]])  #63 (line in Coconut source)
+def test_exceptions_leave_nothing_behind(tmp_path, with_file, mode: IOMode, before):  #64 (line in Coconut source)
+    path = tmp_path / "file"  #65 (line in Coconut source)
+    consume(map(path.write_bytes, before))  #66 (line in Coconut source)
+    fail = lambda h: IO(lambda: (h.write(b"Goodbye"), 1 // 0)[1])  #67 (line in Coconut source)
+    assert (  #68 (line in Coconut source)
+        (isinstance)(  #70 (line in Coconut source)
+        raised(lambda: unIO(asIO(with_file(str(path), mode, fail)))),  #69 (line in Coconut source)
+        ZeroDivisionError))  #70 (line in Coconut source)
+    assert [contents(tmp_path / name) for name in os.listdir(tmp_path)] == before  #72 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions_leave_nothing_behind)  #61 (line in Coconut source)
+
+
+@pytest.mark.parametrize("with_file", ATOMIC)  #75 (line in Coconut source)
+def test_nobody_sees_it_half_written(tmp_path, with_file):  #76 (line in Coconut source)
+    path = tmp_path / "file"  #77 (line in Coconut source)
+    path.write_bytes(b"old")  #78 (line in Coconut source)
+
+    def write(h):  #80 (line in Coconut source)
+        h.write(b"new")  #81 (line in Coconut source)
+        h.flush()  #82 (line in Coconut source)
+        seen = contents(path)  #83 (line in Coconut source)
+        path.unlink()  #84 (line in Coconut source)
+        return seen  #85 (line in Coconut source)
+
+
+    assert (  #87 (line in Coconut source)
+        unIO(asIO(with_file(str(path), WriteMode(), lambda h: IO(lambda: write(h))))) == b"old")  #88 (line in Coconut source)
+    assert contents(path) == b"new"  #90 (line in Coconut source)
 
 
 
-def test_in_a_reader(tmp_path):  #102 (line in Coconut source)
-    @do  #103 (line in Coconut source)
-    async def save() -> ReaderT[str, IO, int]:  #104 (line in Coconut source)
-        n = await withBinaryFileAtomic(str(tmp_path / "x"), WriteMode(), lambda h: ReaderT(  #105 (line in Coconut source)
-            lambda text: IO(lambda: h.write(text.encode()))))  #106 (line in Coconut source)
-        return pure(n)  #108 (line in Coconut source)
+@pytest.mark.parametrize("write", WRITES)  #93 (line in Coconut source)
+def test_write(tmp_path, write, monkeypatch):  #94 (line in Coconut source)
+    monkeypatch.chdir(tmp_path)  #95 (line in Coconut source)
+    unIO(asIO(write("relative", b"Hello World")))  #96 (line in Coconut source)
+    unIO(asIO(ensureFileDurable("relative")))  #97 (line in Coconut source)
+    assert contents(tmp_path / "relative") == b"Hello World"  #98 (line in Coconut source)
+    umask = os.umask(0)  #99 (line in Coconut source)
+    os.umask(umask)  #100 (line in Coconut source)
+    assert stat.S_IMODE(os.stat("relative").st_mode) == 0o666 & ~umask  #101 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(save, None, lambda: {"ReaderT": lambda: ReaderT, "str": lambda: str, "IO": lambda: IO, "int": lambda: int})  #103 (line in Coconut source)
+
+def test_in_a_reader(tmp_path):  #104 (line in Coconut source)
+    @do  #105 (line in Coconut source)
+    async def save() -> ReaderT[str, IO, int]:  #106 (line in Coconut source)
+        n = await withBinaryFileAtomic(str(tmp_path / "x"), WriteMode(), lambda h: ReaderT(  #107 (line in Coconut source)
+            lambda text: IO(lambda: h.write(text.encode()))))  #108 (line in Coconut source)
+        return pure(n)  #110 (line in Coconut source)
 
 
-    assert unIO(runReaderT(save(), "text")) == 4  #110 (line in Coconut source)
-    assert contents(tmp_path / "x") == b"text"  #111 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(save, None, lambda: {"ReaderT": lambda: ReaderT, "str": lambda: str, "IO": lambda: IO, "int": lambda: int})  #105 (line in Coconut source)
+
+
+    assert unIO(runReaderT(save(), "text")) == 4  #112 (line in Coconut source)
+    assert contents(tmp_path / "x") == b"text"  #113 (line in Coconut source)

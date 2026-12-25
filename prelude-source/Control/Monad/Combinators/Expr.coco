@@ -85,6 +85,7 @@ def _with_signs(
         else term `bind` after
     ) where:
         before = option(ident, choice(prefixes))
+
         def after(x) = (
             option(x, choice(postfixes) |> fmap$(f => f(x))) if postfixes else pure(x)
         )

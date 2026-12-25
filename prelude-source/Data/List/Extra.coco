@@ -548,6 +548,7 @@ def mergeBy(cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.Any =
     _like(xs, unfold(smallest, (0, 0))) where:
         left = _seq(xs)
         right = _seq(ys)
+
         def smallest((i, j)) = (
             None if i == len(left) and j == len(right)
             else (left[i], (i + 1, j)) if j == len(right) or (

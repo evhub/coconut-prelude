@@ -35,6 +35,7 @@ union Result[A]:
     --  after these, since finding them can take long
     """
     data Ended(ending: Report)
+
     data Parsed(
         results: () -> T.List[A],
         position: int,

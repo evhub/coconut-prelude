@@ -232,8 +232,16 @@ def test_functions() -> None:
         ([60, 30] *~~ minute) == [1 * hour, 0.5 * hour]
         and ([1 * hour] /~~ minute) == [60]
     )
-    cases = [(1, 6, 0, [1, 6]), (1, 6, -1, [1, 6]), (1, 6, 4, [1, 2, 3, 4, 5, 6]), (0, 6, 2, [0, 2, 4, 6]), (6, 0, 2, [6, 4, 2, 0])]
-    assert [nFromTo(a * meter, b * meter, n) /~~ meter for a, b, n, _ in cases] == [pytest.approx(e) for _, _, _, e in cases]
+    cases = [
+        (1, 6, 0, [1, 6]),
+        (1, 6, -1, [1, 6]),
+        (1, 6, 4, [1, 2, 3, 4, 5, 6]),
+        (0, 6, 2, [0, 2, 4, 6]),
+        (6, 0, 2, [6, 4, 2, 0]),
+    ]
+    assert [nFromTo(a * meter, b * meter, n) /~~ meter for a, b, n, _ in cases] == [
+        pytest.approx(e) for _, _, _, e in cases
+    ]
     assert nFromTo(_0, _0, 2) == [0, 0, 0, 0]
     assert (
         over(asLens(minute), (.+1), 1 * hour) == 61 * minute

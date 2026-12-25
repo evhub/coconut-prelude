@@ -93,7 +93,9 @@ union QuickCheckReplay from IsOption:
         @staticmethod
         def __parseValue__(text: str) -> Maybe[QuickCheckReplay] = match text.strip("() ").split(","):
             case [seed] = safeRead(int, seed) |> fmap$(QuickCheckReplayLegacy)
-            case [seed, size] = liftA2(ReplayCase, safeRead(int, seed), safeRead(int, size))
+            case [seed, size] = liftA2(
+                ReplayCase, safeRead(int, seed), safeRead(int, size)
+            )
             case _ = nothing
 
         @classmethod

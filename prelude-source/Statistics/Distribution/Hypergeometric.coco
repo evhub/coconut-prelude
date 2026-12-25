@@ -22,6 +22,7 @@ data HypergeometricDistribution(hdM: int, hdL: int, hdK: int) from DiscreteDistr
     """
     data HypergeometricDistribution = HD {hdM :: Int, hdL :: Int, hdK :: Int}
     """
+
     def _bounds(self) -> (int; int) = (
         max(0, self.hdM + self.hdK - self.hdL), min(self.hdM, self.hdK)
     )

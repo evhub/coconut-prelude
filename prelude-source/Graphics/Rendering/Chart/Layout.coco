@@ -439,7 +439,8 @@ def _legends(
 def _legend(l: AnyLayout, items: LegendItem[]) -> Renderable[LayoutPick] =
     match l.legend:
         case Just(style) = addMargins(
-            (0, l.margin, l.margin, l.margin), mapPickFn(LayoutPick_Legend, legendToRenderable(Legend(style, items)))
+            (0, l.margin, l.margin, l.margin),
+            mapPickFn(LayoutPick_Legend, legendToRenderable(Legend(style, items))),
         ) if items else emptyRenderable
         case _ = emptyRenderable
 

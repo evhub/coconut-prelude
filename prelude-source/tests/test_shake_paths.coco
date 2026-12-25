@@ -177,6 +177,7 @@ def test_extract() -> None:
     def norm(path: str) -> T.List[str] = [
         part for part in path.split("/") if part != "."
     ]
+
     changed = [
         (pattern, path) for pattern, path in matching
         if norm(substitute(extract(pattern, path), pattern)) != norm(path)

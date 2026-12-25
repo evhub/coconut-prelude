@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x99918262
+# __coconut_hash__ = 0xc1ceb8fe
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_brick.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -88,7 +93,7 @@ else:  #3 (line in Coconut source)
     try:  #3 (line in Coconut source)
         T = _coconut.typing  #3 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
 
 import pytest  #5 (line in Coconut source)
 
@@ -332,7 +337,7 @@ def test_boxes():  #261 (line in Coconut source)
     assert drawn(6, 2, (_coconut_op_U3c_U3d_U3e)(padLeft(Max(), str_("ab")), padLeft(Pad(3), str_("x")))) == [  #263 (line in Coconut source)
         "    ab", "   x"]  #264 (line in Coconut source)
     assert drawn(6, 3, (_coconut_op_U3c_U2b_U3e)(padAll(1, str_("ab")), str_("c"))) == ["    c", " ab", ""]  #266 (line in Coconut source)
-# what's greedy shares what the rest leaves
+    # what's greedy shares what the rest leaves
     assert drawn(7, 1, hBox([fill("x"), str_("ab"), fill("y")])) == ["xxxabyy",]  #268 (line in Coconut source)
     assert drawn(6, 1, hLimitPercent(50, fill("x"))) == ["xxx",]  #269 (line in Coconut source)
     assert drawn(3, 2, emptyWidget) == ["", ""]  #270 (line in Coconut source)
@@ -408,7 +413,7 @@ def test_attributes():  #338 (line in Coconut source)
             (attrName("a"), fg(red)),  #342 (line in Coconut source)
             (attrName("a") + attrName("b"), (withStyle)(defAttr, bold))])  #343 (line in Coconut source)
     both = attrMapLookup(attrName("a") + attrName("b"), attrs)  #346 (line in Coconut source)
-# what the more specific one doesn't say comes from the others
+    # what the more specific one doesn't say comes from the others
     assert both == (withStyle)(((on)(red, blue)), bold)  #348 (line in Coconut source)
     assert attrMapLookup(attrName("other"), attrs) == (on)(white, blue)  #349 (line in Coconut source)
     assert attrMapLookup(attrName("a"), forceAttrMap(fg(green))) == fg(green)  #350 (line in Coconut source)
@@ -498,7 +503,7 @@ def counting(event: Event) -> EventM[T.Any, int, Unit]:  #416 (line in Coconut s
                 if (_coconut_match_temp_3 is not None) and (_coconut_match_temp_3[0] == "+"):  #418 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #418 (line in Coconut source)
     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #418 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("+"), ()) = modify((.+1))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #418 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("+"), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #418 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #418 (line in Coconut source)
         return _coconut_tail_call_of(modify)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #418 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #419 (line in Coconut source)
@@ -514,7 +519,7 @@ def counting(event: Event) -> EventM[T.Any, int, Unit]:  #416 (line in Coconut s
                     if (_coconut_match_temp_7 is not None) and (_coconut_match_temp_7[0] == "-"):  #419 (line in Coconut source)
                         _coconut_case_match_check_0 = True  #419 (line in Coconut source)
         if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #419 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("-"), ()) = modify((.-1))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #419 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case EvKey(KChar("-"), ())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #419 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #419 (line in Coconut source)
             return _coconut_tail_call_of(modify)((_coconut_complex_partial(_coconut_minus, {1: 1}, 2, ())))  #419 (line in Coconut source)
     return continueWithoutRedraw  #420 (line in Coconut source)
@@ -755,7 +760,7 @@ def test_dialogs():  #587 (line in Coconut source)
 
 
 
-class User(_coconut.typing.NamedTuple("User", [("name", 'str'), ("age", 'int'), ("member", 'bool'), ("color", 'str'), ("pet", 'Maybe[str]')])):  #602 (line in Coconut source)
+class User(_coconut.NamedTuple("User", [("name", 'str'), ("age", 'int'), ("member", 'bool'), ("color", 'str'), ("pet", 'Maybe[str]')])):  #602 (line in Coconut source)
     __slots__ = ()  #602 (line in Coconut source)
     _coconut_is_data = True  #602 (line in Coconut source)
     __match_args__ = ('name', 'age', 'member', 'color', 'pet')  #602 (line in Coconut source)
@@ -764,9 +769,9 @@ class User(_coconut.typing.NamedTuple("User", [("name", 'str'), ("age", 'int'), 
     def __rmul__(self, other): return _coconut.NotImplemented  #602 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #602 (line in Coconut source)
     def __eq__(self, other):  #602 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #602 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #602 (line in Coconut source)
     def __hash__(self):  #602 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #602 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #602 (line in Coconut source)
     if not TYPE_CHECKING:  #602 (line in Coconut source)
         name: str  #602 (line in Coconut source)
         age: int  #602 (line in Coconut source)
@@ -827,7 +832,7 @@ def test_forms():  #632 (line in Coconut source)
     assert _fill(*"a").formState == _user._replace(name="Anna")  #633 (line in Coconut source)
     assert _fill("\t", KBS(), "1").formState.age == 31  #634 (line in Coconut source)
     assert _fill("\t", "\t", " ").formState.member is False  #635 (line in Coconut source)
-# the arrow keys go through a field's options
+    # the arrow keys go through a field's options
     assert _fill("\t", "\t", "\t", " ").formState.color == "r"  #637 (line in Coconut source)
     assert _fill("\t", "\t", "\t", KDown(), " ").formState.color == "b"  #638 (line in Coconut source)
     assert _fill(KBackTab(), KDown()).formState.pet == Just("dog")  #639 (line in Coconut source)
@@ -918,7 +923,7 @@ def test_key_dispatchers():  #697 (line in Coconut source)
 
 
 
-class App_(_coconut.typing.NamedTuple("App_", [("file", 'T.Any'), ("log", 'T.Tuple[str, ...]')])):  #732 (line in Coconut source)
+class App_(_coconut.NamedTuple("App_", [("file", 'T.Any'), ("log", 'T.Tuple[str, ...]')])):  #732 (line in Coconut source)
     __slots__ = ()  #732 (line in Coconut source)
     _coconut_is_data = True  #732 (line in Coconut source)
     __match_args__ = ('file', 'log')  #732 (line in Coconut source)
@@ -927,9 +932,9 @@ class App_(_coconut.typing.NamedTuple("App_", [("file", 'T.Any'), ("log", 'T.Tup
     def __rmul__(self, other): return _coconut.NotImplemented  #732 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #732 (line in Coconut source)
     def __eq__(self, other):  #732 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #732 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #732 (line in Coconut source)
     def __hash__(self):  #732 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #732 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #732 (line in Coconut source)
     if not TYPE_CHECKING:  #732 (line in Coconut source)
         file: T.Any  #732 (line in Coconut source)
         log: T.Tuple[str, ...]  #732 (line in Coconut source)
@@ -983,7 +988,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_menu)  #763 (line in Coco
 def test_menus():  #771 (line in Coconut source)
     chosen = _with_menu(KDown(), KEnter())  #772 (line in Coconut source)
     assert (chosen.log, chosen.file.menuIsOpen) == (("new",), False)  #773 (line in Coconut source)
-# it can't be saved yet
+    # it can't be saved yet
     assert _with_menu(KDown(), KDown(), KEnter()).log == ()  #775 (line in Coconut source)
     assert _with_menu(KDown(), KDown(), KDown(), KRight(), KDown(), KEnter()).log == (  #776 (line in Coconut source)
         "text",)  #777 (line in Coconut source)
@@ -1028,7 +1033,7 @@ def test_menus_with_keys():  #797 (line in Coconut source)
     assert press(KDown(), KEnter()) == ("save",)  #819 (line in Coconut source)
     assert press(KDown(), KDown(), KEnter()) == ("quit",)  #820 (line in Coconut source)
     assert press(KDown(), KDown(), KDown(), KEnter()) == ("other",)  #821 (line in Coconut source)
-# a key works without choosing its entry
+    # a key works without choosing its entry
     assert press(key("s", MCtrl())) == ("save",)  #823 (line in Coconut source)
 
 
@@ -1107,7 +1112,7 @@ def test_themes(tmp_path: T.Any):  #881 (line in Coconut source)
     attrs = themeToAttrMap(changed)  #891 (line in Coconut source)
     assert attrMapLookup(attrName("zzz"), attrs) == (on)(white, black)  #892 (line in Coconut source)
     assert "brightGreen" not in str(attrMapLookup(attrName("error"), attrs))  #893 (line in Coconut source)
-# what was read is what's written
+    # what was read is what's written
     unIO(saveCustomizations(path, changed))  #895 (line in Coconut source)
     assert unIO(loadCustomizations(path, theme)) == Right(changed)  #896 (line in Coconut source)
     unIO(saveTheme(path, theme))  #897 (line in Coconut source)
@@ -1140,7 +1145,7 @@ def test_animations():  #920 (line in Coconut source)
     manager = unIO(startAnimationManager(25, events, ident))  #922 (line in Coconut source)
     clip = newClip_([str_("a"), str_("b"), str_("c")])  #923 (line in Coconut source)
 
-    class State(_coconut.typing.NamedTuple("State", [("clip", 'T.Any'), ("seen", 'T.Tuple[T.Any, ...]')])):  #925 (line in Coconut source)
+    class State(_coconut.NamedTuple("State", [("clip", 'T.Any'), ("seen", 'T.Tuple[T.Any, ...]')])):  #925 (line in Coconut source)
         __slots__ = ()  #925 (line in Coconut source)
         _coconut_is_data = True  #925 (line in Coconut source)
         __match_args__ = ('clip', 'seen')  #925 (line in Coconut source)
@@ -1149,12 +1154,13 @@ def test_animations():  #920 (line in Coconut source)
         def __rmul__(self, other): return _coconut.NotImplemented  #925 (line in Coconut source)
         __ne__ = _coconut.object.__ne__  #925 (line in Coconut source)
         def __eq__(self, other):  #925 (line in Coconut source)
-            return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #925 (line in Coconut source)
+            return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #925 (line in Coconut source)
         def __hash__(self):  #925 (line in Coconut source)
-            return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #925 (line in Coconut source)
+            return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #925 (line in Coconut source)
         if not TYPE_CHECKING:  #925 (line in Coconut source)
             clip: T.Any  #925 (line in Coconut source)
             seen: T.Tuple[T.Any, ...]  #925 (line in Coconut source)
+            _coconut_data_hide_base_types = _coconut.data_hide_base_types()  #925 (line in Coconut source)
             _make = _coconut.classmethod(_coconut.data_fields_make)  #925 (line in Coconut source)
             _replace = _coconut.data_fields_replace  #925 (line in Coconut source)
             _asdict = _coconut.data_fields_asdict  #925 (line in Coconut source)

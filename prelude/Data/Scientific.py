@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x273ce508
+# __coconut_hash__ = 0x3c044fda
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/Data/Scientific.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -54,8 +54,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -68,8 +73,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -109,7 +117,7 @@ else:  #24 (line in Coconut source)
     try:  #24 (line in Coconut source)
         T = _coconut.typing  #24 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #24 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #24 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #24 (line in Coconut source)
 from sys import float_info as _float_info  #25 (line in Coconut source)
 from sys import hash_info as _hash_info  #25 (line in Coconut source)
 from fractions import Fraction as _Fraction  #26 (line in Coconut source)
@@ -160,10 +168,10 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (l
 
 
 if TYPE_CHECKING:  # type: ignore  #66 (line in Coconut source)
-    class _coconut_data_fields_Scientific(_coconut.data_ops, _coconut.typing.NamedTuple("Scientific", [("coefficient", 'int'), ("base10Exponent", 'int')])):  # type: ignore  #66 (line in Coconut source)
+    class _coconut_data_fields_Scientific(_coconut.data_ops, _coconut.NamedTuple("Scientific", [("coefficient", 'int'), ("base10Exponent", 'int')])):  # type: ignore  #66 (line in Coconut source)
         pass  # type: ignore  #66 (line in Coconut source)
 else:  # type: ignore  #66 (line in Coconut source)
-    _coconut_data_fields_Scientific = _coconut.typing.NamedTuple("Scientific", [("coefficient", 'int'), ("base10Exponent", 'int')])  # type: ignore  #66 (line in Coconut source)
+    _coconut_data_fields_Scientific = _coconut.NamedTuple("Scientific", [("coefficient", 'int'), ("base10Exponent", 'int')])  # type: ignore  #66 (line in Coconut source)
 @derive_data_methods  #65 (line in Coconut source)
 class Scientific(_coconut_data_fields_Scientific, ExactNumber):  # type: ignore  #66 (line in Coconut source)
     """
@@ -211,7 +219,7 @@ class Scientific(_coconut_data_fields_Scientific, ExactNumber):  # type: ignore 
     def __str__(self) -> str:  #81 (line in Coconut source)
         return _coconut_tail_call_of(formatScientific)(Generic(), nothing, self)  #81 (line in Coconut source)
 
-# As a Rational, and other Python numbers:
+    # As a Rational, and other Python numbers:
 
 
     @property  #85 (line in Coconut source)
@@ -263,7 +271,7 @@ class Scientific(_coconut_data_fields_Scientific, ExactNumber):  # type: ignore 
     def __hash__(self) -> int:  #107 (line in Coconut source)
         return _coconut_tail_call_of(_hash)(self)  #107 (line in Coconut source)
 
-# Comparisons:
+    # Comparisons:
 
 
     @_coconut_tco  #111 (line in Coconut source)
@@ -295,7 +303,7 @@ class Scientific(_coconut_data_fields_Scientific, ExactNumber):  # type: ignore 
     def __ge__(self, other: T.Any) -> bool:  #121 (line in Coconut source)
         return _coconut_tail_call_of(_compared)((_coconut.operator.ge), self, other)  #121 (line in Coconut source)
 
-# Arithmetic:
+    # Arithmetic:
 
 
     def __pos__(self) -> Scientific:  #125 (line in Coconut source)
@@ -384,8 +392,8 @@ class Scientific(_coconut_data_fields_Scientific, ExactNumber):  # type: ignore 
         return x**_Fraction(self)  #165 (line in Coconut source)
 
 
-#: scientific :: Integer -> Int -> Scientific
-#: -- scientific(c, e) is c * 10^e
+    #: scientific :: Integer -> Int -> Scientific
+    #: -- scientific(c, e) is c * 10^e
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('coefficient', 'base10Exponent'))  #165 (line in Coconut source)
 
@@ -1063,7 +1071,7 @@ if TYPE_CHECKING:  #317 (line in Coconut source)
             _coconut_case_e_0 = x.base10Exponent  #319 (line in Coconut source)
             if _coconut_case_e_0 >= 0:  #319 (line in Coconut source)
                 return _coconut_case_c_0 * 10**_coconut_case_e_0  #319 (line in Coconut source)
-# (don't work out 10^-e if x is tiny)
+        # (don't work out 10^-e if x is tiny)
         if not x or _magnitude(x) < 0:  #321 (line in Coconut source)
             return min(_sign(x), 0)  #321 (line in Coconut source)
         if _coconut.isinstance(x, Scientific):  #322 (line in Coconut source)
@@ -1169,7 +1177,7 @@ if TYPE_CHECKING:  #325 (line in Coconut source)
                 _pyround(_Fraction(c, 10**(-ndigits - e))), -ndigits)  #332 (line in Coconut source)
 
 
-# Conversions:
+        # Conversions:
 
 
         raise _coconut.NotImplementedError  #325 (line in Coconut source)
@@ -1277,8 +1285,8 @@ if TYPE_CHECKING:  #343 (line in Coconut source)
 
         if x.denominator == 1:  #346 (line in Coconut source)
             return Just(Scientific(x.numerator))  #346 (line in Coconut source)
-# (if d divides any power of 10, it divides 10^places, as it has fewer
-#  than places factors of 2 and of 5)
+        # (if d divides any power of 10, it divides 10^places, as it has fewer
+        #  than places factors of 2 and of 5)
         places = x.denominator.bit_length()  #350 (line in Coconut source)
         c, r = divmod(x.numerator * 10**places, x.denominator)  #351 (line in Coconut source)
         return Just(_stripped(c, -places)) if r == 0 else nothing  #352 (line in Coconut source)
@@ -1368,9 +1376,9 @@ if TYPE_CHECKING:  #355 (line in Coconut source)
                     + " (convert to a float instead, or use fromRationalRepetend)")  #361 (line in Coconut source)
 
 
-# Repeating decimals. Without the powers of 2 and 5 in its denominator, 1/d
-#  repeats from its first digit, and it does so after as many digits as it
-#  takes for 10^digits to be 1 more than a multiple of d.
+        # Repeating decimals. Without the powers of 2 and 5 in its denominator, 1/d
+        #  repeats from its first digit, and it does so after as many digits as it
+        #  takes for 10^digits to be 1 more than a multiple of d.
 
 
         if _coconut_case_match_check_0 is False:  #357 (line in Coconut source)
@@ -1513,7 +1521,7 @@ if TYPE_CHECKING:  #385 (line in Coconut source)
                 s = _coconut_match_set_name_s  #391 (line in Coconut source)
                 _coconut_case_rest_0 = _coconut_match_set_name_rest  #391 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_55, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_55, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_55, _coconut.str_like_types)):  #391 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Left((s, rest)) = Left((-s, -rest))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #391 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Left((s, rest))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #391 (line in Coconut source)
             if _coconut_case_match_check_1 is True:  #391 (line in Coconut source)
                 return Left((-s, -_coconut_case_rest_0))  #391 (line in Coconut source)
             if _coconut_case_match_check_1 is False:  #392 (line in Coconut source)
@@ -1535,7 +1543,7 @@ if TYPE_CHECKING:  #385 (line in Coconut source)
                     s = _coconut_match_set_name_s  #392 (line in Coconut source)
                     repetend = _coconut_match_set_name_repetend  #392 (line in Coconut source)
                 if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_57, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_57, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_57, _coconut.str_like_types)):  #392 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((s, repetend)) = Right((-s, repetend))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #392 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((s, repetend))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #392 (line in Coconut source)
                 if _coconut_case_match_check_1 is True:  #392 (line in Coconut source)
                     return Right((-s, repetend))  #392 (line in Coconut source)
             if _coconut_case_match_check_1 is False:  #390 (line in Coconut source)
@@ -1573,7 +1581,7 @@ if TYPE_CHECKING:  #385 (line in Coconut source)
             return _cut_off(x, T.cast(int, limit) - 1)  #400 (line in Coconut source)
         end = start + period  #401 (line in Coconut source)
         whole = _math.floor(x * 10**end)  #402 (line in Coconut source)
-# (a last digit of 0 doesn't count towards the limit)
+        # (a last digit of 0 doesn't count towards the limit)
         if limit is not None and end - (whole % 10 == 0) >= limit:  #404 (line in Coconut source)
             return _cut_off(x, limit - 1)  #405 (line in Coconut source)
         return Right((Scientific(whole, -end), Just(start) if period else nothing))  #406 (line in Coconut source)
@@ -1623,7 +1631,7 @@ else:  #385 (line in Coconut source)
                         s = _coconut_match_set_name_s  #391 (line in Coconut source)
                         rest = _coconut_match_set_name_rest  #391 (line in Coconut source)
                     if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_55, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_55, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_55, _coconut.str_like_types)):  #391 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Left((s, rest)) = Left((-s, -rest))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #391 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Left((s, rest))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #391 (line in Coconut source)
                     if _coconut_case_match_check_1 is True:  #391 (line in Coconut source)
                         return _coconut_tail_call_of(Left)((-s, -rest))  #391 (line in Coconut source)
                     if _coconut_case_match_check_1 is False:  #392 (line in Coconut source)
@@ -1645,7 +1653,7 @@ else:  #385 (line in Coconut source)
                             s = _coconut_match_set_name_s  #392 (line in Coconut source)
                             repetend = _coconut_match_set_name_repetend  #392 (line in Coconut source)
                         if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_57, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_57, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_57, _coconut.str_like_types)):  #392 (line in Coconut source)
-                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((s, repetend)) = Right((-s, repetend))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #392 (line in Coconut source)
+                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((s, repetend))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #392 (line in Coconut source)
                         if _coconut_case_match_check_1 is True:  #392 (line in Coconut source)
                             return _coconut_tail_call_of(Right)((-s, repetend))  #392 (line in Coconut source)
                     if _coconut_case_match_check_1 is False:  #390 (line in Coconut source)
@@ -1859,7 +1867,7 @@ if TYPE_CHECKING:  #495 (line in Coconut source)
         _coconut_case_x_6 = _coconut_sentinel  #504 (line in Coconut source)
         if _magnitude(_coconut_case_x_6) < _float_info.min_10_exp - _float_info.dig - 2:  #505 (line in Coconut source)
             return Left(_sign(_coconut_case_x_6) * 0.0)  #506 (line in Coconut source)
-# (a number just above the largest float is too large to divide)
+        # (a number just above the largest float is too large to divide)
         _coconut_case_x_7 = _coconut_sentinel  #508 (line in Coconut source)
         return Right(safe_call((_coconut.operator.truediv), *_ratio(_coconut_case_x_7)).result_or(_sign(_coconut_case_x_7) * _math.inf))  #508 (line in Coconut source)
 
@@ -2227,7 +2235,7 @@ else:  #574 (line in Coconut source)
                         _coconut_tre_check_0 = formatScientific is _coconut_recursive_func_2  #587 (line in Coconut source)
                     except _coconut.NameError:  #587 (line in Coconut source)
                         _coconut_tre_check_0 = False  #587 (line in Coconut source)
-                    if _coconut_tre_check_0:  #587 (line in Coconut source)
+                    if not TYPE_CHECKING and _coconut_tre_check_0:  #587 (line in Coconut source)
                         (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(Fixed() if 0 <= e <= 7 else Exponent(), decs, x)  #587 (line in Coconut source)
                         continue  #587 (line in Coconut source)
                     else:  #587 (line in Coconut source)

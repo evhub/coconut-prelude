@@ -34,6 +34,7 @@ data OptionBuilder(build: _Options -> _Options):
     data OptionBuilder
     -- how to describe a schedule: a Monoid, in which later options win
     """
+
     def __mappend__(self, other: OptionBuilder) -> OptionBuilder = OptionBuilder(
         self.build ..> other.build
     )

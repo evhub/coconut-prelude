@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6b617e0c
+# __coconut_hash__ = 0xd070631
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/Footnote.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -37,8 +37,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -52,7 +57,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -90,7 +95,7 @@ else:  #5 (line in Coconut source)
     try:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
 
 from prelude.base.classes import mconcat  #7 (line in Coconut source)
 from prelude.base.classes import pure  #7 (line in Coconut source)
@@ -236,14 +241,14 @@ class _HtmlFootnote():  #111 (line in Coconut source)
             addAttribute(("id", "fnref-" + name), htmlInline("a", htmlText(number))))))  #136 (line in Coconut source)
 
 
-# What the reference map has for a footnote. It's rendered once all of the
-#  references are known, those that it uses before it:
+    # What the reference map has for a footnote. It's rendered once all of the
+    #  references are known, those that it uses before it:
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #134 (line in Coconut source)
 
-class FootnoteDef(_coconut.typing.NamedTuple("FootnoteDef", [("noteNumber", 'int'), ("noteName", 'str'), ("noteUses", 'T.List[str]'), ("noteContents", '_coconut.typing.Callable[[ReferenceMap], Either[ParseError, T.Any]]')])):  #144 (line in Coconut source)
+class FootnoteDef(_coconut.NamedTuple("FootnoteDef", [("noteNumber", 'int'), ("noteName", 'str'), ("noteUses", 'T.List[str]'), ("noteContents", '_coconut.typing.Callable[[ReferenceMap], Either[ParseError, T.Any]]')])):  #144 (line in Coconut source)
     __slots__ = ()  #144 (line in Coconut source)
     _coconut_is_data = True  #144 (line in Coconut source)
     __match_args__ = ('noteNumber', 'noteName', 'noteUses', 'noteContents')  #144 (line in Coconut source)
@@ -252,9 +257,9 @@ class FootnoteDef(_coconut.typing.NamedTuple("FootnoteDef", [("noteNumber", 'int
     def __rmul__(self, other): return _coconut.NotImplemented  #144 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #144 (line in Coconut source)
     def __eq__(self, other):  #144 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #144 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #144 (line in Coconut source)
     def __hash__(self):  #144 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #144 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #144 (line in Coconut source)
     if not TYPE_CHECKING:  #144 (line in Coconut source)
         noteNumber: int  #144 (line in Coconut source)
         noteName: str  #144 (line in Coconut source)
@@ -269,372 +274,373 @@ class FootnoteDef(_coconut.typing.NamedTuple("FootnoteDef", [("noteNumber", 'int
         __reduce__ = _coconut_data_reduce  #144 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('noteNumber', 'noteName', 'noteUses', 'noteContents'))  #144 (line in Coconut source)
 
-class FootnoteRendered(_coconut.typing.NamedTuple("FootnoteRendered", [("renderedNumber", 'int'), ("renderedContents", 'T.Any')])):  #151 (line in Coconut source)
-    __slots__ = ()  #151 (line in Coconut source)
-    _coconut_is_data = True  #151 (line in Coconut source)
-    __match_args__ = ('renderedNumber', 'renderedContents')  #151 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #151 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #151 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #151 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #151 (line in Coconut source)
-    def __eq__(self, other):  #151 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #151 (line in Coconut source)
-    def __hash__(self):  #151 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #151 (line in Coconut source)
-    if not TYPE_CHECKING:  #151 (line in Coconut source)
-        renderedNumber: int  #151 (line in Coconut source)
-        renderedContents: T.Any  #151 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #151 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #151 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #151 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #151 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #151 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (renderedNumber, renderedContents,) = _coconut.data_field_getters(2)  #151 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #151 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('renderedNumber', 'renderedContents'))  #151 (line in Coconut source)
-
-class FootnoteInProgress(_coconut.collections.namedtuple("FootnoteInProgress", ())):  #153 (line in Coconut source)
-    __slots__ = ()  #153 (line in Coconut source)
-    _coconut_is_data = True  #153 (line in Coconut source)
-    __match_args__ = ()  #153 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #153 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #153 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #153 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #153 (line in Coconut source)
-    def __eq__(self, other):  #153 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #153 (line in Coconut source)
-    def __hash__(self):  #153 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #153 (line in Coconut source)
-    if not TYPE_CHECKING:  #153 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #153 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #153 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #153 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #153 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #153 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #153 (line in Coconut source)
-
-
-
-def _is_name(text: str) -> bool:  #156 (line in Coconut source)
-    return (text.startswith("^") and bool(text[1:].strip(" \t")) and "\n" not in text)  #157 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_name)  #156 (line in Coconut source)
-
-
-@lazy  #161 (line in Coconut source)
-@do  #162 (line in Coconut source)
-async def _label() -> Parsec[str]:  #163 (line in Coconut source)
-    await symbol("[")  #164 (line in Coconut source)
-    _, toks = await withRaw(many(pEscaped.__alt__(  #165 (line in Coconut source)
-        satisfyTok(  #166 (line in Coconut source)
-            lambda tok: tok.tokContents not in (  #167 (line in Coconut source)
-                "]", "["  #168 (line in Coconut source)
-            ) and not (isinstance)(tok.tokType, LineEnd)))))  #169 (line in Coconut source)
-    await symbol("]")  #172 (line in Coconut source)
-    text = untokenize(toks)  #173 (line in Coconut source)
-    await guard_(_is_name(text))  #174 (line in Coconut source)
-    return pure(text[1:])  #175 (line in Coconut source)
 
+class FootnoteRendered(_coconut.NamedTuple("FootnoteRendered", [("renderedNumber", 'int'), ("renderedContents", 'T.Any')])):  #152 (line in Coconut source)
+    __slots__ = ()  #152 (line in Coconut source)
+    _coconut_is_data = True  #152 (line in Coconut source)
+    __match_args__ = ('renderedNumber', 'renderedContents')  #152 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #152 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #152 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #152 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #152 (line in Coconut source)
+    def __eq__(self, other):  #152 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #152 (line in Coconut source)
+    def __hash__(self):  #152 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #152 (line in Coconut source)
+    if not TYPE_CHECKING:  #152 (line in Coconut source)
+        renderedNumber: int  #152 (line in Coconut source)
+        renderedContents: T.Any  #152 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #152 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #152 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #152 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #152 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #152 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (renderedNumber, renderedContents,) = _coconut.data_field_getters(2)  #152 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #152 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('renderedNumber', 'renderedContents'))  #152 (line in Coconut source)
+
+class FootnoteInProgress(_coconut.collections.namedtuple("FootnoteInProgress", ())):  #154 (line in Coconut source)
+    __slots__ = ()  #154 (line in Coconut source)
+    _coconut_is_data = True  #154 (line in Coconut source)
+    __match_args__ = ()  #154 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #154 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #154 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #154 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #154 (line in Coconut source)
+    def __eq__(self, other):  #154 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #154 (line in Coconut source)
+    def __hash__(self):  #154 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #154 (line in Coconut source)
+    if not TYPE_CHECKING:  #154 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #154 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #154 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #154 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #154 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #154 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #154 (line in Coconut source)
+
+
+
+def _is_name(text: str) -> bool:  #157 (line in Coconut source)
+    return (text.startswith("^") and bool(text[1:].strip(" \t")) and "\n" not in text)  #158 (line in Coconut source)
+
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_name)  #157 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_label)  #161 (line in Coconut source)
+
+@lazy  #162 (line in Coconut source)
+@do  #163 (line in Coconut source)
+async def _label() -> Parsec[str]:  #164 (line in Coconut source)
+    await symbol("[")  #165 (line in Coconut source)
+    _, toks = await withRaw(many(pEscaped.__alt__(  #166 (line in Coconut source)
+        satisfyTok(  #167 (line in Coconut source)
+            lambda tok: tok.tokContents not in (  #168 (line in Coconut source)
+                "]", "["  #169 (line in Coconut source)
+            ) and not (isinstance)(tok.tokType, LineEnd)))))  #170 (line in Coconut source)
+    await symbol("]")  #173 (line in Coconut source)
+    text = untokenize(toks)  #174 (line in Coconut source)
+    await guard_(_is_name(text))  #175 (line in Coconut source)
+    return pure(text[1:])  #176 (line in Coconut source)
 
 
-_footnote_label: Parsec[str] = try_(_label)  #178 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #178 (line in Coconut source)
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_label)  #162 (line in Coconut source)
 
-@lazy  #181 (line in Coconut source)
-@do  #182 (line in Coconut source)
-async def _start() -> BlockParser[BlockStartResult]:  #183 (line in Coconut source)
-    await nonindentSpaces  #184 (line in Coconut source)
-    pos = await getPosition  #185 (line in Coconut source)
-    name = await _footnote_label  #186 (line in Coconut source)
-    await symbol(":")  #187 (line in Coconut source)
-    st = await getState  #188 (line in Coconut source)
-    number = st.counters.get("footnote", 1)  #189 (line in Coconut source)
-    await _modify(counters=st.counters | {"footnote": number + 1})  #190 (line in Coconut source)
-    await addNodeToStack(_new_node(footnoteBlockSpec, pos, blockData=(number, name)))  #191 (line in Coconut source)
-    return pure(BlockStartMatch())  #192 (line in Coconut source)
 
+_footnote_label: Parsec[str] = try_(_label)  #179 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #179 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_start)  #181 (line in Coconut source)
+@lazy  #182 (line in Coconut source)
+@do  #183 (line in Coconut source)
+async def _start() -> BlockParser[BlockStartResult]:  #184 (line in Coconut source)
+    await nonindentSpaces  #185 (line in Coconut source)
+    pos = await getPosition  #186 (line in Coconut source)
+    name = await _footnote_label  #187 (line in Coconut source)
+    await symbol(":")  #188 (line in Coconut source)
+    st = await getState  #189 (line in Coconut source)
+    number = st.counters.get("footnote", 1)  #190 (line in Coconut source)
+    await _modify(counters=st.counters | {"footnote": number + 1})  #191 (line in Coconut source)
+    await addNodeToStack(_new_node(footnoteBlockSpec, pos, blockData=(number, name)))  #192 (line in Coconut source)
+    return pure(BlockStartMatch())  #193 (line in Coconut source)
 
-
-@do  #195 (line in Coconut source)
-async def _continue(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #196 (line in Coconut source)
-    await gobbleSpaces(4).__fmap__(const(())).__alt__(  #197 (line in Coconut source)
-        skipSpaces.__bind__(lambda _: lookAhead(lineEnd)).__fmap__(const(())))  #198 (line in Coconut source)
-    pos = await getPosition  #200 (line in Coconut source)
-    return pure((pos, node))  #201 (line in Coconut source)
-
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_continue)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_start)  #182 (line in Coconut source)
 
 
-def _all_toks(node: BlockNode) -> T.List[Tok]:  #204 (line in Coconut source)
-    return list(  #204 (line in Coconut source)
-        flatten(map(getBlockText, _blocks_of([node,]))))  #205 (line in Coconut source)
+@do  #196 (line in Coconut source)
+async def _continue(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #197 (line in Coconut source)
+    await gobbleSpaces(4).__fmap__(const(())).__alt__(  #198 (line in Coconut source)
+        skipSpaces.__bind__(lambda _: lookAhead(lineEnd)).__fmap__(const(())))  #199 (line in Coconut source)
+    pos = await getPosition  #201 (line in Coconut source)
+    return pure((pos, node))  #202 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_toks)  #204 (line in Coconut source)
 
-
-def _uses(toks: T.List[Tok]) -> T.List[str]:  #209 (line in Coconut source)
-    """The footnotes that something refers to."""  #210 (line in Coconut source)
-    _coconut_case_match_to_0 = runParser(many(_footnote_label.__alt__(anyTok.__fmap__(const(None)))), (), "", toks)  #211 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #212 (line in Coconut source)
-    if TYPE_CHECKING:  #212 (line in Coconut source)
-        _coconut_match_set_name_names = _coconut_sentinel  #212 (line in Coconut source)
-        names = _coconut_sentinel  #212 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Right):  #212 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #212 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #212 (line in Coconut source)
-            _coconut_match_set_name_names = _coconut_match_temp_0[0]  #212 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #212 (line in Coconut source)
-    if _coconut_case_match_check_0:  #212 (line in Coconut source)
-        names = _coconut_match_set_name_names  #212 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #212 (line in Coconut source)
-        return [name for name in names if name is not None]  #212 (line in Coconut source)
-    return []  #213 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_uses)  #209 (line in Coconut source)
-
-
-@do  #216 (line in Coconut source)
-async def _end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:  #217 (line in Coconut source)
-    st = await getState  #218 (line in Coconut source)
-    number, name = node.rootLabel.blockData  #219 (line in Coconut source)
-    ordered = _closed(node)  #220 (line in Coconut source)
-
-    @_coconut_tco  #222 (line in Coconut source)
-    def contents(refs: ReferenceMap) -> Either[ParseError, T.Any]:  #222 (line in Coconut source)
-        return _coconut_tail_call_of(runParser)(_render_all(ordered), st._replace(referenceMap=refs), "source", [])  #223 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(contents, None, lambda: {"ReferenceMap": lambda: ReferenceMap, "Either": lambda: Either, "ParseError": lambda: ParseError, "T": lambda: T})  #222 (line in Coconut source)
-
-
-    note = FootnoteDef(number, name, _uses(_all_toks(node)), contents)  #225 (line in Coconut source)
-    await _modify(referenceMap=insertReference(name, note, st.referenceMap))  #226 (line in Coconut source)
-    return pure(parent)  #227 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_end)  #216 (line in Coconut source)
-
-
-footnoteBlockSpec = BlockSpec(  #230 (line in Coconut source)
-    "Footnote",  #231 (line in Coconut source)
-    try_(_start),  #232 (line in Coconut source)
-    _render_all,  #233 (line in Coconut source)
-    _coconut_partial(nonindentedStart, [Symbol("["),]),  #234 (line in Coconut source)
-    const(True),  #235 (line in Coconut source)
-    blockContinue=lambda node: try_(_continue(node)),  #236 (line in Coconut source)
-    blockFinalize=_end)  #237 (line in Coconut source)
-
-
-@_coconut_tco  #241 (line in Coconut source)
-def _rendered(  #241 (line in Coconut source)
-    name: str,  #242 (line in Coconut source)
-    note: FootnoteDef,  #243 (line in Coconut source)
-    refs: ReferenceMap  #244 (line in Coconut source)
-    ) -> Either[ParseError, T.Any]:  #245 (line in Coconut source)
-    return _coconut_tail_call_of(note.noteContents)(insertReference(name, FootnoteInProgress(), refs))  #246 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rendered)  #241 (line in Coconut source)
-
-
-@lazy  #249 (line in Coconut source)
-@do  #250 (line in Coconut source)
-async def _reference() -> InlineParser[T.Any]:  #251 (line in Coconut source)
-    name = await _footnote_label  #252 (line in Coconut source)
-    refs = await getReferenceMap  #253 (line in Coconut source)
-# (one in the footnote itself is only text)
-    await guard_(not (isinstance)(lookupReference(FootnoteInProgress, name, refs), Just))  #255 (line in Coconut source)
-    _coconut_case_match_to_1 = lookupReference(FootnoteRendered, name, refs)  #256 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #257 (line in Coconut source)
-    if TYPE_CHECKING:  #257 (line in Coconut source)
-        _coconut_match_set_name_done = _coconut_sentinel  #257 (line in Coconut source)
-        done = _coconut_sentinel  #257 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #257 (line in Coconut source)
-        _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #257 (line in Coconut source)
-        if _coconut_match_temp_1 is not None:  #257 (line in Coconut source)
-            _coconut_match_set_name_done = _coconut_match_temp_1[0]  #257 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #257 (line in Coconut source)
-    if _coconut_case_match_check_1:  #257 (line in Coconut source)
-        done = _coconut_match_set_name_done  #257 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #257 (line in Coconut source)
-        return pure(  #258 (line in Coconut source)
-            footnoteRef(done.renderedContents, str(done.renderedNumber), name))  #259 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #261 (line in Coconut source)
-        pass  #262 (line in Coconut source)
-    _coconut_case_match_to_2 = lookupReference(FootnoteDef, name, refs)  #263 (line in Coconut source)
-    _coconut_case_match_check_2 = False  # type: _coconut.bool  #264 (line in Coconut source)
-    if TYPE_CHECKING:  #264 (line in Coconut source)
-        _coconut_match_set_name_note = _coconut_sentinel  #264 (line in Coconut source)
-        note = _coconut_sentinel  #264 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_2, Just):  #264 (line in Coconut source)
-        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #264 (line in Coconut source)
-        if _coconut_match_temp_2 is not None:  #264 (line in Coconut source)
-            _coconut_match_set_name_note = _coconut_match_temp_2[0]  #264 (line in Coconut source)
-            _coconut_case_match_check_2 = True  #264 (line in Coconut source)
-    if _coconut_case_match_check_2:  #264 (line in Coconut source)
-        note = _coconut_match_set_name_note  #264 (line in Coconut source)
-    if _coconut_case_match_check_2 is True:  #264 (line in Coconut source)
-        _coconut_case_match_to_3 = _rendered(name, note, refs)  #265 (line in Coconut source)
-        _coconut_case_match_check_3 = False  # type: _coconut.bool  #266 (line in Coconut source)
-        if TYPE_CHECKING:  #266 (line in Coconut source)
-            _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #266 (line in Coconut source)
-            _coconut_match_set_name_contents = _coconut_sentinel  #266 (line in Coconut source)
-            contents = _coconut_sentinel  #266 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_3, Right):  #266 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_3, Right, 'Right', 1)  # type: _coconut_matched_fields  #266 (line in Coconut source)
-            if _coconut_match_temp_3 is not None:  #266 (line in Coconut source)
-                _coconut_match_set_name_contents = _coconut_match_temp_3[0]  #266 (line in Coconut source)
-                _coconut_case_match_check_3 = True  #266 (line in Coconut source)
-        if _coconut_case_match_check_3:  #266 (line in Coconut source)
-            contents = _coconut_match_set_name_contents  #266 (line in Coconut source)
-        if _coconut_case_match_check_3 is True:  #266 (line in Coconut source)
-            return pure(footnoteRef(contents, str(note.noteNumber), name))  #267 (line in Coconut source)
-        if _coconut_case_match_check_3 is False:  #268 (line in Coconut source)
-            if TYPE_CHECKING:  #268 (line in Coconut source)
-                _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #268 (line in Coconut source)
-                _coconut_match_set_name_err = _coconut_sentinel  #268 (line in Coconut source)
-                err = _coconut_sentinel  #268 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_3, Left):  #268 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_3, Left, 'Left', 1)  # type: _coconut_matched_fields  #268 (line in Coconut source)
-                if _coconut_match_temp_4 is not None:  #268 (line in Coconut source)
-                    _coconut_match_set_name_err = _coconut_match_temp_4[0]  #268 (line in Coconut source)
-                    _coconut_case_match_check_3 = True  #268 (line in Coconut source)
-            if _coconut_case_match_check_3:  #268 (line in Coconut source)
-                err = _coconut_match_set_name_err  #268 (line in Coconut source)
-            if _coconut_case_match_check_3 is True:  #268 (line in Coconut source)
-                return parserFail(str(err))  #269 (line in Coconut source)
-        if _coconut_case_match_check_3 is False:  #265 (line in Coconut source)
-            if TYPE_CHECKING:  #265 (line in Coconut source)
-                _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #265 (line in Coconut source)
-                if _coconut.isinstance(_coconut_case_match_to_3, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #265 (line in Coconut source)
-                    _coconut.match_already_handled()  #265 (line in Coconut source)
-                else:  #265 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_case_match_to_3)  #265 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_case_match_to_3)  #265 (line in Coconut source)
-
-    else:  #270 (line in Coconut source)
-        return parserZero  #271 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reference)  #249 (line in Coconut source)
-
-
-@lazy  #274 (line in Coconut source)
-@do  #275 (line in Coconut source)
-async def _add_footnotes() -> BlockParser[T.Any]:  #276 (line in Coconut source)
-    st: BPState = await getState  #277 (line in Coconut source)
-    output = await getBlockOutput  #278 (line in Coconut source)
-    refs = st.referenceMap  #279 (line in Coconut source)
-    found = [lookupReference(FootnoteDef, name, refs) for name in refs.unReferenceMap]  #280 (line in Coconut source)
-    notes = sorted([note.x for note in found if (isinstance)(note, Just)], key=((lambda _coconut_obj: _coconut_obj.noteNumber) if TYPE_CHECKING else _coconut.operator.attrgetter("noteNumber")))  #281 (line in Coconut source)
-# (this can be there twice, if the extension is)
-    if not notes or "footnote:listAdded" in st.counters:  #283 (line in Coconut source)
-        return pure(noContent(output))  #284 (line in Coconut source)
-    components = stronglyConnComp([  #285 (line in Coconut source)
-        (note, _normal(note.noteName), list(map(_normal, note.noteUses)))  #286 (line in Coconut source)
-        for note in notes])  #287 (line in Coconut source)
-    done = await _render_notes(  #289 (line in Coconut source)
-        [note for component in components for note in flattenSCC(component)], refs)  #290 (line in Coconut source)
-    await _modify(referenceMap=done, counters=st.counters | {"footnote:listAdded": True})  #292 (line in Coconut source)
-    rendered = [lookupReference(FootnoteRendered, note.noteName, done) for note in notes]  #293 (line in Coconut source)
-    return pure(footnoteList(output, [  #294 (line in Coconut source)
-        footnote(x.x.renderedContents, note.noteNumber, note.noteName)  #295 (line in Coconut source)
-        for note, x in zip(notes, rendered) if (isinstance)(x, Just)]))  #296 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_footnotes)  #274 (line in Coconut source)
-
-
-@_coconut_tco  #300 (line in Coconut source)
-def _normal(text: str) -> str:  #300 (line in Coconut source)
-    return _coconut_tail_call_of(" ".join(text.split()).casefold)()  #300 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_normal)  #300 (line in Coconut source)
-
-
-@do  #303 (line in Coconut source)
-async def _render_notes(  #304 (line in Coconut source)
-    notes: T.List[FootnoteDef],  #305 (line in Coconut source)
-    refs: ReferenceMap  #306 (line in Coconut source)
-    ) -> BlockParser[ReferenceMap]:  #307 (line in Coconut source)
-    if not notes:  #308 (line in Coconut source)
-        return pure(refs)  #309 (line in Coconut source)
-    note = notes[0]  #310 (line in Coconut source)
-    _coconut_case_match_to_4 = _rendered(note.noteName, note, refs)  #311 (line in Coconut source)
-    _coconut_case_match_check_4 = False  # type: _coconut.bool  #312 (line in Coconut source)
-    if TYPE_CHECKING:  #312 (line in Coconut source)
-        _coconut_case_match_to_4_orig = _coconut_case_match_to_4  #312 (line in Coconut source)
-        _coconut_match_set_name_contents = _coconut_sentinel  #312 (line in Coconut source)
-        contents = _coconut_sentinel  #312 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_4, Right):  #312 (line in Coconut source)
-        _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_4, Right, 'Right', 1)  # type: _coconut_matched_fields  #312 (line in Coconut source)
-        if _coconut_match_temp_5 is not None:  #312 (line in Coconut source)
-            _coconut_match_set_name_contents = _coconut_match_temp_5[0]  #312 (line in Coconut source)
-            _coconut_case_match_check_4 = True  #312 (line in Coconut source)
-    if _coconut_case_match_check_4:  #312 (line in Coconut source)
-        contents = _coconut_match_set_name_contents  #312 (line in Coconut source)
-    if _coconut_case_match_check_4 is True:  #312 (line in Coconut source)
-        return _render_notes(  #313 (line in Coconut source)
-            notes[1:],  #314 (line in Coconut source)
-            insertReference(  #315 (line in Coconut source)
-                note.noteName, FootnoteRendered(note.noteNumber, contents), refs))  #316 (line in Coconut source)
-    if _coconut_case_match_check_4 is False:  #319 (line in Coconut source)
-        if TYPE_CHECKING:  #319 (line in Coconut source)
-            _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #319 (line in Coconut source)
-            _coconut_match_set_name_err = _coconut_sentinel  #319 (line in Coconut source)
-            err = _coconut_sentinel  #319 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_4, Left):  #319 (line in Coconut source)
-            _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_4, Left, 'Left', 1)  # type: _coconut_matched_fields  #319 (line in Coconut source)
-            if _coconut_match_temp_6 is not None:  #319 (line in Coconut source)
-                _coconut_match_set_name_err = _coconut_match_temp_6[0]  #319 (line in Coconut source)
-                _coconut_case_match_check_4 = True  #319 (line in Coconut source)
-        if _coconut_case_match_check_4:  #319 (line in Coconut source)
-            err = _coconut_match_set_name_err  #319 (line in Coconut source)
-        if _coconut_case_match_check_4 is True:  #319 (line in Coconut source)
-            return parserFail(str(err))  #320 (line in Coconut source)
-
-
-#: footnoteSpec :: (Monad m, IsBlock il bl, IsInline il, HasFootnote il bl) => SyntaxSpec m il bl
-    if _coconut_case_match_check_4 is False:  #311 (line in Coconut source)
-        if TYPE_CHECKING:  #311 (line in Coconut source)
-            _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #311 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_4, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #311 (line in Coconut source)
-                _coconut.match_already_handled()  #311 (line in Coconut source)
-            else:  #311 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_4)  #311 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_4)  #311 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_notes)  #303 (line in Coconut source)
-
-
-footnoteSpec = SyntaxSpec(  #324 (line in Coconut source)
-    syntaxBlockSpecs=[footnoteBlockSpec,],  #325 (line in Coconut source)
-    syntaxInlineParsers=[startsWith([Symbol("["),], withAttributes(try_(_reference))),],  #326 (line in Coconut source)
-    syntaxFinalParsers=[_add_footnotes,])  #327 (line in Coconut source)
-
-
-__all__ = [  #331 (line in Coconut source)
-    "footnote",  #332 (line in Coconut source)
-    "footnoteList",  #333 (line in Coconut source)
-    "footnoteRef",  #334 (line in Coconut source)
-    "FootnoteDef",  #335 (line in Coconut source)
-    "FootnoteRendered",  #336 (line in Coconut source)
-    "FootnoteInProgress",  #337 (line in Coconut source)
-    "footnoteBlockSpec",  #338 (line in Coconut source)
-    "footnoteSpec"]  #339 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_continue)  #196 (line in Coconut source)
+
+
+def _all_toks(node: BlockNode) -> T.List[Tok]:  #205 (line in Coconut source)
+    return list(  #205 (line in Coconut source)
+        flatten(map(getBlockText, _blocks_of([node,]))))  #206 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_toks)  #205 (line in Coconut source)
+
+
+def _uses(toks: T.List[Tok]) -> T.List[str]:  #210 (line in Coconut source)
+    """The footnotes that something refers to."""  #211 (line in Coconut source)
+    _coconut_case_match_to_0 = runParser(many(_footnote_label.__alt__(anyTok.__fmap__(const(None)))), (), "", toks)  #212 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #213 (line in Coconut source)
+    if TYPE_CHECKING:  #213 (line in Coconut source)
+        _coconut_match_set_name_names = _coconut_sentinel  #213 (line in Coconut source)
+        names = _coconut_sentinel  #213 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Right):  #213 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #213 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #213 (line in Coconut source)
+            _coconut_match_set_name_names = _coconut_match_temp_0[0]  #213 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #213 (line in Coconut source)
+    if _coconut_case_match_check_0:  #213 (line in Coconut source)
+        names = _coconut_match_set_name_names  #213 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #213 (line in Coconut source)
+        return [name for name in names if name is not None]  #213 (line in Coconut source)
+    return []  #214 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_uses)  #210 (line in Coconut source)
+
+
+@do  #217 (line in Coconut source)
+async def _end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:  #218 (line in Coconut source)
+    st = await getState  #219 (line in Coconut source)
+    number, name = node.rootLabel.blockData  #220 (line in Coconut source)
+    ordered = _closed(node)  #221 (line in Coconut source)
+
+    @_coconut_tco  #223 (line in Coconut source)
+    def contents(refs: ReferenceMap) -> Either[ParseError, T.Any]:  #223 (line in Coconut source)
+        return _coconut_tail_call_of(runParser)(_render_all(ordered), st._replace(referenceMap=refs), "source", [])  #224 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(contents, None, lambda: {"ReferenceMap": lambda: ReferenceMap, "Either": lambda: Either, "ParseError": lambda: ParseError, "T": lambda: T})  #223 (line in Coconut source)
+
+
+    note = FootnoteDef(number, name, _uses(_all_toks(node)), contents)  #226 (line in Coconut source)
+    await _modify(referenceMap=insertReference(name, note, st.referenceMap))  #227 (line in Coconut source)
+    return pure(parent)  #228 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_end)  #217 (line in Coconut source)
+
+
+footnoteBlockSpec = BlockSpec(  #231 (line in Coconut source)
+    "Footnote",  #232 (line in Coconut source)
+    try_(_start),  #233 (line in Coconut source)
+    _render_all,  #234 (line in Coconut source)
+    _coconut_partial(nonindentedStart, [Symbol("["),]),  #235 (line in Coconut source)
+    const(True),  #236 (line in Coconut source)
+    blockContinue=lambda node: try_(_continue(node)),  #237 (line in Coconut source)
+    blockFinalize=_end)  #238 (line in Coconut source)
+
+
+@_coconut_tco  #242 (line in Coconut source)
+def _rendered(  #242 (line in Coconut source)
+    name: str,  #243 (line in Coconut source)
+    note: FootnoteDef,  #244 (line in Coconut source)
+    refs: ReferenceMap  #245 (line in Coconut source)
+    ) -> Either[ParseError, T.Any]:  #246 (line in Coconut source)
+    return _coconut_tail_call_of(note.noteContents)(insertReference(name, FootnoteInProgress(), refs))  #247 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rendered)  #242 (line in Coconut source)
+
+
+@lazy  #250 (line in Coconut source)
+@do  #251 (line in Coconut source)
+async def _reference() -> InlineParser[T.Any]:  #252 (line in Coconut source)
+    name = await _footnote_label  #253 (line in Coconut source)
+    refs = await getReferenceMap  #254 (line in Coconut source)
+    # (one in the footnote itself is only text)
+    await guard_(not (isinstance)(lookupReference(FootnoteInProgress, name, refs), Just))  #256 (line in Coconut source)
+    _coconut_case_match_to_1 = lookupReference(FootnoteRendered, name, refs)  #257 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #258 (line in Coconut source)
+    if TYPE_CHECKING:  #258 (line in Coconut source)
+        _coconut_match_set_name_done = _coconut_sentinel  #258 (line in Coconut source)
+        done = _coconut_sentinel  #258 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #258 (line in Coconut source)
+        _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #258 (line in Coconut source)
+        if _coconut_match_temp_1 is not None:  #258 (line in Coconut source)
+            _coconut_match_set_name_done = _coconut_match_temp_1[0]  #258 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #258 (line in Coconut source)
+    if _coconut_case_match_check_1:  #258 (line in Coconut source)
+        done = _coconut_match_set_name_done  #258 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #258 (line in Coconut source)
+        return pure(  #259 (line in Coconut source)
+            footnoteRef(done.renderedContents, str(done.renderedNumber), name))  #260 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #262 (line in Coconut source)
+        pass  #263 (line in Coconut source)
+    _coconut_case_match_to_2 = lookupReference(FootnoteDef, name, refs)  #264 (line in Coconut source)
+    _coconut_case_match_check_2 = False  # type: _coconut.bool  #265 (line in Coconut source)
+    if TYPE_CHECKING:  #265 (line in Coconut source)
+        _coconut_match_set_name_note = _coconut_sentinel  #265 (line in Coconut source)
+        note = _coconut_sentinel  #265 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_2, Just):  #265 (line in Coconut source)
+        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #265 (line in Coconut source)
+        if _coconut_match_temp_2 is not None:  #265 (line in Coconut source)
+            _coconut_match_set_name_note = _coconut_match_temp_2[0]  #265 (line in Coconut source)
+            _coconut_case_match_check_2 = True  #265 (line in Coconut source)
+    if _coconut_case_match_check_2:  #265 (line in Coconut source)
+        note = _coconut_match_set_name_note  #265 (line in Coconut source)
+    if _coconut_case_match_check_2 is True:  #265 (line in Coconut source)
+        _coconut_case_match_to_3 = _rendered(name, note, refs)  #266 (line in Coconut source)
+        _coconut_case_match_check_3 = False  # type: _coconut.bool  #267 (line in Coconut source)
+        if TYPE_CHECKING:  #267 (line in Coconut source)
+            _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #267 (line in Coconut source)
+            _coconut_match_set_name_contents = _coconut_sentinel  #267 (line in Coconut source)
+            contents = _coconut_sentinel  #267 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_3, Right):  #267 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_3, Right, 'Right', 1)  # type: _coconut_matched_fields  #267 (line in Coconut source)
+            if _coconut_match_temp_3 is not None:  #267 (line in Coconut source)
+                _coconut_match_set_name_contents = _coconut_match_temp_3[0]  #267 (line in Coconut source)
+                _coconut_case_match_check_3 = True  #267 (line in Coconut source)
+        if _coconut_case_match_check_3:  #267 (line in Coconut source)
+            contents = _coconut_match_set_name_contents  #267 (line in Coconut source)
+        if _coconut_case_match_check_3 is True:  #267 (line in Coconut source)
+            return pure(footnoteRef(contents, str(note.noteNumber), name))  #268 (line in Coconut source)
+        if _coconut_case_match_check_3 is False:  #269 (line in Coconut source)
+            if TYPE_CHECKING:  #269 (line in Coconut source)
+                _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #269 (line in Coconut source)
+                _coconut_match_set_name_err = _coconut_sentinel  #269 (line in Coconut source)
+                err = _coconut_sentinel  #269 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_3, Left):  #269 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_3, Left, 'Left', 1)  # type: _coconut_matched_fields  #269 (line in Coconut source)
+                if _coconut_match_temp_4 is not None:  #269 (line in Coconut source)
+                    _coconut_match_set_name_err = _coconut_match_temp_4[0]  #269 (line in Coconut source)
+                    _coconut_case_match_check_3 = True  #269 (line in Coconut source)
+            if _coconut_case_match_check_3:  #269 (line in Coconut source)
+                err = _coconut_match_set_name_err  #269 (line in Coconut source)
+            if _coconut_case_match_check_3 is True:  #269 (line in Coconut source)
+                return parserFail(str(err))  #270 (line in Coconut source)
+        if _coconut_case_match_check_3 is False:  #266 (line in Coconut source)
+            if TYPE_CHECKING:  #266 (line in Coconut source)
+                _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #266 (line in Coconut source)
+                if _coconut.isinstance(_coconut_case_match_to_3, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #266 (line in Coconut source)
+                    _coconut.match_already_handled()  #266 (line in Coconut source)
+                else:  #266 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_case_match_to_3)  #266 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_case_match_to_3)  #266 (line in Coconut source)
+
+    else:  #271 (line in Coconut source)
+        return parserZero  #272 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reference)  #250 (line in Coconut source)
+
+
+@lazy  #275 (line in Coconut source)
+@do  #276 (line in Coconut source)
+async def _add_footnotes() -> BlockParser[T.Any]:  #277 (line in Coconut source)
+    st: BPState = await getState  #278 (line in Coconut source)
+    output = await getBlockOutput  #279 (line in Coconut source)
+    refs = st.referenceMap  #280 (line in Coconut source)
+    found = [lookupReference(FootnoteDef, name, refs) for name in refs.unReferenceMap]  #281 (line in Coconut source)
+    notes = sorted([note.x for note in found if (isinstance)(note, Just)], key=((lambda _coconut_obj: _coconut_obj.noteNumber) if TYPE_CHECKING else _coconut.operator.attrgetter("noteNumber")))  #282 (line in Coconut source)
+    # (this can be there twice, if the extension is)
+    if not notes or "footnote:listAdded" in st.counters:  #284 (line in Coconut source)
+        return pure(noContent(output))  #285 (line in Coconut source)
+    components = stronglyConnComp([  #286 (line in Coconut source)
+        (note, _normal(note.noteName), list(map(_normal, note.noteUses)))  #287 (line in Coconut source)
+        for note in notes])  #288 (line in Coconut source)
+    done = await _render_notes(  #290 (line in Coconut source)
+        [note for component in components for note in flattenSCC(component)], refs)  #291 (line in Coconut source)
+    await _modify(referenceMap=done, counters=st.counters | {"footnote:listAdded": True})  #293 (line in Coconut source)
+    rendered = [lookupReference(FootnoteRendered, note.noteName, done) for note in notes]  #294 (line in Coconut source)
+    return pure(footnoteList(output, [  #295 (line in Coconut source)
+        footnote(x.x.renderedContents, note.noteNumber, note.noteName)  #296 (line in Coconut source)
+        for note, x in zip(notes, rendered) if (isinstance)(x, Just)]))  #297 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_footnotes)  #275 (line in Coconut source)
+
+
+@_coconut_tco  #301 (line in Coconut source)
+def _normal(text: str) -> str:  #301 (line in Coconut source)
+    return _coconut_tail_call_of(" ".join(text.split()).casefold)()  #301 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_normal)  #301 (line in Coconut source)
+
+
+@do  #304 (line in Coconut source)
+async def _render_notes(  #305 (line in Coconut source)
+    notes: T.List[FootnoteDef],  #306 (line in Coconut source)
+    refs: ReferenceMap  #307 (line in Coconut source)
+    ) -> BlockParser[ReferenceMap]:  #308 (line in Coconut source)
+    if not notes:  #309 (line in Coconut source)
+        return pure(refs)  #310 (line in Coconut source)
+    note = notes[0]  #311 (line in Coconut source)
+    _coconut_case_match_to_4 = _rendered(note.noteName, note, refs)  #312 (line in Coconut source)
+    _coconut_case_match_check_4 = False  # type: _coconut.bool  #313 (line in Coconut source)
+    if TYPE_CHECKING:  #313 (line in Coconut source)
+        _coconut_case_match_to_4_orig = _coconut_case_match_to_4  #313 (line in Coconut source)
+        _coconut_match_set_name_contents = _coconut_sentinel  #313 (line in Coconut source)
+        contents = _coconut_sentinel  #313 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_4, Right):  #313 (line in Coconut source)
+        _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_4, Right, 'Right', 1)  # type: _coconut_matched_fields  #313 (line in Coconut source)
+        if _coconut_match_temp_5 is not None:  #313 (line in Coconut source)
+            _coconut_match_set_name_contents = _coconut_match_temp_5[0]  #313 (line in Coconut source)
+            _coconut_case_match_check_4 = True  #313 (line in Coconut source)
+    if _coconut_case_match_check_4:  #313 (line in Coconut source)
+        contents = _coconut_match_set_name_contents  #313 (line in Coconut source)
+    if _coconut_case_match_check_4 is True:  #313 (line in Coconut source)
+        return _render_notes(  #314 (line in Coconut source)
+            notes[1:],  #315 (line in Coconut source)
+            insertReference(  #316 (line in Coconut source)
+                note.noteName, FootnoteRendered(note.noteNumber, contents), refs))  #317 (line in Coconut source)
+    if _coconut_case_match_check_4 is False:  #320 (line in Coconut source)
+        if TYPE_CHECKING:  #320 (line in Coconut source)
+            _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #320 (line in Coconut source)
+            _coconut_match_set_name_err = _coconut_sentinel  #320 (line in Coconut source)
+            err = _coconut_sentinel  #320 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_4, Left):  #320 (line in Coconut source)
+            _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_4, Left, 'Left', 1)  # type: _coconut_matched_fields  #320 (line in Coconut source)
+            if _coconut_match_temp_6 is not None:  #320 (line in Coconut source)
+                _coconut_match_set_name_err = _coconut_match_temp_6[0]  #320 (line in Coconut source)
+                _coconut_case_match_check_4 = True  #320 (line in Coconut source)
+        if _coconut_case_match_check_4:  #320 (line in Coconut source)
+            err = _coconut_match_set_name_err  #320 (line in Coconut source)
+        if _coconut_case_match_check_4 is True:  #320 (line in Coconut source)
+            return parserFail(str(err))  #321 (line in Coconut source)
+
+
+    #: footnoteSpec :: (Monad m, IsBlock il bl, IsInline il, HasFootnote il bl) => SyntaxSpec m il bl
+    if _coconut_case_match_check_4 is False:  #312 (line in Coconut source)
+        if TYPE_CHECKING:  #312 (line in Coconut source)
+            _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #312 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_4, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #312 (line in Coconut source)
+                _coconut.match_already_handled()  #312 (line in Coconut source)
+            else:  #312 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_4)  #312 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_4)  #312 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_notes)  #304 (line in Coconut source)
+
+
+footnoteSpec = SyntaxSpec(  #325 (line in Coconut source)
+    syntaxBlockSpecs=[footnoteBlockSpec,],  #326 (line in Coconut source)
+    syntaxInlineParsers=[startsWith([Symbol("["),], withAttributes(try_(_reference))),],  #327 (line in Coconut source)
+    syntaxFinalParsers=[_add_footnotes,])  #328 (line in Coconut source)
+
+
+__all__ = [  #332 (line in Coconut source)
+    "footnote",  #333 (line in Coconut source)
+    "footnoteList",  #334 (line in Coconut source)
+    "footnoteRef",  #335 (line in Coconut source)
+    "FootnoteDef",  #336 (line in Coconut source)
+    "FootnoteRendered",  #337 (line in Coconut source)
+    "FootnoteInProgress",  #338 (line in Coconut source)
+    "footnoteBlockSpec",  #339 (line in Coconut source)
+    "footnoteSpec"]  #340 (line in Coconut source)

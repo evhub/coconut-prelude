@@ -401,6 +401,7 @@ def test_time(conn: PG.Connection, zone: str, limit: str) -> None:
             conn, "INSERT INTO testtime (y) VALUES (?)", [*map(Only, _MOMENTS)]
         )
     )
+
     def populate(unit: str, most: float) -> int = ran(
         conn,
         """
@@ -411,6 +412,7 @@ def test_time(conn: PG.Connection, zone: str, limit: str) -> None:
         unit,
         most,
     )
+
     units = [
         "1 microsecond",
         "10 microseconds",
@@ -424,12 +426,14 @@ def test_time(conn: PG.Connection, zone: str, limit: str) -> None:
         == [30] * 7
     )
     ran(conn, "SET timezone TO ?", Identifier(zone))
+
     def wrong(pairs: T.List[T.Any]) -> T.List[str] = rows(
         conn,
         str,
         "SELECT given.y::text FROM ? AS given (y, x) JOIN testtime USING (x) WHERE given.y <> testtime.y",
         Values(["timestamptz", "int4"], pairs),
     )
+
     moments = rows(conn, type (UTCTime; int), "SELECT y, x FROM testtime")
     assert len(moments) == 12 + 7 * 30 and wrong(moments) == []
     zoned = rows(
@@ -448,15 +452,33 @@ def test_interval(conn: PG.Connection, style: str) -> None:
     ran(conn, f"SET intervalstyle TO '{style}'")
     all_parts = 18 * 3600 * _SECOND + 56 * 60 * _SECOND + 23563 * 10**9
     cases = [
-        (0, 0, "PT0"), (12, 0, "P1Y"), (2, 0, "P2M"), (0, 21 * _DAY, "P3W"), (0, 4 * _DAY, "P4D"),
-        (0, 5 * 3600 * _SECOND, "PT5H"), (0, 360 * _SECOND, "PT6M"), (0, 7 * _SECOND, "PT7S"),
-        (0, 8 * 10**9, "PT0.008S"), (28, 26 * _DAY, "P2Y4M3W5D"), (0, all_parts, "PT18H56M23.563S"),
+        (0, 0, "PT0"),
+        (12, 0, "P1Y"),
+        (2, 0, "P2M"),
+        (0, 21 * _DAY, "P3W"),
+        (0, 4 * _DAY, "P4D"),
+        (0, 5 * 3600 * _SECOND, "PT5H"),
+        (0, 360 * _SECOND, "PT6M"),
+        (0, 7 * _SECOND, "PT7S"),
+        (0, 8 * 10**9, "PT0.008S"),
+        (28, 26 * _DAY, "P2Y4M3W5D"),
+        (0, all_parts, "PT18H56M23.563S"),
         (28, 26 * _DAY + all_parts, "P2Y4M3W5DT18H56M23.563S"),
         (-3, -8 * 10**9, "P-3MT-0.008S"), (1, -_DAY - 90 * _SECOND, "P1M-1DT-1M-30S"),
     ]
-    given = [CalendarDiffTime(months, NominalDiffTime(picoseconds)) for months, picoseconds, _ in cases]
+    given = [
+        CalendarDiffTime(months, NominalDiffTime(picoseconds))
+        for months, picoseconds, _ in cases
+    ]
     assert flatten(
-        rows(conn, type (CalendarDiffTime; bool), "SELECT ?::interval, ?::interval = ?::interval", x, x, text)
+        rows(
+            conn,
+            type (CalendarDiffTime; bool),
+            "SELECT ?::interval, ?::interval = ?::interval",
+            x,
+            x,
+            text,
+        )
         for x, (_, _, text) in zip(given, cases)
     ) |> list == [(x, True) for x in given]
 
@@ -581,11 +603,15 @@ def test_question_marks(conn: PG.Connection) -> None:
     value = toJSON({"foo": 1, "bar": String("baz"), "quux": [1, 2, 3, 4, 5]})
     numbers = toJSON([1, 2, 3, 4, 5])
     cases = [
-        ("??", value, "foo", True), ("??", value, "baz", False), ("??", numbers, "1", False),
+        ("??", value, "foo", True),
+        ("??", value, "baz", False),
+        ("??", numbers, "1", False),
         ("??|", value, ["nope", "bar", "6"], True), ("??|", value, ["nope", "6"], False),
         ("??|", numbers, ["1", "2", "6"], False),
-        ("??&", value, ["foo", "bar", "quux"], True), ("??&", value, ["foo", "bar"], True),
-        ("??&", value, ["foo", "bar", "baz"], False), ("??&", numbers, ["1", "2", "3", "4", "5"], False),
+        ("??&", value, ["foo", "bar", "quux"], True),
+        ("??&", value, ["foo", "bar"], True),
+        ("??&", value, ["foo", "bar", "baz"], False),
+        ("??&", numbers, ["1", "2", "3", "4", "5"], False),
     ]
     assert [rows(conn, bool, f"SELECT ?::jsonb {op} ?", x, y) for op, x, y, _ in cases] == [
         [expected] for _, _, _, expected in cases
@@ -603,9 +629,11 @@ def test_question_marks(conn: PG.Connection) -> None:
 def test_savepoints(conn: PG.Connection) -> None:
     assert isNoActiveTransactionError(failure(withSavepoint(conn, pure(()))))
     found = PG.query_(int, conn, "SELECT a FROM tmp_savepoint ORDER BY a")
+
     def insert(n: int) -> IO[int] = PG.execute(
         conn, "INSERT INTO tmp_savepoint VALUES (?)", (n,)
     )
+
     seen: T.List[T.Any] = []
     look = found |> fmap$(xs => ident((), side_effect=_ => seen.append(xs)))  # NOQA
 
@@ -959,6 +987,7 @@ def test_formatting(conn: PG.Connection) -> None:
     def shown(text: str, *params: T.Any) -> str = unIO(
         PG.formatQuery(conn, text, params)
     ).decode()
+
     assert shown("SELECT ?, ?, ?", "it's", -1, True) == "SELECT 'it''s',  -1, true"
     assert shown("SELECT 1 -?", -1) == "SELECT 1 - -1"
     assert shown("?", Identifier('a"b')) == '"a""b"'
@@ -1014,10 +1043,12 @@ def test_violations(conn: PG.Connection) -> None:
         Just(ExclusionViolation("no_overlap")),
     ]
     assert constraintViolation(failure(PG.execute_(conn, "SELEC"))) == nothing
+
     def again(
         _: PG.SqlError,
         violation: ConstraintViolation,
     ) -> IO[T.Any] = pure(violation)
+
     assert unIO(catchViolation(again, PG.execute_(conn, "INSERT INTO parents VALUES (1)"))) == (
         UniqueViolation("parents_key")
     )

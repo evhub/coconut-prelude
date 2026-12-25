@@ -109,6 +109,7 @@ def _layout(order: str, entries: Entries) -> _Layout:
     def all_of(tag: int, default: int[]) -> int[] = (
         (_numbers(entries[tag]) if tag in entries else []) or default
     )
+
     def one(tag: int, default: int) -> int = all_of(tag, [default])[0]
 
     width, height = one(ExifTag.TagImageWidth, 0), one(ExifTag.TagImageLength, 0)
@@ -152,7 +153,9 @@ def _decompressed(contents: bytes, layout: _Layout, size: int) -> bytes =
     """A strip or tile, which should have size bytes."""
     match layout.compression:
         case 0 or 1 = contents[:size]
-        case 5 if contents[:1] == b"\0" and contents[1:2] and contents[1] & 1 = lzw_decode(contents, 8, size)
+        case 5 if contents[:1] == b"\0" and contents[1:2] and contents[1] & 1 = (
+            lzw_decode(contents, 8, size)
+        )
         case 5 = lzw_decode(contents, 8, size, "big", 1)
         case 8 or 32946 = _Zlib.decompress(contents)
         case 32773 = b"".join(_unfolded_runs(contents, size))

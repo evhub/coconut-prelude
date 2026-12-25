@@ -330,6 +330,7 @@ data Option(
     --  two that set the same thing, the first one wins. Query parameters are
     --  options too, and can be a form with ReqBodyUrlEnc
     """
+
     def __mappend__(self, other: Option) -> Option = Option(
         [*self.optionQuery, *other.optionQuery],
         self.optionRequest <.. other.optionRequest,
@@ -584,6 +585,7 @@ data ReqBodyUrlEnc(params: T.Any) from HttpBody:
     newtype ReqBodyUrlEnc = ReqBodyUrlEnc FormUrlEncodedParam
     -- params are query parameters, or anything that formToQuery takes
     """
+
     def getRequestBody(self) -> L.RequestBody = L.RequestBodyLBS(
         renderQuery(False, queryTextToQuery(_form_params(self.params).optionQuery))
     )
@@ -837,6 +839,7 @@ data Req[A](unReq: ReaderT[HttpConfig, IO, A]) from MonadNewtype[A]:
     -- a monad that makes requests with an HttpConfig, for programs that don't
     --  have one of their own
     """
+
     @staticmethod
     def __handleHttpException__(exc: HttpException) -> Req[T.Any] = Req.over(
         liftIO(throwIO(exc))

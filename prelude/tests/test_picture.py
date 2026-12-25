@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9336c2a
+# __coconut_hash__ = 0xac7373b2
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_picture.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -37,8 +37,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -52,7 +57,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -90,7 +95,7 @@ else:  #5 (line in Coconut source)
     try:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
 import zlib  #6 (line in Coconut source)
 from base64 import b85decode  #7 (line in Coconut source)
 from hashlib import md5  #8 (line in Coconut source)
@@ -107,7 +112,9 @@ from prelude import nothing  #13 (line in Coconut source)
 from prelude import pure  #13 (line in Coconut source)
 from prelude import Right  #13 (line in Coconut source)
 from prelude import _coconut_op_U3c_U3e  #13 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Codec.Picture")  # NOQA  #14 (line in Coconut source)
 from prelude.Codec.Picture import *  # NOQA  #14 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA  #14 (line in Coconut source)
 from prelude.Codec.Picture.Bitmap import encodeBitmapWithMetadata  #15 (line in Coconut source)
 from prelude.Codec.Picture.ColorQuant import palettizeWithAlpha  #16 (line in Coconut source)
 from prelude.Codec.Picture.Gif import DisposalAny  #17 (line in Coconut source)
@@ -323,7 +330,7 @@ def test_conversions():  #143 (line in Coconut source)
     assert convertPixel(PixelYCbCr8, PixelRGB8(255, 255, 255)) == PixelYCbCr8(  #148 (line in Coconut source)
         255, 128, 128)  #149 (line in Coconut source)
     assert convertPixel(PixelRGB8, PixelCMYK8(255, 0, 0, 0)) == PixelRGB8(0, 255, 255)  #151 (line in Coconut source)
-# from any type to any other, where white stays white
+    # from any type to any other, where white stays white
     white = [convertPixel(tp, PixelRGB8(255, 255, 255)) for tp in ALL_TYPES]  #153 (line in Coconut source)
     assert all(  #154 (line in Coconut source)
         (convertPixel(PixelRGB8, convertPixel(tp, px)) == PixelRGB8(255, 255, 255)  #155 (line in Coconut source)
@@ -450,13 +457,13 @@ def test_png_details():  #235 (line in Coconut source)
     assert (isinstance)(encodePalettedPng(palette, imageFrom(1, 1, [3,])), Left)  #249 (line in Coconut source)
     assert (isinstance)(decodePng(b"what?"), Left)  #250 (line in Coconut source)
     assert (isinstance)(decodePng(encodePng(img)[:-30]), Left)  #251 (line in Coconut source)
-# a byte that's wrong somewhere
+    # a byte that's wrong somewhere
     assert (isinstance)(decodePng(encodePng(img).replace(b"IDATx", b"IDATy")), Left)  #253 (line in Coconut source)
 
 
 
 def test_interlaced_png():  #256 (line in Coconut source)
-# (the pixels are in seven passes, each filling in more of the image)
+    # (the pixels are in seven passes, each filling in more of the image)
     passes = [  #258 (line in Coconut source)
         (0, 0, 8, 8),  #259 (line in Coconut source)
         (4, 0, 8, 8),  #260 (line in Coconut source)
@@ -494,7 +501,7 @@ def test_bitmap_and_tga(tp):  #287 (line in Coconut source)
 
 def test_compressed_bitmap():  #296 (line in Coconut source)
     palette = b"".join((bytes([i, i, i, 0]) for i in range(4)))  #297 (line in Coconut source)
-# two 1s, then 3, 2, 3 (with one byte of padding); the end of a line; move by 1; four 2s; the end
+    # two 1s, then 3, 2, 3 (with one byte of padding); the end of a line; move by 1; four 2s; the end
     runs = bytes([2, 1, 0, 3, 3, 2, 3, 0, 0, 0, 0, 2, 1, 0, 4, 2, 0, 1])  #299 (line in Coconut source)
     head = pack("<IiiHHIIiiII", 40, 5, 2, 1, 8, 1, len(runs), 0, 0, 4, 0)  #300 (line in Coconut source)
     contents = (  #301 (line in Coconut source)
@@ -509,7 +516,7 @@ def test_compressed_bitmap():  #296 (line in Coconut source)
 
 
 def test_compressed_tga():  #313 (line in Coconut source)
-# three of one color, then two others, upside down
+    # three of one color, then two others, upside down
     runs = bytes([0x82, 1, 2, 3, 0x02, 4, 5, 6, 7, 8, 9, 10, 11, 12])  #315 (line in Coconut source)
     found = right(  #316 (line in Coconut source)
         decodeTga(bytes([0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 2, 0, 24, 0]) + runs))  #317 (line in Coconut source)
@@ -531,7 +538,7 @@ def test_gif():  #325 (line in Coconut source)
         getDelaysGifImages(right(encodeGifAnimation(7, LoopingNever(), [few, few])))  #335 (line in Coconut source)
         == Right([7, 7]))  #336 (line in Coconut source)
     assert encodeGifImages(LoopingForever(), []) == Left("No image in list")  #338 (line in Coconut source)
-# everything about a file can be damaged
+    # everything about a file can be damaged
     contents = right(encodeColorReducedGifImage(few))  #340 (line in Coconut source)
     assert all(  #341 (line in Coconut source)
         ((isinstance)(decodeGif(contents[:n]), (Left, Right)) for n in range(len(contents))))  #342 (line in Coconut source)
@@ -596,7 +603,7 @@ PROGRESSIVE = b85decode(  #387 (line in Coconut source)
 
 
 def test_jpeg_decoding():  #399 (line in Coconut source)
-# both are exactly as libjpeg decodes them
+    # both are exactly as libjpeg decodes them
     assert (  #401 (line in Coconut source)
         [drawn(right(decodeJpeg(contents))) for contents in (BASELINE, PROGRESSIVE)]  #402 (line in Coconut source)
         == ["908995445a5434f94ad597fc90e007c6",] * 2)  #403 (line in Coconut source)
@@ -648,7 +655,7 @@ def test_tiff_decoding():  #444 (line in Coconut source)
         + "000yK000320{{U4000dD000630{{a60080v000940{{U4000F5000I70{{U400062000pI1ONd5000O8000#M0{{U400093000&N0{{U4000dD"  #450 (line in Coconut source)
         + "000*O1ONd5002(`000~T0{{U400031002D!0{{U40006200000000O82mlBG")  #451 (line in Coconut source)
     assert drawn(right(decodeTiff(lzw))) == "066a54f24648bac7acaeedbc9df5e566"  #453 (line in Coconut source)
-# a grey image with 4 bits for each pixel, that are 0 for white, compressed with PackBits
+    # a grey image with 4 bits for each pixel, that are 0 for white, compressed with PackBits
     entries = [*[  #455 (line in Coconut source)
             (256, 4, 1, 5),  #457 (line in Coconut source)
             (257, 4, 1, 2),  #458 (line in Coconut source)
@@ -688,7 +695,7 @@ def test_palettize():  #497 (line in Coconut source)
     img = of_type(PixelRGB8)  #498 (line in Coconut source)
     indices, palette = palettize(PaletteOptions(MedianMeanCut(), False, 16), img)  #499 (line in Coconut source)
     assert palette.imageWidth <= 16 and max(pixels(indices)) < palette.imageWidth  #500 (line in Coconut source)
-# each pixel has the nearest color
+    # each pixel has the nearest color
     colors = list(pixels(palette))  #502 (line in Coconut source)
 
     @_coconut_tco  #504 (line in Coconut source)
@@ -704,7 +711,7 @@ def test_palettize():  #497 (line in Coconut source)
     uniform = palettize(PaletteOptions(Uniform(), True, 8), img)[1]  #509 (line in Coconut source)
     assert set(pixels(uniform)) == {  #510 (line in Coconut source)
         PixelRGB8(r, g, b) for r in (0, 128) for g in (0, 128) for b in (0, 128)}  #511 (line in Coconut source)
-# as many colors as there are is enough
+    # as many colors as there are is enough
     few = generateImage(lambda x, y: PixelRGB8(x, 0, y), 5, 5)  #514 (line in Coconut source)
     exact, used = palettize(defaultPaletteOptions, few)  #515 (line in Coconut source)
     assert [list(pixels(used))[i] for i in pixels(exact)] == list(pixels(few))  #516 (line in Coconut source)
@@ -825,7 +832,7 @@ def test_reading(tmp_path):  #616 (line in Coconut source)
     if _coconut_case_match_check_1:  #626 (line in Coconut source)
         problem = _coconut_match_set_name_problem  #626 (line in Coconut source)
     if _coconut_case_match_check_1 is True:  #626 (line in Coconut source)
-        assert "No such file" in problem, _coconut_assert_msg('"No such file" in problem', 'problem', problem)  #627 (line in Coconut source)
+        assert "No such file" in problem, TYPE_CHECKING or _coconut_assert_msg('"No such file" in problem', 'problem', problem)  #627 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #628 (line in Coconut source)
         if TYPE_CHECKING:  #628 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #628 (line in Coconut source)

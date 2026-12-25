@@ -286,6 +286,7 @@ def _items(
         def step(acc) = _parser(spaces) `bind` (_ => indentLevel) `bind` (
             actual => \optional(eof).__bind__(next_item$(acc, actual))
         )
+
         def next_item(so_far, actual, done) = (
             pure(_pushed(so_far)) if done `isinstance` Just or actual <= reference
             else _parser(item) `bind` (x => step(_push(so_far, x))) if actual == level

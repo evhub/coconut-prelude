@@ -92,7 +92,9 @@ case def toTagRep:
     case(str(html)) =
         match parseTags(html):
             case [tag] = tag
-            case _ = error("When using a TagRep it must be exactly one tag, you gave: " + html)
+            case _ = error(
+                "When using a TagRep it must be exactly one tag, you gave: " + html
+            )
     case(tag) = tag.__fmap__(toString)
 
 

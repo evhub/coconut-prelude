@@ -148,6 +148,7 @@ data FootnoteDef(
     noteContents: ReferenceMap -> Either[ParseError, T.Any],
 )
 
+
 data FootnoteRendered(renderedNumber: int, renderedContents: T.Any)
 
 data FootnoteInProgress()

@@ -103,6 +103,7 @@ data InvalidDecoder(invalidDecoderExpected: Expr, invalidDecoderExpression: Expr
     data InvalidDecoder s a = InvalidDecoder { invalidDecoderExpected :: Expr s a, invalidDecoderExpression :: Expr s a }
     -- an expression that isn't what a decoder expects
     """
+
     def __str__(self) -> str = (
         "Error: Invalid Dhall.Decoder\n\nThe Decoder provided has the expected dhall type:\n\n"
         + f"↳ {\pretty(self.invalidDecoderExpected)}\n\n"
@@ -172,6 +173,7 @@ data Decoder[A](extract: Expr -> Extractor[A], expected: Expr):
     -- how to get a value from an expression's normal form, and the type that
     --  the expression should have (where a ? between types is for either)
     """
+
     def __fmap__[B](self, func: A -> B) -> Decoder[B] = Decoder(
         self.extract ..> .__fmap__(func), self.expected
     )
@@ -182,6 +184,7 @@ data Encoder[A](embed: A -> Expr, declared: Expr):
     data Encoder a = Encoder { embed :: a -> Expr Src Void, declared :: Expr Src Void }
     -- how to write a value, and the type of the expression
     """
+
     def __contramap__(self, func: T.Any -> T.Any) -> Encoder[T.Any] = Encoder(
         func ..> self.embed, self.declared
     )
@@ -483,7 +486,9 @@ def function[A, B](
 
 def _applied(decoder: Decoder[T.Any], func: Expr, x: Expr) -> T.Any =
     match typeOf(func):
-        case Right(Pi(_, tp, _)) = extracted(decoder, normalize(App(func, _fitted(tp, x))))
+        case Right(Pi(_, tp, _)) = extracted(
+            decoder, normalize(App(func, _fitted(tp, x)))
+        )
         case _ = extracted(decoder, normalize(App(func, x)))
 
 
@@ -690,6 +695,7 @@ data RecordEncoder[A](encoders: T.Mapping[str, Encoder[T.Any]], split: A -> T.An
 
         recordEncoder(encodeField(str, "host") >*< encodeField(int, "port"))     # an encoder of pairs
     """
+
     def __contramap__(
         self,
         func: T.Any -> T.Any,
@@ -749,6 +755,7 @@ data UnionEncoder[A](
 
         unionEncoder(encodeConstructor(str, "Name") >|< encodeConstructor(int, "Number"))    # an encoder of Eithers
     """
+
     def __contramap__(self, func: T.Any -> T.Any) -> UnionEncoder[T.Any] = UnionEncoder(
         self.encoders, func ..> self.split
     )
@@ -1178,12 +1185,15 @@ def _knotted(
     decoder, encoder = whole
     if not freeIn(name, 0, decoder.expected):
         return whole
+
     def extract(e: Expr) -> Extractor[T.Any] = _inside(name, () => whole)[0].extract(
         normalize(App(App(e, Var(name)), Var(make)))
     )
+
     def typed(layer: Expr) -> Expr = Pi(
         name, Const("Type"), Pi(make, Pi("_", layer, Var(name)), Var(name))
     )
+
     return (
         Decoder(extract, typed(decoder.expected)),
         Encoder(

@@ -11,6 +11,7 @@ data RootOfUnity(fromRootOfUnity: _Fraction):
     newtype RootOfUnity = RootOfUnity { fromRootOfUnity :: Rational }
     -- e ** (2 * pi * i * q), for a q from 0 up to 1. As a Monoid, they're multiplied.
     """
+
     def __mappend__(self, other: RootOfUnity) -> RootOfUnity = toRootOfUnity(
         self.fromRootOfUnity + other.fromRootOfUnity
     )

@@ -497,6 +497,7 @@ data Message(messageText: str):
     """
     newtype Message = Message {messageText :: String}
     """
+
     def beforeCursor(self, prefix: Prefix) -> Graphemes = stringToGraphemes(
         self.messageText
     )
@@ -509,6 +510,7 @@ data Password(passwordState: str, passwordChar: Maybe[str]):
     data Password = Password {passwordState :: [Char], passwordChar :: Maybe Char}
     -- (here, what's been typed is in order)
     """
+
     def beforeCursor(self, prefix: Prefix) -> Graphemes = prefix + tuple(
         mask for mask in self.passwordChar.__toList__() for _ in self.passwordState
     )

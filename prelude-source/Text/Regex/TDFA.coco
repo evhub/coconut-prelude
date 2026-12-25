@@ -110,7 +110,9 @@ def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: str | bytes) -> R
     makeRegexOpts :: RegexMaker regex compOpt execOpt source => compOpt -> execOpt -> source -> regex
     """
     match compile_(comp, exec_, source):
-        case Left(message) = error(f"Text.Regex: {source!r} isn't a regular expression:\n{message}")
+        case Left(message) = error(
+            f"Text.Regex: {source!r} isn't a regular expression:\n{message}"
+        )
         case Right(regex) = regex
 
 

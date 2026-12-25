@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x93f6685c
+# __coconut_hash__ = 0xb45de8d1
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../../prelude-source/Database/Redis/ManualCommands/Ts.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -37,8 +37,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-3])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -52,7 +57,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -90,7 +95,7 @@ else:  #5 (line in Coconut source)
     try:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
 
 from prelude.base.types import Maybe  #7 (line in Coconut source)
 from prelude.base.types import maybe  #7 (line in Coconut source)
@@ -106,7 +111,7 @@ from prelude.Database.Redis.Types import option  #10 (line in Coconut source)
 from prelude.Database.Redis.Types import Status  #10 (line in Coconut source)
 
 
-class TsSample(_coconut.typing.NamedTuple("TsSample", [("tsSampleTimestamp", 'int'), ("tsSampleValue", 'float')])):  #13 (line in Coconut source)
+class TsSample(_coconut.NamedTuple("TsSample", [("tsSampleTimestamp", 'int'), ("tsSampleValue", 'float')])):  #13 (line in Coconut source)
     """
     data TsSample = TsSample {..}
     """  #16 (line in Coconut source)
@@ -120,9 +125,9 @@ class TsSample(_coconut.typing.NamedTuple("TsSample", [("tsSampleTimestamp", 'in
     def __rmul__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #13 (line in Coconut source)
     def __eq__(self, other):  #13 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #13 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #13 (line in Coconut source)
     def __hash__(self):  #13 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #13 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #13 (line in Coconut source)
     if not TYPE_CHECKING:  #13 (line in Coconut source)
         tsSampleTimestamp: int  #13 (line in Coconut source)
         tsSampleValue: float  #13 (line in Coconut source)
@@ -203,7 +208,7 @@ class _coconut_union_TsEncoding(_coconut.union_base):  #19 (line in Coconut sour
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #19 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('TsEncoding'))(_coconut_union_TsEncoding)  #19 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_TsEncoding = _coconut.class_named(_coconut_py_str('TsEncoding'))(_coconut_union_TsEncoding)  #19 (line in Coconut source)
 class TsUncompressed(_coconut_union_TsEncoding, _coconut.collections.namedtuple("TsUncompressed", ()), _coconut.union_variant):  #23 (line in Coconut source)
     __slots__ = ()  #23 (line in Coconut source)
     _coconut_is_data = True  #23 (line in Coconut source)
@@ -213,9 +218,9 @@ class TsUncompressed(_coconut_union_TsEncoding, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
     def __eq__(self, other):  #23 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #23 (line in Coconut source)
     def __hash__(self):  #23 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #23 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #23 (line in Coconut source)
     if not TYPE_CHECKING:  #23 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
@@ -233,9 +238,9 @@ class TsCompressed(_coconut_union_TsEncoding, _coconut.collections.namedtuple("T
     def __rmul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #24 (line in Coconut source)
     def __eq__(self, other):  #24 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #24 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #24 (line in Coconut source)
     def __hash__(self):  #24 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #24 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #24 (line in Coconut source)
     if not TYPE_CHECKING:  #24 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #24 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
@@ -377,7 +382,7 @@ class _coconut_union_TsDuplicatePolicy(_coconut.union_base):  #33 (line in Cocon
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #33 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('TsDuplicatePolicy'))(_coconut_union_TsDuplicatePolicy)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_TsDuplicatePolicy = _coconut.class_named(_coconut_py_str('TsDuplicatePolicy'))(_coconut_union_TsDuplicatePolicy)  #33 (line in Coconut source)
 class TsDuplicateBlock(_coconut_union_TsDuplicatePolicy, _coconut.collections.namedtuple("TsDuplicateBlock", ()), _coconut.union_variant):  #38 (line in Coconut source)
     __slots__ = ()  #38 (line in Coconut source)
     _coconut_is_data = True  #38 (line in Coconut source)
@@ -387,9 +392,9 @@ class TsDuplicateBlock(_coconut_union_TsDuplicatePolicy, _coconut.collections.na
     def __rmul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #38 (line in Coconut source)
     def __eq__(self, other):  #38 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #38 (line in Coconut source)
     def __hash__(self):  #38 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #38 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #38 (line in Coconut source)
     if not TYPE_CHECKING:  #38 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #38 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #38 (line in Coconut source)
@@ -407,9 +412,9 @@ class TsDuplicateFirst(_coconut_union_TsDuplicatePolicy, _coconut.collections.na
     def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
     def __eq__(self, other):  #39 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #39 (line in Coconut source)
     def __hash__(self):  #39 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #39 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #39 (line in Coconut source)
     if not TYPE_CHECKING:  #39 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #39 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #39 (line in Coconut source)
@@ -427,9 +432,9 @@ class TsDuplicateLast(_coconut_union_TsDuplicatePolicy, _coconut.collections.nam
     def __rmul__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #40 (line in Coconut source)
     def __eq__(self, other):  #40 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #40 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #40 (line in Coconut source)
     def __hash__(self):  #40 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #40 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #40 (line in Coconut source)
     if not TYPE_CHECKING:  #40 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #40 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #40 (line in Coconut source)
@@ -447,9 +452,9 @@ class TsDuplicateMin(_coconut_union_TsDuplicatePolicy, _coconut.collections.name
     def __rmul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #41 (line in Coconut source)
     def __eq__(self, other):  #41 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #41 (line in Coconut source)
     def __hash__(self):  #41 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #41 (line in Coconut source)
     if not TYPE_CHECKING:  #41 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #41 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
@@ -467,9 +472,9 @@ class TsDuplicateMax(_coconut_union_TsDuplicatePolicy, _coconut.collections.name
     def __rmul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #42 (line in Coconut source)
     def __eq__(self, other):  #42 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #42 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #42 (line in Coconut source)
     def __hash__(self):  #42 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #42 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #42 (line in Coconut source)
     if not TYPE_CHECKING:  #42 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #42 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #42 (line in Coconut source)
@@ -487,9 +492,9 @@ class TsDuplicateSum(_coconut_union_TsDuplicatePolicy, _coconut.collections.name
     def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
     def __eq__(self, other):  #43 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #43 (line in Coconut source)
     def __hash__(self):  #43 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #43 (line in Coconut source)
     if not TYPE_CHECKING:  #43 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #43 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #43 (line in Coconut source)
@@ -506,7 +511,7 @@ else:  #33 (line in Coconut source)
     _coconut_union_TsDuplicatePolicy.__union__ = _coconut_union_TsDuplicatePolicy  #33 (line in Coconut source)
     TsDuplicatePolicy = _coconut_union_TsDuplicatePolicy  #33 (line in Coconut source)
 
-class TsIgnore(_coconut.typing.NamedTuple("TsIgnore", [("tsIgnoreMaxTimeDiff", 'int'), ("tsIgnoreMaxValDiff", 'float')])):  #56 (line in Coconut source)
+class TsIgnore(_coconut.NamedTuple("TsIgnore", [("tsIgnoreMaxTimeDiff", 'int'), ("tsIgnoreMaxValDiff", 'float')])):  #56 (line in Coconut source)
     """
     data TsIgnore = TsIgnore {..}
     """  #59 (line in Coconut source)
@@ -520,9 +525,9 @@ class TsIgnore(_coconut.typing.NamedTuple("TsIgnore", [("tsIgnoreMaxTimeDiff", '
     def __rmul__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #56 (line in Coconut source)
     def __eq__(self, other):  #56 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #56 (line in Coconut source)
     def __hash__(self):  #56 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #56 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #56 (line in Coconut source)
     if not TYPE_CHECKING:  #56 (line in Coconut source)
         tsIgnoreMaxTimeDiff: int  #56 (line in Coconut source)
         tsIgnoreMaxValDiff: float  #56 (line in Coconut source)
@@ -535,13 +540,13 @@ class TsIgnore(_coconut.typing.NamedTuple("TsIgnore", [("tsIgnoreMaxTimeDiff", '
         __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tsIgnoreMaxTimeDiff', 'tsIgnoreMaxValDiff'))  #56 (line in Coconut source)
 
-class TsCreateOpts(_coconut.typing.NamedTuple("TsCreateOpts", [("tsCreateRetention", 'Maybe[int]'), ("tsCreateEncoding", 'Maybe[TsEncoding]'), ("tsCreateChunkSize", 'Maybe[int]'), ("tsCreateDuplicatePolicy", 'Maybe[TsDuplicatePolicy]'), ("tsCreateIgnore", 'Maybe[TsIgnore]'), ("tsCreateLabels", '_coconut.typing.Sequence[(_coconut.typing.Tuple[ByteString, ByteString])]')])):  #62 (line in Coconut source)
+class TsCreateOpts(_coconut.NamedTuple("TsCreateOpts", [("tsCreateRetention", 'Maybe[int]'), ("tsCreateEncoding", 'Maybe[TsEncoding]'), ("tsCreateChunkSize", 'Maybe[int]'), ("tsCreateDuplicatePolicy", 'Maybe[TsDuplicatePolicy]'), ("tsCreateIgnore", 'Maybe[TsIgnore]'), ("tsCreateLabels", '_coconut.typing.Sequence[(_coconut.typing.Tuple[ByteString, ByteString])]')])):  #62 (line in Coconut source)
     """
     data TsCreateOpts = TsCreateOpts {..}
     """  #72 (line in Coconut source)
 
 
-#: defaultTsCreateOpts :: TsCreateOpts
+    #: defaultTsCreateOpts :: TsCreateOpts
     __slots__ = ()  #62 (line in Coconut source)
     _coconut_is_data = True  #62 (line in Coconut source)
     __match_args__ = ('tsCreateRetention', 'tsCreateEncoding', 'tsCreateChunkSize', 'tsCreateDuplicatePolicy', 'tsCreateIgnore', 'tsCreateLabels')  #62 (line in Coconut source)
@@ -550,9 +555,9 @@ class TsCreateOpts(_coconut.typing.NamedTuple("TsCreateOpts", [("tsCreateRetenti
     def __rmul__(self, other): return _coconut.NotImplemented  #62 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #62 (line in Coconut source)
     def __eq__(self, other):  #62 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #62 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #62 (line in Coconut source)
     def __hash__(self):  #62 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #62 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #62 (line in Coconut source)
     if not TYPE_CHECKING:  #62 (line in Coconut source)
         tsCreateRetention: Maybe[int]  #62 (line in Coconut source)
         tsCreateEncoding: Maybe[TsEncoding]  #62 (line in Coconut source)
@@ -584,13 +589,13 @@ defaultTsCreateOpts: TsCreateOpts = TsCreateOpts()  #76 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
 
 
-class TsAlterOpts(_coconut.typing.NamedTuple("TsAlterOpts", [("tsAlterRetention", 'Maybe[int]'), ("tsAlterChunkSize", 'Maybe[int]'), ("tsAlterDuplicatePolicy", 'Maybe[TsDuplicatePolicy]'), ("tsAlterLabels", '_coconut.typing.Sequence[(_coconut.typing.Tuple[ByteString, ByteString])]')])):  #79 (line in Coconut source)
+class TsAlterOpts(_coconut.NamedTuple("TsAlterOpts", [("tsAlterRetention", 'Maybe[int]'), ("tsAlterChunkSize", 'Maybe[int]'), ("tsAlterDuplicatePolicy", 'Maybe[TsDuplicatePolicy]'), ("tsAlterLabels", '_coconut.typing.Sequence[(_coconut.typing.Tuple[ByteString, ByteString])]')])):  #79 (line in Coconut source)
     """
     data TsAlterOpts = TsAlterOpts {..}
     """  #87 (line in Coconut source)
 
 
-#: defaultTsAlterOpts :: TsAlterOpts
+    #: defaultTsAlterOpts :: TsAlterOpts
     __slots__ = ()  #79 (line in Coconut source)
     _coconut_is_data = True  #79 (line in Coconut source)
     __match_args__ = ('tsAlterRetention', 'tsAlterChunkSize', 'tsAlterDuplicatePolicy', 'tsAlterLabels')  #79 (line in Coconut source)
@@ -599,9 +604,9 @@ class TsAlterOpts(_coconut.typing.NamedTuple("TsAlterOpts", [("tsAlterRetention"
     def __rmul__(self, other): return _coconut.NotImplemented  #79 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #79 (line in Coconut source)
     def __eq__(self, other):  #79 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #79 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #79 (line in Coconut source)
     def __hash__(self):  #79 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #79 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #79 (line in Coconut source)
     if not TYPE_CHECKING:  #79 (line in Coconut source)
         tsAlterRetention: Maybe[int]  #79 (line in Coconut source)
         tsAlterChunkSize: Maybe[int]  #79 (line in Coconut source)
@@ -629,13 +634,13 @@ defaultTsAlterOpts: TsAlterOpts = TsAlterOpts()  #91 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #91 (line in Coconut source)
 
 
-class TsAddOpts(_coconut.typing.NamedTuple("TsAddOpts", [("tsAddRetention", 'Maybe[int]'), ("tsAddEncoding", 'Maybe[TsEncoding]'), ("tsAddChunkSize", 'Maybe[int]'), ("tsAddOnDuplicate", 'Maybe[TsDuplicatePolicy]'), ("tsAddIgnore", 'Maybe[TsIgnore]'), ("tsAddLabels", '_coconut.typing.Sequence[(_coconut.typing.Tuple[ByteString, ByteString])]')])):  #94 (line in Coconut source)
+class TsAddOpts(_coconut.NamedTuple("TsAddOpts", [("tsAddRetention", 'Maybe[int]'), ("tsAddEncoding", 'Maybe[TsEncoding]'), ("tsAddChunkSize", 'Maybe[int]'), ("tsAddOnDuplicate", 'Maybe[TsDuplicatePolicy]'), ("tsAddIgnore", 'Maybe[TsIgnore]'), ("tsAddLabels", '_coconut.typing.Sequence[(_coconut.typing.Tuple[ByteString, ByteString])]')])):  #94 (line in Coconut source)
     """
     data TsAddOpts = TsAddOpts {..}
     """  #104 (line in Coconut source)
 
 
-#: defaultTsAddOpts :: TsAddOpts
+    #: defaultTsAddOpts :: TsAddOpts
     __slots__ = ()  #94 (line in Coconut source)
     _coconut_is_data = True  #94 (line in Coconut source)
     __match_args__ = ('tsAddRetention', 'tsAddEncoding', 'tsAddChunkSize', 'tsAddOnDuplicate', 'tsAddIgnore', 'tsAddLabels')  #94 (line in Coconut source)
@@ -644,9 +649,9 @@ class TsAddOpts(_coconut.typing.NamedTuple("TsAddOpts", [("tsAddRetention", 'May
     def __rmul__(self, other): return _coconut.NotImplemented  #94 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #94 (line in Coconut source)
     def __eq__(self, other):  #94 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #94 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #94 (line in Coconut source)
     def __hash__(self):  #94 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #94 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #94 (line in Coconut source)
     if not TYPE_CHECKING:  #94 (line in Coconut source)
         tsAddRetention: Maybe[int]  #94 (line in Coconut source)
         tsAddEncoding: Maybe[TsEncoding]  #94 (line in Coconut source)
@@ -678,13 +683,13 @@ defaultTsAddOpts: TsAddOpts = TsAddOpts()  #108 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #108 (line in Coconut source)
 
 
-class TsIncrByOpts(_coconut.typing.NamedTuple("TsIncrByOpts", [("tsIncrByTimestamp", 'Maybe[ByteString]'), ("tsIncrByRetention", 'Maybe[int]'), ("tsIncrByUncompressed", 'bool'), ("tsIncrByChunkSize", 'Maybe[int]'), ("tsIncrByDuplicatePolicy", 'Maybe[TsDuplicatePolicy]'), ("tsIncrByIgnore", 'Maybe[TsIgnore]'), ("tsIncrByLabels", '_coconut.typing.Sequence[(_coconut.typing.Tuple[ByteString, ByteString])]')])):  #111 (line in Coconut source)
+class TsIncrByOpts(_coconut.NamedTuple("TsIncrByOpts", [("tsIncrByTimestamp", 'Maybe[ByteString]'), ("tsIncrByRetention", 'Maybe[int]'), ("tsIncrByUncompressed", 'bool'), ("tsIncrByChunkSize", 'Maybe[int]'), ("tsIncrByDuplicatePolicy", 'Maybe[TsDuplicatePolicy]'), ("tsIncrByIgnore", 'Maybe[TsIgnore]'), ("tsIncrByLabels", '_coconut.typing.Sequence[(_coconut.typing.Tuple[ByteString, ByteString])]')])):  #111 (line in Coconut source)
     """
     data TsIncrByOpts = TsIncrByOpts {..}
     """  #122 (line in Coconut source)
 
 
-#: defaultTsIncrByOpts :: TsIncrByOpts
+    #: defaultTsIncrByOpts :: TsIncrByOpts
     __slots__ = ()  #111 (line in Coconut source)
     _coconut_is_data = True  #111 (line in Coconut source)
     __match_args__ = ('tsIncrByTimestamp', 'tsIncrByRetention', 'tsIncrByUncompressed', 'tsIncrByChunkSize', 'tsIncrByDuplicatePolicy', 'tsIncrByIgnore', 'tsIncrByLabels')  #111 (line in Coconut source)
@@ -693,9 +698,9 @@ class TsIncrByOpts(_coconut.typing.NamedTuple("TsIncrByOpts", [("tsIncrByTimesta
     def __rmul__(self, other): return _coconut.NotImplemented  #111 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #111 (line in Coconut source)
     def __eq__(self, other):  #111 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #111 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #111 (line in Coconut source)
     def __hash__(self):  #111 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #111 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #111 (line in Coconut source)
     if not TYPE_CHECKING:  #111 (line in Coconut source)
         tsIncrByTimestamp: Maybe[ByteString]  #111 (line in Coconut source)
         tsIncrByRetention: Maybe[int]  #111 (line in Coconut source)
@@ -729,13 +734,13 @@ defaultTsIncrByOpts: TsIncrByOpts = TsIncrByOpts()  #126 (line in Coconut source
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #126 (line in Coconut source)
 
 
-class TsGetOpts(_coconut.typing.NamedTuple("TsGetOpts", [("tsGetLatest", 'bool')])):  #129 (line in Coconut source)
+class TsGetOpts(_coconut.NamedTuple("TsGetOpts", [("tsGetLatest", 'bool')])):  #129 (line in Coconut source)
     """
     data TsGetOpts = TsGetOpts {..}
     """  #132 (line in Coconut source)
 
 
-#: defaultTsGetOpts :: TsGetOpts
+    #: defaultTsGetOpts :: TsGetOpts
     __slots__ = ()  #129 (line in Coconut source)
     _coconut_is_data = True  #129 (line in Coconut source)
     __match_args__ = ('tsGetLatest',)  #129 (line in Coconut source)
@@ -744,9 +749,9 @@ class TsGetOpts(_coconut.typing.NamedTuple("TsGetOpts", [("tsGetLatest", 'bool')
     def __rmul__(self, other): return _coconut.NotImplemented  #129 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #129 (line in Coconut source)
     def __eq__(self, other):  #129 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #129 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #129 (line in Coconut source)
     def __hash__(self):  #129 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #129 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #129 (line in Coconut source)
     if not TYPE_CHECKING:  #129 (line in Coconut source)
         tsGetLatest: bool  #129 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #129 (line in Coconut source)
@@ -1019,7 +1024,7 @@ class _coconut_union_TsAggregator(_coconut.union_base):  #139 (line in Coconut s
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #139 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('TsAggregator'))(_coconut_union_TsAggregator)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_TsAggregator = _coconut.class_named(_coconut_py_str('TsAggregator'))(_coconut_union_TsAggregator)  #139 (line in Coconut source)
 class TsAggAvg(_coconut_union_TsAggregator, _coconut.collections.namedtuple("TsAggAvg", ()), _coconut.union_variant):  #145 (line in Coconut source)
     __slots__ = ()  #145 (line in Coconut source)
     _coconut_is_data = True  #145 (line in Coconut source)
@@ -1029,9 +1034,9 @@ class TsAggAvg(_coconut_union_TsAggregator, _coconut.collections.namedtuple("TsA
     def __rmul__(self, other): return _coconut.NotImplemented  #145 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #145 (line in Coconut source)
     def __eq__(self, other):  #145 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #145 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #145 (line in Coconut source)
     def __hash__(self):  #145 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #145 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #145 (line in Coconut source)
     if not TYPE_CHECKING:  #145 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #145 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #145 (line in Coconut source)
@@ -1049,9 +1054,9 @@ class TsAggFirst(_coconut_union_TsAggregator, _coconut.collections.namedtuple("T
     def __rmul__(self, other): return _coconut.NotImplemented  #146 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #146 (line in Coconut source)
     def __eq__(self, other):  #146 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #146 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #146 (line in Coconut source)
     def __hash__(self):  #146 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #146 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #146 (line in Coconut source)
     if not TYPE_CHECKING:  #146 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #146 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #146 (line in Coconut source)
@@ -1069,9 +1074,9 @@ class TsAggLast(_coconut_union_TsAggregator, _coconut.collections.namedtuple("Ts
     def __rmul__(self, other): return _coconut.NotImplemented  #147 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #147 (line in Coconut source)
     def __eq__(self, other):  #147 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #147 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #147 (line in Coconut source)
     def __hash__(self):  #147 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #147 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #147 (line in Coconut source)
     if not TYPE_CHECKING:  #147 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #147 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #147 (line in Coconut source)
@@ -1089,9 +1094,9 @@ class TsAggMin(_coconut_union_TsAggregator, _coconut.collections.namedtuple("TsA
     def __rmul__(self, other): return _coconut.NotImplemented  #148 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #148 (line in Coconut source)
     def __eq__(self, other):  #148 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #148 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #148 (line in Coconut source)
     def __hash__(self):  #148 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #148 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #148 (line in Coconut source)
     if not TYPE_CHECKING:  #148 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #148 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #148 (line in Coconut source)
@@ -1109,9 +1114,9 @@ class TsAggMax(_coconut_union_TsAggregator, _coconut.collections.namedtuple("TsA
     def __rmul__(self, other): return _coconut.NotImplemented  #149 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #149 (line in Coconut source)
     def __eq__(self, other):  #149 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #149 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #149 (line in Coconut source)
     def __hash__(self):  #149 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #149 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #149 (line in Coconut source)
     if not TYPE_CHECKING:  #149 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #149 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #149 (line in Coconut source)
@@ -1129,9 +1134,9 @@ class TsAggSum(_coconut_union_TsAggregator, _coconut.collections.namedtuple("TsA
     def __rmul__(self, other): return _coconut.NotImplemented  #150 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #150 (line in Coconut source)
     def __eq__(self, other):  #150 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #150 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #150 (line in Coconut source)
     def __hash__(self):  #150 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #150 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #150 (line in Coconut source)
     if not TYPE_CHECKING:  #150 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #150 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #150 (line in Coconut source)
@@ -1149,9 +1154,9 @@ class TsAggRange(_coconut_union_TsAggregator, _coconut.collections.namedtuple("T
     def __rmul__(self, other): return _coconut.NotImplemented  #151 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #151 (line in Coconut source)
     def __eq__(self, other):  #151 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #151 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #151 (line in Coconut source)
     def __hash__(self):  #151 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #151 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #151 (line in Coconut source)
     if not TYPE_CHECKING:  #151 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #151 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #151 (line in Coconut source)
@@ -1169,9 +1174,9 @@ class TsAggCount(_coconut_union_TsAggregator, _coconut.collections.namedtuple("T
     def __rmul__(self, other): return _coconut.NotImplemented  #152 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #152 (line in Coconut source)
     def __eq__(self, other):  #152 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #152 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #152 (line in Coconut source)
     def __hash__(self):  #152 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #152 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #152 (line in Coconut source)
     if not TYPE_CHECKING:  #152 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #152 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #152 (line in Coconut source)
@@ -1189,9 +1194,9 @@ class TsAggStdP(_coconut_union_TsAggregator, _coconut.collections.namedtuple("Ts
     def __rmul__(self, other): return _coconut.NotImplemented  #153 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #153 (line in Coconut source)
     def __eq__(self, other):  #153 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #153 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #153 (line in Coconut source)
     def __hash__(self):  #153 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #153 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #153 (line in Coconut source)
     if not TYPE_CHECKING:  #153 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #153 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #153 (line in Coconut source)
@@ -1209,9 +1214,9 @@ class TsAggStdS(_coconut_union_TsAggregator, _coconut.collections.namedtuple("Ts
     def __rmul__(self, other): return _coconut.NotImplemented  #154 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #154 (line in Coconut source)
     def __eq__(self, other):  #154 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #154 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #154 (line in Coconut source)
     def __hash__(self):  #154 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #154 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #154 (line in Coconut source)
     if not TYPE_CHECKING:  #154 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #154 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #154 (line in Coconut source)
@@ -1229,9 +1234,9 @@ class TsAggVarP(_coconut_union_TsAggregator, _coconut.collections.namedtuple("Ts
     def __rmul__(self, other): return _coconut.NotImplemented  #155 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #155 (line in Coconut source)
     def __eq__(self, other):  #155 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #155 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #155 (line in Coconut source)
     def __hash__(self):  #155 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #155 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #155 (line in Coconut source)
     if not TYPE_CHECKING:  #155 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #155 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #155 (line in Coconut source)
@@ -1249,9 +1254,9 @@ class TsAggVarS(_coconut_union_TsAggregator, _coconut.collections.namedtuple("Ts
     def __rmul__(self, other): return _coconut.NotImplemented  #156 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #156 (line in Coconut source)
     def __eq__(self, other):  #156 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #156 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #156 (line in Coconut source)
     def __hash__(self):  #156 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #156 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #156 (line in Coconut source)
     if not TYPE_CHECKING:  #156 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #156 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #156 (line in Coconut source)
@@ -1269,9 +1274,9 @@ class TsAggTwa(_coconut_union_TsAggregator, _coconut.collections.namedtuple("TsA
     def __rmul__(self, other): return _coconut.NotImplemented  #157 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #157 (line in Coconut source)
     def __eq__(self, other):  #157 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #157 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #157 (line in Coconut source)
     def __hash__(self):  #157 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #157 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #157 (line in Coconut source)
     if not TYPE_CHECKING:  #157 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #157 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #157 (line in Coconut source)
@@ -1289,9 +1294,9 @@ class TsAggCountNaN(_coconut_union_TsAggregator, _coconut.collections.namedtuple
     def __rmul__(self, other): return _coconut.NotImplemented  #158 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #158 (line in Coconut source)
     def __eq__(self, other):  #158 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #158 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #158 (line in Coconut source)
     def __hash__(self):  #158 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #158 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #158 (line in Coconut source)
     if not TYPE_CHECKING:  #158 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #158 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #158 (line in Coconut source)
@@ -1309,9 +1314,9 @@ class TsAggCountAll(_coconut_union_TsAggregator, _coconut.collections.namedtuple
     def __rmul__(self, other): return _coconut.NotImplemented  #159 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #159 (line in Coconut source)
     def __eq__(self, other):  #159 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #159 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #159 (line in Coconut source)
     def __hash__(self):  #159 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #159 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #159 (line in Coconut source)
     if not TYPE_CHECKING:  #159 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #159 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #159 (line in Coconut source)
@@ -1328,7 +1333,7 @@ else:  #139 (line in Coconut source)
     _coconut_union_TsAggregator.__union__ = _coconut_union_TsAggregator  #139 (line in Coconut source)
     TsAggregator = _coconut_union_TsAggregator  #139 (line in Coconut source)
 
-class TsAggregators(_coconut.typing.NamedTuple("TsAggregators", [("unTsAggregators", '_coconut.typing.Sequence[TsAggregator]')])):  #181 (line in Coconut source)
+class TsAggregators(_coconut.NamedTuple("TsAggregators", [("unTsAggregators", '_coconut.typing.Sequence[TsAggregator]')])):  #181 (line in Coconut source)
     """
     newtype TsAggregators = TsAggregators {unTsAggregators :: NonEmpty TsAggregator}
     """  #184 (line in Coconut source)
@@ -1341,9 +1346,9 @@ class TsAggregators(_coconut.typing.NamedTuple("TsAggregators", [("unTsAggregato
     def __rmul__(self, other): return _coconut.NotImplemented  #181 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #181 (line in Coconut source)
     def __eq__(self, other):  #181 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #181 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #181 (line in Coconut source)
     def __hash__(self):  #181 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #181 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #181 (line in Coconut source)
     if not TYPE_CHECKING:  #181 (line in Coconut source)
         unTsAggregators: _coconut.typing.Sequence[TsAggregator]  #181 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #181 (line in Coconut source)
@@ -1443,7 +1448,7 @@ class _coconut_union_TsBucketTimestamp(_coconut.union_base):  #189 (line in Coco
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #189 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('TsBucketTimestamp'))(_coconut_union_TsBucketTimestamp)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_TsBucketTimestamp = _coconut.class_named(_coconut_py_str('TsBucketTimestamp'))(_coconut_union_TsBucketTimestamp)  #189 (line in Coconut source)
 class TsBucketStart(_coconut_union_TsBucketTimestamp, _coconut.collections.namedtuple("TsBucketStart", ()), _coconut.union_variant):  #193 (line in Coconut source)
     __slots__ = ()  #193 (line in Coconut source)
     _coconut_is_data = True  #193 (line in Coconut source)
@@ -1453,9 +1458,9 @@ class TsBucketStart(_coconut_union_TsBucketTimestamp, _coconut.collections.named
     def __rmul__(self, other): return _coconut.NotImplemented  #193 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #193 (line in Coconut source)
     def __eq__(self, other):  #193 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #193 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #193 (line in Coconut source)
     def __hash__(self):  #193 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #193 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #193 (line in Coconut source)
     if not TYPE_CHECKING:  #193 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #193 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #193 (line in Coconut source)
@@ -1473,9 +1478,9 @@ class TsBucketEnd(_coconut_union_TsBucketTimestamp, _coconut.collections.namedtu
     def __rmul__(self, other): return _coconut.NotImplemented  #194 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #194 (line in Coconut source)
     def __eq__(self, other):  #194 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #194 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #194 (line in Coconut source)
     def __hash__(self):  #194 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #194 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #194 (line in Coconut source)
     if not TYPE_CHECKING:  #194 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #194 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #194 (line in Coconut source)
@@ -1493,9 +1498,9 @@ class TsBucketMid(_coconut_union_TsBucketTimestamp, _coconut.collections.namedtu
     def __rmul__(self, other): return _coconut.NotImplemented  #195 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #195 (line in Coconut source)
     def __eq__(self, other):  #195 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #195 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #195 (line in Coconut source)
     def __hash__(self):  #195 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #195 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #195 (line in Coconut source)
     if not TYPE_CHECKING:  #195 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #195 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #195 (line in Coconut source)
@@ -1512,7 +1517,7 @@ else:  #189 (line in Coconut source)
     _coconut_union_TsBucketTimestamp.__union__ = _coconut_union_TsBucketTimestamp  #189 (line in Coconut source)
     TsBucketTimestamp = _coconut_union_TsBucketTimestamp  #189 (line in Coconut source)
 
-class TsAggregationOpts(_coconut.typing.NamedTuple("TsAggregationOpts", [("tsAggregationAlign", 'Maybe[ByteString]'), ("tsAggregationType", 'TsAggregators'), ("tsAggregationBucketDuration", 'int'), ("tsAggregationBucketTimestamp", 'Maybe[TsBucketTimestamp]'), ("tsAggregationEmpty", 'bool')])):  #205 (line in Coconut source)
+class TsAggregationOpts(_coconut.NamedTuple("TsAggregationOpts", [("tsAggregationAlign", 'Maybe[ByteString]'), ("tsAggregationType", 'TsAggregators'), ("tsAggregationBucketDuration", 'int'), ("tsAggregationBucketTimestamp", 'Maybe[TsBucketTimestamp]'), ("tsAggregationEmpty", 'bool')])):  #205 (line in Coconut source)
     """
     data TsAggregationOpts = TsAggregationOpts {..}
     """  #214 (line in Coconut source)
@@ -1526,9 +1531,9 @@ class TsAggregationOpts(_coconut.typing.NamedTuple("TsAggregationOpts", [("tsAgg
     def __rmul__(self, other): return _coconut.NotImplemented  #205 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #205 (line in Coconut source)
     def __eq__(self, other):  #205 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #205 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #205 (line in Coconut source)
     def __hash__(self):  #205 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #205 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #205 (line in Coconut source)
     if not TYPE_CHECKING:  #205 (line in Coconut source)
         tsAggregationAlign: Maybe[ByteString]  #205 (line in Coconut source)
         tsAggregationType: TsAggregators  #205 (line in Coconut source)
@@ -1544,13 +1549,13 @@ class TsAggregationOpts(_coconut.typing.NamedTuple("TsAggregationOpts", [("tsAgg
         __reduce__ = _coconut_data_reduce  #205 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tsAggregationAlign', 'tsAggregationType', 'tsAggregationBucketDuration', 'tsAggregationBucketTimestamp', 'tsAggregationEmpty'))  #205 (line in Coconut source)
 
-class TsRangeOpts(_coconut.typing.NamedTuple("TsRangeOpts", [("tsRangeLatest", 'bool'), ("tsRangeFilterByTs", '_coconut.typing.Sequence[int]'), ("tsRangeFilterByValue", 'Maybe[(_coconut.typing.Tuple[float, float])]'), ("tsRangeCount", 'Maybe[int]'), ("tsRangeAggregation", 'Maybe[TsAggregationOpts]')])):  #217 (line in Coconut source)
+class TsRangeOpts(_coconut.NamedTuple("TsRangeOpts", [("tsRangeLatest", 'bool'), ("tsRangeFilterByTs", '_coconut.typing.Sequence[int]'), ("tsRangeFilterByValue", 'Maybe[(_coconut.typing.Tuple[float, float])]'), ("tsRangeCount", 'Maybe[int]'), ("tsRangeAggregation", 'Maybe[TsAggregationOpts]')])):  #217 (line in Coconut source)
     """
     data TsRangeOpts = TsRangeOpts {..}
     """  #226 (line in Coconut source)
 
 
-#: defaultTsRangeOpts :: TsRangeOpts
+    #: defaultTsRangeOpts :: TsRangeOpts
     __slots__ = ()  #217 (line in Coconut source)
     _coconut_is_data = True  #217 (line in Coconut source)
     __match_args__ = ('tsRangeLatest', 'tsRangeFilterByTs', 'tsRangeFilterByValue', 'tsRangeCount', 'tsRangeAggregation')  #217 (line in Coconut source)
@@ -1559,9 +1564,9 @@ class TsRangeOpts(_coconut.typing.NamedTuple("TsRangeOpts", [("tsRangeLatest", '
     def __rmul__(self, other): return _coconut.NotImplemented  #217 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #217 (line in Coconut source)
     def __eq__(self, other):  #217 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #217 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #217 (line in Coconut source)
     def __hash__(self):  #217 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #217 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #217 (line in Coconut source)
     if not TYPE_CHECKING:  #217 (line in Coconut source)
         tsRangeLatest: bool  #217 (line in Coconut source)
         tsRangeFilterByTs: _coconut.typing.Sequence[int]  #217 (line in Coconut source)
@@ -1601,7 +1606,7 @@ class _coconut_union_TsLabelSelection(_coconut.union_base):  #233 (line in Cocon
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_TsLabelSelection]]'  #233 (line in Coconut source)
     else:  #233 (line in Coconut source)
         _coconut_union_variants = ('TsWithLabels', 'TsSelectedLabels')  #233 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('TsLabelSelection'))(_coconut_union_TsLabelSelection)  #233 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_TsLabelSelection = _coconut.class_named(_coconut_py_str('TsLabelSelection'))(_coconut_union_TsLabelSelection)  #233 (line in Coconut source)
 class TsWithLabels(_coconut_union_TsLabelSelection, _coconut.collections.namedtuple("TsWithLabels", ()), _coconut.union_variant):  #237 (line in Coconut source)
     __slots__ = ()  #237 (line in Coconut source)
     _coconut_is_data = True  #237 (line in Coconut source)
@@ -1611,9 +1616,9 @@ class TsWithLabels(_coconut_union_TsLabelSelection, _coconut.collections.namedtu
     def __rmul__(self, other): return _coconut.NotImplemented  #237 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #237 (line in Coconut source)
     def __eq__(self, other):  #237 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #237 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #237 (line in Coconut source)
     def __hash__(self):  #237 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #237 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #237 (line in Coconut source)
     if not TYPE_CHECKING:  #237 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #237 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #237 (line in Coconut source)
@@ -1622,7 +1627,7 @@ class TsWithLabels(_coconut_union_TsLabelSelection, _coconut.collections.namedtu
         __replace__ = _coconut.data_copy_replace  #237 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #237 (line in Coconut source)
 
-class TsSelectedLabels(_coconut_union_TsLabelSelection, _coconut.typing.NamedTuple("TsSelectedLabels", [("x", '_coconut.typing.Sequence[ByteString]')]), _coconut.union_variant):  #238 (line in Coconut source)
+class TsSelectedLabels(_coconut_union_TsLabelSelection, _coconut.NamedTuple("TsSelectedLabels", [("x", '_coconut.typing.Sequence[ByteString]')]), _coconut.union_variant):  #238 (line in Coconut source)
     __slots__ = ()  #238 (line in Coconut source)
     _coconut_is_data = True  #238 (line in Coconut source)
     __match_args__ = ('x',)  #238 (line in Coconut source)
@@ -1631,9 +1636,9 @@ class TsSelectedLabels(_coconut_union_TsLabelSelection, _coconut.typing.NamedTup
     def __rmul__(self, other): return _coconut.NotImplemented  #238 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #238 (line in Coconut source)
     def __eq__(self, other):  #238 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #238 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #238 (line in Coconut source)
     def __hash__(self):  #238 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #238 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #238 (line in Coconut source)
     if not TYPE_CHECKING:  #238 (line in Coconut source)
         x: _coconut.typing.Sequence[ByteString]  #238 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #238 (line in Coconut source)
@@ -1653,7 +1658,7 @@ else:  #233 (line in Coconut source)
     _coconut_union_TsLabelSelection.__union__ = _coconut_union_TsLabelSelection  #233 (line in Coconut source)
     TsLabelSelection = _coconut_union_TsLabelSelection  #233 (line in Coconut source)
 
-class TsGroupByReduce(_coconut.typing.NamedTuple("TsGroupByReduce", [("tsGroupByLabel", 'ByteString'), ("tsGroupByReducer", 'TsAggregator')])):  #241 (line in Coconut source)
+class TsGroupByReduce(_coconut.NamedTuple("TsGroupByReduce", [("tsGroupByLabel", 'ByteString'), ("tsGroupByReducer", 'TsAggregator')])):  #241 (line in Coconut source)
     """
     data TsGroupByReduce = TsGroupByReduce {..}
     """  #244 (line in Coconut source)
@@ -1667,9 +1672,9 @@ class TsGroupByReduce(_coconut.typing.NamedTuple("TsGroupByReduce", [("tsGroupBy
     def __rmul__(self, other): return _coconut.NotImplemented  #241 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #241 (line in Coconut source)
     def __eq__(self, other):  #241 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #241 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #241 (line in Coconut source)
     def __hash__(self):  #241 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #241 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #241 (line in Coconut source)
     if not TYPE_CHECKING:  #241 (line in Coconut source)
         tsGroupByLabel: ByteString  #241 (line in Coconut source)
         tsGroupByReducer: TsAggregator  #241 (line in Coconut source)
@@ -1682,13 +1687,13 @@ class TsGroupByReduce(_coconut.typing.NamedTuple("TsGroupByReduce", [("tsGroupBy
         __reduce__ = _coconut_data_reduce  #241 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tsGroupByLabel', 'tsGroupByReducer'))  #241 (line in Coconut source)
 
-class TsMGetOpts(_coconut.typing.NamedTuple("TsMGetOpts", [("tsMGetLatest", 'bool'), ("tsMGetLabels", 'Maybe[TsLabelSelection]')])):  #247 (line in Coconut source)
+class TsMGetOpts(_coconut.NamedTuple("TsMGetOpts", [("tsMGetLatest", 'bool'), ("tsMGetLabels", 'Maybe[TsLabelSelection]')])):  #247 (line in Coconut source)
     """
     data TsMGetOpts = TsMGetOpts {..}
     """  #253 (line in Coconut source)
 
 
-#: defaultTsMGetOpts :: TsMGetOpts
+    #: defaultTsMGetOpts :: TsMGetOpts
     __slots__ = ()  #247 (line in Coconut source)
     _coconut_is_data = True  #247 (line in Coconut source)
     __match_args__ = ('tsMGetLatest', 'tsMGetLabels')  #247 (line in Coconut source)
@@ -1697,9 +1702,9 @@ class TsMGetOpts(_coconut.typing.NamedTuple("TsMGetOpts", [("tsMGetLatest", 'boo
     def __rmul__(self, other): return _coconut.NotImplemented  #247 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #247 (line in Coconut source)
     def __eq__(self, other):  #247 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #247 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #247 (line in Coconut source)
     def __hash__(self):  #247 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #247 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #247 (line in Coconut source)
     if not TYPE_CHECKING:  #247 (line in Coconut source)
         tsMGetLatest: bool  #247 (line in Coconut source)
         tsMGetLabels: Maybe[TsLabelSelection]  #247 (line in Coconut source)
@@ -1723,13 +1728,13 @@ defaultTsMGetOpts: TsMGetOpts = TsMGetOpts()  #257 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #257 (line in Coconut source)
 
 
-class TsMRangeOpts(_coconut.typing.NamedTuple("TsMRangeOpts", [("tsMRangeLatest", 'bool'), ("tsMRangeFilterByTs", '_coconut.typing.Sequence[int]'), ("tsMRangeFilterByValue", 'Maybe[(_coconut.typing.Tuple[float, float])]'), ("tsMRangeLabels", 'Maybe[TsLabelSelection]'), ("tsMRangeCount", 'Maybe[int]'), ("tsMRangeAggregation", 'Maybe[TsAggregationOpts]'), ("tsMRangeGroupByReduce", 'Maybe[TsGroupByReduce]')])):  #260 (line in Coconut source)
+class TsMRangeOpts(_coconut.NamedTuple("TsMRangeOpts", [("tsMRangeLatest", 'bool'), ("tsMRangeFilterByTs", '_coconut.typing.Sequence[int]'), ("tsMRangeFilterByValue", 'Maybe[(_coconut.typing.Tuple[float, float])]'), ("tsMRangeLabels", 'Maybe[TsLabelSelection]'), ("tsMRangeCount", 'Maybe[int]'), ("tsMRangeAggregation", 'Maybe[TsAggregationOpts]'), ("tsMRangeGroupByReduce", 'Maybe[TsGroupByReduce]')])):  #260 (line in Coconut source)
     """
     data TsMRangeOpts = TsMRangeOpts {..}
     """  #271 (line in Coconut source)
 
 
-#: defaultTsMRangeOpts :: TsMRangeOpts
+    #: defaultTsMRangeOpts :: TsMRangeOpts
     __slots__ = ()  #260 (line in Coconut source)
     _coconut_is_data = True  #260 (line in Coconut source)
     __match_args__ = ('tsMRangeLatest', 'tsMRangeFilterByTs', 'tsMRangeFilterByValue', 'tsMRangeLabels', 'tsMRangeCount', 'tsMRangeAggregation', 'tsMRangeGroupByReduce')  #260 (line in Coconut source)
@@ -1738,9 +1743,9 @@ class TsMRangeOpts(_coconut.typing.NamedTuple("TsMRangeOpts", [("tsMRangeLatest"
     def __rmul__(self, other): return _coconut.NotImplemented  #260 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #260 (line in Coconut source)
     def __eq__(self, other):  #260 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #260 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #260 (line in Coconut source)
     def __hash__(self):  #260 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #260 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #260 (line in Coconut source)
     if not TYPE_CHECKING:  #260 (line in Coconut source)
         tsMRangeLatest: bool  #260 (line in Coconut source)
         tsMRangeFilterByTs: _coconut.typing.Sequence[int]  #260 (line in Coconut source)
@@ -1784,7 +1789,7 @@ class _coconut_union_TsInfoOpts(_coconut.union_base):  #278 (line in Coconut sou
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_TsInfoOpts]]'  #278 (line in Coconut source)
     else:  #278 (line in Coconut source)
         _coconut_union_variants = ('TsInfoDefault', 'TsInfoDebug')  #278 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('TsInfoOpts'))(_coconut_union_TsInfoOpts)  #278 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_TsInfoOpts = _coconut.class_named(_coconut_py_str('TsInfoOpts'))(_coconut_union_TsInfoOpts)  #278 (line in Coconut source)
 class TsInfoDefault(_coconut_union_TsInfoOpts, _coconut.collections.namedtuple("TsInfoDefault", ()), _coconut.union_variant):  #282 (line in Coconut source)
     __slots__ = ()  #282 (line in Coconut source)
     _coconut_is_data = True  #282 (line in Coconut source)
@@ -1794,9 +1799,9 @@ class TsInfoDefault(_coconut_union_TsInfoOpts, _coconut.collections.namedtuple("
     def __rmul__(self, other): return _coconut.NotImplemented  #282 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #282 (line in Coconut source)
     def __eq__(self, other):  #282 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #282 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #282 (line in Coconut source)
     def __hash__(self):  #282 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #282 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #282 (line in Coconut source)
     if not TYPE_CHECKING:  #282 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #282 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #282 (line in Coconut source)
@@ -1814,9 +1819,9 @@ class TsInfoDebug(_coconut_union_TsInfoOpts, _coconut.collections.namedtuple("Ts
     def __rmul__(self, other): return _coconut.NotImplemented  #283 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #283 (line in Coconut source)
     def __eq__(self, other):  #283 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #283 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #283 (line in Coconut source)
     def __hash__(self):  #283 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #283 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #283 (line in Coconut source)
     if not TYPE_CHECKING:  #283 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #283 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #283 (line in Coconut source)
@@ -1859,7 +1864,7 @@ else:  #286 (line in Coconut source)
                         _coconut_match_check_4 = True  #288 (line in Coconut source)
             if _coconut_match_check_4:  #288 (line in Coconut source)
                 if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_52, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_52, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_52, _coconut.str_like_types)):  #288 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _tsLabelsToArgs\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #288 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #288 (line in Coconut source)
 
                 return []  #288 (line in Coconut source)
 

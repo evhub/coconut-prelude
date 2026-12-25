@@ -1339,6 +1339,7 @@ def test_tmp_files() -> None:
 
 # The program
 
+
 def _command(*args: str) -> Options = T.cast(
     T.Any, defaultParserPure(_CONFIG, args)
 ).value

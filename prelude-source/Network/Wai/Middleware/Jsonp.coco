@@ -41,7 +41,9 @@ def _jsonp(
     match _callback(req):
         case Nothing() = app(req, respond)
         case Just(name) = app(
-            req._replace(requestHeaders=_changed(hAccept, b"application/json", req.requestHeaders)),
+            req._replace(
+                requestHeaders=_changed(hAccept, b"application/json", req.requestHeaders)
+            ),
             res => _called(name, res, respond),
         )
 
@@ -76,6 +78,7 @@ def _called(
         for k, v in _changed(hContentType, b"text/javascript", headers)
         if k != hContentLength
     ]
+
     def answer(
         body: StreamingBody,
     ) -> IO[
@@ -85,6 +88,7 @@ def _called(
         `bind` ((_) => body(write, flush))
         `bind` ((_) => write(byteString(b")")))
     )))
+
     return with_body(answer) if is_json else respond(res)
 
 

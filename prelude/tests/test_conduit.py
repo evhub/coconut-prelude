@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x515d3266
+# __coconut_hash__ = 0xf114ec7f
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_conduit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -49,8 +54,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -88,7 +96,7 @@ else:  #3 (line in Coconut source)
     try:  #3 (line in Coconut source)
         T = _coconut.typing  #3 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
 
 from prelude import do  #5 (line in Coconut source)
 from prelude import even  #5 (line in Coconut source)
@@ -107,7 +115,9 @@ from prelude import _coconut_op_U3c_U2a  #5 (line in Coconut source)
 from prelude import _coconut_op_U3c_U2a_U3e  #5 (line in Coconut source)
 from prelude import fmap  #5 (line in Coconut source)
 from prelude import mconcat  #5 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Conduit")  # NOQA (every name)  #24 (line in Coconut source)
 from prelude.Conduit import *  # NOQA (every name)  #24 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (every name)  #24 (line in Coconut source)
 from prelude.Conduit import _coconut_op_U2e_U7c  #25 (line in Coconut source)
 from prelude.Conduit import _coconut_op_U3d_U24_U3d  #25 (line in Coconut source)
 from prelude.Conduit import _coconut_op_U24_U24  #25 (line in Coconut source)
@@ -229,7 +239,7 @@ def test_fusing() -> None:  #96 (line in Coconut source)
     assert (  #107 (line in Coconut source)
         connect(yieldMany([1, 2]), sinkList) == pure([1, 2])  #108 (line in Coconut source)
         and unIO((_coconut_op_U24_U24)(yieldMany([1,]), ((_coconut_op_U2e_U7c)(iterMC(lambda _: IO(lambda: None)), sumC)))) == 1)  #109 (line in Coconut source)
-# fusing is associative, and nothing awaits from a source that has ended again
+    # fusing is associative, and nothing awaits from a source that has ended again
     assert out((_coconut_op_U2e_U7c)(((_coconut_op_U2e_U7c)(mapC((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), mapC((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))), filterC((_coconut_complex_partial(_coconut.operator.gt, {1: 4}, 2, ())))), [1, 2, 3]) == [6, 8] == out((_coconut_op_U2e_U7c)(  #112 (line in Coconut source)
         mapC((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), ((_coconut_op_U2e_U7c)(mapC((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))), filterC((_coconut_complex_partial(_coconut.operator.gt, {1: 4}, 2, ())))))), [1, 2, 3])  #113 (line in Coconut source)
     assert (  #115 (line in Coconut source)
@@ -237,7 +247,7 @@ def test_fusing() -> None:  #96 (line in Coconut source)
         == nothing  #117 (line in Coconut source)
         == runConduitPure((_coconut_op_U2e_U7c)(yieldMany([]), ((_coconut_op_U2a_U3e)(await_, await_)))))  #118 (line in Coconut source)
     assert (isinstance)(raised(lambda: runConduitPure(yield_(1))), TypeError)  #120 (line in Coconut source)
-# (an iterator is kept for the next run)
+    # (an iterator is kept for the next run)
     letters = yieldMany(iter("ab"))  #122 (line in Coconut source)
     assert [runConduitPure((_coconut_op_U2e_U7c)(letters, sinkList)) for _ in range(2)] == [["a", "b"],] * 2  #123 (line in Coconut source)
     assert (isinstance)(raised(lambda: runConduitPure(T.cast(T.Any, 1))), TypeError)  #124 (line in Coconut source)
@@ -272,7 +282,7 @@ def test_effects_are_in_order() -> None:  #144 (line in Coconut source)
             iterMC(lambda x: say(f"passed {x}"))),  #152 (line in Coconut source)
             takeC(2)),  #153 (line in Coconut source)
             mapM_C(lambda x: say(f"got {x}")))))  #154 (line in Coconut source)
-# (the third one isn't needed)
+    # (the third one isn't needed)
     assert log == ["made 0", "passed 0", "got 0", "made 1", "passed 1", "got 1"]  #158 (line in Coconut source)
 
 
@@ -282,7 +292,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_effects_are_in_order)  #14
 def test_leftovers() -> None:  #161 (line in Coconut source)
     assert res((_coconut_op_U2a_U3e)(leftover(0), await_), [1,]) == (Just(0), [1,])  #162 (line in Coconut source)
     assert res((_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)(await_, leftover(5)), leftover(4)), [1, 2]) == ((), [4, 5, 2])  #163 (line in Coconut source)
-# they're only for the next conduit in line
+    # they're only for the next conduit in line
     assert (  #165 (line in Coconut source)
         runConduitPure((_coconut_op_U2e_U7c)(  #166 (line in Coconut source)
             yieldMany([1, 2]), ((_coconut_op_U2a_U3e)(((_coconut_op_U2e_U7c)(  #167 (line in Coconut source)
@@ -318,7 +328,7 @@ def test_resuming() -> None:  #196 (line in Coconut source)
     @do  #197 (line in Coconut source)
     async def body() -> IO[T.Any]:  #198 (line in Coconut source)
         rest, x = await ((_coconut_op_U24_U24_U2b)(yieldMany([1, 2, 3, 4, 5, 6]), CL.take(2)))  #199 (line in Coconut source)
-# what a sink puts back is still there
+        # what a sink puts back is still there
         rest2, y = await ((_coconut_op_U24_U24_U2b_U2b)(  #201 (line in Coconut source)
             rest, ((bind)(await_, (lambda x: (_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)(leftover(x.x), leftover(0)), pure(x)))))))  #202 (line in Coconut source)
         z = await ((_coconut_op_U24_U24_U2b_U2d)(rest2, CL.take(3)))  #204 (line in Coconut source)
@@ -361,7 +371,7 @@ def test_zipping() -> None:  #230 (line in Coconut source)
     assert out(sequenceSources([yieldMany("ab"), yieldMany("cde")])) == [  #234 (line in Coconut source)
         ["a", "c"], ["b", "d"]]  #235 (line in Coconut source)
     assert res(zipSinks(sumC, lengthC), [1, 2, 3]) == ((6, 3), [])  #237 (line in Coconut source)
-# each keeps what it puts back for itself
+    # each keeps what it puts back for itself
     assert (  #239 (line in Coconut source)
         res(  #240 (line in Coconut source)
             sequenceSinks([(_coconut_op_U2e_U7c)(takeC(1), sinkList), ((_coconut_op_U2a_U3e)(peekC, headC)).__fmap__(((lambda _coconut_obj: _coconut_obj.x) if TYPE_CHECKING else _coconut.operator.attrgetter("x"))), sumC]),  #241 (line in Coconut source)
@@ -398,7 +408,7 @@ def test_passthrough() -> None:  #262 (line in Coconut source)
         unIO(runConduit((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(yieldMany([1, 2, 3]), passthroughSink(sumC, say)), sinkList)))  #270 (line in Coconut source)
         == [1, 2, 3]  #271 (line in Coconut source)
         and log[-1] == 6)  #272 (line in Coconut source)
-# the sink gets as much as whatever is downstream
+    # the sink gets as much as whatever is downstream
     assert (  #275 (line in Coconut source)
         unIO(  #276 (line in Coconut source)
             runConduit((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(  #277 (line in Coconut source)
@@ -424,7 +434,7 @@ def test_mapping() -> None:  #289 (line in Coconut source)
             mapInputM(_coconut_base_compose(str, (pure, 0, False)), _coconut_base_compose(int, (Just, 0, False), (pure, 0, False)), (_coconut_op_U3c_U2a)(headC, leftover("7"))),  #301 (line in Coconut source)
             [1, 2])  #302 (line in Coconut source)
         == (Just("1"), [7, 2]))  #304 (line in Coconut source)
-# (transPipe starts the state again for each part of the conduit)
+    # (transPipe starts the state again for each part of the conduit)
     counting = awaitForever(lambda x: (bind)(lift((_coconut_op_U2a_U3e)(modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), get)), (lambda n: yield_((n, x)))))  #307 (line in Coconut source)
     assert runConduitPure((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(yieldMany("ab"), transPipe(_coconut_complex_partial(evalStateT, {1: 0}, 2, ()), counting)), sinkList)) == [  #308 (line in Coconut source)
         (1, "a"), (1, "b")]  #309 (line in Coconut source)
@@ -454,7 +464,7 @@ def test_exceptions() -> None:  #316 (line in Coconut source)
     result: T.Any = unIO(runConduit(fuseUpstream(tryC(failing), sinkNull)))  #326 (line in Coconut source)
     assert (isinstance)(result, Left) and str(result.x) == "oh no"  #327 (line in Coconut source)
     assert unIO(runConduit(tryC(pure(3)))) == Right(3)  #328 (line in Coconut source)
-# an exception from downstream isn't its business
+    # an exception from downstream isn't its business
     downstream = (_coconut_op_U2e_U7c)(catchC(yield_(1), lambda _: yield_(2)), mapM_C(  #330 (line in Coconut source)
         lambda _: throwIO(ValueError("later"))))  #331 (line in Coconut source)
     assert (isinstance)(raised(lambda: unIO(runConduit(downstream))), ValueError)  #333 (line in Coconut source)
@@ -471,7 +481,7 @@ def test_brackets() -> None:  #336 (line in Coconut source)
         liftIO(say("after"))))  #342 (line in Coconut source)
     assert unIO(runConduitRes((_coconut_op_U2e_U7c)(source, sinkList))) == [0, 1, 2] and log == [  #344 (line in Coconut source)
         "open", "close 3", "after"]  #345 (line in Coconut source)
-# it's closed at the end if it's not needed anymore
+    # it's closed at the end if it's not needed anymore
     assert unIO(runConduitRes((_coconut_op_U3c_U2a)(((_coconut_op_U2e_U7c)(source, headC)), liftIO(say("done"))))) == Just(0)  #348 (line in Coconut source)
     assert log[3:] == ["open", "done", "close 3"]  #349 (line in Coconut source)
 
@@ -766,7 +776,7 @@ def test_files(tmp_path: T.Any, capsys: T.Any) -> None:  #643 (line in Coconut s
         unIO(  #654 (line in Coconut source)
             runConduitRes((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(sourceFile(path), decodeUtf8C), linesUnboundedC), lengthC)))  #655 (line in Coconut source)
         == 20001)  #657 (line in Coconut source)
-# a cautious one leaves the file alone if something fails
+    # a cautious one leaves the file alone if something fails
     failing = (_coconut_op_U2e_U7c)(((_coconut_op_U2a_U3e)(yield_(b"x"), liftIO(throwIO(ValueError("no"))))), sinkFileCautious(  #660 (line in Coconut source)
         copy))  #661 (line in Coconut source)
     assert (isinstance)(raised(lambda: unIO(runConduitRes(failing))), ValueError)  #663 (line in Coconut source)

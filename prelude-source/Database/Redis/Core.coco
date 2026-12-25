@@ -74,6 +74,7 @@ union RedisEnv:
     --  also the number of commands so far, whose replies only come at the end
     """
     data NonClusteredEnv(envConn: Connection, queued: IORef[int]? = None)
+
     data ClusteredEnv(
         refreshAction: IO[T.Any],
         connection: T.Any,

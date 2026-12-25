@@ -321,6 +321,7 @@ data Sequential(sequentialActions: T.List[Action]) from ShownLater:
     """
     newtype Sequential m state = Sequential {sequentialActions :: [Action m state]}
     """
+
     def __show__(self) -> str = "\n".join(
         _all_lines(_action_lines, self.sequentialActions)
     )

@@ -140,9 +140,14 @@ data Required(
     """
 
     def __value__(self) -> Value = match self.lineHeight:
-        case None = noCommas((_length(self.size), _families(self.families, self.generic)))
+        case None = noCommas(
+            (_length(self.size), _families(self.families, self.generic))
+        )
         case height = noCommas((
-            merge(merge(value(_length(self.size)).unValue, "/"), value(_length(height)).unValue),
+            merge(
+                merge(value(_length(self.size)).unValue, "/"),
+                value(_length(height)).unValue,
+            ),
             _families(self.families, self.generic),
         ))
 

@@ -98,6 +98,7 @@ def test_split_and_search():
     def search_at(k) = F.search(
         (before, after) => before[0].getSum > k and after[0].getSum < 50 - k, t
     )
+
     assert all(
         ok(left, range(k)) and x == Item(k) and ok(right, range(k + 1, 50))
         for k in range(50) for left, x, right in [T.cast(T.Any, search_at(k))]

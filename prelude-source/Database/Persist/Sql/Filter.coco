@@ -63,7 +63,9 @@ def _column(
     name: str,
 ) -> str =
     match prefix:
-        case Just(PrefixTableName()) = f"{conn.connEscape(entityDef(field.entity).entityDB)}.{conn.connEscape(name)}"
+        case Just(
+            PrefixTableName()
+        ) = f"{conn.connEscape(entityDef(field.entity).entityDB)}.{conn.connEscape(name)}"
         case Just(PrefixExcluded()) = f"EXCLUDED.{conn.connEscape(name)}"
         case _ = conn.connEscape(name)
 
@@ -142,16 +144,21 @@ def _simple(name: str, op: PersistFilter, values: T.List[PersistValue]) -> Claus
         case (Eq(), True) = (f"{name} IS NULL", [])
         case (Ne(), True) = (f"{name} IS NOT NULL", [])
         case (Ne(), False) = (f"({name} IS NULL OR {name} <> ?)", values)
-        case (In(), False) = (f"{name} IN {_marks(values)}", values) if values else ("1=2", [])
+        case (In(), False) = (
+            (f"{name} IN {_marks(values)}", values) if values else ("1=2", [])
+        )
         case (In(), True) = (
             (f"({name} IS NULL OR {name} IN {_marks(present)})", present) if present
             else (f"{name} IS NULL", [])
         )
         case (NotIn(), False) = (
-            (f"({name} IS NULL OR {name} NOT IN {_marks(values)})", values) if values else ("1=1", [])
+            (f"({name} IS NULL OR {name} NOT IN {_marks(values)})", values)
+            if values
+            else ("1=1", [])
         )
         case (NotIn(), True) = (
-            (f"({name} IS NOT NULL AND {name} NOT IN {_marks(present)})", present) if present
+            (f"({name} IS NOT NULL AND {name} NOT IN {_marks(present)})", present)
+            if present
             else (f"{name} IS NOT NULL", [])
         )
         case _ = (f"{name}{showSqlFilter(op)}?", values)
@@ -166,14 +173,29 @@ def _composite(
 ) -> Clause =
     """A condition about a key that's several columns, in the order of tuples."""
     match op:
-        case Eq() = _joined(" AND ", [(f"{name}=?", [x]) for name, x in zip(names, values[0])])
-        case Ne() = _joined(" OR ", [(f"{name}<>?", [x]) for name, x in zip(names, values[0])])
-        case In() = _joined(" OR ", [_composite(names, Eq(), [x]) for x in values]) if values else ("1=2", [])
-        case NotIn() = _joined(" AND ", [_composite(names, Ne(), [x]) for x in values]) if values else ("1=1", [])
+        case Eq() = _joined(
+            " AND ", [(f"{name}=?", [x]) for name, x in zip(names, values[0])]
+        )
+        case Ne() = _joined(
+            " OR ", [(f"{name}<>?", [x]) for name, x in zip(names, values[0])]
+        )
+        case In() = (
+            _joined(" OR ", [_composite(names, Eq(), [x]) for x in values])
+            if values
+            else ("1=2", [])
+        )
+        case NotIn() = (
+            _joined(" AND ", [_composite(names, Ne(), [x]) for x in values])
+            if values
+            else ("1=1", [])
+        )
         case _ = _joined(" OR ", [
             _joined(" AND ", [
                 *((f"{name}=?", [x]) for name, x in zip(names[:i], values[0])),
-                (f"{names[i]}{showSqlFilter(op if i == len(names) - 1 else _strict(op))}?", [values[0][i]]),
+                (
+                    f"{names[i]}{showSqlFilter(op if i == len(names) - 1 else _strict(op))}?",
+                    [values[0][i]],
+                ),
             ])
             for i in range(len(names))
         ])

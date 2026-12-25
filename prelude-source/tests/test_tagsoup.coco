@@ -37,7 +37,10 @@ def test_parse() -> None:
         ("<!DOCTYPE TEST>", [TagOpen("!DOCTYPE", [("TEST", "")])]),
         ('<test "foo bar">', [TagOpen("test", [('"foo', ""), ('bar"', "")])]),
         ('<test baz "foo">', [TagOpen("test", [("baz", ""), ('"foo"', "")])]),
-        ("<test bar=''' />", [TagOpen("test", [("bar", ""), ("'", "")]), TagClose("test")]),
+        (
+            "<test bar=''' />",
+            [TagOpen("test", [("bar", ""), ("'", "")]), TagClose("test")],
+        ),
         ("<test2 ''>", [TagOpen("test2", [("''", "")])]),
         ("</test foo>", [TagClose("test")]),
         ("<test/>", [TagOpen("test", []), TagClose("test")]),
@@ -47,7 +50,10 @@ def test_parse() -> None:
         ("hello &#X40; world", [TagText("hello @ world")]),
         ("hello &haskell; world", [TagText("hello &haskell; world")]),
         ("hello \n\t world", [TagText("hello \n\t world")]),
-        ("<a href=http://www.google.com>", [TagOpen("a", [("href", "http://www.google.com")])]),
+        (
+            "<a href=http://www.google.com>",
+            [TagOpen("a", [("href", "http://www.google.com")])],
+        ),
         ('<foo bar="bar&#54;baz">', [TagOpen("foo", [("bar", "bar6baz")])]),
         ('<foo bar="bar&amp;baz">', [TagOpen("foo", [("bar", "bar&baz")])]),
         ("hey &how are you", [TagText("hey &how are you")]),
@@ -55,7 +61,10 @@ def test_parse() -> None:
         ("hey &amp are you", [TagText("hey & are you")]),
         ("&nwarr;x&ngeqq;", [TagText("\u2196x\u2267\u0338")]),
         ("test &#10933649; test", [TagText("test ? test")]),
-        ('<a href="series.php?view=single&ID=72710">', [TagOpen("a", [("href", "series.php?view=single&ID=72710")])]),
+        (
+            '<a href="series.php?view=single&ID=72710">',
+            [TagOpen("a", [("href", "series.php?view=single&ID=72710")])],
+        ),
         (
             '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">',
             [TagOpen("!DOCTYPE", [
@@ -65,13 +74,18 @@ def test_parse() -> None:
         ),
         (
             "<a title='foo'bar' href=correct>text",
-            [TagOpen("a", [("title", "foo"), ("bar'", ""), ("href", "correct")]), TagText("text")],
+            [
+                TagOpen("a", [("title", "foo"), ("bar'", ""), ("href", "correct")]),
+                TagText("text"),
+            ],
         ),
         (
             "<test><![CDATA[Anything goes, <em>even hidden markup</em> &amp; entities]]> but this is outside</test>",
             [
                 TagOpen("test", []),
-                TagText("Anything goes, <em>even hidden markup</em> &amp; entities but this is outside"),
+                TagText(
+                    "Anything goes, <em>even hidden markup</em> &amp; entities but this is outside"
+                ),
                 TagClose("test"),
             ],
         ),
@@ -80,7 +94,15 @@ def test_parse() -> None:
             "<a href='random.php'><img src='strips/130307.jpg' alt='nukular bish'' title='' /></a>",
             [
                 TagOpen("a", [("href", "random.php")]),
-                TagOpen("img", [("src", "strips/130307.jpg"), ("alt", "nukular bish"), ("'", ""), ("title", "")]),
+                TagOpen(
+                    "img",
+                    [
+                        ("src", "strips/130307.jpg"),
+                        ("alt", "nukular bish"),
+                        ("'", ""),
+                        ("title", ""),
+                    ],
+                ),
                 TagClose("img"), TagClose("a"),
             ],
         ),
@@ -88,13 +110,23 @@ def test_parse() -> None:
             "<p>some text</p\n<img alt='&lt; &yyy; &gt;' src=\"abc.gif\">",
             [TagOpen("p", []), TagText("some text"), TagClose("p")],
         ),
-        ("<script> if (x<bomb) </script>", [TagOpen("script", []), TagText(" if (x<bomb) "), TagClose("script")]),
+        (
+            "<script> if (x<bomb) </script>",
+            [TagOpen("script", []), TagText(" if (x<bomb) "), TagClose("script")],
+        ),
         ("<script> if (x<bomb) ", [TagOpen("script", []), TagText(" if (x<bomb) ")]),
         (
             "<SCRIPT language=foo> if (x<bomb) </SCRIPT>",
-            [TagOpen("SCRIPT", [("language", "foo")]), TagText(" if (x<bomb) "), TagClose("SCRIPT")],
+            [
+                TagOpen("SCRIPT", [("language", "foo")]),
+                TagText(" if (x<bomb) "),
+                TagClose("SCRIPT"),
+            ],
         ),
-        ("<script /><test>", [TagOpen("script", []), TagClose("script"), TagOpen("test", [])]),
+        (
+            "<script /><test>",
+            [TagOpen("script", []), TagClose("script"), TagOpen("test", [])],
+        ),
         ("one &mid; two", [TagText("one \u2223 two")]),
         ("one &mid two", [TagText("one &mid two")]),
         ("one &micro two", [TagText("one \xb5 two")]),
@@ -112,7 +144,10 @@ def test_positions() -> None:
     a = [TagPosition(1, 1), TagOpen("a", [])]
     div = [TagPosition(1, 1), TagOpen("div", [])]
     cases: T.List[(str; T.List[Tag[str]])] = [
-        ("<a>&</a>", [*a, TagPosition(1, 4), TagText("&"), TagPosition(1, 5), TagClose("a")]),
+        (
+            "<a>&</a>",
+            [*a, TagPosition(1, 4), TagText("&"), TagPosition(1, 5), TagClose("a")],
+        ),
         ("<a>&#z", [*a, TagPosition(1, 4), TagText("&#z")]),
         ("<a>&xz", [*a, TagPosition(1, 4), TagText("&xz")]),
         ("<a>&", [*a, TagPosition(1, 4), TagText("&")]),
@@ -121,16 +156,27 @@ def test_positions() -> None:
         (
             "<div><!--foo-->bar</div>",
             [
-                *div, TagPosition(1, 6), TagComment("foo"), TagPosition(1, 16), TagText("bar"), TagPosition(1, 19),
+                *div,
+                TagPosition(1, 6),
+                TagComment("foo"),
+                TagPosition(1, 16),
+                TagText("bar"),
+                TagPosition(1, 19),
                 TagClose("div"),
             ],
         ),
         ("<div><?foo</div>", [*div, TagPosition(1, 6), TagOpen("?foo<", [("div", "")])]),
-        ("<div><?</div>", [*div, TagPosition(1, 6), TagText("<?"), TagPosition(1, 8), TagClose("div")]),
+        (
+            "<div><?</div>",
+            [*div, TagPosition(1, 6), TagText("<?"), TagPosition(1, 8), TagClose("div")],
+        ),
         ("<div><!</div>", [*div, TagPosition(1, 6), TagComment("</div")]),
         ("<![CDATA[x]]>", [TagPosition(1, 10), TagText("x")]),
         ("<!html>", [TagPosition(1, 1), TagOpen("!html", [])]),
-        ("\n\t<b>", [TagPosition(1, 1), TagText("\n\t"), TagPosition(2, 9), TagOpen("b", [])]),
+        (
+            "\n\t<b>",
+            [TagPosition(1, 1), TagText("\n\t"), TagPosition(2, 9), TagOpen("b", [])],
+        ),
     ]
     assert [tags(page) for page, _ in cases] == [found for _, found in cases]
     assert parseTagsOptions(ParseOptions(True, True), "neil &foo bar") == [
@@ -223,7 +269,9 @@ def test_render() -> None:
         ("<!-- neil -->", "<!-- neil -->"),
         ('<a test="a&apos;b">', '<a test="a&#39;b">'),
     ]
-    assert [renderTags(parseTags(page)) for page, _ in cases] == [html for _, html in cases]
+    assert [renderTags(parseTags(page)) for page, _ in cases] == [
+        html for _, html in cases
+    ]
     assert (
         escapeHTML("this is a &\" <test> '")
         == "this is a &amp;&quot; &lt;test&gt; &#39;"

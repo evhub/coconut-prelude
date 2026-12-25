@@ -251,6 +251,7 @@ def _best_on(
             else (acc[0], _push(acc[1], x))
         ))
     ))
+
     return _fold_until(
         step, acc => pure([] if acc is None else _pushed(acc[1])), None, xs
     )

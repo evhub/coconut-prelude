@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xddd2471a
+# __coconut_hash__ = 0x8711a870
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_euterpea.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -101,7 +106,7 @@ from prelude.Codec.Midi import ProgramChange  #12 (line in Coconut source)
 from prelude.Codec.Midi import TempoChange  #12 (line in Coconut source)
 from prelude.Codec.Midi import TrackEnd  #12 (line in Coconut source)
 from prelude.Codec.Midi import toAbsTime  #12 (line in Coconut source)
-from prelude.Codec import Wav  #21 (line in Coconut source)
+import prelude.Codec.Wav as Wav  #21 (line in Coconut source)
 from prelude.Control.Arrow import andThen  #22 (line in Coconut source)
 from prelude.Data.Int import Int32  #23 (line in Coconut source)
 from prelude.Euterpea import A  #24 (line in Coconut source)
@@ -309,7 +314,7 @@ def test_parts() -> None:  #210 (line in Coconut source)
         (0, 62, Rational(1, 4)), (Rational(1, 4), 60, Rational(1, 4))]  #221 (line in Coconut source)
     assert dur(forever(tune)) == math.inf  #223 (line in Coconut source)
     assert (isinstance)(raised(lambda: perform(forever(tune))), ValueError)  #224 (line in Coconut source)
-# what's cut and what's removed are all of it
+    # what's cut and what's removed are all of it
     assert dur(cut(dqn, tune)) + dur(remove(dqn, tune)) == dur(tune)  #226 (line in Coconut source)
 
 
@@ -346,7 +351,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_performing)  #229 (line in
 
 
 def test_deep_music() -> None:  #256 (line in Coconut source)
-# however it's nested
+    # however it's nested
     long = reduce((_coconut.operator.add), [c(4, sn),] * 20000)  #258 (line in Coconut source)
     same = reduce((_coconut.operator.add), [c(4, sn),] * 20000)  #259 (line in Coconut source)
     assert long == same and hash(long) == hash(same) and long != same + rest(1)  #260 (line in Coconut source)
@@ -432,7 +437,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tempo_changes)  #304 (line
 
 
 def test_restructuring() -> None:  #317 (line in Coconut source)
-# melodies and chords, from notes that are only at once
+    # melodies and chords, from notes that are only at once
     notes = chord(  #319 (line in Coconut source)
         [offset(hn, e(4, hn)), c(4, qn), offset(qn, d(4, qn)), offset(hn, g(4, hn))])  #320 (line in Coconut source)
     assert restructure(notes) == chord([  #322 (line in Coconut source)
@@ -490,7 +495,7 @@ def test_proc() -> None:  #355 (line in Coconut source)
 
     assert taken(together, 3, [1000, 2000, 3000]) == [  #362 (line in Coconut source)
         (1000, 0, 0), (2000, 1000, 0), (3000, 2000, 1)]  #363 (line in Coconut source)
-# what needs only part of its input so far gives the same as when it's run by itself
+    # what needs only part of its input so far gives the same as when it's run by itself
     filters = [  #366 (line in Coconut source)
         osc(tableSines(64, [1,]), 0.25),  #367 (line in Coconut source)
         oscI(tableSines(64, [1,]), 0),  #368 (line in Coconut source)
@@ -657,10 +662,10 @@ def test_rendering(tmp_path) -> None:  #504 (line in Coconut source)
     seconds_, sound = renderSF(  #507 (line in Coconut source)
         times(2, a(4, en)) | offset(qn, addVolume(127, a(5, en)).__fmap__(_coconut.operator.itemgetter((0)))),  #508 (line in Coconut source)
         [(AcousticGrandPiano, beep),])  #509 (line in Coconut source)
-    assert seconds_ == 0.75, _coconut_assert_msg('seconds_ == 0.75', 'seconds_', seconds_)  #511 (line in Coconut source)
+    assert seconds_ == 0.75, TYPE_CHECKING or _coconut_assert_msg('seconds_ == 0.75', 'seconds_', seconds_)  #511 (line in Coconut source)
     xs = taken(sound, 8000, rate=8000.0)  #512 (line in Coconut source)
     assert xs[:2000] == taken(oscFixed(440), 2000, rate=8000.0)  #513 (line in Coconut source)
-# (the second note starts again)
+    # (the second note starts again)
     assert xs[2000:4000] == xs[:2000] and xs[4000:6000] == taken(  #515 (line in Coconut source)
         oscFixed(880), 2000, rate=8000.0)  #516 (line in Coconut source)
     assert set(xs[6000:]) == {0}  #518 (line in Coconut source)

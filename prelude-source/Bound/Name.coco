@@ -25,6 +25,7 @@ data Name[N, B](name: N, value: B):
     """
     data Name n b = Name n b
     """
+
     def __eq__(self, other: T.Any) -> bool = (
         other `isinstance` Name and self.value == other.value
     )

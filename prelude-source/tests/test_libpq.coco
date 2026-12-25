@@ -274,6 +274,7 @@ def test_certificates(server: T.Any) -> None:
         f"host={host} hostaddr=127.0.0.1 port={server.port} user=postgres sslmode={mode} "
         + f"sslrootcert={server.folder}/root.crt"
     ))))) is None
+
     assert connects("localhost", "verify-full") and connects("elsewhere", "verify-ca")
     assert not connects("elsewhere", "verify-full")
 

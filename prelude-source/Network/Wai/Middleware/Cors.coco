@@ -154,7 +154,9 @@ def _with_policy(
 ) -> IO[ResponseReceived] =
     match (chosen, lookup(mk(b"Origin"), req.requestHeaders)):
         case (Just(policy), Just(origin)) = _apply(policy, origin, app, req, respond)
-        case (Just(policy), _) if policy.corsRequireOrigin = respond(_failure(b"Origin header is missing"))
+        case (Just(policy), _) if policy.corsRequireOrigin = respond(
+            _failure(b"Origin header is missing")
+        )
         case _ = app(req, respond)
 
 
@@ -193,7 +195,11 @@ def _origin_headers(
         case Nothing() = Right([(mk(b"Access-Control-Allow-Origin"), b"*")])
         case Just((origins, with_credentials)) if origin in origins = Right([
             (mk(b"Access-Control-Allow-Origin"), origin),
-            *([(mk(b"Access-Control-Allow-Credentials"), b"true")] if with_credentials else []),
+            *(
+                [(mk(b"Access-Control-Allow-Credentials"), b"true")]
+                if with_credentials
+                else []
+            ),
             *([(mk(b"Vary"), b"Origin")] if policy.corsVaryOrigin else []),
         ])
         case _ = Left(b"Unsupported origin: " + origin)

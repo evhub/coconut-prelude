@@ -38,7 +38,7 @@ from prelude.Control.Concurrent.MVar import MVar, takeMVar
 from prelude.Control.Foldl import FoldM
 
 
-_unfold = unfold
+_unfold: T.Any = unfold
 
 
 # (a list that's worked out when it's needed, so that it can be infinite)

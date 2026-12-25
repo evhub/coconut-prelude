@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf618940a
+# __coconut_hash__ = 0xe680a2d3
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../prelude-source/Prelude.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
     _coconut_pop_path = False
@@ -43,8 +43,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split("."))
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -57,8 +62,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, reversed, concurrent_map, datamaker, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -387,19 +395,24 @@ uncurry_tuple = uncurry  #325 (line in Coconut source)
 
 
 __all__ = [  #328 (line in Coconut source)
+    # ()
     "Unit",  #330 (line in Coconut source)
+    # Bool
     "Bool",  #332 (line in Coconut source)
     "not_",  #333 (line in Coconut source)
     "otherwise",  #334 (line in Coconut source)
+    # Maybe
     "Maybe",  #336 (line in Coconut source)
     "Nothing",  #337 (line in Coconut source)
     "Just",  #338 (line in Coconut source)
     "nothing",  #339 (line in Coconut source)
     "maybe",  #340 (line in Coconut source)
+    # Either
     "Either",  #342 (line in Coconut source)
     "Left",  #343 (line in Coconut source)
     "Right",  #344 (line in Coconut source)
     "either",  #345 (line in Coconut source)
+    # Ordering
     "Ordering",  #347 (line in Coconut source)
     "LT",  #348 (line in Coconut source)
     "EQ",  #349 (line in Coconut source)
@@ -407,19 +420,23 @@ __all__ = [  #328 (line in Coconut source)
     "lt",  #351 (line in Coconut source)
     "eq",  #352 (line in Coconut source)
     "gt",  #353 (line in Coconut source)
+    # Char and String
     "Char",  #355 (line in Coconut source)
     "String",  #356 (line in Coconut source)
+    # Tuples
     "fst",  #358 (line in Coconut source)
     "snd",  #359 (line in Coconut source)
     "curry",  #360 (line in Coconut source)
     "uncurry",  #361 (line in Coconut source)
     "curry_tuple",  #362 (line in Coconut source)
     "uncurry_tuple",  #363 (line in Coconut source)
+    # Eq and Ord
     "Eq",  #365 (line in Coconut source)
     "Ord",  #366 (line in Coconut source)
     "compare",  #367 (line in Coconut source)
     "max",  #368 (line in Coconut source)
     "min",  #369 (line in Coconut source)
+    # Enum and Bounded
     "Enum",  #371 (line in Coconut source)
     "Bounded",  #372 (line in Coconut source)
     "succ",  #373 (line in Coconut source)
@@ -432,6 +449,7 @@ __all__ = [  #328 (line in Coconut source)
     "enumFromThenTo",  #380 (line in Coconut source)
     "minBound",  #381 (line in Coconut source)
     "maxBound",  #382 (line in Coconut source)
+    # Numbers
     "Int",  #384 (line in Coconut source)
     "Integer",  #385 (line in Coconut source)
     "Word",  #386 (line in Coconut source)
@@ -505,9 +523,11 @@ __all__ = [  #328 (line in Coconut source)
     "fracPower",  #454 (line in Coconut source)
     "fromIntegral",  #455 (line in Coconut source)
     "realToFrac",  #456 (line in Coconut source)
+    # Semigroup and Monoid
     "mappend",  #458 (line in Coconut source)
     "mempty",  #459 (line in Coconut source)
     "mconcat",  #460 (line in Coconut source)
+    # Functor, Applicative, and Monad
     "Functor",  #462 (line in Coconut source)
     "fmap",  #463 (line in Coconut source)
     "fmapConst",  #464 (line in Coconut source)
@@ -532,6 +552,7 @@ __all__ = [  #328 (line in Coconut source)
     "among",  #483 (line in Coconut source)
     "Monadic",  #484 (line in Coconut source)
     "Polymorphic",  #485 (line in Coconut source)
+    # Foldable and Traversable
     "Foldable",  #487 (line in Coconut source)
     "toList",  #488 (line in Coconut source)
     "foldMap",  #489 (line in Coconut source)
@@ -549,6 +570,7 @@ __all__ = [  #328 (line in Coconut source)
     "sequenceA",  #501 (line in Coconut source)
     "mapM",  #502 (line in Coconut source)
     "sequence",  #503 (line in Coconut source)
+    # Miscellaneous functions
     "id",  #505 (line in Coconut source)
     "const",  #506 (line in Coconut source)
     "flip",  #507 (line in Coconut source)
@@ -565,6 +587,7 @@ __all__ = [  #328 (line in Coconut source)
     "of",  #518 (line in Coconut source)
     "curried",  #519 (line in Coconut source)
     "uncurried",  #520 (line in Coconut source)
+    # List operations
     "cons",  #522 (line in Coconut source)
     "map",  #523 (line in Coconut source)
     "chain",  #524 (line in Coconut source)
@@ -610,6 +633,7 @@ __all__ = [  #328 (line in Coconut source)
     "words",  #564 (line in Coconut source)
     "unlines",  #565 (line in Coconut source)
     "unwords",  #566 (line in Coconut source)
+    # Show and Read
     "Show",  #568 (line in Coconut source)
     "ShowS",  #569 (line in Coconut source)
     "showsPrec",  #570 (line in Coconut source)
@@ -627,6 +651,7 @@ __all__ = [  #328 (line in Coconut source)
     "readParen",  #582 (line in Coconut source)
     "read",  #583 (line in Coconut source)
     "lex",  #584 (line in Coconut source)
+    # IO
     "IO",  #586 (line in Coconut source)
     "asIO",  #587 (line in Coconut source)
     "unIO",  #588 (line in Coconut source)
@@ -648,6 +673,7 @@ __all__ = [  #328 (line in Coconut source)
     "IOError",  #604 (line in Coconut source)
     "ioError",  #605 (line in Coconut source)
     "userError",  #606 (line in Coconut source)
+    # Deriving and instances
     "deriving",  #608 (line in Coconut source)
     "instance",  #609 (line in Coconut source)
     "overloaded",  #610 (line in Coconut source)
@@ -656,4 +682,5 @@ __all__ = [  #328 (line in Coconut source)
     "derivingOrd",  #613 (line in Coconut source)
     "derivingBoundedEnum",  #614 (line in Coconut source)
     "definesBind",  #615 (line in Coconut source)
+    # Operators
     "definesReturn", "_coconut_op_U24_U24", "_coconut_op_U24_U21", "_coconut_op_U25_U25", "_coconut_op_U3c_U24_U3e", "_coconut_op_U3c_U24", "_coconut_op_U24_U3e", "_coconut_op_U3c_U26_U3e", "_coconut_op_U3c_U2a_U3e", "_coconut_op_U2a_U3e", "_coconut_op_U3c_U2a", "_coconut_op_U3c_U2a_U2a_U3e", "_coconut_op_U3e_U3e_U3e_U3d", "_coconut_op_U3e_U3e_U3e", "_coconut_op_U3d_U3c_U3c_U3c", "_coconut_op_U3e_U3d_U3e", "_coconut_op_U3c_U3d_U3c", "_coconut_op_U3c_U3e", "_coconut_op_U3c_U7c_U3e", "_coconut_op_U2b_U2b", "_coconut_op_U21_U21", "_coconut_op_U21_U3f", "_coconut_op_U21", "_coconut_op_U5e_U5e"]  #616 (line in Coconut source)

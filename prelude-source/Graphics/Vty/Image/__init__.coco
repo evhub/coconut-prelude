@@ -72,7 +72,10 @@ def _joined(join: (Image, Image) -> Image, images: Image[]) -> Image =
     match images:
         case [] = EmptyImage()
         case [image] = image
-        case _ = join(_joined(join, images[: len(images) // 2]), _joined(join, images[len(images) // 2 :]))
+        case _ = join(
+            _joined(join, images[: len(images) // 2]),
+            _joined(join, images[len(images) // 2 :]),
+        )
 
 
 def horizCat(images: Image$[]) -> Image =

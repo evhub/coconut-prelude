@@ -534,7 +534,9 @@ def mapEntries[X, Y, E, F](
     match entries:
         case Done() = Done()
         case Fail(error) = Fail(Left(error))
-        case Next(entry, rest) = either(Fail .. Right, _next$(?, () => mapEntries(func, rest())), func(entry))
+        case Next(entry, rest) = either(
+            Fail .. Right, _next$(?, () => mapEntries(func, rest())), func(entry)
+        )
 
 
 def mapEntriesNoFail[X, Y, E](

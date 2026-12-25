@@ -274,6 +274,7 @@ def test_stress(num: int) -> None:
         ),
         Boom,
     ))
+
     unIO(mapConcurrently_(worker, range(30)))
     left = stripes(tp.pool)
     assert sum(stripe.available for stripe in left) == 8

@@ -35,6 +35,7 @@ def sqrtsModFactorisation(n: int, factors: (Prime[int]; int)[]) -> int[]:
     sqrtsModFactorisation :: Integer -> [(Prime Integer, Word)] -> [Integer]
     -- by the modulus with these factors: the roots by each of them, in every combination
     """
+
     def both(xs: (int; int)[], ys: (int; int)[]) -> (int; int)[] = [
         together(x, y) for x in xs for y in ys
     ]

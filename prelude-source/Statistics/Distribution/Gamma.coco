@@ -25,6 +25,7 @@ data GammaDistribution(gdShape: float, gdScale: float) from ContDistr:
     """
     data GammaDistribution = GD {gdShape :: Double, gdScale :: Double}
     """
+
     def __cumulative__(self, x: float) -> float = (
         0.0 if x <= 0 else incompleteGamma(self.gdShape, x / self.gdScale)
     )

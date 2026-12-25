@@ -24,6 +24,7 @@ data NormalDistribution(mu: float, sigma: float) from ContDistr:
     data NormalDistribution
     -- its mean and standard deviation
     """
+
     def __cumulative__(self, x: float) -> float = (
         erfc((self.mu - x) / (m_sqrt_2 * self.sigma)) / 2
     )

@@ -75,6 +75,7 @@ data RetryPolicyM(getRetryPolicyM: RetryStatus -> T.Any):
     -- how long to wait before trying again, or Nothing to give up. With two
     --  together, (<>), either can give up, and the longer delay is used
     """
+
     def __mappend__(self, other: RetryPolicyM) -> RetryPolicyM = RetryPolicyM(
         status => self.getRetryPolicyM(status) `bind` (
             a => pure(nothing) if a == nothing else fmap(

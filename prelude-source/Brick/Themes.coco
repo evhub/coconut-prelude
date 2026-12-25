@@ -271,7 +271,9 @@ def _show_color(color: MaybeDefault[Color]) -> str =
         case KeepCurrent() = error("a theme's file can't have KeepCurrent")
         case SetTo(Color240(code)) = _hex(fromMaybe((0, 0, 0), color240CodeToRGB(code)))
         case SetTo(RGBColor(r, g, b)) = _hex((r, g, b))
-        case SetTo(ISOColor(_)) = next(name for other, name in _COLORS if color == SetTo(other))
+        case SetTo(ISOColor(_)) = next(
+            name for other, name in _COLORS if color == SetTo(other)
+        )
 
 
 def _hex(rgb: (int; int; int)) -> str = "#" + bytes(rgb).hex()

@@ -71,6 +71,7 @@ def _fold_until(
     """Folds xs with step, which gives Left of a new accumulator, or Right of a result to stop at."""
     loopM(go, (0, start)) where:
         items = tuple(toList(xs))
+
         def go((i, acc)) = (
             step(acc, items[i]) |> fmap$(either$(new => Left((i + 1, new)), Right))
             if i < len(items)

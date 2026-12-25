@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x45c0c39d
+# __coconut_hash__ = 0xe4798d0a
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_binary_builder.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -90,7 +95,7 @@ else:  #5 (line in Coconut source)
     try:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
 from fractions import Fraction  #6 (line in Coconut source)
 
 import prelude.Data.Binary as Bin  #8 (line in Coconut source)
@@ -214,7 +219,7 @@ def test_bytestring_builder() -> None:  #106 (line in Coconut source)
         built((_coconut_op_U3c_U3e)(BB.doubleHexFixed(1.5), BB.byteStringHex(b"\x01\xab")))  #129 (line in Coconut source)
         == b"3ff800000000000001ab")  #130 (line in Coconut source)
     assert built((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(BB.doubleDec(1e7), BB.char7(" ")), BB.doubleDec(0.1))) == b"1.0e7 0.1"  #132 (line in Coconut source)
-# a single only has the digits it needs, though the double nearest to it has more
+    # a single only has the digits it needs, though the double nearest to it has more
     assert built(BB.floatDec(0.10000000149011612)) == b"0.1"  #134 (line in Coconut source)
     assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: BB.word8(256))), OverflowError)  #135 (line in Coconut source)
     assert built(BE.word16Host(1)) in (b"\0\x01", b"\x01\0") and built(BE.flush) == b""  #136 (line in Coconut source)
@@ -229,7 +234,7 @@ def test_builders_are_monoids() -> None:  #139 (line in Coconut source)
     assert (  #142 (line in Coconut source)
         mconcat([a, b]) == BB.string7("ab") != BB.string7("ba")  #143 (line in Coconut source)
         and hash((_coconut_op_U3c_U3e)(a, b)) == hash(BB.string7("ab")))  #144 (line in Coconut source)
-# 100,000 pieces appended on either side don't overflow the stack or take quadratic time
+    # 100,000 pieces appended on either side don't overflow the stack or take quadratic time
     digits = [BB.intDec(n % 10) for n in range(100000)]  #147 (line in Coconut source)
     assert (  #148 (line in Coconut source)
         built(reduce((_coconut_op_U3c_U3e), digits))  #149 (line in Coconut source)
@@ -332,7 +337,7 @@ def test_isolate() -> None:  #243 (line in Coconut source)
     both = lambda m: m.__bind__(lambda x: getRemainingLazyByteString.__fmap__(lambda rest: (x, rest)))  #244 (line in Coconut source)
     assert runGet(both(isolate(2, getRemainingLazyByteString)), b"abcd") == (  #245 (line in Coconut source)
         b"ab", b"cd")  #246 (line in Coconut source)
-# bytesRead counts from the start of the isolate, and isEmpty is about its end
+    # bytesRead counts from the start of the isolate, and isEmpty is about its end
     inner = getWord8.__bind__(_coconut_implicit_lambda(lambda _=None: bytesRead.__bind__(lambda n: isEmpty.__fmap__(lambda e: (n, e)))))  #249 (line in Coconut source)
     assert runGet(skip(1).__bind__(_coconut_implicit_lambda(lambda _=None: isolate(1, inner))), b"abc") == (1, True)  #250 (line in Coconut source)
     assert runGetOrFail(isolate(1, getWord16be), b"abc") == Left(  #251 (line in Coconut source)
@@ -385,12 +390,12 @@ def test_incremental_get() -> None:  #272 (line in Coconut source)
     assert (isinstance)(start, Partial)  #274 (line in Coconut source)
     assert done(pushChunks(start, [b"\x01", b"\0", b"", b"\x03a", b"bcd"])) == (  #275 (line in Coconut source)
         b"d", 6, (1, b"abc"))  #276 (line in Coconut source)
-# a Partial decoder can be resumed more than once
+    # a Partial decoder can be resumed more than once
     one = pushChunk(start, b"\x01\0\x01")  #279 (line in Coconut source)
     assert [done(pushChunk(one, bs)) for bs in (b"a", b"bc")] == [  #280 (line in Coconut source)
         (b"", 4, (1, b"a")), (b"c", 4, (1, b"b"))]  #281 (line in Coconut source)
     assert pushEndOfInput(one) == Fail(b"", 3, "not enough bytes")  #283 (line in Coconut source)
-# going back to input from several chunks ago
+    # going back to input from several chunks ago
     second = runGetIncremental(  #285 (line in Coconut source)
         (alt)(getByteString(3).__bind__(_coconut_implicit_lambda(lambda _=None: Get.__fail__("no"))), getByteString(4)))  #286 (line in Coconut source)
     assert done(pushChunks(second, [b"a", b"b", b"c", b"d"])) == (b"", 4, b"abcd")  #288 (line in Coconut source)
@@ -444,7 +449,7 @@ size = lambda n: n.to_bytes(8, "big")  #324 (line in Coconut source)
 def test_binary_format() -> None:  #327 (line in Coconut source)
     assert (  #328 (line in Coconut source)
         Bin.encode(5) == b"\0" + b"\0\0\0\x05" and Bin.encode(-1) == b"\0" + b"\xff" * 4)  #329 (line in Coconut source)
-# a bigger Integer is its sign and its bytes, the lowest first
+    # a bigger Integer is its sign and its bytes, the lowest first
     assert Bin.encode(2**32) == b"\x01\x01" + size(5) + b"\0\0\0\0\x01"  #332 (line in Coconut source)
     assert Bin.encode(-(2**32)) == b"\x01\xff" + size(5) + b"\0\0\0\0\x01"  #333 (line in Coconut source)
     assert (  #334 (line in Coconut source)
@@ -463,7 +468,7 @@ def test_binary_format() -> None:  #327 (line in Coconut source)
     assert (  #351 (line in Coconut source)
         Bin.encode(Right(True)) == b"\x01\x01"  #352 (line in Coconut source)
         and Bin.encode({Word8(2): True, Word8(1): False}) == size(2) + b"\x01\0\x02\x01")  #353 (line in Coconut source)
-# 1.5 == 6755399441055744 * 2**-52
+    # 1.5 == 6755399441055744 * 2**-52
     assert Bin.encode(1.5) == Bin.encode(6755399441055744) + (-52).to_bytes(  #356 (line in Coconut source)
         8, "big", signed=True)  #357 (line in Coconut source)
 
@@ -471,7 +476,7 @@ def test_binary_format() -> None:  #327 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_binary_format)  #327 (line in Coconut source)
 
 
-class Point(_coconut.typing.NamedTuple("Point", [("x", 'Word8'), ("y", 'Word8')])):  #361 (line in Coconut source)
+class Point(_coconut.NamedTuple("Point", [("x", 'Word8'), ("y", 'Word8')])):  #361 (line in Coconut source)
     __slots__ = ()  #361 (line in Coconut source)
     _coconut_is_data = True  #361 (line in Coconut source)
     __match_args__ = ('x', 'y')  #361 (line in Coconut source)
@@ -480,9 +485,9 @@ class Point(_coconut.typing.NamedTuple("Point", [("x", 'Word8'), ("y", 'Word8')]
     def __rmul__(self, other): return _coconut.NotImplemented  #361 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #361 (line in Coconut source)
     def __eq__(self, other):  #361 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #361 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #361 (line in Coconut source)
     def __hash__(self):  #361 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #361 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #361 (line in Coconut source)
     if not TYPE_CHECKING:  #361 (line in Coconut source)
         x: Word8  #361 (line in Coconut source)
         y: Word8  #361 (line in Coconut source)
@@ -503,8 +508,8 @@ class _coconut_union_Shape(_coconut.union_base):  #364 (line in Coconut source)
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Shape]]'  #364 (line in Coconut source)
     else:  #364 (line in Coconut source)
         _coconut_union_variants = ('Circle', 'Polygon', 'NoShape')  #364 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('Shape'))(_coconut_union_Shape)  #364 (line in Coconut source)
-class Circle(_coconut_union_Shape, _coconut.typing.NamedTuple("Circle", [("center", 'Point'), ("radius", 'float')]), _coconut.union_variant):  #365 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_Shape = _coconut.class_named(_coconut_py_str('Shape'))(_coconut_union_Shape)  #364 (line in Coconut source)
+class Circle(_coconut_union_Shape, _coconut.NamedTuple("Circle", [("center", 'Point'), ("radius", 'float')]), _coconut.union_variant):  #365 (line in Coconut source)
     __slots__ = ()  #365 (line in Coconut source)
     _coconut_is_data = True  #365 (line in Coconut source)
     __match_args__ = ('center', 'radius')  #365 (line in Coconut source)
@@ -513,9 +518,9 @@ class Circle(_coconut_union_Shape, _coconut.typing.NamedTuple("Circle", [("cente
     def __rmul__(self, other): return _coconut.NotImplemented  #365 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #365 (line in Coconut source)
     def __eq__(self, other):  #365 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #365 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #365 (line in Coconut source)
     def __hash__(self):  #365 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #365 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #365 (line in Coconut source)
     if not TYPE_CHECKING:  #365 (line in Coconut source)
         center: Point  #365 (line in Coconut source)
         radius: float  #365 (line in Coconut source)
@@ -527,7 +532,7 @@ class Circle(_coconut_union_Shape, _coconut.typing.NamedTuple("Circle", [("cente
         if _coconut.namedtuple_fields_use_overrides: (center, radius,) = _coconut.data_field_getters(2)  #365 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #365 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('center', 'radius'))  #365 (line in Coconut source)
-class Polygon(_coconut_union_Shape, _coconut.typing.NamedTuple("Polygon", [("points", 'T.List[Point]'), ("name", 'Maybe[str]')]), _coconut.union_variant):  #366 (line in Coconut source)
+class Polygon(_coconut_union_Shape, _coconut.NamedTuple("Polygon", [("points", 'T.List[Point]'), ("name", 'Maybe[str]')]), _coconut.union_variant):  #366 (line in Coconut source)
     __slots__ = ()  #366 (line in Coconut source)
     _coconut_is_data = True  #366 (line in Coconut source)
     __match_args__ = ('points', 'name')  #366 (line in Coconut source)
@@ -536,9 +541,9 @@ class Polygon(_coconut_union_Shape, _coconut.typing.NamedTuple("Polygon", [("poi
     def __rmul__(self, other): return _coconut.NotImplemented  #366 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #366 (line in Coconut source)
     def __eq__(self, other):  #366 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #366 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #366 (line in Coconut source)
     def __hash__(self):  #366 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #366 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #366 (line in Coconut source)
     if not TYPE_CHECKING:  #366 (line in Coconut source)
         points: T.List[Point]  #366 (line in Coconut source)
         name: Maybe[str]  #366 (line in Coconut source)
@@ -559,9 +564,9 @@ class NoShape(_coconut_union_Shape, _coconut.collections.namedtuple("NoShape", (
     def __rmul__(self, other): return _coconut.NotImplemented  #367 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #367 (line in Coconut source)
     def __eq__(self, other):  #367 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #367 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #367 (line in Coconut source)
     def __hash__(self):  #367 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #367 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #367 (line in Coconut source)
     if not TYPE_CHECKING:  #367 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #367 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #367 (line in Coconut source)
@@ -614,7 +619,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #373 (
 
 
 def test_binary_round_trips() -> None:  #400 (line in Coconut source)
-# (without its type, a tuple is a Haskell tuple, whose size isn't encoded)
+    # (without its type, a tuple is a Haskell tuple, whose size isn't encoded)
     untyped = [(tp, x) for tp, x in values if tp != T.Tuple[int, ...]]  #402 (line in Coconut source)
     assert [Bin.decode(tp, Bin.encode(x)) for tp, x in untyped] == [  #403 (line in Coconut source)
         x for _, x in untyped]  #404 (line in Coconut source)
@@ -626,7 +631,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_binary_round_trips)  #400 
 
 
 def test_binary_of_data_types() -> None:  #411 (line in Coconut source)
-# a field is encoded as the type it's annotated with, and a union's variant is numbered
+    # a field is encoded as the type it's annotated with, and a union's variant is numbered
     one: T.Any = 1  #413 (line in Coconut source)
     assert (  #414 (line in Coconut source)
         Bin.encode(Point(one, Word8(2)))  #415 (line in Coconut source)
@@ -696,7 +701,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_binary_files)  #453 (line 
 
 
 def test_text_gaps() -> None:  #469 (line in Coconut source)
-# the examples in Data.Text's documentation
+    # the examples in Data.Text's documentation
     counting = lambda step: (lambda c: State(lambda i: (ord(c) == i, i + step)))  #471 (line in Coconut source)
     assert runState(Tx.spanM(counting(1), "abcefg"), 97) == (("abc", "efg"), 101)  #472 (line in Coconut source)
     assert runState(Tx.spanEndM(counting(-1), "tuvxyz"), 122) == (("tuv", "xyz"), 118)  #473 (line in Coconut source)
@@ -750,7 +755,7 @@ def test_streaming_utf8() -> None:  #520 (line in Coconut source)
     second = first.more(whole[5:8])  #524 (line in Coconut source)
     assert (second.text, second.undecoded, second.more(whole[8:]).text) == (  #525 (line in Coconut source)
         "\u3042", b"\xf0\x9f", "\U0001f600z")  #526 (line in Coconut source)
-# every way to split the input gives the same text
+    # every way to split the input gives the same text
     halves = [(TE.streamDecodeUtf8(whole[:n]), whole[n:]) for n in range(len(whole) + 1)]  #529 (line in Coconut source)
     assert all((d.text + d.more(rest).text == whole.decode("utf-8") for d, rest in halves))  #530 (line in Coconut source)
     assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: TE.streamDecodeUtf8(b"\xff"))), TEE.UnicodeException)  #531 (line in Coconut source)

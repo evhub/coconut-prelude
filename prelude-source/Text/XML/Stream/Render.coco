@@ -89,6 +89,7 @@ data Attributes(attributes: _Attributes):
     data Attributes
     -- some attributes, made by attr, that go together with (<>)
     """
+
     def __mappend__(self, other: Attributes) -> Attributes = Attributes(
         (*self.attributes, *other.attributes)
     )

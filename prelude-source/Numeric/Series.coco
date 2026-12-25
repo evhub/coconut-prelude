@@ -36,6 +36,7 @@ data \Sequence[A](start: T.Any, step: T.Any -> (A; T.Any)):
     def __truediv__(self, other: T.Any) -> Sequence[T.Any] = _zipped((/), self, other)
     def __rtruediv__(self, other: T.Any) -> Sequence[T.Any] = _zipped((/), other, self)
     def __neg__(self) -> Sequence[T.Any] = self.__fmap__((-))
+
     def __abs__(self) -> Sequence[T.Any] = self.__fmap__(
         def (x: T.Any) -> T.Any => abs(x)
     )

@@ -21,6 +21,7 @@ data WeibullDistribution(wdShape: float, wdLambda: float) from ContDistr:
     """
     data WeibullDistribution = WD {wdShape :: Double, wdLambda :: Double}
     """
+
     def __cumulative__(self, x: float) -> float = (
         0.0 if x < 0 else -expm1(-(x / self.wdLambda) ** self.wdShape)
     )

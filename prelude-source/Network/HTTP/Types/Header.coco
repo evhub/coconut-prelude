@@ -157,14 +157,18 @@ case def _range:
     case(start, rest if not rest.startswith(b"-")) = nothing
     case(start, rest) =
         match readInteger(rest[1:]):
-            case Just((end, after)) if end >= start = Just((ByteRangeFromTo(start, end), after))
+            case Just((end, after)) if end >= start = Just(
+                (ByteRangeFromTo(start, end), after)
+            )
             case _ = Just((ByteRangeFrom(start), rest[1:]))
 
 
 def _ranges(s: bytes, done: ByteRange[]) -> Maybe[ByteRanges] =
     match readInteger(s) `bind` (found => _range(*found)):
         case Just((byte_range, b"")) = Just([*done, byte_range])
-        case Just((byte_range, rest)) if rest.startswith(b",") = _ranges(rest[1:], [*done, byte_range])
+        case Just((byte_range, rest)) if rest.startswith(b",") = _ranges(
+            rest[1:], [*done, byte_range]
+        )
         case _ = nothing
 
 

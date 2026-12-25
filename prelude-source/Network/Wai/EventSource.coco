@@ -24,11 +24,13 @@ union ServerEvent:
         | CloseEvent
     -- here, with bytes in place of the Builders
     """
+
     data ServerEvent_(
         eventName: Maybe[bytes] = nothing,
         eventId: Maybe[bytes] = nothing,
         eventData: bytes[] = [],
     )
+
     data CommentEvent(eventComment: bytes)
     data RetryEvent(eventRetry: int)
     data CloseEvent()

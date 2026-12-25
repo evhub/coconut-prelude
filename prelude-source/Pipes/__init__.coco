@@ -558,7 +558,8 @@ def toListT(xs: T.Any) -> ListT[T.Any] =
     match xs:
         case ListT(_) = xs
         case MaybeT(_) = ListT(
-            _Action(runMaybeT(xs)) `bind` (m => yield_(m.x) if m `isinstance` Just else _Return(()))
+            _Action(runMaybeT(xs))
+            `bind` (m => yield_(m.x) if m `isinstance` Just else _Return(()))
         )
         case _ = xs `asTypeOf` _emptyListT
 

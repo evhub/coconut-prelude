@@ -371,7 +371,9 @@ async def _render(
     room = min((b - a for a, b in zip(places, places[1:])), default=p.singleton_width)
     size = match p.spacing:
         case BarsFixWidth(width) = width
-        case BarsFixGap(gap, least) = max(room - gap, least) / (widest if p.style == BarsClustered() and widest else 1)
+        case BarsFixGap(gap, least) = max(room - gap, least) / (
+            widest if p.style == BarsClustered() and widest else 1
+        )
     drawn = [
         (k, bar) for k, vs in groups for bar in _bars(p, reference, size, widest, vs)
     ]

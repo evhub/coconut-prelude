@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x280e3926
+# __coconut_hash__ = 0xb22136ff
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../../prelude-source/Data/OpenApi/Schema/Validation.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -43,8 +43,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-3])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -58,7 +63,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -96,7 +101,7 @@ else:  #11 (line in Coconut source)
     try:  #11 (line in Coconut source)
         T = _coconut.typing  #11 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #11 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #11 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #11 (line in Coconut source)
 from fractions import Fraction as _Fraction  #12 (line in Coconut source)
 
 from prelude.base.types import Maybe  #14 (line in Coconut source)
@@ -248,7 +253,7 @@ def validateJSONWithPatternChecker(  #118 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(validateJSONWithPatternChecker)  #118 (line in Coconut source)
 
 
-class Config(_coconut.typing.NamedTuple("Config", [("configPatternChecker", '_Checker'), ("configDefinitions", 'Definitions[Schema]')])):  #130 (line in Coconut source)
+class Config(_coconut.NamedTuple("Config", [("configPatternChecker", '_Checker'), ("configDefinitions", 'Definitions[Schema]')])):  #130 (line in Coconut source)
     """
     data Config = Config {configPatternChecker :: Pattern -> Text -> Bool, configDefinitions :: Definitions Schema}
     """  #136 (line in Coconut source)
@@ -262,9 +267,9 @@ class Config(_coconut.typing.NamedTuple("Config", [("configPatternChecker", '_Ch
     def __rmul__(self, other): return _coconut.NotImplemented  #130 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #130 (line in Coconut source)
     def __eq__(self, other):  #130 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #130 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #130 (line in Coconut source)
     def __hash__(self):  #130 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #130 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #130 (line in Coconut source)
     if not TYPE_CHECKING:  #130 (line in Coconut source)
         configPatternChecker: _Checker  #130 (line in Coconut source)
         configDefinitions: Definitions[Schema]  #130 (line in Coconut source)
@@ -346,7 +351,7 @@ else:  #142 (line in Coconut source)
                             _coconut_tre_check_0 = _errors is _coconut_recursive_func_0  #145 (line in Coconut source)
                         except _coconut.NameError:  #145 (line in Coconut source)
                             _coconut_tre_check_0 = False  #145 (line in Coconut source)
-                        if _coconut_tre_check_0:  #145 (line in Coconut source)
+                        if not TYPE_CHECKING and _coconut_tre_check_0:  #145 (line in Coconut source)
                             (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(config, config.configDefinitions[name], value)  #145 (line in Coconut source)
                             continue  #145 (line in Coconut source)
                         else:  #145 (line in Coconut source)
@@ -891,6 +896,7 @@ def _object_errors(  #295 (line in Coconut source)
         ) for name in schema.required)),  #312 (line in Coconut source)
         lambda: (  #313 (line in Coconut source)
         error for key, x in items.items()  #314 (line in Coconut source)
+        # (null is fine for something that needn't be there)
         if x != Null() or key in schema.required  #316 (line in Coconut source)
         for error in _property_errors(config, schema, key, x)))))  #317 (line in Coconut source)
 
@@ -917,154 +923,155 @@ def _discriminated(  #321 (line in Coconut source)
     if _coconut_case_match_check_0:  #327 (line in Coconut source)
         name = _coconut_match_set_name_name  #327 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #327 (line in Coconut source)
-        return _coconut_tail_call_of(_errors)(config, Ref(by.mapping.get(name, name)), Object(items))  #327 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #328 (line in Coconut source)
-        if TYPE_CHECKING:  #328 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #328 (line in Coconut source)
-        if _coconut_case_match_to_0 is None:  #328 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #328 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #328 (line in Coconut source)
-            return [f"discriminator property {by.propertyName!r} is missing",]  #328 (line in Coconut source)
-    if TYPE_CHECKING:  #329 (line in Coconut source)
-        other = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #329 (line in Coconut source)
-        try: assert not _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(String, 1)[0] or String) and _coconut_case_match_to_0 is not None  #329 (line in Coconut source)
-        finally: pass  #329 (line in Coconut source)
-    other = _coconut_case_match_to_0  #329 (line in Coconut source)
-    return [f"failed to parse discriminator property {by.propertyName!r}: {_show(other)}",]  #329 (line in Coconut source)
+        return _coconut_tail_call_of(_errors)(  #327 (line in Coconut source)
+            config, Ref(by.mapping.get(name, name)), Object(items))  #328 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #330 (line in Coconut source)
+        if TYPE_CHECKING:  #330 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #330 (line in Coconut source)
+        if _coconut_case_match_to_0 is None:  #330 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #330 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #330 (line in Coconut source)
+            return [f"discriminator property {by.propertyName!r} is missing",]  #330 (line in Coconut source)
+    if TYPE_CHECKING:  #331 (line in Coconut source)
+        other = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #331 (line in Coconut source)
+        try: assert not _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(String, 1)[0] or String) and _coconut_case_match_to_0 is not None  #331 (line in Coconut source)
+        finally: pass  #331 (line in Coconut source)
+    other = _coconut_case_match_to_0  #331 (line in Coconut source)
+    return [f"failed to parse discriminator property {by.propertyName!r}: {_show(other)}",]  #332 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_discriminated)  #321 (line in Coconut source)
 
 
-@_coconut_tco  #332 (line in Coconut source)
-def _property_errors(config: Config, schema: Schema, key: str, x: Value) -> _coconut.typing.Iterable[str]:  #332 (line in Coconut source)
-    if key in schema.properties:  #333 (line in Coconut source)
-        return _coconut_tail_call_of(_errors)(config, schema.properties[key], x)  #333 (line in Coconut source)
-    return _coconut_tail_call_of(_additional_errors)(config,  #333 (line in Coconut source)
-        ((True if _is_anything(schema) else None) if (__coconut_none_coalesce_0__ := schema.additionalProperties) is None else __coconut_none_coalesce_0__),  #335 (line in Coconut source)
-        key,  #336 (line in Coconut source)
-        x)  #337 (line in Coconut source)
+@_coconut_tco  #336 (line in Coconut source)
+def _property_errors(config: Config, schema: Schema, key: str, x: Value) -> _coconut.typing.Iterable[str]:  #336 (line in Coconut source)
+    if key in schema.properties:  #337 (line in Coconut source)
+        return _coconut_tail_call_of(_errors)(config, schema.properties[key], x)  #337 (line in Coconut source)
+    return _coconut_tail_call_of(_additional_errors)(config,  #337 (line in Coconut source)
+        ((True if _is_anything(schema) else None) if (__coconut_none_coalesce_0__ := schema.additionalProperties) is None else __coconut_none_coalesce_0__),  #339 (line in Coconut source)
+        key,  #340 (line in Coconut source)
+        x)  #341 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_property_errors)  #332 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_property_errors)  #336 (line in Coconut source)
 
 
-def _is_anything(schema: Schema) -> bool:  #341 (line in Coconut source)
-    return schema.type_ is None and not schema.properties  #341 (line in Coconut source)
+def _is_anything(schema: Schema) -> bool:  #345 (line in Coconut source)
+    return schema.type_ is None and not schema.properties  #345 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_anything)  #341 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_anything)  #345 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #344 (line in Coconut source)
-    @_coconut_tco  #344 (line in Coconut source)
-    def _additional_errors(config: Config, allowed: T.Any, key: str, x: Value) -> _coconut.typing.Iterable[str]:  #344 (line in Coconut source)
+if TYPE_CHECKING:  #348 (line in Coconut source)
+    @_coconut_tco  #348 (line in Coconut source)
+    def _additional_errors(config: Config, allowed: T.Any, key: str, x: Value) -> _coconut.typing.Iterable[str]:  #348 (line in Coconut source)
 
-        if _coconut.isinstance(allowed, _coconut.bool) and allowed is True:  #346 (line in Coconut source)
-            return []  #346 (line in Coconut source)
-        if _coconut.isinstance(allowed, _coconut.bool) and allowed is False:  #348 (line in Coconut source)
-            return [f"additionalProperties=false but extra property {key!r} found",]  #348 (line in Coconut source)
-        if allowed is None:  #351 (line in Coconut source)
-            return [f"property {key!r} is found in JSON value, but it is not mentioned in the schema",]  #351 (line in Coconut source)
-        schema = allowed  #353 (line in Coconut source)
-        return _errors(config, T.cast(Schema, schema), x)  #353 (line in Coconut source)
+        if _coconut.isinstance(allowed, _coconut.bool) and allowed is True:  #350 (line in Coconut source)
+            return []  #350 (line in Coconut source)
+        if _coconut.isinstance(allowed, _coconut.bool) and allowed is False:  #352 (line in Coconut source)
+            return [f"additionalProperties=false but extra property {key!r} found",]  #352 (line in Coconut source)
+        if allowed is None:  #355 (line in Coconut source)
+            return [f"property {key!r} is found in JSON value, but it is not mentioned in the schema",]  #355 (line in Coconut source)
+        schema = allowed  #357 (line in Coconut source)
+        return _errors(config, T.cast(Schema, schema), x)  #357 (line in Coconut source)
 
 
-else:  #344 (line in Coconut source)
-    @_coconut_tco  #344 (line in Coconut source)
-    @_coconut_match_params('2 config, allowed, key, x', {"config": 'Config', "allowed": 'T.Any', "key": 'str', "x": 'Value', "return": '_coconut.typing.Iterable[str]'})  #344 (line in Coconut source)
-    def _additional_errors(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #344 (line in Coconut source)
+else:  #348 (line in Coconut source)
+    @_coconut_tco  #348 (line in Coconut source)
+    @_coconut_match_params('2 config, allowed, key, x', {"config": 'Config', "allowed": 'T.Any', "key": 'str', "x": 'Value', "return": '_coconut.typing.Iterable[str]'})  #348 (line in Coconut source)
+    def _additional_errors(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #348 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #344 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #344 (line in Coconut source)
+        _coconut_match_check_3 = False  # type: _coconut.bool  #348 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #348 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #344 (line in Coconut source)
-        if not _coconut_match_check_3:  #346 (line in Coconut source)
-            if _coconut_match_args_len == 4:  #346 (line in Coconut source)
-                if _coconut_match_args[1] is True:  #346 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #346 (line in Coconut source)
-                        _coconut_match_check_3 = True  #346 (line in Coconut source)
-            if _coconut_match_check_3:  #346 (line in Coconut source)
-
-                return []  #346 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #347 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("key" not in _coconut_match_kwargs):  #347 (line in Coconut source)
-                if _coconut_match_args[1] is False:  #347 (line in Coconut source)
-                    _coconut_match_set_name_key = _coconut_match_args[2]  #347 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #347 (line in Coconut source)
-                        _coconut_match_check_3 = True  #347 (line in Coconut source)
-            if _coconut_match_check_3:  #347 (line in Coconut source)
-                key = _coconut_match_set_name_key  #347 (line in Coconut source)
-
-                return [f"additionalProperties=false but extra property {key!r} found",]  #348 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #348 (line in Coconut source)
         if not _coconut_match_check_3:  #350 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("key" not in _coconut_match_kwargs):  #350 (line in Coconut source)
-                if _coconut_match_args[1] is None:  #350 (line in Coconut source)
-                    _coconut_match_set_name_key = _coconut_match_args[2]  #350 (line in Coconut source)
+            if _coconut_match_args_len == 4:  #350 (line in Coconut source)
+                if _coconut_match_args[1] is True:  #350 (line in Coconut source)
                     if not _coconut_match_kwargs:  #350 (line in Coconut source)
                         _coconut_match_check_3 = True  #350 (line in Coconut source)
             if _coconut_match_check_3:  #350 (line in Coconut source)
-                key = _coconut_match_set_name_key  #350 (line in Coconut source)
 
-                return [f"property {key!r} is found in JSON value, but it is not mentioned in the schema",]  #351 (line in Coconut source)
+                return []  #350 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #353 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (3 <= _coconut_match_args_len <= 4) and ("config" not in _coconut_match_kwargs) and ("schema" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 3) != ("x" in _coconut_match_kwargs)):  #353 (line in Coconut source)
-                _coconut_match_set_name_config = _coconut_match_args[0]  #353 (line in Coconut source)
-                _coconut_match_set_name_schema = _coconut_match_args[1]  #353 (line in Coconut source)
-                _coconut_match_temp_47 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("x")  #353 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_47  #353 (line in Coconut source)
-                if not _coconut_match_kwargs:  #353 (line in Coconut source)
-                    _coconut_match_check_3 = True  #353 (line in Coconut source)
-            if _coconut_match_check_3:  #353 (line in Coconut source)
-                config = _coconut_match_set_name_config  #353 (line in Coconut source)
-                schema = _coconut_match_set_name_schema  #353 (line in Coconut source)
-                x = _coconut_match_set_name_x  #353 (line in Coconut source)
+        if not _coconut_match_check_3:  #351 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("key" not in _coconut_match_kwargs):  #351 (line in Coconut source)
+                if _coconut_match_args[1] is False:  #351 (line in Coconut source)
+                    _coconut_match_set_name_key = _coconut_match_args[2]  #351 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #351 (line in Coconut source)
+                        _coconut_match_check_3 = True  #351 (line in Coconut source)
+            if _coconut_match_check_3:  #351 (line in Coconut source)
+                key = _coconut_match_set_name_key  #351 (line in Coconut source)
 
-                return _coconut_tail_call_of(_errors)(config, T.cast(Schema, schema), x)  #353 (line in Coconut source)
+                return [f"additionalProperties=false but extra property {key!r} found",]  #352 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #354 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("key" not in _coconut_match_kwargs):  #354 (line in Coconut source)
+                if _coconut_match_args[1] is None:  #354 (line in Coconut source)
+                    _coconut_match_set_name_key = _coconut_match_args[2]  #354 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #354 (line in Coconut source)
+                        _coconut_match_check_3 = True  #354 (line in Coconut source)
+            if _coconut_match_check_3:  #354 (line in Coconut source)
+                key = _coconut_match_set_name_key  #354 (line in Coconut source)
+
+                return [f"property {key!r} is found in JSON value, but it is not mentioned in the schema",]  #355 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #357 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (3 <= _coconut_match_args_len <= 4) and ("config" not in _coconut_match_kwargs) and ("schema" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 3) != ("x" in _coconut_match_kwargs)):  #357 (line in Coconut source)
+                _coconut_match_set_name_config = _coconut_match_args[0]  #357 (line in Coconut source)
+                _coconut_match_set_name_schema = _coconut_match_args[1]  #357 (line in Coconut source)
+                _coconut_match_temp_47 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("x")  #357 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_47  #357 (line in Coconut source)
+                if not _coconut_match_kwargs:  #357 (line in Coconut source)
+                    _coconut_match_check_3 = True  #357 (line in Coconut source)
+            if _coconut_match_check_3:  #357 (line in Coconut source)
+                config = _coconut_match_set_name_config  #357 (line in Coconut source)
+                schema = _coconut_match_set_name_schema  #357 (line in Coconut source)
+                x = _coconut_match_set_name_x  #357 (line in Coconut source)
+
+                return _coconut_tail_call_of(_errors)(config, T.cast(Schema, schema), x)  #357 (line in Coconut source)
 
 
 
-        if _coconut_match_check_3 is False:  #344 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _additional_errors', _coconut_match_args, _coconut_match_kwargs)  #344 (line in Coconut source)
+        if _coconut_match_check_3 is False:  #348 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _additional_errors', _coconut_match_args, _coconut_match_kwargs)  #348 (line in Coconut source)
 
 
 
 
-def inferSchemaTypes(schema: Schema) -> _coconut.typing.Sequence[OpenApiType]:  #356 (line in Coconut source)
+def inferSchemaTypes(schema: Schema) -> _coconut.typing.Sequence[OpenApiType]:  #360 (line in Coconut source)
     """
     inferSchemaTypes :: Schema -> [OpenApiType]
     -- what a schema without a type could be of, from what else it has
-    """  #360 (line in Coconut source)
-    return [tp for tp, names in (  #361 (line in Coconut source)
-        (OpenApiArray(), ("items", "maxItems", "minItems", "uniqueItems")), (  #362 (line in Coconut source)
-            OpenApiInteger(), (  #364 (line in Coconut source)
-                "exclusiveMaximum",  #366 (line in Coconut source)
-                "exclusiveMinimum",  #367 (line in Coconut source)
-                "maximum_",  #368 (line in Coconut source)
-                "minimum_",  #369 (line in Coconut source)
-                "multipleOf")),  #370 (line in Coconut source)
-        (OpenApiString(), ("maxLength", "minLength", "pattern")), (  #373 (line in Coconut source)
-            OpenApiObject(), (  #375 (line in Coconut source)
-                "additionalProperties",  #377 (line in Coconut source)
-                "maxProperties",  #378 (line in Coconut source)
-                "minProperties",  #379 (line in Coconut source)
-                "properties",  #380 (line in Coconut source)
-                "required"))  #381 (line in Coconut source)
-        ) if any((getattr(schema, name) != Schema._field_defaults[name] for name in names))]  #384 (line in Coconut source)
+    """  #364 (line in Coconut source)
+    return [tp for tp, names in (  #365 (line in Coconut source)
+        (OpenApiArray(), ("items", "maxItems", "minItems", "uniqueItems")), (  #366 (line in Coconut source)
+            OpenApiInteger(), (  #368 (line in Coconut source)
+                "exclusiveMaximum",  #370 (line in Coconut source)
+                "exclusiveMinimum",  #371 (line in Coconut source)
+                "maximum_",  #372 (line in Coconut source)
+                "minimum_",  #373 (line in Coconut source)
+                "multipleOf")),  #374 (line in Coconut source)
+        (OpenApiString(), ("maxLength", "minLength", "pattern")), (  #377 (line in Coconut source)
+            OpenApiObject(), (  #379 (line in Coconut source)
+                "additionalProperties",  #381 (line in Coconut source)
+                "maxProperties",  #382 (line in Coconut source)
+                "minProperties",  #383 (line in Coconut source)
+                "properties",  #384 (line in Coconut source)
+                "required"))  #385 (line in Coconut source)
+        ) if any((getattr(schema, name) != Schema._field_defaults[name] for name in names))]  #388 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inferSchemaTypes)  #356 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inferSchemaTypes)  #360 (line in Coconut source)
 
 
-__all__ = [  #387 (line in Coconut source)
-    "ValidationError",  #388 (line in Coconut source)
-    "validateToJSON",  #389 (line in Coconut source)
-    "validateToJSONWithPatternChecker",  #390 (line in Coconut source)
-    "validatePrettyToJSON",  #391 (line in Coconut source)
-    "renderValidationErrors",  #392 (line in Coconut source)
-    "validateJSON",  #393 (line in Coconut source)
-    "validateJSONWithPatternChecker",  #394 (line in Coconut source)
-    "inferSchemaTypes"]  #395 (line in Coconut source)
+__all__ = [  #391 (line in Coconut source)
+    "ValidationError",  #392 (line in Coconut source)
+    "validateToJSON",  #393 (line in Coconut source)
+    "validateToJSONWithPatternChecker",  #394 (line in Coconut source)
+    "validatePrettyToJSON",  #395 (line in Coconut source)
+    "renderValidationErrors",  #396 (line in Coconut source)
+    "validateJSON",  #397 (line in Coconut source)
+    "validateJSONWithPatternChecker",  #398 (line in Coconut source)
+    "inferSchemaTypes"]  #399 (line in Coconut source)

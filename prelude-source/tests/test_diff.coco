@@ -29,13 +29,22 @@ def test_diff():
 def test_diff_is_shortest():
     rng = random.Random(0)
     cases = [
-        ([rng.randrange(3) for _ in range(rng.randrange(9))], [rng.randrange(3) for _ in range(rng.randrange(9))])
+        (
+            [rng.randrange(3) for _ in range(rng.randrange(9))],
+            [rng.randrange(3) for _ in range(rng.randrange(9))],
+        )
         for _ in range(200)
     ]
     diffs = [getDiff(xs, ys) for xs, ys in cases]
-    assert [[d.first for d in diff if not d `isinstance` Second] for diff in diffs] == [xs for xs, _ in cases]
-    assert [[d.second for d in diff if not d `isinstance` First] for diff in diffs] == [ys for _, ys in cases]
-    assert [len([d for d in diff if d `isinstance` Both]) for diff in diffs] == [_common(xs, ys) for xs, ys in cases]
+    assert [[d.first for d in diff if not d `isinstance` Second] for diff in diffs] == [
+        xs for xs, _ in cases
+    ]
+    assert [[d.second for d in diff if not d `isinstance` First] for diff in diffs] == [
+        ys for _, ys in cases
+    ]
+    assert [len([d for d in diff if d `isinstance` Both]) for diff in diffs] == [
+        _common(xs, ys) for xs, ys in cases
+    ]
 
 
 case def _common:

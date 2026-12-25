@@ -205,11 +205,13 @@ type _Got = T.Any  # a linked list of the results of a line's steps so far, the 
 
 union Results:
     """Results that are only worked out when they're needed, and then kept in found."""
+
     data _Parts(
         parts: T.List[(_Line; _Got)],
         found: T.List[T.List[T.Any]],
         begun: T.List[bool],
     )
+
     data _Around(
         inner: Results,
         around: T.Any,

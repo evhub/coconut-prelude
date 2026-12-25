@@ -210,7 +210,9 @@ def _located(
     result: Either[str, T.Any],
 ) -> Either[str, Maybe[T.Any]] =
     match result:
-        case Left(message) = Left(f"Line {value.vLineNo}, in section {_quoted(part.isName)}: {message}")
+        case Left(message) = Left(
+            f"Line {value.vLineNo}, in section {_quoted(part.isName)}: {message}"
+        )
         case Right(x) = Right(Just(x))
 
 

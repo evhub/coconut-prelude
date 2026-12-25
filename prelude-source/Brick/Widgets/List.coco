@@ -158,7 +158,10 @@ def listMoveBy[N, E](amount: int, entries: List[N, E]) -> List[N, E] =
     """listMoveBy :: (Foldable t, Splittable t) => Int -> GenericList n t e -> GenericList n t e"""
     match entries.listSelected:
         case Just(i) = listMoveTo(
-            (i + amount) % max(1, size) if entries.listScrollWrap else max(0, i + amount), entries
+            (i + amount) % max(1, size) if entries.listScrollWrap else max(
+                0, i + amount
+            ),
+            entries,
         )
         case Nothing() = listMoveTo(0 if amount > 0 else max(0, size - 1), entries)
     where:
@@ -215,13 +218,17 @@ def listFindFirst[N, E](p: E -> bool, entries: List[N, E]) -> Maybe[(int; E)] =
 def listSelectedElement[N, E](entries: List[N, E]) -> Maybe[(int; E)] =
     """listSelectedElement :: GenericList n t e -> Maybe (Int, e)"""
     match entries.listSelected:
-        case Just(i) if i < len(entries.listElements) = Just((i, entries.listElements[i]))
+        case Just(i) if i < len(entries.listElements) = Just(
+            (i, entries.listElements[i])
+        )
         case _ = nothing
 
 
 def _on_selected(func: T.Any -> T.Any, entries: List[T.Any, T.Any]) -> T.Any =
     match entries.listSelected:
-        case Just(i) = ix(i)(func)(entries.listElements) |> fmap$(xs => entries._replace(listElements=xs))
+        case Just(i) = ix(i)(func)(entries.listElements) |> fmap$(
+            xs => entries._replace(listElements=xs)
+        )
         case Nothing() = pure(entries)
 
 
@@ -233,7 +240,9 @@ def listModify[N, E](func: E -> E, entries: List[N, E]) -> List[N, E] =
     """listModify :: (e -> e) -> GenericList n t e -> GenericList n t e -- the one that's selected"""
     match listSelectedElement(entries):
         case Just((i, x)) = entries._replace(
-            listElements=(*entries.listElements[:i], func(x), *entries.listElements[i + 1 :])
+            listElements=(
+                *entries.listElements[:i], func(x), *entries.listElements[i + 1 :]
+            )
         )
         case Nothing() = entries
 

@@ -185,6 +185,7 @@ data EntityField[R, A](entity: type[R], name: str):
     data EntityField record typ -- PersonAge is entityFields(Person).age
     -- a field of an entity, for filters and updates
     """
+
     def __showsPrec__(self, d: int) -> str -> str = (
         def (rest: str) -> str => repr(self) + rest
     )
@@ -657,11 +658,13 @@ union Filter[R]:
       | FilterOr [Filter record]
     -- which rows a query is about. In and NotIn have a list of values
     """
+
     data FieldFilter(
         filterField: EntityField[R, T.Any],
         filterValue: T.Any,
         filterFilter: PersistFilter,
     )
+
     data FilterAnd(filters: T.Any)
     data FilterOr(filters: T.Any)
 

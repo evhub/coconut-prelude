@@ -35,6 +35,7 @@ data Trace[A](variables: float[], output: A, probDensity: Log):
     -- a run of a model: the random numbers between 0 and 1 that everything it
     --  drew was made from, its result, and the product of its factors
     """
+
     def __fmap__[B](self, func: A -> B) -> Trace[B] = Trace(
         self.variables, func(self.output), self.probDensity
     )

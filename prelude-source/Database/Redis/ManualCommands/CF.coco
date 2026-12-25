@@ -25,6 +25,7 @@ data CFInfo(
     """
     data CFInfo = CFInfo {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, CFInfo] = record(
         CFInfo,

@@ -413,6 +413,7 @@ data Odd():
     """
     data Odd = Odd
     """
+
     def __validate__(self, x: T.Any) -> Maybe[RefineException] = _check(
         odd(x), self, "Value is not odd."
     )
@@ -422,6 +423,7 @@ data Even():
     """
     data Even = Even
     """
+
     def __validate__(self, x: T.Any) -> Maybe[RefineException] = _check(
         even(x), self, "Value is not even."
     )
@@ -492,6 +494,7 @@ data SizeLessThan(n: int):
     """
     data SizeLessThan n = SizeLessThan
     """
+
     def __validate__(self, x: T.Any) -> Maybe[RefineException] = _sized(
         self, x, (<), "less than"
     )
@@ -501,6 +504,7 @@ data SizeGreaterThan(n: int):
     """
     data SizeGreaterThan n = SizeGreaterThan
     """
+
     def __validate__(self, x: T.Any) -> Maybe[RefineException] = _sized(
         self, x, (>), "greater than"
     )
@@ -510,6 +514,7 @@ data SizeEqualTo(n: int):
     """
     data SizeEqualTo n = SizeEqualTo
     """
+
     def __validate__(self, x: T.Any) -> Maybe[RefineException] = _sized(
         self, x, (==), "equal to"
     )

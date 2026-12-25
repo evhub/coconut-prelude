@@ -531,7 +531,11 @@ def bcompareWithin(
     --  bcompareWithin(2, 3, "first", ...) has to be two or three times slower
     """
     match parseExpr(pattern):
-        case Just(e) = after_(AllSucceed(), And(StringLit(f"{_bcompare_prefix} {low} {high}"), e), benchmark)
+        case Just(e) = after_(
+            AllSucceed(),
+            And(StringLit(f"{_bcompare_prefix} {low} {high}"), e),
+            benchmark,
+        )
         case Nothing() = error(f"Could not parse bcompare pattern {pattern}")
 
 

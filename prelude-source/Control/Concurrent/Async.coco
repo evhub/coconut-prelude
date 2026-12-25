@@ -488,6 +488,7 @@ data Concurrently(runConcurrently) from Wrapper:
     --  Alternative whose (<|>) races them, so that e.g.
     --  traverse(Concurrently ..> ..., xs) runs everything at once
     """
+
     def __fmap__(self, func: T.Any) -> Concurrently = Concurrently(
         fmap(func, self.runConcurrently)
     )
@@ -694,6 +695,7 @@ data ConcurrentlyE(runConcurrentlyE) from Wrapper:
     -- Concurrently for actions that return an Either, whose (<*>) stops
     --  as soon as either side returns a Left
     """
+
     def __fmap__(self, func: T.Any) -> ConcurrentlyE = ConcurrentlyE(
         fmap(fmap$(func), self.runConcurrentlyE)
     )

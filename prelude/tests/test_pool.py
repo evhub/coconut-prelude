@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6e6894fc
+# __coconut_hash__ = 0x39538843
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_pool.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -89,7 +94,7 @@ else:  #4 (line in Coconut source)
     try:  #4 (line in Coconut source)
         T = _coconut.typing  #4 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #4 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #4 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #4 (line in Coconut source)
 
 import pytest  #6 (line in Coconut source)
 
@@ -142,7 +147,7 @@ class Boom(Exception):  #38 (line in Coconut source)
     """What goes wrong in these tests."""  #39 (line in Coconut source)
 
 
-class Counted(_coconut.typing.NamedTuple("Counted", [("pool", 'Pool[int]'), ("createdCount", 'IORef[int]'), ("freedCount", 'IORef[int]')])):  #42 (line in Coconut source)
+class Counted(_coconut.NamedTuple("Counted", [("pool", 'Pool[int]'), ("createdCount", 'IORef[int]'), ("freedCount", 'IORef[int]')])):  #42 (line in Coconut source)
     __slots__ = ()  #42 (line in Coconut source)
     _coconut_is_data = True  #42 (line in Coconut source)
     __match_args__ = ('pool', 'createdCount', 'freedCount')  #42 (line in Coconut source)
@@ -151,9 +156,9 @@ class Counted(_coconut.typing.NamedTuple("Counted", [("pool", 'Pool[int]'), ("cr
     def __rmul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #42 (line in Coconut source)
     def __eq__(self, other):  #42 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #42 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #42 (line in Coconut source)
     def __hash__(self):  #42 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #42 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #42 (line in Coconut source)
     if not TYPE_CHECKING:  #42 (line in Coconut source)
         pool: Pool[int]  #42 (line in Coconut source)
         createdCount: IORef[int]  #42 (line in Coconut source)
@@ -247,7 +252,7 @@ def test_reuse() -> None:  #96 (line in Coconut source)
     assert unIO(readIORef(tp.createdCount)) == 1  #99 (line in Coconut source)
     first, local = unIO(takeResource(tp.pool))  #100 (line in Coconut source)
     second, _ = unIO(takeResource(tp.pool))  #101 (line in Coconut source)
-    assert first != second, _coconut_assert_msg('first != second', 'first', first, 'second', second)  #102 (line in Coconut source)
+    assert first != second, TYPE_CHECKING or _coconut_assert_msg('first != second', 'first', first, 'second', second)  #102 (line in Coconut source)
     unIO(putResource(local, first))  #103 (line in Coconut source)
 
 
@@ -273,7 +278,7 @@ def test_destroying() -> None:  #116 (line in Coconut source)
         unIO(withResource(tp.pool, lambda _: throwIO(Boom())))  #119 (line in Coconut source)
     assert unIO(readIORef(tp.freedCount)) == 1  #120 (line in Coconut source)
     x, local = unIO(takeResource(tp.pool))  #121 (line in Coconut source)
-    assert x == 2, _coconut_assert_msg('x == 2', 'x', x)  #122 (line in Coconut source)
+    assert x == 2, TYPE_CHECKING or _coconut_assert_msg('x == 2', 'x', x)  #122 (line in Coconut source)
     unIO(destroyResource(tp.pool, local, x))  #123 (line in Coconut source)
     assert unIO(readIORef(tp.freedCount)) == 2  #124 (line in Coconut source)
 
@@ -320,7 +325,7 @@ def test_collecting() -> None:  #158 (line in Coconut source)
     unIO(withResource(tp.pool, pure))  #161 (line in Coconut source)
     assert freed() == 0  #162 (line in Coconut source)
     wait_until(lambda: freed() == 1)  #163 (line in Coconut source)
-# it goes on after the cache is empty, and for what isn't old enough the first time
+    # it goes on after the cache is empty, and for what isn't old enough the first time
     first, local = unIO(takeResource(tp.pool))  #165 (line in Coconut source)
     second, other = unIO(takeResource(tp.pool))  #166 (line in Coconut source)
     unIO(putResource(local, first))  #167 (line in Coconut source)
@@ -344,7 +349,7 @@ def test_one_collector() -> None:  #175 (line in Coconut source)
     assert len(collectors()) == 1  #184 (line in Coconut source)
     unIO(destroyAllResources(pool))  #185 (line in Coconut source)
     wait_until(lambda: not collectors())  #186 (line in Coconut source)
-# it starts again with the next one
+    # it starts again with the next one
     unIO(withResource(pool, pure))  #188 (line in Coconut source)
     assert len(collectors()) == 1  #189 (line in Coconut source)
     unIO(destroyAllResources(pool))  #190 (line in Coconut source)
@@ -380,7 +385,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_waking)  #205 (line in Coc
 
 
 def test_giving_up() -> None:  #215 (line in Coconut source)
-# a thread that stops waiting is passed over
+    # a thread that stops waiting is passed over
     tp = unIO(mk_pool(1))  #217 (line in Coconut source)
     x, local = unIO(takeResource(tp.pool))  #218 (line in Coconut source)
     assert unIO(timeout(20000, takeResource(tp.pool))) == nothing  #219 (line in Coconut source)
@@ -408,7 +413,7 @@ def test_creating_fails() -> None:  #227 (line in Coconut source)
     unIO(takeMVar(entered))  #239 (line in Coconut source)
     unIO(forkIO((_coconut_op_U3e_U3e_U3e_U3d)(try_(withResource(pool, pure)), _coconut_partial(putMVar, second))))  #240 (line in Coconut source)
     wait_until(lambda: is_queued(pool))  #241 (line in Coconut source)
-# the second is woken up, to try creating one itself
+    # the second is woken up, to try creating one itself
     unIO(putMVar(gate, ()))  #243 (line in Coconut source)
     assert (isinstance)(unIO(takeMVar(first)), Left)  #244 (line in Coconut source)
     unIO((_coconut_op_U3e_U3e_U3e)(takeMVar(entered), putMVar(gate, ())))  #245 (line in Coconut source)
@@ -430,7 +435,7 @@ def test_introspection() -> None:  #249 (line in Coconut source)
     unIO(putResource(local, new.resource))  #259 (line in Coconut source)
     delayed, _ = unIO(takeMVar(done))  #260 (line in Coconut source)
     assert delayed.acquisition == I.Delayed()  #261 (line in Coconut source)
-    assert delayed.creationTime == nothing, _coconut_assert_msg('delayed.creationTime == nothing', 'delayed.creationTime', delayed.creationTime, 'nothing', nothing)  #262 (line in Coconut source)
+    assert delayed.creationTime == nothing, TYPE_CHECKING or _coconut_assert_msg('delayed.creationTime == nothing', 'delayed.creationTime', delayed.creationTime, 'nothing', nothing)  #262 (line in Coconut source)
     unIO(putResource(local, new.resource))  #263 (line in Coconut source)
     assert unIO(I.withResource(tp.pool, _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.acquisition) if TYPE_CHECKING else _coconut.operator.attrgetter("acquisition")), (pure, 0, False)))) == I.Immediate()  #264 (line in Coconut source)
 
@@ -452,11 +457,11 @@ def test_stress(num: int) -> None:  #268 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(worker, None, lambda: {"int": lambda: int, "IO": lambda: IO, "Unit": lambda: Unit})  #271 (line in Coconut source)
 
 
-    unIO(mapConcurrently_(worker, range(30)))  #277 (line in Coconut source)
-    left = stripes(tp.pool)  #278 (line in Coconut source)
-    assert sum((stripe.available for stripe in left)) == 8  #279 (line in Coconut source)
-    assert sum((len(stripe.cache) for stripe in left)) == unIO(readIORef(tp.createdCount)) - unIO(  #280 (line in Coconut source)
-        readIORef(tp.freedCount))  #281 (line in Coconut source)
-    assert not is_queued(tp.pool)  #283 (line in Coconut source)
+    unIO(mapConcurrently_(worker, range(30)))  #278 (line in Coconut source)
+    left = stripes(tp.pool)  #279 (line in Coconut source)
+    assert sum((stripe.available for stripe in left)) == 8  #280 (line in Coconut source)
+    assert sum((len(stripe.cache) for stripe in left)) == unIO(readIORef(tp.createdCount)) - unIO(  #281 (line in Coconut source)
+        readIORef(tp.freedCount))  #282 (line in Coconut source)
+    assert not is_queued(tp.pool)  #284 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stress)  #267 (line in Coconut source)

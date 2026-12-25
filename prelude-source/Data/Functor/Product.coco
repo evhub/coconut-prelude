@@ -24,6 +24,7 @@ data Pair(left, right) from Monadic[T.Any]:
     -- the product of two Functors (or Applicatives, Monads, Alternatives,
     --  Foldables, or Traversables) is one too
     """
+
     def __fmap__(self, func: T.Any) -> Pair = Pair(
         fmap(func, self.left), fmap(func, self.right)
     )

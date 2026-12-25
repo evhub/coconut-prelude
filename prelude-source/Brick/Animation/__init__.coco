@@ -89,7 +89,9 @@ def renderAnimation[S, N](
     -- the frame that it's at, or something else if it isn't running
     """
     match animation:
-        case Just(Animation(index, _, Clip(frames))) if index < len(frames) = frames[index](state)
+        case Just(Animation(index, _, Clip(frames))) if index < len(frames) = frames[
+            index
+        ](state)
         case _ = fallback(state)
 
 
@@ -110,12 +112,14 @@ data _Running(
 
 union _Request:
     data _Tick(now: Time)
+
     data _Start(
         clip: Clip[T.Any, T.Any],
         milliseconds: int,
         mode: RunMode,
         where_: Traversal,
     )
+
     data _Stop(id: int)
     data _Shutdown()
 

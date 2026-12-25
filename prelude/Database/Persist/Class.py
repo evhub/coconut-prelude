@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x87fe5711
+# __coconut_hash__ = 0x841e9784
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Database/Persist/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -39,8 +39,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -53,8 +58,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, fmap, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -92,7 +100,7 @@ else:  #7 (line in Coconut source)
     try:  #7 (line in Coconut source)
         T = _coconut.typing  #7 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #7 (line in Coconut source)
 
 
 from prelude.base.do_notation import do  #10 (line in Coconut source)
@@ -305,7 +313,7 @@ def getMany(keys: _coconut.typing.Sequence[Key[_coconut_typevar_R_5]]) -> SqlPer
     if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 0):  #177 (line in Coconut source)
         _coconut_case_match_check_0 = True  #177 (line in Coconut source)
     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #177 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [] = withBackend(_ => IO.__pure__(frozendict()))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #177 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case []\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #177 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #177 (line in Coconut source)
         return _coconut_tail_call_of(withBackend)(lambda _: IO.__pure__(frozendict()))  #177 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #178 (line in Coconut source)
@@ -319,7 +327,7 @@ def getMany(keys: _coconut.typing.Sequence[Key[_coconut_typevar_R_5]]) -> SqlPer
         if _coconut_case_match_check_0:  #178 (line in Coconut source)
             key = _coconut_match_set_name_key  #178 (line in Coconut source)
         if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #178 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [key] + _ = selectList(key.entity, [FieldFilter(persistIdField(key.entity), keys, In())], []).__fmap__(\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #178 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [key] + _\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #178 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #178 (line in Coconut source)
             return _coconut_tail_call_of(selectList(key.entity, [FieldFilter(persistIdField(key.entity), keys, In()),], []).__fmap__)(  #178 (line in Coconut source)
                 lambda rows: frozendict(((row.entityKey, row.entityVal) for row in rows)))  #179 (line in Coconut source)
@@ -507,6 +515,7 @@ def _number(sql: _coconut.typing.Callable[[SqlBackend], (_coconut.typing.Tuple[s
     @_coconut_tco  #298 (line in Coconut source)
     def _coconut_lambda_0(row: T.List[PersistValue]) -> Either[str, int]:  #298 (line in Coconut source)
         if (isinstance)(row[0], (PersistInt64, PersistBool)):  #301 (line in Coconut source)
+            # (whether something exists is a number in SQLite, and a bool in PostgreSQL)
             return _coconut_tail_call_of(Right)(int(row[0][0]))  #300 (line in Coconut source)
         return _coconut_tail_call_of(Left)("not a number")  #302 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"T": lambda: T, "PersistValue": lambda: PersistValue, "Either": lambda: Either, "str": lambda: str, "int": lambda: int})  #298 (line in Coconut source)
@@ -684,7 +693,8 @@ def _inserted(conn: SqlBackend, record: _coconut_typevar_R_19) -> IO[Key[_coconu
             first = _coconut_match_set_name_first  #367 (line in Coconut source)
             query = _coconut_match_set_name_query  #367 (line in Coconut source)
         if _coconut_case_match_check_2 is True:  #367 (line in Coconut source)
-            rows = _execute(conn, first, values).__bind__(lambda _: _rows(conn, query, []))  #367 (line in Coconut source)
+            rows = _execute(conn, first, values).__bind__(  #367 (line in Coconut source)
+                lambda _: _rows(conn, query, []))  #368 (line in Coconut source)
         else:  #365 (line in Coconut source)
             if TYPE_CHECKING:  #365 (line in Coconut source)
                 _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #365 (line in Coconut source)
@@ -697,1134 +707,1134 @@ def _inserted(conn: SqlBackend, record: _coconut_typevar_R_19) -> IO[Key[_coconu
             if _coconut_case_match_check_2 is False:  #365 (line in Coconut source)
                 raise _coconut_MatchError('rows = match conn.connInsertSql(definition, sql):', _coconut_case_match_to_2)  #365 (line in Coconut source)
 
-    return _coconut_tail_call_of(rows.__bind__)(lambda found: _key_from(entity, found[0]))  #368 (line in Coconut source)
+    return _coconut_tail_call_of(rows.__bind__)(lambda found: _key_from(entity, found[0]))  #370 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inserted)  #358 (line in Coconut source)
 
 
-_coconut_typevar_R_20 = _coconut.typing.TypeVar("_coconut_typevar_R_20", infer_variance=True)  #371 (line in Coconut source)
+_coconut_typevar_R_20 = _coconut.typing.TypeVar("_coconut_typevar_R_20", infer_variance=True)  #373 (line in Coconut source)
 
-@_coconut_tco  #372 (line in Coconut source)
-def _key_from(entity: type[_coconut_typevar_R_20], row: T.List[PersistValue]) -> IO[Key[_coconut_typevar_R_20]]:  #371 (line in Coconut source)
-    return _coconut_tail_call_of(_parsed)(keyFromValues(entity, row), row)  #372 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_key_from)  #371 (line in Coconut source)
+@_coconut_tco  #374 (line in Coconut source)
+def _key_from(entity: type[_coconut_typevar_R_20], row: T.List[PersistValue]) -> IO[Key[_coconut_typevar_R_20]]:  #373 (line in Coconut source)
+    return _coconut_tail_call_of(_parsed)(keyFromValues(entity, row), row)  #374 (line in Coconut source)
 
 
-_coconut_typevar_R_21 = _coconut.typing.TypeVar("_coconut_typevar_R_21", infer_variance=True)  #375 (line in Coconut source)
-
-@_coconut_tco  #376 (line in Coconut source)
-def _natural_key(record: _coconut_typevar_R_21) -> Key[_coconut_typevar_R_21]:  #375 (line in Coconut source)
-    """The key of a record whose key is some of its fields."""  #376 (line in Coconut source)
-    values: T.Tuple[T.Any, ...] = tuple(  #377 (line in Coconut source)
-        (getattr(record, field.fieldHaskell)  #378 (line in Coconut source)
-        for field in entityDef(type(record)).entityPrimary))  #379 (line in Coconut source)
-    return _coconut_tail_call_of(Key)(type(record), values if len(values) > 1 else next(iter(values)))  #381 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_key_from)  #373 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_natural_key)  #375 (line in Coconut source)
+_coconut_typevar_R_21 = _coconut.typing.TypeVar("_coconut_typevar_R_21", infer_variance=True)  #377 (line in Coconut source)
+
+@_coconut_tco  #378 (line in Coconut source)
+def _natural_key(record: _coconut_typevar_R_21) -> Key[_coconut_typevar_R_21]:  #377 (line in Coconut source)
+    """The key of a record whose key is some of its fields."""  #378 (line in Coconut source)
+    values: T.Tuple[T.Any, ...] = tuple(  #379 (line in Coconut source)
+        (getattr(record, field.fieldHaskell)  #380 (line in Coconut source)
+        for field in entityDef(type(record)).entityPrimary))  #381 (line in Coconut source)
+    return _coconut_tail_call_of(Key)(type(record), values if len(values) > 1 else next(iter(values)))  #383 (line in Coconut source)
 
 
-@_coconut_tco  #384 (line in Coconut source)
-def insert_(record: T.Any) -> SqlPersistT[Unit]:  #384 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_natural_key)  #377 (line in Coconut source)
+
+
+@_coconut_tco  #386 (line in Coconut source)
+def insert_(record: T.Any) -> SqlPersistT[Unit]:  #386 (line in Coconut source)
     """
     insert_ :: record -> ReaderT backend m ()
-    """  #387 (line in Coconut source)
-    return _coconut_tail_call_of(insert(record).__fmap__)(const(()))  #388 (line in Coconut source)
+    """  #389 (line in Coconut source)
+    return _coconut_tail_call_of(insert(record).__fmap__)(const(()))  #390 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert_)  #384 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert_)  #386 (line in Coconut source)
 
 
-_coconut_typevar_R_22 = _coconut.typing.TypeVar("_coconut_typevar_R_22", infer_variance=True)  #391 (line in Coconut source)
+_coconut_typevar_R_22 = _coconut.typing.TypeVar("_coconut_typevar_R_22", infer_variance=True)  #393 (line in Coconut source)
 
-@_coconut_tco  #394 (line in Coconut source)
-def insertMany(records: _coconut.typing.Sequence[_coconut_typevar_R_22]) -> SqlPersistT[T.List[Key[_coconut_typevar_R_22]]]:  #391 (line in Coconut source)
+@_coconut_tco  #396 (line in Coconut source)
+def insertMany(records: _coconut.typing.Sequence[_coconut_typevar_R_22]) -> SqlPersistT[T.List[Key[_coconut_typevar_R_22]]]:  #393 (line in Coconut source)
     """
     insertMany :: [record] -> ReaderT backend m [Key record]
-    """  #394 (line in Coconut source)
-    return _coconut_tail_call_of(withBackend)(lambda conn: mapM(  #395 (line in Coconut source)
-        lambda chunk: _inserted_many(conn, chunk), [  #396 (line in Coconut source)
-            *_chunks(  #398 (line in Coconut source)
-                _rows_at_once(conn, len(entityDef(type(records[0])).entityFields)),  #399 (line in Coconut source)
-                list(records)),]  #400 (line in Coconut source)
-        ).__fmap__(_coconut_base_compose(flatten, (list, 0, False))) if records else IO.__pure__([]))  #403 (line in Coconut source)
+    """  #396 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend)(lambda conn: mapM(  #397 (line in Coconut source)
+        lambda chunk: _inserted_many(conn, chunk), [  #398 (line in Coconut source)
+            *_chunks(  #400 (line in Coconut source)
+                _rows_at_once(conn, len(entityDef(type(records[0])).entityFields)),  #401 (line in Coconut source)
+                list(records)),]  #402 (line in Coconut source)
+        ).__fmap__(_coconut_base_compose(flatten, (list, 0, False))) if records else IO.__pure__([]))  #405 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertMany)  #391 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertMany)  #393 (line in Coconut source)
 
 
-_coconut_typevar_R_23 = _coconut.typing.TypeVar("_coconut_typevar_R_23", infer_variance=True)  #406 (line in Coconut source)
+_coconut_typevar_R_23 = _coconut.typing.TypeVar("_coconut_typevar_R_23", infer_variance=True)  #408 (line in Coconut source)
 
-@_coconut_tco  #407 (line in Coconut source)
-def _inserted_many(conn: SqlBackend, records: T.List[_coconut_typevar_R_23]) -> IO[T.List[Key[_coconut_typevar_R_23]]]:  #406 (line in Coconut source)
-    """In one statement, if the keys can come back in the order of the rows."""  #407 (line in Coconut source)
-    entity: type[_coconut_typevar_R_23] = type(records[0])  #408 (line in Coconut source)
-    definition = entityDef(entity)  #409 (line in Coconut source)
-    fields = definition.entityFields  #410 (line in Coconut source)
-    _coconut_case_match_to_3 = conn.connInsertSql(definition, _insert_sql(conn, definition, fields, len(records)))  #411 (line in Coconut source)
-    _coconut_case_match_check_3 = False  # type: _coconut.bool  #412 (line in Coconut source)
-    if TYPE_CHECKING:  #412 (line in Coconut source)
-        _coconut_match_set_name_sql = _coconut_sentinel  #412 (line in Coconut source)
-        sql = _coconut_sentinel  #412 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_3, ISRSingle):  #412 (line in Coconut source)
-        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_3, ISRSingle, 'ISRSingle', 1)  # type: _coconut_matched_fields  #412 (line in Coconut source)
-        if _coconut_match_temp_4 is not None:  #412 (line in Coconut source)
-            _coconut_match_set_name_sql = _coconut_match_temp_4[0]  #412 (line in Coconut source)
-            _coconut_case_match_check_3 = True  #412 (line in Coconut source)
-    if _coconut_case_match_check_3:  #412 (line in Coconut source)
-        sql = _coconut_match_set_name_sql  #412 (line in Coconut source)
-    if _coconut_case_match_check_3 and not ((fields  #412 (line in Coconut source)
-        and not definition.entityPrimary  #414 (line in Coconut source)
-        and all((type(record) is entity for record in records)))):  #415 (line in Coconut source)
-        _coconut_case_match_check_3 = False  #412 (line in Coconut source)
-    if _coconut_case_match_check_3 is True:  #412 (line in Coconut source)
-        if TYPE_CHECKING:  #412 (line in Coconut source)
-            assert (fields  #413 (line in Coconut source)
-                and not definition.entityPrimary  #414 (line in Coconut source)
-                and all((type(record) is entity for record in records)))  #415 (line in Coconut source)
-        values = (  #417 (line in Coconut source)
-            (list)(  #421 (line in Coconut source)
-            (flatten)(  #420 (line in Coconut source)
-            (map)(toPersistFields, records))))  #419 (line in Coconut source)
-        return _coconut_tail_call_of(_rows(conn, sql, values).__bind__)(_coconut_partial(mapM, _coconut_partial(_key_from, entity)))  #423 (line in Coconut source)
-    if _coconut_case_match_check_3 is False:  #424 (line in Coconut source)
-        return _coconut_tail_call_of(mapM)(_coconut_partial(_inserted, conn), records)  #425 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inserted_many)  #406 (line in Coconut source)
+@_coconut_tco  #409 (line in Coconut source)
+def _inserted_many(conn: SqlBackend, records: T.List[_coconut_typevar_R_23]) -> IO[T.List[Key[_coconut_typevar_R_23]]]:  #408 (line in Coconut source)
+    """In one statement, if the keys can come back in the order of the rows."""  #409 (line in Coconut source)
+    entity: type[_coconut_typevar_R_23] = type(records[0])  #410 (line in Coconut source)
+    definition = entityDef(entity)  #411 (line in Coconut source)
+    fields = definition.entityFields  #412 (line in Coconut source)
+    _coconut_case_match_to_3 = conn.connInsertSql(definition, _insert_sql(conn, definition, fields, len(records)))  #413 (line in Coconut source)
+    _coconut_case_match_check_3 = False  # type: _coconut.bool  #414 (line in Coconut source)
+    if TYPE_CHECKING:  #414 (line in Coconut source)
+        _coconut_match_set_name_sql = _coconut_sentinel  #414 (line in Coconut source)
+        sql = _coconut_sentinel  #414 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_3, ISRSingle):  #414 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_3, ISRSingle, 'ISRSingle', 1)  # type: _coconut_matched_fields  #414 (line in Coconut source)
+        if _coconut_match_temp_4 is not None:  #414 (line in Coconut source)
+            _coconut_match_set_name_sql = _coconut_match_temp_4[0]  #414 (line in Coconut source)
+            _coconut_case_match_check_3 = True  #414 (line in Coconut source)
+    if _coconut_case_match_check_3:  #414 (line in Coconut source)
+        sql = _coconut_match_set_name_sql  #414 (line in Coconut source)
+    if _coconut_case_match_check_3 and not ((fields  #414 (line in Coconut source)
+        and not definition.entityPrimary  #416 (line in Coconut source)
+        and all((type(record) is entity for record in records)))):  #417 (line in Coconut source)
+        _coconut_case_match_check_3 = False  #414 (line in Coconut source)
+    if _coconut_case_match_check_3 is True:  #414 (line in Coconut source)
+        if TYPE_CHECKING:  #414 (line in Coconut source)
+            assert (fields  #415 (line in Coconut source)
+                and not definition.entityPrimary  #416 (line in Coconut source)
+                and all((type(record) is entity for record in records)))  #417 (line in Coconut source)
+        values = (  #419 (line in Coconut source)
+            (list)(  #423 (line in Coconut source)
+            (flatten)(  #422 (line in Coconut source)
+            (map)(toPersistFields, records))))  #421 (line in Coconut source)
+        return _coconut_tail_call_of(_rows(conn, sql, values).__bind__)(_coconut_partial(mapM, _coconut_partial(_key_from, entity)))  #425 (line in Coconut source)
+    if _coconut_case_match_check_3 is False:  #426 (line in Coconut source)
+        return _coconut_tail_call_of(mapM)(_coconut_partial(_inserted, conn), records)  #427 (line in Coconut source)
 
 
-@_coconut_tco  #428 (line in Coconut source)
-def _insert_all(  #428 (line in Coconut source)
-    entity: T.Any,  #429 (line in Coconut source)
-    fields: _coconut.typing.Sequence[FieldDef],  #430 (line in Coconut source)
-    rows: T.List[T.List[PersistValue]],  #431 (line in Coconut source)
-    ending: _coconut.typing.Callable[[SqlBackend], str]=const("")  #432 (line in Coconut source)
-    ) -> SqlPersistT[Unit]:  #433 (line in Coconut source)
-    """Several rows of the same table, in as few statements as there can be, each with ending after it."""  #434 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #435 (line in Coconut source)
-        if TYPE_CHECKING:  #435 (line in Coconut source)
-            conn = _coconut.typing.cast(_coconut.typing.Any, None)  #435 (line in Coconut source)
-        else:  #435 (line in Coconut source)
-            try: conn = _coconut_lambda_locals_0['conn'] if 'conn' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #435 (line in Coconut source)
-            except _coconut.NameError: pass  #435 (line in Coconut source)
-        @_coconut_tco  #435 (line in Coconut source)
-        def _coconut_lambda_1(chunk: T.Any):  #437 (line in Coconut source)
-            return _coconut_tail_call_of(_execute)(  #437 (line in Coconut source)
-                        conn,  #438 (line in Coconut source)
-                        _insert_sql(conn, entityDef(entity), fields, len(chunk)) + ending(conn),  #439 (line in Coconut source)
-                        (list)((flatten)(chunk)))  #440 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None,  #435 (line in Coconut source)
-                lambda: {"T": lambda: T})  #437 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inserted_many)  #408 (line in Coconut source)
+
+
+@_coconut_tco  #430 (line in Coconut source)
+def _insert_all(  #430 (line in Coconut source)
+    entity: T.Any,  #431 (line in Coconut source)
+    fields: _coconut.typing.Sequence[FieldDef],  #432 (line in Coconut source)
+    rows: T.List[T.List[PersistValue]],  #433 (line in Coconut source)
+    ending: _coconut.typing.Callable[[SqlBackend], str]=const("")  #434 (line in Coconut source)
+    ) -> SqlPersistT[Unit]:  #435 (line in Coconut source)
+    """Several rows of the same table, in as few statements as there can be, each with ending after it."""  #436 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #437 (line in Coconut source)
+        if TYPE_CHECKING:  #437 (line in Coconut source)
+            conn = _coconut.typing.cast(_coconut.typing.Any, None)  #437 (line in Coconut source)
+        else:  #437 (line in Coconut source)
+            try: conn = _coconut_lambda_locals_0['conn'] if 'conn' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #437 (line in Coconut source)
+            except _coconut.NameError: pass  #437 (line in Coconut source)
+        @_coconut_tco  #437 (line in Coconut source)
+        def _coconut_lambda_1(chunk: T.Any):  #439 (line in Coconut source)
+            return _coconut_tail_call_of(_execute)(  #439 (line in Coconut source)
+                        conn,  #440 (line in Coconut source)
+                        _insert_sql(conn, entityDef(entity), fields, len(chunk)) + ending(conn),  #441 (line in Coconut source)
+                        (list)((flatten)(chunk)))  #442 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None,  #437 (line in Coconut source)
+                lambda: {"T": lambda: T})  #439 (line in Coconut source)
 
 
 
 
-        return _coconut_lambda_1  #435 (line in Coconut source)
-    return _coconut_tail_call_of(withBackend)(lambda conn: (  #435 (line in Coconut source)
-        mapM_(  #436 (line in Coconut source)
-            (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: conn, )))),  #437 (line in Coconut source)
-            _chunks(_rows_at_once(conn, len(fields)), rows))))  #442 (line in Coconut source)
+        return _coconut_lambda_1  #437 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend)(lambda conn: (  #437 (line in Coconut source)
+        mapM_(  #438 (line in Coconut source)
+            (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: conn, )))),  #439 (line in Coconut source)
+            _chunks(_rows_at_once(conn, len(fields)), rows))))  #444 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_insert_all)  #428 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_insert_all)  #430 (line in Coconut source)
 
 
-def _rows_at_once(conn: SqlBackend, fields: int) -> int:  #447 (line in Coconut source)
-    return max(1, conn.connMaxParams // fields) if fields else 1  #448 (line in Coconut source)
+def _rows_at_once(conn: SqlBackend, fields: int) -> int:  #449 (line in Coconut source)
+    return max(1, conn.connMaxParams // fields) if fields else 1  #450 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rows_at_once)  #447 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rows_at_once)  #449 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #451 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #453 (line in Coconut source)
 
-def _chunks(size: int, xs: T.List[_coconut_typevar_A_2]) -> T.List[T.List[_coconut_typevar_A_2]]:  #451 (line in Coconut source)
-    return [xs[i:i + size] for i in range(0, len(xs), size)]  #452 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunks)  #451 (line in Coconut source)
+def _chunks(size: int, xs: T.List[_coconut_typevar_A_2]) -> T.List[T.List[_coconut_typevar_A_2]]:  #453 (line in Coconut source)
+    return [xs[i:i + size] for i in range(0, len(xs), size)]  #454 (line in Coconut source)
 
 
-def _same_type(records: _coconut.typing.Sequence[T.Any]) -> T.List[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]:  #456 (line in Coconut source)
-    """The records of each type, together."""  #457 (line in Coconut source)
-    return (  #458 (line in Coconut source)
-        (list)(  #462 (line in Coconut source)
-        ((collectby)(type, records))  #460 (line in Coconut source)
-        .items()))  #461 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunks)  #453 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_same_type)  #456 (line in Coconut source)
+def _same_type(records: _coconut.typing.Sequence[T.Any]) -> T.List[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]:  #458 (line in Coconut source)
+    """The records of each type, together."""  #459 (line in Coconut source)
+    return (  #460 (line in Coconut source)
+        (list)(  #464 (line in Coconut source)
+        ((collectby)(type, records))  #462 (line in Coconut source)
+        .items()))  #463 (line in Coconut source)
 
 
-@_coconut_tco  #466 (line in Coconut source)
-def insertMany_(records: _coconut.typing.Sequence[T.Any]) -> SqlPersistT[Unit]:  #466 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_same_type)  #458 (line in Coconut source)
+
+
+@_coconut_tco  #468 (line in Coconut source)
+def insertMany_(records: _coconut.typing.Sequence[T.Any]) -> SqlPersistT[Unit]:  #468 (line in Coconut source)
     """
     insertMany_ :: [record] -> ReaderT backend m ()
     -- the quickest way to insert many rows
-    """  #470 (line in Coconut source)
-    if TYPE_CHECKING:  #471 (line in Coconut source)
-        _coconut_lambda_2 = (  #472 (line in Coconut source)
-            lambda _coconut_lambda_arg_0: ([((  #471 (line in Coconut source)
-            _insert_all(  #472 (line in Coconut source)
-                entity, entityDef(entity).entityFields, list(map(toPersistFields, group))))) for  #473 (line in Coconut source)
-            [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #471 (line in Coconut source)
-    else:  #471 (line in Coconut source)
-        @_coconut_tco  #471 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #471 (line in Coconut source)
-        def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #471 (line in Coconut source)
-            if TYPE_CHECKING:  #471 (line in Coconut source)
-                _coconut_match_set_name_entity = _coconut_sentinel  #471 (line in Coconut source)
-                _coconut_match_set_name_group = _coconut_sentinel  #471 (line in Coconut source)
-                entity = _coconut_sentinel  #471 (line in Coconut source)
-                group = _coconut_sentinel  #471 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #472 (line in Coconut source)
+    """  #472 (line in Coconut source)
+    if TYPE_CHECKING:  #473 (line in Coconut source)
+        _coconut_lambda_2 = (  #474 (line in Coconut source)
+            lambda _coconut_lambda_arg_0: ([((  #473 (line in Coconut source)
+            _insert_all(  #474 (line in Coconut source)
+                entity, entityDef(entity).entityFields, list(map(toPersistFields, group))))) for  #475 (line in Coconut source)
+            [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #473 (line in Coconut source)
+    else:  #473 (line in Coconut source)
+        @_coconut_tco  #473 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #473 (line in Coconut source)
+        def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #473 (line in Coconut source)
+            if TYPE_CHECKING:  #473 (line in Coconut source)
+                _coconut_match_set_name_entity = _coconut_sentinel  #473 (line in Coconut source)
+                _coconut_match_set_name_group = _coconut_sentinel  #473 (line in Coconut source)
+                entity = _coconut_sentinel  #473 (line in Coconut source)
+                group = _coconut_sentinel  #473 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #474 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #471 (line in Coconut source)
-            if not (_coconut_match_args_len == 1):  #471 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #471 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut_match_args[0]  #471 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #471 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #471 (line in Coconut source)
-            _coconut_match_set_name_entity = _coconut_match_temp_5[0]  #471 (line in Coconut source)
-            _coconut_match_set_name_group = _coconut_match_temp_5[1]  #471 (line in Coconut source)
-            if _coconut_match_kwargs:  #471 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #471 (line in Coconut source)
-            entity = _coconut_match_set_name_entity  #471 (line in Coconut source)
-            group = _coconut_match_set_name_group  #471 (line in Coconut source)
-            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #471 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((entity, group))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #471 (line in Coconut source)
-            return _coconut_tail_call_of(_insert_all)(  #472 (line in Coconut source)
-                    entity, entityDef(entity).entityFields, list(map(toPersistFields, group)))  #473 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #473 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #473 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #473 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_args[0]  #473 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #473 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #473 (line in Coconut source)
+            _coconut_match_set_name_entity = _coconut_match_temp_5[0]  #473 (line in Coconut source)
+            _coconut_match_set_name_group = _coconut_match_temp_5[1]  #473 (line in Coconut source)
+            if _coconut_match_kwargs:  #473 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #473 (line in Coconut source)
+            entity = _coconut_match_set_name_entity  #473 (line in Coconut source)
+            group = _coconut_match_set_name_group  #473 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #473 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((entity, group))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #473 (line in Coconut source)
+            return _coconut_tail_call_of(_insert_all)(  #474 (line in Coconut source)
+                    entity, entityDef(entity).entityFields, list(map(toPersistFields, group)))  #475 (line in Coconut source)
 
-    return _coconut_tail_call_of(mapM_)((((lambda _coconut_lambda_arg_0: ([((  #471 (line in Coconut source)
-        _insert_all(  #472 (line in Coconut source)
-            entity, entityDef(entity).entityFields, list(map(toPersistFields, group))))) for  #473 (line in Coconut source)
-        [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2))  #471 (line in Coconut source)
-        , _same_type(records))  #475 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertMany_)  #466 (line in Coconut source)
+    return _coconut_tail_call_of(mapM_)((((lambda _coconut_lambda_arg_0: ([((  #473 (line in Coconut source)
+        _insert_all(  #474 (line in Coconut source)
+            entity, entityDef(entity).entityFields, list(map(toPersistFields, group))))) for  #475 (line in Coconut source)
+        [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2))  #473 (line in Coconut source)
+        , _same_type(records))  #477 (line in Coconut source)
 
 
-@_coconut_tco  #478 (line in Coconut source)
-def insertEntityMany(rows: _coconut.typing.Sequence[Entity[T.Any]]) -> SqlPersistT[Unit]:  #478 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertMany_)  #468 (line in Coconut source)
+
+
+@_coconut_tco  #480 (line in Coconut source)
+def insertEntityMany(rows: _coconut.typing.Sequence[Entity[T.Any]]) -> SqlPersistT[Unit]:  #480 (line in Coconut source)
     """
     insertEntityMany :: [Entity record] -> ReaderT backend m ()
     -- rows whose keys are already known
-    """  #482 (line in Coconut source)
-    if TYPE_CHECKING:  #483 (line in Coconut source)
-        _coconut_lambda_3 = (  #484 (line in Coconut source)
-            lambda _coconut_lambda_arg_0: ([((  #483 (line in Coconut source)
-            _insert_all(  #484 (line in Coconut source)
-                entity,  #485 (line in Coconut source)
-                keyAndEntityFields(entityDef(entity)),  #486 (line in Coconut source)
-                list(map(_entity_values, group))))) for  #487 (line in Coconut source)
-            [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #483 (line in Coconut source)
-    else:  #483 (line in Coconut source)
-        @_coconut_tco  #483 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #483 (line in Coconut source)
-        def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #483 (line in Coconut source)
-            if TYPE_CHECKING:  #483 (line in Coconut source)
-                _coconut_match_set_name_entity = _coconut_sentinel  #483 (line in Coconut source)
-                _coconut_match_set_name_group = _coconut_sentinel  #483 (line in Coconut source)
-                entity = _coconut_sentinel  #483 (line in Coconut source)
-                group = _coconut_sentinel  #483 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #484 (line in Coconut source)
+    """  #484 (line in Coconut source)
+    if TYPE_CHECKING:  #485 (line in Coconut source)
+        _coconut_lambda_3 = (  #486 (line in Coconut source)
+            lambda _coconut_lambda_arg_0: ([((  #485 (line in Coconut source)
+            _insert_all(  #486 (line in Coconut source)
+                entity,  #487 (line in Coconut source)
+                keyAndEntityFields(entityDef(entity)),  #488 (line in Coconut source)
+                list(map(_entity_values, group))))) for  #489 (line in Coconut source)
+            [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #485 (line in Coconut source)
+    else:  #485 (line in Coconut source)
+        @_coconut_tco  #485 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #485 (line in Coconut source)
+        def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #485 (line in Coconut source)
+            if TYPE_CHECKING:  #485 (line in Coconut source)
+                _coconut_match_set_name_entity = _coconut_sentinel  #485 (line in Coconut source)
+                _coconut_match_set_name_group = _coconut_sentinel  #485 (line in Coconut source)
+                entity = _coconut_sentinel  #485 (line in Coconut source)
+                group = _coconut_sentinel  #485 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #486 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #483 (line in Coconut source)
-            if not (_coconut_match_args_len == 1):  #483 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #483 (line in Coconut source)
-            _coconut_match_temp_6 = _coconut_match_args[0]  #483 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #483 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #483 (line in Coconut source)
-            _coconut_match_set_name_entity = _coconut_match_temp_6[0]  #483 (line in Coconut source)
-            _coconut_match_set_name_group = _coconut_match_temp_6[1]  #483 (line in Coconut source)
-            if _coconut_match_kwargs:  #483 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #483 (line in Coconut source)
-            entity = _coconut_match_set_name_entity  #483 (line in Coconut source)
-            group = _coconut_match_set_name_group  #483 (line in Coconut source)
-            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #483 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((entity, group))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #483 (line in Coconut source)
-            return _coconut_tail_call_of(_insert_all)(  #484 (line in Coconut source)
-                    entity,  #485 (line in Coconut source)
-                    keyAndEntityFields(entityDef(entity)),  #486 (line in Coconut source)
-                    list(map(_entity_values, group)))  #487 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #485 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #485 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #485 (line in Coconut source)
+            _coconut_match_temp_6 = _coconut_match_args[0]  #485 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #485 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #485 (line in Coconut source)
+            _coconut_match_set_name_entity = _coconut_match_temp_6[0]  #485 (line in Coconut source)
+            _coconut_match_set_name_group = _coconut_match_temp_6[1]  #485 (line in Coconut source)
+            if _coconut_match_kwargs:  #485 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #485 (line in Coconut source)
+            entity = _coconut_match_set_name_entity  #485 (line in Coconut source)
+            group = _coconut_match_set_name_group  #485 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #485 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((entity, group))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #485 (line in Coconut source)
+            return _coconut_tail_call_of(_insert_all)(  #486 (line in Coconut source)
+                    entity,  #487 (line in Coconut source)
+                    keyAndEntityFields(entityDef(entity)),  #488 (line in Coconut source)
+                    list(map(_entity_values, group)))  #489 (line in Coconut source)
 
-    return _coconut_tail_call_of(mapM_)((((lambda _coconut_lambda_arg_0: ([((  #483 (line in Coconut source)
-        _insert_all(  #484 (line in Coconut source)
-            entity,  #485 (line in Coconut source)
-            keyAndEntityFields(entityDef(entity)),  #486 (line in Coconut source)
-            list(map(_entity_values, group))))) for  #487 (line in Coconut source)
-        [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3)),  #483 (line in Coconut source)
-        (list)(((collectby)(((lambda _coconut_obj: _coconut_obj.entityKey.entity) if TYPE_CHECKING else _coconut.operator.attrgetter("entityKey.entity")), rows)).items()))  #489 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertEntityMany)  #478 (line in Coconut source)
+    return _coconut_tail_call_of(mapM_)((((lambda _coconut_lambda_arg_0: ([((  #485 (line in Coconut source)
+        _insert_all(  #486 (line in Coconut source)
+            entity,  #487 (line in Coconut source)
+            keyAndEntityFields(entityDef(entity)),  #488 (line in Coconut source)
+            list(map(_entity_values, group))))) for  #489 (line in Coconut source)
+        [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3)),  #485 (line in Coconut source)
+        (list)(((collectby)(((lambda _coconut_obj: _coconut_obj.entityKey.entity) if TYPE_CHECKING else _coconut.operator.attrgetter("entityKey.entity")), rows)).items()))  #491 (line in Coconut source)
 
 
-def _entity_values(row: Entity[T.Any]) -> T.List[PersistValue]:  #492 (line in Coconut source)
-    values = toPersistFields(row.entityVal)  #493 (line in Coconut source)
-    return (  #494 (line in Coconut source)
-        values  #495 (line in Coconut source)
-        if entityDef(row.entityKey.entity).entityPrimary  #496 (line in Coconut source)
-        else [*keyToValues(row.entityKey), *values])  #497 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertEntityMany)  #480 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entity_values)  #492 (line in Coconut source)
+def _entity_values(row: Entity[T.Any]) -> T.List[PersistValue]:  #494 (line in Coconut source)
+    values = toPersistFields(row.entityVal)  #495 (line in Coconut source)
+    return (  #496 (line in Coconut source)
+        values  #497 (line in Coconut source)
+        if entityDef(row.entityKey.entity).entityPrimary  #498 (line in Coconut source)
+        else [*keyToValues(row.entityKey), *values])  #499 (line in Coconut source)
 
 
-_coconut_typevar_R_24 = _coconut.typing.TypeVar("_coconut_typevar_R_24", infer_variance=True)  #501 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entity_values)  #494 (line in Coconut source)
 
-@_coconut_tco  #504 (line in Coconut source)
-def insertKey(key: Key[_coconut_typevar_R_24], record: _coconut_typevar_R_24) -> SqlPersistT[Unit]:  #501 (line in Coconut source)
+
+_coconut_typevar_R_24 = _coconut.typing.TypeVar("_coconut_typevar_R_24", infer_variance=True)  #503 (line in Coconut source)
+
+@_coconut_tco  #506 (line in Coconut source)
+def insertKey(key: Key[_coconut_typevar_R_24], record: _coconut_typevar_R_24) -> SqlPersistT[Unit]:  #503 (line in Coconut source)
     """
     insertKey :: Key record -> record -> ReaderT backend m ()
-    """  #504 (line in Coconut source)
-    return _coconut_tail_call_of(insertEntityMany)([Entity(key, record),])  #505 (line in Coconut source)
+    """  #506 (line in Coconut source)
+    return _coconut_tail_call_of(insertEntityMany)([Entity(key, record),])  #507 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertKey)  #501 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertKey)  #503 (line in Coconut source)
 
 
-_coconut_typevar_R_25 = _coconut.typing.TypeVar("_coconut_typevar_R_25", infer_variance=True)  #508 (line in Coconut source)
+_coconut_typevar_R_25 = _coconut.typing.TypeVar("_coconut_typevar_R_25", infer_variance=True)  #510 (line in Coconut source)
 
-@_coconut_tco  #512 (line in Coconut source)
-def insertEntity(record: _coconut_typevar_R_25) -> SqlPersistT[Entity[_coconut_typevar_R_25]]:  #508 (line in Coconut source)
+@_coconut_tco  #514 (line in Coconut source)
+def insertEntity(record: _coconut_typevar_R_25) -> SqlPersistT[Entity[_coconut_typevar_R_25]]:  #510 (line in Coconut source)
     """
     insertEntity :: record -> ReaderT backend m (Entity record)
     -- insert, with the record in the result too
-    """  #512 (line in Coconut source)
-    return _coconut_tail_call_of(insert(record).__fmap__)(lambda key: Entity(key, record))  #513 (line in Coconut source)
+    """  #514 (line in Coconut source)
+    return _coconut_tail_call_of(insert(record).__fmap__)(lambda key: Entity(key, record))  #515 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertEntity)  #508 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertEntity)  #510 (line in Coconut source)
 
 
-_coconut_typevar_R_26 = _coconut.typing.TypeVar("_coconut_typevar_R_26", infer_variance=True)  #516 (line in Coconut source)
+_coconut_typevar_R_26 = _coconut.typing.TypeVar("_coconut_typevar_R_26", infer_variance=True)  #518 (line in Coconut source)
 
-@_coconut_tco  #519 (line in Coconut source)
-def insertRecord(record: _coconut_typevar_R_26) -> SqlPersistT[_coconut_typevar_R_26]:  #516 (line in Coconut source)
+@_coconut_tco  #521 (line in Coconut source)
+def insertRecord(record: _coconut_typevar_R_26) -> SqlPersistT[_coconut_typevar_R_26]:  #518 (line in Coconut source)
     """
     insertRecord :: record -> ReaderT backend m record
-    """  #519 (line in Coconut source)
-    return _coconut_tail_call_of(insert(record).__fmap__)(lambda _: record)  #520 (line in Coconut source)
+    """  #521 (line in Coconut source)
+    return _coconut_tail_call_of(insert(record).__fmap__)(lambda _: record)  #522 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertRecord)  #516 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertRecord)  #518 (line in Coconut source)
 
 
-_coconut_typevar_R_27 = _coconut.typing.TypeVar("_coconut_typevar_R_27", infer_variance=True)  #523 (line in Coconut source)
+_coconut_typevar_R_27 = _coconut.typing.TypeVar("_coconut_typevar_R_27", infer_variance=True)  #525 (line in Coconut source)
 
-@_coconut_tco  #527 (line in Coconut source)
-def insertUnique(record: _coconut_typevar_R_27) -> SqlPersistT[Maybe[Key[_coconut_typevar_R_27]]]:  #523 (line in Coconut source)
+@_coconut_tco  #529 (line in Coconut source)
+def insertUnique(record: _coconut_typevar_R_27) -> SqlPersistT[Maybe[Key[_coconut_typevar_R_27]]]:  #525 (line in Coconut source)
     """
     insertUnique :: record -> ReaderT backend m (Maybe (Key record))
     -- Nothing if there's already a row with one of its unique keys
-    """  #527 (line in Coconut source)
-    return _coconut_tail_call_of(withBackend(IO.__pure__).__bind__)(lambda conn: _inserted_unless_there(record) if conn.connOnConflict else (  #528 (line in Coconut source)
-        insertBy(record).__fmap__(lambda result: either(const(nothing), Just, result))))  #529 (line in Coconut source)
+    """  #529 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend(IO.__pure__).__bind__)(lambda conn: _inserted_unless_there(record) if conn.connOnConflict else (  #530 (line in Coconut source)
+        insertBy(record).__fmap__(lambda result: either(const(nothing), Just, result))))  #531 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertUnique)  #523 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertUnique)  #525 (line in Coconut source)
 
 
-_coconut_typevar_R_28 = _coconut.typing.TypeVar("_coconut_typevar_R_28", infer_variance=True)  #533 (line in Coconut source)
+_coconut_typevar_R_28 = _coconut.typing.TypeVar("_coconut_typevar_R_28", infer_variance=True)  #535 (line in Coconut source)
 
-@_coconut_tco  #534 (line in Coconut source)
-def _inserted_unless_there(record: _coconut_typevar_R_28) -> SqlPersistT[Maybe[Key[_coconut_typevar_R_28]]]:  #533 (line in Coconut source)
-    entity: type[_coconut_typevar_R_28] = type(record)  #534 (line in Coconut source)
-    definition = entityDef(entity)  #535 (line in Coconut source)
+@_coconut_tco  #536 (line in Coconut source)
+def _inserted_unless_there(record: _coconut_typevar_R_28) -> SqlPersistT[Maybe[Key[_coconut_typevar_R_28]]]:  #535 (line in Coconut source)
+    entity: type[_coconut_typevar_R_28] = type(record)  #536 (line in Coconut source)
+    definition = entityDef(entity)  #537 (line in Coconut source)
 
-    @_coconut_tco  #537 (line in Coconut source)
-    def run(conn: SqlBackend) -> IO[Maybe[Key[_coconut_typevar_R_28]]]:  #537 (line in Coconut source)
-        sql = _insert_sql(conn, definition, definition.entityFields) + (  #538 (line in Coconut source)
-            " ON CONFLICT DO NOTHING RETURNING "  #539 (line in Coconut source)
-            + _names(conn, getEntityKeyFields(definition)))  #540 (line in Coconut source)
-        return _coconut_tail_call_of(_rows(conn, sql, toPersistFields(record)).__bind__)(  #542 (line in Coconut source)
-            lambda rows: _key_from(entity, rows[0]).__fmap__(Just) if rows else IO.__pure__(  #543 (line in Coconut source)
-                nothing))  #544 (line in Coconut source)
+    @_coconut_tco  #539 (line in Coconut source)
+    def run(conn: SqlBackend) -> IO[Maybe[Key[_coconut_typevar_R_28]]]:  #539 (line in Coconut source)
+        sql = _insert_sql(conn, definition, definition.entityFields) + (  #540 (line in Coconut source)
+            " ON CONFLICT DO NOTHING RETURNING "  #541 (line in Coconut source)
+            + _names(conn, getEntityKeyFields(definition)))  #542 (line in Coconut source)
+        return _coconut_tail_call_of(_rows(conn, sql, toPersistFields(record)).__bind__)(  #544 (line in Coconut source)
+            lambda rows: _key_from(entity, rows[0]).__fmap__(Just) if rows else IO.__pure__(  #545 (line in Coconut source)
+                nothing))  #546 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"SqlBackend": lambda: SqlBackend, "IO": lambda: IO, "Maybe": lambda: Maybe, "Key": lambda: Key, "_coconut_typevar_R_28": lambda: _coconut_typevar_R_28})  #537 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(withBackend)(run)  #548 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"SqlBackend": lambda: SqlBackend, "IO": lambda: IO, "Maybe": lambda: Maybe, "Key": lambda: Key, "_coconut_typevar_R_28": lambda: _coconut_typevar_R_28})  #539 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inserted_unless_there)  #533 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend)(run)  #550 (line in Coconut source)
 
 
-@_coconut_tco  #551 (line in Coconut source)
-def insertUnique_(record: T.Any) -> SqlPersistT[Maybe[Unit]]:  #551 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inserted_unless_there)  #535 (line in Coconut source)
+
+
+@_coconut_tco  #553 (line in Coconut source)
+def insertUnique_(record: T.Any) -> SqlPersistT[Maybe[Unit]]:  #553 (line in Coconut source)
     """
     insertUnique_ :: record -> ReaderT backend m (Maybe ())
-    """  #554 (line in Coconut source)
-    return _coconut_tail_call_of(insertUnique(record).__fmap__)(  #555 (line in Coconut source)
-        lambda result: Just(()) if (isinstance)(result, Just) else nothing)  #556 (line in Coconut source)
+    """  #556 (line in Coconut source)
+    return _coconut_tail_call_of(insertUnique(record).__fmap__)(  #557 (line in Coconut source)
+        lambda result: Just(()) if (isinstance)(result, Just) else nothing)  #558 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertUnique_)  #551 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertUnique_)  #553 (line in Coconut source)
 
 
-_coconut_typevar_R_29 = _coconut.typing.TypeVar("_coconut_typevar_R_29", infer_variance=True)  #560 (line in Coconut source)
+_coconut_typevar_R_29 = _coconut.typing.TypeVar("_coconut_typevar_R_29", infer_variance=True)  #562 (line in Coconut source)
 
-@_coconut_tco  #563 (line in Coconut source)
-def insertUniqueEntity(record: _coconut_typevar_R_29) -> SqlPersistT[Maybe[Entity[_coconut_typevar_R_29]]]:  #560 (line in Coconut source)
+@_coconut_tco  #565 (line in Coconut source)
+def insertUniqueEntity(record: _coconut_typevar_R_29) -> SqlPersistT[Maybe[Entity[_coconut_typevar_R_29]]]:  #562 (line in Coconut source)
     """
     insertUniqueEntity :: record -> ReaderT backend m (Maybe (Entity record))
-    """  #563 (line in Coconut source)
-    return _coconut_tail_call_of(insertUnique(record).__fmap__)(lambda found: found.__fmap__(lambda key: Entity(key, record)))  #564 (line in Coconut source)
+    """  #565 (line in Coconut source)
+    return _coconut_tail_call_of(insertUnique(record).__fmap__)(lambda found: found.__fmap__(lambda key: Entity(key, record)))  #566 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertUniqueEntity)  #560 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertUniqueEntity)  #562 (line in Coconut source)
 
 
-_coconut_typevar_R_30 = _coconut.typing.TypeVar("_coconut_typevar_R_30", infer_variance=True)  #568 (line in Coconut source)
+_coconut_typevar_R_30 = _coconut.typing.TypeVar("_coconut_typevar_R_30", infer_variance=True)  #570 (line in Coconut source)
 
-@do  #567 (line in Coconut source)
-async def insertBy(record: _coconut_typevar_R_30) -> SqlPersistT[Either[Entity[_coconut_typevar_R_30], Key[_coconut_typevar_R_30]]]:  #568 (line in Coconut source)
+@do  #569 (line in Coconut source)
+async def insertBy(record: _coconut_typevar_R_30) -> SqlPersistT[Either[Entity[_coconut_typevar_R_30], Key[_coconut_typevar_R_30]]]:  #570 (line in Coconut source)
     """
     insertBy :: record -> ReaderT backend m (Either (Entity record) (Key record))
     -- the key of a new row, or else the one that has one of its unique keys
-    """  #572 (line in Coconut source)
-    _coconut_case_match_to_4 = (await getByValue(record))  #573 (line in Coconut source)
-    _coconut_case_match_check_4 = False  # type: _coconut.bool  #574 (line in Coconut source)
-    if TYPE_CHECKING:  #574 (line in Coconut source)
-        _coconut_case_match_to_4_orig = _coconut_case_match_to_4  #574 (line in Coconut source)
-        _coconut_match_set_name_row = _coconut_sentinel  #574 (line in Coconut source)
-        row = _coconut_sentinel  #574 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_4, Just):  #574 (line in Coconut source)
-        _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_4, Just, 'Just', 1)  # type: _coconut_matched_fields  #574 (line in Coconut source)
-        if _coconut_match_temp_7 is not None:  #574 (line in Coconut source)
-            _coconut_match_set_name_row = _coconut_match_temp_7[0]  #574 (line in Coconut source)
-            _coconut_case_match_check_4 = True  #574 (line in Coconut source)
-    if _coconut_case_match_check_4:  #574 (line in Coconut source)
-        row = _coconut_match_set_name_row  #574 (line in Coconut source)
-    if _coconut_case_match_check_4 is True:  #574 (line in Coconut source)
-        return withBackend(lambda _: IO.__pure__(Left(row)))  #575 (line in Coconut source)
-    if _coconut_case_match_check_4 is False:  #576 (line in Coconut source)
-        if TYPE_CHECKING:  #576 (line in Coconut source)
-            _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #576 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_4, Nothing):  #576 (line in Coconut source)
-            _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_4, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #576 (line in Coconut source)
-            if _coconut_match_temp_8 is not None:  #576 (line in Coconut source)
-                _coconut_case_match_check_4 = True  #576 (line in Coconut source)
-        if _coconut_case_match_check_4 is True:  #576 (line in Coconut source)
-            return insert(record).__fmap__(Right)  #577 (line in Coconut source)
+    """  #574 (line in Coconut source)
+    _coconut_case_match_to_4 = (await getByValue(record))  #575 (line in Coconut source)
+    _coconut_case_match_check_4 = False  # type: _coconut.bool  #576 (line in Coconut source)
+    if TYPE_CHECKING:  #576 (line in Coconut source)
+        _coconut_case_match_to_4_orig = _coconut_case_match_to_4  #576 (line in Coconut source)
+        _coconut_match_set_name_row = _coconut_sentinel  #576 (line in Coconut source)
+        row = _coconut_sentinel  #576 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_4, Just):  #576 (line in Coconut source)
+        _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_4, Just, 'Just', 1)  # type: _coconut_matched_fields  #576 (line in Coconut source)
+        if _coconut_match_temp_7 is not None:  #576 (line in Coconut source)
+            _coconut_match_set_name_row = _coconut_match_temp_7[0]  #576 (line in Coconut source)
+            _coconut_case_match_check_4 = True  #576 (line in Coconut source)
+    if _coconut_case_match_check_4:  #576 (line in Coconut source)
+        row = _coconut_match_set_name_row  #576 (line in Coconut source)
+    if _coconut_case_match_check_4 is True:  #576 (line in Coconut source)
+        return withBackend(lambda _: IO.__pure__(Left(row)))  #577 (line in Coconut source)
+    if _coconut_case_match_check_4 is False:  #578 (line in Coconut source)
+        if TYPE_CHECKING:  #578 (line in Coconut source)
+            _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #578 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_4, Nothing):  #578 (line in Coconut source)
+            _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_4, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #578 (line in Coconut source)
+            if _coconut_match_temp_8 is not None:  #578 (line in Coconut source)
+                _coconut_case_match_check_4 = True  #578 (line in Coconut source)
+        if _coconut_case_match_check_4 is True:  #578 (line in Coconut source)
+            return insert(record).__fmap__(Right)  #579 (line in Coconut source)
 
 
-# Changing:
+    # Changing:
 
 
-    if _coconut_case_match_check_4 is False:  #573 (line in Coconut source)
-        if TYPE_CHECKING:  #573 (line in Coconut source)
-            _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #573 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_4, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #573 (line in Coconut source)
-                _coconut.match_already_handled()  #573 (line in Coconut source)
-            else:  #573 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_4)  #573 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_4)  #573 (line in Coconut source)
+    if _coconut_case_match_check_4 is False:  #575 (line in Coconut source)
+        if TYPE_CHECKING:  #575 (line in Coconut source)
+            _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #575 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_4, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #575 (line in Coconut source)
+                _coconut.match_already_handled()  #575 (line in Coconut source)
+            else:  #575 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_4)  #575 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_4)  #575 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertBy)  #567 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertBy)  #569 (line in Coconut source)
 
 
-@_coconut_tco  #583 (line in Coconut source)
-def _change_by_key(  #583 (line in Coconut source)
-    start: _coconut.typing.Callable[[SqlBackend], (_coconut.typing.Tuple[str, T.List[PersistValue]])],  #584 (line in Coconut source)
-    key: Key[T.Any]  #585 (line in Coconut source)
-    ) -> SqlPersistT[int]:  #586 (line in Coconut source)
-    """How many rows (0 or 1) a statement about the one with a key changed."""  #587 (line in Coconut source)
+@_coconut_tco  #585 (line in Coconut source)
+def _change_by_key(  #585 (line in Coconut source)
+    start: _coconut.typing.Callable[[SqlBackend], (_coconut.typing.Tuple[str, T.List[PersistValue]])],  #586 (line in Coconut source)
+    key: Key[T.Any]  #587 (line in Coconut source)
+    ) -> SqlPersistT[int]:  #588 (line in Coconut source)
+    """How many rows (0 or 1) a statement about the one with a key changed."""  #589 (line in Coconut source)
 
-    @_coconut_tco  #589 (line in Coconut source)
-    def run(conn: SqlBackend) -> IO[int]:  #589 (line in Coconut source)
-        sql, values = start(conn)  #590 (line in Coconut source)
-        return _coconut_tail_call_of(_execute)(  #591 (line in Coconut source)
-            conn, sql + _by_key(conn, entityDef(key.entity)), values + keyToValues(key))  #592 (line in Coconut source)
+    @_coconut_tco  #591 (line in Coconut source)
+    def run(conn: SqlBackend) -> IO[int]:  #591 (line in Coconut source)
+        sql, values = start(conn)  #592 (line in Coconut source)
+        return _coconut_tail_call_of(_execute)(  #593 (line in Coconut source)
+            conn, sql + _by_key(conn, entityDef(key.entity)), values + keyToValues(key))  #594 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"SqlBackend": lambda: SqlBackend, "IO": lambda: IO, "int": lambda: int})  #589 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(withBackend)(run)  #595 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"SqlBackend": lambda: SqlBackend, "IO": lambda: IO, "int": lambda: int})  #591 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_change_by_key)  #583 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend)(run)  #597 (line in Coconut source)
 
 
-_coconut_typevar_R_31 = _coconut.typing.TypeVar("_coconut_typevar_R_31", infer_variance=True)  #598 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_change_by_key)  #585 (line in Coconut source)
 
-@_coconut_tco  #602 (line in Coconut source)
-def replace(key: Key[_coconut_typevar_R_31], record: _coconut_typevar_R_31) -> SqlPersistT[Unit]:  #598 (line in Coconut source)
+
+_coconut_typevar_R_31 = _coconut.typing.TypeVar("_coconut_typevar_R_31", infer_variance=True)  #600 (line in Coconut source)
+
+@_coconut_tco  #604 (line in Coconut source)
+def replace(key: Key[_coconut_typevar_R_31], record: _coconut_typevar_R_31) -> SqlPersistT[Unit]:  #600 (line in Coconut source)
     """
     replace :: Key record -> record -> ReaderT backend m ()
     -- does nothing if the row isn't there
-    """  #602 (line in Coconut source)
-    return _coconut_tail_call_of(_replaced(key, record).__fmap__)(const(()))  #603 (line in Coconut source)
+    """  #604 (line in Coconut source)
+    return _coconut_tail_call_of(_replaced(key, record).__fmap__)(const(()))  #605 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replace)  #598 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replace)  #600 (line in Coconut source)
 
 
-_coconut_typevar_R_32 = _coconut.typing.TypeVar("_coconut_typevar_R_32", infer_variance=True)  #606 (line in Coconut source)
+_coconut_typevar_R_32 = _coconut.typing.TypeVar("_coconut_typevar_R_32", infer_variance=True)  #608 (line in Coconut source)
 
-@_coconut_tco  #607 (line in Coconut source)
-def _replaced(key: Key[_coconut_typevar_R_32], record: _coconut_typevar_R_32) -> SqlPersistT[int]:  #606 (line in Coconut source)
-    definition = entityDef(key.entity)  #607 (line in Coconut source)
-# (a record with no fields still has to say whether its row is there)
-    fields = definition.entityFields or getEntityKeyFields(definition)  #609 (line in Coconut source)
-    return _coconut_tail_call_of(_change_by_key)(lambda conn: (  #610 (line in Coconut source)
-        f"UPDATE {_table(conn, key.entity)} SET " + ",".join(  #611 (line in Coconut source)
-            (f"{conn.connEscape(field.fieldDB)}=?" for field in fields)),  #612 (line in Coconut source)
-        toPersistFields(record) or keyToValues(key))  #614 (line in Coconut source)
-        , key)  #615 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_replaced)  #606 (line in Coconut source)
+@_coconut_tco  #609 (line in Coconut source)
+def _replaced(key: Key[_coconut_typevar_R_32], record: _coconut_typevar_R_32) -> SqlPersistT[int]:  #608 (line in Coconut source)
+    definition = entityDef(key.entity)  #609 (line in Coconut source)
+    # (a record with no fields still has to say whether its row is there)
+    fields = definition.entityFields or getEntityKeyFields(definition)  #611 (line in Coconut source)
+    return _coconut_tail_call_of(_change_by_key)(lambda conn: (  #612 (line in Coconut source)
+        f"UPDATE {_table(conn, key.entity)} SET " + ",".join(  #613 (line in Coconut source)
+            (f"{conn.connEscape(field.fieldDB)}=?" for field in fields)),  #614 (line in Coconut source)
+        toPersistFields(record) or keyToValues(key))  #616 (line in Coconut source)
+        , key)  #617 (line in Coconut source)
 
 
-_coconut_typevar_R_33 = _coconut.typing.TypeVar("_coconut_typevar_R_33", infer_variance=True)  #618 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_replaced)  #608 (line in Coconut source)
 
-@_coconut_tco  #621 (line in Coconut source)
-def update(key: Key[_coconut_typevar_R_33], updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_33]]) -> SqlPersistT[Unit]:  #618 (line in Coconut source)
+
+_coconut_typevar_R_33 = _coconut.typing.TypeVar("_coconut_typevar_R_33", infer_variance=True)  #620 (line in Coconut source)
+
+@_coconut_tco  #623 (line in Coconut source)
+def update(key: Key[_coconut_typevar_R_33], updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_33]]) -> SqlPersistT[Unit]:  #620 (line in Coconut source)
     """
     update :: Key record -> [Update record] -> ReaderT backend m ()
-    """  #621 (line in Coconut source)
+    """  #623 (line in Coconut source)
 
-    def start(conn: SqlBackend) -> (_coconut.typing.Tuple[str, T.List[PersistValue]]):  #623 (line in Coconut source)
-        sql, values = updateClause(nothing, conn, updates)  #624 (line in Coconut source)
-        return (f"UPDATE {_table(conn, key.entity)} SET {sql}", values)  #625 (line in Coconut source)
+    def start(conn: SqlBackend) -> (_coconut.typing.Tuple[str, T.List[PersistValue]]):  #625 (line in Coconut source)
+        sql, values = updateClause(nothing, conn, updates)  #626 (line in Coconut source)
+        return (f"UPDATE {_table(conn, key.entity)} SET {sql}", values)  #627 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(start, None, lambda: {"SqlBackend": lambda: SqlBackend, "_coconut": lambda: _coconut, "str": lambda: str, "T": lambda: T, "PersistValue": lambda: PersistValue})  #623 (line in Coconut source)
-
-
-    if updates:  #629 (line in Coconut source)
-        return _coconut_tail_call_of(_change_by_key(start, key).__fmap__)(const(()))  #628 (line in Coconut source)
-    return _coconut_tail_call_of(withBackend)(lambda _: IO.__pure__(()))  #630 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(start, None, lambda: {"SqlBackend": lambda: SqlBackend, "_coconut": lambda: _coconut, "str": lambda: str, "T": lambda: T, "PersistValue": lambda: PersistValue})  #625 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #618 (line in Coconut source)
+    if updates:  #631 (line in Coconut source)
+        return _coconut_tail_call_of(_change_by_key(start, key).__fmap__)(const(()))  #630 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend)(lambda _: IO.__pure__(()))  #632 (line in Coconut source)
 
 
-_coconut_typevar_R_34 = _coconut.typing.TypeVar("_coconut_typevar_R_34", infer_variance=True)  #635 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #620 (line in Coconut source)
 
-@do  #634 (line in Coconut source)
-async def updateGet(key: Key[_coconut_typevar_R_34], updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_34]]) -> SqlPersistT[_coconut_typevar_R_34]:  #635 (line in Coconut source)
+
+_coconut_typevar_R_34 = _coconut.typing.TypeVar("_coconut_typevar_R_34", infer_variance=True)  #637 (line in Coconut source)
+
+@do  #636 (line in Coconut source)
+async def updateGet(key: Key[_coconut_typevar_R_34], updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_34]]) -> SqlPersistT[_coconut_typevar_R_34]:  #637 (line in Coconut source)
     """
     updateGet :: Key record -> [Update record] -> ReaderT backend m record
     -- the row after the change, or KeyNotFound
-    """  #639 (line in Coconut source)
-    await update(key, updates)  #640 (line in Coconut source)
-    found = await get(key)  #641 (line in Coconut source)
-    return withBackend(lambda _: maybe(throwIO(KeyNotFound(repr(key))), IO.__pure__, found))  #642 (line in Coconut source)
+    """  #641 (line in Coconut source)
+    await update(key, updates)  #642 (line in Coconut source)
+    found = await get(key)  #643 (line in Coconut source)
+    return withBackend(lambda _: maybe(throwIO(KeyNotFound(repr(key))), IO.__pure__, found))  #644 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateGet)  #634 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateGet)  #636 (line in Coconut source)
 
 
-_coconut_typevar_R_35 = _coconut.typing.TypeVar("_coconut_typevar_R_35", infer_variance=True)  #645 (line in Coconut source)
+_coconut_typevar_R_35 = _coconut.typing.TypeVar("_coconut_typevar_R_35", infer_variance=True)  #647 (line in Coconut source)
 
-@_coconut_tco  #652 (line in Coconut source)
-def updateWhere(  #645 (line in Coconut source)
-    entity: type[_coconut_typevar_R_35],  #646 (line in Coconut source)
-    filters: _coconut.typing.Sequence[Filter[_coconut_typevar_R_35]],  #647 (line in Coconut source)
-    updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_35]]  #648 (line in Coconut source)
-    ) -> SqlPersistT[Unit]:  #649 (line in Coconut source)
+@_coconut_tco  #654 (line in Coconut source)
+def updateWhere(  #647 (line in Coconut source)
+    entity: type[_coconut_typevar_R_35],  #648 (line in Coconut source)
+    filters: _coconut.typing.Sequence[Filter[_coconut_typevar_R_35]],  #649 (line in Coconut source)
+    updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_35]]  #650 (line in Coconut source)
+    ) -> SqlPersistT[Unit]:  #651 (line in Coconut source)
     """
     updateWhere :: [Filter record] -> [Update record] -> ReaderT backend m ()
-    """  #652 (line in Coconut source)
-    return _coconut_tail_call_of(updateWhereCount(entity, filters, updates).__fmap__)(const(()))  #653 (line in Coconut source)
+    """  #654 (line in Coconut source)
+    return _coconut_tail_call_of(updateWhereCount(entity, filters, updates).__fmap__)(const(()))  #655 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateWhere)  #645 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateWhere)  #647 (line in Coconut source)
 
 
-_coconut_typevar_R_36 = _coconut.typing.TypeVar("_coconut_typevar_R_36", infer_variance=True)  #656 (line in Coconut source)
+_coconut_typevar_R_36 = _coconut.typing.TypeVar("_coconut_typevar_R_36", infer_variance=True)  #658 (line in Coconut source)
 
-@_coconut_tco  #664 (line in Coconut source)
-def updateWhereCount(  #656 (line in Coconut source)
-    entity: type[_coconut_typevar_R_36],  #657 (line in Coconut source)
-    filters: _coconut.typing.Sequence[Filter[_coconut_typevar_R_36]],  #658 (line in Coconut source)
-    updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_36]]  #659 (line in Coconut source)
-    ) -> SqlPersistT[int]:  #660 (line in Coconut source)
+@_coconut_tco  #666 (line in Coconut source)
+def updateWhereCount(  #658 (line in Coconut source)
+    entity: type[_coconut_typevar_R_36],  #659 (line in Coconut source)
+    filters: _coconut.typing.Sequence[Filter[_coconut_typevar_R_36]],  #660 (line in Coconut source)
+    updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_36]]  #661 (line in Coconut source)
+    ) -> SqlPersistT[int]:  #662 (line in Coconut source)
     """
     updateWhereCount :: [Filter val] -> [Update val] -> ReaderT backend m Int64
     -- how many rows were changed
-    """  #664 (line in Coconut source)
+    """  #666 (line in Coconut source)
 
-    @_coconut_tco  #666 (line in Coconut source)
-    def run(conn: SqlBackend) -> IO[int]:  #666 (line in Coconut source)
-        changes, new_values = updateClause(nothing, conn, updates)  #667 (line in Coconut source)
-        where_sql, values = filterClauseWithVals(nothing, conn, filters)  #668 (line in Coconut source)
-        return _coconut_tail_call_of(_execute)(  #669 (line in Coconut source)
-            conn,  #670 (line in Coconut source)
-            f"UPDATE {_table(conn, entity)} SET {changes}{where_sql}",  #671 (line in Coconut source)
-            new_values + values)  #672 (line in Coconut source)
+    @_coconut_tco  #668 (line in Coconut source)
+    def run(conn: SqlBackend) -> IO[int]:  #668 (line in Coconut source)
+        changes, new_values = updateClause(nothing, conn, updates)  #669 (line in Coconut source)
+        where_sql, values = filterClauseWithVals(nothing, conn, filters)  #670 (line in Coconut source)
+        return _coconut_tail_call_of(_execute)(  #671 (line in Coconut source)
+            conn,  #672 (line in Coconut source)
+            f"UPDATE {_table(conn, entity)} SET {changes}{where_sql}",  #673 (line in Coconut source)
+            new_values + values)  #674 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"SqlBackend": lambda: SqlBackend, "IO": lambda: IO, "int": lambda: int})  #666 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(withBackend)(run if updates else lambda _: IO.__pure__(0))  #675 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"SqlBackend": lambda: SqlBackend, "IO": lambda: IO, "int": lambda: int})  #668 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateWhereCount)  #656 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend)(run if updates else lambda _: IO.__pure__(0))  #677 (line in Coconut source)
 
 
-@_coconut_tco  #678 (line in Coconut source)
-def delete(key: Key[T.Any]) -> SqlPersistT[Unit]:  #678 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateWhereCount)  #658 (line in Coconut source)
+
+
+@_coconut_tco  #680 (line in Coconut source)
+def delete(key: Key[T.Any]) -> SqlPersistT[Unit]:  #680 (line in Coconut source)
     """
     delete :: Key record -> ReaderT backend m ()
-    """  #681 (line in Coconut source)
-    return _coconut_tail_call_of(_change_by_key(  #682 (line in Coconut source)
-        lambda conn: (f"DELETE FROM {_table(conn, key.entity)}", []), key  #683 (line in Coconut source)
-        ).__fmap__)(const(()))  #684 (line in Coconut source)
+    """  #683 (line in Coconut source)
+    return _coconut_tail_call_of(_change_by_key(  #684 (line in Coconut source)
+        lambda conn: (f"DELETE FROM {_table(conn, key.entity)}", []), key  #685 (line in Coconut source)
+        ).__fmap__)(const(()))  #686 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #678 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #680 (line in Coconut source)
 
 
-@_coconut_tco  #687 (line in Coconut source)
-def deleteBy(key: Unique[T.Any]) -> SqlPersistT[Unit]:  #687 (line in Coconut source)
+@_coconut_tco  #689 (line in Coconut source)
+def deleteBy(key: Unique[T.Any]) -> SqlPersistT[Unit]:  #689 (line in Coconut source)
     """
     deleteBy :: Unique record -> ReaderT backend m ()
-    """  #690 (line in Coconut source)
-    return _coconut_tail_call_of(withBackend(lambda conn: _execute(  #691 (line in Coconut source)
-        conn,  #692 (line in Coconut source)
-        f"DELETE FROM {_table(conn, key.entity)}{_by_unique(conn, key)}",  #693 (line in Coconut source)
-        persistUniqueToValues(key)  #694 (line in Coconut source)
-        )).__fmap__)(const(()))  #695 (line in Coconut source)
+    """  #692 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend(lambda conn: _execute(  #693 (line in Coconut source)
+        conn,  #694 (line in Coconut source)
+        f"DELETE FROM {_table(conn, key.entity)}{_by_unique(conn, key)}",  #695 (line in Coconut source)
+        persistUniqueToValues(key)  #696 (line in Coconut source)
+        )).__fmap__)(const(()))  #697 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteBy)  #687 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteBy)  #689 (line in Coconut source)
 
 
-_coconut_typevar_R_37 = _coconut.typing.TypeVar("_coconut_typevar_R_37", infer_variance=True)  #698 (line in Coconut source)
+_coconut_typevar_R_37 = _coconut.typing.TypeVar("_coconut_typevar_R_37", infer_variance=True)  #700 (line in Coconut source)
 
-@_coconut_tco  #701 (line in Coconut source)
-def deleteWhere(entity: type[_coconut_typevar_R_37], filters: _coconut.typing.Sequence[Filter[_coconut_typevar_R_37]]) -> SqlPersistT[Unit]:  #698 (line in Coconut source)
+@_coconut_tco  #703 (line in Coconut source)
+def deleteWhere(entity: type[_coconut_typevar_R_37], filters: _coconut.typing.Sequence[Filter[_coconut_typevar_R_37]]) -> SqlPersistT[Unit]:  #700 (line in Coconut source)
     """
     deleteWhere :: [Filter record] -> ReaderT backend m ()
-    """  #701 (line in Coconut source)
-    return _coconut_tail_call_of(deleteWhereCount(entity, filters).__fmap__)(const(()))  #702 (line in Coconut source)
+    """  #703 (line in Coconut source)
+    return _coconut_tail_call_of(deleteWhereCount(entity, filters).__fmap__)(const(()))  #704 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteWhere)  #698 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteWhere)  #700 (line in Coconut source)
 
 
-_coconut_typevar_R_38 = _coconut.typing.TypeVar("_coconut_typevar_R_38", infer_variance=True)  #705 (line in Coconut source)
+_coconut_typevar_R_38 = _coconut.typing.TypeVar("_coconut_typevar_R_38", infer_variance=True)  #707 (line in Coconut source)
 
-@_coconut_tco  #709 (line in Coconut source)
-def deleteWhereCount(entity: type[_coconut_typevar_R_38], filters: _coconut.typing.Sequence[Filter[_coconut_typevar_R_38]]) -> SqlPersistT[int]:  #705 (line in Coconut source)
+@_coconut_tco  #711 (line in Coconut source)
+def deleteWhereCount(entity: type[_coconut_typevar_R_38], filters: _coconut.typing.Sequence[Filter[_coconut_typevar_R_38]]) -> SqlPersistT[int]:  #707 (line in Coconut source)
     """
     deleteWhereCount :: [Filter val] -> ReaderT backend m Int64
     -- how many rows were deleted
-    """  #709 (line in Coconut source)
+    """  #711 (line in Coconut source)
 
-    @_coconut_tco  #711 (line in Coconut source)
-    def run(conn: SqlBackend) -> IO[int]:  #711 (line in Coconut source)
-        where_sql, values = filterClauseWithVals(nothing, conn, filters)  #712 (line in Coconut source)
-        return _coconut_tail_call_of(_execute)(conn, f"DELETE FROM {_table(conn, entity)}{where_sql}", values)  #713 (line in Coconut source)
+    @_coconut_tco  #713 (line in Coconut source)
+    def run(conn: SqlBackend) -> IO[int]:  #713 (line in Coconut source)
+        where_sql, values = filterClauseWithVals(nothing, conn, filters)  #714 (line in Coconut source)
+        return _coconut_tail_call_of(_execute)(conn, f"DELETE FROM {_table(conn, entity)}{where_sql}", values)  #715 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"SqlBackend": lambda: SqlBackend, "IO": lambda: IO, "int": lambda: int})  #711 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"SqlBackend": lambda: SqlBackend, "IO": lambda: IO, "int": lambda: int})  #713 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(withBackend)(run)  #715 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend)(run)  #717 (line in Coconut source)
 
 
 # Changing or inserting:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteWhereCount)  #705 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteWhereCount)  #707 (line in Coconut source)
 
 
-def _replacing(  #721 (line in Coconut source)
-    conn: SqlBackend,  #722 (line in Coconut source)
-    keys: _coconut.typing.Iterable[FieldDef],  #723 (line in Coconut source)
-    fields: _coconut.typing.Iterable[FieldDef]  #724 (line in Coconut source)
-    ) -> str:  #725 (line in Coconut source)
-    """What makes an INSERT replace the fields of the rows that have the same keys."""  #726 (line in Coconut source)
-    _coconut_where_names_0 = [conn.connEscape(field.fieldDB) for field in fields]  #728 (line in Coconut source)
-    changes = ",".join((f"{name}=EXCLUDED.{name}" for name in _coconut_where_names_0))  #727 (line in Coconut source)
+def _replacing(  #723 (line in Coconut source)
+    conn: SqlBackend,  #724 (line in Coconut source)
+    keys: _coconut.typing.Iterable[FieldDef],  #725 (line in Coconut source)
+    fields: _coconut.typing.Iterable[FieldDef]  #726 (line in Coconut source)
+    ) -> str:  #727 (line in Coconut source)
+    """What makes an INSERT replace the fields of the rows that have the same keys."""  #728 (line in Coconut source)
+    _coconut_where_names_0 = [conn.connEscape(field.fieldDB) for field in fields]  #730 (line in Coconut source)
+    changes = ",".join((f"{name}=EXCLUDED.{name}" for name in _coconut_where_names_0))  #729 (line in Coconut source)
 
-    return f" ON CONFLICT ({_names(conn, keys)}) DO " + (  #729 (line in Coconut source)
-        f"UPDATE SET {changes}" if changes else "NOTHING")  #730 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_replacing)  #721 (line in Coconut source)
+    return f" ON CONFLICT ({_names(conn, keys)}) DO " + (  #731 (line in Coconut source)
+        f"UPDATE SET {changes}" if changes else "NOTHING")  #732 (line in Coconut source)
 
 
-_coconut_typevar_R_39 = _coconut.typing.TypeVar("_coconut_typevar_R_39", infer_variance=True)  #734 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_replacing)  #723 (line in Coconut source)
 
-@_coconut_tco  #738 (line in Coconut source)
-def repsert(key: Key[_coconut_typevar_R_39], record: _coconut_typevar_R_39) -> SqlPersistT[Unit]:  #734 (line in Coconut source)
+
+_coconut_typevar_R_39 = _coconut.typing.TypeVar("_coconut_typevar_R_39", infer_variance=True)  #736 (line in Coconut source)
+
+@_coconut_tco  #740 (line in Coconut source)
+def repsert(key: Key[_coconut_typevar_R_39], record: _coconut_typevar_R_39) -> SqlPersistT[Unit]:  #736 (line in Coconut source)
     """
     repsert :: Key record -> record -> ReaderT backend m ()
     -- replaces a row, or inserts it if it isn't there
-    """  #738 (line in Coconut source)
-    return _coconut_tail_call_of(repsertMany)([(key, record),])  #739 (line in Coconut source)
+    """  #740 (line in Coconut source)
+    return _coconut_tail_call_of(repsertMany)([(key, record),])  #741 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(repsert)  #734 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(repsert)  #736 (line in Coconut source)
 
 
-_coconut_typevar_R_40 = _coconut.typing.TypeVar("_coconut_typevar_R_40", infer_variance=True)  #742 (line in Coconut source)
+_coconut_typevar_R_40 = _coconut.typing.TypeVar("_coconut_typevar_R_40", infer_variance=True)  #744 (line in Coconut source)
 
-@_coconut_tco  #745 (line in Coconut source)
-def repsertMany(rows: _coconut.typing.Sequence[(_coconut.typing.Tuple[Key[_coconut_typevar_R_40], _coconut_typevar_R_40])]) -> SqlPersistT[Unit]:  #742 (line in Coconut source)
+@_coconut_tco  #747 (line in Coconut source)
+def repsertMany(rows: _coconut.typing.Sequence[(_coconut.typing.Tuple[Key[_coconut_typevar_R_40], _coconut_typevar_R_40])]) -> SqlPersistT[Unit]:  #744 (line in Coconut source)
     """
     repsertMany :: [(Key record, record)] -> ReaderT backend m ()
-    """  #745 (line in Coconut source)
-# (a statement can't replace a row twice)
-    last = [*{key: Entity(key, record) for key, record in rows}.values(),]  #747 (line in Coconut source)
-    return _coconut_tail_call_of(withBackend(IO.__pure__).__bind__)(lambda conn: (  #748 (line in Coconut source)
-        _repsert_all(last) if conn.connOnConflict else mapM_(_repsert_one, last)))  #749 (line in Coconut source)
+    """  #747 (line in Coconut source)
+    # (a statement can't replace a row twice)
+    last = [*{key: Entity(key, record) for key, record in rows}.values(),]  #749 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend(IO.__pure__).__bind__)(lambda conn: (  #750 (line in Coconut source)
+        _repsert_all(last) if conn.connOnConflict else mapM_(_repsert_one, last)))  #751 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(repsertMany)  #742 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(repsertMany)  #744 (line in Coconut source)
 
 
-@_coconut_tco  #753 (line in Coconut source)
-def _repsert_all(rows: T.List[Entity[T.Any]]) -> SqlPersistT[Unit]:  #753 (line in Coconut source)
-    if TYPE_CHECKING:  #754 (line in Coconut source)
-        _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([((_insert_all(  #754 (line in Coconut source)
-            entity,  #755 (line in Coconut source)
-            keyAndEntityFields(entityDef(entity)),  #756 (line in Coconut source)
-            list(map(_entity_values, group)),  #757 (line in Coconut source)
-            lambda conn: _replacing(  #758 (line in Coconut source)
-                conn, getEntityKeyFields(entityDef(entity)), entityDef(entity).entityFields)))) for  #759 (line in Coconut source)
-            [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #754 (line in Coconut source)
-    else:  #754 (line in Coconut source)
-        @_coconut_tco  #754 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #754 (line in Coconut source)
-        def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #754 (line in Coconut source)
-            if TYPE_CHECKING:  #754 (line in Coconut source)
-                _coconut_match_set_name_entity = _coconut_sentinel  #754 (line in Coconut source)
-                _coconut_match_set_name_group = _coconut_sentinel  #754 (line in Coconut source)
-                entity = _coconut_sentinel  #754 (line in Coconut source)
-                group = _coconut_sentinel  #754 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #754 (line in Coconut source)
+@_coconut_tco  #755 (line in Coconut source)
+def _repsert_all(rows: T.List[Entity[T.Any]]) -> SqlPersistT[Unit]:  #755 (line in Coconut source)
+    if TYPE_CHECKING:  #756 (line in Coconut source)
+        _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([((_insert_all(  #756 (line in Coconut source)
+            entity,  #757 (line in Coconut source)
+            keyAndEntityFields(entityDef(entity)),  #758 (line in Coconut source)
+            list(map(_entity_values, group)),  #759 (line in Coconut source)
+            lambda conn: _replacing(  #760 (line in Coconut source)
+                conn, getEntityKeyFields(entityDef(entity)), entityDef(entity).entityFields)))) for  #761 (line in Coconut source)
+            [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #756 (line in Coconut source)
+    else:  #756 (line in Coconut source)
+        @_coconut_tco  #756 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #756 (line in Coconut source)
+        def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #756 (line in Coconut source)
+            if TYPE_CHECKING:  #756 (line in Coconut source)
+                _coconut_match_set_name_entity = _coconut_sentinel  #756 (line in Coconut source)
+                _coconut_match_set_name_group = _coconut_sentinel  #756 (line in Coconut source)
+                entity = _coconut_sentinel  #756 (line in Coconut source)
+                group = _coconut_sentinel  #756 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #756 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #754 (line in Coconut source)
-            if not (_coconut_match_args_len == 1):  #754 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #754 (line in Coconut source)
-            _coconut_match_temp_9 = _coconut_match_args[0]  #754 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 2)):  #754 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #754 (line in Coconut source)
-            _coconut_match_set_name_entity = _coconut_match_temp_9[0]  #754 (line in Coconut source)
-            _coconut_match_set_name_group = _coconut_match_temp_9[1]  #754 (line in Coconut source)
-            if _coconut_match_kwargs:  #754 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #754 (line in Coconut source)
-            entity = _coconut_match_set_name_entity  #754 (line in Coconut source)
-            group = _coconut_match_set_name_group  #754 (line in Coconut source)
-            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_9, _coconut.str_like_types)):  #754 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((entity, group))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #754 (line in Coconut source)
-            return _coconut_tail_call_of(_insert_all)(  #754 (line in Coconut source)
-                entity,  #755 (line in Coconut source)
-                keyAndEntityFields(entityDef(entity)),  #756 (line in Coconut source)
-                list(map(_entity_values, group)),  #757 (line in Coconut source)
-                lambda conn: _replacing(  #758 (line in Coconut source)
-                    conn, getEntityKeyFields(entityDef(entity)), entityDef(entity).entityFields))  #759 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #756 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #756 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #756 (line in Coconut source)
+            _coconut_match_temp_9 = _coconut_match_args[0]  #756 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 2)):  #756 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #756 (line in Coconut source)
+            _coconut_match_set_name_entity = _coconut_match_temp_9[0]  #756 (line in Coconut source)
+            _coconut_match_set_name_group = _coconut_match_temp_9[1]  #756 (line in Coconut source)
+            if _coconut_match_kwargs:  #756 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #756 (line in Coconut source)
+            entity = _coconut_match_set_name_entity  #756 (line in Coconut source)
+            group = _coconut_match_set_name_group  #756 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_9, _coconut.str_like_types)):  #756 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((entity, group))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #756 (line in Coconut source)
+            return _coconut_tail_call_of(_insert_all)(  #756 (line in Coconut source)
+                entity,  #757 (line in Coconut source)
+                keyAndEntityFields(entityDef(entity)),  #758 (line in Coconut source)
+                list(map(_entity_values, group)),  #759 (line in Coconut source)
+                lambda conn: _replacing(  #760 (line in Coconut source)
+                    conn, getEntityKeyFields(entityDef(entity)), entityDef(entity).entityFields))  #761 (line in Coconut source)
 
-    return _coconut_tail_call_of(mapM_)((((lambda _coconut_lambda_arg_0: ([((_insert_all(  #754 (line in Coconut source)
-        entity,  #755 (line in Coconut source)
-        keyAndEntityFields(entityDef(entity)),  #756 (line in Coconut source)
-        list(map(_entity_values, group)),  #757 (line in Coconut source)
-        lambda conn: _replacing(  #758 (line in Coconut source)
-            conn, getEntityKeyFields(entityDef(entity)), entityDef(entity).entityFields)))) for  #759 (line in Coconut source)
-        [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4)),  #754 (line in Coconut source)
-        (list)(((collectby)(((lambda _coconut_obj: _coconut_obj.entityKey.entity) if TYPE_CHECKING else _coconut.operator.attrgetter("entityKey.entity")), rows)).items()))  #761 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_repsert_all)  #753 (line in Coconut source)
+    return _coconut_tail_call_of(mapM_)((((lambda _coconut_lambda_arg_0: ([((_insert_all(  #756 (line in Coconut source)
+        entity,  #757 (line in Coconut source)
+        keyAndEntityFields(entityDef(entity)),  #758 (line in Coconut source)
+        list(map(_entity_values, group)),  #759 (line in Coconut source)
+        lambda conn: _replacing(  #760 (line in Coconut source)
+            conn, getEntityKeyFields(entityDef(entity)), entityDef(entity).entityFields)))) for  #761 (line in Coconut source)
+        [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4)),  #756 (line in Coconut source)
+        (list)(((collectby)(((lambda _coconut_obj: _coconut_obj.entityKey.entity) if TYPE_CHECKING else _coconut.operator.attrgetter("entityKey.entity")), rows)).items()))  #763 (line in Coconut source)
 
 
-@do  #764 (line in Coconut source)
-async def _repsert_one(row: Entity[T.Any]) -> SqlPersistT[Unit]:  #765 (line in Coconut source)
-    changed = await _replaced(row.entityKey, row.entityVal)  #766 (line in Coconut source)
-    return (  #767 (line in Coconut source)
-        withBackend(lambda _: IO.__pure__(()))  #768 (line in Coconut source)
-        if changed  #769 (line in Coconut source)
-        else insertKey(row.entityKey, row.entityVal))  #770 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_repsert_all)  #755 (line in Coconut source)
+
+
+@do  #766 (line in Coconut source)
+async def _repsert_one(row: Entity[T.Any]) -> SqlPersistT[Unit]:  #767 (line in Coconut source)
+    changed = await _replaced(row.entityKey, row.entityVal)  #768 (line in Coconut source)
+    return (  #769 (line in Coconut source)
+        withBackend(lambda _: IO.__pure__(()))  #770 (line in Coconut source)
+        if changed  #771 (line in Coconut source)
+        else insertKey(row.entityKey, row.entityVal))  #772 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_repsert_one)  #764 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_repsert_one)  #766 (line in Coconut source)
 
 
-_coconut_typevar_R_41 = _coconut.typing.TypeVar("_coconut_typevar_R_41", infer_variance=True)  #774 (line in Coconut source)
+_coconut_typevar_R_41 = _coconut.typing.TypeVar("_coconut_typevar_R_41", infer_variance=True)  #776 (line in Coconut source)
 
-@_coconut_tco  #779 (line in Coconut source)
-def upsert(record: _coconut_typevar_R_41, updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_41]]) -> SqlPersistT[Entity[_coconut_typevar_R_41]]:  #774 (line in Coconut source)
+@_coconut_tco  #781 (line in Coconut source)
+def upsert(record: _coconut_typevar_R_41, updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_41]]) -> SqlPersistT[Entity[_coconut_typevar_R_41]]:  #776 (line in Coconut source)
     """
     upsert :: OnlyOneUniqueKey record => record -> [Update record] -> ReaderT backend m (Entity record)
     -- inserts a record, or else updates the row that has its unique key (and
     --  replaces it, if there aren't any updates)
-    """  #779 (line in Coconut source)
-    return _coconut_tail_call_of(onlyUnique(record).__bind__)(lambda key: upsertBy(key, record, updates))  #780 (line in Coconut source)
+    """  #781 (line in Coconut source)
+    return _coconut_tail_call_of(onlyUnique(record).__bind__)(lambda key: upsertBy(key, record, updates))  #782 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(upsert)  #774 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(upsert)  #776 (line in Coconut source)
 
 
-_coconut_typevar_R_42 = _coconut.typing.TypeVar("_coconut_typevar_R_42", infer_variance=True)  #783 (line in Coconut source)
+_coconut_typevar_R_42 = _coconut.typing.TypeVar("_coconut_typevar_R_42", infer_variance=True)  #785 (line in Coconut source)
 
-@_coconut_tco  #790 (line in Coconut source)
-def upsertBy(  #783 (line in Coconut source)
-    key: Unique[_coconut_typevar_R_42],  #784 (line in Coconut source)
-    record: _coconut_typevar_R_42,  #785 (line in Coconut source)
-    updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_42]]  #786 (line in Coconut source)
-    ) -> SqlPersistT[Entity[_coconut_typevar_R_42]]:  #787 (line in Coconut source)
+@_coconut_tco  #792 (line in Coconut source)
+def upsertBy(  #785 (line in Coconut source)
+    key: Unique[_coconut_typevar_R_42],  #786 (line in Coconut source)
+    record: _coconut_typevar_R_42,  #787 (line in Coconut source)
+    updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_42]]  #788 (line in Coconut source)
+    ) -> SqlPersistT[Entity[_coconut_typevar_R_42]]:  #789 (line in Coconut source)
     """
     upsertBy :: Unique record -> record -> [Update record] -> ReaderT backend m (Entity record)
-    """  #790 (line in Coconut source)
-# (whose record can have another unique key than the one to look for)
-    in_one = key in persistUniqueKeys(record)  #792 (line in Coconut source)
-    return _coconut_tail_call_of(withBackend(IO.__pure__).__bind__)(lambda conn: (  #793 (line in Coconut source)
-        _upsert_in_one if conn.connOnConflict and in_one else _upsert_in_steps  #794 (line in Coconut source)
-        )(key, record, updates))  #795 (line in Coconut source)
+    """  #792 (line in Coconut source)
+    # (whose record can have another unique key than the one to look for)
+    in_one = key in persistUniqueKeys(record)  #794 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend(IO.__pure__).__bind__)(lambda conn: (  #795 (line in Coconut source)
+        _upsert_in_one if conn.connOnConflict and in_one else _upsert_in_steps  #796 (line in Coconut source)
+        )(key, record, updates))  #797 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(upsertBy)  #783 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(upsertBy)  #785 (line in Coconut source)
 
 
-_coconut_typevar_R_43 = _coconut.typing.TypeVar("_coconut_typevar_R_43", infer_variance=True)  #798 (line in Coconut source)
+_coconut_typevar_R_43 = _coconut.typing.TypeVar("_coconut_typevar_R_43", infer_variance=True)  #800 (line in Coconut source)
 
-@_coconut_tco  #803 (line in Coconut source)
-def _upsert_in_one(  #798 (line in Coconut source)
-    key: Unique[_coconut_typevar_R_43],  #799 (line in Coconut source)
-    record: _coconut_typevar_R_43,  #800 (line in Coconut source)
-    updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_43]]  #801 (line in Coconut source)
-    ) -> SqlPersistT[Entity[_coconut_typevar_R_43]]:  #802 (line in Coconut source)
-    entity: type[_coconut_typevar_R_43] = type(record)  #803 (line in Coconut source)
-    definition = entityDef(entity)  #804 (line in Coconut source)
+@_coconut_tco  #805 (line in Coconut source)
+def _upsert_in_one(  #800 (line in Coconut source)
+    key: Unique[_coconut_typevar_R_43],  #801 (line in Coconut source)
+    record: _coconut_typevar_R_43,  #802 (line in Coconut source)
+    updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_43]]  #803 (line in Coconut source)
+    ) -> SqlPersistT[Entity[_coconut_typevar_R_43]]:  #804 (line in Coconut source)
+    entity: type[_coconut_typevar_R_43] = type(record)  #805 (line in Coconut source)
+    definition = entityDef(entity)  #806 (line in Coconut source)
 
-    @_coconut_tco  #806 (line in Coconut source)
-    def run(conn: SqlBackend) -> IO[Entity[_coconut_typevar_R_43]]:  #806 (line in Coconut source)
-        keys = ",".join(  #807 (line in Coconut source)
-            (conn.connEscape(name) for _, name in persistUniqueToFieldNames(key)))  #808 (line in Coconut source)
-        _coconut_where_names_1 = [conn.connEscape(field.fieldDB) for field in definition.entityFields]  #814 (line in Coconut source)
-        changes, new_values = (  #810 (line in Coconut source)
-            updateClause(Just(PrefixTableName()), conn, updates) if updates  #811 (line in Coconut source)
-            else (",".join((f"{name}=EXCLUDED.{name}" for name in _coconut_where_names_1)), []))  #812 (line in Coconut source)
+    @_coconut_tco  #808 (line in Coconut source)
+    def run(conn: SqlBackend) -> IO[Entity[_coconut_typevar_R_43]]:  #808 (line in Coconut source)
+        keys = ",".join(  #809 (line in Coconut source)
+            (conn.connEscape(name) for _, name in persistUniqueToFieldNames(key)))  #810 (line in Coconut source)
+        _coconut_where_names_1 = [conn.connEscape(field.fieldDB) for field in definition.entityFields]  #816 (line in Coconut source)
+        changes, new_values = (  #812 (line in Coconut source)
+            updateClause(Just(PrefixTableName()), conn, updates) if updates  #813 (line in Coconut source)
+            else (",".join((f"{name}=EXCLUDED.{name}" for name in _coconut_where_names_1)), []))  #814 (line in Coconut source)
 
-        sql = (  #815 (line in Coconut source)
-            _insert_sql(conn, definition, definition.entityFields)  #816 (line in Coconut source)
-            + f" ON CONFLICT ({keys}) DO UPDATE SET {changes} RETURNING "  #817 (line in Coconut source)
-            + _names(conn, keyAndEntityFields(definition)))  #818 (line in Coconut source)
-        return _coconut_tail_call_of(_rows(conn, sql, toPersistFields(record) + new_values).__bind__)(  #820 (line in Coconut source)
-            lambda rows: _parsed(fromEntityValues(entity, rows[0]), rows[0]))  #821 (line in Coconut source)
+        sql = (  #817 (line in Coconut source)
+            _insert_sql(conn, definition, definition.entityFields)  #818 (line in Coconut source)
+            + f" ON CONFLICT ({keys}) DO UPDATE SET {changes} RETURNING "  #819 (line in Coconut source)
+            + _names(conn, keyAndEntityFields(definition)))  #820 (line in Coconut source)
+        return _coconut_tail_call_of(_rows(conn, sql, toPersistFields(record) + new_values).__bind__)(  #822 (line in Coconut source)
+            lambda rows: _parsed(fromEntityValues(entity, rows[0]), rows[0]))  #823 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"SqlBackend": lambda: SqlBackend, "IO": lambda: IO, "Entity": lambda: Entity, "_coconut_typevar_R_43": lambda: _coconut_typevar_R_43})  #806 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(withBackend)(run)  #824 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"SqlBackend": lambda: SqlBackend, "IO": lambda: IO, "Entity": lambda: Entity, "_coconut_typevar_R_43": lambda: _coconut_typevar_R_43})  #808 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_upsert_in_one)  #798 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend)(run)  #826 (line in Coconut source)
 
 
-_coconut_typevar_R_44 = _coconut.typing.TypeVar("_coconut_typevar_R_44", infer_variance=True)  #828 (line in Coconut source)
-
-@do  #827 (line in Coconut source)
-async def _upsert_in_steps(  #828 (line in Coconut source)
-    key: Unique[_coconut_typevar_R_44],  #829 (line in Coconut source)
-    record: _coconut_typevar_R_44,  #830 (line in Coconut source)
-    updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_44]]  #831 (line in Coconut source)
-    ) -> SqlPersistT[Entity[_coconut_typevar_R_44]]:  #832 (line in Coconut source)
-    _coconut_case_match_to_5 = (await getBy(key))  #833 (line in Coconut source)
-    _coconut_case_match_check_5 = False  # type: _coconut.bool  #834 (line in Coconut source)
-    if TYPE_CHECKING:  #834 (line in Coconut source)
-        _coconut_case_match_to_5_orig = _coconut_case_match_to_5  #834 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_5, Nothing):  #834 (line in Coconut source)
-        _coconut_match_temp_10 = _coconut_match_fields(_coconut_case_match_to_5, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #834 (line in Coconut source)
-        if _coconut_match_temp_10 is not None:  #834 (line in Coconut source)
-            _coconut_case_match_check_5 = True  #834 (line in Coconut source)
-    if _coconut_case_match_check_5 is True:  #834 (line in Coconut source)
-        return insertEntity(record)  #835 (line in Coconut source)
-    if _coconut_case_match_check_5 is False:  #836 (line in Coconut source)
-        if TYPE_CHECKING:  #836 (line in Coconut source)
-            _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #836 (line in Coconut source)
-            _coconut_match_set_name_row = _coconut_sentinel  #836 (line in Coconut source)
-            row = _coconut_sentinel  #836 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_5, Just):  #836 (line in Coconut source)
-            _coconut_match_temp_11 = _coconut_match_fields(_coconut_case_match_to_5, Just, 'Just', 1)  # type: _coconut_matched_fields  #836 (line in Coconut source)
-            if _coconut_match_temp_11 is not None:  #836 (line in Coconut source)
-                _coconut_match_set_name_row = _coconut_match_temp_11[0]  #836 (line in Coconut source)
-                _coconut_case_match_check_5 = True  #836 (line in Coconut source)
-        if _coconut_case_match_check_5:  #836 (line in Coconut source)
-            row = _coconut_match_set_name_row  #836 (line in Coconut source)
-        if _coconut_case_match_check_5 is True:  #836 (line in Coconut source)
-            if not updates:  #837 (line in Coconut source)
-                await replace(row.entityKey, record)  #838 (line in Coconut source)
-            return updateGet(row.entityKey, updates).__fmap__(  #839 (line in Coconut source)
-                lambda new: Entity(row.entityKey, new))  #840 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_upsert_in_one)  #800 (line in Coconut source)
 
 
-    if _coconut_case_match_check_5 is False:  #833 (line in Coconut source)
-        if TYPE_CHECKING:  #833 (line in Coconut source)
-            _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #833 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_5, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_5, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #833 (line in Coconut source)
-                _coconut.match_already_handled()  #833 (line in Coconut source)
-            else:  #833 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_5)  #833 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_5)  #833 (line in Coconut source)
+_coconut_typevar_R_44 = _coconut.typing.TypeVar("_coconut_typevar_R_44", infer_variance=True)  #830 (line in Coconut source)
+
+@do  #829 (line in Coconut source)
+async def _upsert_in_steps(  #830 (line in Coconut source)
+    key: Unique[_coconut_typevar_R_44],  #831 (line in Coconut source)
+    record: _coconut_typevar_R_44,  #832 (line in Coconut source)
+    updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_44]]  #833 (line in Coconut source)
+    ) -> SqlPersistT[Entity[_coconut_typevar_R_44]]:  #834 (line in Coconut source)
+    _coconut_case_match_to_5 = (await getBy(key))  #835 (line in Coconut source)
+    _coconut_case_match_check_5 = False  # type: _coconut.bool  #836 (line in Coconut source)
+    if TYPE_CHECKING:  #836 (line in Coconut source)
+        _coconut_case_match_to_5_orig = _coconut_case_match_to_5  #836 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_5, Nothing):  #836 (line in Coconut source)
+        _coconut_match_temp_10 = _coconut_match_fields(_coconut_case_match_to_5, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #836 (line in Coconut source)
+        if _coconut_match_temp_10 is not None:  #836 (line in Coconut source)
+            _coconut_case_match_check_5 = True  #836 (line in Coconut source)
+    if _coconut_case_match_check_5 is True:  #836 (line in Coconut source)
+        return insertEntity(record)  #837 (line in Coconut source)
+    if _coconut_case_match_check_5 is False:  #838 (line in Coconut source)
+        if TYPE_CHECKING:  #838 (line in Coconut source)
+            _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #838 (line in Coconut source)
+            _coconut_match_set_name_row = _coconut_sentinel  #838 (line in Coconut source)
+            row = _coconut_sentinel  #838 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_5, Just):  #838 (line in Coconut source)
+            _coconut_match_temp_11 = _coconut_match_fields(_coconut_case_match_to_5, Just, 'Just', 1)  # type: _coconut_matched_fields  #838 (line in Coconut source)
+            if _coconut_match_temp_11 is not None:  #838 (line in Coconut source)
+                _coconut_match_set_name_row = _coconut_match_temp_11[0]  #838 (line in Coconut source)
+                _coconut_case_match_check_5 = True  #838 (line in Coconut source)
+        if _coconut_case_match_check_5:  #838 (line in Coconut source)
+            row = _coconut_match_set_name_row  #838 (line in Coconut source)
+        if _coconut_case_match_check_5 is True:  #838 (line in Coconut source)
+            if not updates:  #839 (line in Coconut source)
+                await replace(row.entityKey, record)  #840 (line in Coconut source)
+            return updateGet(row.entityKey, updates).__fmap__(  #841 (line in Coconut source)
+                lambda new: Entity(row.entityKey, new))  #842 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_upsert_in_steps)  #827 (line in Coconut source)
+    if _coconut_case_match_check_5 is False:  #835 (line in Coconut source)
+        if TYPE_CHECKING:  #835 (line in Coconut source)
+            _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #835 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_5, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_5, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #835 (line in Coconut source)
+                _coconut.match_already_handled()  #835 (line in Coconut source)
+            else:  #835 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_5)  #835 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_5)  #835 (line in Coconut source)
 
 
-_coconut_typevar_R_45 = _coconut.typing.TypeVar("_coconut_typevar_R_45", infer_variance=True)  #844 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_upsert_in_steps)  #829 (line in Coconut source)
 
-@_coconut_tco  #848 (line in Coconut source)
-def putMany(records: _coconut.typing.Sequence[_coconut_typevar_R_45]) -> SqlPersistT[Unit]:  #844 (line in Coconut source)
+
+_coconut_typevar_R_45 = _coconut.typing.TypeVar("_coconut_typevar_R_45", infer_variance=True)  #846 (line in Coconut source)
+
+@_coconut_tco  #850 (line in Coconut source)
+def putMany(records: _coconut.typing.Sequence[_coconut_typevar_R_45]) -> SqlPersistT[Unit]:  #846 (line in Coconut source)
     """
     putMany :: [record] -> ReaderT backend m ()
     -- inserts each record, or replaces the row that has one of its unique keys
-    """  #848 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #849 (line in Coconut source)
-        if TYPE_CHECKING:  #849 (line in Coconut source)
-            conn = _coconut.typing.cast(_coconut.typing.Any, None)  #849 (line in Coconut source)
-        else:  #849 (line in Coconut source)
-            try: conn = _coconut_lambda_locals_1['conn'] if 'conn' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #849 (line in Coconut source)
-            except _coconut.NameError: pass  #849 (line in Coconut source)
-        if TYPE_CHECKING:  #849 (line in Coconut source)
-            _coconut_lambda_5 = (  #851 (line in Coconut source)
-                lambda _coconut_lambda_arg_0: ([((  #850 (line in Coconut source)
-                    _put_all(entity, group)  #851 (line in Coconut source)
-                    if conn.connOnConflict and len(entityDef(entity).entityUniques) == 1  #852 (line in Coconut source)
-                    else mapM_(_put_one, group))) for  #853 (line in Coconut source)
-                [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #850 (line in Coconut source)
-        else:  #849 (line in Coconut source)
-            @_coconut_tco  #849 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #849 (line in Coconut source)
-            def _coconut_lambda_5(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #849 (line in Coconut source)
-                if TYPE_CHECKING:  #849 (line in Coconut source)
-                    _coconut_match_set_name_entity = _coconut_sentinel  #849 (line in Coconut source)
-                    _coconut_match_set_name_group = _coconut_sentinel  #849 (line in Coconut source)
-                    entity = _coconut_sentinel  #849 (line in Coconut source)
-                    group = _coconut_sentinel  #849 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #852 (line in Coconut source)
+    """  #850 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #851 (line in Coconut source)
+        if TYPE_CHECKING:  #851 (line in Coconut source)
+            conn = _coconut.typing.cast(_coconut.typing.Any, None)  #851 (line in Coconut source)
+        else:  #851 (line in Coconut source)
+            try: conn = _coconut_lambda_locals_1['conn'] if 'conn' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #851 (line in Coconut source)
+            except _coconut.NameError: pass  #851 (line in Coconut source)
+        if TYPE_CHECKING:  #851 (line in Coconut source)
+            _coconut_lambda_5 = (  #853 (line in Coconut source)
+                lambda _coconut_lambda_arg_0: ([((  #852 (line in Coconut source)
+                    _put_all(entity, group)  #853 (line in Coconut source)
+                    if conn.connOnConflict and len(entityDef(entity).entityUniques) == 1  #854 (line in Coconut source)
+                    else mapM_(_put_one, group))) for  #855 (line in Coconut source)
+                [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #852 (line in Coconut source)
+        else:  #851 (line in Coconut source)
+            @_coconut_tco  #851 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #851 (line in Coconut source)
+            def _coconut_lambda_5(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #851 (line in Coconut source)
+                if TYPE_CHECKING:  #851 (line in Coconut source)
+                    _coconut_match_set_name_entity = _coconut_sentinel  #851 (line in Coconut source)
+                    _coconut_match_set_name_group = _coconut_sentinel  #851 (line in Coconut source)
+                    entity = _coconut_sentinel  #851 (line in Coconut source)
+                    group = _coconut_sentinel  #851 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #854 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #849 (line in Coconut source)
-                if not (_coconut_match_args_len == 1):  #849 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #849 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[0]  #849 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_12) == 2)):  #849 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #849 (line in Coconut source)
-                _coconut_match_set_name_entity = _coconut_match_temp_12[0]  #849 (line in Coconut source)
-                _coconut_match_set_name_group = _coconut_match_temp_12[1]  #849 (line in Coconut source)
-                if _coconut_match_kwargs:  #849 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #849 (line in Coconut source)
-                entity = _coconut_match_set_name_entity  #849 (line in Coconut source)
-                group = _coconut_match_set_name_group  #849 (line in Coconut source)
-                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_12, _coconut.str_like_types)):  #849 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((entity, group))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #849 (line in Coconut source)
-                if conn.connOnConflict and len(entityDef(entity).entityUniques) == 1:  #852 (line in Coconut source)
-                    return _coconut_tail_call_of(_put_all)(entity, group)  #851 (line in Coconut source)
-                return _coconut_tail_call_of(mapM_)(_put_one, group)  #853 (line in Coconut source)
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #851 (line in Coconut source)
+                if not (_coconut_match_args_len == 1):  #851 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #851 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0]  #851 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_12) == 2)):  #851 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #851 (line in Coconut source)
+                _coconut_match_set_name_entity = _coconut_match_temp_12[0]  #851 (line in Coconut source)
+                _coconut_match_set_name_group = _coconut_match_temp_12[1]  #851 (line in Coconut source)
+                if _coconut_match_kwargs:  #851 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((entity, group))', _coconut_match_args, _coconut_match_kwargs)  #851 (line in Coconut source)
+                entity = _coconut_match_set_name_entity  #851 (line in Coconut source)
+                group = _coconut_match_set_name_group  #851 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_12, _coconut.str_like_types)):  #851 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((entity, group))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #851 (line in Coconut source)
+                if conn.connOnConflict and len(entityDef(entity).entityUniques) == 1:  #854 (line in Coconut source)
+                    return _coconut_tail_call_of(_put_all)(entity, group)  #853 (line in Coconut source)
+                return _coconut_tail_call_of(mapM_)(_put_one, group)  #855 (line in Coconut source)
 
-        return _coconut_lambda_5  #849 (line in Coconut source)
-    return _coconut_tail_call_of(withBackend(IO.__pure__).__bind__)(lambda conn: (  #849 (line in Coconut source)
-        mapM_((((lambda _coconut_lambda_arg_0: ([((  #850 (line in Coconut source)
-            _put_all(entity, group)  #851 (line in Coconut source)
-            if conn.connOnConflict and len(entityDef(entity).entityUniques) == 1  #852 (line in Coconut source)
-            else mapM_(_put_one, group))) for  #853 (line in Coconut source)
-        [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: conn, )))))  #850 (line in Coconut source)
-        , _same_type(records))))  #854 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putMany)  #844 (line in Coconut source)
+        return _coconut_lambda_5  #851 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend(IO.__pure__).__bind__)(lambda conn: (  #851 (line in Coconut source)
+        mapM_((((lambda _coconut_lambda_arg_0: ([((  #852 (line in Coconut source)
+            _put_all(entity, group)  #853 (line in Coconut source)
+            if conn.connOnConflict and len(entityDef(entity).entityUniques) == 1  #854 (line in Coconut source)
+            else mapM_(_put_one, group))) for  #855 (line in Coconut source)
+        [entity, group] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: conn, )))))  #852 (line in Coconut source)
+        , _same_type(records))))  #856 (line in Coconut source)
 
 
-@_coconut_tco  #858 (line in Coconut source)
-def _put_all(entity: T.Any, records: T.List[T.Any]) -> SqlPersistT[Unit]:  #858 (line in Coconut source)
-    """Of an entity with one unique key, whose rows can each be replaced only once."""  #859 (line in Coconut source)
-    fields = entityDef(entity).entityFields  #860 (line in Coconut source)
-    names = {name for _, name in entityDef(entity).entityUniques[0].uniqueFields}  #861 (line in Coconut source)
-# (NULL isn't the same as another NULL)
-    last = {  #863 (line in Coconut source)
-        tuple(  #864 (line in Coconut source)
-            (i if x == PersistNull() else x  #865 (line in Coconut source)
-            for x in persistUniqueToValues(persistUniqueKeys(record)[0])))  #866 (line in Coconut source)
-        : record  #867 (line in Coconut source)
-        for i, record in enumerate(records)}  #868 (line in Coconut source)
-    return _coconut_tail_call_of(_insert_all)(  #870 (line in Coconut source)
-        entity,  #871 (line in Coconut source)
-        fields,  #872 (line in Coconut source)
-        [toPersistFields(record) for record in last.values()],  #873 (line in Coconut source)
-        lambda conn: _replacing(  #874 (line in Coconut source)
-            conn, [field for field in fields if field.fieldDB in names], fields))  #875 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putMany)  #846 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_all)  #858 (line in Coconut source)
+@_coconut_tco  #860 (line in Coconut source)
+def _put_all(entity: T.Any, records: T.List[T.Any]) -> SqlPersistT[Unit]:  #860 (line in Coconut source)
+    """Of an entity with one unique key, whose rows can each be replaced only once."""  #861 (line in Coconut source)
+    fields = entityDef(entity).entityFields  #862 (line in Coconut source)
+    names = {name for _, name in entityDef(entity).entityUniques[0].uniqueFields}  #863 (line in Coconut source)
+    # (NULL isn't the same as another NULL)
+    last = {  #865 (line in Coconut source)
+        tuple(  #866 (line in Coconut source)
+            (i if x == PersistNull() else x  #867 (line in Coconut source)
+            for x in persistUniqueToValues(persistUniqueKeys(record)[0])))  #868 (line in Coconut source)
+        : record  #869 (line in Coconut source)
+        for i, record in enumerate(records)}  #870 (line in Coconut source)
+    return _coconut_tail_call_of(_insert_all)(  #872 (line in Coconut source)
+        entity,  #873 (line in Coconut source)
+        fields,  #874 (line in Coconut source)
+        [toPersistFields(record) for record in last.values()],  #875 (line in Coconut source)
+        lambda conn: _replacing(  #876 (line in Coconut source)
+            conn, [field for field in fields if field.fieldDB in names], fields))  #877 (line in Coconut source)
 
 
-@_coconut_tco  #880 (line in Coconut source)
-def _put_one(record: T.Any) -> SqlPersistT[Unit]:  #880 (line in Coconut source)
-    return _coconut_tail_call_of(getByValue(record).__bind__)(lambda found: maybe(  #881 (line in Coconut source)
-        insert_(record), lambda row: replace(row.entityKey, record), found))  #882 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_all)  #860 (line in Coconut source)
+
+
+@_coconut_tco  #882 (line in Coconut source)
+def _put_one(record: T.Any) -> SqlPersistT[Unit]:  #882 (line in Coconut source)
+    return _coconut_tail_call_of(getByValue(record).__bind__)(lambda found: maybe(  #883 (line in Coconut source)
+        insert_(record), lambda row: replace(row.entityKey, record), found))  #884 (line in Coconut source)
 
 
 # Unique keys:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_one)  #880 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_one)  #882 (line in Coconut source)
 
 
-_coconut_typevar_R_46 = _coconut.typing.TypeVar("_coconut_typevar_R_46", infer_variance=True)  #889 (line in Coconut source)
+_coconut_typevar_R_46 = _coconut.typing.TypeVar("_coconut_typevar_R_46", infer_variance=True)  #891 (line in Coconut source)
 
-@_coconut_tco  #892 (line in Coconut source)
-def onlyUnique(record: _coconut_typevar_R_46) -> SqlPersistT[Unique[_coconut_typevar_R_46]]:  #889 (line in Coconut source)
+@_coconut_tco  #894 (line in Coconut source)
+def onlyUnique(record: _coconut_typevar_R_46) -> SqlPersistT[Unique[_coconut_typevar_R_46]]:  #891 (line in Coconut source)
     """
     onlyUnique :: OnlyOneUniqueKey record => record -> ReaderT backend m (Unique record)
-    """  #892 (line in Coconut source)
-    keys = persistUniqueKeys(record)  #893 (line in Coconut source)
-    return _coconut_tail_call_of(withBackend)(lambda _: IO.__pure__(keys[0]) if len(keys) == 1 else throwIO(OnlyUniqueException(  #894 (line in Coconut source)
-        f"{type(record).__name__} should have one unique key, but has {len(keys)}")))  #895 (line in Coconut source)
+    """  #894 (line in Coconut source)
+    keys = persistUniqueKeys(record)  #895 (line in Coconut source)
+    return _coconut_tail_call_of(withBackend)(lambda _: IO.__pure__(keys[0]) if len(keys) == 1 else throwIO(OnlyUniqueException(  #896 (line in Coconut source)
+        f"{type(record).__name__} should have one unique key, but has {len(keys)}")))  #897 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(onlyUnique)  #889 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(onlyUnique)  #891 (line in Coconut source)
 
 
-_coconut_typevar_R_47 = _coconut.typing.TypeVar("_coconut_typevar_R_47", infer_variance=True)  #900 (line in Coconut source)
+_coconut_typevar_R_47 = _coconut.typing.TypeVar("_coconut_typevar_R_47", infer_variance=True)  #902 (line in Coconut source)
 
-@do  #899 (line in Coconut source)
-async def _first_conflict(  #900 (line in Coconut source)
-    own: Maybe[Key[_coconut_typevar_R_47]],  #901 (line in Coconut source)
-    keys: _coconut.typing.Sequence[Unique[_coconut_typevar_R_47]]  #902 (line in Coconut source)
-    ) -> SqlPersistT[Maybe[Unique[_coconut_typevar_R_47]]]:  #903 (line in Coconut source)
-    """The first of some unique keys that a row other than own has."""  #904 (line in Coconut source)
-    if not keys:  #905 (line in Coconut source)
-        return withBackend(lambda _: IO.__pure__(nothing))  #906 (line in Coconut source)
-    found = await getBy(keys[0])  #907 (line in Coconut source)
-    is_other = (isinstance)(found, Just) and Just(found.x.entityKey) != own  #908 (line in Coconut source)
-    return (  #909 (line in Coconut source)
-        withBackend(lambda _: IO.__pure__(Just(keys[0])))  #910 (line in Coconut source)
-        if is_other  #911 (line in Coconut source)
-        else _first_conflict(own, keys[1:]))  #912 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_conflict)  #899 (line in Coconut source)
+@do  #901 (line in Coconut source)
+async def _first_conflict(  #902 (line in Coconut source)
+    own: Maybe[Key[_coconut_typevar_R_47]],  #903 (line in Coconut source)
+    keys: _coconut.typing.Sequence[Unique[_coconut_typevar_R_47]]  #904 (line in Coconut source)
+    ) -> SqlPersistT[Maybe[Unique[_coconut_typevar_R_47]]]:  #905 (line in Coconut source)
+    """The first of some unique keys that a row other than own has."""  #906 (line in Coconut source)
+    if not keys:  #907 (line in Coconut source)
+        return withBackend(lambda _: IO.__pure__(nothing))  #908 (line in Coconut source)
+    found = await getBy(keys[0])  #909 (line in Coconut source)
+    is_other = (isinstance)(found, Just) and Just(found.x.entityKey) != own  #910 (line in Coconut source)
+    return (  #911 (line in Coconut source)
+        withBackend(lambda _: IO.__pure__(Just(keys[0])))  #912 (line in Coconut source)
+        if is_other  #913 (line in Coconut source)
+        else _first_conflict(own, keys[1:]))  #914 (line in Coconut source)
 
 
-_coconut_typevar_R_48 = _coconut.typing.TypeVar("_coconut_typevar_R_48", infer_variance=True)  #916 (line in Coconut source)
 
-@_coconut_tco  #921 (line in Coconut source)
-def checkUnique(record: _coconut_typevar_R_48) -> SqlPersistT[Maybe[Unique[_coconut_typevar_R_48]]]:  #916 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_conflict)  #901 (line in Coconut source)
+
+
+_coconut_typevar_R_48 = _coconut.typing.TypeVar("_coconut_typevar_R_48", infer_variance=True)  #918 (line in Coconut source)
+
+@_coconut_tco  #923 (line in Coconut source)
+def checkUnique(record: _coconut_typevar_R_48) -> SqlPersistT[Maybe[Unique[_coconut_typevar_R_48]]]:  #918 (line in Coconut source)
     """
     checkUnique :: record -> ReaderT backend m (Maybe (Unique record))
     -- a unique key of the record that a row already has, which would keep it
     --  from being inserted
-    """  #921 (line in Coconut source)
-    return _coconut_tail_call_of(_first_conflict)(nothing, persistUniqueKeys(record))  #922 (line in Coconut source)
+    """  #923 (line in Coconut source)
+    return _coconut_tail_call_of(_first_conflict)(nothing, persistUniqueKeys(record))  #924 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkUnique)  #916 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkUnique)  #918 (line in Coconut source)
 
 
-_coconut_typevar_R_49 = _coconut.typing.TypeVar("_coconut_typevar_R_49", infer_variance=True)  #925 (line in Coconut source)
+_coconut_typevar_R_49 = _coconut.typing.TypeVar("_coconut_typevar_R_49", infer_variance=True)  #927 (line in Coconut source)
 
-@_coconut_tco  #929 (line in Coconut source)
-def checkUniqueUpdateable(row: Entity[_coconut_typevar_R_49]) -> SqlPersistT[Maybe[Unique[_coconut_typevar_R_49]]]:  #925 (line in Coconut source)
+@_coconut_tco  #931 (line in Coconut source)
+def checkUniqueUpdateable(row: Entity[_coconut_typevar_R_49]) -> SqlPersistT[Maybe[Unique[_coconut_typevar_R_49]]]:  #927 (line in Coconut source)
     """
     checkUniqueUpdateable :: Entity record -> ReaderT backend m (Maybe (Unique record))
     -- one that another row has, which would keep this one from being replaced
-    """  #929 (line in Coconut source)
-    return _coconut_tail_call_of(_first_conflict)(Just(row.entityKey), persistUniqueKeys(row.entityVal))  #930 (line in Coconut source)
+    """  #931 (line in Coconut source)
+    return _coconut_tail_call_of(_first_conflict)(Just(row.entityKey), persistUniqueKeys(row.entityVal))  #932 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkUniqueUpdateable)  #925 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkUniqueUpdateable)  #927 (line in Coconut source)
 
 
-_coconut_typevar_R_50 = _coconut.typing.TypeVar("_coconut_typevar_R_50", infer_variance=True)  #934 (line in Coconut source)
+_coconut_typevar_R_50 = _coconut.typing.TypeVar("_coconut_typevar_R_50", infer_variance=True)  #936 (line in Coconut source)
 
-@do  #933 (line in Coconut source)
-async def replaceUnique(key: Key[_coconut_typevar_R_50], record: _coconut_typevar_R_50) -> SqlPersistT[Maybe[Unique[_coconut_typevar_R_50]]]:  #934 (line in Coconut source)
+@do  #935 (line in Coconut source)
+async def replaceUnique(key: Key[_coconut_typevar_R_50], record: _coconut_typevar_R_50) -> SqlPersistT[Maybe[Unique[_coconut_typevar_R_50]]]:  #936 (line in Coconut source)
     """
     replaceUnique :: Key record -> record -> ReaderT backend m (Maybe (Unique record))
     -- replaces a row, unless another has one of the new unique keys, which is
     --  then the result
-    """  #939 (line in Coconut source)
-    conflict = await checkUniqueUpdateable(Entity(key, record))  #940 (line in Coconut source)
-    if (isinstance)(conflict, Nothing):  #941 (line in Coconut source)
-        await replace(key, record)  #942 (line in Coconut source)
-    return withBackend(lambda _: IO.__pure__(conflict))  #943 (line in Coconut source)
+    """  #941 (line in Coconut source)
+    conflict = await checkUniqueUpdateable(Entity(key, record))  #942 (line in Coconut source)
+    if (isinstance)(conflict, Nothing):  #943 (line in Coconut source)
+        await replace(key, record)  #944 (line in Coconut source)
+    return withBackend(lambda _: IO.__pure__(conflict))  #945 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replaceUnique)  #933 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replaceUnique)  #935 (line in Coconut source)
 
 
-@_coconut_tco  #946 (line in Coconut source)
-def fieldLens(field: EntityField[T.Any, T.Any]) -> T.Any:  #946 (line in Coconut source)
+@_coconut_tco  #948 (line in Coconut source)
+def fieldLens(field: EntityField[T.Any, T.Any]) -> T.Any:  #948 (line in Coconut source)
     """
     fieldLens :: EntityField record field -> Lens' (Entity record) field
     -- a lens to a field, or to the key if it's Id, of an Entity
-    """  #950 (line in Coconut source)
-    from prelude.Control.Lens.Lens import lens  #951 (line in Coconut source)
+    """  #952 (line in Coconut source)
+    from prelude.Control.Lens.Lens import lens  #953 (line in Coconut source)
 
-    return _coconut_tail_call_of(lens)(  #953 (line in Coconut source)
-        lambda row: row.entityKey if field.name == "Id" else getattr(  #954 (line in Coconut source)
-            row.entityVal, field.name),  #955 (line in Coconut source)
-        lambda row, x: row._replace(**(  #957 (line in Coconut source)
-                {"entityKey": x}  #959 (line in Coconut source)
-                if field.name == "Id"  #960 (line in Coconut source)
-                else {"entityVal": row.entityVal._replace(**{field.name: x})})))  #961 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fieldLens)  #946 (line in Coconut source)
+    return _coconut_tail_call_of(lens)(  #955 (line in Coconut source)
+        lambda row: row.entityKey if field.name == "Id" else getattr(  #956 (line in Coconut source)
+            row.entityVal, field.name),  #957 (line in Coconut source)
+        lambda row, x: row._replace(**(  #959 (line in Coconut source)
+                {"entityKey": x}  #961 (line in Coconut source)
+                if field.name == "Id"  #962 (line in Coconut source)
+                else {"entityVal": row.entityVal._replace(**{field.name: x})})))  #963 (line in Coconut source)
 
 
-__all__ = [  #967 (line in Coconut source)
-    "fieldLens",  #968 (line in Coconut source)
-    "get",  #969 (line in Coconut source)
-    "getEntity",  #970 (line in Coconut source)
-    "getJust",  #971 (line in Coconut source)
-    "getJustEntity",  #972 (line in Coconut source)
-    "getMany",  #973 (line in Coconut source)
-    "getBy",  #974 (line in Coconut source)
-    "existsBy",  #975 (line in Coconut source)
-    "getByValue",  #976 (line in Coconut source)
-    "selectList",  #977 (line in Coconut source)
-    "selectFirst",  #978 (line in Coconut source)
-    "selectSource",  #979 (line in Coconut source)
-    "selectKeysList",  #980 (line in Coconut source)
-    "selectKeys",  #981 (line in Coconut source)
-    "count",  #982 (line in Coconut source)
-    "exists",  #983 (line in Coconut source)
-    "belongsTo",  #984 (line in Coconut source)
-    "belongsToJust",  #985 (line in Coconut source)
-    "insert",  #986 (line in Coconut source)
-    "insert_",  #987 (line in Coconut source)
-    "insertMany",  #988 (line in Coconut source)
-    "insertMany_",  #989 (line in Coconut source)
-    "insertEntityMany",  #990 (line in Coconut source)
-    "insertKey",  #991 (line in Coconut source)
-    "insertEntity",  #992 (line in Coconut source)
-    "insertRecord",  #993 (line in Coconut source)
-    "insertUnique",  #994 (line in Coconut source)
-    "insertUnique_",  #995 (line in Coconut source)
-    "insertUniqueEntity",  #996 (line in Coconut source)
-    "insertBy",  #997 (line in Coconut source)
-    "replace",  #998 (line in Coconut source)
-    "update",  #999 (line in Coconut source)
-    "updateGet",  #1000 (line in Coconut source)
-    "updateWhere",  #1001 (line in Coconut source)
-    "updateWhereCount",  #1002 (line in Coconut source)
-    "delete",  #1003 (line in Coconut source)
-    "deleteBy",  #1004 (line in Coconut source)
-    "deleteWhere",  #1005 (line in Coconut source)
-    "deleteWhereCount",  #1006 (line in Coconut source)
-    "repsert",  #1007 (line in Coconut source)
-    "repsertMany",  #1008 (line in Coconut source)
-    "upsert",  #1009 (line in Coconut source)
-    "upsertBy",  #1010 (line in Coconut source)
-    "putMany",  #1011 (line in Coconut source)
-    "onlyUnique",  #1012 (line in Coconut source)
-    "checkUnique",  #1013 (line in Coconut source)
-    "checkUniqueUpdateable",  #1014 (line in Coconut source)
-    "replaceUnique"]  #1015 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fieldLens)  #948 (line in Coconut source)
+
+
+__all__ = [  #969 (line in Coconut source)
+    "fieldLens",  #970 (line in Coconut source)
+    "get",  #971 (line in Coconut source)
+    "getEntity",  #972 (line in Coconut source)
+    "getJust",  #973 (line in Coconut source)
+    "getJustEntity",  #974 (line in Coconut source)
+    "getMany",  #975 (line in Coconut source)
+    "getBy",  #976 (line in Coconut source)
+    "existsBy",  #977 (line in Coconut source)
+    "getByValue",  #978 (line in Coconut source)
+    "selectList",  #979 (line in Coconut source)
+    "selectFirst",  #980 (line in Coconut source)
+    "selectSource",  #981 (line in Coconut source)
+    "selectKeysList",  #982 (line in Coconut source)
+    "selectKeys",  #983 (line in Coconut source)
+    "count",  #984 (line in Coconut source)
+    "exists",  #985 (line in Coconut source)
+    "belongsTo",  #986 (line in Coconut source)
+    "belongsToJust",  #987 (line in Coconut source)
+    "insert",  #988 (line in Coconut source)
+    "insert_",  #989 (line in Coconut source)
+    "insertMany",  #990 (line in Coconut source)
+    "insertMany_",  #991 (line in Coconut source)
+    "insertEntityMany",  #992 (line in Coconut source)
+    "insertKey",  #993 (line in Coconut source)
+    "insertEntity",  #994 (line in Coconut source)
+    "insertRecord",  #995 (line in Coconut source)
+    "insertUnique",  #996 (line in Coconut source)
+    "insertUnique_",  #997 (line in Coconut source)
+    "insertUniqueEntity",  #998 (line in Coconut source)
+    "insertBy",  #999 (line in Coconut source)
+    "replace",  #1000 (line in Coconut source)
+    "update",  #1001 (line in Coconut source)
+    "updateGet",  #1002 (line in Coconut source)
+    "updateWhere",  #1003 (line in Coconut source)
+    "updateWhereCount",  #1004 (line in Coconut source)
+    "delete",  #1005 (line in Coconut source)
+    "deleteBy",  #1006 (line in Coconut source)
+    "deleteWhere",  #1007 (line in Coconut source)
+    "deleteWhereCount",  #1008 (line in Coconut source)
+    "repsert",  #1009 (line in Coconut source)
+    "repsertMany",  #1010 (line in Coconut source)
+    "upsert",  #1011 (line in Coconut source)
+    "upsertBy",  #1012 (line in Coconut source)
+    "putMany",  #1013 (line in Coconut source)
+    "onlyUnique",  #1014 (line in Coconut source)
+    "checkUnique",  #1015 (line in Coconut source)
+    "checkUniqueUpdateable",  #1016 (line in Coconut source)
+    "replaceUnique"]  #1017 (line in Coconut source)

@@ -89,7 +89,9 @@ def left[S, A](z: Zipper[S, A]) -> Maybe[Zipper[S, A]] =
     _on_level(previous, z) where:
         def previous(level: _Level[T.Any, A]) -> Maybe[_Level[T.Any, A]] =
             match level.before:
-                case init + [x] = Just(_Level(init, x, [level.focus, *level.after], level.rebuild))
+                case init + [x] = Just(
+                    _Level(init, x, [level.focus, *level.after], level.rebuild)
+                )
                 case _ = nothing
 
 
@@ -100,7 +102,9 @@ def right[S, A](z: Zipper[S, A]) -> Maybe[Zipper[S, A]] =
     _on_level(following, z) where:
         def following(level: _Level[T.Any, A]) -> Maybe[_Level[T.Any, A]] =
             match level.after:
-                case [x] + rest = Just(_Level([*level.before, level.focus], x, rest, level.rebuild))
+                case [x] + rest = Just(
+                    _Level([*level.before, level.focus], x, rest, level.rebuild)
+                )
                 case _ = nothing
 
 

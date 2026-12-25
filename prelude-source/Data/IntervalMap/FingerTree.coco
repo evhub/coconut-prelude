@@ -243,7 +243,9 @@ def bounds[V](m: IntervalMap[V, T.Any]) -> Maybe[Interval[V]] =
     -- the smallest interval that contains all of m's
     """
     match F.viewl(m.entries):
-        case F.ConsL(entry, _) = Just(Interval(entry.key.low, F.measure(m.entries).highest))
+        case F.ConsL(entry, _) = Just(
+            Interval(entry.key.low, F.measure(m.entries).highest)
+        )
         case _ = nothing
 
 

@@ -14,6 +14,7 @@ union TypeInfo:
     --  typdelim is what's between the elements in an array of them
     """
     data Basic(typoid: Oid, typcategory: str, typdelim: str, typname: str)
+
     data Array(
         typoid: Oid,
         typcategory: str,
@@ -21,6 +22,7 @@ union TypeInfo:
         typname: str,
         typelem: TypeInfo,
     )
+
     data Range(
         typoid: Oid,
         typcategory: str,
@@ -28,6 +30,7 @@ union TypeInfo:
         typname: str,
         rngsubtype: TypeInfo,
     )
+
     data Composite(
         typoid: Oid,
         typcategory: str,

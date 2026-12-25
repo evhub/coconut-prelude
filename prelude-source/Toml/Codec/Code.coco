@@ -65,7 +65,9 @@ def decodeExact[A](codec: Codec[A, A], text: str) -> Either[T.List[TomlDecodeErr
     """
     match parse(text):
         case Left(e) = Left([ParseError(e)])
-        case Right(toml) = decode(codec, text) `bind` (x => _exactly(x, tomlDiff(nested(toml), nested(execTomlCodec(codec, x)))))
+        case Right(toml) = decode(codec, text) `bind` (
+            x => _exactly(x, tomlDiff(nested(toml), nested(execTomlCodec(codec, x))))
+        )
 
 
 def _exactly[A](x: A, unused: TOML) -> Either[T.List[TomlDecodeError], A] =

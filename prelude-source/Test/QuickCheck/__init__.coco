@@ -914,6 +914,7 @@ union Result:
     """
     data Result = Success {...} | GaveUp {...} | Failure {...}
     """
+
     data Success(
         numTests: int,
         labels: T.Dict[str, int],
@@ -921,7 +922,9 @@ union Result:
         numDiscarded: int = 0,
         tables: T.Dict[str, T.Dict[str, int]] = {},
     )
+
     data GaveUp(numTests: int, numDiscarded: int, output: str)
+
     data Failure(
         numTests: int,
         numShrinks: int,
@@ -933,6 +936,7 @@ union Result:
         usedSize: int = 0,
         numDiscarded: int = 0,
     )
+
     data NoExpectedFailure(numTests: int, output: str)
 
 
@@ -1179,13 +1183,20 @@ def _after_test(rose: _Rose, seed: int, size: int, run: _Run) -> _Run:
             passed=run.passed + 1,
             labels=_tally(run.labels, outcome.labels),
             tables=reduce(
-                (tables, table) => tables | {table[0]: _tally(tables.get(table[0], {}), table[1])},
+                (tables, table) => tables | {
+                    table[0]: _tally(tables.get(table[0], {}), table[1])
+                },
                 outcome.tables,
                 run.tables,
             ),
         )
         case _ if not run.options.get("expect", True) = run.finish(
-            Success(run.passed + 1, {}, f"+++ OK, failed as expected (after {_plural(run.passed + 1, 'test')}).", run.discarded)
+            Success(
+                run.passed + 1,
+                {},
+                f"+++ OK, failed as expected (after {_plural(run.passed + 1, 'test')}).",
+                run.discarded,
+            )
         )
         case _ = run.finish(_failure(run, rose, seed, size))
 

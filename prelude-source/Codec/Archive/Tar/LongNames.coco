@@ -73,8 +73,12 @@ def _encoded_link(link: str) -> (Maybe[GenEntry[T.Any, TarPath, T.Any]]; LinkTar
     match toTarPath_(link):
         case FileNameEmpty() = (nothing, LinkTarget(b""))
         case FileNameOK(TarPath(name, b"")) = (nothing, LinkTarget(name))
-        case FileNameOK(TarPath(name, _)) = (Just(longSymLinkEntry(link)), LinkTarget(name))
-        case FileNameTooLong(TarPath(name, _)) = (Just(longSymLinkEntry(link)), LinkTarget(name))
+        case FileNameOK(TarPath(name, _)) = (
+            Just(longSymLinkEntry(link)), LinkTarget(name)
+        )
+        case FileNameTooLong(TarPath(name, _)) = (
+            Just(longSymLinkEntry(link)), LinkTarget(name)
+        )
 
 
 def encodeLongNames[C](
@@ -124,6 +128,7 @@ case def _names_in:
     case(OtherEntryType("L", path, _)) = (nothing, Just(_path_in(path)))
     case(OtherEntryType("x", header, _)) = (found(b"linkpath"), found(b"path")) where:
         fields = dict(_pax_fields(header))
+
         def found(key: bytes) -> Maybe[str] = (
             Just(_path_in(fields[key])) if key in fields else nothing
         )

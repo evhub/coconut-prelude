@@ -62,6 +62,7 @@ data Predicate(getPredicate: T.Any -> bool) from Wrapper:
     newtype Predicate a = Predicate {getPredicate :: a -> Bool}
     -- a Monoid under conjunction
     """
+
     def __contramap__(self, func: T.Any -> T.Any) -> Predicate = Predicate(
         func ..> self.getPredicate
     )

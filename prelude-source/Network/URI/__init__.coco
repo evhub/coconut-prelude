@@ -519,7 +519,9 @@ def normalizePathSegments(s: str) -> str =
     -- without . and .. segments
     """
     match parseURI(s):
-        case Just(uri) = uriToString(_without_password, _replaced(uri, uriPath=_without_dots(uri.uriPath)))("")
+        case Just(uri) = uriToString(
+            _without_password, _replaced(uri, uriPath=_without_dots(uri.uriPath))
+        )("")
         case _ = s
 
 

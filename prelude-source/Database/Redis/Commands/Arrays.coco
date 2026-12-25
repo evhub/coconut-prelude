@@ -74,6 +74,7 @@ data ARIndexValuePairsResponse(arIndexValuePairs: (int; bytes)[]):
     """
     data ARIndexValuePairsResponse = ARIndexValuePairsResponse {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, ARIndexValuePairsResponse] = (
         decode(:type (int; bytes)[], r) |> fmap$(ARIndexValuePairsResponse)
@@ -97,6 +98,7 @@ data ARInfoResponse(
     """
     data ARInfoResponse = ARInfoResponse {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, ARInfoResponse] = record(
         ARInfoResponse,

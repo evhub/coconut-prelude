@@ -226,7 +226,9 @@ def _prompted(
             case Just(terminal) = liftIO(env.term.putStrOut(prompt[: len(prompt) - len(last)])) `bind` (
                 _ => on_terminal(env, terminal, stringToGraphemes(last))
             )
-            case _ = liftIO(env.term.putStrOut(prompt).__bind__(_ => on_file(env.term.source)))
+            case _ = liftIO(
+                env.term.putStrOut(prompt).__bind__(_ => on_file(env.term.source))
+            )
 
     return inputT(run)
 

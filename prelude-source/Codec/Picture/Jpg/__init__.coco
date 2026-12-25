@@ -133,7 +133,8 @@ def _resolution(unit: int, across: int, down: int) -> Metadatas =
     match unit:
         case 1 = Metadatas({DpiX(): across, DpiY(): down})
         case 2 = Metadatas({
-            DpiX(): dotsPerCentiMeterToDotPerInch(across), DpiY(): dotsPerCentiMeterToDotPerInch(down)
+            DpiX(): dotsPerCentiMeterToDotPerInch(across),
+            DpiY(): dotsPerCentiMeterToDotPerInch(down),
         })
         case _ = Metadatas()
 

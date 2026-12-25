@@ -69,6 +69,7 @@ data Key(modifier: Modifier, base: BaseKey):
     """
     data Key = Key Modifier BaseKey deriving (Eq, Ord, Show)
     """
+
     def __show__(self) -> str = (
         self.base.__show__() if self.modifier == noModifier
         else f"{self.modifier.__show__()}-{self.base.__show__()}"

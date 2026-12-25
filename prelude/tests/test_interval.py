@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3dceb626
+# __coconut_hash__ = 0xd029622c
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_interval.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -49,8 +54,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -90,7 +98,7 @@ else:  #5 (line in Coconut source)
     try:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
 from fractions import Fraction  #6 (line in Coconut source)
 
 import pytest  #8 (line in Coconut source)
@@ -98,8 +106,8 @@ import pytest  #8 (line in Coconut source)
 import prelude.Data.IntegerInterval as II  #10 (line in Coconut source)
 import prelude.Data.Interval as I  #11 (line in Coconut source)
 import prelude.Data.IntervalMap.Lazy as IntervalMap  #12 (line in Coconut source)
-from prelude.Data.IntervalMap import Strict  #13 (line in Coconut source)
-from prelude.Data import IntervalSet  #14 (line in Coconut source)
+import prelude.Data.IntervalMap.Strict as Strict  #13 (line in Coconut source)
+import prelude.Data.IntervalSet as IntervalSet  #14 (line in Coconut source)
 from prelude import Just  #15 (line in Coconut source)
 from prelude import Nothing  #15 (line in Coconut source)
 from prelude import read  #15 (line in Coconut source)
@@ -323,7 +331,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_comparing)  #184 (line in 
     ((_coconut_op_U3e_U3d_U3f_U3f), (_coconut.operator.ge)),  #207 (line in Coconut source)
     ((_coconut_op_U3e_U3f_U3f), (_coconut.operator.gt))])  #208 (line in Coconut source)
 def test_finding(find: T.Any, compare: T.Any) -> None:  #210 (line in Coconut source)
-# (whether there are any is found out by looking at a grid that's finer than the ends)
+    # (whether there are any is found out by looking at a grid that's finer than the ends)
     @_coconut_tco  #212 (line in Coconut source)
     def right(i: Interval[int], j: Interval[int]) -> bool:  #212 (line in Coconut source)
         grid = [q(n, 4) for n in range(-60, 60)]  #213 (line in Coconut source)
@@ -475,348 +483,364 @@ def test_floating() -> None:  #303 (line in Coconut source)
         (atanh(I.singleton(1)), empty)],  #336 (line in Coconut source)
         lambda: (  #337 (line in Coconut source)
         (f(empty), empty)  #338 (line in Coconut source)
-        for f in (exp, log, sqrt, sin, asin, cos, acos, tan, atan, sinh, asinh, cosh, acosh, tanh, atanh)))))  #339 (line in Coconut source)
-    assert [(i, j) for i, j in cases if not close(i, j)] == []  #341 (line in Coconut source)
+        for f in (  #339 (line in Coconut source)
+            exp,  #340 (line in Coconut source)
+            log,  #341 (line in Coconut source)
+            sqrt,  #342 (line in Coconut source)
+            sin,  #343 (line in Coconut source)
+            asin,  #344 (line in Coconut source)
+            cos,  #345 (line in Coconut source)
+            acos,  #346 (line in Coconut source)
+            tan,  #347 (line in Coconut source)
+            atan,  #348 (line in Coconut source)
+            sinh,  #349 (line in Coconut source)
+            asinh,  #350 (line in Coconut source)
+            cosh,  #351 (line in Coconut source)
+            acosh,  #352 (line in Coconut source)
+            tanh,  #353 (line in Coconut source)
+            atanh)))))  #354 (line in Coconut source)
+    assert [(i, j) for i, j in cases if not close(i, j)] == []  #357 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_floating)  #303 (line in Coconut source)
 
 
-def test_laws() -> None:  #344 (line in Coconut source)
-    grid = [q(n, 2) for n in range(-12, 13)]  #345 (line in Coconut source)
-# what an operation gives has each result for things that are in what it's given
-    @_coconut_tco  #347 (line in Coconut source)
-    def sound(op: T.Any) -> bool:  #347 (line in Coconut source)
-        def _coconut_lambda_2(i: Interval[int], j: Interval[int]):  #347 (line in Coconut source)
-            return all(  #347 (line in Coconut source)
-                (op(x, y) in op(i, j) for x in grid if x in i for y in grid if y in j))  #348 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"Interval": lambda: Interval, "int": lambda: int})  #347 (line in Coconut source)
+def test_laws() -> None:  #360 (line in Coconut source)
+    grid = [q(n, 2) for n in range(-12, 13)]  #361 (line in Coconut source)
+
+    # what an operation gives has each result for things that are in what it's given
+    @_coconut_tco  #364 (line in Coconut source)
+    def sound(op: T.Any) -> bool:  #364 (line in Coconut source)
+        def _coconut_lambda_2(i: Interval[int], j: Interval[int]):  #364 (line in Coconut source)
+            return all(  #364 (line in Coconut source)
+                (op(x, y) in op(i, j) for x in grid if x in i for y in grid if y in j))  #365 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"Interval": lambda: Interval, "int": lambda: int})  #364 (line in Coconut source)
 
 
 
-        return _coconut_tail_call_of(holds)(_coconut_lambda_2)  #347 (line in Coconut source)
+        return _coconut_tail_call_of(holds)(_coconut_lambda_2)  #364 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sound, None, lambda: {"T": lambda: T, "bool": lambda: bool})  #347 (line in Coconut source)
-
-
-    assert all((sound(op) for op in ((_coconut.operator.add), (_coconut_minus), (_coconut.operator.mul))))  #351 (line in Coconut source)
-    def _coconut_lambda_3(i: Interval[int], j: Interval[int]):  #352 (line in Coconut source)
-        return all(  #352 (line in Coconut source)
-            (((x in (i & j)) == (x in i and x in j)) and (  #353 (line in Coconut source)
-                x in (i | j) or not (x in i or x in j))  #354 (line in Coconut source)
-            for x in grid))  #356 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"Interval": lambda: Interval, "int": lambda: int})  #352 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sound, None, lambda: {"T": lambda: T, "bool": lambda: bool})  #364 (line in Coconut source)
 
 
-
-    assert holds(_coconut_lambda_3)  #352 (line in Coconut source)
-    @_coconut_tco  #358 (line in Coconut source)
-    def _coconut_lambda_4(i: Interval[int], j: Interval[int]):  #359 (line in Coconut source)
-        if TYPE_CHECKING:  #358 (line in Coconut source)
-            return I.isSubsetOf(  #359 (line in Coconut source)
-                    i & j, i  #360 (line in Coconut source)
-                ) and I.isSubsetOf(i, i | j)  #361 (line in Coconut source)
-        else:  #359 (line in Coconut source)
-            _coconut_tail_operand_0 = I.isSubsetOf(  #359 (line in Coconut source)
-                    i & j, i)  #360 (line in Coconut source)
-            if not _coconut_tail_operand_0:  #361 (line in Coconut source)
-                return _coconut_tail_operand_0  #361 (line in Coconut source)
-            return _coconut_tail_call_of(I.isSubsetOf)(i, i | j)  #361 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None,  #358 (line in Coconut source)
-        lambda: {"Interval": lambda: Interval, "int": lambda: int})  #359 (line in Coconut source)
+    assert all((sound(op) for op in ((_coconut.operator.add), (_coconut_minus), (_coconut.operator.mul))))  #368 (line in Coconut source)
+    def _coconut_lambda_3(i: Interval[int], j: Interval[int]):  #369 (line in Coconut source)
+        return all(  #369 (line in Coconut source)
+            (((x in (i & j)) == (x in i and x in j)) and (  #370 (line in Coconut source)
+                x in (i | j) or not (x in i or x in j))  #371 (line in Coconut source)
+            for x in grid))  #373 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"Interval": lambda: Interval, "int": lambda: int})  #369 (line in Coconut source)
 
 
 
-    assert holds(_coconut_lambda_4)  #358 (line in Coconut source)
-    def _coconut_lambda_5(i: Interval[int], j: Interval[int]):  #363 (line in Coconut source)
-        return (I.null(i) or I.null(j) or I.isConnected(i, j) == (  #364 (line in Coconut source)
-                len(IntervalSet.toList(IntervalSet.fromList([i, j]))) == 1))  #365 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"Interval": lambda: Interval, "int": lambda: int})  #363 (line in Coconut source)
+    assert holds(_coconut_lambda_3)  #369 (line in Coconut source)
+    @_coconut_tco  #375 (line in Coconut source)
+    def _coconut_lambda_4(i: Interval[int], j: Interval[int]):  #376 (line in Coconut source)
+        if TYPE_CHECKING:  #375 (line in Coconut source)
+            return I.isSubsetOf(  #376 (line in Coconut source)
+                    i & j, i  #377 (line in Coconut source)
+                ) and I.isSubsetOf(i, i | j)  #378 (line in Coconut source)
+        else:  #376 (line in Coconut source)
+            _coconut_tail_operand_0 = I.isSubsetOf(  #376 (line in Coconut source)
+                    i & j, i)  #377 (line in Coconut source)
+            if not _coconut_tail_operand_0:  #378 (line in Coconut source)
+                return _coconut_tail_operand_0  #378 (line in Coconut source)
+            return _coconut_tail_call_of(I.isSubsetOf)(i, i | j)  #378 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None,  #375 (line in Coconut source)
+        lambda: {"Interval": lambda: Interval, "int": lambda: int})  #376 (line in Coconut source)
 
 
 
-    assert holds(_coconut_lambda_5)  #363 (line in Coconut source)
-    def _coconut_lambda_6(i: Interval[int]):  #368 (line in Coconut source)
-        return -(-i) == i and read(show(i), Interval) == i  #368 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, lambda: {"Interval": lambda: Interval, "int": lambda: int})  #368 (line in Coconut source)
+    assert holds(_coconut_lambda_4)  #375 (line in Coconut source)
+    def _coconut_lambda_5(i: Interval[int], j: Interval[int]):  #380 (line in Coconut source)
+        return (I.null(i) or I.null(j) or I.isConnected(i, j) == (  #381 (line in Coconut source)
+                len(IntervalSet.toList(IntervalSet.fromList([i, j]))) == 1))  #382 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_5, None, lambda: {"Interval": lambda: Interval, "int": lambda: int})  #380 (line in Coconut source)
 
 
 
-    assert holds(_coconut_lambda_6)  #368 (line in Coconut source)
+    assert holds(_coconut_lambda_5)  #380 (line in Coconut source)
+    def _coconut_lambda_6(i: Interval[int]):  #385 (line in Coconut source)
+        return -(-i) == i and read(show(i), Interval) == i  #385 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_6, None, lambda: {"Interval": lambda: Interval, "int": lambda: int})  #385 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_laws)  #344 (line in Coconut source)
+
+    assert holds(_coconut_lambda_6)  #385 (line in Coconut source)
 
 
-def test_maps_and_sets() -> None:  #371 (line in Coconut source)
-    m = {1: "a", 2: "b", 3: "c"}  #372 (line in Coconut source)
-    assert I.restrictMapKeysToInterval(m, (_coconut_op_U3c_U2e_U2e_U3c_U3d)(1, 3)) == {2: "b", 3: "c"}  #373 (line in Coconut source)
-    assert I.withoutMapKeysFromInterval((_coconut_op_U3c_U2e_U2e_U3c_U3d)(1, 3), m) == {1: "a"}  #374 (line in Coconut source)
-    assert I.intersectionSetAndInterval({1, 2, 3}, (_coconut_op_U3c_U2e_U2e_U3c_U3d)(1, 3)) == {2, 3}  #375 (line in Coconut source)
-    assert I.differenceSetAndInterval({1, 2, 3}, (_coconut_op_U3c_U2e_U2e_U3c_U3d)(1, 3)) == {1}  #376 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_laws)  #360 (line in Coconut source)
+
+
+def test_maps_and_sets() -> None:  #388 (line in Coconut source)
+    m = {1: "a", 2: "b", 3: "c"}  #389 (line in Coconut source)
+    assert I.restrictMapKeysToInterval(m, (_coconut_op_U3c_U2e_U2e_U3c_U3d)(1, 3)) == {2: "b", 3: "c"}  #390 (line in Coconut source)
+    assert I.withoutMapKeysFromInterval((_coconut_op_U3c_U2e_U2e_U3c_U3d)(1, 3), m) == {1: "a"}  #391 (line in Coconut source)
+    assert I.intersectionSetAndInterval({1, 2, 3}, (_coconut_op_U3c_U2e_U2e_U3c_U3d)(1, 3)) == {2, 3}  #392 (line in Coconut source)
+    assert I.differenceSetAndInterval({1, 2, 3}, (_coconut_op_U3c_U2e_U2e_U3c_U3d)(1, 3)) == {1}  #393 (line in Coconut source)
 
 
 # Data.IntegerInterval:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_maps_and_sets)  #371 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_maps_and_sets)  #388 (line in Coconut source)
 
 
-def test_integer_intervals() -> None:  #382 (line in Coconut source)
-    assert II.open(0, 5) == II.closed(1, 4) == II.openClosed(0, 4) == II.closedOpen(1, 5)  #383 (line in Coconut source)
-    assert II.open(1, 2) == II.empty and II.null(II.closed(1, 0))  #384 (line in Coconut source)
-    assert show(II.closedOpen(0, 10)) == "Finite 0 <=..<= Finite 9"  #385 (line in Coconut source)
-    assert II.width(II.closedOpen(0, 10)) == 9  #386 (line in Coconut source)
-    assert [II.memberCount(i) for i in (II.empty, II.closedOpen(0, 10), II.whole)] == [  #387 (line in Coconut source)
-        Just(0), Just(10), Nothing()]  #388 (line in Coconut source)
-    assert II.isConnected(II.closed(1, 2), II.closed(3, 4))  #390 (line in Coconut source)
-    assert not II.isConnected(II.closed(1, 2), II.closed(4, 5))  #391 (line in Coconut source)
-    assert II.relate(II.closed(1, 2), II.closed(3, 4)) == JustBefore()  #392 (line in Coconut source)
-    assert II.pickup(II.whole) == Just(0) and II.pickup(II.open(-inf, 3)) == Just(2)  #393 (line in Coconut source)
-    assert [  #394 (line in Coconut source)
-        II.simplestIntegerWithin(i)  #395 (line in Coconut source)
-        for i in (II.empty, II.closed(3, 5), II.closed(-5, -3), II.whole)  #396 (line in Coconut source)
-        ] == [Nothing(), Just(3), Just(-3), Just(0)]  #397 (line in Coconut source)
-    assert (  #398 (line in Coconut source)
-        read("interval (Finite 0, Closed) (PosInf, Open)", II.IntegerInterval)  #399 (line in Coconut source)
-        == II.closed(0, inf))  #400 (line in Coconut source)
-    assert II.closed(1, 2) * II.closed(-1, 3) + 1 == II.closed(-1, 7)  #402 (line in Coconut source)
-    assert II.closed(1, 2) + 0.5 == ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(1.5, 2.5))  #403 (line in Coconut source)
-    assert q(1) / II.closed(1, 2) == ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(q(1, 2), 1))  #404 (line in Coconut source)
-    assert -II.closed(1, 2) == II.closed(-2, -1) and abs(II.closed(-3, 2)) == II.closed(  #405 (line in Coconut source)
-        0, 3)  #406 (line in Coconut source)
-    assert II.intersections([]) == II.whole and II.hulls([]) == II.empty  #408 (line in Coconut source)
-    assert (_coconut_op_U3c_U3f_U3f)(II.closed(1, 2), II.closed(1, 1)) == Nothing()  #409 (line in Coconut source)
-    assert (_coconut_op_U3c_U3f_U3f)(II.closed(1, 2), II.closed(2, 2)) == Just((1, 2))  #410 (line in Coconut source)
+def test_integer_intervals() -> None:  #399 (line in Coconut source)
+    assert II.open(0, 5) == II.closed(1, 4) == II.openClosed(0, 4) == II.closedOpen(1, 5)  #400 (line in Coconut source)
+    assert II.open(1, 2) == II.empty and II.null(II.closed(1, 0))  #401 (line in Coconut source)
+    assert show(II.closedOpen(0, 10)) == "Finite 0 <=..<= Finite 9"  #402 (line in Coconut source)
+    assert II.width(II.closedOpen(0, 10)) == 9  #403 (line in Coconut source)
+    assert [II.memberCount(i) for i in (II.empty, II.closedOpen(0, 10), II.whole)] == [  #404 (line in Coconut source)
+        Just(0), Just(10), Nothing()]  #405 (line in Coconut source)
+    assert II.isConnected(II.closed(1, 2), II.closed(3, 4))  #407 (line in Coconut source)
+    assert not II.isConnected(II.closed(1, 2), II.closed(4, 5))  #408 (line in Coconut source)
+    assert II.relate(II.closed(1, 2), II.closed(3, 4)) == JustBefore()  #409 (line in Coconut source)
+    assert II.pickup(II.whole) == Just(0) and II.pickup(II.open(-inf, 3)) == Just(2)  #410 (line in Coconut source)
+    assert [  #411 (line in Coconut source)
+        II.simplestIntegerWithin(i)  #412 (line in Coconut source)
+        for i in (II.empty, II.closed(3, 5), II.closed(-5, -3), II.whole)  #413 (line in Coconut source)
+        ] == [Nothing(), Just(3), Just(-3), Just(0)]  #414 (line in Coconut source)
+    assert (  #415 (line in Coconut source)
+        read("interval (Finite 0, Closed) (PosInf, Open)", II.IntegerInterval)  #416 (line in Coconut source)
+        == II.closed(0, inf))  #417 (line in Coconut source)
+    assert II.closed(1, 2) * II.closed(-1, 3) + 1 == II.closed(-1, 7)  #419 (line in Coconut source)
+    assert II.closed(1, 2) + 0.5 == ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(1.5, 2.5))  #420 (line in Coconut source)
+    assert q(1) / II.closed(1, 2) == ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(q(1, 2), 1))  #421 (line in Coconut source)
+    assert -II.closed(1, 2) == II.closed(-2, -1) and abs(II.closed(-3, 2)) == II.closed(  #422 (line in Coconut source)
+        0, 3)  #423 (line in Coconut source)
+    assert II.intersections([]) == II.whole and II.hulls([]) == II.empty  #425 (line in Coconut source)
+    assert (_coconut_op_U3c_U3f_U3f)(II.closed(1, 2), II.closed(1, 1)) == Nothing()  #426 (line in Coconut source)
+    assert (_coconut_op_U3c_U3f_U3f)(II.closed(1, 2), II.closed(2, 2)) == Just((1, 2))  #427 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_integer_intervals)  #382 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_integer_intervals)  #399 (line in Coconut source)
 
 
-def test_integer_conversions() -> None:  #413 (line in Coconut source)
-    assert II.toInterval(II.closed(1, 3)) == ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(1, 3))  #414 (line in Coconut source)
-    assert II.fromInterval((_coconut_op_U3c_U2e_U2e_U3c)(1, 3)) == II.singleton(2)  #415 (line in Coconut source)
-    assert II.fromIntervalOver((_coconut_op_U3c_U2e_U2e_U3c)(0.5, 2.5)) == II.closed(0, 3)  #416 (line in Coconut source)
-    assert II.fromIntervalUnder((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0.5, 1.5)) == II.singleton(1)  #417 (line in Coconut source)
-    assert II.fromIntervalUnder((_coconut_op_U3c_U2e_U2e_U3c)(0, 2)) == II.singleton(1)  #418 (line in Coconut source)
-    assert II.fromIntervalUnder(empty) == II.empty == II.fromIntervalOver(empty)  #419 (line in Coconut source)
-    def _coconut_lambda_7(i: II.IntegerInterval, j: II.IntegerInterval):  #420 (line in Coconut source)
-        return all(  #420 (line in Coconut source)
-            (((n in (i & j)) == (n in i and n in j))  #421 (line in Coconut source)
-            and ((  #422 (line in Coconut source)
-                    n  #424 (line in Coconut source)
-                    in II.fromIntervalUnder(  #425 (line in Coconut source)
-                        I.mapMonotonic((lambda x: q(x) / 2), II.toInterval(i))))  #426 (line in Coconut source)
-                == (2 * n in i))  #429 (line in Coconut source)
-            for n in range(-15, 15)))  #431 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, lambda: {"II": lambda: II})  #420 (line in Coconut source)
+def test_integer_conversions() -> None:  #430 (line in Coconut source)
+    assert II.toInterval(II.closed(1, 3)) == ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(1, 3))  #431 (line in Coconut source)
+    assert II.fromInterval((_coconut_op_U3c_U2e_U2e_U3c)(1, 3)) == II.singleton(2)  #432 (line in Coconut source)
+    assert II.fromIntervalOver((_coconut_op_U3c_U2e_U2e_U3c)(0.5, 2.5)) == II.closed(0, 3)  #433 (line in Coconut source)
+    assert II.fromIntervalUnder((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0.5, 1.5)) == II.singleton(1)  #434 (line in Coconut source)
+    assert II.fromIntervalUnder((_coconut_op_U3c_U2e_U2e_U3c)(0, 2)) == II.singleton(1)  #435 (line in Coconut source)
+    assert II.fromIntervalUnder(empty) == II.empty == II.fromIntervalOver(empty)  #436 (line in Coconut source)
+    def _coconut_lambda_7(i: II.IntegerInterval, j: II.IntegerInterval):  #437 (line in Coconut source)
+        return all(  #437 (line in Coconut source)
+            (((n in (i & j)) == (n in i and n in j))  #438 (line in Coconut source)
+            and ((  #439 (line in Coconut source)
+                    n  #441 (line in Coconut source)
+                    in II.fromIntervalUnder(  #442 (line in Coconut source)
+                        I.mapMonotonic((lambda x: q(x) / 2), II.toInterval(i))))  #443 (line in Coconut source)
+                == (2 * n in i))  #446 (line in Coconut source)
+            for n in range(-15, 15)))  #448 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_7, None, lambda: {"II": lambda: II})  #437 (line in Coconut source)
 
 
 
-    assert holds(_coconut_lambda_7)  #420 (line in Coconut source)
+    assert holds(_coconut_lambda_7)  #437 (line in Coconut source)
 
 
 # Data.IntervalSet:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_integer_conversions)  #413 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_integer_conversions)  #430 (line in Coconut source)
 
 
-def grid_of(xs: T.Any) -> T.List[bool]:  #438 (line in Coconut source)
-    return [q(n, 2) in xs for n in range(-30, 31)]  #438 (line in Coconut source)
+def grid_of(xs: T.Any) -> T.List[bool]:  #455 (line in Coconut source)
+    return [q(n, 2) in xs for n in range(-30, 31)]  #455 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(grid_of)  #438 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(grid_of)  #455 (line in Coconut source)
 
 
-def test_interval_sets() -> None:  #441 (line in Coconut source)
-    @_coconut_tco  #442 (line in Coconut source)
-    def _coconut_lambda_8(*intervals: T.Any):  #442 (line in Coconut source)
-        return _coconut_tail_call_of(IntervalSet.fromList)(intervals)  #442 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, lambda: {"T": lambda: T})  #442 (line in Coconut source)
-
-
-
-    of = _coconut_lambda_8  #442 (line in Coconut source)
-    assert (show)(of((_coconut_op_U3c_U2e_U2e_U3c)(-1, 0), (_coconut_op_U3c_U2e_U2e_U3c)(0, 1))) == (  #443 (line in Coconut source)
-        "fromList [Finite (-1) <..< Finite 0,Finite 0 <..< Finite 1]")  #444 (line in Coconut source)
-    assert of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, 2), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1)) == of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 2))  #446 (line in Coconut source)
-    assert of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, 2), (_coconut_op_U3c_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(5, 6), (_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0, 9)) == of((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0, 9))  #447 (line in Coconut source)
-    assert IntervalSet.insert((_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, 2), of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(2, 3))) == of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 3))  #448 (line in Coconut source)
-    zero = I.singleton(0)  #449 (line in Coconut source)
-    assert IntervalSet.insert(zero, ~of(zero)) == IntervalSet.whole  #450 (line in Coconut source)
-    assert IntervalSet.insert(zero, of((_coconut_op_U3c_U2e_U2e_U3c)(-inf, 0))) == of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(-inf, 0))  #451 (line in Coconut source)
-    assert IntervalSet.delete((_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, 2), of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 3))) == of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(2, 3))  #452 (line in Coconut source)
-    assert (  #453 (line in Coconut source)
-        IntervalSet.span(~of(zero)) == whole  #454 (line in Coconut source)
-        and IntervalSet.span(IntervalSet.empty) == empty)  #455 (line in Coconut source)
-    assert IntervalSet.span(of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 10), (_coconut_op_U3c_U2e_U2e_U3c)(20, inf))) == ((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, inf))  #457 (line in Coconut source)
-    assert of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(2, 3)) + of((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0, 1)) == of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 4))  #458 (line in Coconut source)
-    assert -of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1)) * 2 == of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(-2, 0)) and 1 - of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1)) == of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(0, 1))  #459 (line in Coconut source)
-    assert q(1) / of((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(-1, 1)) == of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(-inf, -1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, inf))  #460 (line in Coconut source)
-    assert signum(of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(-3, 5))) == of(*map(I.singleton, (-1, 0, 1)))  #461 (line in Coconut source)
-    assert IntervalSet.foldr(lambda i, n: I.width(i) + n, 0, of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(4, 6))) == 3  #462 (line in Coconut source)
-    assert IntervalSet.foldMap((lambda i: [I.width(i),]), of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(4, 6))) == [1, 2]  #463 (line in Coconut source)
-    assert IntervalSet.toDescList(of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(4, 6))) == [(_coconut_op_U3c_U3d_U2e_U2e_U3c)(4, 6), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1)]  #464 (line in Coconut source)
-    assert IntervalSet.isSubsetOf(of((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(14, 16)), of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(-8, inf)))  #465 (line in Coconut source)
-    assert not IntervalSet.isSubsetOf(of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(0, 1)), of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(-inf, 0), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, inf)))  #466 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interval_sets)  #441 (line in Coconut source)
-
-
-def test_interval_set_laws() -> None:  #469 (line in Coconut source)
-    @_coconut_tco  #470 (line in Coconut source)
-    def pointwise(op: T.Any, on_bools: T.Any) -> bool:  #470 (line in Coconut source)
-        def _coconut_lambda_9(xs: IntervalSet.IntervalSet[int], ys: IntervalSet.IntervalSet[int]):  #471 (line in Coconut source)
-            return (grid_of(op(xs, ys)) == [*map(on_bools, grid_of(xs), grid_of(ys)),])  #472 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None,  #470 (line in Coconut source)
-            lambda: {"IntervalSet": lambda: IntervalSet, "int": lambda: int})  #471 (line in Coconut source)
+def test_interval_sets() -> None:  #458 (line in Coconut source)
+    @_coconut_tco  #459 (line in Coconut source)
+    def _coconut_lambda_8(*intervals: T.Any):  #459 (line in Coconut source)
+        return _coconut_tail_call_of(IntervalSet.fromList)(intervals)  #459 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_8, None, lambda: {"T": lambda: T})  #459 (line in Coconut source)
 
 
 
-        return _coconut_tail_call_of(holds)(_coconut_lambda_9)  #470 (line in Coconut source)
+    of = _coconut_lambda_8  #459 (line in Coconut source)
+    assert (show)(of((_coconut_op_U3c_U2e_U2e_U3c)(-1, 0), (_coconut_op_U3c_U2e_U2e_U3c)(0, 1))) == (  #460 (line in Coconut source)
+        "fromList [Finite (-1) <..< Finite 0,Finite 0 <..< Finite 1]")  #461 (line in Coconut source)
+    assert of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, 2), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1)) == of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 2))  #463 (line in Coconut source)
+    assert of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, 2), (_coconut_op_U3c_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(5, 6), (_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0, 9)) == of((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0, 9))  #464 (line in Coconut source)
+    assert IntervalSet.insert((_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, 2), of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(2, 3))) == of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 3))  #465 (line in Coconut source)
+    zero = I.singleton(0)  #466 (line in Coconut source)
+    assert IntervalSet.insert(zero, ~of(zero)) == IntervalSet.whole  #467 (line in Coconut source)
+    assert IntervalSet.insert(zero, of((_coconut_op_U3c_U2e_U2e_U3c)(-inf, 0))) == of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(-inf, 0))  #468 (line in Coconut source)
+    assert IntervalSet.delete((_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, 2), of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 3))) == of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(2, 3))  #469 (line in Coconut source)
+    assert (  #470 (line in Coconut source)
+        IntervalSet.span(~of(zero)) == whole  #471 (line in Coconut source)
+        and IntervalSet.span(IntervalSet.empty) == empty)  #472 (line in Coconut source)
+    assert IntervalSet.span(of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 10), (_coconut_op_U3c_U2e_U2e_U3c)(20, inf))) == ((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, inf))  #474 (line in Coconut source)
+    assert of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(2, 3)) + of((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0, 1)) == of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 4))  #475 (line in Coconut source)
+    assert -of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1)) * 2 == of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(-2, 0)) and 1 - of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1)) == of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(0, 1))  #476 (line in Coconut source)
+    assert q(1) / of((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(-1, 1)) == of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(-inf, -1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, inf))  #477 (line in Coconut source)
+    assert signum(of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(-3, 5))) == of(*map(I.singleton, (-1, 0, 1)))  #478 (line in Coconut source)
+    assert IntervalSet.foldr(lambda i, n: I.width(i) + n, 0, of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(4, 6))) == 3  #479 (line in Coconut source)
+    assert IntervalSet.foldMap((lambda i: [I.width(i),]), of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(4, 6))) == [1, 2]  #480 (line in Coconut source)
+    assert IntervalSet.toDescList(of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(4, 6))) == [(_coconut_op_U3c_U3d_U2e_U2e_U3c)(4, 6), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1)]  #481 (line in Coconut source)
+    assert IntervalSet.isSubsetOf(of((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(14, 16)), of((_coconut_op_U3c_U3d_U2e_U2e_U3c)(-8, inf)))  #482 (line in Coconut source)
+    assert not IntervalSet.isSubsetOf(of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(0, 1)), of((_coconut_op_U3c_U2e_U2e_U3c_U3d)(-inf, 0), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, inf)))  #483 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pointwise, None, lambda: {"T": lambda: T, "bool": lambda: bool})  #470 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interval_sets)  #458 (line in Coconut source)
 
 
-    assert pointwise(IntervalSet.union, lambda a, b: a or b)  #476 (line in Coconut source)
-    assert pointwise(IntervalSet.intersection, lambda a, b: a and b)  #477 (line in Coconut source)
-    assert pointwise(IntervalSet.difference, lambda a, b: a and not b)  #478 (line in Coconut source)
-    def _coconut_lambda_10(xs: IntervalSet.IntervalSet[int]):  #479 (line in Coconut source)
-        return (~~xs == xs  #480 (line in Coconut source)
-            and xs | ~xs == IntervalSet.whole  #481 (line in Coconut source)
-            and IntervalSet.fromList(reversed(IntervalSet.toList(xs))) == xs  #482 (line in Coconut source)
-            and read(show(xs), IntervalSet.IntervalSet) == xs)  #483 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, lambda: {"IntervalSet": lambda: IntervalSet, "int": lambda: int})  #479 (line in Coconut source)
-
-
-
-    assert holds(_coconut_lambda_10)  #479 (line in Coconut source)
-    def _coconut_lambda_11(xs: IntervalSet.IntervalSet[int], ys: IntervalSet.IntervalSet[int]):  #485 (line in Coconut source)
-        return (IntervalSet.isSubsetOf(xs, ys) == (xs & ys == xs) == (xs | ys == ys))  #486 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_11, None, lambda: {"IntervalSet": lambda: IntervalSet, "int": lambda: int})  #485 (line in Coconut source)
+def test_interval_set_laws() -> None:  #486 (line in Coconut source)
+    @_coconut_tco  #487 (line in Coconut source)
+    def pointwise(op: T.Any, on_bools: T.Any) -> bool:  #487 (line in Coconut source)
+        def _coconut_lambda_9(xs: IntervalSet.IntervalSet[int], ys: IntervalSet.IntervalSet[int]):  #488 (line in Coconut source)
+            return (grid_of(op(xs, ys)) == [*map(on_bools, grid_of(xs), grid_of(ys)),])  #489 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_9, None,  #487 (line in Coconut source)
+            lambda: {"IntervalSet": lambda: IntervalSet, "int": lambda: int})  #488 (line in Coconut source)
 
 
 
-    assert holds(_coconut_lambda_11)  #485 (line in Coconut source)
+        return _coconut_tail_call_of(holds)(_coconut_lambda_9)  #487 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(pointwise, None, lambda: {"T": lambda: T, "bool": lambda: bool})  #487 (line in Coconut source)
+
+
+    assert pointwise(IntervalSet.union, lambda a, b: a or b)  #493 (line in Coconut source)
+    assert pointwise(IntervalSet.intersection, lambda a, b: a and b)  #494 (line in Coconut source)
+    assert pointwise(IntervalSet.difference, lambda a, b: a and not b)  #495 (line in Coconut source)
+    def _coconut_lambda_10(xs: IntervalSet.IntervalSet[int]):  #496 (line in Coconut source)
+        return (~~xs == xs  #497 (line in Coconut source)
+            and xs | ~xs == IntervalSet.whole  #498 (line in Coconut source)
+            and IntervalSet.fromList(reversed(IntervalSet.toList(xs))) == xs  #499 (line in Coconut source)
+            and read(show(xs), IntervalSet.IntervalSet) == xs)  #500 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_10, None, lambda: {"IntervalSet": lambda: IntervalSet, "int": lambda: int})  #496 (line in Coconut source)
+
+
+
+    assert holds(_coconut_lambda_10)  #496 (line in Coconut source)
+    def _coconut_lambda_11(xs: IntervalSet.IntervalSet[int], ys: IntervalSet.IntervalSet[int]):  #502 (line in Coconut source)
+        return (IntervalSet.isSubsetOf(xs, ys) == (xs & ys == xs) == (xs | ys == ys))  #503 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_11, None, lambda: {"IntervalSet": lambda: IntervalSet, "int": lambda: int})  #502 (line in Coconut source)
+
+
+
+    assert holds(_coconut_lambda_11)  #502 (line in Coconut source)
 
 
 # Data.IntervalMap:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interval_set_laws)  #469 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interval_set_laws)  #486 (line in Coconut source)
 
 
-letters = IntervalMap.fromList([  #493 (line in Coconut source)
-    ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(2, 10), "A"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(10, 20), "B"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(20, 30), "C")])  #494 (line in Coconut source)
+letters = IntervalMap.fromList([  #510 (line in Coconut source)
+    ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(2, 10), "A"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(10, 20), "B"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(20, 30), "C")])  #511 (line in Coconut source)
 
 
-def test_interval_maps() -> None:  #498 (line in Coconut source)
-    @_coconut_tco  #499 (line in Coconut source)
-    def _coconut_lambda_12(*entries: T.Any):  #499 (line in Coconut source)
-        return _coconut_tail_call_of(IntervalMap.fromList)(entries)  #499 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_12, None, lambda: {"T": lambda: T})  #499 (line in Coconut source)
-
-
-
-    of = _coconut_lambda_12  #499 (line in Coconut source)
-    assert of(((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 10), 1), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(5, 15), 2)) == of(((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0, 5), 1), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(5, 15), 2))  #500 (line in Coconut source)
-    assert IntervalMap.fromListWith((_coconut.operator.add), [((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 10), 1), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(5, 15), 2)]) == of(  #501 (line in Coconut source)
-        ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0, 5), 1), ((_coconut_op_U3c_U2e_U2e_U3c)(5, 10), 3), ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(10, 15), 2))  #502 (line in Coconut source)
-    assert IntervalMap.filter((_coconut_complex_partial(_coconut.operator.eq, {1: "B"}, 2, ())), letters) == of(((_coconut_op_U3c_U2e_U2e_U3c_U3d)(10, 20), "B"))  #504 (line in Coconut source)
-    assert [IntervalMap.lookup(k, letters) for k in (2, 5, 10, 11, 31)] == [  #505 (line in Coconut source)
-        Nothing(), Just("A"), Just("A"), Just("B"), Nothing()]  #506 (line in Coconut source)
-    assert IntervalMap.findWithDefault("?", 2, letters) == "?" and 3 in letters  #508 (line in Coconut source)
-    assert (_coconut_op_U21)(letters, 3) == "A" and (_coconut_op_U21_U3f)(letters, 1) == Nothing() and raised(lambda: (_coconut_op_U21)(letters, 1))  #509 (line in Coconut source)
-    assert IntervalMap.split((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(5, 9), letters) == (  #510 (line in Coconut source)
-        of(((_coconut_op_U3c_U2e_U2e_U3c)(2, 5), "A")),  #511 (line in Coconut source)
-        of(((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(5, 9), "A")),  #512 (line in Coconut source)
-        of(((_coconut_op_U3c_U2e_U2e_U3c_U3d)(9, 10), "A"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(10, 20), "B"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(20, 30), "C")))  #513 (line in Coconut source)
-    assert IntervalMap.split((_coconut_op_U3c_U3d_U2e_U2e_U3c)(5, 10), letters)[2] == of(  #515 (line in Coconut source)
-        ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(10, 10), "A"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(10, 20), "B"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(20, 30), "C"))  #516 (line in Coconut source)
-    assert IntervalMap.insert((_coconut_op_U3c_U3d_U2e_U2e_U3c)(5, 15), "D", letters) == of(  #518 (line in Coconut source)
-        ((_coconut_op_U3c_U2e_U2e_U3c)(2, 5), "A"), ((_coconut_op_U3c_U3d_U2e_U2e_U3c)(5, 15), "D"), ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(15, 20), "B"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(20, 30), "C"))  #519 (line in Coconut source)
-    assert IntervalMap.adjust(((lambda _coconut_obj: _coconut_obj.lower()) if TYPE_CHECKING else _coconut.operator.methodcaller("lower")), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(5, 15), letters) == of(  #521 (line in Coconut source)
-        ((_coconut_op_U3c_U2e_U2e_U3c)(2, 5), "A"),  #522 (line in Coconut source)
-        ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(5, 10), "a"),  #523 (line in Coconut source)
-        ((_coconut_op_U3c_U2e_U2e_U3c)(10, 15), "b"),  #524 (line in Coconut source)
-        ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(15, 20), "B"),  #525 (line in Coconut source)
-        ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(20, 30), "C"))  #526 (line in Coconut source)
-    assert IntervalMap.delete(whole, letters) == IntervalMap.empty  #528 (line in Coconut source)
-    assert IntervalMap.span(letters) == ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(2, 30))  #529 (line in Coconut source)
-    assert IntervalMap.mapKeysMonotonic((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), of(((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), 1))) == of(((_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, 2), 1))  #530 (line in Coconut source)
-    assert (IntervalMap.elems)(fmap(((lambda _coconut_obj: _coconut_obj.lower()) if TYPE_CHECKING else _coconut.operator.methodcaller("lower")), letters)) == ["a", "b", "c"]  #531 (line in Coconut source)
-    assert traverse(lambda x: Just(x + x), letters) == Just(fmap(lambda x: x + x, letters))  #532 (line in Coconut source)
-    assert read(show(letters), IntervalMap.IntervalMap) == letters  #533 (line in Coconut source)
-    assert IntervalMap.isSubmapOf(of(((_coconut_op_U3c_U3d_U2e_U2e_U3c)(3, 4), "A")), letters)  #534 (line in Coconut source)
-    assert not IntervalMap.isSubmapOf(of(((_coconut_op_U3c_U3d_U2e_U2e_U3c)(9, 11), "A")), letters)  #535 (line in Coconut source)
-    assert not IntervalMap.isProperSubmapOf(letters, letters)  #536 (line in Coconut source)
-    assert Strict.lookup(5, letters) == Just("A")  #537 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interval_maps)  #498 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #540 (line in Coconut source)
-    M = _coconut.TypeAliasType("M", 'IntervalMap.IntervalMap[int, int]')  # type: _coconut.typing.TypeAlias  #540 (line in Coconut source)
-else:  #540 (line in Coconut source)
-    M = _coconut_type_alias('M', 'IntervalMap.IntervalMap[int, int]', _coconut.globals())  #540 (line in Coconut source)
+def test_interval_maps() -> None:  #515 (line in Coconut source)
+    @_coconut_tco  #516 (line in Coconut source)
+    def _coconut_lambda_12(*entries: T.Any):  #516 (line in Coconut source)
+        return _coconut_tail_call_of(IntervalMap.fromList)(entries)  #516 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_12, None, lambda: {"T": lambda: T})  #516 (line in Coconut source)
 
 
 
-def test_interval_map_laws() -> None:  #543 (line in Coconut source)
-    def _coconut_lambda_13(m: T.Any):  #544 (line in Coconut source)
-        return [IntervalMap.lookup(q(n, 2), m) for n in range(-30, 31)]  #544 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_13, None, lambda: {"T": lambda: T})  #544 (line in Coconut source)
+    of = _coconut_lambda_12  #516 (line in Coconut source)
+    assert of(((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 10), 1), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(5, 15), 2)) == of(((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0, 5), 1), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(5, 15), 2))  #517 (line in Coconut source)
+    assert IntervalMap.fromListWith((_coconut.operator.add), [((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 10), 1), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(5, 15), 2)]) == of(  #518 (line in Coconut source)
+        ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(0, 5), 1), ((_coconut_op_U3c_U2e_U2e_U3c)(5, 10), 3), ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(10, 15), 2))  #519 (line in Coconut source)
+    assert IntervalMap.filter((_coconut_complex_partial(_coconut.operator.eq, {1: "B"}, 2, ())), letters) == of(((_coconut_op_U3c_U2e_U2e_U3c_U3d)(10, 20), "B"))  #521 (line in Coconut source)
+    assert [IntervalMap.lookup(k, letters) for k in (2, 5, 10, 11, 31)] == [  #522 (line in Coconut source)
+        Nothing(), Just("A"), Just("A"), Just("B"), Nothing()]  #523 (line in Coconut source)
+    assert IntervalMap.findWithDefault("?", 2, letters) == "?" and 3 in letters  #525 (line in Coconut source)
+    assert (_coconut_op_U21)(letters, 3) == "A" and (_coconut_op_U21_U3f)(letters, 1) == Nothing() and raised(lambda: (_coconut_op_U21)(letters, 1))  #526 (line in Coconut source)
+    assert IntervalMap.split((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(5, 9), letters) == (  #527 (line in Coconut source)
+        of(((_coconut_op_U3c_U2e_U2e_U3c)(2, 5), "A")),  #528 (line in Coconut source)
+        of(((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(5, 9), "A")),  #529 (line in Coconut source)
+        of(((_coconut_op_U3c_U2e_U2e_U3c_U3d)(9, 10), "A"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(10, 20), "B"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(20, 30), "C")))  #530 (line in Coconut source)
+    assert IntervalMap.split((_coconut_op_U3c_U3d_U2e_U2e_U3c)(5, 10), letters)[2] == of(  #532 (line in Coconut source)
+        ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(10, 10), "A"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(10, 20), "B"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(20, 30), "C"))  #533 (line in Coconut source)
+    assert IntervalMap.insert((_coconut_op_U3c_U3d_U2e_U2e_U3c)(5, 15), "D", letters) == of(  #535 (line in Coconut source)
+        ((_coconut_op_U3c_U2e_U2e_U3c)(2, 5), "A"), ((_coconut_op_U3c_U3d_U2e_U2e_U3c)(5, 15), "D"), ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(15, 20), "B"), ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(20, 30), "C"))  #536 (line in Coconut source)
+    assert IntervalMap.adjust(((lambda _coconut_obj: _coconut_obj.lower()) if TYPE_CHECKING else _coconut.operator.methodcaller("lower")), (_coconut_op_U3c_U3d_U2e_U2e_U3c)(5, 15), letters) == of(  #538 (line in Coconut source)
+        ((_coconut_op_U3c_U2e_U2e_U3c)(2, 5), "A"),  #539 (line in Coconut source)
+        ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(5, 10), "a"),  #540 (line in Coconut source)
+        ((_coconut_op_U3c_U2e_U2e_U3c)(10, 15), "b"),  #541 (line in Coconut source)
+        ((_coconut_op_U3c_U3d_U2e_U2e_U3c_U3d)(15, 20), "B"),  #542 (line in Coconut source)
+        ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(20, 30), "C"))  #543 (line in Coconut source)
+    assert IntervalMap.delete(whole, letters) == IntervalMap.empty  #545 (line in Coconut source)
+    assert IntervalMap.span(letters) == ((_coconut_op_U3c_U2e_U2e_U3c_U3d)(2, 30))  #546 (line in Coconut source)
+    assert IntervalMap.mapKeysMonotonic((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), of(((_coconut_op_U3c_U3d_U2e_U2e_U3c)(0, 1), 1))) == of(((_coconut_op_U3c_U3d_U2e_U2e_U3c)(1, 2), 1))  #547 (line in Coconut source)
+    assert (IntervalMap.elems)(fmap(((lambda _coconut_obj: _coconut_obj.lower()) if TYPE_CHECKING else _coconut.operator.methodcaller("lower")), letters)) == ["a", "b", "c"]  #548 (line in Coconut source)
+    assert traverse(lambda x: Just(x + x), letters) == Just(fmap(lambda x: x + x, letters))  #549 (line in Coconut source)
+    assert read(show(letters), IntervalMap.IntervalMap) == letters  #550 (line in Coconut source)
+    assert IntervalMap.isSubmapOf(of(((_coconut_op_U3c_U3d_U2e_U2e_U3c)(3, 4), "A")), letters)  #551 (line in Coconut source)
+    assert not IntervalMap.isSubmapOf(of(((_coconut_op_U3c_U3d_U2e_U2e_U3c)(9, 11), "A")), letters)  #552 (line in Coconut source)
+    assert not IntervalMap.isProperSubmapOf(letters, letters)  #553 (line in Coconut source)
+    assert Strict.lookup(5, letters) == Just("A")  #554 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interval_maps)  #515 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #557 (line in Coconut source)
+    M = _coconut.TypeAliasType("M", 'IntervalMap.IntervalMap[int, int]')  # type: _coconut.typing.TypeAlias  #557 (line in Coconut source)
+else:  #557 (line in Coconut source)
+    M = _coconut_type_alias('M', 'IntervalMap.IntervalMap[int, int]', _coconut.globals())  #557 (line in Coconut source)
 
 
 
-    look = _coconut_lambda_13  #544 (line in Coconut source)
-    nothing = Nothing()  #545 (line in Coconut source)
-
-    def _coconut_lambda_14(m1: M, m2: M):  #547 (line in Coconut source)
-        return look(IntervalMap.union(m1, m2)) == [  #547 (line in Coconut source)
-            y if x == nothing else x for x, y in zip(look(m1), look(m2))]  #548 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_14, None, lambda: {"M": lambda: M})  #547 (line in Coconut source)
+def test_interval_map_laws() -> None:  #560 (line in Coconut source)
+    def _coconut_lambda_13(m: T.Any):  #561 (line in Coconut source)
+        return [IntervalMap.lookup(q(n, 2), m) for n in range(-30, 31)]  #561 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_13, None, lambda: {"T": lambda: T})  #561 (line in Coconut source)
 
 
 
-    assert holds(_coconut_lambda_14)  #547 (line in Coconut source)
-    def _coconut_lambda_15(m1: M, m2: M):  # type: ignore  #550 (line in Coconut source)
-        return look(IntervalMap.intersectionWith((_coconut_comma_op), m1, m2)) == [Just((x.x, y.x)) if nothing not in (x, y) else nothing for x, y in zip(look(m1), look(m2))]  # type: ignore  #550 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_15, None, lambda: {"M": lambda: M})  # type: ignore  #550 (line in Coconut source)
+    look = _coconut_lambda_13  #561 (line in Coconut source)
+    nothing = Nothing()  #562 (line in Coconut source)
+
+    def _coconut_lambda_14(m1: M, m2: M):  #564 (line in Coconut source)
+        return look(IntervalMap.union(m1, m2)) == [  #564 (line in Coconut source)
+            y if x == nothing else x for x, y in zip(look(m1), look(m2))]  #565 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_14, None, lambda: {"M": lambda: M})  #564 (line in Coconut source)
 
 
 
-    assert holds(_coconut_lambda_15)  # type: ignore  #550 (line in Coconut source)
-    def _coconut_lambda_16(m1: M, m2: M):  # type: ignore  #554 (line in Coconut source)
-        return look(IntervalMap.unionWith((_coconut_minus), m1, m2)) == [x if y == nothing else y if x == nothing else Just(x.x - y.x) for x, y in zip(look(m1), look(m2))]  # type: ignore  #554 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_16, None, lambda: {"M": lambda: M})  # type: ignore  #554 (line in Coconut source)
+    assert holds(_coconut_lambda_14)  #564 (line in Coconut source)
+    def _coconut_lambda_15(m1: M, m2: M):  # type: ignore  #567 (line in Coconut source)
+        return look(IntervalMap.intersectionWith((_coconut_comma_op), m1, m2)) == [Just((x.x, y.x)) if nothing not in (x, y) else nothing for x, y in zip(look(m1), look(m2))]  # type: ignore  #567 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_15, None, lambda: {"M": lambda: M})  # type: ignore  #567 (line in Coconut source)
 
 
 
-    assert holds(_coconut_lambda_16)  # type: ignore  #554 (line in Coconut source)
-    def _coconut_lambda_17(m1: M, m2: M):  #558 (line in Coconut source)
-        return look(IntervalMap.difference(m1, m2)) == [  #558 (line in Coconut source)
-            x if y == nothing else nothing for x, y in zip(look(m1), look(m2))]  #559 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_17, None, lambda: {"M": lambda: M})  #558 (line in Coconut source)
+    assert holds(_coconut_lambda_15)  # type: ignore  #567 (line in Coconut source)
+    def _coconut_lambda_16(m1: M, m2: M):  # type: ignore  #571 (line in Coconut source)
+        return look(IntervalMap.unionWith((_coconut_minus), m1, m2)) == [x if y == nothing else y if x == nothing else Just(x.x - y.x) for x, y in zip(look(m1), look(m2))]  # type: ignore  #571 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_16, None, lambda: {"M": lambda: M})  # type: ignore  #571 (line in Coconut source)
 
 
 
-    assert holds(_coconut_lambda_17)  #558 (line in Coconut source)
-
-    def splits(m: M, i: Interval[int]) -> bool:  #562 (line in Coconut source)
-        before, inside, after = IntervalMap.split(i, m)  #563 (line in Coconut source)
-        return I.null(i) or (  #564 (line in Coconut source)
-            all((I.allLT(j, i) for j in IntervalMap.keys(before)))  #565 (line in Coconut source)
-            and all((I.isSubsetOf(j, i) for j in IntervalMap.keys(inside)))  #566 (line in Coconut source)
-            and all((I.allLT(i, j) for j in IntervalMap.keys(after))))  #567 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(splits, None, lambda: {"M": lambda: M, "Interval": lambda: Interval, "int": lambda: int, "bool": lambda: bool})  #562 (line in Coconut source)
+    assert holds(_coconut_lambda_16)  # type: ignore  #571 (line in Coconut source)
+    def _coconut_lambda_17(m1: M, m2: M):  #575 (line in Coconut source)
+        return look(IntervalMap.difference(m1, m2)) == [  #575 (line in Coconut source)
+            x if y == nothing else nothing for x, y in zip(look(m1), look(m2))]  #576 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_17, None, lambda: {"M": lambda: M})  #575 (line in Coconut source)
 
 
-    assert holds(splits)  #570 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interval_map_laws)  #543 (line in Coconut source)
+    assert holds(_coconut_lambda_17)  #575 (line in Coconut source)
+
+    def splits(m: M, i: Interval[int]) -> bool:  #579 (line in Coconut source)
+        before, inside, after = IntervalMap.split(i, m)  #580 (line in Coconut source)
+        return I.null(i) or (  #581 (line in Coconut source)
+            all((I.allLT(j, i) for j in IntervalMap.keys(before)))  #582 (line in Coconut source)
+            and all((I.isSubsetOf(j, i) for j in IntervalMap.keys(inside)))  #583 (line in Coconut source)
+            and all((I.allLT(i, j) for j in IntervalMap.keys(after))))  #584 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(splits, None, lambda: {"M": lambda: M, "Interval": lambda: Interval, "int": lambda: int, "bool": lambda: bool})  #579 (line in Coconut source)
+
+
+    assert holds(splits)  #587 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interval_map_laws)  #560 (line in Coconut source)

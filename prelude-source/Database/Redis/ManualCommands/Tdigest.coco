@@ -47,6 +47,7 @@ data TDigestInfo(
     """
     data TDigestInfo = TDigestInfo {..}
     """
+
     @staticmethod
     def __decode__(r: Reply) -> Either[Reply, TDigestInfo] = record(
         TDigestInfo,

@@ -137,6 +137,7 @@ def dot(xs: T.Any, ys: T.Any) -> T.Any = S.sum(map(times, xs, ys))
 def closure(m: T.Any) -> T.Any:
     """The star of a square matrix (the Floyd-Warshall-Kleene algorithm)."""
     n = len(m)
+
     def step(a, k) = [
         [
             a[i][j] `plus` (a[i][k] `times` star(a[k][k]) `times` a[k][j])
@@ -144,6 +145,7 @@ def closure(m: T.Any) -> T.Any:
         ]
         for i in range(n)
     ]
+
     done = reduce(step, range(n), m)
     return [
         [done[i][j] `plus` (one if i == j else zero) for j in range(n)] for i in range(n)
@@ -178,6 +180,7 @@ def test_paths() -> None:
 
 data Gaussian(re: int, im: int):
     """A Gaussian integer, re + im*i."""
+
     def __plus__(self, other: Gaussian) -> Gaussian = Gaussian(
         self.re + other.re, self.im + other.im
     )

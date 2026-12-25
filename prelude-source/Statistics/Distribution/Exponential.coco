@@ -20,6 +20,7 @@ data ExponentialDistribution(edLambda: float) from ContDistr:
     """
     newtype ExponentialDistribution = ED {edLambda :: Double}
     """
+
     def __cumulative__(self, x: float) -> float = (
         0.0 if x <= 0 else -expm1(-self.edLambda * x)
     )

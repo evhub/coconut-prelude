@@ -804,9 +804,13 @@ getResponseContent: ActionM[Content] = _get_response |> fmap$(.srContent)
 
 def _make_response(res: _ScottyResponse) -> Response =
     match res.srContent:
-        case ContentBuilder(builder) = responseBuilder(res.srStatus, res.srHeaders, builder)
+        case ContentBuilder(builder) = responseBuilder(
+            res.srStatus, res.srHeaders, builder
+        )
         case ContentFile(path) = responseFile(res.srStatus, res.srHeaders, path)
-        case ContentStream(contents) = responseStream(res.srStatus, res.srHeaders, contents)
+        case ContentStream(contents) = responseStream(
+            res.srStatus, res.srHeaders, contents
+        )
         case ContentResponse(other) = other
 
 

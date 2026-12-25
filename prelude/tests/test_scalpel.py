@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc851292a
+# __coconut_hash__ = 0xc90f6237
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_scalpel.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -49,8 +54,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, fmap, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -88,7 +96,7 @@ else:  #3 (line in Coconut source)
     try:  #3 (line in Coconut source)
         T = _coconut.typing  #3 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
 import pytest  #4 (line in Coconut source)
 
 from prelude import IO  #6 (line in Coconut source)
@@ -163,6 +171,7 @@ else:  #70 (line in Coconut source)
 
 
 
+# (tags that are closed out of order)
 @pytest.mark.parametrize("page, scraper, expected", [("<a>foo</a><a>bar</a>", htmls("a"), ["<a>foo</a>", "<a>bar</a>"]), ("<b><a>foo</a></b>", htmls("a"), ["<a>foo</a>",]), ("<a><a>foo</a></a>", htmls("a"), ["<a><a>foo</a></a>", "<a>foo</a>"]), ("<a>foo</a>", htmls("b"), []), ("<a>foo", htmls("a"), ["<a>",]), ('<a>foo</a><a key="value">bar</a>', htmls("a" @ ((_coconut_op_U40_U3d_U3d)("key", "value"))), ['<a key="value">bar</a>',]), ("<a><b><c>foo</c></b></a>", htmls(tagSelector("a") // "b" // "c"), ["<c>foo</c>",]), ("<c><a><b>foo</b></a></c><c><a><d><b>bar</b></d></a></c><b>baz</b>", htmls(tagSelector("a") // "b"), ["<b>foo</b>", "<b>bar</b>"]), ('<a class="a b">foo</a>', htmls("a" @ hasClass("a")), ['<a class="a b">foo</a>',]), ('<a class="a b">foo</a>', htmls("a" @ hasClass("c")), []), ('<a>foo</a><a class="a b">bar</a><a class="b">baz</a>', texts("a" @ notP(hasClass("a"))), ["foo", "baz"]), ('<a key="value">foo</a>', texts("a" @ ((_coconut_op_U40_U3d_U7e)("key", makeRegex("va(foo|bar|lu)e")))), ["foo",]), ('<a foo="other">foo</a><a bar="value">bar</a>', texts("a" @ ((_coconut_op_U40_U3d_U3d)(AnyAttribute(), "value"))), ["bar",]), ('<a foo="value">foo</a><b bar="value">bar</b>', texts(AnyTag @ ((_coconut_op_U40_U3d_U3d)(AnyAttribute(), "value"))), ["foo", "bar"]), ('<a foo="bar">1</a><a foo="foo">2</a><a bar="bar">3</a>', texts(AnyTag @ match((_coconut.operator.eq))), ["2", "3"]), ("<a>foo</a><a>bar</a>", text("a"), "foo"), ("<a>foo</a><a>bar</a>", texts("a").__fmap__(_coconut_base_compose(_coconut_builtin_partial(map, _coconut_complex_partial(_coconut.operator.eq, {1: "foo"}, 2, ())), (list, 0, False))), [True, False]), ("<a key1=foo/><b key1=bar key2=foo /><a key1=bar key2=baz />", attr("key2", "a" @ ((_coconut_op_U40_U3d_U3d)("key1", "bar"))), "baz"), ("<a><b>foo</b></a><b>bar</b>", chroot("a", texts("b")), ["foo",]), ("<a><b>foo</b></a><a>none</a><a><b>bar</b></a>", chroots("a", text("b")), ["foo", "bar"]), ("<a><b>foo</b></a><a><c>bar</c></a>", (_coconut_op_U3c_U7c_U3e)(text(tagSelector("a") // "d"), text(tagSelector("a") // "c")), "bar"), ("<img src='foobar'>", attr("src", "img"), "foobar"), ("<a>foo</a><A>bar</A>", texts("A"), ["foo", "bar"]), ("<a B=C>foo</a>", texts("A" @ ((_coconut_op_U40_U3d_U3d)("b", "C"))), ["foo",]), ("<a B=C>foo</a>", texts("A" @ ((_coconut_op_U40_U3d_U3d)("b", "c"))), []), ("<body><div></div></body>", html("div"), "<div></div>"), ("<a>1<b>2</b>3</a>", innerHTML(anySelector), "1<b>2</b>3"), ("<a>", innerHTML(anySelector), ""), ("<a>foo</a><a>bar</a>", innerHTMLs("a"), ["foo", "bar"]), ('<div id="a"><div id="b"><div id="c"></div></div></div>', attrs("id", tagSelector("div") // "div"), ["b", "c"]), ("<a>1<b>2<c>3</c>4</b>5</a>", text(anySelector), "12345"), ("<div><p>p1</p><p>p2</p><blockquote><p>p3</p></blockquote><p>p4</p>", texts("p"), ["p1", "p2", "p3", "p4"]), ("<a><b>1</b><c><b>2</b></c></a>", texts((atDepth)(tagSelector("a") // "b", 1)), ["1",]), ("<a><b>1</b><c><b>2</b></c></a>", texts((atDepth)(tagSelector("a") // "b", 2)), ["2",]), ("<a><b class='foo'>1</b><c><b class='foo'>2</b></c></a>", texts((atDepth)(tagSelector("a") // "b" @ hasClass("foo"), 1)), ["1",]), ("<a><b><c><d>1</d></b></c></a>", texts((atDepth)(tagSelector("a") // "d", 3)), ["1",]), ("<a><b><c><d>2</d></b></c></a>", texts((atDepth)(tagSelector("b") // "d", 1)), ["2",]), ("<a><b><c><d>2</d></b></c></a>", texts(tagSelector("b") // "d"), ["2",]), ("<b><c><d>2</d></b></c>", texts(tagSelector("b") // "d"), ["2",]), ("<b><c><d>2</d></b></c>", texts(tagSelector("c") // "d"), ["2",]), ("<a><b><c><d>2</d></c></a></b>", texts((atDepth)(tagSelector("a") // "d", 2)), ["2",]), ("<a>1<b>2</a>3</b>4", texts(textSelector), ["1", "2", "3", "4"]), ("1<a>2</a>3<b>4<c>5</c>6</b>7", texts(textSelector), list("1234567")), ("1<a>2</a>3<b>4<c>5</c>6</b>7", texts((atDepth)(anySelector, 0)), ["1", "2", "3", "456", "7"]), ("<a>1</a>", matches("b"), None), ("<a>1</a>", matches("a"), ()), ("<a>1</a>", attr("href", "a"), ""), ("text", attr("href", anySelector), None)])  # NOQA (matmul)  #73 (line in Coconut source)
 def test_scrape(page: str, scraper: Got, expected: T.Any) -> None:  #132 (line in Coconut source)
     found = scrapeStringLike(page, scraper)  #133 (line in Coconut source)
@@ -259,7 +268,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transformer)  #202 (line i
 
 
 def test_large() -> None:  #217 (line in Coconut source)
-# (none of these use Python's stack for each tag, or take quadratic time)
+    # (none of these use Python's stack for each tag, or take quadratic time)
     n = 5000  #219 (line in Coconut source)
     deep = "<div>" * n + "x" + "</div>" * n  #220 (line in Coconut source)
     assert scrapeStringLike(deep, texts(textSelector)) == Just(["x",])  #221 (line in Coconut source)
@@ -273,7 +282,7 @@ def test_large() -> None:  #217 (line in Coconut source)
     assert (  #231 (line in Coconut source)
         scrapeStringLike("<b>1</b>" + "<i>2</i>" * n, inSerial(seekNext(text("u"))))  #232 (line in Coconut source)
         == Nothing())  #233 (line in Coconut source)
-# (each of these is closed after the next one starts)
+    # (each of these is closed after the next one starts)
     crossed = "<x0>" + "".join((f"<x{i + 1}>{i}</x{i}>" for i in range(500)))  #236 (line in Coconut source)
     assert scrapeStringLike(crossed, texts(textSelector)) == Just(  #237 (line in Coconut source)
         [str(i) for i in range(500)])  #238 (line in Coconut source)

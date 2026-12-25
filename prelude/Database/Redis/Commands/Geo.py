@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d778329
+# __coconut_hash__ = 0x6061cfde
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../../prelude-source/Database/Redis/Commands/Geo.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -37,8 +37,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-3])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -51,8 +56,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -90,7 +98,7 @@ else:  #5 (line in Coconut source)
     try:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
 
 from prelude.base.classes import fmap  #7 (line in Coconut source)
 from prelude.base.types import Either  #8 (line in Coconut source)
@@ -208,7 +216,7 @@ class _coconut_union_GeoUnit(_coconut.union_base):  #15 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #15 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('GeoUnit'))(_coconut_union_GeoUnit)  #15 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_GeoUnit = _coconut.class_named(_coconut_py_str('GeoUnit'))(_coconut_union_GeoUnit)  #15 (line in Coconut source)
 class GeoMeters(_coconut_union_GeoUnit, _coconut.collections.namedtuple("GeoMeters", ()), _coconut.union_variant):  #19 (line in Coconut source)
     __slots__ = ()  #19 (line in Coconut source)
     _coconut_is_data = True  #19 (line in Coconut source)
@@ -218,9 +226,9 @@ class GeoMeters(_coconut_union_GeoUnit, _coconut.collections.namedtuple("GeoMete
     def __rmul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #19 (line in Coconut source)
     def __eq__(self, other):  #19 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #19 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #19 (line in Coconut source)
     def __hash__(self):  #19 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #19 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #19 (line in Coconut source)
     if not TYPE_CHECKING:  #19 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #19 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #19 (line in Coconut source)
@@ -238,9 +246,9 @@ class GeoKilometers(_coconut_union_GeoUnit, _coconut.collections.namedtuple("Geo
     def __rmul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
     def __eq__(self, other):  #20 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #20 (line in Coconut source)
     def __hash__(self):  #20 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #20 (line in Coconut source)
     if not TYPE_CHECKING:  #20 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #20 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #20 (line in Coconut source)
@@ -258,9 +266,9 @@ class GeoFeet(_coconut_union_GeoUnit, _coconut.collections.namedtuple("GeoFeet",
     def __rmul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
     def __eq__(self, other):  #21 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #21 (line in Coconut source)
     def __hash__(self):  #21 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #21 (line in Coconut source)
     if not TYPE_CHECKING:  #21 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
@@ -278,9 +286,9 @@ class GeoMiles(_coconut_union_GeoUnit, _coconut.collections.namedtuple("GeoMiles
     def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
     def __eq__(self, other):  #22 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #22 (line in Coconut source)
     def __hash__(self):  #22 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #22 (line in Coconut source)
     if not TYPE_CHECKING:  #22 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
@@ -365,7 +373,7 @@ class _coconut_union_GeoOrder(_coconut.union_base):  #33 (line in Coconut source
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #33 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('GeoOrder'))(_coconut_union_GeoOrder)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_GeoOrder = _coconut.class_named(_coconut_py_str('GeoOrder'))(_coconut_union_GeoOrder)  #33 (line in Coconut source)
 class GeoAsc(_coconut_union_GeoOrder, _coconut.collections.namedtuple("GeoAsc", ()), _coconut.union_variant):  #37 (line in Coconut source)
     __slots__ = ()  #37 (line in Coconut source)
     _coconut_is_data = True  #37 (line in Coconut source)
@@ -375,9 +383,9 @@ class GeoAsc(_coconut_union_GeoOrder, _coconut.collections.namedtuple("GeoAsc", 
     def __rmul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #37 (line in Coconut source)
     def __eq__(self, other):  #37 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #37 (line in Coconut source)
     def __hash__(self):  #37 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #37 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #37 (line in Coconut source)
     if not TYPE_CHECKING:  #37 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #37 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #37 (line in Coconut source)
@@ -395,9 +403,9 @@ class GeoDesc(_coconut_union_GeoOrder, _coconut.collections.namedtuple("GeoDesc"
     def __rmul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #38 (line in Coconut source)
     def __eq__(self, other):  #38 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #38 (line in Coconut source)
     def __hash__(self):  #38 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #38 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #38 (line in Coconut source)
     if not TYPE_CHECKING:  #38 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #38 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #38 (line in Coconut source)
@@ -414,7 +422,7 @@ else:  #33 (line in Coconut source)
     _coconut_union_GeoOrder.__union__ = _coconut_union_GeoOrder  #33 (line in Coconut source)
     GeoOrder = _coconut_union_GeoOrder  #33 (line in Coconut source)
 
-class GeoCoordinates(_coconut.typing.NamedTuple("GeoCoordinates", [("geoLongitude", 'float'), ("geoLatitude", 'float')])):  #47 (line in Coconut source)
+class GeoCoordinates(_coconut.NamedTuple("GeoCoordinates", [("geoLongitude", 'float'), ("geoLatitude", 'float')])):  #47 (line in Coconut source)
     """
     data GeoCoordinates = GeoCoordinates {..}
     """  #50 (line in Coconut source)
@@ -428,9 +436,9 @@ class GeoCoordinates(_coconut.typing.NamedTuple("GeoCoordinates", [("geoLongitud
     def __rmul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
     def __eq__(self, other):  #47 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #47 (line in Coconut source)
     def __hash__(self):  #47 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #47 (line in Coconut source)
     if not TYPE_CHECKING:  #47 (line in Coconut source)
         geoLongitude: float  #47 (line in Coconut source)
         geoLatitude: float  #47 (line in Coconut source)
@@ -443,7 +451,7 @@ class GeoCoordinates(_coconut.typing.NamedTuple("GeoCoordinates", [("geoLongitud
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('geoLongitude', 'geoLatitude'))  #47 (line in Coconut source)
 
-class GeoLocation(_coconut.typing.NamedTuple("GeoLocation", [("geoLocationMember", 'bytes'), ("geoLocationDist", 'Maybe[float]'), ("geoLocationHash", 'Maybe[int]'), ("geoLocationCoordinates", 'Maybe[GeoCoordinates]')])):  #53 (line in Coconut source)
+class GeoLocation(_coconut.NamedTuple("GeoLocation", [("geoLocationMember", 'bytes'), ("geoLocationDist", 'Maybe[float]'), ("geoLocationHash", 'Maybe[int]'), ("geoLocationCoordinates", 'Maybe[GeoCoordinates]')])):  #53 (line in Coconut source)
     """
     data GeoLocation = GeoLocation {..}
     """  #61 (line in Coconut source)
@@ -456,9 +464,9 @@ class GeoLocation(_coconut.typing.NamedTuple("GeoLocation", [("geoLocationMember
     def __rmul__(self, other): return _coconut.NotImplemented  #53 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #53 (line in Coconut source)
     def __eq__(self, other):  #53 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #53 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #53 (line in Coconut source)
     def __hash__(self):  #53 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #53 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #53 (line in Coconut source)
     if not TYPE_CHECKING:  #53 (line in Coconut source)
         geoLocationMember: bytes  #53 (line in Coconut source)
         geoLocationDist: Maybe[float]  #53 (line in Coconut source)
@@ -501,7 +509,7 @@ class GeoLocation(_coconut.typing.NamedTuple("GeoLocation", [("geoLocationMember
         if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_14[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14[0], _coconut.list)) and (not _coconut.isinstance(_coconut_match_temp_14[0], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_temp_14[0], _coconut.str_like_types))):  #66 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case MultiBulk(Just([member, *details])):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #66 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #66 (line in Coconut source)
-# (each detail is only there if it was asked for)
+            # (each detail is only there if it was asked for)
             kinds = {type(detail): detail for detail in details}  #68 (line in Coconut source)
             return _coconut_tail_call_of(record)(  #69 (line in Coconut source)
                 GeoLocation,  #70 (line in Coconut source)
@@ -530,8 +538,8 @@ class _coconut_union_GeoSearchFrom(_coconut.union_base):  #85 (line in Coconut s
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_GeoSearchFrom]]'  #85 (line in Coconut source)
     else:  #85 (line in Coconut source)
         _coconut_union_variants = ('GeoSearchFromMember', 'GeoSearchFromLonLat')  #85 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('GeoSearchFrom'))(_coconut_union_GeoSearchFrom)  #85 (line in Coconut source)
-class GeoSearchFromMember(_coconut_union_GeoSearchFrom, _coconut.typing.NamedTuple("GeoSearchFromMember", [("member", 'ByteString')]), _coconut.union_variant):  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_GeoSearchFrom = _coconut.class_named(_coconut_py_str('GeoSearchFrom'))(_coconut_union_GeoSearchFrom)  #85 (line in Coconut source)
+class GeoSearchFromMember(_coconut_union_GeoSearchFrom, _coconut.NamedTuple("GeoSearchFromMember", [("member", 'ByteString')]), _coconut.union_variant):  #90 (line in Coconut source)
     __slots__ = ()  #90 (line in Coconut source)
     _coconut_is_data = True  #90 (line in Coconut source)
     __match_args__ = ('member',)  #90 (line in Coconut source)
@@ -540,9 +548,9 @@ class GeoSearchFromMember(_coconut_union_GeoSearchFrom, _coconut.typing.NamedTup
     def __rmul__(self, other): return _coconut.NotImplemented  #90 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #90 (line in Coconut source)
     def __eq__(self, other):  #90 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #90 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #90 (line in Coconut source)
     def __hash__(self):  #90 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #90 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #90 (line in Coconut source)
     if not TYPE_CHECKING:  #90 (line in Coconut source)
         member: ByteString  #90 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #90 (line in Coconut source)
@@ -553,7 +561,7 @@ class GeoSearchFromMember(_coconut_union_GeoSearchFrom, _coconut.typing.NamedTup
         if _coconut.namedtuple_fields_use_overrides: (member,) = _coconut.data_field_getters(1)  #90 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #90 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('member',))  #90 (line in Coconut source)
-class GeoSearchFromLonLat(_coconut_union_GeoSearchFrom, _coconut.typing.NamedTuple("GeoSearchFromLonLat", [("longitude", 'float'), ("latitude", 'float')]), _coconut.union_variant):  #91 (line in Coconut source)
+class GeoSearchFromLonLat(_coconut_union_GeoSearchFrom, _coconut.NamedTuple("GeoSearchFromLonLat", [("longitude", 'float'), ("latitude", 'float')]), _coconut.union_variant):  #91 (line in Coconut source)
     __slots__ = ()  #91 (line in Coconut source)
     _coconut_is_data = True  #91 (line in Coconut source)
     __match_args__ = ('longitude', 'latitude')  #91 (line in Coconut source)
@@ -562,9 +570,9 @@ class GeoSearchFromLonLat(_coconut_union_GeoSearchFrom, _coconut.typing.NamedTup
     def __rmul__(self, other): return _coconut.NotImplemented  #91 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #91 (line in Coconut source)
     def __eq__(self, other):  #91 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #91 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #91 (line in Coconut source)
     def __hash__(self):  #91 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #91 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #91 (line in Coconut source)
     if not TYPE_CHECKING:  #91 (line in Coconut source)
         longitude: float  #91 (line in Coconut source)
         latitude: float  #91 (line in Coconut source)
@@ -596,8 +604,8 @@ class _coconut_union_GeoSearchBy(_coconut.union_base):  #94 (line in Coconut sou
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_GeoSearchBy]]'  #94 (line in Coconut source)
     else:  #94 (line in Coconut source)
         _coconut_union_variants = ('GeoSearchByRadius', 'GeoSearchByBox')  #94 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('GeoSearchBy'))(_coconut_union_GeoSearchBy)  #94 (line in Coconut source)
-class GeoSearchByRadius(_coconut_union_GeoSearchBy, _coconut.typing.NamedTuple("GeoSearchByRadius", [("radius", 'float'), ("unit", 'GeoUnit')]), _coconut.union_variant):  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_GeoSearchBy = _coconut.class_named(_coconut_py_str('GeoSearchBy'))(_coconut_union_GeoSearchBy)  #94 (line in Coconut source)
+class GeoSearchByRadius(_coconut_union_GeoSearchBy, _coconut.NamedTuple("GeoSearchByRadius", [("radius", 'float'), ("unit", 'GeoUnit')]), _coconut.union_variant):  #99 (line in Coconut source)
     __slots__ = ()  #99 (line in Coconut source)
     _coconut_is_data = True  #99 (line in Coconut source)
     __match_args__ = ('radius', 'unit')  #99 (line in Coconut source)
@@ -606,9 +614,9 @@ class GeoSearchByRadius(_coconut_union_GeoSearchBy, _coconut.typing.NamedTuple("
     def __rmul__(self, other): return _coconut.NotImplemented  #99 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #99 (line in Coconut source)
     def __eq__(self, other):  #99 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #99 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #99 (line in Coconut source)
     def __hash__(self):  #99 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #99 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #99 (line in Coconut source)
     if not TYPE_CHECKING:  #99 (line in Coconut source)
         radius: float  #99 (line in Coconut source)
         unit: GeoUnit  #99 (line in Coconut source)
@@ -620,7 +628,7 @@ class GeoSearchByRadius(_coconut_union_GeoSearchBy, _coconut.typing.NamedTuple("
         if _coconut.namedtuple_fields_use_overrides: (radius, unit,) = _coconut.data_field_getters(2)  #99 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #99 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('radius', 'unit'))  #99 (line in Coconut source)
-class GeoSearchByBox(_coconut_union_GeoSearchBy, _coconut.typing.NamedTuple("GeoSearchByBox", [("width", 'float'), ("height", 'float'), ("unit", 'GeoUnit')]), _coconut.union_variant):  #100 (line in Coconut source)
+class GeoSearchByBox(_coconut_union_GeoSearchBy, _coconut.NamedTuple("GeoSearchByBox", [("width", 'float'), ("height", 'float'), ("unit", 'GeoUnit')]), _coconut.union_variant):  #100 (line in Coconut source)
     __slots__ = ()  #100 (line in Coconut source)
     _coconut_is_data = True  #100 (line in Coconut source)
     __match_args__ = ('width', 'height', 'unit')  #100 (line in Coconut source)
@@ -629,9 +637,9 @@ class GeoSearchByBox(_coconut_union_GeoSearchBy, _coconut.typing.NamedTuple("Geo
     def __rmul__(self, other): return _coconut.NotImplemented  #100 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #100 (line in Coconut source)
     def __eq__(self, other):  #100 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #100 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #100 (line in Coconut source)
     def __hash__(self):  #100 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #100 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #100 (line in Coconut source)
     if not TYPE_CHECKING:  #100 (line in Coconut source)
         width: float  #100 (line in Coconut source)
         height: float  #100 (line in Coconut source)
@@ -653,13 +661,13 @@ else:  #94 (line in Coconut source)
     _coconut_union_GeoSearchBy.__union__ = _coconut_union_GeoSearchBy  #94 (line in Coconut source)
     GeoSearchBy = _coconut_union_GeoSearchBy  #94 (line in Coconut source)
 
-class GeoSearchOpts(_coconut.typing.NamedTuple("GeoSearchOpts", [("geoSearchWithCoord", 'bool'), ("geoSearchWithDist", 'bool'), ("geoSearchWithHash", 'bool'), ("geoSearchCount", 'Maybe[int]'), ("geoSearchCountAny", 'bool'), ("geoSearchOrder", 'Maybe[GeoOrder]')])):  #103 (line in Coconut source)
+class GeoSearchOpts(_coconut.NamedTuple("GeoSearchOpts", [("geoSearchWithCoord", 'bool'), ("geoSearchWithDist", 'bool'), ("geoSearchWithHash", 'bool'), ("geoSearchCount", 'Maybe[int]'), ("geoSearchCountAny", 'bool'), ("geoSearchOrder", 'Maybe[GeoOrder]')])):  #103 (line in Coconut source)
     """
     data GeoSearchOpts = GeoSearchOpts {..}
     """  #113 (line in Coconut source)
 
 
-#: defaultGeoSearchOpts :: GeoSearchOpts
+    #: defaultGeoSearchOpts :: GeoSearchOpts
     __slots__ = ()  #103 (line in Coconut source)
     _coconut_is_data = True  #103 (line in Coconut source)
     __match_args__ = ('geoSearchWithCoord', 'geoSearchWithDist', 'geoSearchWithHash', 'geoSearchCount', 'geoSearchCountAny', 'geoSearchOrder')  #103 (line in Coconut source)
@@ -668,9 +676,9 @@ class GeoSearchOpts(_coconut.typing.NamedTuple("GeoSearchOpts", [("geoSearchWith
     def __rmul__(self, other): return _coconut.NotImplemented  #103 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #103 (line in Coconut source)
     def __eq__(self, other):  #103 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #103 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #103 (line in Coconut source)
     def __hash__(self):  #103 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #103 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #103 (line in Coconut source)
     if not TYPE_CHECKING:  #103 (line in Coconut source)
         geoSearchWithCoord: bool  #103 (line in Coconut source)
         geoSearchWithDist: bool  #103 (line in Coconut source)
@@ -702,13 +710,13 @@ defaultGeoSearchOpts: GeoSearchOpts = GeoSearchOpts()  #117 (line in Coconut sou
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #117 (line in Coconut source)
 
 
-class GeoSearchStoreOpts(_coconut.typing.NamedTuple("GeoSearchStoreOpts", [("geoSearchStoreCount", 'Maybe[int]'), ("geoSearchStoreCountAny", 'bool'), ("geoSearchStoreOrder", 'Maybe[GeoOrder]'), ("geoSearchStoreStoredist", 'bool')])):  #120 (line in Coconut source)
+class GeoSearchStoreOpts(_coconut.NamedTuple("GeoSearchStoreOpts", [("geoSearchStoreCount", 'Maybe[int]'), ("geoSearchStoreCountAny", 'bool'), ("geoSearchStoreOrder", 'Maybe[GeoOrder]'), ("geoSearchStoreStoredist", 'bool')])):  #120 (line in Coconut source)
     """
     data GeoSearchStoreOpts = GeoSearchStoreOpts {..}
     """  #128 (line in Coconut source)
 
 
-#: defaultGeoSearchStoreOpts :: GeoSearchStoreOpts
+    #: defaultGeoSearchStoreOpts :: GeoSearchStoreOpts
     __slots__ = ()  #120 (line in Coconut source)
     _coconut_is_data = True  #120 (line in Coconut source)
     __match_args__ = ('geoSearchStoreCount', 'geoSearchStoreCountAny', 'geoSearchStoreOrder', 'geoSearchStoreStoredist')  #120 (line in Coconut source)
@@ -717,9 +725,9 @@ class GeoSearchStoreOpts(_coconut.typing.NamedTuple("GeoSearchStoreOpts", [("geo
     def __rmul__(self, other): return _coconut.NotImplemented  #120 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #120 (line in Coconut source)
     def __eq__(self, other):  #120 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #120 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #120 (line in Coconut source)
     def __hash__(self):  #120 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #120 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #120 (line in Coconut source)
     if not TYPE_CHECKING:  #120 (line in Coconut source)
         geoSearchStoreCount: Maybe[int]  #120 (line in Coconut source)
         geoSearchStoreCountAny: bool  #120 (line in Coconut source)
@@ -747,14 +755,14 @@ defaultGeoSearchStoreOpts: GeoSearchStoreOpts = GeoSearchStoreOpts()  #132 (line
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #132 (line in Coconut source)
 
 
-class GeoAddOpts(_coconut.typing.NamedTuple("GeoAddOpts", [("geoAddCondition", 'Maybe[Condition]'), ("geoAddChange", 'bool')])):  #135 (line in Coconut source)
+class GeoAddOpts(_coconut.NamedTuple("GeoAddOpts", [("geoAddCondition", 'Maybe[Condition]'), ("geoAddChange", 'bool')])):  #135 (line in Coconut source)
     """
     data GeoAddOpts = GeoAddOpts {..}
     -- adds one or more members to a geospatial index
     """  #139 (line in Coconut source)
 
 
-#: defaultGeoAddOpts :: GeoAddOpts
+    #: defaultGeoAddOpts :: GeoAddOpts
     __slots__ = ()  #135 (line in Coconut source)
     _coconut_is_data = True  #135 (line in Coconut source)
     __match_args__ = ('geoAddCondition', 'geoAddChange')  #135 (line in Coconut source)
@@ -763,9 +771,9 @@ class GeoAddOpts(_coconut.typing.NamedTuple("GeoAddOpts", [("geoAddCondition", '
     def __rmul__(self, other): return _coconut.NotImplemented  #135 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #135 (line in Coconut source)
     def __eq__(self, other):  #135 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #135 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #135 (line in Coconut source)
     def __hash__(self):  #135 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #135 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #135 (line in Coconut source)
     if not TYPE_CHECKING:  #135 (line in Coconut source)
         geoAddCondition: Maybe[Condition]  #135 (line in Coconut source)
         geoAddChange: bool  #135 (line in Coconut source)

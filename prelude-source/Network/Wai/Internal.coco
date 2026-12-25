@@ -164,14 +164,17 @@ union Response:
     -- see responseFile, responseBuilder, responseLBS, responseStream, and
     --  responseRaw
     """
+
     data ResponseFile(
         status: Status,
         headers: ResponseHeaders,
         path: str,
         part: Maybe[FilePart],
     )
+
     data ResponseBuilder(status: Status, headers: ResponseHeaders, builder: Builder)
     data ResponseStream(status: Status, headers: ResponseHeaders, body: StreamingBody)
+
     data ResponseRaw(
         raw: (IO[bytes], bytes -> IO[Unit]) -> IO[T.Any],
         fallback: Response,

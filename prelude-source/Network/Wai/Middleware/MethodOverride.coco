@@ -7,7 +7,9 @@ from prelude.Network.Wai import Middleware, Request, modifyRequest
 
 def _override(req: Request) -> Request =
     match lookup(b"_method", req.queryString):
-        case Just(Just(\method)) if req.requestMethod == b"POST" = req._replace(requestMethod=\method)
+        case Just(Just(\method)) if req.requestMethod == b"POST" = req._replace(
+            requestMethod=\method
+        )
         case _ = req
 
 

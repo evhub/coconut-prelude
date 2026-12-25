@@ -482,7 +482,11 @@ def _each_of(
 ) -> Either[str, T.Any]? =
     match value:
         case PersistList(xs) if len(xs) == len(parsers) = (
-            either(Left, tuple ..> Right, mapM((def ((parser, x)) => parser(x)), list(zip(parsers, xs))))
+            either(
+                Left,
+                tuple ..> Right,
+                mapM((def ((parser, x)) => parser(x)), list(zip(parsers, xs))),
+            )
         )
         case _ = None
 
@@ -499,7 +503,11 @@ def _map_of(parser: _Parser, make: T.Any, value: PersistValue) -> Either[str, T.
     match value:
         case PersistNull() = Right(make())
         case PersistMap(items) = (
-            either(Left, xs => Right(make(zip((k for k, _ in items), xs))), mapM(parser, [x for _, x in items]))
+            either(
+                Left,
+                xs => Right(make(zip((k for k, _ in items), xs))),
+                mapM(parser, [x for _, x in items]),
+            )
         )
         case _ = None
 

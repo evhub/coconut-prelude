@@ -118,7 +118,9 @@ def test_Printf(capsys: T.Any) -> None:
         (("%.3d", 7), "007"),
         (("%8.3f", -3.14159), "  -3.142"),
     ]
-    assert [printfString(*args) for args, _ in cases] == [expected for _, expected in cases]
+    assert [printfString(*args) for args, _ in cases] == [
+        expected for _, expected in cases
+    ]
     bads = [("%d",), ("%d", 1, 2), ("%y", 1), ("%",)]
     assert (
         [str(raised(() => printfString(*bad)))[:7] for bad in bads]

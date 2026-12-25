@@ -34,6 +34,7 @@ data LognormalDistribution(logarithm: NormalDistribution) from ContDistr:
     """
     newtype LognormalDistribution = LND NormalDistribution
     """
+
     def __cumulative__(self, x: float) -> float = (
         cumulative(self.logarithm, _math.log(x)) if x > 0 else 0.0
     )

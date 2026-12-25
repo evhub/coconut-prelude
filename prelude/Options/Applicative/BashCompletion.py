@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdec7eb74
+# __coconut_hash__ = 0xda02a69d
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Options/Applicative/BashCompletion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -42,8 +42,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -56,8 +61,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -96,7 +104,7 @@ else:  #11 (line in Coconut source)
     try:  #11 (line in Coconut source)
         T = _coconut.typing  #11 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #11 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #11 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #11 (line in Coconut source)
 
 from prelude.base.classes import fmap  #13 (line in Coconut source)
 from prelude.base.classes import pure  #13 (line in Coconut source)
@@ -287,86 +295,88 @@ def bashCompletionQuery(  #112 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #128 (line in Coconut source)
             return _coconut_tail_call_of(_run_all)(  #128 (line in Coconut source)
                 mapParser(  #129 (line in Coconut source)
-                    lambda unreachable, o: _completions(richness, word, unreachable, (isinstance)(policy, AllPositionals), o), p))  #130 (line in Coconut source)
-    return _coconut_tail_call_of(IO.__pure__)([])  #133 (line in Coconut source)
+                    lambda unreachable, o: _completions(  #130 (line in Coconut source)
+                        richness, word, unreachable, (isinstance)(policy, AllPositionals), o),  #131 (line in Coconut source)
+                    p))  #133 (line in Coconut source)
+    return _coconut_tail_call_of(IO.__pure__)([])  #136 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bashCompletionQuery)  #112 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def _run_all(actions: T.List[IO[T.List[str]]]) -> IO[T.List[str]]:  #136 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut_base_compose(  #136 (line in Coconut source)
-        concat, (list, 0, False)), sequenceA(actions))  #137 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def _run_all(actions: T.List[IO[T.List[str]]]) -> IO[T.List[str]]:  #139 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut_base_compose(  #139 (line in Coconut source)
+        concat, (list, 0, False)), sequenceA(actions))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_all)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_all)  #139 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
-def _completions(  #141 (line in Coconut source)
-    richness: _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])],  #142 (line in Coconut source)
-    word: str,  #143 (line in Coconut source)
-    unreachable: bool,  #144 (line in Coconut source)
-    no_options: bool,  #145 (line in Coconut source)
-    o: Option  #146 (line in Coconut source)
-    ) -> IO[T.List[str]]:  #147 (line in Coconut source)
-    """What word could be completed to with an option."""  #148 (line in Coconut source)
-    _coconut_case_match_to_1 = o.optMain  #149 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #150 (line in Coconut source)
-    if TYPE_CHECKING:  #150 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #150 (line in Coconut source)
-        _coconut_match_set_name_completer = _coconut_sentinel  #150 (line in Coconut source)
-        completer = _coconut_sentinel  #150 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, ArgReader):  #150 (line in Coconut source)
-        _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_1, ArgReader, 'ArgReader', 2)  # type: _coconut_matched_fields  #150 (line in Coconut source)
-        if _coconut_match_temp_6 is not None:  #150 (line in Coconut source)
-            _coconut_match_set_name_completer = _coconut_match_temp_6[1]  #150 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #150 (line in Coconut source)
-    if _coconut_case_match_check_1:  #150 (line in Coconut source)
-        completer = _coconut_match_set_name_completer  #150 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #150 (line in Coconut source)
-        if unreachable:  #150 (line in Coconut source)
-            return _coconut_tail_call_of(IO.__pure__)([])  #150 (line in Coconut source)
-        return _coconut_tail_call_of(completer.runCompleter)(word)  #150 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #151 (line in Coconut source)
-        if TYPE_CHECKING:  #151 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #151 (line in Coconut source)
-            _coconut_match_set_name_commands = _coconut_sentinel  #151 (line in Coconut source)
-            commands = _coconut_sentinel  #151 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, CmdReader):  #151 (line in Coconut source)
-            _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_1, CmdReader, 'CmdReader', 2)  # type: _coconut_matched_fields  #151 (line in Coconut source)
-            if _coconut_match_temp_7 is not None:  #151 (line in Coconut source)
-                _coconut_match_set_name_commands = _coconut_match_temp_7[1]  #151 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #151 (line in Coconut source)
-        if _coconut_case_match_check_1:  #151 (line in Coconut source)
-            commands = _coconut_match_set_name_commands  #151 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #151 (line in Coconut source)
-            return _coconut_tail_call_of(IO.__pure__)([  #151 (line in Coconut source)
-                _described(name, sub.infoProgDesc, richness and richness[1])  #152 (line in Coconut source)
-                for name, sub in commands  #153 (line in Coconut source)
-                if not unreachable and name.startswith(word)])  #154 (line in Coconut source)
-    return _coconut_tail_call_of(IO.__pure__)([  #156 (line in Coconut source)
-        _described(name, o.optProps.propHelp, richness and richness[0])  #157 (line in Coconut source)
-        for name in optionNames(o)  #158 (line in Coconut source)
-        if not no_options and name.startswith(word)])  #159 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def _completions(  #144 (line in Coconut source)
+    richness: _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])],  #145 (line in Coconut source)
+    word: str,  #146 (line in Coconut source)
+    unreachable: bool,  #147 (line in Coconut source)
+    no_options: bool,  #148 (line in Coconut source)
+    o: Option  #149 (line in Coconut source)
+    ) -> IO[T.List[str]]:  #150 (line in Coconut source)
+    """What word could be completed to with an option."""  #151 (line in Coconut source)
+    _coconut_case_match_to_1 = o.optMain  #152 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #153 (line in Coconut source)
+    if TYPE_CHECKING:  #153 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #153 (line in Coconut source)
+        _coconut_match_set_name_completer = _coconut_sentinel  #153 (line in Coconut source)
+        completer = _coconut_sentinel  #153 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, ArgReader):  #153 (line in Coconut source)
+        _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_1, ArgReader, 'ArgReader', 2)  # type: _coconut_matched_fields  #153 (line in Coconut source)
+        if _coconut_match_temp_6 is not None:  #153 (line in Coconut source)
+            _coconut_match_set_name_completer = _coconut_match_temp_6[1]  #153 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #153 (line in Coconut source)
+    if _coconut_case_match_check_1:  #153 (line in Coconut source)
+        completer = _coconut_match_set_name_completer  #153 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #153 (line in Coconut source)
+        if unreachable:  #154 (line in Coconut source)
+            return _coconut_tail_call_of(IO.__pure__)([])  #154 (line in Coconut source)
+        return _coconut_tail_call_of(completer.runCompleter)(word)  #154 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #156 (line in Coconut source)
+        if TYPE_CHECKING:  #156 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #156 (line in Coconut source)
+            _coconut_match_set_name_commands = _coconut_sentinel  #156 (line in Coconut source)
+            commands = _coconut_sentinel  #156 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, CmdReader):  #156 (line in Coconut source)
+            _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_1, CmdReader, 'CmdReader', 2)  # type: _coconut_matched_fields  #156 (line in Coconut source)
+            if _coconut_match_temp_7 is not None:  #156 (line in Coconut source)
+                _coconut_match_set_name_commands = _coconut_match_temp_7[1]  #156 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #156 (line in Coconut source)
+        if _coconut_case_match_check_1:  #156 (line in Coconut source)
+            commands = _coconut_match_set_name_commands  #156 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #156 (line in Coconut source)
+            return _coconut_tail_call_of(IO.__pure__)([  #156 (line in Coconut source)
+                _described(name, sub.infoProgDesc, richness and richness[1])  #157 (line in Coconut source)
+                for name, sub in commands  #158 (line in Coconut source)
+                if not unreachable and name.startswith(word)])  #159 (line in Coconut source)
+    return _coconut_tail_call_of(IO.__pure__)([  #161 (line in Coconut source)
+        _described(name, o.optProps.propHelp, richness and richness[0])  #162 (line in Coconut source)
+        for name in optionNames(o)  #163 (line in Coconut source)
+        if not no_options and name.startswith(word)])  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_completions)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_completions)  #144 (line in Coconut source)
 
 
-def _described(name: str, desc: Chunk[Doc], length: _coconut.typing.Optional[int]) -> str:  #163 (line in Coconut source)
-    """A completion, with the first line of its description after a tab."""  #164 (line in Coconut source)
-    _coconut_where_first_0, *_coconut_where_more_0 = (  #170 (line in Coconut source)
-        prettyString(1.0, (0 if length is None else length), extractChunk(desc)).splitlines() or ["",])  #171 (line in Coconut source)
+def _described(name: str, desc: Chunk[Doc], length: _coconut.typing.Optional[int]) -> str:  #168 (line in Coconut source)
+    """A completion, with the first line of its description after a tab."""  #169 (line in Coconut source)
+    _coconut_where_first_0, *_coconut_where_more_0 = (  #175 (line in Coconut source)
+        prettyString(1.0, (0 if length is None else length), extractChunk(desc)).splitlines() or ["",])  #176 (line in Coconut source)
 
 
-    return (  #165 (line in Coconut source)
-        name  #166 (line in Coconut source)
-        if length is None or isEmpty(desc)  #167 (line in Coconut source)
-        else f"{name}\t{_coconut_where_first_0}{'...' if _coconut_where_more_0 else ''}")  #168 (line in Coconut source)
+    return (  #170 (line in Coconut source)
+        name  #171 (line in Coconut source)
+        if length is None or isEmpty(desc)  #172 (line in Coconut source)
+        else f"{name}\t{_coconut_where_first_0}{'...' if _coconut_where_more_0 else ''}")  #173 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #168 (line in Coconut source)
 
 
 _bash_script = """\
@@ -384,7 +394,7 @@ _@NAME@()
 }
 
 complete -o filenames -F _@NAME@ @NAME@
-"""  #190 (line in Coconut source)
+"""  #195 (line in Coconut source)
 
 _fish_script = """\
 function _@NAME@
@@ -404,7 +414,7 @@ function _@NAME@
 end
 
 complete --no-files --command @NAME@ --arguments '(_@NAME@)'
-"""  #210 (line in Coconut source)
+"""  #215 (line in Coconut source)
 
 _zsh_script = """\
 #compdef @NAME@
@@ -432,55 +442,55 @@ for completion in $completions; do
         compadd -l -d desc -- "$parts[1]"
     fi
 done
-"""  #238 (line in Coconut source)
+"""  #243 (line in Coconut source)
 
 
-@_coconut_tco  #241 (line in Coconut source)
-def _script(template: str, prog: str, progn: str) -> str:  #241 (line in Coconut source)
-    return _coconut_tail_call_of(template.replace("@PROG@", _shlex.quote(prog)).replace)("@NAME@", progn)  #242 (line in Coconut source)
+@_coconut_tco  #246 (line in Coconut source)
+def _script(template: str, prog: str, progn: str) -> str:  #246 (line in Coconut source)
+    return _coconut_tail_call_of(template.replace("@PROG@", _shlex.quote(prog)).replace)("@NAME@", progn)  #247 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_script)  #241 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_script)  #246 (line in Coconut source)
 
 
-@_coconut_tco  #245 (line in Coconut source)
-def bashCompletionScript(prog: str, progn: str) -> str:  #245 (line in Coconut source)
+@_coconut_tco  #250 (line in Coconut source)
+def bashCompletionScript(prog: str, progn: str) -> str:  #250 (line in Coconut source)
     """
     bashCompletionScript :: String -> String -> String
     -- for prog, the path of a program, and progn, its name
-    """  #249 (line in Coconut source)
-    return _coconut_tail_call_of(_script)(_bash_script, prog, progn)  #250 (line in Coconut source)
+    """  #254 (line in Coconut source)
+    return _coconut_tail_call_of(_script)(_bash_script, prog, progn)  #255 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bashCompletionScript)  #245 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bashCompletionScript)  #250 (line in Coconut source)
 
 
-@_coconut_tco  #253 (line in Coconut source)
-def fishCompletionScript(prog: str, progn: str) -> str:  #253 (line in Coconut source)
+@_coconut_tco  #258 (line in Coconut source)
+def fishCompletionScript(prog: str, progn: str) -> str:  #258 (line in Coconut source)
     """
     fishCompletionScript :: String -> String -> String
-    """  #256 (line in Coconut source)
-    return _coconut_tail_call_of(_script)(_fish_script, prog, progn)  #257 (line in Coconut source)
+    """  #261 (line in Coconut source)
+    return _coconut_tail_call_of(_script)(_fish_script, prog, progn)  #262 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fishCompletionScript)  #253 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fishCompletionScript)  #258 (line in Coconut source)
 
 
-@_coconut_tco  #260 (line in Coconut source)
-def zshCompletionScript(prog: str, progn: str) -> str:  #260 (line in Coconut source)
+@_coconut_tco  #265 (line in Coconut source)
+def zshCompletionScript(prog: str, progn: str) -> str:  #265 (line in Coconut source)
     """
     zshCompletionScript :: String -> String -> String
-    """  #263 (line in Coconut source)
-    return _coconut_tail_call_of(_script)(_zsh_script, prog, progn)  #264 (line in Coconut source)
+    """  #268 (line in Coconut source)
+    return _coconut_tail_call_of(_script)(_zsh_script, prog, progn)  #269 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zshCompletionScript)  #260 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zshCompletionScript)  #265 (line in Coconut source)
 
 
-__all__ = [  #267 (line in Coconut source)
-    "bashCompletionParser",  #268 (line in Coconut source)
-    "isCompletionRequest",  #269 (line in Coconut source)
-    "bashCompletionQuery",  #270 (line in Coconut source)
-    "bashCompletionScript",  #271 (line in Coconut source)
-    "fishCompletionScript",  #272 (line in Coconut source)
-    "zshCompletionScript"]  #273 (line in Coconut source)
+__all__ = [  #272 (line in Coconut source)
+    "bashCompletionParser",  #273 (line in Coconut source)
+    "isCompletionRequest",  #274 (line in Coconut source)
+    "bashCompletionQuery",  #275 (line in Coconut source)
+    "bashCompletionScript",  #276 (line in Coconut source)
+    "fishCompletionScript",  #277 (line in Coconut source)
+    "zshCompletionScript"]  #278 (line in Coconut source)

@@ -10,7 +10,9 @@ def vhost(hosts: (Request -> bool; Application)[], default: Application) -> Appl
     """
     vhost :: [(Request -> Bool, Application)] -> Application -> Application
     """
-    (req, respond) => next((app for matches, app in hosts if matches(req)), default)(req, respond)
+    (req, respond) => next((app for matches, app in hosts if matches(req)), default)(
+        req, respond
+    )
 
 
 def redirectTo(location: bytes | str) -> Response =

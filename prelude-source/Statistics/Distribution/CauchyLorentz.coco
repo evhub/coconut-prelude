@@ -19,6 +19,7 @@ data CauchyDistribution(
     """
     data CauchyDistribution = CD {cauchyDistribMedian :: Double, cauchyDistribScale :: Double}
     """
+
     def _standardized(self, x: float) -> float = (
         (x - self.cauchyDistribMedian) / self.cauchyDistribScale
     )

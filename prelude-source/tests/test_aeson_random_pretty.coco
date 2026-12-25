@@ -226,6 +226,7 @@ def test_pretty_layouts() -> None:
     def application(name, args) = P.pretty(name) `mappend` P.align(
         P.tupled(map(P.pretty, args))
     )
+
     doc = application("frobnicate", ["an argument", "another argument", "a third"])
     assert str(doc) == "frobnicate(an argument, another argument, a third)"
     assert (

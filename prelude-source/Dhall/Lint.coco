@@ -140,7 +140,9 @@ case def useToMap:
 
 def _is_map(tp: Expr) -> bool =
     match shallowDenote(tp):
-        case App(f, x) = shallowDenote(f) == Builtin("List") and _is_entry(shallowDenote(x))
+        case App(f, x) = shallowDenote(f) == Builtin("List") and _is_entry(
+            shallowDenote(x)
+        )
         case _ = False
 
 

@@ -418,12 +418,14 @@ union FTHybridVectorQuery:
         ByteString) | FTHybridRange Integer Double (Maybe Double) (Maybe
         ByteString)
     """
+
     data FTHybridKnn(
         ftHybridKnnCount: int,
         ftHybridKnnK: int,
         ftHybridKnnEfRuntime: Maybe[int],
         ftHybridKnnYieldScoreAs: Maybe[ByteString],
     )
+
     data FTHybridRange(
         ftHybridRangeCount: int,
         ftHybridRangeRadius: float,
@@ -449,12 +451,14 @@ union FTHybridCombine:
         Integer) (Maybe ByteString) | FTHybridCombineLinear Integer (Maybe (Double,
         Double)) (Maybe Integer) (Maybe ByteString)
     """
+
     data FTHybridCombineRRF(
         ftHybridRrfCount: int,
         ftHybridRrfConstant: Maybe[float],
         ftHybridRrfWindow: Maybe[int],
         ftHybridRrfYieldScoreAs: Maybe[ByteString],
     )
+
     data FTHybridCombineLinear(
         ftHybridLinearCount: int,
         ftHybridLinearAlphaBeta: Maybe[(float; float)],

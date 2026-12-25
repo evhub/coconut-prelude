@@ -120,15 +120,19 @@ def test_readp_basics() -> None:
 def test_readp_expressions() -> None:
     def tok(p: P.ReadP) -> P.ReadP = p <* P.skipSpaces
     def sym(c: str) -> P.ReadP = tok(P.char(c))
+
     def atom() -> P.ReadP = tok(number) <|> P.between(
         sym("("), sym(")"), P.ReadP((s, i) => expr().run(s, i))
     )
+
     def term() -> P.ReadP = P.chainl1(
         atom(), (sym("*") *> pure((*))) <|> (sym("/") *> pure((//)))
     )
+
     def expr() -> P.ReadP = P.chainl1(
         term(), (sym("+") *> pure((+))) <|> (sym("-") *> pure((-)))
     )
+
     assert (
         P.readP_to_Maybe(P.skipSpaces *> expr() <* P.eof, " 1 + 2 * (3 - 1) - 10 / 5 ")
         == Just(3)

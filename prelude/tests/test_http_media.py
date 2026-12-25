@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x37dd1dc1
+# __coconut_hash__ = 0xa71ce71c
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_http_media.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -49,8 +54,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -88,7 +96,7 @@ else:  #3 (line in Coconut source)
     try:  #3 (line in Coconut source)
         T = _coconut.typing  #3 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
 
 from prelude import fmap  #5 (line in Coconut source)
 from prelude import Just  #5 (line in Coconut source)
@@ -188,11 +196,11 @@ def test_accept():  #86 (line in Coconut source)
         == accept("text/html;q=2")  #96 (line in Coconut source)
         == matchAccept([], "*/*")  #97 (line in Coconut source)
         == nothing)  #98 (line in Coconut source)
-# (parameters after the quality are the header's own)
+    # (parameters after the quality are the header's own)
     assert accept("text/html;level=1;q=0.4;ext=2, image/*;q=0.3") == Just(kinds[2])  #101 (line in Coconut source)
     assert accept("text/html;q=0.4;ext=2, image/*;q=0.3") == Just(kinds[0])  #102 (line in Coconut source)
     assert mapAccept([(kinds[0], 1), (kinds[1], 2)], "application/*") == Just(2)  #103 (line in Coconut source)
-# what a browser sends, and an empty item
+    # what a browser sends, and an empty item
     browser = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8,"  #105 (line in Coconut source)
     assert accept(browser) == Just(kinds[0])  #106 (line in Coconut source)
     assert matchAccept(kinds[1:], browser) == Just(kinds[1])  #107 (line in Coconut source)
@@ -202,100 +210,103 @@ def test_accept():  #86 (line in Coconut source)
 def test_rfc_9110_example():  #110 (line in Coconut source)
     accepted = "text/*;q=0.3, text/plain;q=0.7, text/plain;format=flowed, text/plain;format=fixed;q=0.4, */*;q=0.5"  #111 (line in Coconut source)
     cases = [  #112 (line in Coconut source)
-        ("text/plain;format=flowed", 1000), ("text/plain", 700), ("text/html", 300), ("image/jpeg", 500),  #113 (line in Coconut source)
-        ("text/plain;format=fixed", 400), ("text/html;level=3", 300)]  #114 (line in Coconut source)
-    qualities = maybe([], list, parseQuality(MediaType, accepted))  #116 (line in Coconut source)
-    said = [_quality_of(m(s), qualities) for s, _ in cases]  #117 (line in Coconut source)
-    assert [q.qualityValue for q in said if q is not None] == [q for _, q in cases]  #118 (line in Coconut source)
+        ("text/plain;format=flowed", 1000),  #113 (line in Coconut source)
+        ("text/plain", 700),  #114 (line in Coconut source)
+        ("text/html", 300),  #115 (line in Coconut source)
+        ("image/jpeg", 500),  #116 (line in Coconut source)
+        ("text/plain;format=fixed", 400), ("text/html;level=3", 300)]  #117 (line in Coconut source)
+    qualities = maybe([], list, parseQuality(MediaType, accepted))  #119 (line in Coconut source)
+    said = [_quality_of(m(s), qualities) for s, _ in cases]  #120 (line in Coconut source)
+    assert [q.qualityValue for q in said if q is not None] == [q for _, q in cases]  #121 (line in Coconut source)
 
 
 
-def test_the_others():  #121 (line in Coconut source)
-    assert (  #122 (line in Coconut source)
-        matchAccept([encoding("gzip"), encoding("identity")], "br, gzip;q=0.8, *;q=0.1")  #123 (line in Coconut source)
-        == Just(encoding("gzip")))  #124 (line in Coconut source)
-    assert matchAccept([encoding("identity"),], "") == Just(encoding("identity"))  #126 (line in Coconut source)
-    assert matchAccept([charset("utf-8"), charset("latin1")], "Latin1, *;q=0.5") == Just(  #127 (line in Coconut source)
-        charset("latin1"))  #128 (line in Coconut source)
-    assert parseAccept(Charset, b"a b") == nothing  #130 (line in Coconut source)
-    assert mapAcceptLanguage([(language("en-GB"), "colour"), (language("en-US"), "color")], "en-US, en;q=0.5") == Just(  #131 (line in Coconut source)
-        "color")  #132 (line in Coconut source)
-    assert (  #134 (line in Coconut source)
-        mapAcceptLanguage(  #135 (line in Coconut source)
-            [(language("en-GB"), "colour"), (language("fr"), "couleur")], "en")  #136 (line in Coconut source)
-        == Just("colour"))  #138 (line in Coconut source)
-    assert ([str(part) for part in toParts(language("*"))], str(language("*")), str(language("en-gb"))) == (  #140 (line in Coconut source)
-        [], "*", "en-gb")  #141 (line in Coconut source)
-    assert type(raised(lambda: language("en_GB"))) is ValueError  #143 (line in Coconut source)
-    assert matchAccept([b"a", b"b"], b"B, a;q=0.5") == Just(b"b")  #144 (line in Coconut source)
+def test_the_others():  #124 (line in Coconut source)
+    assert (  #125 (line in Coconut source)
+        matchAccept([encoding("gzip"), encoding("identity")], "br, gzip;q=0.8, *;q=0.1")  #126 (line in Coconut source)
+        == Just(encoding("gzip")))  #127 (line in Coconut source)
+    assert matchAccept([encoding("identity"),], "") == Just(encoding("identity"))  #129 (line in Coconut source)
+    assert matchAccept([charset("utf-8"), charset("latin1")], "Latin1, *;q=0.5") == Just(  #130 (line in Coconut source)
+        charset("latin1"))  #131 (line in Coconut source)
+    assert parseAccept(Charset, b"a b") == nothing  #133 (line in Coconut source)
+    assert mapAcceptLanguage([(language("en-GB"), "colour"), (language("en-US"), "color")], "en-US, en;q=0.5") == Just(  #134 (line in Coconut source)
+        "color")  #135 (line in Coconut source)
+    assert (  #137 (line in Coconut source)
+        mapAcceptLanguage(  #138 (line in Coconut source)
+            [(language("en-GB"), "colour"), (language("fr"), "couleur")], "en")  #139 (line in Coconut source)
+        == Just("colour"))  #141 (line in Coconut source)
+    assert ([str(part) for part in toParts(language("*"))], str(language("*")), str(language("en-gb"))) == (  #143 (line in Coconut source)
+        [], "*", "en-gb")  #144 (line in Coconut source)
+    assert type(raised(lambda: language("en_GB"))) is ValueError  #146 (line in Coconut source)
+    assert matchAccept([b"a", b"b"], b"B, a;q=0.5") == Just(b"b")  #147 (line in Coconut source)
 
 
 
-def test_content():  #147 (line in Coconut source)
-    parsers = [(m("application/json"), "json"), (m("text/*"), "text")]  #148 (line in Coconut source)
-    assert mapContentMedia(parsers, "application/json; charset=utf-8") == Just("json")  #149 (line in Coconut source)
-    assert mapContentMedia(parsers, "text/csv") == Just("text")  #150 (line in Coconut source)
-    assert (  #151 (line in Coconut source)
-        mapContentMedia(parsers, "image/png") == mapContentMedia(parsers, "?") == nothing)  #152 (line in Coconut source)
-    assert matchContent([], "text/csv") == nothing  #154 (line in Coconut source)
+def test_content():  #150 (line in Coconut source)
+    parsers = [(m("application/json"), "json"), (m("text/*"), "text")]  #151 (line in Coconut source)
+    assert mapContentMedia(parsers, "application/json; charset=utf-8") == Just("json")  #152 (line in Coconut source)
+    assert mapContentMedia(parsers, "text/csv") == Just("text")  #153 (line in Coconut source)
+    assert (  #154 (line in Coconut source)
+        mapContentMedia(parsers, "image/png") == mapContentMedia(parsers, "?") == nothing)  #155 (line in Coconut source)
+    assert matchContent([], "text/csv") == nothing  #157 (line in Coconut source)
 
 
 
-def test_qualities():  #157 (line in Coconut source)
-    texts = ["1", "0", "0.5", "0.05", "0.123", "1.000"]  #158 (line in Coconut source)
-    assert [str(quality(m("a/b"), q)) for q in texts] == [  #159 (line in Coconut source)
-        f"a/b;q={q}" for q in ["1", "0", "0.5", "0.05", "0.123", "1"]]  #160 (line in Coconut source)
-    assert (  #162 (line in Coconut source)
-        [type(raised(lambda: quality(1, q))) for q in ["1.1", "2", "0.1234", "x", ""]]  #163 (line in Coconut source)
-        == [ValueError,] * 5)  #164 (line in Coconut source)
+def test_qualities():  #160 (line in Coconut source)
+    texts = ["1", "0", "0.5", "0.05", "0.123", "1.000"]  #161 (line in Coconut source)
+    assert [str(quality(m("a/b"), q)) for q in texts] == [  #162 (line in Coconut source)
+        f"a/b;q={q}" for q in ["1", "0", "0.5", "0.05", "0.123", "1"]]  #163 (line in Coconut source)
+    assert (  #165 (line in Coconut source)
+        [type(raised(lambda: quality(1, q))) for q in ["1.1", "2", "0.1234", "x", ""]]  #166 (line in Coconut source)
+        == [ValueError,] * 5)  #167 (line in Coconut source)
 
 
 # The package's own properties:
 
 
 
-@do  #171 (line in Coconut source)
-async def types() -> Gen[MediaType]:  #172 (line in Coconut source)
-    parts = elements(["a", "b", "c"])  #173 (line in Coconut source)
-    main = await parts  #174 (line in Coconut source)
-    sub = await parts  #175 (line in Coconut source)
-    params = await elements(["", ";x=1", ";x=2;y=1"])  #176 (line in Coconut source)
-    return pure(mediaType(f"{main}/{sub}{params}"))  #177 (line in Coconut source)
+@do  #174 (line in Coconut source)
+async def types() -> Gen[MediaType]:  #175 (line in Coconut source)
+    parts = elements(["a", "b", "c"])  #176 (line in Coconut source)
+    main = await parts  #177 (line in Coconut source)
+    sub = await parts  #178 (line in Coconut source)
+    params = await elements(["", ";x=1", ";x=2;y=1"])  #179 (line in Coconut source)
+    return pure(mediaType(f"{main}/{sub}{params}"))  #180 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(types)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(types)  #174 (line in Coconut source)
 
 
-def test_properties():  #180 (line in Coconut source)
-    @_coconut_tco  #181 (line in Coconut source)
-    def holds(prop: T.Any) -> bool:  #181 (line in Coconut source)
-        return _coconut_tail_call_of(isSuccess)(  #181 (line in Coconut source)
-            unIO(quickCheckWithResult(stdArgs._replace(chatty=False), prop)))  #182 (line in Coconut source)
+def test_properties():  #183 (line in Coconut source)
+    @_coconut_tco  #184 (line in Coconut source)
+    def holds(prop: T.Any) -> bool:  #184 (line in Coconut source)
+        return _coconut_tail_call_of(isSuccess)(  #184 (line in Coconut source)
+            unIO(quickCheckWithResult(stdArgs._replace(chatty=False), prop)))  #185 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(holds, None, lambda: {"T": lambda: T, "bool": lambda: bool})  #181 (line in Coconut source)
-
-
-    def best_first(qs: _coconut.typing.Sequence[int], server: _coconut.typing.Sequence[MediaType]) -> bool:  #185 (line in Coconut source)
-# (parameters that aren't mentioned match too, so only types without any are used)
-        _coconut_where_wanted_0 = {  #190 (line in Coconut source)
-            mkMediaType(x.mainType.original, x.subType.original): q  #191 (line in Coconut source)
-            for x, q in zip(server, qs)}  #192 (line in Coconut source)
-        _coconut_where_best_0 = next((x for x in server if _coconut_where_wanted_0.get(x) == max(_coconut_where_wanted_0.values())))  #194 (line in Coconut source)
-
-        return matchQuality(server, [Quality(x, q) for x, q in _coconut_where_wanted_0.items()]) == Just(_coconut_where_best_0)  #186 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(best_first, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int, "MediaType": lambda: MediaType, "bool": lambda: bool})  #185 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(holds, None, lambda: {"T": lambda: T, "bool": lambda: bool})  #184 (line in Coconut source)
 
 
-    bare = fmap(lambda x: mkMediaType(x.mainType.original, x.subType.original), types())  #196 (line in Coconut source)
-    assert holds(  #197 (line in Coconut source)
-        forAll(types(), lambda x: parseAccept(MediaType, renderHeader(x)) == Just(x)))  #198 (line in Coconut source)
+    def best_first(qs: _coconut.typing.Sequence[int], server: _coconut.typing.Sequence[MediaType]) -> bool:  #188 (line in Coconut source)
+        # (parameters that aren't mentioned match too, so only types without any are used)
+        _coconut_where_wanted_0 = {  #193 (line in Coconut source)
+            mkMediaType(x.mainType.original, x.subType.original): q  #194 (line in Coconut source)
+            for x, q in zip(server, qs)}  #195 (line in Coconut source)
+        _coconut_where_best_0 = next((x for x in server if _coconut_where_wanted_0.get(x) == max(_coconut_where_wanted_0.values())))  #197 (line in Coconut source)
+
+        return matchQuality(server, [Quality(x, q) for x, q in _coconut_where_wanted_0.items()]) == Just(_coconut_where_best_0)  #189 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(best_first, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int, "MediaType": lambda: MediaType, "bool": lambda: bool})  #188 (line in Coconut source)
+
+
+    bare = fmap(lambda x: mkMediaType(x.mainType.original, x.subType.original), types())  #199 (line in Coconut source)
     assert holds(  #200 (line in Coconut source)
-        forAll(  #201 (line in Coconut source)
-            types(), lambda x: matchQuality([x,], [minQuality(x), maxQuality(x)]) == nothing))  #202 (line in Coconut source)
-    assert holds(forAll(types(), lambda x: matchAccept([x,], "*/*, */*") == Just(x)))  #205 (line in Coconut source)
-    assert holds(  #206 (line in Coconut source)
-        forAll(  #207 (line in Coconut source)
-            vectorOf(5, choose((1, 1000))),  #208 (line in Coconut source)
-            lambda qs: forAll(vectorOf(5, bare), _coconut_partial(best_first, qs))))  #209 (line in Coconut source)
+        forAll(types(), lambda x: parseAccept(MediaType, renderHeader(x)) == Just(x)))  #201 (line in Coconut source)
+    assert holds(  #203 (line in Coconut source)
+        forAll(  #204 (line in Coconut source)
+            types(), lambda x: matchQuality([x,], [minQuality(x), maxQuality(x)]) == nothing))  #205 (line in Coconut source)
+    assert holds(forAll(types(), lambda x: matchAccept([x,], "*/*, */*") == Just(x)))  #208 (line in Coconut source)
+    assert holds(  #209 (line in Coconut source)
+        forAll(  #210 (line in Coconut source)
+            vectorOf(5, choose((1, 1000))),  #211 (line in Coconut source)
+            lambda qs: forAll(vectorOf(5, bare), _coconut_partial(best_first, qs))))  #212 (line in Coconut source)

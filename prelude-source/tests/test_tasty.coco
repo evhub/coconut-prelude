@@ -138,16 +138,35 @@ def test_patterns() -> None:
     path = ["Lists", "sort by", "x1"]
     cases = [
         ("sort", True), ("Lists.sort by", True), ("rot", False), ("", True),
-        ("/sort/", True), ("!/sort/", False), ("/sort/ && /x2/", False), ("/sort/ || /x2/", True),
-        ("$1 == \"Lists\"", True), ("$2 == \"Lists\"", False), ("NF == 3", True), ("$NF == \"x1\"", True),
-        ("$9 == \"\"", True), ("$1 ~ /ist/", True), ("$1 !~ /ist/", False), ("length($1) == 5", True),
-        ("toupper($1) == \"LISTS\"", True), ("tolower($1) == \"lists\"", True), ("match($1, /st/) == 3", True),
-        ("substr($1, 2) == \"ists\"", True), ("substr($1, 2, 2) == \"is\"", True), ("1 + 2 - 4 == -1", True),
-        ("$1 $3 == \"Listsx1\"", True), ("NF > 3 ? /sort/ : /x1/", True), ("(1 < 2) + 1 == 2", True),
-        ("$(1 + 1) == \"sort by\"", True), ("substr($3, 2) < 10", True), ("length() == 16", True),
+        ("/sort/", True),
+        ("!/sort/", False),
+        ("/sort/ && /x2/", False),
+        ("/sort/ || /x2/", True),
+        ("$1 == \"Lists\"", True),
+        ("$2 == \"Lists\"", False),
+        ("NF == 3", True),
+        ("$NF == \"x1\"", True),
+        ("$9 == \"\"", True),
+        ("$1 ~ /ist/", True),
+        ("$1 !~ /ist/", False),
+        ("length($1) == 5", True),
+        ("toupper($1) == \"LISTS\"", True),
+        ("tolower($1) == \"lists\"", True),
+        ("match($1, /st/) == 3", True),
+        ("substr($1, 2) == \"ists\"", True),
+        ("substr($1, 2, 2) == \"is\"", True),
+        ("1 + 2 - 4 == -1", True),
+        ("$1 $3 == \"Listsx1\"", True),
+        ("NF > 3 ? /sort/ : /x1/", True),
+        ("(1 < 2) + 1 == 2", True),
+        ("$(1 + 1) == \"sort by\"", True),
+        ("substr($3, 2) < 10", True),
+        ("length() == 16", True),
     ]
     parsed = [Patterns.parseExpr(text) for text, _ in cases]
-    assert [Patterns.exprMatches(e, path) for found in parsed for e in found] == [expected for _, expected in cases]
+    assert [Patterns.exprMatches(e, path) for found in parsed for e in found] == [
+        expected for _, expected in cases
+    ]
     # what's printed reads back as the same thing
     awk = [e for found in parsed[4:] for e in found]
     assert [parseAwkExpr(printAwkExpr(e)) for e in awk] == [Just(e) for e in awk]

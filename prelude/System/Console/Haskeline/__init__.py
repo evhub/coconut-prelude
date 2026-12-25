@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5dde5267
+# __coconut_hash__ = 0x6f80b086
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -54,8 +54,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-3])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -69,7 +74,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -107,7 +112,7 @@ else:  #22 (line in Coconut source)
     try:  #22 (line in Coconut source)
         T = _coconut.typing  #22 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #22 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #22 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #22 (line in Coconut source)
 
 from prelude.base.classes import bind  #24 (line in Coconut source)
 from prelude.base.classes import liftIO  #24 (line in Coconut source)
@@ -455,426 +460,427 @@ def _prompted(  #216 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #226 (line in Coconut source)
             return _coconut_tail_call_of((bind))(liftIO(env.term.putStrOut(prompt[:len(prompt) - len(last)])),  #226 (line in Coconut source)
                 (lambda _: on_terminal(env, terminal, stringToGraphemes(last))))  #227 (line in Coconut source)
-        return _coconut_tail_call_of(liftIO)(env.term.putStrOut(prompt).__bind__(lambda _: on_file(env.term.source)))  #229 (line in Coconut source)
+        return _coconut_tail_call_of(liftIO)(  #229 (line in Coconut source)
+            env.term.putStrOut(prompt).__bind__(lambda _: on_file(env.term.source)))  #230 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"Env": lambda: Env, "T": lambda: T})  #224 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(inputT)(run)  #231 (line in Coconut source)
+    return _coconut_tail_call_of(inputT)(run)  #233 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prompted)  #216 (line in Coconut source)
 
 
-@_coconut_tco  #234 (line in Coconut source)
-def _editing(  #234 (line in Coconut source)
-    env: Env,  #235 (line in Coconut source)
-    terminal: Terminal,  #236 (line in Coconut source)
-    prefix: Graphemes,  #237 (line in Coconut source)
-    command: CmdM[T.Any],  #238 (line in Coconut source)
-    state: LineState  #239 (line in Coconut source)
-    ) -> T.Any:  #240 (line in Coconut source)
-    """Run a command, which starts from a state, on a terminal, in the monad under InputT."""  #241 (line in Coconut source)
+@_coconut_tco  #236 (line in Coconut source)
+def _editing(  #236 (line in Coconut source)
+    env: Env,  #237 (line in Coconut source)
+    terminal: Terminal,  #238 (line in Coconut source)
+    prefix: Graphemes,  #239 (line in Coconut source)
+    command: CmdM[T.Any],  #240 (line in Coconut source)
+    state: LineState  #241 (line in Coconut source)
+    ) -> T.Any:  #242 (line in Coconut source)
+    """Run a command, which starts from a state, on a terminal, in the monad under InputT."""  #243 (line in Coconut source)
 
-    @_coconut_tco  #243 (line in Coconut source)
-    def start(lines: History, ring: T.Any) -> _coconut.typing.Union[Done, Waiting]:  #243 (line in Coconut source)
-        shown = lineChars(prefix, state)  #244 (line in Coconut source)
-        editor = Editor(  #245 (line in Coconut source)
-            env.prefs,  #246 (line in Coconut source)
-            terminal.size(),  #247 (line in Coconut source)
-            histLog(lines.histLines),  #248 (line in Coconut source)
-            killRing=ring,  #249 (line in Coconut source)
-            vi=emptyViState)  #250 (line in Coconut source)
-        terminal.write(drawLineDiff(editor.size[0], ((), ()), shown))  #252 (line in Coconut source)
-        return _coconut_tail_call_of(runCommand)(terminal, prefix, shown, command, editor)  #253 (line in Coconut source)
+    @_coconut_tco  #245 (line in Coconut source)
+    def start(lines: History, ring: T.Any) -> _coconut.typing.Union[Done, Waiting]:  #245 (line in Coconut source)
+        shown = lineChars(prefix, state)  #246 (line in Coconut source)
+        editor = Editor(  #247 (line in Coconut source)
+            env.prefs,  #248 (line in Coconut source)
+            terminal.size(),  #249 (line in Coconut source)
+            histLog(lines.histLines),  #250 (line in Coconut source)
+            killRing=ring,  #251 (line in Coconut source)
+            vi=emptyViState)  #252 (line in Coconut source)
+        terminal.write(drawLineDiff(editor.size[0], ((), ()), shown))  #254 (line in Coconut source)
+        return _coconut_tail_call_of(runCommand)(terminal, prefix, shown, command, editor)  #255 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(start, None, lambda: {"History": lambda: History, "T": lambda: T, "_coconut": lambda: _coconut, "Done": lambda: Done, "Waiting": lambda: Waiting})  #243 (line in Coconut source)
-
-
-    if TYPE_CHECKING:  #255 (line in Coconut source)
-        @_coconut_tco  #255 (line in Coconut source)
-        def go_on(result: _coconut.typing.Union[Done, Waiting]) -> T.Any:  #255 (line in Coconut source)
-
-            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #255 (line in Coconut source)
-                if _coconut.isinstance(result, _coconut.unhandled_data_type(Done, 2)[0] or Done) or _coconut.isinstance(result, _coconut.unhandled_data_type(Waiting, 5)[0] or Waiting):  #255 (line in Coconut source)
-                    pass  #255 (line in Coconut source)
-                else:  #255 (line in Coconut source)
-                    _coconut.match_must_be_total(result)  #255 (line in Coconut source)
-            _coconut_case_fields_3 = _coconut_match_fields(None, Done, 'Done', 2)  # type: _coconut_matched_fields  #257 (line in Coconut source)
-            _coconut_case_fields_4 = _coconut_match_fields(None, Waiting, 'Waiting', 5)  # type: _coconut_matched_fields  #260 (line in Coconut source)
-            if _coconut.isinstance(result, Done):  #257 (line in Coconut source)
-                value = _coconut.fields_of(Done)(result)[0]  #257 (line in Coconut source)
-                _coconut_case_editor_0 = _coconut.fields_of(Done)(result)[1]  #257 (line in Coconut source)
-                return ((bind)(liftIO(writeIORef(env.killRing, _coconut_case_editor_0.killRing)), (lambda _: pure(value))))  #258 (line in Coconut source)
-            if _coconut.isinstance(result, Waiting):  #261 (line in Coconut source)
-                shown = _coconut.fields_of(Waiting)(result)[0]  #261 (line in Coconut source)
-                _coconut_case_editor_1 = _coconut.fields_of(Waiting)(result)[1]  #261 (line in Coconut source)
-                line = _coconut.fields_of(Waiting)(result)[2]  #261 (line in Coconut source)
-                next_ = _coconut.fields_of(Waiting)(result)[3]  #261 (line in Coconut source)
-                keys = _coconut.fields_of(Waiting)(result)[4]  #261 (line in Coconut source)
-                return (bind)(env.settings.complete(line),  #262 (line in Coconut source)
-                    (lambda found:  #263 (line in Coconut source)
-                    (bind)(  #267 (line in Coconut source)
-                    liftIO(  #263 (line in Coconut source)
-                        _IO(  #264 (line in Coconut source)
-                            lambda: runCommand(terminal, prefix, shown, next_(found), _coconut_case_editor_1, keys))),  #265 (line in Coconut source)
-                    go_on)))  #267 (line in Coconut source)
-
-            raise _coconut.NotImplementedError  #255 (line in Coconut source)
-    else:  #255 (line in Coconut source)
-        @_coconut_tco  #255 (line in Coconut source)
-        @_coconut_match_params('1 result', {"result": '_coconut.typing.Union[Done, Waiting]', "return": 'T.Any'}, closure={"_coconut": lambda: _coconut, "Done": lambda: Done, "Waiting": lambda: Waiting, "T": lambda: T})  #255 (line in Coconut source)
-        def go_on(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #255 (line in Coconut source)
-
-            _coconut_match_check_2 = False  # type: _coconut.bool  #255 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #255 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #255 (line in Coconut source)
-            if not _coconut_match_check_2:  #257 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #257 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_args[0]  #257 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_15, Done):  #257 (line in Coconut source)
-                        _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_15, Done, 'Done', 2)  # type: _coconut_matched_fields  #257 (line in Coconut source)
-                        if _coconut_match_temp_16 is not None:  #257 (line in Coconut source)
-                            _coconut_match_set_name_value = _coconut_match_temp_16[0]  #257 (line in Coconut source)
-                            _coconut_match_set_name_editor = _coconut_match_temp_16[1]  #257 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #257 (line in Coconut source)
-                                _coconut_match_check_2 = True  #257 (line in Coconut source)
-                if _coconut_match_check_2:  #257 (line in Coconut source)
-                    value = _coconut_match_set_name_value  #257 (line in Coconut source)
-                    editor = _coconut_match_set_name_editor  #257 (line in Coconut source)
-
-                    return _coconut_tail_call_of((bind))(liftIO(writeIORef(env.killRing, editor.killRing)), (lambda _: pure(value)))  #258 (line in Coconut source)
-
-            if not _coconut_match_check_2:  #260 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #260 (line in Coconut source)
-                    _coconut_match_temp_17 = _coconut_match_args[0]  #260 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_17, Waiting):  #260 (line in Coconut source)
-                        _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_17, Waiting, 'Waiting', 5)  # type: _coconut_matched_fields  #260 (line in Coconut source)
-                        if _coconut_match_temp_18 is not None:  #260 (line in Coconut source)
-                            _coconut_match_set_name_shown = _coconut_match_temp_18[0]  #260 (line in Coconut source)
-                            _coconut_match_set_name_editor = _coconut_match_temp_18[1]  #260 (line in Coconut source)
-                            _coconut_match_set_name_line = _coconut_match_temp_18[2]  #260 (line in Coconut source)
-                            _coconut_match_set_name_next_ = _coconut_match_temp_18[3]  #260 (line in Coconut source)
-                            _coconut_match_set_name_keys = _coconut_match_temp_18[4]  #260 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #260 (line in Coconut source)
-                                _coconut_match_check_2 = True  #260 (line in Coconut source)
-                if _coconut_match_check_2:  #260 (line in Coconut source)
-                    shown = _coconut_match_set_name_shown  #260 (line in Coconut source)
-                    editor = _coconut_match_set_name_editor  #260 (line in Coconut source)
-                    line = _coconut_match_set_name_line  #260 (line in Coconut source)
-                    next_ = _coconut_match_set_name_next_  #260 (line in Coconut source)
-                    keys = _coconut_match_set_name_keys  #260 (line in Coconut source)
-
-                    return _coconut_tail_call_of((bind))(env.settings.complete(line),  #262 (line in Coconut source)
-                        (lambda found:  #263 (line in Coconut source)
-                        (bind)(  #267 (line in Coconut source)
-                        liftIO(  #263 (line in Coconut source)
-                            _IO(  #264 (line in Coconut source)
-                                lambda: runCommand(terminal, prefix, shown, next_(found), editor, keys))),  #265 (line in Coconut source)
-                        go_on)))  #267 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(start, None, lambda: {"History": lambda: History, "T": lambda: T, "_coconut": lambda: _coconut, "Done": lambda: Done, "Waiting": lambda: Waiting})  #245 (line in Coconut source)
 
 
-            if _coconut_match_check_2 is False:  #255 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def go_on', _coconut_match_args, _coconut_match_kwargs)  #255 (line in Coconut source)
+    if TYPE_CHECKING:  #257 (line in Coconut source)
+        @_coconut_tco  #257 (line in Coconut source)
+        def go_on(result: _coconut.typing.Union[Done, Waiting]) -> T.Any:  #257 (line in Coconut source)
+
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #257 (line in Coconut source)
+                if _coconut.isinstance(result, _coconut.unhandled_data_type(Done, 2)[0] or Done) or _coconut.isinstance(result, _coconut.unhandled_data_type(Waiting, 5)[0] or Waiting):  #257 (line in Coconut source)
+                    pass  #257 (line in Coconut source)
+                else:  #257 (line in Coconut source)
+                    _coconut.match_must_be_total(result)  #257 (line in Coconut source)
+            _coconut_case_fields_3 = _coconut_match_fields(None, Done, 'Done', 2)  # type: _coconut_matched_fields  #259 (line in Coconut source)
+            _coconut_case_fields_4 = _coconut_match_fields(None, Waiting, 'Waiting', 5)  # type: _coconut_matched_fields  #262 (line in Coconut source)
+            if _coconut.isinstance(result, Done):  #259 (line in Coconut source)
+                value = _coconut.fields_of(Done)(result)[0]  #259 (line in Coconut source)
+                _coconut_case_editor_0 = _coconut.fields_of(Done)(result)[1]  #259 (line in Coconut source)
+                return ((bind)(liftIO(writeIORef(env.killRing, _coconut_case_editor_0.killRing)), (lambda _: pure(value))))  #260 (line in Coconut source)
+            if _coconut.isinstance(result, Waiting):  #263 (line in Coconut source)
+                shown = _coconut.fields_of(Waiting)(result)[0]  #263 (line in Coconut source)
+                _coconut_case_editor_1 = _coconut.fields_of(Waiting)(result)[1]  #263 (line in Coconut source)
+                line = _coconut.fields_of(Waiting)(result)[2]  #263 (line in Coconut source)
+                next_ = _coconut.fields_of(Waiting)(result)[3]  #263 (line in Coconut source)
+                keys = _coconut.fields_of(Waiting)(result)[4]  #263 (line in Coconut source)
+                return (bind)(env.settings.complete(line),  #264 (line in Coconut source)
+                    (lambda found:  #265 (line in Coconut source)
+                    (bind)(  #269 (line in Coconut source)
+                    liftIO(  #265 (line in Coconut source)
+                        _IO(  #266 (line in Coconut source)
+                            lambda: runCommand(terminal, prefix, shown, next_(found), _coconut_case_editor_1, keys))),  #267 (line in Coconut source)
+                    go_on)))  #269 (line in Coconut source)
+
+            raise _coconut.NotImplementedError  #257 (line in Coconut source)
+    else:  #257 (line in Coconut source)
+        @_coconut_tco  #257 (line in Coconut source)
+        @_coconut_match_params('1 result', {"result": '_coconut.typing.Union[Done, Waiting]', "return": 'T.Any'}, closure={"_coconut": lambda: _coconut, "Done": lambda: Done, "Waiting": lambda: Waiting, "T": lambda: T})  #257 (line in Coconut source)
+        def go_on(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #257 (line in Coconut source)
+
+            _coconut_match_check_2 = False  # type: _coconut.bool  #257 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #257 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #257 (line in Coconut source)
+            if not _coconut_match_check_2:  #259 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #259 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_args[0]  #259 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_15, Done):  #259 (line in Coconut source)
+                        _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_15, Done, 'Done', 2)  # type: _coconut_matched_fields  #259 (line in Coconut source)
+                        if _coconut_match_temp_16 is not None:  #259 (line in Coconut source)
+                            _coconut_match_set_name_value = _coconut_match_temp_16[0]  #259 (line in Coconut source)
+                            _coconut_match_set_name_editor = _coconut_match_temp_16[1]  #259 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #259 (line in Coconut source)
+                                _coconut_match_check_2 = True  #259 (line in Coconut source)
+                if _coconut_match_check_2:  #259 (line in Coconut source)
+                    value = _coconut_match_set_name_value  #259 (line in Coconut source)
+                    editor = _coconut_match_set_name_editor  #259 (line in Coconut source)
+
+                    return _coconut_tail_call_of((bind))(liftIO(writeIORef(env.killRing, editor.killRing)), (lambda _: pure(value)))  #260 (line in Coconut source)
+
+            if not _coconut_match_check_2:  #262 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #262 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_args[0]  #262 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_17, Waiting):  #262 (line in Coconut source)
+                        _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_17, Waiting, 'Waiting', 5)  # type: _coconut_matched_fields  #262 (line in Coconut source)
+                        if _coconut_match_temp_18 is not None:  #262 (line in Coconut source)
+                            _coconut_match_set_name_shown = _coconut_match_temp_18[0]  #262 (line in Coconut source)
+                            _coconut_match_set_name_editor = _coconut_match_temp_18[1]  #262 (line in Coconut source)
+                            _coconut_match_set_name_line = _coconut_match_temp_18[2]  #262 (line in Coconut source)
+                            _coconut_match_set_name_next_ = _coconut_match_temp_18[3]  #262 (line in Coconut source)
+                            _coconut_match_set_name_keys = _coconut_match_temp_18[4]  #262 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #262 (line in Coconut source)
+                                _coconut_match_check_2 = True  #262 (line in Coconut source)
+                if _coconut_match_check_2:  #262 (line in Coconut source)
+                    shown = _coconut_match_set_name_shown  #262 (line in Coconut source)
+                    editor = _coconut_match_set_name_editor  #262 (line in Coconut source)
+                    line = _coconut_match_set_name_line  #262 (line in Coconut source)
+                    next_ = _coconut_match_set_name_next_  #262 (line in Coconut source)
+                    keys = _coconut_match_set_name_keys  #262 (line in Coconut source)
+
+                    return _coconut_tail_call_of((bind))(env.settings.complete(line),  #264 (line in Coconut source)
+                        (lambda found:  #265 (line in Coconut source)
+                        (bind)(  #269 (line in Coconut source)
+                        liftIO(  #265 (line in Coconut source)
+                            _IO(  #266 (line in Coconut source)
+                                lambda: runCommand(terminal, prefix, shown, next_(found), editor, keys))),  #267 (line in Coconut source)
+                        go_on)))  #269 (line in Coconut source)
+
+
+            if _coconut_match_check_2 is False:  #257 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def go_on', _coconut_match_args, _coconut_match_kwargs)  #257 (line in Coconut source)
 
 
 
 
-    started = readIORef(env.history).__bind__(  #270 (line in Coconut source)
-        lambda lines: readIORef(env.killRing).__bind__(lambda ring: _IO(lambda: start(lines, ring))))  #271 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(  #273 (line in Coconut source)
-        liftIO(_IO(lambda: terminal.enter(env.prefs))),  #274 (line in Coconut source)
-        lambda before: liftIO(_IO(lambda: terminal.leave(before))),  #275 (line in Coconut source)
-        lambda _: (bind)(liftIO(started), go_on))  #276 (line in Coconut source)
+    started = readIORef(env.history).__bind__(  #272 (line in Coconut source)
+        lambda lines: readIORef(env.killRing).__bind__(lambda ring: _IO(lambda: start(lines, ring))))  #273 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #275 (line in Coconut source)
+        liftIO(_IO(lambda: terminal.enter(env.prefs))),  #276 (line in Coconut source)
+        lambda before: liftIO(_IO(lambda: terminal.leave(before))),  #277 (line in Coconut source)
+        lambda _: (bind)(liftIO(started), go_on))  #278 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_editing)  #234 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_editing)  #236 (line in Coconut source)
 
 
-@_coconut_tco  #280 (line in Coconut source)
-def _file_line(source: T.Any) -> _IO[Maybe[str]]:  #280 (line in Coconut source)
-    return _coconut_tail_call_of(hIsEOF(source).__bind__)(  #281 (line in Coconut source)
-        lambda ended: _IO.__pure__(Nothing()) if ended else hGetLine(source).__fmap__(Just))  #282 (line in Coconut source)
+@_coconut_tco  #282 (line in Coconut source)
+def _file_line(source: T.Any) -> _IO[Maybe[str]]:  #282 (line in Coconut source)
+    return _coconut_tail_call_of(hIsEOF(source).__bind__)(  #283 (line in Coconut source)
+        lambda ended: _IO.__pure__(Nothing()) if ended else hGetLine(source).__fmap__(Just))  #284 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file_line)  #280 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file_line)  #282 (line in Coconut source)
 
 
-@_coconut_tco  #286 (line in Coconut source)
-def _edited_line(  #286 (line in Coconut source)
-    initial: InsertMode,  #287 (line in Coconut source)
-    env: Env,  #288 (line in Coconut source)
-    terminal: Terminal,  #289 (line in Coconut source)
-    prefix: Graphemes  #290 (line in Coconut source)
-    ) -> T.Any:  #291 (line in Coconut source)
-    return _coconut_tail_call_of(_editing)(  #292 (line in Coconut source)
-        env,  #293 (line in Coconut source)
-        terminal,  #294 (line in Coconut source)
-        prefix,  #295 (line in Coconut source)
-        (viCommands if env.prefs.editMode == _Vi() else emacsCommands)(initial),  #296 (line in Coconut source)
-        initial)  #297 (line in Coconut source)
+@_coconut_tco  #288 (line in Coconut source)
+def _edited_line(  #288 (line in Coconut source)
+    initial: InsertMode,  #289 (line in Coconut source)
+    env: Env,  #290 (line in Coconut source)
+    terminal: Terminal,  #291 (line in Coconut source)
+    prefix: Graphemes  #292 (line in Coconut source)
+    ) -> T.Any:  #293 (line in Coconut source)
+    return _coconut_tail_call_of(_editing)(  #294 (line in Coconut source)
+        env,  #295 (line in Coconut source)
+        terminal,  #296 (line in Coconut source)
+        prefix,  #297 (line in Coconut source)
+        (viCommands if env.prefs.editMode == _Vi() else emacsCommands)(initial),  #298 (line in Coconut source)
+        initial)  #299 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_edited_line)  #286 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_edited_line)  #288 (line in Coconut source)
 
 
-@_coconut_tco  #301 (line in Coconut source)
-def _line(prompt: str, initial: InsertMode) -> InputT[T.Any, Maybe[str]]:  #301 (line in Coconut source)
-    return _coconut_tail_call_of(_prompted(_coconut_partial(_edited_line, initial), _file_line, prompt).__bind__)(  #302 (line in Coconut source)
-        lambda line: inputT(lambda env: (bind)(liftIO(_add_line(env, line)), (lambda _: pure(line)))))  #303 (line in Coconut source)
+@_coconut_tco  #303 (line in Coconut source)
+def _line(prompt: str, initial: InsertMode) -> InputT[T.Any, Maybe[str]]:  #303 (line in Coconut source)
+    return _coconut_tail_call_of(_prompted(_coconut_partial(_edited_line, initial), _file_line, prompt).__bind__)(  #304 (line in Coconut source)
+        lambda line: inputT(lambda env: (bind)(liftIO(_add_line(env, line)), (lambda _: pure(line)))))  #305 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #301 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #303 (line in Coconut source)
 
 
-@_coconut_tco  #307 (line in Coconut source)
-def getInputLine(prompt: str) -> InputT[T.Any, Maybe[str]]:  #307 (line in Coconut source)
+@_coconut_tco  #309 (line in Coconut source)
+def getInputLine(prompt: str) -> InputT[T.Any, Maybe[str]]:  #309 (line in Coconut source)
     """
     getInputLine :: (MonadIO m, MonadMask m) => String -> InputT m (Maybe String)
     -- read a line, or Nothing if control-D is pressed (or the file ends)
-    """  #311 (line in Coconut source)
-    return _coconut_tail_call_of(_line)(prompt, emptyIM)  #312 (line in Coconut source)
+    """  #313 (line in Coconut source)
+    return _coconut_tail_call_of(_line)(prompt, emptyIM)  #314 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getInputLine)  #307 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getInputLine)  #309 (line in Coconut source)
 
 
-@_coconut_tco  #315 (line in Coconut source)
-def getInputLineWithInitial(  #315 (line in Coconut source)
-    prompt: str,  #316 (line in Coconut source)
-    initial: (_coconut.typing.Tuple[str, str])  #317 (line in Coconut source)
-    ) -> InputT[T.Any, Maybe[str]]:  #318 (line in Coconut source)
+@_coconut_tco  #317 (line in Coconut source)
+def getInputLineWithInitial(  #317 (line in Coconut source)
+    prompt: str,  #318 (line in Coconut source)
+    initial: (_coconut.typing.Tuple[str, str])  #319 (line in Coconut source)
+    ) -> InputT[T.Any, Maybe[str]]:  #320 (line in Coconut source)
     """
     getInputLineWithInitial :: (MonadIO m, MonadMask m) => String -> (String, String) -> InputT m (Maybe String)
     -- a line that starts with some text, to the left of the cursor and to
     --  the right of it, that can be edited (unless it's from a file)
-    """  #323 (line in Coconut source)
-    return _coconut_tail_call_of(_line)(  #324 (line in Coconut source)
-        prompt, insertString(initial[0], InsertMode((), stringToGraphemes(initial[1]))))  #325 (line in Coconut source)
+    """  #325 (line in Coconut source)
+    return _coconut_tail_call_of(_line)(  #326 (line in Coconut source)
+        prompt, insertString(initial[0], InsertMode((), stringToGraphemes(initial[1]))))  #327 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getInputLineWithInitial)  #315 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getInputLineWithInitial)  #317 (line in Coconut source)
 
 
-@_coconut_tco  #329 (line in Coconut source)
-def _one_char(im: InsertMode) -> CmdM[Maybe[str]]:  #329 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #329 (line in Coconut source)
-        if TYPE_CHECKING:  #329 (line in Coconut source)
-            c = _coconut.typing.cast(_coconut.typing.Any, None)  #329 (line in Coconut source)
-        else:  #329 (line in Coconut source)
-            try: c = _coconut_lambda_locals_0['c'] if 'c' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #329 (line in Coconut source)
-            except _coconut.NameError: pass  #329 (line in Coconut source)
-        @_coconut_tco  #329 (line in Coconut source)
-        def _coconut_lambda_0(im_: InsertMode):  #332 (line in Coconut source)
-            return _coconut_tail_call_of(change(_coconut_partial(insertChar, c))(im_).__bind__)(  #332 (line in Coconut source)
-                            lambda _: Result(Just(c)))  #333 (line in Coconut source)
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"InsertMode": lambda: InsertMode})  #329 (line in Coconut source)
-
-
-
-
-        return _coconut_lambda_0  #329 (line in Coconut source)
-    @_coconut_tco  #329 (line in Coconut source)
-    def _coconut_lambda_1(im_: InsertMode):  #340 (line in Coconut source)
-        return _coconut_tail_call_of(clearScreenCmd(im_).__bind__)(_one_char)  #340 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"InsertMode": lambda: InsertMode})  #329 (line in Coconut source)
+@_coconut_tco  #331 (line in Coconut source)
+def _one_char(im: InsertMode) -> CmdM[Maybe[str]]:  #331 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #331 (line in Coconut source)
+        if TYPE_CHECKING:  #331 (line in Coconut source)
+            c = _coconut.typing.cast(_coconut.typing.Any, None)  #331 (line in Coconut source)
+        else:  #331 (line in Coconut source)
+            try: c = _coconut_lambda_locals_0['c'] if 'c' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #331 (line in Coconut source)
+            except _coconut.NameError: pass  #331 (line in Coconut source)
+        @_coconut_tco  #331 (line in Coconut source)
+        def _coconut_lambda_0(im_: InsertMode):  #334 (line in Coconut source)
+            return _coconut_tail_call_of(change(_coconut_partial(insertChar, c))(im_).__bind__)(  #334 (line in Coconut source)
+                            lambda _: Result(Just(c)))  #335 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"InsertMode": lambda: InsertMode})  #331 (line in Coconut source)
 
 
 
-    return _coconut_tail_call_of(keyChoiceCmd([  #329 (line in Coconut source)
-        useChar(lambda c: (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: c, ))))),  #330 (line in Coconut source)
-        keyMap({  #337 (line in Coconut source)
-                ctrlChar("l"): (_coconut_lambda_1),  #339 (line in Coconut source)
-                ctrlChar("d"): failCmd})])  #342 (line in Coconut source)
-        )(im)  #345 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_one_char)  #329 (line in Coconut source)
-
-
-@do  #348 (line in Coconut source)
-async def _file_char(source: T.Any) -> _IO[Maybe[str]]:  #349 (line in Coconut source)
-    ended = await hIsEOF(source)  #350 (line in Coconut source)
-    if ended:  #351 (line in Coconut source)
-        return _IO.__pure__(Nothing())  #352 (line in Coconut source)
-    c = await hGetChar(source)  #353 (line in Coconut source)
-    if not c.isprintable():  #354 (line in Coconut source)
-        return _file_char(source)  #355 (line in Coconut source)
-    @_coconut_tco  #356 (line in Coconut source)
-    def _coconut_lambda_2(_: EOFError):  #356 (line in Coconut source)
-        return _coconut_tail_call_of(_IO.__pure__)(False)  #356 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"EOFError": lambda: EOFError})  #356 (line in Coconut source)
+        return _coconut_lambda_0  #331 (line in Coconut source)
+    @_coconut_tco  #331 (line in Coconut source)
+    def _coconut_lambda_1(im_: InsertMode):  #342 (line in Coconut source)
+        return _coconut_tail_call_of(clearScreenCmd(im_).__bind__)(_one_char)  #342 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"InsertMode": lambda: InsertMode})  #331 (line in Coconut source)
 
 
 
-    ready = await handle((_coconut_lambda_2), hReady(source))  #356 (line in Coconut source)
-    following = await (hLookAhead(source) if ready else _IO.__pure__(""))  #357 (line in Coconut source)
-    if following == "\n":  #358 (line in Coconut source)
-        await hGetChar(source)  #359 (line in Coconut source)
-    return pure(Just(c))  #360 (line in Coconut source)
+    return _coconut_tail_call_of(keyChoiceCmd([  #331 (line in Coconut source)
+        useChar(lambda c: (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: c, ))))),  #332 (line in Coconut source)
+        keyMap({  #339 (line in Coconut source)
+                ctrlChar("l"): (_coconut_lambda_1),  #341 (line in Coconut source)
+                ctrlChar("d"): failCmd})])  #344 (line in Coconut source)
+        )(im)  #347 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_one_char)  #331 (line in Coconut source)
+
+
+@do  #350 (line in Coconut source)
+async def _file_char(source: T.Any) -> _IO[Maybe[str]]:  #351 (line in Coconut source)
+    ended = await hIsEOF(source)  #352 (line in Coconut source)
+    if ended:  #353 (line in Coconut source)
+        return _IO.__pure__(Nothing())  #354 (line in Coconut source)
+    c = await hGetChar(source)  #355 (line in Coconut source)
+    if not c.isprintable():  #356 (line in Coconut source)
+        return _file_char(source)  #357 (line in Coconut source)
+    @_coconut_tco  #358 (line in Coconut source)
+    def _coconut_lambda_2(_: EOFError):  #358 (line in Coconut source)
+        return _coconut_tail_call_of(_IO.__pure__)(False)  #358 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"EOFError": lambda: EOFError})  #358 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file_char)  #348 (line in Coconut source)
+    ready = await handle((_coconut_lambda_2), hReady(source))  #358 (line in Coconut source)
+    following = await (hLookAhead(source) if ready else _IO.__pure__(""))  #359 (line in Coconut source)
+    if following == "\n":  #360 (line in Coconut source)
+        await hGetChar(source)  #361 (line in Coconut source)
+    return pure(Just(c))  #362 (line in Coconut source)
 
 
-@_coconut_tco  #363 (line in Coconut source)
-def getInputChar(prompt: str) -> InputT[T.Any, Maybe[str]]:  #363 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file_char)  #350 (line in Coconut source)
+
+
+@_coconut_tco  #365 (line in Coconut source)
+def getInputChar(prompt: str) -> InputT[T.Any, Maybe[str]]:  #365 (line in Coconut source)
     """
     getInputChar :: (MonadIO m, MonadMask m) => String -> InputT m (Maybe Char)
     -- read one printable character, without waiting for a newline (though
     --  one that's after it in a file is skipped)
-    """  #368 (line in Coconut source)
-    return _coconut_tail_call_of(_prompted)(  #369 (line in Coconut source)
-        lambda env, terminal, prefix: _editing(  #370 (line in Coconut source)
-            env, terminal, prefix, _one_char(emptyIM), emptyIM),  #371 (line in Coconut source)
-        _file_char,  #373 (line in Coconut source)
-        prompt)  #374 (line in Coconut source)
+    """  #370 (line in Coconut source)
+    return _coconut_tail_call_of(_prompted)(  #371 (line in Coconut source)
+        lambda env, terminal, prefix: _editing(  #372 (line in Coconut source)
+            env, terminal, prefix, _one_char(emptyIM), emptyIM),  #373 (line in Coconut source)
+        _file_char,  #375 (line in Coconut source)
+        prompt)  #376 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getInputChar)  #363 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getInputChar)  #365 (line in Coconut source)
 
 
-@_coconut_tco  #378 (line in Coconut source)
-def waitForAnyKey(prompt: str) -> InputT[T.Any, bool]:  #378 (line in Coconut source)
+@_coconut_tco  #380 (line in Coconut source)
+def waitForAnyKey(prompt: str) -> InputT[T.Any, bool]:  #380 (line in Coconut source)
     """
     waitForAnyKey :: (MonadIO m, MonadMask m) => String -> InputT m Bool
     -- False if it's control-D, or the end of the file
-    """  #382 (line in Coconut source)
-    return _coconut_tail_call_of(_prompted)(  #383 (line in Coconut source)
-        lambda env, terminal, prefix: _editing(env, terminal, prefix, keyChoiceCmd([  #384 (line in Coconut source)
-            keyMap({ctrlChar("d"): (lambda _: Result(False))}),  #385 (line in Coconut source)
-            KeyMap(lambda _: Just((True, lambda _: Result(True))))])(  #386 (line in Coconut source)
-        emptyIM), emptyIM),  #387 (line in Coconut source)
-        lambda source: hIsEOF(source).__bind__(  #388 (line in Coconut source)
-            lambda ended: _IO.__pure__(False) if ended else hGetChar(source).__fmap__(  #389 (line in Coconut source)
-                const(True))),  #390 (line in Coconut source)
-        prompt)  #393 (line in Coconut source)
+    """  #384 (line in Coconut source)
+    return _coconut_tail_call_of(_prompted)(  #385 (line in Coconut source)
+        lambda env, terminal, prefix: _editing(env, terminal, prefix, keyChoiceCmd([  #386 (line in Coconut source)
+            keyMap({ctrlChar("d"): (lambda _: Result(False))}),  #387 (line in Coconut source)
+            KeyMap(lambda _: Just((True, lambda _: Result(True))))])(  #388 (line in Coconut source)
+        emptyIM), emptyIM),  #389 (line in Coconut source)
+        lambda source: hIsEOF(source).__bind__(  #390 (line in Coconut source)
+            lambda ended: _IO.__pure__(False) if ended else hGetChar(source).__fmap__(  #391 (line in Coconut source)
+                const(True))),  #392 (line in Coconut source)
+        prompt)  #395 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitForAnyKey)  #378 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitForAnyKey)  #380 (line in Coconut source)
 
 
-@_coconut_tco  #397 (line in Coconut source)
-def _password_keys(password: Password) -> CmdM[Maybe[str]]:  #397 (line in Coconut source)
-    return _coconut_tail_call_of(keyChoiceCmd([  #397 (line in Coconut source)
-        keyMap({  #398 (line in Coconut source)
-            simpleChar("\n"): finish,  #399 (line in Coconut source)
-            ctrlChar("d"): failCmd if not password.passwordState else finish}),  #400 (line in Coconut source)
-        doAfter(keyMap({  #402 (line in Coconut source)
-            simpleKey(Backspace()): change(deletePasswordChar),  #403 (line in Coconut source)
-            ctrlChar("l"): clearScreenCmd}),  #404 (line in Coconut source)
-        _password_keys),  #405 (line in Coconut source)
-        doAfter(useChar(lambda c: change(_coconut_partial(addPasswordChar, c))), _password_keys)])  #406 (line in Coconut source)
-        )(password)  #407 (line in Coconut source)
+@_coconut_tco  #399 (line in Coconut source)
+def _password_keys(password: Password) -> CmdM[Maybe[str]]:  #399 (line in Coconut source)
+    return _coconut_tail_call_of(keyChoiceCmd([  #399 (line in Coconut source)
+        keyMap({  #400 (line in Coconut source)
+            simpleChar("\n"): finish,  #401 (line in Coconut source)
+            ctrlChar("d"): failCmd if not password.passwordState else finish}),  #402 (line in Coconut source)
+        doAfter(keyMap({  #404 (line in Coconut source)
+            simpleKey(Backspace()): change(deletePasswordChar),  #405 (line in Coconut source)
+            ctrlChar("l"): clearScreenCmd}),  #406 (line in Coconut source)
+        _password_keys),  #407 (line in Coconut source)
+        doAfter(useChar(lambda c: change(_coconut_partial(addPasswordChar, c))), _password_keys)])  #408 (line in Coconut source)
+        )(password)  #409 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_password_keys)  #397 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_password_keys)  #399 (line in Coconut source)
 
 
-@do  #410 (line in Coconut source)
-async def _without_echo(source: T.Any) -> _IO[Maybe[str]]:  #411 (line in Coconut source)
-    is_terminal = await hIsTerminalDevice(source)  #412 (line in Coconut source)
-    if not is_terminal:  #413 (line in Coconut source)
-        return _file_line(source)  #414 (line in Coconut source)
-    return bracket(  #415 (line in Coconut source)
-        hGetEcho(source),  #416 (line in Coconut source)
-        _coconut_partial(hSetEcho, source),  #417 (line in Coconut source)
-        lambda _: hSetEcho(source, False).__bind__(lambda _: _file_line(source)))  #418 (line in Coconut source)
+@do  #412 (line in Coconut source)
+async def _without_echo(source: T.Any) -> _IO[Maybe[str]]:  #413 (line in Coconut source)
+    is_terminal = await hIsTerminalDevice(source)  #414 (line in Coconut source)
+    if not is_terminal:  #415 (line in Coconut source)
+        return _file_line(source)  #416 (line in Coconut source)
+    return bracket(  #417 (line in Coconut source)
+        hGetEcho(source),  #418 (line in Coconut source)
+        _coconut_partial(hSetEcho, source),  #419 (line in Coconut source)
+        lambda _: hSetEcho(source, False).__bind__(lambda _: _file_line(source)))  #420 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_echo)  #410 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_echo)  #412 (line in Coconut source)
 
 
-@_coconut_tco  #422 (line in Coconut source)
-def getPassword(mask: Maybe[str], prompt: str) -> InputT[T.Any, Maybe[str]]:  #422 (line in Coconut source)
+@_coconut_tco  #424 (line in Coconut source)
+def getPassword(mask: Maybe[str], prompt: str) -> InputT[T.Any, Maybe[str]]:  #424 (line in Coconut source)
     """
     getPassword :: (MonadIO m, MonadMask m) => Maybe Char -> String -> InputT m (Maybe String)
     -- a line that's not shown: Just("*") shows a * for each character of
     --  it, and Nothing doesn't show anything
-    """  #427 (line in Coconut source)
-    _coconut_where_empty_0 = Password("", mask)  #435 (line in Coconut source)
+    """  #429 (line in Coconut source)
+    _coconut_where_empty_0 = Password("", mask)  #437 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_prompted)(  #428 (line in Coconut source)
-        lambda env, terminal, prefix: _editing(  #429 (line in Coconut source)
-            env, terminal, prefix, _password_keys(_coconut_where_empty_0), _coconut_where_empty_0),  #430 (line in Coconut source)
-        _without_echo,  #432 (line in Coconut source)
-        prompt)  #433 (line in Coconut source)
+    return _coconut_tail_call_of(_prompted)(  #430 (line in Coconut source)
+        lambda env, terminal, prefix: _editing(  #431 (line in Coconut source)
+            env, terminal, prefix, _password_keys(_coconut_where_empty_0), _coconut_where_empty_0),  #432 (line in Coconut source)
+        _without_echo,  #434 (line in Coconut source)
+        prompt)  #435 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPassword)  #422 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPassword)  #424 (line in Coconut source)
 
 
-_coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #438 (line in Coconut source)
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #438 (line in Coconut source)
+_coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #440 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #440 (line in Coconut source)
 
-@_coconut_tco  #442 (line in Coconut source)
-def handleInterrupt(handler: T.Any, m: InputT[_coconut_typevar_M_0, _coconut_typevar_A_0]) -> InputT[_coconut_typevar_M_0, _coconut_typevar_A_0]:  #438 (line in Coconut source)
+@_coconut_tco  #444 (line in Coconut source)
+def handleInterrupt(handler: T.Any, m: InputT[_coconut_typevar_M_0, _coconut_typevar_A_0]) -> InputT[_coconut_typevar_M_0, _coconut_typevar_A_0]:  #440 (line in Coconut source)
     """
     handleInterrupt :: MonadMask m => m a -> m a -> m a
     -- run handler if m throws an Interrupt (see withInterrupt)
-    """  #442 (line in Coconut source)
-    def _coconut_lambda_3(_: Interrupt):  #443 (line in Coconut source)
-        return handler  #443 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"Interrupt": lambda: Interrupt})  #443 (line in Coconut source)
+    """  #444 (line in Coconut source)
+    def _coconut_lambda_3(_: Interrupt):  #445 (line in Coconut source)
+        return handler  #445 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"Interrupt": lambda: Interrupt})  #445 (line in Coconut source)
 
 
 
-    return _coconut_tail_call_of(handle)((_coconut_lambda_3), m)  #443 (line in Coconut source)
+    return _coconut_tail_call_of(handle)((_coconut_lambda_3), m)  #445 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleInterrupt)  #438 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleInterrupt)  #440 (line in Coconut source)
 
 
-__all__ = [  #446 (line in Coconut source)
-    "InputT",  #447 (line in Coconut source)
-    "asInputT",  #448 (line in Coconut source)
-    "runInputT",  #449 (line in Coconut source)
-    "runInputTWithPrefs",  #450 (line in Coconut source)
-    "runInputTBehavior",  #451 (line in Coconut source)
-    "runInputTBehaviorWithPrefs",  #452 (line in Coconut source)
-    "mapInputT",  #453 (line in Coconut source)
-    "withRunInBase",  #454 (line in Coconut source)
-    "Behavior",  #455 (line in Coconut source)
-    "defaultBehavior",  #456 (line in Coconut source)
-    "preferTerm",  #457 (line in Coconut source)
-    "useFile",  #458 (line in Coconut source)
-    "useFileHandle",  #459 (line in Coconut source)
-    "useTermHandles",  #460 (line in Coconut source)
-    "useTermHandlesWith",  #461 (line in Coconut source)
-    "Settings",  #462 (line in Coconut source)
-    "defaultSettings",  #463 (line in Coconut source)
-    "setComplete",  #464 (line in Coconut source)
-    "Prefs",  #465 (line in Coconut source)
-    "defaultPrefs",  #466 (line in Coconut source)
-    "readPrefs",  #467 (line in Coconut source)
-    "Completion",  #468 (line in Coconut source)
-    "CompletionFunc",  #469 (line in Coconut source)
-    "noCompletion",  #470 (line in Coconut source)
-    "simpleCompletion",  #471 (line in Coconut source)
-    "fallbackCompletion",  #472 (line in Coconut source)
-    "completeWord",  #473 (line in Coconut source)
-    "completeWord_",  #474 (line in Coconut source)
-    "completeWordWithPrev",  #475 (line in Coconut source)
-    "completeWordWithPrev_",  #476 (line in Coconut source)
-    "completeQuotedWord",  #477 (line in Coconut source)
-    "completeFilename",  #478 (line in Coconut source)
-    "listFiles",  #479 (line in Coconut source)
-    "filenameWordBreakChars",  #480 (line in Coconut source)
-    "outputStr",  #481 (line in Coconut source)
-    "outputStrLn",  #482 (line in Coconut source)
-    "getExternalPrint",  #483 (line in Coconut source)
-    "haveTerminalUI",  #484 (line in Coconut source)
-    "getHistory",  #485 (line in Coconut source)
-    "putHistory",  #486 (line in Coconut source)
-    "modifyHistory",  #487 (line in Coconut source)
-    "getInputLine",  #488 (line in Coconut source)
-    "getInputLineWithInitial",  #489 (line in Coconut source)
-    "getInputChar",  #490 (line in Coconut source)
-    "waitForAnyKey",  #491 (line in Coconut source)
-    "getPassword",  #492 (line in Coconut source)
-    "Interrupt",  #493 (line in Coconut source)
-    "withInterrupt",  #494 (line in Coconut source)
-    "handleInterrupt"]  #495 (line in Coconut source)
+__all__ = [  #448 (line in Coconut source)
+    "InputT",  #449 (line in Coconut source)
+    "asInputT",  #450 (line in Coconut source)
+    "runInputT",  #451 (line in Coconut source)
+    "runInputTWithPrefs",  #452 (line in Coconut source)
+    "runInputTBehavior",  #453 (line in Coconut source)
+    "runInputTBehaviorWithPrefs",  #454 (line in Coconut source)
+    "mapInputT",  #455 (line in Coconut source)
+    "withRunInBase",  #456 (line in Coconut source)
+    "Behavior",  #457 (line in Coconut source)
+    "defaultBehavior",  #458 (line in Coconut source)
+    "preferTerm",  #459 (line in Coconut source)
+    "useFile",  #460 (line in Coconut source)
+    "useFileHandle",  #461 (line in Coconut source)
+    "useTermHandles",  #462 (line in Coconut source)
+    "useTermHandlesWith",  #463 (line in Coconut source)
+    "Settings",  #464 (line in Coconut source)
+    "defaultSettings",  #465 (line in Coconut source)
+    "setComplete",  #466 (line in Coconut source)
+    "Prefs",  #467 (line in Coconut source)
+    "defaultPrefs",  #468 (line in Coconut source)
+    "readPrefs",  #469 (line in Coconut source)
+    "Completion",  #470 (line in Coconut source)
+    "CompletionFunc",  #471 (line in Coconut source)
+    "noCompletion",  #472 (line in Coconut source)
+    "simpleCompletion",  #473 (line in Coconut source)
+    "fallbackCompletion",  #474 (line in Coconut source)
+    "completeWord",  #475 (line in Coconut source)
+    "completeWord_",  #476 (line in Coconut source)
+    "completeWordWithPrev",  #477 (line in Coconut source)
+    "completeWordWithPrev_",  #478 (line in Coconut source)
+    "completeQuotedWord",  #479 (line in Coconut source)
+    "completeFilename",  #480 (line in Coconut source)
+    "listFiles",  #481 (line in Coconut source)
+    "filenameWordBreakChars",  #482 (line in Coconut source)
+    "outputStr",  #483 (line in Coconut source)
+    "outputStrLn",  #484 (line in Coconut source)
+    "getExternalPrint",  #485 (line in Coconut source)
+    "haveTerminalUI",  #486 (line in Coconut source)
+    "getHistory",  #487 (line in Coconut source)
+    "putHistory",  #488 (line in Coconut source)
+    "modifyHistory",  #489 (line in Coconut source)
+    "getInputLine",  #490 (line in Coconut source)
+    "getInputLineWithInitial",  #491 (line in Coconut source)
+    "getInputChar",  #492 (line in Coconut source)
+    "waitForAnyKey",  #493 (line in Coconut source)
+    "getPassword",  #494 (line in Coconut source)
+    "Interrupt",  #495 (line in Coconut source)
+    "withInterrupt",  #496 (line in Coconut source)
+    "handleInterrupt"]  #497 (line in Coconut source)

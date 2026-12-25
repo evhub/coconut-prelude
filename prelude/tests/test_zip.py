@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x80f25c3c
+# __coconut_hash__ = 0x35681347
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_zip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -90,7 +95,7 @@ else:  #5 (line in Coconut source)
     try:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
 import zipfile  #6 (line in Coconut source)
 
 import pytest  #8 (line in Coconut source)
@@ -215,8 +220,8 @@ def test_reads_zipfiles(method: int) -> None:  #109 (line in Coconut source)
     assert filesInArchive(found) == ["PK\7\x08.txt", "b/é"]  #120 (line in Coconut source)
     assert [fromEntry(entry) for entry in found.zEntries] == [  #121 (line in Coconut source)
         WORK + b"PK\7\x08", b"PK\5\6"]  #122 (line in Coconut source)
-    assert found.zEntries[0].eLastModified == 1577934246, _coconut_assert_msg('found.zEntries[0].eLastModified == 1577934246', 'found.zEntries[0].eLastModified', found.zEntries[0].eLastModified)  #124 (line in Coconut source)
-# a program can come before the archive
+    assert found.zEntries[0].eLastModified == 1577934246, TYPE_CHECKING or _coconut_assert_msg('found.zEntries[0].eLastModified == 1577934246', 'found.zEntries[0].eLastModified', found.zEntries[0].eLastModified)  #124 (line in Coconut source)
+    # a program can come before the archive
     assert toArchive(b"#!/bin/sh PK\1\2" + contents) == found  #126 (line in Coconut source)
 
 
@@ -244,7 +249,7 @@ def test_limits() -> None:  #147 (line in Coconut source)
     many = Archive([toEntry("a", 0, b""),] * 65535)  #148 (line in Coconut source)
     assert raised(lambda: fromArchive(many)) == Zip64NotSupported(  #149 (line in Coconut source)
         "65535 or more entries require ZIP64")  #150 (line in Coconut source)
-# times that it doesn't have become the nearest that it does
+    # times that it doesn't have become the nearest that it does
     times = Archive([toEntry("future", 99999999999, b""), toEntry("past", -99999, b"")])  #153 (line in Coconut source)
     assert [entry.eLastModified for entry in toArchive(fromArchive(times)).zEntries] == [  #154 (line in Coconut source)
         4354819198, 315532800]  #155 (line in Coconut source)
@@ -354,7 +359,7 @@ def test_add_files(files: T.Any, capsys: T.Any) -> None:  #231 (line in Coconut 
         filesInArchive(adding(keeping, ["src",]))  #247 (line in Coconut source)
         == everything  #248 (line in Coconut source)
         == filesInArchive(adding(keeping, [".",])))  #249 (line in Coconut source)
-# (following links, but not one to a directory that it's in)
+    # (following links, but not one to a directory that it's in)
     followed = filesInArchive(adding([OptRecursive(),], ["src",]))  #252 (line in Coconut source)
     assert (  #253 (line in Coconut source)
         followed[:7] == everything[:6] + ["src/to_inner/run",]  #254 (line in Coconut source)
@@ -392,12 +397,12 @@ def test_extract(files: T.Any, capsys: T.Any) -> None:  #280 (line in Coconut so
     assert (os.readlink(out / "to_inner"), os.readlink(out / "up")) == ("inner", "..")  #288 (line in Coconut source)
     assert os.stat(out / "inner" / "run").st_mode & 0o777 == 0o750  #289 (line in Coconut source)
     assert os.stat(out / "a.txt").st_mtime == 1000000000  #290 (line in Coconut source)
-# again, over the files that are there, and saying so
+    # again, over the files that are there, and saying so
     unIO(extractFilesFromArchive([*opts, OptVerbose()], archive))  #292 (line in Coconut source)
     said = capsys.readouterr().err.splitlines()  #293 (line in Coconut source)
     assert said[:2] == [" inflating: out/src/a.txt", "extracting: out/src/inner/run"]  #294 (line in Coconut source)
-    assert said[2] == "linking out/src/link to a.txt", _coconut_assert_msg('said[2] == "linking out/src/link to a.txt"', 'said[2]', said[2])  #295 (line in Coconut source)
-# without the option, links are files of what they're to
+    assert said[2] == "linking out/src/link to a.txt", TYPE_CHECKING or _coconut_assert_msg('said[2] == "linking out/src/link to a.txt"', 'said[2]', said[2])  #295 (line in Coconut source)
+    # without the option, links are files of what they're to
     unIO(extractFilesFromArchive([OptDestination("plain"),], archive))  #297 (line in Coconut source)
     assert (files / "plain" / "src" / "link").read_bytes() == b"a.txt"  #298 (line in Coconut source)
     assert not list(files.rglob("*.tmp"))  #299 (line in Coconut source)
@@ -460,13 +465,13 @@ def test_unsafe_paths(tmp_path: T.Any) -> None:  #328 (line in Coconut source)
     assert (  #344 (line in Coconut source)
         raised(lambda: unIO(writeSymbolicLinkEntry(opts, link("../evil", "/tmp"))))  #345 (line in Coconut source)
         == UnsafePath("../evil"))  #346 (line in Coconut source)
-# a link that's made through another one
+    # a link that's made through another one
     (tmp_path / "outside").mkdir()  #349 (line in Coconut source)
     assert (  #350 (line in Coconut source)
         problem(link("sub", str(tmp_path / "outside")), link("sub/inner", "anywhere"))  #351 (line in Coconut source)
         == UnsafePath("sub/inner"))  #352 (line in Coconut source)
     assert os.listdir(tmp_path / "outside") == []  #354 (line in Coconut source)
-# names that only look like they go up are fine
+    # names that only look like they go up are fine
     fine = Archive([  #356 (line in Coconut source)
             toEntry(".rc", 0, b"dot"),  #358 (line in Coconut source)
             toEntry("sub/Hello..ciao", 0, b"dots"),  #359 (line in Coconut source)

@@ -44,6 +44,7 @@ def additive[N, A](func: (Prime[N], int) -> A) -> ArithmeticFunction[N, A] =
 
 data _Divisors(others: T.Any$[]):
     """A number's divisors other than 1, in the order that Haskell finds them."""
+
     def __mappend__(self, other: _Divisors) -> _Divisors = _Divisors(
         [
             *self.others,

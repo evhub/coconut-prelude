@@ -181,6 +181,7 @@ def test_recursive_grammar():
     def nested() -> T.Any = number() <|> between(
         char("[") *> modify((.+100)), char("]"), sepBy(lazy(nested), char(","))
     )
+
     assert run_state(nested(), "[1,[2,3]]") == Right(([1, [2, 3]], 206))
     assert isLeft(run_state(nested(), "[1,[2,3]"))
 

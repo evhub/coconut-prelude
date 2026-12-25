@@ -206,6 +206,7 @@ def test_against_re(regex, pattern):
     assert [t for t in texts if match(regex, t) != nothing] == [
         t for t in texts if _re.fullmatch(pattern, t)
     ]
+
     # an earlier alternative is preferred in the same way
     def ours(text) = maybe(
         None,

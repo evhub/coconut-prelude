@@ -167,7 +167,9 @@ def test_gamma():
     assert incompleteGamma(1, 50) == 1
     assert incompleteGamma(2, math.inf) == 1
     cases = [(a, p) for a in (0.3, 1, 5, 250) for p in (1e-5, 0.2, 0.7, 0.999)]
-    assert [incompleteGamma(a, invIncompleteGamma(a, p)) for a, p in cases] == near([p for _, p in cases])
+    assert [incompleteGamma(a, invIncompleteGamma(a, p)) for a, p in cases] == near(
+        [p for _, p in cases]
+    )
     with pytest.raises(Exception, match="Domain error"):
         incompleteGamma(-1, 2)
 
@@ -181,7 +183,9 @@ def test_beta():
     assert incompleteBeta(5000, 0.001, 0.9999998) == near(
         0.0063124523654141969, rel=1e-9
     )
-    cases = [(a, b, p) for a in (0.2, 1, 40) for b in (0.7, 6, 3000) for p in (1e-6, 0.3, 0.9)]
+    cases = [
+        (a, b, p) for a in (0.2, 1, 40) for b in (0.7, 6, 3000) for p in (1e-6, 0.3, 0.9)
+    ]
     assert [incompleteBeta(a, b, invIncompleteBeta(a, b, p)) for a, b, p in cases] == pytest.approx(
         [p for _, _, p in cases], rel=1e-10
     )

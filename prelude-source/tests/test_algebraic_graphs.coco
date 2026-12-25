@@ -457,7 +457,10 @@ def test_searches():
 
 def right_order(x: T.Any, found: T.Any) -> bool = match found:
     case Right(order) = Alg.isTopSortOf(order, x) and Alg.isAcyclic(x)
-    case Left(around) = AM.isSubgraphOf(AM.circuit([around.head, *around.tail]), x) and not Alg.isAcyclic(x)
+    case Left(around) = (
+        AM.isSubgraphOf(AM.circuit([around.head, *around.tail]), x)
+        and not Alg.isAcyclic(x)
+    )
 
 
 SEARCHES: T.List[Law] = [

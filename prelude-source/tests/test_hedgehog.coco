@@ -281,7 +281,9 @@ def test_seeds_avoid_pathological_gammas():
         (0x05d507d05e785673, 1471112649570176389, 12297829382473034421),
         (0x76442b62dddf926c, 8100917074368564322, 12297829382473034421),
     ]
-    assert [SeedM.from_(n) for n, _, _ in cases] == [Seed(value, gamma) for _, value, gamma in cases]
+    assert [SeedM.from_(n) for n, _, _ in cases] == [
+        Seed(value, gamma) for _, value, gamma in cases
+    ]
 
 
 def test_compress_examples():

@@ -115,7 +115,9 @@ def loadImageEmbBS(contents: bytes) -> Either[str, DImage] =
     loadImageEmbBS :: ByteString -> Either String (DImage n Embedded)
     """
     match safe_call(_measured, contents):
-        case Expected(result=(mime, w, h), error=None) = Right(DImage(ImageRaster(contents, mime), w, h))
+        case Expected(result=(mime, w, h), error=None) = Right(
+            DImage(ImageRaster(contents, mime), w, h)
+        )
         case Expected(error=error) = Left(str(error))
 
 

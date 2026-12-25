@@ -54,6 +54,7 @@ data Regex(pattern: re.Pattern[T.Any]):
     data Regex
     -- a compiled regular expression, which is one of Python's
     """
+
     def __spans__(self, source: T.Any) -> T.Any$[] = map(
         _spans, self.pattern.finditer(source)
     )

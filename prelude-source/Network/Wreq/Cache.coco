@@ -176,7 +176,9 @@ def shouldCache[B](now: UTCTime, req: Req, res: Response[B]) -> Maybe[CacheEntry
     -- what to keep, if anything, of a response that came at a time
     """
     match _expiration(now, res):
-        case Just(expires) if possible and expires > created = Just(CacheEntry(created, Just(expires), res))
+        case Just(expires) if possible and expires > created = Just(
+            CacheEntry(created, Just(expires), res)
+        )
         case _ = nothing
     where:
         # (a response with a Vary header might not be the answer to a request with other headers)

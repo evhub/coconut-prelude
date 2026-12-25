@@ -242,12 +242,14 @@ union TestOutput:
     -- a Monoid: how to print a test's name, its progress, and its result, or
     --  the name of a group and what's in it
     """
+
     data PrintTest(
         name: str,
         printName: IO[T.Any],
         printProgress: Progress -> IO[T.Any],
         printResult: Result -> IO[T.Any],
     )
+
     data PrintHeading(name: str, printHeading: IO[T.Any], body: TestOutput)
     data Skip()
     data Seq(first: TestOutput, second: TestOutput)

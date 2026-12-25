@@ -27,6 +27,7 @@ data CmsgId(level: int, kind: int):
     data CmsgId = CmsgId CInt CInt
     -- what kind of control message it is
     """
+
     def __show__(self) -> str = (
         _names.get((self.level, self.kind)) ?? f"CmsgId {self.level} {self.kind}"
     )
@@ -190,6 +191,7 @@ data IPv6PktInfo(interface: int, host: HostAddress6):
     """
     data IPv6PktInfo = IPv6PktInfo Int HostAddress6
     """
+
     def __show__(self) -> str = (
         f"IPv6PktInfo {self.interface} {_tuple(hostAddress6ToTuple(self.host))}"
     )

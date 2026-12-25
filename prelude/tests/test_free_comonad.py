@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdeb02c0a
+# __coconut_hash__ = 0xdfabe64
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_free_comonad.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -49,8 +54,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -88,12 +96,12 @@ else:  #3 (line in Coconut source)
     try:  #3 (line in Coconut source)
         T = _coconut.typing  #3 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
 
 import prelude.Control.Alternative.Free as Alt  #5 (line in Coconut source)
 import prelude.Control.Applicative.Trans.Free as ApT  #6 (line in Coconut source)
 import prelude.Control.Monad.Free.Ap as FreeAp  #7 (line in Coconut source)
-from prelude.Control.Monad.Free import Church  #8 (line in Coconut source)
+import prelude.Control.Monad.Free.Church as Church  #8 (line in Coconut source)
 import prelude.Control.Monad.Trans.Free as FreeT  #9 (line in Coconut source)
 from prelude import alt  #10 (line in Coconut source)
 from prelude import ap  #10 (line in Coconut source)
@@ -200,9 +208,9 @@ class Leaf(_coconut_union_Search[_coconut_typevar_A_0], _coconut.collections.nam
     def __rmul__(self, other): return _coconut.NotImplemented  #84 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #84 (line in Coconut source)
     def __eq__(self, other):  #84 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #84 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #84 (line in Coconut source)
     def __hash__(self):  #84 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #84 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #84 (line in Coconut source)
     if not TYPE_CHECKING:  #84 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #84 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #84 (line in Coconut source)
@@ -226,7 +234,7 @@ if TYPE_CHECKING:  #85 (line in Coconut source)
         def right(self) -> 'Search[_coconut_typevar_A_0]':  #85 (line in Coconut source)
             raise _coconut.NotImplementedError()  #85 (line in Coconut source)
 else:  #85 (line in Coconut source)
-    class _coconut_data_fields_Branch(_coconut.typing.NamedTuple("Branch", [("left", 'Search[_coconut_typevar_A_0]'), ("value", '_coconut_typevar_A_0'), ("right", 'Search[_coconut_typevar_A_0]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #85 (line in Coconut source)
+    class _coconut_data_fields_Branch(_coconut.NamedTuple("Branch", [("left", 'Search[_coconut_typevar_A_0]'), ("value", '_coconut_typevar_A_0'), ("right", 'Search[_coconut_typevar_A_0]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #85 (line in Coconut source)
         __slots__ = ()  #85 (line in Coconut source)
 class Branch(_coconut_union_Search[_coconut_typevar_A_0], _coconut_data_fields_Branch[_coconut_typevar_A_0], _coconut.union_variant):  #85 (line in Coconut source)
     __slots__ = ()  #85 (line in Coconut source)
@@ -237,9 +245,9 @@ class Branch(_coconut_union_Search[_coconut_typevar_A_0], _coconut_data_fields_B
     def __rmul__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #85 (line in Coconut source)
     def __eq__(self, other):  #85 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #85 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #85 (line in Coconut source)
     def __hash__(self):  #85 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #85 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #85 (line in Coconut source)
     if not TYPE_CHECKING:  #85 (line in Coconut source)
         left: Search[_coconut_typevar_A_0]  #85 (line in Coconut source)
         value: _coconut_typevar_A_0  #85 (line in Coconut source)
@@ -309,7 +317,7 @@ if TYPE_CHECKING:  #92 (line in Coconut source)
         def run(self) -> '_coconut.typing.Callable[[_coconut_typevar_E_0], _coconut.typing.Sequence[_coconut_typevar_A_2]]':  #92 (line in Coconut source)
             raise _coconut.NotImplementedError()  #92 (line in Coconut source)
 else:  #92 (line in Coconut source)
-    class _coconut_data_fields_Many(_coconut.typing.NamedTuple("Many", [("label", 'str'), ("one", '_coconut_typevar_A_2'), ("several", '_coconut.typing.Iterable[_coconut_typevar_A_2]'), ("nested", 'T.Dict[str, T.List[_coconut_typevar_A_2]]'), ("pairs", 'Pairs[_coconut_typevar_A_2]'), ("maybe", '_coconut.typing.Optional[_coconut_typevar_A_2]'), ("env", '_coconut_typevar_E_0'), ("run", '_coconut.typing.Callable[[_coconut_typevar_E_0], _coconut.typing.Sequence[_coconut_typevar_A_2]]')]), _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_2]):  #92 (line in Coconut source)
+    class _coconut_data_fields_Many(_coconut.NamedTuple("Many", [("label", 'str'), ("one", '_coconut_typevar_A_2'), ("several", '_coconut.typing.Iterable[_coconut_typevar_A_2]'), ("nested", 'T.Dict[str, T.List[_coconut_typevar_A_2]]'), ("pairs", 'Pairs[_coconut_typevar_A_2]'), ("maybe", '_coconut.typing.Optional[_coconut_typevar_A_2]'), ("env", '_coconut_typevar_E_0'), ("run", '_coconut.typing.Callable[[_coconut_typevar_E_0], _coconut.typing.Sequence[_coconut_typevar_A_2]]')]), _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_2]):  #92 (line in Coconut source)
         __slots__ = ()  #92 (line in Coconut source)
 @deriving(Functor, Foldable)  #91 (line in Coconut source)
 class Many(_coconut_data_fields_Many[_coconut_typevar_E_0, _coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_2]):  #92 (line in Coconut source)
@@ -321,9 +329,9 @@ class Many(_coconut_data_fields_Many[_coconut_typevar_E_0, _coconut_typevar_A_2]
     def __rmul__(self, other): return _coconut.NotImplemented  #92 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #92 (line in Coconut source)
     def __eq__(self, other):  #92 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #92 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #92 (line in Coconut source)
     def __hash__(self):  #92 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #92 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #92 (line in Coconut source)
     if not TYPE_CHECKING:  #92 (line in Coconut source)
         label: str  #92 (line in Coconut source)
         one: _coconut_typevar_A_2  #92 (line in Coconut source)
@@ -353,9 +361,9 @@ class Loose(_coconut.collections.namedtuple("Loose", ('x',))):  #105 (line in Co
     def __rmul__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #105 (line in Coconut source)
     def __eq__(self, other):  #105 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #105 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #105 (line in Coconut source)
     def __hash__(self):  #105 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #105 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #105 (line in Coconut source)
     if not TYPE_CHECKING:  #105 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #105 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #105 (line in Coconut source)
@@ -377,7 +385,7 @@ if TYPE_CHECKING:  #109 (line in Coconut source)
         def takes(self) -> '_coconut.typing.Callable[[_coconut_typevar_A_3], int]':  #109 (line in Coconut source)
             raise _coconut.NotImplementedError()  #109 (line in Coconut source)
 else:  #109 (line in Coconut source)
-    class _coconut_data_fields_Backwards(_coconut.typing.NamedTuple("Backwards", [("takes", '_coconut.typing.Callable[[_coconut_typevar_A_3], int]')]), _coconut.typing.Generic[_coconut_typevar_A_3]):  #109 (line in Coconut source)
+    class _coconut_data_fields_Backwards(_coconut.NamedTuple("Backwards", [("takes", '_coconut.typing.Callable[[_coconut_typevar_A_3], int]')]), _coconut.typing.Generic[_coconut_typevar_A_3]):  #109 (line in Coconut source)
         __slots__ = ()  #109 (line in Coconut source)
 @deriving(Functor)  #108 (line in Coconut source)
 class Backwards(_coconut_data_fields_Backwards[_coconut_typevar_A_3], _coconut.typing.Generic[_coconut_typevar_A_3]):  #109 (line in Coconut source)
@@ -389,9 +397,9 @@ class Backwards(_coconut_data_fields_Backwards[_coconut_typevar_A_3], _coconut.t
     def __rmul__(self, other): return _coconut.NotImplemented  #109 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #109 (line in Coconut source)
     def __eq__(self, other):  #109 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #109 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #109 (line in Coconut source)
     def __hash__(self):  #109 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #109 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #109 (line in Coconut source)
     if not TYPE_CHECKING:  #109 (line in Coconut source)
         takes: _coconut.typing.Callable[[_coconut_typevar_A_3], int]  #109 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #109 (line in Coconut source)
@@ -444,7 +452,7 @@ class _coconut_union_Teletype(_coconut.union_base, _coconut.typing.Generic[_coco
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Teletype[_coconut.typing.Any]]]'  #139 (line in Coconut source)
     else:  #139 (line in Coconut source)
         _coconut_union_variants = ('GetLine', 'PutLine', 'Exit')  #139 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('Teletype'))(_coconut_union_Teletype)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_Teletype = _coconut.class_named(_coconut_py_str('Teletype'))(_coconut_union_Teletype)  #139 (line in Coconut source)
 if TYPE_CHECKING:  #140 (line in Coconut source)
     class _coconut_data_fields_GetLine(_coconut.typing.Tuple['_coconut.typing.Callable[[str], _coconut_typevar_Next_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_Next_0]):  #140 (line in Coconut source)
         __match_args__ = ('cont',)  #140 (line in Coconut source)
@@ -454,7 +462,7 @@ if TYPE_CHECKING:  #140 (line in Coconut source)
         def cont(self) -> '_coconut.typing.Callable[[str], _coconut_typevar_Next_0]':  #140 (line in Coconut source)
             raise _coconut.NotImplementedError()  #140 (line in Coconut source)
 else:  #140 (line in Coconut source)
-    class _coconut_data_fields_GetLine(_coconut.typing.NamedTuple("GetLine", [("cont", '_coconut.typing.Callable[[str], _coconut_typevar_Next_0]')]), _coconut.typing.Generic[_coconut_typevar_Next_0]):  #140 (line in Coconut source)
+    class _coconut_data_fields_GetLine(_coconut.NamedTuple("GetLine", [("cont", '_coconut.typing.Callable[[str], _coconut_typevar_Next_0]')]), _coconut.typing.Generic[_coconut_typevar_Next_0]):  #140 (line in Coconut source)
         __slots__ = ()  #140 (line in Coconut source)
 class GetLine(_coconut_union_Teletype[_coconut_typevar_Next_0], _coconut_data_fields_GetLine[_coconut_typevar_Next_0], _coconut.union_variant):  #140 (line in Coconut source)
     __slots__ = ()  #140 (line in Coconut source)
@@ -465,9 +473,9 @@ class GetLine(_coconut_union_Teletype[_coconut_typevar_Next_0], _coconut_data_fi
     def __rmul__(self, other): return _coconut.NotImplemented  #140 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #140 (line in Coconut source)
     def __eq__(self, other):  #140 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #140 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #140 (line in Coconut source)
     def __hash__(self):  #140 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #140 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #140 (line in Coconut source)
     if not TYPE_CHECKING:  #140 (line in Coconut source)
         cont: _coconut.typing.Callable[[str], _coconut_typevar_Next_0]  #140 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #140 (line in Coconut source)
@@ -490,7 +498,7 @@ if TYPE_CHECKING:  #141 (line in Coconut source)
         def next(self) -> '_coconut_typevar_Next_0':  #141 (line in Coconut source)
             raise _coconut.NotImplementedError()  #141 (line in Coconut source)
 else:  #141 (line in Coconut source)
-    class _coconut_data_fields_PutLine(_coconut.typing.NamedTuple("PutLine", [("line", 'str'), ("next", '_coconut_typevar_Next_0')]), _coconut.typing.Generic[_coconut_typevar_Next_0]):  #141 (line in Coconut source)
+    class _coconut_data_fields_PutLine(_coconut.NamedTuple("PutLine", [("line", 'str'), ("next", '_coconut_typevar_Next_0')]), _coconut.typing.Generic[_coconut_typevar_Next_0]):  #141 (line in Coconut source)
         __slots__ = ()  #141 (line in Coconut source)
 class PutLine(_coconut_union_Teletype[_coconut_typevar_Next_0], _coconut_data_fields_PutLine[_coconut_typevar_Next_0], _coconut.union_variant):  #141 (line in Coconut source)
     __slots__ = ()  #141 (line in Coconut source)
@@ -501,9 +509,9 @@ class PutLine(_coconut_union_Teletype[_coconut_typevar_Next_0], _coconut_data_fi
     def __rmul__(self, other): return _coconut.NotImplemented  #141 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #141 (line in Coconut source)
     def __eq__(self, other):  #141 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #141 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #141 (line in Coconut source)
     def __hash__(self):  #141 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #141 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #141 (line in Coconut source)
     if not TYPE_CHECKING:  #141 (line in Coconut source)
         line: str  #141 (line in Coconut source)
         next: _coconut_typevar_Next_0  #141 (line in Coconut source)
@@ -524,9 +532,9 @@ class Exit(_coconut_union_Teletype[_coconut_typevar_Next_0], _coconut.collection
     def __rmul__(self, other): return _coconut.NotImplemented  #142 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #142 (line in Coconut source)
     def __eq__(self, other):  #142 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #142 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #142 (line in Coconut source)
     def __hash__(self):  #142 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #142 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #142 (line in Coconut source)
     if not TYPE_CHECKING:  #142 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #142 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #142 (line in Coconut source)
@@ -560,7 +568,7 @@ if TYPE_CHECKING:  #148 (line in Coconut source)
         def both(self) -> '_coconut.typing.Callable[[str, int], _coconut_typevar_Next_1]':  #148 (line in Coconut source)
             raise _coconut.NotImplementedError()  #148 (line in Coconut source)
 else:  #148 (line in Coconut source)
-    class _coconut_data_fields_Ask(_coconut.typing.NamedTuple("Ask", [("question", 'str'), ("both", '_coconut.typing.Callable[[str, int], _coconut_typevar_Next_1]')]), _coconut.typing.Generic[_coconut_typevar_Next_1]):  #148 (line in Coconut source)
+    class _coconut_data_fields_Ask(_coconut.NamedTuple("Ask", [("question", 'str'), ("both", '_coconut.typing.Callable[[str, int], _coconut_typevar_Next_1]')]), _coconut.typing.Generic[_coconut_typevar_Next_1]):  #148 (line in Coconut source)
         __slots__ = ()  #148 (line in Coconut source)
 class Ask(_coconut_data_fields_Ask[_coconut_typevar_Next_1], _coconut.typing.Generic[_coconut_typevar_Next_1]):  #148 (line in Coconut source)
     __slots__ = ()  #148 (line in Coconut source)
@@ -571,9 +579,9 @@ class Ask(_coconut_data_fields_Ask[_coconut_typevar_Next_1], _coconut.typing.Gen
     def __rmul__(self, other): return _coconut.NotImplemented  #148 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #148 (line in Coconut source)
     def __eq__(self, other):  #148 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #148 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #148 (line in Coconut source)
     def __hash__(self):  #148 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #148 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #148 (line in Coconut source)
     if not TYPE_CHECKING:  #148 (line in Coconut source)
         question: str  #148 (line in Coconut source)
         both: _coconut.typing.Callable[[str, int], _coconut_typevar_Next_1]  #148 (line in Coconut source)
@@ -600,7 +608,7 @@ if TYPE_CHECKING:  #151 (line in Coconut source)
         def y(self) -> '_coconut_typevar_Next_2':  #151 (line in Coconut source)
             raise _coconut.NotImplementedError()  #151 (line in Coconut source)
 else:  #151 (line in Coconut source)
-    class _coconut_data_fields_Twice(_coconut.typing.NamedTuple("Twice", [("x", '_coconut_typevar_Next_2'), ("y", '_coconut_typevar_Next_2')]), _coconut.typing.Generic[_coconut_typevar_Next_2]):  #151 (line in Coconut source)
+    class _coconut_data_fields_Twice(_coconut.NamedTuple("Twice", [("x", '_coconut_typevar_Next_2'), ("y", '_coconut_typevar_Next_2')]), _coconut.typing.Generic[_coconut_typevar_Next_2]):  #151 (line in Coconut source)
         __slots__ = ()  #151 (line in Coconut source)
 class Twice(_coconut_data_fields_Twice[_coconut_typevar_Next_2], _coconut.typing.Generic[_coconut_typevar_Next_2]):  #151 (line in Coconut source)
     __slots__ = ()  #151 (line in Coconut source)
@@ -611,9 +619,9 @@ class Twice(_coconut_data_fields_Twice[_coconut_typevar_Next_2], _coconut.typing
     def __rmul__(self, other): return _coconut.NotImplemented  #151 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #151 (line in Coconut source)
     def __eq__(self, other):  #151 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #151 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #151 (line in Coconut source)
     def __hash__(self):  #151 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #151 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #151 (line in Coconut source)
     if not TYPE_CHECKING:  #151 (line in Coconut source)
         x: _coconut_typevar_Next_2  #151 (line in Coconut source)
         y: _coconut_typevar_Next_2  #151 (line in Coconut source)
@@ -862,9 +870,9 @@ class Fetch(_coconut.collections.namedtuple("Fetch", ('keys', 'cont'))):  #201 (
     def __rmul__(self, other): return _coconut.NotImplemented  #201 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #201 (line in Coconut source)
     def __eq__(self, other):  #201 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #201 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #201 (line in Coconut source)
     def __hash__(self):  #201 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #201 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #201 (line in Coconut source)
     if not TYPE_CHECKING:  #201 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #201 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #201 (line in Coconut source)
@@ -1152,7 +1160,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_comonad_classes)  #379 (li
 
 
 def test_fixes() -> None:  #401 (line in Coconut source)
-# a spreadsheet, where each cell is computed from others:
+    # a spreadsheet, where each cell is computed from others:
     factorial: T.Any = Store((lambda n: lambda w: n * peeks(_coconut_complex_partial((_coconut_minus), {1: 1}, 2, ()), w) if n > 0 else 1), 5)  #403 (line in Coconut source)
     assert extract(kfix(factorial)) == 120  #404 (line in Coconut source)
     assert peek(3, kfix(factorial)) == 6  #405 (line in Coconut source)

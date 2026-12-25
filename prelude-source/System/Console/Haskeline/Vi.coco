@@ -377,6 +377,7 @@ def _with_movement[S](
         simpleChar(key): killAll,
         **special,
     }
+
     def command(state: Counted) -> CmdM[S] = keyChoiceCmd([
         doAfter(reinputArg, command),
         keyMap({movement: use(helper) for movement, helper in helpers.items()}),
@@ -385,6 +386,7 @@ def _with_movement[S](
         ),
         withoutConsuming(otherwise),
     ])(state)
+
     return command
 
 
@@ -473,6 +475,7 @@ data SearchEntry(entryState: InsertMode, searchChar: str):
     """
     data SearchEntry = SearchEntry {entryState :: InsertMode, searchChar :: Char}
     """
+
     def beforeCursor(self, prefix: Prefix) -> Graphemes = self.entryState.beforeCursor(
         (*prefix, self.searchChar)
     )
@@ -489,6 +492,7 @@ def viEnterSearch(c: str, forward: bool, cm: CommandMode) -> CmdM[CommandMode]:
     viEnterSearch :: Monad m => Char -> Direction -> Command (ViT m) CommandMode CommandMode
     -- type what to look for in the history
     """
+
     def loop(entry: SearchEntry) -> CmdM[CommandMode] = keyChoiceCmd([
         doAfter(choiceCmd([
             useChar(typed => _edit_entry(insertChar$(typed))),
@@ -508,6 +512,7 @@ def viEnterSearch(c: str, forward: bool, cm: CommandMode) -> CmdM[CommandMode]:
         }),
         withoutConsuming(change(def (_: SearchEntry) => cm)),
     ])(entry)
+
     return setState(SearchEntry(emptyIM, c)).__bind__(loop)
 
 

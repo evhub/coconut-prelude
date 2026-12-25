@@ -59,16 +59,19 @@ union TemplateElement:
     data Chunk(text: str)
     data Expr(expr: TemplateExpr)
     data Escaped
+
     data If(
         condition: TemplateExpr,
         then: TemplateElement[],
         otherwise: Maybe[TemplateElement[]],
     )
+
     data For(
         items: TemplateExpr,
         body: TemplateElement[],
         separator: Maybe[TemplateElement[]],
     )
+
     data Partial(path: TemplateExpr)
     data TrimL
     data TrimR

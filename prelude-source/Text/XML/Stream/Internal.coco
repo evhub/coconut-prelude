@@ -82,20 +82,24 @@ union Token:
     """What a document is written as. A name is a prefix (or "") and the rest."""
     data TokenXMLDeclaration(attributes: T.List[_TAttribute])
     data TokenInstruction(instruction: Instruction)
+
     data TokenBeginElement(
         name: _TName,
         attributes: T.List[_TAttribute],
         closed: bool,
         indent: int,
     )
+
     data TokenEndElement(name: _TName)
     data TokenContent(content: Content)
     data TokenComment(text: str)
+
     data TokenDoctype(
         name: str,
         external: Maybe[ExternalID],
         entities: T.List[(str; str)],
     )
+
     data TokenCDATA(text: str)
 
 

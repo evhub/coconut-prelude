@@ -35,14 +35,17 @@ union Image:
     instance Monoid Image -- (<>) puts one above another, and (<|>) beside
     """
     data HorizText(attr: Attr, displayText: str, outputWidth: int, charWidth: int)
+
     data HorizJoin(
         partLeft: Image,
         partRight: Image,
         outputWidth: int,
         outputHeight: int,
     )
+
     data VertJoin(partTop: Image, partBottom: Image, outputWidth: int, outputHeight: int)
     data BGFill(outputWidth: int, outputHeight: int)
+
     data Crop(
         croppedImage: Image,
         leftSkip: int,
@@ -50,6 +53,7 @@ union Image:
         outputWidth: int,
         outputHeight: int,
     )
+
     data EmptyImage()
     with:
         def __alt__(self, other: Image) -> Image = horizJoin(self, other)

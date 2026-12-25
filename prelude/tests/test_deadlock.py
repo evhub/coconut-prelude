@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x578bcc95
+# __coconut_hash__ = 0xef3720c2
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_deadlock.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -89,7 +94,7 @@ else:  #4 (line in Coconut source)
     try:  #4 (line in Coconut source)
         T = _coconut.typing  #4 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #4 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #4 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #4 (line in Coconut source)
 import threading  #5 (line in Coconut source)
 
 import pytest  #7 (line in Coconut source)
@@ -279,7 +284,7 @@ def test_blocked_indefinitely_on_an_MVar() -> None:  #154 (line in Coconut sourc
     assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: unIO(readMVar(mvar)))), BlockedIndefinitelyOnMVar)  #158 (line in Coconut source)
     full = unIO(newMVar(1))  #159 (line in Coconut source)
     assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: unIO(putMVar(full, 2)))), BlockedIndefinitelyOnMVar)  #160 (line in Coconut source)
-# the exception can be handled like any other
+    # the exception can be handled like any other
     @_coconut_tco  #162 (line in Coconut source)
     def _coconut_lambda_1(_: BlockedIndefinitelyOnMVar):  #163 (line in Coconut source)
         return _coconut_tail_call_of(IO.__pure__)(0)  #163 (line in Coconut source)
@@ -305,7 +310,7 @@ def test_deadlock_between_threads() -> None:  #168 (line in Coconut source)
         y: MVar[int] = await newMVar(2)  #174 (line in Coconut source)
         started: MVar[Unit] = await newEmptyMVar  #175 (line in Coconut source)
         await takeMVar(x)  #176 (line in Coconut source)
-# this thread takes y and then waits for x, and the main one the other way around
+        # this thread takes y and then waits for x, and the main one the other way around
         tid = await forkIO((seqM)((seqM)(takeMVar(y), putMVar(started, ())), takeMVar(x)))  #178 (line in Coconut source)
         await takeMVar(started)  #179 (line in Coconut source)
         result = await try_(takeMVar(y))  #180 (line in Coconut source)
@@ -318,7 +323,7 @@ def test_deadlock_between_threads() -> None:  #168 (line in Coconut source)
 
 
     result = unIO(lock_both())  #185 (line in Coconut source)
-# whichever thread notices first gets the exception; if it's the other one, y stays taken
+    # whichever thread notices first gets the exception; if it's the other one, y stays taken
     assert (isinstance)(result, Left) and (isinstance)(result.x, BlockedIndefinitelyOnMVar)  #187 (line in Coconut source)
 
 
@@ -338,7 +343,7 @@ def test_threads_that_can_be_woken_wait() -> None:  #190 (line in Coconut source
 
     assert unIO(wait_for_sleeper()) == 5  #197 (line in Coconut source)
 
-# a thread that catches its exception can still wake others, even if everyone is waiting
+    # a thread that catches its exception can still wake others, even if everyone is waiting
     @do  #200 (line in Coconut source)
     async def wake_from_handler() -> IO[int]:  #201 (line in Coconut source)
         mvar: MVar[int] = await newEmptyMVar  #202 (line in Coconut source)
@@ -353,7 +358,7 @@ def test_threads_that_can_be_woken_wait() -> None:  #190 (line in Coconut source
 
 
     assert [unIO(wake_from_handler()) for _ in range(10)] == [7,] * 10  #209 (line in Coconut source)
-# a timeout's timer thread can end any wait
+    # a timeout's timer thread can end any wait
     forever: MVar[int] = unIO(newEmptyMVar)  #211 (line in Coconut source)
     assert unIO(timeout(300000, takeMVar(forever))) == nothing  #212 (line in Coconut source)
 
@@ -374,7 +379,7 @@ def test_blocked_indefinitely_on_STM() -> None:  #215 (line in Coconut source)
     nested = (bind)(readTVar(tvar),  #225 (line in Coconut source)
         (lambda _: (pure)(unsafePerformIO(atomically(readTVar(tvar))))))  #226 (line in Coconut source)
     assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: unIO(atomically(nested)))), NestedAtomically)  #228 (line in Coconut source)
-# and the transaction that was in the way is over
+    # and the transaction that was in the way is over
     assert unIO(atomically(readTVar(tvar))) == 1  #230 (line in Coconut source)
 
 
@@ -387,7 +392,7 @@ def test_allowInterrupt() -> None:  #233 (line in Coconut source)
         me = await myThreadId  #236 (line in Coconut source)
         thrown: MVar[Unit] = await newEmptyMVar  #237 (line in Coconut source)
         await forkIO((seqM)(throwTo(me, ThreadKilled()), putMVar(thrown, ())))  #238 (line in Coconut source)
-# (waiting for the MVar here could be interrupted)
+        # (waiting for the MVar here could be interrupted)
         await IO(lambda: threading.Event().wait(0.2))  #240 (line in Coconut source)
         before = await IO(lambda: "still here")  #241 (line in Coconut source)
         result = await try_(allowInterrupt, ThreadKilled)  #242 (line in Coconut source)
@@ -426,7 +431,7 @@ def test_exception_context() -> None:  #248 (line in Coconut source)
         assert getExceptionAnnotations(ErrorAnnotation, e.context) == [  #257 (line in Coconut source)
             ErrorAnnotation("outer"),]  #258 (line in Coconut source)
         assert e.exception.__notes__ == ["inner", "3", "outer"]  #260 (line in Coconut source)
-# throwing it again keeps the context
+        # throwing it again keeps the context
         again = unIO(tryWithContext(annotateIO("again", rethrowIO(e))))  #262 (line in Coconut source)
         assert again.x.context == addExceptionAnnotation("again", e.context)  # type: ignore  #263 (line in Coconut source)
     else:  #264 (line in Coconut source)
@@ -465,7 +470,7 @@ def test_Chan() -> None:  #279 (line in Coconut source)
 
     assert unIO(broadcast()) == [[1, 2, 3, 4], [2, 3, 4]]  #291 (line in Coconut source)
 
-# a thread that's killed while it reads doesn't lose anything
+    # a thread that's killed while it reads doesn't lose anything
     @do  #294 (line in Coconut source)
     async def killed_reader() -> IO[int]:  #295 (line in Coconut source)
         chan = await newChan  #296 (line in Coconut source)

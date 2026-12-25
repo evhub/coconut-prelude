@@ -116,6 +116,7 @@ def test_loop() -> None:
 
 data Circuit[A, B](step: A -> (T.Any; B)):
     """A stateful stream function: feeding it an input gives an output and the next circuit."""
+
     @staticmethod
     def __arr__(func: T.Any -> T.Any) -> Circuit = Circuit(
         x => (Circuit.__arr__(func), func(x))

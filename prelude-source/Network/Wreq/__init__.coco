@@ -349,7 +349,9 @@ def asJSON(tp: T.Any, res: Response[bytes]) -> T.Any =
     --  a JSONError if it isn't one, or if the response isn't JSON at all
     """
     match _is_json(content_type), eitherDecode(tp, res.responseBody):
-        case (False, _) = throwM(JSONError(f"content type of response is {show(content_type)}"))
+        case (False, _) = throwM(
+            JSONError(f"content type of response is {show(content_type)}")
+        )
         case (_, Left(err)) = throwM(JSONError(err))
         case (_, Right(value)) = pure(\fmap(const(value), res))
     where:

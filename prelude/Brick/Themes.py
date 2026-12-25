@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7eb095ff
+# __coconut_hash__ = 0x25156c46
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/Brick/Themes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -48,8 +48,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -63,7 +68,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -101,7 +106,7 @@ else:  #16 (line in Coconut source)
     try:  #16 (line in Coconut source)
         T = _coconut.typing  #16 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #16 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #16 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #16 (line in Coconut source)
 
 from prelude.base.do_notation import do  #18 (line in Coconut source)
 from prelude.base.classes import pure  #19 (line in Coconut source)
@@ -178,10 +183,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first)  #85 (line in Coconut s
 
 
 if TYPE_CHECKING:  #88 (line in Coconut source)
-    class _coconut_data_fields_CustomAttr(_coconut.data_ops, _coconut.typing.NamedTuple("CustomAttr", [("customFg", 'Maybe[MaybeDefault[Color]]'), ("customBg", 'Maybe[MaybeDefault[Color]]'), ("customStyle", 'Maybe[Style]')])):  #88 (line in Coconut source)
+    class _coconut_data_fields_CustomAttr(_coconut.data_ops, _coconut.NamedTuple("CustomAttr", [("customFg", 'Maybe[MaybeDefault[Color]]'), ("customBg", 'Maybe[MaybeDefault[Color]]'), ("customStyle", 'Maybe[Style]')])):  #88 (line in Coconut source)
         pass  #88 (line in Coconut source)
 else:  #88 (line in Coconut source)
-    _coconut_data_fields_CustomAttr = _coconut.typing.NamedTuple("CustomAttr", [("customFg", 'Maybe[MaybeDefault[Color]]'), ("customBg", 'Maybe[MaybeDefault[Color]]'), ("customStyle", 'Maybe[Style]')])  #88 (line in Coconut source)
+    _coconut_data_fields_CustomAttr = _coconut.NamedTuple("CustomAttr", [("customFg", 'Maybe[MaybeDefault[Color]]'), ("customBg", 'Maybe[MaybeDefault[Color]]'), ("customStyle", 'Maybe[Style]')])  #88 (line in Coconut source)
 class CustomAttr(_coconut_data_fields_CustomAttr):  #88 (line in Coconut source)
     """
     data CustomAttr = CustomAttr {customFg, customBg :: Maybe (MaybeDefault Color), customStyle :: Maybe Style}
@@ -195,9 +200,9 @@ class CustomAttr(_coconut_data_fields_CustomAttr):  #88 (line in Coconut source)
     def __rmul__(self, other): return _coconut.NotImplemented  #88 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #88 (line in Coconut source)
     def __eq__(self, other):  #88 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #88 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #88 (line in Coconut source)
     def __hash__(self):  #88 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #88 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #88 (line in Coconut source)
     if not TYPE_CHECKING:  #88 (line in Coconut source)
         customFg: Maybe[MaybeDefault[Color]]  #88 (line in Coconut source)
         customBg: Maybe[MaybeDefault[Color]]  #88 (line in Coconut source)
@@ -238,7 +243,7 @@ class CustomAttr(_coconut_data_fields_CustomAttr):  #88 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('customFg', 'customBg', 'customStyle'))  #108 (line in Coconut source)
 
-class Theme(_coconut.typing.NamedTuple("Theme", [("themeDefaultAttr", 'Attr'), ("themeDefaultMapping", 'T.Any'), ("themeCustomDefaultAttr", 'Maybe[CustomAttr]'), ("themeCustomMapping", 'T.Any')])):  #111 (line in Coconut source)
+class Theme(_coconut.NamedTuple("Theme", [("themeDefaultAttr", 'Attr'), ("themeDefaultMapping", 'T.Any'), ("themeCustomDefaultAttr", 'Maybe[CustomAttr]'), ("themeCustomMapping", 'T.Any')])):  #111 (line in Coconut source)
     """
     data Theme = Theme {themeDefaultAttr :: Attr, themeDefaultMapping :: Map AttrName Attr,
         themeCustomDefaultAttr :: Maybe CustomAttr, themeCustomMapping :: Map AttrName CustomAttr}
@@ -253,9 +258,9 @@ class Theme(_coconut.typing.NamedTuple("Theme", [("themeDefaultAttr", 'Attr'), (
     def __rmul__(self, other): return _coconut.NotImplemented  #111 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #111 (line in Coconut source)
     def __eq__(self, other):  #111 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #111 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #111 (line in Coconut source)
     def __hash__(self):  #111 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #111 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #111 (line in Coconut source)
     if not TYPE_CHECKING:  #111 (line in Coconut source)
         themeDefaultAttr: Attr  #111 (line in Coconut source)
         themeDefaultMapping: T.Any  #111 (line in Coconut source)
@@ -279,11 +284,11 @@ class Theme(_coconut.typing.NamedTuple("Theme", [("themeDefaultAttr", 'Attr'), (
         _field_defaults = {"themeCustomDefaultAttr": __new__.__defaults__[0], "themeCustomMapping": __new__.__defaults__[1]}  #111 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('themeDefaultAttr', 'themeDefaultMapping', 'themeCustomDefaultAttr', 'themeCustomMapping'))  #111 (line in Coconut source)
 
-class ThemeDocumentation(_coconut.typing.NamedTuple("ThemeDocumentation", [("themeDescriptions", 'T.Any')])):  #123 (line in Coconut source)
+class ThemeDocumentation(_coconut.NamedTuple("ThemeDocumentation", [("themeDescriptions", 'T.Any')])):  #123 (line in Coconut source)
     """newtype ThemeDocumentation = ThemeDocumentation {themeDescriptions :: Map AttrName Text}"""  #124 (line in Coconut source)
 
 
-#: customFgL, customBgL, customStyleL :: Lens' CustomAttr
+    #: customFgL, customBgL, customStyleL :: Lens' CustomAttr
     __slots__ = ()  #123 (line in Coconut source)
     _coconut_is_data = True  #123 (line in Coconut source)
     __match_args__ = ('themeDescriptions',)  #123 (line in Coconut source)
@@ -292,9 +297,9 @@ class ThemeDocumentation(_coconut.typing.NamedTuple("ThemeDocumentation", [("the
     def __rmul__(self, other): return _coconut.NotImplemented  #123 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #123 (line in Coconut source)
     def __eq__(self, other):  #123 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #123 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #123 (line in Coconut source)
     def __hash__(self):  #123 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #123 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #123 (line in Coconut source)
     if not TYPE_CHECKING:  #123 (line in Coconut source)
         themeDescriptions: T.Any  #123 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #123 (line in Coconut source)
@@ -593,7 +598,8 @@ def _show_color(color: MaybeDefault[Color]) -> str:  #268 (line in Coconut sourc
             if TYPE_CHECKING:  #274 (line in Coconut source)
                 try: assert _coconut.isinstance(color, SetTo)  #274 (line in Coconut source)
                 finally: pass  #274 (line in Coconut source)
-            return next((name for other, name in _COLORS if color == SetTo(other)))  #274 (line in Coconut source)
+            return next(  #274 (line in Coconut source)
+                (name for other, name in _COLORS if color == SetTo(other)))  #275 (line in Coconut source)
 
 
     if _coconut_case_match_check_1 is False:  #269 (line in Coconut source)
@@ -618,99 +624,99 @@ def _show_color(color: MaybeDefault[Color]) -> str:  #268 (line in Coconut sourc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_color)  #268 (line in Coconut source)
 
 
-def _hex(rgb: (_coconut.typing.Tuple[int, int, int])) -> str:  #277 (line in Coconut source)
-    return "#" + bytes(rgb).hex()  #277 (line in Coconut source)
+def _hex(rgb: (_coconut.typing.Tuple[int, int, int])) -> str:  #279 (line in Coconut source)
+    return "#" + bytes(rgb).hex()  #279 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hex)  #277 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hex)  #279 (line in Coconut source)
 
 
-def _show_style(style: Style) -> str:  #280 (line in Coconut source)
-    _coconut_where_names_0 = [name for name, value in _STYLES if value & style]  #282 (line in Coconut source)
+def _show_style(style: Style) -> str:  #282 (line in Coconut source)
+    _coconut_where_names_0 = [name for name, value in _STYLES if value & style]  #284 (line in Coconut source)
 
 
-    return _coconut_where_names_0[0] if len(_coconut_where_names_0) == 1 else f"[{', '.join(_coconut_where_names_0)}]"  #281 (line in Coconut source)
+    return _coconut_where_names_0[0] if len(_coconut_where_names_0) == 1 else f"[{', '.join(_coconut_where_names_0)}]"  #283 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_style)  #280 (line in Coconut source)
-
-
-def _show_attr(name: str, custom: CustomAttr) -> T.List[str]:  #285 (line in Coconut source)
-    return [f"{name}.{part} = {shown.x}"  #286 (line in Coconut source)
-        for part, shown in [  #287 (line in Coconut source)
-            ("fg", custom.customFg.__fmap__(_show_color)),  #288 (line in Coconut source)
-            ("bg", custom.customBg.__fmap__(_show_color)),  #289 (line in Coconut source)
-            ("style", custom.customStyle.__fmap__(_show_style))] if  #290 (line in Coconut source)
-        (isinstance)(shown, Just)]  #292 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_style)  #282 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_attr)  #285 (line in Coconut source)
+def _show_attr(name: str, custom: CustomAttr) -> T.List[str]:  #287 (line in Coconut source)
+    return [f"{name}.{part} = {shown.x}"  #288 (line in Coconut source)
+        for part, shown in [  #289 (line in Coconut source)
+            ("fg", custom.customFg.__fmap__(_show_color)),  #290 (line in Coconut source)
+            ("bg", custom.customBg.__fmap__(_show_color)),  #291 (line in Coconut source)
+            ("style", custom.customStyle.__fmap__(_show_style))] if  #292 (line in Coconut source)
+        (isinstance)(shown, Just)]  #294 (line in Coconut source)
 
 
-def _show_section(name: str, lines: T.List[str]) -> str:  #296 (line in Coconut source)
-    return (f"[{name}]\n" + "".join((f"{x}\n" for x in lines)) if lines else "")  #297 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_attr)  #287 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_section)  #296 (line in Coconut source)
+def _show_section(name: str, lines: T.List[str]) -> str:  #298 (line in Coconut source)
+    return (f"[{name}]\n" + "".join((f"{x}\n" for x in lines)) if lines else "")  #299 (line in Coconut source)
 
 
-@_coconut_tco  #301 (line in Coconut source)
-def saveCustomizations(path: str, theme: Theme) -> IO[Unit]:  #301 (line in Coconut source)
-    """saveCustomizations :: FilePath -> Theme -> IO () -- only what isn't the default"""  #302 (line in Coconut source)
-    return _coconut_tail_call_of(writeFile)(path, _show_section(  #303 (line in Coconut source)
-        "default", maybe([], _coconut_partial(_show_attr, "default"), theme.themeCustomDefaultAttr)  #304 (line in Coconut source)
-        ) + _show_section("other", [  #305 (line in Coconut source)
-        line  #306 (line in Coconut source)
-        for name in theme.themeDefaultMapping  #307 (line in Coconut source)
-        if name in theme.themeCustomMapping  #308 (line in Coconut source)
-        for line in _show_attr(_field_name(name), theme.themeCustomMapping[name])]))  #309 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_section)  #298 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(saveCustomizations)  #301 (line in Coconut source)
+@_coconut_tco  #303 (line in Coconut source)
+def saveCustomizations(path: str, theme: Theme) -> IO[Unit]:  #303 (line in Coconut source)
+    """saveCustomizations :: FilePath -> Theme -> IO () -- only what isn't the default"""  #304 (line in Coconut source)
+    return _coconut_tail_call_of(writeFile)(path, _show_section(  #305 (line in Coconut source)
+        "default", maybe([], _coconut_partial(_show_attr, "default"), theme.themeCustomDefaultAttr)  #306 (line in Coconut source)
+        ) + _show_section("other", [  #307 (line in Coconut source)
+        line  #308 (line in Coconut source)
+        for name in theme.themeDefaultMapping  #309 (line in Coconut source)
+        if name in theme.themeCustomMapping  #310 (line in Coconut source)
+        for line in _show_attr(_field_name(name), theme.themeCustomMapping[name])]))  #311 (line in Coconut source)
 
 
-@_coconut_tco  #313 (line in Coconut source)
-def saveTheme(path: str, theme: Theme) -> IO[Unit]:  #313 (line in Coconut source)
-    """saveTheme :: FilePath -> Theme -> IO () -- all of it"""  #314 (line in Coconut source)
-    return _coconut_tail_call_of(writeFile)(path, _show_section(  #315 (line in Coconut source)
-        "default",  #316 (line in Coconut source)
-        _show_attr(  #317 (line in Coconut source)
-            "default",  #318 (line in Coconut source)
-            fromMaybe(_as_custom(theme.themeDefaultAttr), theme.themeCustomDefaultAttr))  #319 (line in Coconut source)
-        ) + _show_section("other", [  #321 (line in Coconut source)
-        line  #322 (line in Coconut source)
-        for name, attr in theme.themeDefaultMapping.items()  #323 (line in Coconut source)
-        for line in _show_attr(  #324 (line in Coconut source)
-            _field_name(name), theme.themeCustomMapping.get(name, _as_custom(attr)))]))  #325 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(saveCustomizations)  #303 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(saveTheme)  #313 (line in Coconut source)
+@_coconut_tco  #315 (line in Coconut source)
+def saveTheme(path: str, theme: Theme) -> IO[Unit]:  #315 (line in Coconut source)
+    """saveTheme :: FilePath -> Theme -> IO () -- all of it"""  #316 (line in Coconut source)
+    return _coconut_tail_call_of(writeFile)(path, _show_section(  #317 (line in Coconut source)
+        "default",  #318 (line in Coconut source)
+        _show_attr(  #319 (line in Coconut source)
+            "default",  #320 (line in Coconut source)
+            fromMaybe(_as_custom(theme.themeDefaultAttr), theme.themeCustomDefaultAttr))  #321 (line in Coconut source)
+        ) + _show_section("other", [  #323 (line in Coconut source)
+        line  #324 (line in Coconut source)
+        for name, attr in theme.themeDefaultMapping.items()  #325 (line in Coconut source)
+        for line in _show_attr(  #326 (line in Coconut source)
+            _field_name(name), theme.themeCustomMapping.get(name, _as_custom(attr)))]))  #327 (line in Coconut source)
 
 
-def _as_custom(attr: Attr) -> CustomAttr:  #330 (line in Coconut source)
-    return CustomAttr(  #330 (line in Coconut source)
-        Just(attr.attrForeColor),  #331 (line in Coconut source)
-        Just(attr.attrBackColor),  #332 (line in Coconut source)
-        Just(attr.attrStyle.value) if (isinstance)(attr.attrStyle, SetTo) else nothing)  #333 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(saveTheme)  #315 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_as_custom)  #330 (line in Coconut source)
+def _as_custom(attr: Attr) -> CustomAttr:  #332 (line in Coconut source)
+    return CustomAttr(  #332 (line in Coconut source)
+        Just(attr.attrForeColor),  #333 (line in Coconut source)
+        Just(attr.attrBackColor),  #334 (line in Coconut source)
+        Just(attr.attrStyle.value) if (isinstance)(attr.attrStyle, SetTo) else nothing)  #335 (line in Coconut source)
 
 
-__all__ = [  #337 (line in Coconut source)
-    "CustomAttr",  #338 (line in Coconut source)
-    "Theme",  #339 (line in Coconut source)
-    "ThemeDocumentation",  #340 (line in Coconut source)
-    "customFgL",  #341 (line in Coconut source)
-    "customBgL",  #342 (line in Coconut source)
-    "customStyleL",  #343 (line in Coconut source)
-    "themeDefaultAttrL",  #344 (line in Coconut source)
-    "themeDefaultMappingL",  #345 (line in Coconut source)
-    "themeCustomDefaultAttrL",  #346 (line in Coconut source)
-    "themeCustomMappingL",  #347 (line in Coconut source)
-    "themeDescriptionsL",  #348 (line in Coconut source)
-    "newTheme",  #349 (line in Coconut source)
-    "themeToAttrMap",  #350 (line in Coconut source)
-    "applyCustomizations",  #351 (line in Coconut source)
-    "loadCustomizations",  #352 (line in Coconut source)
-    "saveCustomizations",  #353 (line in Coconut source)
-    "saveTheme"]  #354 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_as_custom)  #332 (line in Coconut source)
+
+
+__all__ = [  #339 (line in Coconut source)
+    "CustomAttr",  #340 (line in Coconut source)
+    "Theme",  #341 (line in Coconut source)
+    "ThemeDocumentation",  #342 (line in Coconut source)
+    "customFgL",  #343 (line in Coconut source)
+    "customBgL",  #344 (line in Coconut source)
+    "customStyleL",  #345 (line in Coconut source)
+    "themeDefaultAttrL",  #346 (line in Coconut source)
+    "themeDefaultMappingL",  #347 (line in Coconut source)
+    "themeCustomDefaultAttrL",  #348 (line in Coconut source)
+    "themeCustomMappingL",  #349 (line in Coconut source)
+    "themeDescriptionsL",  #350 (line in Coconut source)
+    "newTheme",  #351 (line in Coconut source)
+    "themeToAttrMap",  #352 (line in Coconut source)
+    "applyCustomizations",  #353 (line in Coconut source)
+    "loadCustomizations",  #354 (line in Coconut source)
+    "saveCustomizations",  #355 (line in Coconut source)
+    "saveTheme"]  #356 (line in Coconut source)

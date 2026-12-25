@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe4d807
+# __coconut_hash__ = 0xfb27192b
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../../prelude-source/Text/XML/Stream/Render.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -44,8 +44,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-3])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -59,7 +64,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -97,7 +102,7 @@ else:  #12 (line in Coconut source)
     try:  #12 (line in Coconut source)
         T = _coconut.typing  #12 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #12 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #12 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #12 (line in Coconut source)
 from functools import partial as _partial  #13 (line in Coconut source)
 
 from prelude.base.classes import asTypeOf  #15 (line in Coconut source)
@@ -202,11 +207,12 @@ def document(inside: ConduitT[T.Any, Event, T.Any]) -> ConduitT[T.Any, Event, Un
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(document)  #80 (line in Coconut source)
 
 
-class Attributes(_coconut.typing.NamedTuple("Attributes", [("attributes", '_Attributes')])):  #87 (line in Coconut source)
+class Attributes(_coconut.NamedTuple("Attributes", [("attributes", '_Attributes')])):  #87 (line in Coconut source)
     """
     data Attributes
     -- some attributes, made by attr, that go together with (<>)
     """  #91 (line in Coconut source)
+
     __slots__ = ()  #87 (line in Coconut source)
     _coconut_is_data = True  #87 (line in Coconut source)
     __match_args__ = ('attributes',)  #87 (line in Coconut source)
@@ -215,9 +221,9 @@ class Attributes(_coconut.typing.NamedTuple("Attributes", [("attributes", '_Attr
     def __rmul__(self, other): return _coconut.NotImplemented  #87 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #87 (line in Coconut source)
     def __eq__(self, other):  #87 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #87 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #87 (line in Coconut source)
     def __hash__(self):  #87 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #87 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #87 (line in Coconut source)
     if not TYPE_CHECKING:  #87 (line in Coconut source)
         attributes: _Attributes  #87 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #87 (line in Coconut source)
@@ -228,87 +234,87 @@ class Attributes(_coconut.typing.NamedTuple("Attributes", [("attributes", '_Attr
         if _coconut.namedtuple_fields_use_overrides: (attributes,) = _coconut.data_field_getters(1)  #87 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #87 (line in Coconut source)
 
-    def __mappend__(self, other: Attributes) -> Attributes:  #92 (line in Coconut source)
-        return Attributes(  #92 (line in Coconut source)
-            (*self.attributes, *other.attributes))  #93 (line in Coconut source)
+    def __mappend__(self, other: Attributes) -> Attributes:  #93 (line in Coconut source)
+        return Attributes(  #93 (line in Coconut source)
+            (*self.attributes, *other.attributes))  #94 (line in Coconut source)
 
 
-    @staticmethod  #96 (line in Coconut source)
-    def __mempty__() -> Attributes:  #97 (line in Coconut source)
-        return noAttributes  #97 (line in Coconut source)
+    @staticmethod  #97 (line in Coconut source)
+    def __mempty__() -> Attributes:  #98 (line in Coconut source)
+        return noAttributes  #98 (line in Coconut source)
 
 
-#: mempty :: Attributes
+    #: mempty :: Attributes
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('attributes',))  #97 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('attributes',))  #98 (line in Coconut source)
 
-noAttributes: Attributes = Attributes(())  #101 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #101 (line in Coconut source)
+noAttributes: Attributes = Attributes(())  #102 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #102 (line in Coconut source)
 
 
-@_coconut_tco  #104 (line in Coconut source)
-def tag(  #104 (line in Coconut source)
-    name: _coconut.typing.Union[Name, str],  #105 (line in Coconut source)
-    attributes: Attributes,  #106 (line in Coconut source)
-    inside: ConduitT[T.Any, Event, T.Any]  #107 (line in Coconut source)
-    ) -> ConduitT[T.Any, Event, Unit]:  #108 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def tag(  #105 (line in Coconut source)
+    name: _coconut.typing.Union[Name, str],  #106 (line in Coconut source)
+    attributes: Attributes,  #107 (line in Coconut source)
+    inside: ConduitT[T.Any, Event, T.Any]  #108 (line in Coconut source)
+    ) -> ConduitT[T.Any, Event, Unit]:  #109 (line in Coconut source)
     """
     tag :: Monad m => Name -> Attributes -> ConduitT i Event m () -> ConduitT i Event m ()
-    """  #111 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(  #112 (line in Coconut source)
-        (seqM)(  #118 (line in Coconut source)
-        yield_(  #113 (line in Coconut source)
-            EventBeginElement(  #114 (line in Coconut source)
-                toName(name), ((asTypeOf)(attributes, noAttributes)).attributes)),  #115 (line in Coconut source)
-        inside),  #118 (line in Coconut source)
-        yield_(EventEndElement(toName(name))))  #119 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(  #113 (line in Coconut source)
+        (seqM)(  #119 (line in Coconut source)
+        yield_(  #114 (line in Coconut source)
+            EventBeginElement(  #115 (line in Coconut source)
+                toName(name), ((asTypeOf)(attributes, noAttributes)).attributes)),  #116 (line in Coconut source)
+        inside),  #119 (line in Coconut source)
+        yield_(EventEndElement(toName(name))))  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tag)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tag)  #105 (line in Coconut source)
 
 
-@_coconut_tco  #123 (line in Coconut source)
-def content(text: str) -> ConduitT[T.Any, Event, Unit]:  #123 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
+def content(text: str) -> ConduitT[T.Any, Event, Unit]:  #124 (line in Coconut source)
     """
     content :: Monad m => Text -> ConduitT i Event m ()
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(yield_)(EventContent(ContentText(text)))  #127 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    return _coconut_tail_call_of(yield_)(EventContent(ContentText(text)))  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(content)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(content)  #124 (line in Coconut source)
 
 
-def attr(name: _coconut.typing.Union[Name, str], value: str) -> Attributes:  #130 (line in Coconut source)
+def attr(name: _coconut.typing.Union[Name, str], value: str) -> Attributes:  #131 (line in Coconut source)
     """
     attr :: Name -> Text -> Attributes
-    """  #133 (line in Coconut source)
-    return Attributes([(toName(name), [ContentText(value),]),])  #134 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    return Attributes([(toName(name), [ContentText(value),]),])  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(attr)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(attr)  #131 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def optionalAttr(name: _coconut.typing.Union[Name, str], value: Maybe[str]) -> Attributes:  #137 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def optionalAttr(name: _coconut.typing.Union[Name, str], value: Maybe[str]) -> Attributes:  #138 (line in Coconut source)
     """
     optionalAttr :: Name -> Maybe Text -> Attributes
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(noAttributes, _coconut_partial(attr, name), value)  #141 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(noAttributes, _coconut_partial(attr, name), value)  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionalAttr)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(optionalAttr)  #138 (line in Coconut source)
 
 
-__all__ = [  #144 (line in Coconut source)
-    "RenderSettings",  #145 (line in Coconut source)
-    "orderAttrs",  #146 (line in Coconut source)
-    "renderText",  #147 (line in Coconut source)
-    "renderBytes",  #148 (line in Coconut source)
-    "renderBuilder",  #149 (line in Coconut source)
-    "document",  #150 (line in Coconut source)
-    "Attributes",  #151 (line in Coconut source)
-    "noAttributes",  #152 (line in Coconut source)
-    "tag",  #153 (line in Coconut source)
-    "content",  #154 (line in Coconut source)
-    "attr",  #155 (line in Coconut source)
-    "optionalAttr"]  #156 (line in Coconut source)
+__all__ = [  #145 (line in Coconut source)
+    "RenderSettings",  #146 (line in Coconut source)
+    "orderAttrs",  #147 (line in Coconut source)
+    "renderText",  #148 (line in Coconut source)
+    "renderBytes",  #149 (line in Coconut source)
+    "renderBuilder",  #150 (line in Coconut source)
+    "document",  #151 (line in Coconut source)
+    "Attributes",  #152 (line in Coconut source)
+    "noAttributes",  #153 (line in Coconut source)
+    "tag",  #154 (line in Coconut source)
+    "content",  #155 (line in Coconut source)
+    "attr",  #156 (line in Coconut source)
+    "optionalAttr"]  #157 (line in Coconut source)

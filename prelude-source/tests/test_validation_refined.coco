@@ -228,7 +228,10 @@ def test_predicates() -> None:
         (Xor(Even(), GreaterThan(3)), [2, 5], [1, 4]),
         (Palindrome(), ["", "aba"], ["ab"]),
     ]
-    assert [(p, x) for p, good, bad in cases for x in good if not reifyPredicate(p, x)] == []
+    assert (
+        [(p, x) for p, good, bad in cases for x in good if not reifyPredicate(p, x)]
+        == []
+    )
     assert [(p, x) for p, good, bad in cases for x in bad if reifyPredicate(p, x)] == []
 
 

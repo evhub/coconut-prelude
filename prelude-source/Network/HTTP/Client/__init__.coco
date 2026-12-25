@@ -252,7 +252,9 @@ def _set_uri(req: Request, uri: URI) -> Either[str, Request] =
     """The request, going to the URI, or what's wrong with that."""
     secure = uri.uriScheme.lower() == "https:"
     match uri.uriAuthority:
-        case _ if uri.uriScheme.lower() not in ("http:", "https:") = Left("Invalid scheme")
+        case _ if uri.uriScheme.lower() not in ("http:", "https:") = Left(
+            "Invalid scheme"
+        )
         case Nothing() = Left("URL must be absolute")
         case Just(auth) if not (auth.uriPort[1:] or "0").isdigit() = Left("Invalid port")
         case Just(auth) = Right(_with_user_info(auth.uriUserInfo, req._replace(
@@ -280,7 +282,11 @@ def _parse_request(url: str) -> Either[InvalidUrlException, Request] =
         defaultRequest._replace(method=first.encode()) if has_method else defaultRequest
     )
     match parseURI(escapeURIString(isAllowedInURI, location)):
-        case Just(uri) = either(reason => Left(InvalidUrlException(show(uri), reason)), Right, _set_uri(start, uri))
+        case Just(uri) = either(
+            reason => Left(InvalidUrlException(show(uri), reason)),
+            Right,
+            _set_uri(start, uri),
+        )
         case Nothing() = Left(InvalidUrlException(location, "Invalid URL"))
 
 
@@ -710,7 +716,9 @@ def _as_http_exception(req: Request, err: BaseException) -> BaseException =
         case _H.BadHeader() = HttpExceptionRequest(req, InvalidHeader(err.args[0]))
         case _BadStatusLine() = HttpExceptionRequest(req, InvalidStatusLine(err.args[0]))
         case _H.BadChunk() = HttpExceptionRequest(req, InvalidChunkHeaders())
-        case _H.BodyTooShort() = HttpExceptionRequest(req, ResponseBodyTooShort(*err.args))
+        case _H.BodyTooShort() = HttpExceptionRequest(
+            req, ResponseBodyTooShort(*err.args)
+        )
         case _zlib.error() = HttpExceptionRequest(req, HttpZlibException(err))
         case ConnectionResetError() = HttpExceptionRequest(req, ConnectionClosed())
         case OSError() = HttpExceptionRequest(req, InternalException(err))

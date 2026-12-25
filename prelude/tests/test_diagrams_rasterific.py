@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf7faec8b
+# __coconut_hash__ = 0x7d0c2099
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_diagrams_rasterific.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -37,8 +37,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -51,8 +56,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -90,7 +98,7 @@ else:  #5 (line in Coconut source)
     try:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
 
 import os  #7 (line in Coconut source)
 import sys  #8 (line in Coconut source)
@@ -112,11 +120,15 @@ from prelude.Codec.Picture.Types import convertRGBA8  #15 (line in Coconut sourc
 from prelude.Codec.Picture.Types import pixelAt  #15 (line in Coconut source)
 from prelude.Data.Active import simulate  #22 (line in Coconut source)
 from prelude.Data.Active import ui  #22 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Diagrams.Backend.Rasterific")  # NOQA  #23 (line in Coconut source)
 from prelude.Diagrams.Backend.Rasterific import *  # NOQA  #23 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA  #23 (line in Coconut source)
 from prelude.Diagrams.Backend.Rasterific.CmdLine import gifMain  #24 (line in Coconut source)
 from prelude.Diagrams.Backend.Rasterific.CmdLine import mainWith  #24 (line in Coconut source)
 from prelude.Diagrams.Backend.Rasterific.CmdLine import uniformGifMain  #24 (line in Coconut source)
+_coconut_star_import_1 = _coconut_star_import(_coconut.globals(), "prelude.Diagrams.Prelude")  # NOQA  #25 (line in Coconut source)
 from prelude.Diagrams.Prelude import *  # NOQA  #25 (line in Coconut source)
+_coconut_star_import_1.finish()  # NOQA  #25 (line in Coconut source)
 from prelude.Diagrams.Prelude import _coconut_op_U7c_U7c_U7c  #26 (line in Coconut source)
 from prelude.Diagrams.TwoD.Image import ImageNative  #27 (line in Coconut source)
 from prelude.System.IO.Unsafe import unsafePerformIO  #28 (line in Coconut source)
@@ -156,7 +168,7 @@ def test_shapes() -> None:  #49 (line in Coconut source)
     img = drawn(d)  #51 (line in Coconut source)
     assert (img.imageWidth, img.imageHeight) == (8, 4)  #52 (line in Coconut source)
     assert colors(d, (0, 0), (3, 3), (4, 0), (7, 3)) == [RED, RED, BLUE, BLUE]  #53 (line in Coconut source)
-# y goes up, and nothing's behind it
+    # y goes up, and nothing's behind it
     corner = plain(  #55 (line in Coconut source)
         (_coconut_op_U3c_U3e)(((translate)(r2(1.5, 1.5), (fc)(red, square(1)))),  #56 (line in Coconut source)
         ((fcA)(transparent, square(4)))))  #57 (line in Coconut source)
@@ -176,7 +188,7 @@ def test_lines() -> None:  #64 (line in Coconut source)
         (fc)(red, square(12))))  #70 (line in Coconut source)
     assert colors(dashed, *((x, 5) for x in range(0, 6))) == [  #72 (line in Coconut source)
         BLUE, BLUE, RED, RED, BLUE, BLUE]  #73 (line in Coconut source)
-# a line on its own has no inside
+    # a line on its own has no inside
     assert colors((_coconut_op_U3c_U3e)(((lw)(none, (fc)(red, hrule(4)))), plain(square(4))), (1, 1)) == [  #76 (line in Coconut source)
         CLEAR,]  #77 (line in Coconut source)
 
@@ -219,7 +231,7 @@ def test_gradients() -> None:  #106 (line in Coconut source)
         square(10)))  #109 (line in Coconut source)
     reds = [px.r for px in colors(across, *((x, 5) for x in range(10)))]  #112 (line in Coconut source)
     assert reds == sorted(reds, reverse=True) and reds[0] > 230 and reds[-1] < 25  #113 (line in Coconut source)
-# it turns with the shape
+    # it turns with the shape
     turned = (rotateBy)(1 / 4, across)  #115 (line in Coconut source)
     assert (  #116 (line in Coconut source)
         [px.r for px in colors(turned, *((5, 9 - y) for y in range(10)))]  #117 (line in Coconut source)
@@ -266,7 +278,7 @@ def test_text(tiny_font: str) -> None:  #146 (line in Coconut source)
         (font)(tiny_font,  #149 (line in Coconut source)
         alignedText(0, 0, "A")))))  #148 (line in Coconut source)
     d = plain((_coconut_op_U3c_U3e)(((translate)(r2(-10, -12), letter)), rect(20, 24)))  #153 (line in Coconut source)
-# its baseline is 4 from the bottom, and it's 12 wide, and 14 tall
+    # its baseline is 4 from the bottom, and it's 12 wide, and 14 tall
     assert colors(d, (6, 18), (1, 19), (6, 21), (6, 5), (15, 18)) == [  #155 (line in Coconut source)
         RED, RED, CLEAR, CLEAR, CLEAR]  #156 (line in Coconut source)
     right = plain(  #158 (line in Coconut source)
@@ -335,7 +347,7 @@ def test_files(tmp_path: T.Any) -> None:  #182 (line in Coconut source)
         for path in for_each]  #196 (line in Coconut source)
     assert pixels[:3] == [RED,] * 3 and pixels[4] == RED  #198 (line in Coconut source)
     assert pixels[3].r > 250 and pixels[3].g < 5  #199 (line in Coconut source)
-# (which a JPEG can't show)
+    # (which a JPEG can't show)
     unsafePerformIO(renderRasterific(for_each[3], mkWidth(8), (lw)(none, circle(1))))  #201 (line in Coconut source)
     assert (  #202 (line in Coconut source)
         decodeImage(open(for_each[3], "rb").read()).__fmap__(  #203 (line in Coconut source)

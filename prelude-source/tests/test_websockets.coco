@@ -74,6 +74,7 @@ def test_demultiplex() -> None:
     def frame(fin: bool, tp: T.Any, payload: bytes) -> Frame = Frame(
         fin, False, False, False, tp, payload
     )
+
     first, state1 = demultiplex(
         NoSizeLimit(), emptyDemultiplexState, frame(False, TextFrame(), b"Hel")
     )
@@ -220,6 +221,7 @@ def test_compression() -> None:
         [(mk(b"Sec-WebSocket-Extensions"), b"permessage-deflate")],
         talk,
     )
+
     squeezer = zlib.compressobj(wbits=-15)
     unsqueezer = zlib.decompressobj(-15)
 

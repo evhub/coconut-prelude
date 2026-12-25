@@ -24,6 +24,7 @@ data Store[S, A](accessor: S -> A, position: S):
     data Store s a = Store (s -> a) s
     -- the value at each position (accessor), and the position in focus
     """
+
     def __fmap__[B](self, func: A -> B) -> Store[S, B] = Store(
         func .. self.accessor, self.position
     )

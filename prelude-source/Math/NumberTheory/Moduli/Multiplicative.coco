@@ -25,6 +25,7 @@ data MultMod(multElement: Mod):
     newtype MultMod m = MultMod { multElement :: Mod m }
     -- a residue that has an inverse: a Monoid, which multiplies them, and a Group
     """
+
     def __mappend__(self, other: MultMod) -> MultMod = MultMod(
         self.multElement * other.multElement
     )

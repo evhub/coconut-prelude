@@ -141,15 +141,27 @@ def _answer(counter: T.Any, req: T.Any, respond: T.Any) -> T.Any =
         case ["count"] = readIORef(counter) `bind` (n => respond(responseLBS(
             status200, [("Cache-Control", "private, max-age=60")], show(n).encode()
         )))
-        case ["fresh"] = readIORef(counter) `bind` (n => respond(responseLBS(status200, [], show(n).encode())))
-        case ["login"] = respond(responseLBS(status200, [("Set-Cookie", "user=ann; Path=/")], b"hello"))
+        case ["fresh"] = readIORef(counter) `bind` (
+            n => respond(responseLBS(status200, [], show(n).encode()))
+        )
+        case ["login"] = respond(
+            responseLBS(status200, [("Set-Cookie", "user=ann; Path=/")], b"hello")
+        )
         case ["redirect"] = respond(responseLBS(status302, [("Location", "/echo")], b""))
         case ["pages"] = respond(responseLBS(status200, [("Link", (
             '</pages?page=2>; rel="next"; title="a \\"b\\"", </pages?page=9>; rel=last'
         ))], b"12 pages"))
-        case ["request_token"] = _signed(req, OAuth.emptyCredential, respond, b"oauth_token=temp&oauth_token_secret=ts")
+        case ["request_token"] = _signed(
+            req,
+            OAuth.emptyCredential,
+            respond,
+            b"oauth_token=temp&oauth_token_secret=ts",
+        )
         case ["access_token"] = _signed(
-            req, OAuth.newCredential(b"temp", b"ts"), respond, b"oauth_token=tok&oauth_token_secret=sec&user=ann"
+            req,
+            OAuth.newCredential(b"temp", b"ts"),
+            respond,
+            b"oauth_token=tok&oauth_token_secret=sec&user=ann",
         )
         case ["me"] = _signed(req, OAuth.newCredential(b"tok", b"sec"), respond, b"ann")
         case _ = respond(responseLBS(status404, [], b"missing"))

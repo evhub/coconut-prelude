@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x21f30f16
+# __coconut_hash__ = 0x57da006
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Text/Libyaml/Parser.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -42,8 +42,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -57,7 +62,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -95,7 +100,7 @@ else:  #10 (line in Coconut source)
     try:  #10 (line in Coconut source)
         T = _coconut.typing  #10 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #10 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #10 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #10 (line in Coconut source)
 
 from prelude.base.types import Just  #12 (line in Coconut source)
 from prelude.base.types import nothing  #12 (line in Coconut source)
@@ -158,32 +163,32 @@ else:  # an event, where it starts and ends, and the parser after it  #65 (line 
 
 
 
-class _Parser(_coconut.typing.NamedTuple("_Parser", [("scanner", 'Scanner'), ("state", '_coconut.typing.Optional[_State]'), ("after", '_coconut.typing.Optional[(_coconut.typing.Tuple[_State, T.Any])]'), ("starts", '_coconut.typing.Optional[(_coconut.typing.Tuple[int, T.Any])]'), ("tags", 'frozendict[str, str]')])):  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-    __slots__ = ()  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-    _coconut_is_data = True  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-    __match_args__ = ('scanner', 'state', 'after', 'starts', 'tags')  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-    def __eq__(self, other):  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-    def __hash__(self):  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-    if not TYPE_CHECKING:  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        scanner: Scanner  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        state: _coconut.typing.Optional[_State]  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        after: _coconut.typing.Optional[(_coconut.typing.Tuple[_State, T.Any])]  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        starts: _coconut.typing.Optional[(_coconut.typing.Tuple[int, T.Any])]  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        tags: frozendict[str, str]  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (scanner, state, after, starts, tags,) = _coconut.data_field_getters(5)  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('scanner', 'state', 'after', 'starts', 'tags'))  # what the document's tag handles stand for  # where the collections around here start, for errors  # what comes after the nodes that this one is in  # None at the end  #68 (line in Coconut source)
+class _Parser(_coconut.NamedTuple("_Parser", [("scanner", 'Scanner'), ("state", '_coconut.typing.Optional[_State]'), ("after", '_coconut.typing.Optional[(_coconut.typing.Tuple[_State, T.Any])]'), ("starts", '_coconut.typing.Optional[(_coconut.typing.Tuple[int, T.Any])]'), ("tags", 'frozendict[str, str]')])):  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+    __slots__ = ()  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+    _coconut_is_data = True  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+    __match_args__ = ('scanner', 'state', 'after', 'starts', 'tags')  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+    def __eq__(self, other):  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+    def __hash__(self):  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+    if not TYPE_CHECKING:  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        scanner: Scanner  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        state: _coconut.typing.Optional[_State]  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        after: _coconut.typing.Optional[(_coconut.typing.Tuple[_State, T.Any])]  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        starts: _coconut.typing.Optional[(_coconut.typing.Tuple[int, T.Any])]  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        tags: frozendict[str, str]  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (scanner, state, after, starts, tags,) = _coconut.data_field_getters(5)  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('scanner', 'state', 'after', 'starts', 'tags'))  # None at the end  # what comes after the nodes that this one is in  # where the collections around here start, for errors  # what the document's tag handles stand for  #68 (line in Coconut source)
 
 
 @_coconut_tco  #77 (line in Coconut source)
@@ -584,7 +589,7 @@ def _properties(  #242 (line in Coconut source)
                 _coconut_tre_check_0 = _properties is _coconut_recursive_func_2  #252 (line in Coconut source)
             except _coconut.NameError:  #252 (line in Coconut source)
                 _coconut_tre_check_0 = False  #252 (line in Coconut source)
-            if _coconut_tre_check_0:  #252 (line in Coconut source)
+            if not TYPE_CHECKING and _coconut_tre_check_0:  #252 (line in Coconut source)
                 (p, anchor, tag, end,) = (_peek(_skip(p)), name, tag, token.end,)  #252 (line in Coconut source)
                 continue  #252 (line in Coconut source)
             else:  #252 (line in Coconut source)
@@ -617,7 +622,7 @@ def _properties(  #242 (line in Coconut source)
                     _coconut_tre_check_0 = _properties is _coconut_recursive_func_2  #256 (line in Coconut source)
                 except _coconut.NameError:  #256 (line in Coconut source)
                     _coconut_tre_check_0 = False  #256 (line in Coconut source)
-                if _coconut_tre_check_0:  #256 (line in Coconut source)
+                if not TYPE_CHECKING and _coconut_tre_check_0:  #256 (line in Coconut source)
                     (p, anchor, tag, end,) = (  #256 (line in Coconut source)
                         _peek(_skip(p)), anchor, p.tags.get(handle, "") + suffix, token.end,)  #257 (line in Coconut source)
                     continue  #256 (line in Coconut source)
@@ -942,7 +947,7 @@ def _flow_item(p: _Parser) -> _Step:  #406 (line in Coconut source)
             if _coconut_match_temp_22 is not None:  #411 (line in Coconut source)
                 _coconut_case_match_check_9 = True  #411 (line in Coconut source)
         if _coconut_case_match_check_9 is True:  #411 (line in Coconut source)
-# [x: 1] is [{x: 1}]
+            # [x: 1] is [{x: 1}]
             return EventMappingStart(NoTag(), FlowMapping(), nothing), token.start, token.end, _skip(p)._replace(  #413 (line in Coconut source)
                 state=_pair_key)  #414 (line in Coconut source)
     if _coconut_case_match_check_9 is False:  #416 (line in Coconut source)

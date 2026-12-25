@@ -313,7 +313,10 @@ def test_properties():
         (C.hyphenateCharacter("~"), 'hyphenate-character:"~"'),
         (C.hyphenateCharacter(auto), "hyphenate-character:auto"),
         (C.hyphenateLimitChars(14, auto, auto), "hyphenate-limit-chars:14 auto auto"),
-        (C.textIndent(C.eachLine(C.hanging(C.indent(px(3))))), "text-indent:3px hanging each-line"),
+        (
+            C.textIndent(C.eachLine(C.hanging(C.indent(px(3))))),
+            "text-indent:3px hanging each-line",
+        ),
         (C.\content(C.stringContent('"')), 'content:"\\""'),
         (transitions([]), "transition:none"),
         (C.transitionDurations([1, C.ms(20)]), "transition-duration:1.0s,20.0ms"),
@@ -331,7 +334,9 @@ def test_prefixed_properties():
         (transition("color", 0.5, C.ease, 0), "transition:color 0.5s ease 0.0s"),
         (boxShadow(shadow(1, 2)), "box-shadow:1px 2px"),
         (
-            boxShadow(shadowWithBlur(em(2), em(1), 0), bsInset(bsColor(red, shadow(1, 2)))),
+            boxShadow(
+                shadowWithBlur(em(2), em(1), 0), bsInset(bsColor(red, shadow(1, 2)))
+            ),
             "box-shadow:2em 1em 0px,inset 1px 2px #ff0000",
         ),
         (C.transform(C.rotate(20)), "transform:rotate(20deg)"),
@@ -357,7 +362,10 @@ def test_prefixed_properties():
 
 def test_grid():
     cases: (Css; str)[] = [
-        (C.gridTemplateColumns([C.fr(1), px(20), auto]), "grid-template-columns:1fr 20px auto"),
+        (
+            C.gridTemplateColumns([C.fr(1), px(20), auto]),
+            "grid-template-columns:1fr 20px auto",
+        ),
         (gridArea("area"), "grid-area:area"),
         (gridArea(("a", 4), ("b", 2)), "grid-area:a 4 / b 2"),
         (gridArea(1, 3, 4), "grid-area:1 / 3 / 4"),

@@ -133,6 +133,7 @@ data Selector(steps: Step[]):
     newtype Selector
     -- what to find, inside of what, …, and how deep each has to be, if it matters
     """
+
     def __floordiv__(self, other: Selector | str) -> Selector = Selector(
         (*self.steps, *toSelector(other).steps)
     )
@@ -200,6 +201,7 @@ data Node(start: int, end: int, inside: T.Any, nested: bool):
     inside of it. If all of those were closed before what they're in was, it's
     nested.
     """
+
     def holds(self, other: Node) -> bool = (
         self.start < other.start and other.end < self.end
     )

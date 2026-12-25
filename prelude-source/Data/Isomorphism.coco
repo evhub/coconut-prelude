@@ -15,6 +15,7 @@ data Iso(embed: T.Any, project: T.Any):
     """
     data Iso k a b = Iso {embed :: k a b, project :: k b a}
     """
+
     def __andThen__(self, other: Iso) -> Iso = Iso(
         o(other.embed, self.embed), o(self.project, other.project)
     )

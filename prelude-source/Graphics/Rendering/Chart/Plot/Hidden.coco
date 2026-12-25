@@ -15,6 +15,7 @@ data PlotHidden[X, Y](x_values: X[] = (), y_values: Y[] = ()):
     """
     data PlotHidden x y = PlotHidden {_plot_hidden_x_values :: [x], _plot_hidden_y_values :: [y]}
     """
+
     def __toPlot__(self) -> Plot[X, Y] = Plot(
         _ => pure(()), [], (self.x_values, self.y_values)
     )

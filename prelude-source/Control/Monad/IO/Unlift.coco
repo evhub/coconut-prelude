@@ -137,10 +137,12 @@ def unlifted(func: (...) -> T.Any, *which: int) -> (...) -> T.Any:
     MonadUnliftIO, where which are the positions of the arguments that are
     actions, or functions that return actions: e.g. unlifted(timeout, 1).
     """
+
     @_wraps(func)
     def in_any_monad(*args) = withRunInIO(run => func(*(
         _run_arg(run, arg) if i in which else arg for i, arg in enumerate(args)
     )))
+
     return in_any_monad
 
 
@@ -151,11 +153,13 @@ def _run_unmasker(run: T.Any -> T.Any, body: T.Any -> T.Any) -> T.Any -> T.Any =
 
 def _with_unmask(func: (...) -> T.Any, at: int, *which: int) -> (...) -> T.Any:
     """unlifted, where the argument numbered at is a function that gets one that runs an action unmasked."""
+
     @_wraps(func)
     def in_any_monad(*args) = withRunInIO(run => func(*(
         _run_unmasker(run, arg) if i == at else _run_arg(run, arg) if i in which else arg
         for i, arg in enumerate(args)
     )))
+
     return in_any_monad
 
 

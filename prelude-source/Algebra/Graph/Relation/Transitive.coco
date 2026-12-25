@@ -21,6 +21,7 @@ data TransitiveRelation[A](related: Relation[A]) from Algebraic:
     """
     newtype TransitiveRelation a = TransitiveRelation {fromTransitive :: Relation a}
     """
+
     def __overlay__(self, other: T.Any) -> TransitiveRelation[A] = TransitiveRelation(
         overlay(self.related, other.related)
     )

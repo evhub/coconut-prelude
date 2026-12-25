@@ -209,6 +209,7 @@ union ChunkType:
         delimLength: int,
         delimSpec: FormattingSpec?,
     )
+
     data Parsed(parsed: T.Any)
     data AddAttributes(added: Attributes)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x48b8c414
+# __coconut_hash__ = 0x4259d06
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../../prelude-source/Numeric/AD/Newton.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -45,8 +45,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-2])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -59,8 +64,11 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if TYPE_CHECKING:
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+else:
+    from __coconut__ import *
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -90,6 +98,8 @@ if not TYPE_CHECKING:
 
 # Compiled Coconut: -----------------------------------------------------------
 
+if not TYPE_CHECKING and _coconut_sys.version_info < (3, 11):
+    BaseExceptionGroup, ExceptionGroup = _coconut.BaseExceptionGroup, _coconut.ExceptionGroup
 
 
 if TYPE_CHECKING:  #13 (line in Coconut source)
@@ -98,7 +108,7 @@ else:  #13 (line in Coconut source)
     try:  #13 (line in Coconut source)
         T = _coconut.typing  #13 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #13 (line in Coconut source)
 
 from prelude.base.classes import fmap  #15 (line in Coconut source)
 from prelude.base.classes import liftA2  #15 (line in Coconut source)
@@ -268,7 +278,7 @@ def _zipped(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: T.Any, ys
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zipped)  #102 (line in Coconut source)
 
 
-class _Descent(_coconut.typing.NamedTuple("_Descent", [("xs", '_coconut.typing.Any'), ("y", '_coconut.typing.Any'), ("slope", '_coconut.typing.Any'), ("rate", 'float'), ("steps", 'int')])):  #106 (line in Coconut source)
+class _Descent(_coconut.NamedTuple("_Descent", [("xs", '_coconut.typing.Any'), ("y", '_coconut.typing.Any'), ("slope", '_coconut.typing.Any'), ("rate", 'float'), ("steps", 'int')])):  #106 (line in Coconut source)
     """Where a descent is, what the function and its gradient are there, and how far it's going."""  #107 (line in Coconut source)
 
 
@@ -280,9 +290,9 @@ class _Descent(_coconut.typing.NamedTuple("_Descent", [("xs", '_coconut.typing.A
     def __rmul__(self, other): return _coconut.NotImplemented  #106 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #106 (line in Coconut source)
     def __eq__(self, other):  #106 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #106 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #106 (line in Coconut source)
     def __hash__(self):  #106 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #106 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #106 (line in Coconut source)
     if not TYPE_CHECKING:  #106 (line in Coconut source)
         xs: _coconut.typing.Any  #106 (line in Coconut source)
         y: _coconut.typing.Any  #106 (line in Coconut source)
@@ -553,7 +563,7 @@ if TYPE_CHECKING:  #239 (line in Coconut source)
 
         if _coconut.isinstance(constraints, _coconut.abc.Sequence) and _coconut.len(constraints) == 0:  #241 (line in Coconut source)
             return map((lambda ys: (func(ys), ys)), gradientDescent(func, xs))  #241 (line in Coconut source)
-# first look for a place that's allowed, by making how far the worst constraint is from it a variable
+        # first look for a place that's allowed, by making how far the worst constraint is from it a variable
         worst = 1 + max((constraint(xs) for constraint in constraints))  #244 (line in Coconut source)
         def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #245 (line in Coconut source)
             if TYPE_CHECKING:  #245 (line in Coconut source)
@@ -655,7 +665,7 @@ else:  #239 (line in Coconut source)
                 func = _coconut_match_set_name_func  #241 (line in Coconut source)
                 xs = _coconut_match_set_name_xs  #241 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_9, _coconut.str_like_types)):  #241 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _descend_within\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #241 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(func, [], xs)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #241 (line in Coconut source)
 
                 return map((lambda ys: (func(ys), ys)), gradientDescent(func, xs))  #241 (line in Coconut source)
 
@@ -763,6 +773,7 @@ else:  #239 (line in Coconut source)
 
 class _Slack(_coconut.collections.namedtuple("_Slack", ('slack', 'rest'))):  #256 (line in Coconut source)
     """Variables, and one more that says how much the constraints on them can be broken."""  #257 (line in Coconut source)
+
     __slots__ = ()  #256 (line in Coconut source)
     _coconut_is_data = True  #256 (line in Coconut source)
     __match_args__ = ('slack', 'rest')  #256 (line in Coconut source)
@@ -771,9 +782,9 @@ class _Slack(_coconut.collections.namedtuple("_Slack", ('slack', 'rest'))):  #25
     def __rmul__(self, other): return _coconut.NotImplemented  #256 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #256 (line in Coconut source)
     def __eq__(self, other):  #256 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #256 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #256 (line in Coconut source)
     def __hash__(self):  #256 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #256 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #256 (line in Coconut source)
     if not TYPE_CHECKING:  #256 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #256 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #256 (line in Coconut source)
@@ -783,129 +794,129 @@ class _Slack(_coconut.collections.namedtuple("_Slack", ('slack', 'rest'))):  #25
         if _coconut.namedtuple_fields_use_overrides: (slack, rest,) = _coconut.data_field_getters(2)  #256 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #256 (line in Coconut source)
 
-    def __fmap__(self, func: T.Any) -> _Slack:  #258 (line in Coconut source)
-        return _Slack(  #258 (line in Coconut source)
-            func(self.slack), fmap(func, self.rest))  #259 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> _Slack:  #259 (line in Coconut source)
+        return _Slack(  #259 (line in Coconut source)
+            func(self.slack), fmap(func, self.rest))  #260 (line in Coconut source)
 
 
-    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #262 (line in Coconut source)
-        return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (self.slack,), lambda: toList(self.rest))))  #262 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #263 (line in Coconut source)
+        return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (self.slack,), lambda: toList(self.rest))))  #263 (line in Coconut source)
 
 
-    @_coconut_tco  #264 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #264 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(_Slack, func(self.slack), traverse(func, self.rest))  #265 (line in Coconut source)
+    @_coconut_tco  #265 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #265 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(_Slack, func(self.slack), traverse(func, self.rest))  #266 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('slack', 'rest'))  #265 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('slack', 'rest'))  #266 (line in Coconut source)
 
-def _barriers(  #268 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any], T.Any],  #269 (line in Coconut source)
-    constraints: T.List[CC],  #270 (line in Coconut source)
-    xs: T.Any) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]:  #271 (line in Coconut source)
+def _barriers(  #269 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any], T.Any],  #270 (line in Coconut source)
+    constraints: T.List[CC],  #271 (line in Coconut source)
+    xs: T.Any) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]:  #272 (line in Coconut source)
     """
     Descends with a wall at the edge of each constraint, and then again from
     there with a steeper wall, and so on: what's found gets closer to the edge.
-    """  #276 (line in Coconut source)
+    """  #277 (line in Coconut source)
 
-    def walled(steepness: float) -> _coconut.typing.Callable[[T.Any], T.Any]:  #278 (line in Coconut source)
-        return lambda ys: reduce(  #279 (line in Coconut source)
-            (_coconut.operator.add),  #280 (line in Coconut source)
-            [_wall(steepness, constraint(ys)) for constraint in constraints],  #281 (line in Coconut source)
-            func(ys))  #282 (line in Coconut source)
+    def walled(steepness: float) -> _coconut.typing.Callable[[T.Any], T.Any]:  #279 (line in Coconut source)
+        return lambda ys: reduce(  #280 (line in Coconut source)
+            (_coconut.operator.add),  #281 (line in Coconut source)
+            [_wall(steepness, constraint(ys)) for constraint in constraints],  #282 (line in Coconut source)
+            func(ys))  #283 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(walled, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "T": lambda: T})  #278 (line in Coconut source)
-
-
-    def stage(at: (_coconut.typing.Tuple[T.List[T.Any], T.Any]), steepness: float) -> (_coconut.typing.Tuple[T.List[T.Any], T.Any]):  #285 (line in Coconut source)
-        _coconut_where_steps_0 = list(_coconut_iter_getitem(gradientDescent(walled(steepness), at[1]), _coconut.slice(None, 20)))  #287 (line in Coconut source)
-
-        return (_coconut_where_steps_0, _coconut_where_steps_0[-1] if _coconut_where_steps_0 else at[1])  #286 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(stage, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "float": lambda: float})  #285 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(walled, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut, "T": lambda: T})  #279 (line in Coconut source)
 
 
-    stages = scan(stage, [2.0**n for n in range(1, 65)], ([xs,], xs))  #289 (line in Coconut source)
-    return map((lambda ys: (func(ys), ys)), flatten(map(_coconut.operator.itemgetter((0)), stages)))  #290 (line in Coconut source)
+    def stage(at: (_coconut.typing.Tuple[T.List[T.Any], T.Any]), steepness: float) -> (_coconut.typing.Tuple[T.List[T.Any], T.Any]):  #286 (line in Coconut source)
+        _coconut_where_steps_0 = list(_coconut_iter_getitem(gradientDescent(walled(steepness), at[1]), _coconut.slice(None, 20)))  #288 (line in Coconut source)
+
+        return (_coconut_where_steps_0, _coconut_where_steps_0[-1] if _coconut_where_steps_0 else at[1])  #287 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(stage, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "float": lambda: float})  #286 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_barriers)  #268 (line in Coconut source)
+    stages = scan(stage, [2.0**n for n in range(1, 65)], ([xs,], xs))  #290 (line in Coconut source)
+    return map((lambda ys: (func(ys), ys)), flatten(map(_coconut.operator.itemgetter((0)), stages)))  #291 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #293 (line in Coconut source)
-    def _wall(steepness: float, x: T.Any) -> T.Any:  #293 (line in Coconut source)
-        """How much is added for a constraint, which is more the closer to 0 it is."""  #293 (line in Coconut source)
-
-        _coconut_case_x_0 = x  #296 (line in Coconut source)
-        if _coconut_case_x_0 >= 0 or isNaN(_coconut_case_x_0):  #296 (line in Coconut source)
-            return float("inf")  #296 (line in Coconut source)
-        _coconut_case_x_1 = _coconut_sentinel  #297 (line in Coconut source)
-        return -1 / steepness * log(-_coconut_case_x_1)  #297 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_barriers)  #269 (line in Coconut source)
 
 
-else:  #293 (line in Coconut source)
-    @_coconut_match_params('0 steepness, x', {"steepness": 'float', "x": 'T.Any', "return": 'T.Any'})  #293 (line in Coconut source)
-    def _wall(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #293 (line in Coconut source)
-        """How much is added for a constraint, which is more the closer to 0 it is."""  #293 (line in Coconut source)
+if TYPE_CHECKING:  #294 (line in Coconut source)
+    def _wall(steepness: float, x: T.Any) -> T.Any:  #294 (line in Coconut source)
+        """How much is added for a constraint, which is more the closer to 0 it is."""  #294 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #293 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #293 (line in Coconut source)
+        _coconut_case_x_0 = x  #297 (line in Coconut source)
+        if _coconut_case_x_0 >= 0 or isNaN(_coconut_case_x_0):  #297 (line in Coconut source)
+            return float("inf")  #297 (line in Coconut source)
+        _coconut_case_x_1 = _coconut_sentinel  #298 (line in Coconut source)
+        return -1 / steepness * log(-_coconut_case_x_1)  #298 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #293 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #293 (line in Coconut source)
-        if not _coconut_match_check_2:  #296 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #296 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #296 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #296 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_14  #296 (line in Coconut source)
-                if not _coconut_match_kwargs:  #296 (line in Coconut source)
-                    _coconut_match_check_2 = True  #296 (line in Coconut source)
-            if _coconut_match_check_2:  #296 (line in Coconut source)
-                x = _coconut_match_set_name_x  #296 (line in Coconut source)
-                if x >= 0 or isNaN(x):  #296 (line in Coconut source)
 
-                    return float("inf")  #296 (line in Coconut source)
-                else:  #296 (line in Coconut source)
-                    _coconut_match_check_2 = False  #296 (line in Coconut source)
+else:  #294 (line in Coconut source)
+    @_coconut_match_params('0 steepness, x', {"steepness": 'float', "x": 'T.Any', "return": 'T.Any'})  #294 (line in Coconut source)
+    def _wall(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #294 (line in Coconut source)
+        """How much is added for a constraint, which is more the closer to 0 it is."""  #294 (line in Coconut source)
 
+        _coconut_match_check_2 = False  # type: _coconut.bool  #294 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #294 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #294 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #294 (line in Coconut source)
         if not _coconut_match_check_2:  #297 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #297 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("steepness" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #297 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("steepness")  #297 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #297 (line in Coconut source)
-                _coconut_match_set_name_steepness = _coconut_match_temp_15  #297 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_16  #297 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #297 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #297 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #297 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_14  #297 (line in Coconut source)
                 if not _coconut_match_kwargs:  #297 (line in Coconut source)
                     _coconut_match_check_2 = True  #297 (line in Coconut source)
             if _coconut_match_check_2:  #297 (line in Coconut source)
-                steepness = _coconut_match_set_name_steepness  #297 (line in Coconut source)
                 x = _coconut_match_set_name_x  #297 (line in Coconut source)
+                if x >= 0 or isNaN(x):  #297 (line in Coconut source)
 
-                return -1 / steepness * log(-x)  #297 (line in Coconut source)
+                    return float("inf")  #297 (line in Coconut source)
+                else:  #297 (line in Coconut source)
+                    _coconut_match_check_2 = False  #297 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #298 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #298 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("steepness" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #298 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("steepness")  #298 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #298 (line in Coconut source)
+                _coconut_match_set_name_steepness = _coconut_match_temp_15  #298 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_16  #298 (line in Coconut source)
+                if not _coconut_match_kwargs:  #298 (line in Coconut source)
+                    _coconut_match_check_2 = True  #298 (line in Coconut source)
+            if _coconut_match_check_2:  #298 (line in Coconut source)
+                steepness = _coconut_match_set_name_steepness  #298 (line in Coconut source)
+                x = _coconut_match_set_name_x  #298 (line in Coconut source)
+
+                return -1 / steepness * log(-x)  #298 (line in Coconut source)
 
 
 
-        if _coconut_match_check_2 is False:  #293 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _wall', _coconut_match_args, _coconut_match_kwargs)  #293 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #294 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _wall', _coconut_match_args, _coconut_match_kwargs)  #294 (line in Coconut source)
 
 
 
 
-__all__ = [  #300 (line in Coconut source)
-    "findZero",  #301 (line in Coconut source)
-    "findZeroNoEq",  #302 (line in Coconut source)
-    "inverse",  #303 (line in Coconut source)
-    "inverseNoEq",  #304 (line in Coconut source)
-    "fixedPoint",  #305 (line in Coconut source)
-    "fixedPointNoEq",  #306 (line in Coconut source)
-    "extremum",  #307 (line in Coconut source)
-    "extremumNoEq",  #308 (line in Coconut source)
-    "gradientDescent",  #309 (line in Coconut source)
-    "gradientAscent",  #310 (line in Coconut source)
-    "stochasticGradientDescent",  #311 (line in Coconut source)
-    "conjugateGradientDescent",  #312 (line in Coconut source)
-    "conjugateGradientAscent",  #313 (line in Coconut source)
-    "eval",  #314 (line in Coconut source)
-    "constrainedDescent",  #315 (line in Coconut source)
-    "CC"]  #316 (line in Coconut source)
+__all__ = [  #301 (line in Coconut source)
+    "findZero",  #302 (line in Coconut source)
+    "findZeroNoEq",  #303 (line in Coconut source)
+    "inverse",  #304 (line in Coconut source)
+    "inverseNoEq",  #305 (line in Coconut source)
+    "fixedPoint",  #306 (line in Coconut source)
+    "fixedPointNoEq",  #307 (line in Coconut source)
+    "extremum",  #308 (line in Coconut source)
+    "extremumNoEq",  #309 (line in Coconut source)
+    "gradientDescent",  #310 (line in Coconut source)
+    "gradientAscent",  #311 (line in Coconut source)
+    "stochasticGradientDescent",  #312 (line in Coconut source)
+    "conjugateGradientDescent",  #313 (line in Coconut source)
+    "conjugateGradientAscent",  #314 (line in Coconut source)
+    "eval",  #315 (line in Coconut source)
+    "constrainedDescent",  #316 (line in Coconut source)
+    "CC"]  #317 (line in Coconut source)

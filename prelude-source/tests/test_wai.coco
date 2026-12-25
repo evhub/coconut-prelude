@@ -224,18 +224,31 @@ type _Respond = Response -> IO[ResponseReceived]
 
 def app(req: Request, respond: _Respond) -> IO[ResponseReceived] =
     match req.pathInfo:
-        case [] = respond(responseLBS(status200, [("Content-Type", "text/plain")], b"Hello!"))
-        case ["echo"] = consumeRequestBodyStrict(req) `bind` (body => respond(responseLBS(status200, [], body)))
+        case [] = respond(
+            responseLBS(status200, [("Content-Type", "text/plain")], b"Hello!")
+        )
+        case ["echo"] = consumeRequestBodyStrict(req) `bind` (
+            body => respond(responseLBS(status200, [], body))
+        )
         case ["show"] = respond(responseLBS(status200, [], b" ".join([
-            req.requestMethod, req.rawPathInfo, req.rawQueryString, *(b"%b=%b" % (k.original, v) for k, v in req.requestHeaders)
+            req.requestMethod,
+            req.rawPathInfo,
+            req.rawQueryString,
+            *(b"%b=%b" % (k.original, v) for k, v in req.requestHeaders),
         ])))
-        case ["long"] = respond(responseLBS(status200, [("Content-Type", "text/html")], b"long " * 1000))
+        case ["long"] = respond(
+            responseLBS(status200, [("Content-Type", "text/html")], b"long " * 1000)
+        )
         case ["stream"] = respond(responseStream(status200, [("Content-Type", "text/plain")], (write, flush) => (
             mapM_(n => write(b"%d," % n) `bind` ((_) => flush), range(5))
         )))
-        case ["cookie"] = respond(responseLBS(status200, [("Set-Cookie", "a=1; Path=/")], b""))
+        case ["cookie"] = respond(
+            responseLBS(status200, [("Set-Cookie", "a=1; Path=/")], b"")
+        )
         case ["ignore"] = respond(responseLBS(status200, [], b"ignored"))
-        case ["twice"] = respond(responseLBS(status200, [], b"1")) `bind` ((_) => respond(responseLBS(status200, [], b"2")))
+        case ["twice"] = respond(responseLBS(status200, [], b"1")) `bind` (
+            (_) => respond(responseLBS(status200, [], b"2"))
+        )
         case ["raw"] = respond(responseRaw((receive, send) => (
             receive `bind` (data => send(b"got " + data))
         ), responseLBS(status404, [], b"")))

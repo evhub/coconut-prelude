@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x77c66b24
+# __coconut_hash__ = 0xc51571d8
 
-# Compiled with Coconut version 3.4.0-post_dev44
+# Compiled with Coconut version 3.4.0-post_dev57
 # This file was compiled from ../../prelude-source/tests/test_semiring.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -35,8 +35,13 @@ if not TYPE_CHECKING:
             _coconut_sys.modules.pop('__coconut__', None)
             _coconut_sys.path.insert(0, _coconut_file_dir)
             _coconut_pop_path = True
-            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            # (pickling what the header defines needs the name that other processes can import it by)
+            _coconut_module_name = ".".join((__name__ if "__path__" in globals() else __name__.rpartition(".")[0]).split(".")[:-1])
+            if not _coconut_module_name:
+                _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+                if not (_coconut_module_name[:1].isalpha() and _coconut_module_name.replace("_", "").isalnum() and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py"))):
+                    _coconut_module_name = None
+            if _coconut_module_name:
                 _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
                 import __coconut__ as _coconut__coconut__
                 _coconut__coconut__.__name__ = _coconut_full_module_name
@@ -50,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -88,7 +93,7 @@ else:  #3 (line in Coconut source)
     try:  #3 (line in Coconut source)
         T = _coconut.typing  #3 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #3 (line in Coconut source)
 from decimal import Decimal  #4 (line in Coconut source)
 from fractions import Fraction  #5 (line in Coconut source)
 
@@ -242,135 +247,138 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(dot)  #134 (line in Coconut sou
 def closure(m: T.Any) -> T.Any:  #137 (line in Coconut source)
     """The star of a square matrix (the Floyd-Warshall-Kleene algorithm)."""  #138 (line in Coconut source)
     n = len(m)  #139 (line in Coconut source)
-    def step(a, k):  #140 (line in Coconut source)
-        return [[(plus)(a[i][j], ((times)((times)(a[i][k], star(a[k][k])), a[k][j])))  #142 (line in Coconut source)
-                for j in range(n)]  #143 (line in Coconut source)
-            for i in range(n)]  #145 (line in Coconut source)
 
-    done = reduce(step, range(n), m)  #147 (line in Coconut source)
-    return [  #148 (line in Coconut source)
-        [(plus)(done[i][j], (one if i == j else zero)) for j in range(n)] for i in range(n)]  #149 (line in Coconut source)
+    def step(a, k):  #141 (line in Coconut source)
+        return [[(plus)(a[i][j], ((times)((times)(a[i][k], star(a[k][k])), a[k][j])))  #143 (line in Coconut source)
+                for j in range(n)]  #144 (line in Coconut source)
+            for i in range(n)]  #146 (line in Coconut source)
+
+
+    done = reduce(step, range(n), m)  #149 (line in Coconut source)
+    return [  #150 (line in Coconut source)
+        [(plus)(done[i][j], (one if i == j else zero)) for j in range(n)] for i in range(n)]  #151 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(closure)  #137 (line in Coconut source)
 
 
-def test_paths() -> None:  #153 (line in Coconut source)
-    """One algorithm, in different semirings."""  #154 (line in Coconut source)
-    assert dot([2, 3], [4, 5]) == 23  #155 (line in Coconut source)
-    assert dot([True, False], [False, True]) is False  #156 (line in Coconut source)
-    costs = [Tropical(Sum(2)), Tropical(Sum(3))]  #157 (line in Coconut source)
-    assert dot(costs, [Tropical(Sum(4)), Tropical(Sum(5))]) == Tropical(Sum(6))  #158 (line in Coconut source)
-    edges = {(0, 1): 5, (1, 2): 1, (0, 2): 9, (2, 3): 2}  #159 (line in Coconut source)
-    graph = [  #160 (line in Coconut source)
-        [Tropical(Sum(edges[i, j])) if (i, j) in edges else Infinity() for j in range(4)]  #161 (line in Coconut source)
-        for i in range(4)]  #162 (line in Coconut source)
-    assert [(asTypeOf)(cost.x, Sum(0)) for cost in closure(graph)[0]] == [  #164 (line in Coconut source)
-        Sum(0), Sum(5), Sum(6), Sum(8)]  #165 (line in Coconut source)
-    assert closure([[(i, j) in edges for j in range(4)] for i in range(4)])[1] == [  #167 (line in Coconut source)
-        False, True, True, True]  #168 (line in Coconut source)
-    assert Tropical(Sum(9)) < Infinity() and Infinity(Maxima()) < Tropical(  #170 (line in Coconut source)
-        Sum(-9), Maxima())  #171 (line in Coconut source)
-    assert star(False) is True and aplus(False) is False  #173 (line in Coconut source)
-    assert star((True, Mod2(False))) == (True, Mod2(True))  #174 (line in Coconut source)
-    with pytest.raises(TypeError, match="no Star instance"):  #175 (line in Coconut source)
-        star(2)  #176 (line in Coconut source)
+def test_paths() -> None:  #155 (line in Coconut source)
+    """One algorithm, in different semirings."""  #156 (line in Coconut source)
+    assert dot([2, 3], [4, 5]) == 23  #157 (line in Coconut source)
+    assert dot([True, False], [False, True]) is False  #158 (line in Coconut source)
+    costs = [Tropical(Sum(2)), Tropical(Sum(3))]  #159 (line in Coconut source)
+    assert dot(costs, [Tropical(Sum(4)), Tropical(Sum(5))]) == Tropical(Sum(6))  #160 (line in Coconut source)
+    edges = {(0, 1): 5, (1, 2): 1, (0, 2): 9, (2, 3): 2}  #161 (line in Coconut source)
+    graph = [  #162 (line in Coconut source)
+        [Tropical(Sum(edges[i, j])) if (i, j) in edges else Infinity() for j in range(4)]  #163 (line in Coconut source)
+        for i in range(4)]  #164 (line in Coconut source)
+    assert [(asTypeOf)(cost.x, Sum(0)) for cost in closure(graph)[0]] == [  #166 (line in Coconut source)
+        Sum(0), Sum(5), Sum(6), Sum(8)]  #167 (line in Coconut source)
+    assert closure([[(i, j) in edges for j in range(4)] for i in range(4)])[1] == [  #169 (line in Coconut source)
+        False, True, True, True]  #170 (line in Coconut source)
+    assert Tropical(Sum(9)) < Infinity() and Infinity(Maxima()) < Tropical(  #172 (line in Coconut source)
+        Sum(-9), Maxima())  #173 (line in Coconut source)
+    assert star(False) is True and aplus(False) is False  #175 (line in Coconut source)
+    assert star((True, Mod2(False))) == (True, Mod2(True))  #176 (line in Coconut source)
+    with pytest.raises(TypeError, match="no Star instance"):  #177 (line in Coconut source)
+        star(2)  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_paths)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_paths)  #155 (line in Coconut source)
 
 
-class Gaussian(_coconut.typing.NamedTuple("Gaussian", [("re", 'int'), ("im", 'int')])):  #179 (line in Coconut source)
-    """A Gaussian integer, re + im*i."""  #180 (line in Coconut source)
-    __slots__ = ()  #179 (line in Coconut source)
-    _coconut_is_data = True  #179 (line in Coconut source)
-    __match_args__ = ('re', 'im')  #179 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #179 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #179 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #179 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #179 (line in Coconut source)
-    def __eq__(self, other):  #179 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #179 (line in Coconut source)
-    def __hash__(self):  #179 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #179 (line in Coconut source)
-    if not TYPE_CHECKING:  #179 (line in Coconut source)
-        re: int  #179 (line in Coconut source)
-        im: int  #179 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #179 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #179 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #179 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #179 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #179 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (re, im,) = _coconut.data_field_getters(2)  #179 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #179 (line in Coconut source)
+class Gaussian(_coconut.NamedTuple("Gaussian", [("re", 'int'), ("im", 'int')])):  #181 (line in Coconut source)
+    """A Gaussian integer, re + im*i."""  #182 (line in Coconut source)
 
-    def __plus__(self, other: Gaussian) -> Gaussian:  #181 (line in Coconut source)
-        return Gaussian(  #181 (line in Coconut source)
-            self.re + other.re, self.im + other.im)  #182 (line in Coconut source)
+    __slots__ = ()  #181 (line in Coconut source)
+    _coconut_is_data = True  #181 (line in Coconut source)
+    __match_args__ = ('re', 'im')  #181 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #181 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #181 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #181 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #181 (line in Coconut source)
+    def __eq__(self, other):  #181 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #181 (line in Coconut source)
+    def __hash__(self):  #181 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #181 (line in Coconut source)
+    if not TYPE_CHECKING:  #181 (line in Coconut source)
+        re: int  #181 (line in Coconut source)
+        im: int  #181 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #181 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #181 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #181 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #181 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #181 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (re, im,) = _coconut.data_field_getters(2)  #181 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #181 (line in Coconut source)
 
-
-    def __times__(self, other: Gaussian) -> Gaussian:  #185 (line in Coconut source)
-        return Gaussian(  #186 (line in Coconut source)
-            self.re * other.re - self.im * other.im,  #187 (line in Coconut source)
-            self.re * other.im + self.im * other.re)  #188 (line in Coconut source)
+    def __plus__(self, other: Gaussian) -> Gaussian:  #184 (line in Coconut source)
+        return Gaussian(  #184 (line in Coconut source)
+            self.re + other.re, self.im + other.im)  #185 (line in Coconut source)
 
 
-    @staticmethod  #191 (line in Coconut source)
-    def __fromNatural__(n: int) -> Gaussian:  #192 (line in Coconut source)
-        return Gaussian(n, 0)  #192 (line in Coconut source)
+    def __times__(self, other: Gaussian) -> Gaussian:  #188 (line in Coconut source)
+        return Gaussian(  #189 (line in Coconut source)
+            self.re * other.re - self.im * other.im,  #190 (line in Coconut source)
+            self.re * other.im + self.im * other.re)  #191 (line in Coconut source)
 
 
-    def __negate__(self) -> Gaussian:  #194 (line in Coconut source)
-        return Gaussian(-self.re, -self.im)  #194 (line in Coconut source)
+    @staticmethod  #194 (line in Coconut source)
+    def __fromNatural__(n: int) -> Gaussian:  #195 (line in Coconut source)
+        return Gaussian(n, 0)  #195 (line in Coconut source)
 
 
-    def __degree__(self) -> int:  #196 (line in Coconut source)
-        return self.re**2 + self.im**2  #196 (line in Coconut source)
+    def __negate__(self) -> Gaussian:  #197 (line in Coconut source)
+        return Gaussian(-self.re, -self.im)  #197 (line in Coconut source)
 
 
-    def __quotRem__(self, other: Gaussian) -> (_coconut.typing.Tuple[Gaussian, Gaussian]):  #198 (line in Coconut source)
-        n = other.__degree__()  #199 (line in Coconut source)
-        top = (times)(self, Gaussian(other.re, -other.im))  #200 (line in Coconut source)
-        q = Gaussian(round(Fraction(top.re, n)), round(Fraction(top.im, n)))  #201 (line in Coconut source)
-        return q, (minus)(self, ((times)(q, other)))  #202 (line in Coconut source)
+    def __degree__(self) -> int:  #199 (line in Coconut source)
+        return self.re**2 + self.im**2  #199 (line in Coconut source)
+
+
+    def __quotRem__(self, other: Gaussian) -> (_coconut.typing.Tuple[Gaussian, Gaussian]):  #201 (line in Coconut source)
+        n = other.__degree__()  #202 (line in Coconut source)
+        top = (times)(self, Gaussian(other.re, -other.im))  #203 (line in Coconut source)
+        q = Gaussian(round(Fraction(top.re, n)), round(Fraction(top.im, n)))  #204 (line in Coconut source)
+        return q, (minus)(self, ((times)(q, other)))  #205 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('re', 'im'))  #202 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('re', 'im'))  #205 (line in Coconut source)
 
-def test_euclidean() -> None:  #205 (line in Coconut source)
-    assert (E.gcd(12, 18), E.lcm(4, 6), E.quotRem(-7, 2), E.degree(-7)) == (  #206 (line in Coconut source)
-        6, 12, (-3, -1), 7)  #207 (line in Coconut source)
-    assert (E.divide(6, 3), E.divide(7, 3), E.coprime(4, 9), E.coprime(4, 6)) == (  #209 (line in Coconut source)
-        Just(2), nothing, True, False)  #210 (line in Coconut source)
-    g, s = E.gcdExt(240, 46)  #212 (line in Coconut source)
-    assert abs(g) == 2 and (g - s * 240) % 46 == 0  #213 (line in Coconut source)
-    assert (E.gcd(1.5, 2.5), E.quotRem(3.0, 2.0), E.divide(Fraction(1), Fraction(2))) == (  #214 (line in Coconut source)
-        1.0, (1.5, 0.0), Just(Fraction(1, 2)))  #215 (line in Coconut source)
-    a = Gaussian(5, 3)  #217 (line in Coconut source)
-    b = Gaussian(2, -8)  #218 (line in Coconut source)
-    common = E.gcd(a, b)  #219 (line in Coconut source)
-    assert E.degree(common) == 2 and E.divide(a, common) and E.divide(b, common)  #220 (line in Coconut source)
-    assert (times)(E.lcm(a, b), common) in [(times)((times)(  #221 (line in Coconut source)
-        a, b), unit)  #222 (line in Coconut source)
-        for unit in [Gaussian(1, 0), Gaussian(-1, 0), Gaussian(0, 1), Gaussian(0, -1)]]  #223 (line in Coconut source)
-    assert E.coprime(Gaussian(2, 1), Gaussian(2, -1)) and not E.coprime(a, b)  #225 (line in Coconut source)
-    with pytest.raises(ZeroDivisionError):  #226 (line in Coconut source)
-        E.quotRem(1, 0)  #227 (line in Coconut source)
-    with pytest.raises(ZeroDivisionError):  #228 (line in Coconut source)
-        E.quotRem(1.0, 0.0)  #229 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_euclidean)  #205 (line in Coconut source)
+def test_euclidean() -> None:  #208 (line in Coconut source)
+    assert (E.gcd(12, 18), E.lcm(4, 6), E.quotRem(-7, 2), E.degree(-7)) == (  #209 (line in Coconut source)
+        6, 12, (-3, -1), 7)  #210 (line in Coconut source)
+    assert (E.divide(6, 3), E.divide(7, 3), E.coprime(4, 9), E.coprime(4, 6)) == (  #212 (line in Coconut source)
+        Just(2), nothing, True, False)  #213 (line in Coconut source)
+    g, s = E.gcdExt(240, 46)  #215 (line in Coconut source)
+    assert abs(g) == 2 and (g - s * 240) % 46 == 0  #216 (line in Coconut source)
+    assert (E.gcd(1.5, 2.5), E.quotRem(3.0, 2.0), E.divide(Fraction(1), Fraction(2))) == (  #217 (line in Coconut source)
+        1.0, (1.5, 0.0), Just(Fraction(1, 2)))  #218 (line in Coconut source)
+    a = Gaussian(5, 3)  #220 (line in Coconut source)
+    b = Gaussian(2, -8)  #221 (line in Coconut source)
+    common = E.gcd(a, b)  #222 (line in Coconut source)
+    assert E.degree(common) == 2 and E.divide(a, common) and E.divide(b, common)  #223 (line in Coconut source)
+    assert (times)(E.lcm(a, b), common) in [(times)((times)(  #224 (line in Coconut source)
+        a, b), unit)  #225 (line in Coconut source)
+        for unit in [Gaussian(1, 0), Gaussian(-1, 0), Gaussian(0, 1), Gaussian(0, -1)]]  #226 (line in Coconut source)
+    assert E.coprime(Gaussian(2, 1), Gaussian(2, -1)) and not E.coprime(a, b)  #228 (line in Coconut source)
+    with pytest.raises(ZeroDivisionError):  #229 (line in Coconut source)
+        E.quotRem(1, 0)  #230 (line in Coconut source)
+    with pytest.raises(ZeroDivisionError):  #231 (line in Coconut source)
+        E.quotRem(1.0, 0.0)  #232 (line in Coconut source)
 
 
-def test_field_and_ordered() -> None:  #232 (line in Coconut source)
-    assert F.divide(3.0, 2.0) == 1.5  #233 (line in Coconut source)
-    assert F.recip(4.0) == 0.25  #234 (line in Coconut source)
-    assert (plus)(1.0, F.fromRational(Fraction(1, 4))) == 1.25  #235 (line in Coconut source)
-    assert F.divide(1 + 2j, 1j) == 2 - 1j  #236 (line in Coconut source)
-    assert [O.abs(x) for x in [-2, 0, 3]] == [2, 0, 3]  #237 (line in Coconut source)
-    assert [O.signum(x) for x in [-2.5, 0.0, 3.0]] == [-1.0, 0.0, 1.0]  #238 (line in Coconut source)
-    assert O.abs(O.Modular(Word8(200))) == O.Modular(Word8(200))  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_euclidean)  #208 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_field_and_ordered)  #232 (line in Coconut source)
+
+def test_field_and_ordered() -> None:  #235 (line in Coconut source)
+    assert F.divide(3.0, 2.0) == 1.5  #236 (line in Coconut source)
+    assert F.recip(4.0) == 0.25  #237 (line in Coconut source)
+    assert (plus)(1.0, F.fromRational(Fraction(1, 4))) == 1.25  #238 (line in Coconut source)
+    assert F.divide(1 + 2j, 1j) == 2 - 1j  #239 (line in Coconut source)
+    assert [O.abs(x) for x in [-2, 0, 3]] == [2, 0, 3]  #240 (line in Coconut source)
+    assert [O.signum(x) for x in [-2.5, 0.0, 3.0]] == [-1.0, 0.0, 1.0]  #241 (line in Coconut source)
+    assert O.abs(O.Modular(Word8(200))) == O.Modular(Word8(200))  #242 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_field_and_ordered)  #235 (line in Coconut source)
