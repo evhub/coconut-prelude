@@ -209,7 +209,9 @@ def _parse_color(text: str) -> Either[str, MaybeDefault[Color]]:
     match name:
         case "default":
             return Right(Default())
-        case "#" + digits if len(digits) == 6 and all(c in "0123456789abcdef" for c in digits):
+        case "#" + digits if len(digits) == 6 and all(
+            c in "0123456789abcdef" for c in digits
+        ):
             return Right(SetTo(rgbColor(*bytes.fromhex(digits))))
         case _:
             found = [color for color, other in _COLORS if other.lower() == name]

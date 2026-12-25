@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9c203b22
+# __coconut_hash__ = 0xbd51ce41
 
-# Compiled with Coconut version 3.4.0-post_dev57
+# Compiled with Coconut version 3.4.0-post_dev59
 # This file was compiled from ../../../../prelude-source/Numeric/Units/Dimensional/Dynamic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev59', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -374,81 +374,82 @@ def promoteQuantity(  #141 (line in Coconut source)
             _coconut_case_match_check_0 = True  #151 (line in Coconut source)
     if _coconut_case_match_check_0:  #151 (line in Coconut source)
         dim = _coconut_match_set_name_dim  #151 (line in Coconut source)
-    if _coconut_case_match_check_0 and not (quantity is not None and (isCompatibleWith)(quantity, dim)):  #151 (line in Coconut source)
+    if _coconut_case_match_check_0 and not ((  #151 (line in Coconut source)
+        quantity is not None and (isCompatibleWith)(quantity, dim))):  #152 (line in Coconut source)
         _coconut_case_match_check_0 = False  #151 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #151 (line in Coconut source)
         if TYPE_CHECKING:  #151 (line in Coconut source)
-            assert quantity is not None and (isCompatibleWith)(quantity, dim)  #151 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(T.cast(_coconut_typevar_Q_0, Quantity(quantity.value, dim)))  #152 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #153 (line in Coconut source)
-        return nothing  #154 (line in Coconut source)
+            assert (quantity is not None and (isCompatibleWith)(quantity, dim))  #152 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(T.cast(_coconut_typevar_Q_0, Quantity(quantity.value, dim)))  #154 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #155 (line in Coconut source)
+        return nothing  #156 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(promoteQuantity)  #141 (line in Coconut source)
 
 
-def demoteUnit(unit: Unit[T.Any]) -> AnyUnit:  #157 (line in Coconut source)
+def demoteUnit(unit: Unit[T.Any]) -> AnyUnit:  #159 (line in Coconut source)
     """
     demoteUnit :: KnownDimension d => Unit m d a -> AnyUnit
-    """  #160 (line in Coconut source)
-    return unit  #161 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return unit  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(demoteUnit)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(demoteUnit)  #159 (line in Coconut source)
 
 
-_coconut_typevar_U_0 = _coconut.typing.TypeVar("_coconut_typevar_U_0", infer_variance=True)  #164 (line in Coconut source)
+_coconut_typevar_U_0 = _coconut.typing.TypeVar("_coconut_typevar_U_0", infer_variance=True)  #166 (line in Coconut source)
 
-@_coconut_tco  #168 (line in Coconut source)
-def promoteUnit(tp: TypeForm[_coconut_typevar_U_0], unit: AnyUnit) -> Maybe[_coconut_typevar_U_0]:  #164 (line in Coconut source)
+@_coconut_tco  #170 (line in Coconut source)
+def promoteUnit(tp: TypeForm[_coconut_typevar_U_0], unit: AnyUnit) -> Maybe[_coconut_typevar_U_0]:  #166 (line in Coconut source)
     """
     promoteUnit :: KnownDimension d => AnyUnit -> Maybe (Unit NonMetric d ExactPi)
     -- as a unit of this type (such as Unit[DLength]), if that's its dimension
-    """  #168 (line in Coconut source)
-    if dynamicDimension(tp) == dynamicDimension(unit):  #169 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(T.cast(_coconut_typevar_U_0, unit))  #169 (line in Coconut source)
-    return nothing  #169 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    if dynamicDimension(tp) == dynamicDimension(unit):  #171 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(T.cast(_coconut_typevar_U_0, unit))  #171 (line in Coconut source)
+    return nothing  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(promoteUnit)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(promoteUnit)  #166 (line in Coconut source)
 
 
-def anyUnitName(unit: AnyUnit) -> UnitName:  #172 (line in Coconut source)
+def anyUnitName(unit: AnyUnit) -> UnitName:  #174 (line in Coconut source)
     """
     anyUnitName :: AnyUnit -> UnitName NonMetric
-    """  #175 (line in Coconut source)
-    return unit.name  #176 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    return unit.name  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyUnitName)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(anyUnitName)  #174 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #179 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #181 (line in Coconut source)
 
-@_coconut_tco  #183 (line in Coconut source)
-def howMany(x: _coconut.typing.Union[Quantity[T.Any, _coconut_typevar_A_3], DynQuantity[_coconut_typevar_A_3]], unit: AnyUnit) -> Maybe[_coconut_typevar_A_3]:  #179 (line in Coconut source)
+@_coconut_tco  #185 (line in Coconut source)
+def howMany(x: _coconut.typing.Union[Quantity[T.Any, _coconut_typevar_A_3], DynQuantity[_coconut_typevar_A_3]], unit: AnyUnit) -> Maybe[_coconut_typevar_A_3]:  #181 (line in Coconut source)
     """
     (/~) :: (Floating a, Promotable q) => q a -> AnyUnit -> Maybe a
     -- how many of the unit it is, if they have the same dimension
-    """  #183 (line in Coconut source)
-    quantity = x.quantity if (isinstance)(x, DynQuantity) else x  #184 (line in Coconut source)
-    if quantity is not None and (isCompatibleWith)(quantity, unit.dim):  #187 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(numberOf(quantity, unit))  #186 (line in Coconut source)
-    return nothing  #188 (line in Coconut source)
+    """  #185 (line in Coconut source)
+    quantity = x.quantity if (isinstance)(x, DynQuantity) else x  #186 (line in Coconut source)
+    if quantity is not None and (isCompatibleWith)(quantity, unit.dim):  #189 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(numberOf(quantity, unit))  #188 (line in Coconut source)
+    return nothing  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(howMany)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(howMany)  #181 (line in Coconut source)
 
 
-__all__ = [  #192 (line in Coconut source)
-    "AnyQuantity",  #193 (line in Coconut source)
-    "AnyUnit",  #194 (line in Coconut source)
-    "DynQuantity",  #195 (line in Coconut source)
-    "invalidQuantity",  #196 (line in Coconut source)
-    "polydimensionalZero",  #197 (line in Coconut source)
-    "demoteQuantity",  #198 (line in Coconut source)
-    "promoteQuantity",  #199 (line in Coconut source)
-    "demoteUnit",  #200 (line in Coconut source)
-    "promoteUnit",  #201 (line in Coconut source)
-    "anyUnitName",  #202 (line in Coconut source)
-    "howMany"]  #203 (line in Coconut source)
+__all__ = [  #194 (line in Coconut source)
+    "AnyQuantity",  #195 (line in Coconut source)
+    "AnyUnit",  #196 (line in Coconut source)
+    "DynQuantity",  #197 (line in Coconut source)
+    "invalidQuantity",  #198 (line in Coconut source)
+    "polydimensionalZero",  #199 (line in Coconut source)
+    "demoteQuantity",  #200 (line in Coconut source)
+    "promoteQuantity",  #201 (line in Coconut source)
+    "demoteUnit",  #202 (line in Coconut source)
+    "promoteUnit",  #203 (line in Coconut source)
+    "anyUnitName",  #204 (line in Coconut source)
+    "howMany"]  #205 (line in Coconut source)

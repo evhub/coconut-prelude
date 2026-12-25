@@ -82,7 +82,12 @@ case def _directive:
     case("map", rest):
         first, after = lex(rest)[0] if lex(rest) else ("", "")
         match [nothing, *_words(after)] if first == "_" else _words(rest):
-            case [term, sent `isinstance` str, key `isinstance` Key, modifiers `isinstance` (list, tuple)]:
+            case [
+                term,
+                sent `isinstance` str,
+                key `isinstance` Key,
+                modifiers `isinstance` (list, tuple),
+            ]:
                 return VtyUserConfig(configInputMap=((
                     Just(term) if term `isinstance` str else nothing,
                     sent.encode("latin-1", "ignore"),

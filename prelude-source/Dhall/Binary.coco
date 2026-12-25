@@ -323,13 +323,17 @@ def _labelled(label: int, parts: T.List[Term]) -> Expr:
             return NaturalLit(n)
         case (16, [int(n)]):
             return IntegerLit(n)
-        case (18, [*chunks, str(end)]) if len(chunks) % 2 == 0 and _are_labels(chunks[::2]):
+        case (18, [*chunks, str(end)]) if len(chunks) % 2 == 0 and _are_labels(
+            chunks[::2]
+        ):
             return TextLit(tuple(zip(chunks[::2], map(_expr, chunks[1::2]))), end)
         case (19, [tp]):
             return Assert(_expr(tp))
         case (24, [hash_, int(mode), int(kind), *rest]) if 0 <= mode < len(_MODES):
             return Embed(Import(_import_type(kind, rest), _hash(hash_), _MODES[mode]))
-        case (25, [*bindings, body]) if bindings and len(bindings) % 3 == 0 and _are_labels(bindings[::3]):
+        case (25, [*bindings, body]) if (
+            bindings and len(bindings) % 3 == 0 and _are_labels(bindings[::3])
+        ):
             return reduce(
                 (inner, binding) => Let(*binding, inner),
                 zip(
@@ -349,7 +353,10 @@ def _labelled(label: int, parts: T.List[Term]) -> Expr:
             return With(_expr(x), tuple(map(_component, [first, *others])), _expr(value))
         case (30, [int(year), int(month), int(day)]):
             return DateLiteral(year, month, day)
-        case (31, [int(hour), int(minute), TTagged(4, [int(exponent), int(mantissa)])]) if exponent <= 0:
+        case (
+            31,
+            [int(hour), int(minute), TTagged(4, [int(exponent), int(mantissa)])],
+        ) if exponent <= 0:
             digits = str(mantissa).zfill(-exponent + 1)
             whole, fraction = (
                 digits[: len(digits) + exponent], digits[len(digits) + exponent :]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x23038845
+# __coconut_hash__ = 0xc319a618
 
-# Compiled with Coconut version 3.4.0-post_dev57
+# Compiled with Coconut version 3.4.0-post_dev59
 # This file was compiled from ../../prelude-source/Pipes/Prelude.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev59', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -231,7 +231,7 @@ async def unfoldr(func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> P
             x = _coconut_match_set_name_x  #83 (line in Coconut source)
             new_s = _coconut_match_set_name_new_s  #83 (line in Coconut source)
         if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #83 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((x, new_s)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #83 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((x, new_s))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #83 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #83 (line in Coconut source)
             await yield_(x)  #84 (line in Coconut source)
             return unfoldr(func, new_s)  #85 (line in Coconut source)
@@ -864,7 +864,7 @@ async def zipWith(  #381 (line in Coconut source)
             x = _coconut_match_set_name_x  #392 (line in Coconut source)
             more_xs = _coconut_match_set_name_more_xs  #392 (line in Coconut source)
         if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_14, _coconut.str_like_types)):  #392 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((x, more_xs)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #392 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((x, more_xs))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #392 (line in Coconut source)
         if _coconut_case_match_check_2 is True:  #392 (line in Coconut source)
             _coconut_case_match_to_3 = await _next(ys)  #393 (line in Coconut source)
             _coconut_case_match_check_3 = False  # type: _coconut.bool  #394 (line in Coconut source)
@@ -900,7 +900,7 @@ async def zipWith(  #381 (line in Coconut source)
                     y = _coconut_match_set_name_y  #396 (line in Coconut source)
                     more_ys = _coconut_match_set_name_more_ys  #396 (line in Coconut source)
                 if _coconut_case_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_17, _coconut.str_like_types)):  #396 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((y, more_ys)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #396 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((y, more_ys))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #396 (line in Coconut source)
                 if _coconut_case_match_check_3 is True:  #396 (line in Coconut source)
                     await yield_(func(x, y))  #397 (line in Coconut source)
                     return zipWith(func, more_xs, more_ys)  #398 (line in Coconut source)

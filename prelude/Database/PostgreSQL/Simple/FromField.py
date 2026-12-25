@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x500c8e3e
+# __coconut_hash__ = 0x49babb38
 
-# Compiled with Coconut version 3.4.0-post_dev57
+# Compiled with Coconut version 3.4.0-post_dev59
 # This file was compiled from ../../../../prelude-source/Database/PostgreSQL/Simple/FromField.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev59', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1506,7 +1506,7 @@ def pgArrayFieldParser(parser: FieldParser[_coconut_typevar_A_4]) -> FieldParser
                     if (_coconut_match_temp_44 is not None) and (_coconut_match_temp_45 is not None):  #488 (line in Coconut source)
                         _coconut_case_match_check_0 = True  #488 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #488 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Array(_, _, _, _, _), Nothing()):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #488 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Array(_, _, _, _, _), Nothing())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #488 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #488 (line in Coconut source)
                 return returnError(UnexpectedNull, f, "", PGArray)  #489 (line in Coconut source)
             if _coconut_case_match_check_0 is False:  #490 (line in Coconut source)
@@ -1530,7 +1530,7 @@ def pgArrayFieldParser(parser: FieldParser[_coconut_typevar_A_4]) -> FieldParser
                     element = _coconut_match_set_name_element  #490 (line in Coconut source)
                     text = _coconut_match_set_name_text  #490 (line in Coconut source)
                 if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #490 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Array(_, _, _, _, element), Just(text)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #490 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Array(_, _, _, _, element), Just(text))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #490 (line in Coconut source)
                 if _coconut_case_match_check_0 is True:  #490 (line in Coconut source)
                     @_coconut_tco  #491 (line in Coconut source)
                     @_coconut_match_params('1 _coconut_match_arg_0')  #491 (line in Coconut source)
@@ -1599,7 +1599,7 @@ def pgArrayFieldParser(parser: FieldParser[_coconut_typevar_A_4]) -> FieldParser
                             if (_coconut_match_temp_44 is not None) and (_coconut_match_temp_45 is not None):  #488 (line in Coconut source)
                                 _coconut_case_match_check_0 = True  #488 (line in Coconut source)
                     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #488 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Array(_, _, _, _, _), Nothing()):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #488 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Array(_, _, _, _, _), Nothing())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #488 (line in Coconut source)
                     if _coconut_case_match_check_0 is True:  #488 (line in Coconut source)
                         return _coconut_tail_call_of(returnError)(UnexpectedNull, f, "", PGArray)  #489 (line in Coconut source)
                     if _coconut_case_match_check_0 is False:  #490 (line in Coconut source)
@@ -1623,7 +1623,7 @@ def pgArrayFieldParser(parser: FieldParser[_coconut_typevar_A_4]) -> FieldParser
                             element = _coconut_match_set_name_element  #490 (line in Coconut source)
                             text = _coconut_match_set_name_text  #490 (line in Coconut source)
                         if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #490 (line in Coconut source)
-                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Array(_, _, _, _, element), Just(text)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #490 (line in Coconut source)
+                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Array(_, _, _, _, element), Just(text))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #490 (line in Coconut source)
                         if _coconut_case_match_check_0 is True:  #490 (line in Coconut source)
                             @_coconut_tco  #491 (line in Coconut source)
                             @_coconut_match_params('1 _coconut_match_arg_0')  #491 (line in Coconut source)

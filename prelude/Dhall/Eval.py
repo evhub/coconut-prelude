@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xab8a088e
+# __coconut_hash__ = 0x77707e2f
 
-# Compiled with Coconut version 3.4.0-post_dev57
+# Compiled with Coconut version 3.4.0-post_dev59
 # This file was compiled from ../../prelude-source/Dhall/Eval.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev57', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev59', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -1932,7 +1932,7 @@ def vText_(chunks: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, Val])], 
         if _coconut_case_match_check_2:  #324 (line in Coconut source)
             inner = _coconut_match_set_name_inner  #324 (line in Coconut source)
         if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_126, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_126, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_126, _coconut.str_like_types)):  #324 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case TextLit((), inner):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #324 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case TextLit((), inner)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #324 (line in Coconut source)
         if _coconut_case_match_check_2 is True:  #324 (line in Coconut source)
             return (so_far, before + text + inner)  #325 (line in Coconut source)
         if _coconut_case_match_check_2 is False:  #326 (line in Coconut source)
@@ -1965,7 +1965,7 @@ def vText_(chunks: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, Val])], 
                 others = _coconut_match_set_name_others  #326 (line in Coconut source)
                 inner = _coconut_match_set_name_inner  #326 (line in Coconut source)
             if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_127[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_127[0], _coconut.list)) and (not _coconut.isinstance(_coconut_match_temp_127[0], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_temp_127[0], _coconut.str_like_types)) or not (_coconut.isinstance(_coconut_match_temp_129, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_129, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_129, _coconut.str_like_types)):  #326 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case TextLit(((first, y), *others), inner):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #326 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case TextLit(((first, y), *others), inner)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #326 (line in Coconut source)
             if _coconut_case_match_check_2 is True:  #326 (line in Coconut source)
                 return ((*so_far, (before + text + first, y), *others), inner)  #327 (line in Coconut source)
         if _coconut_case_match_check_2 is False:  #328 (line in Coconut source)
@@ -1991,7 +1991,7 @@ def vText_(chunks: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, Val])], 
     if _coconut_case_match_check_3:  #333 (line in Coconut source)
         x = _coconut_match_set_name_x  #333 (line in Coconut source)
     if _coconut_case_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_3, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_131, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_131, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_131, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_132, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_132, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_132, _coconut.str_like_types)):  #333 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case ((("", x),), ""):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #333 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case ((("", x),), "")\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #333 (line in Coconut source)
     if _coconut_case_match_check_3 is True:  #333 (line in Coconut source)
         return x  #334 (line in Coconut source)
     if _coconut_case_match_check_3 is False:  #335 (line in Coconut source)
@@ -2009,7 +2009,7 @@ def vText_(chunks: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, Val])], 
             parts = _coconut_match_set_name_parts  #335 (line in Coconut source)
             ending = _coconut_match_set_name_ending  #335 (line in Coconut source)
         if _coconut_case_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_3, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_3, _coconut.str_like_types)):  #335 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (parts, ending):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #335 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (parts, ending)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #335 (line in Coconut source)
         if _coconut_case_match_check_3 is True:  #335 (line in Coconut source)
             return _coconut_tail_call_of(TextLit)(parts, ending)  #336 (line in Coconut source)
 
@@ -3013,7 +3013,7 @@ def _replace(needle: Val, replacement: Val, haystack: Val) -> _coconut.typing.Op
                 if ((_coconut.isinstance(_coconut_match_temp_218, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_218, _coconut.list) or _coconut.isinstance(_coconut_match_temp_218, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_218) == 0):  #495 (line in Coconut source)
                     _coconut_case_match_check_4 = True  #495 (line in Coconut source)
     if _coconut_case_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_4, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_218, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_218, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_218, _coconut.str_like_types)):  #495 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (TextLit((), ""), _):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #495 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (TextLit((), ""), _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #495 (line in Coconut source)
     if _coconut_case_match_check_4 is True:  #495 (line in Coconut source)
         return haystack  #496 (line in Coconut source)
     if _coconut_case_match_check_4 is False:  #497 (line in Coconut source)
@@ -3040,7 +3040,7 @@ def _replace(needle: Val, replacement: Val, haystack: Val) -> _coconut.typing.Op
             old = _coconut_match_set_name_old  #497 (line in Coconut source)
             text = _coconut_match_set_name_text  #497 (line in Coconut source)
         if _coconut_case_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_4, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_4, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_223, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_223, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_223, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_224, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_224, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_224, _coconut.str_like_types)):  #497 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (TextLit((), old), TextLit((), text)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #497 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (TextLit((), old), TextLit((), text))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #497 (line in Coconut source)
         if _coconut_case_match_check_4 is True:  #497 (line in Coconut source)
             first, *others = text.split(old)  #498 (line in Coconut source)
             if others:  #504 (line in Coconut source)
@@ -3240,7 +3240,7 @@ def conv(x: Val, y: Val) -> bool:  #628 (line in Coconut source)
         b = _coconut_match_set_name_b  #636 (line in Coconut source)
         g = _coconut_match_set_name_g  #636 (line in Coconut source)
     if _coconut_case_match_check_5 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_5, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_5, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_5, _coconut.str_like_types)):  #636 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (VPi(_, a, f), VPi(_, b, g)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #636 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (VPi(_, a, f), VPi(_, b, g))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #636 (line in Coconut source)
     if _coconut_case_match_check_5 is True:  #636 (line in Coconut source)
         return conv(a, b) and (lambda new: conv(f(new), g(new)))(_new_variable())  #637 (line in Coconut source)
     if _coconut_case_match_check_5 is False:  #638 (line in Coconut source)
@@ -3261,7 +3261,7 @@ def conv(x: Val, y: Val) -> bool:  #628 (line in Coconut source)
             if _coconut_case_match_check_5:  #638 (line in Coconut source)
                 f = _coconut_match_set_name_f  #638 (line in Coconut source)
             if _coconut_case_match_check_5 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_5, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_5, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_5, _coconut.str_like_types)):  #638 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (VLam(_, _, f), _):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #638 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (VLam(_, _, f), _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #638 (line in Coconut source)
         if _coconut_case_match_check_5 is True:  #638 (line in Coconut source)
             return (lambda new: conv(f(new), vApp(y, new)))(_new_variable())  #639 (line in Coconut source)
     if _coconut_case_match_check_5 is False:  #640 (line in Coconut source)
@@ -3280,7 +3280,7 @@ def conv(x: Val, y: Val) -> bool:  #628 (line in Coconut source)
             if _coconut_case_match_check_5:  #640 (line in Coconut source)
                 g = _coconut_match_set_name_g  #640 (line in Coconut source)
             if _coconut_case_match_check_5 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_5, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_5, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_5, _coconut.str_like_types)):  #640 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, VLam(_, _, g)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #640 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, VLam(_, _, g))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #640 (line in Coconut source)
         if _coconut_case_match_check_5 is True:  #640 (line in Coconut source)
             return (lambda new: conv(vApp(x, new), g(new)))(_new_variable())  #641 (line in Coconut source)
     if _coconut_case_match_check_5 is False:  #642 (line in Coconut source)
@@ -3313,7 +3313,7 @@ def conv(x: Val, y: Val) -> bool:  #628 (line in Coconut source)
                 g = _coconut_match_set_name_g  #642 (line in Coconut source)
                 ys = _coconut_match_set_name_ys  #642 (line in Coconut source)
             if _coconut_case_match_check_5 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_5, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_5, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_5, _coconut.str_like_types)):  #642 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (VBuiltin(f, xs), VBuiltin(g, ys)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #642 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (VBuiltin(f, xs), VBuiltin(g, ys))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #642 (line in Coconut source)
         if _coconut_case_match_check_5 is True:  #642 (line in Coconut source)
             return f == g and len(xs) == len(ys) and all(map(conv, xs, ys))  #643 (line in Coconut source)
     if _coconut_case_match_check_5 is False:  #644 (line in Coconut source)
@@ -3341,7 +3341,7 @@ def conv(x: Val, y: Val) -> bool:  #628 (line in Coconut source)
                         _coconut_case_match_check_5 = True  #644 (line in Coconut source)
 
             if _coconut_case_match_check_5 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_5, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_5, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_5, _coconut.str_like_types)):  #644 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (class VVar() or class VBuiltin() or class VPi(), _):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #644 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (class VVar() or class VBuiltin() or class VPi(), _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #644 (line in Coconut source)
         if _coconut_case_match_check_5 is True:  #644 (line in Coconut source)
             return x == y  #645 (line in Coconut source)
     if _coconut_case_match_check_5 is False:  #646 (line in Coconut source)

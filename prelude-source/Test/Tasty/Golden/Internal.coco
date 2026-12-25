@@ -173,7 +173,9 @@ async def runGolden[A](test: Golden[A], options: OptionSet) -> IO[Result]:
             return pure(testFailed(displayException(err)))
         case Right(new):
             match await try_(test.golden):
-                case Left(FileNotFoundError()) if lookupOption(NoCreateFile, options).forbidden:
+                case Left(FileNotFoundError()) if lookupOption(
+                    NoCreateFile, options
+                ).forbidden:
                     return pure(
                         testFailed(
                             "Golden file does not exist; --no-create flag specified"

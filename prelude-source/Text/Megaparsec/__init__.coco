@@ -214,7 +214,18 @@ def _is_open(nodes: T.Any) -> bool:
             return _is_open((left, (right, rest)))
         case (_Map(p, _), rest):
             return _is_open((p, rest))
-        case ((_Many(p) | _Try(p) | _Label(p, _) | _LookAhead(p) | _NotFollowedBy(p) | _Observe(p) | _Watch(p, _)), rest):
+        case (
+            (
+                _Many(p)
+                | _Try(p)
+                | _Label(p, _)
+                | _LookAhead(p)
+                | _NotFollowedBy(p)
+                | _Observe(p)
+                | _Watch(p, _)
+            ),
+            rest,
+        ):
             return _is_open((p, rest))
         case _:
             return True

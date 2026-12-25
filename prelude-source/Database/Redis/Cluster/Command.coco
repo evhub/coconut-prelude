@@ -92,7 +92,13 @@ data CommandInfo(
         match r:
             # (newer servers say more after these)
             case MultiBulk(Just([
-                name, Integer(arity), flags, Integer(first), Integer(last), Integer(step), *_
+                name,
+                Integer(arity),
+                flags,
+                Integer(first),
+                Integer(last),
+                Integer(step),
+                *_,
             ])):
                 return decode(bytes, name) `bind` (known_name => (
                     decode(type Flag[], flags) |> fmap$(known_flags => CommandInfo(

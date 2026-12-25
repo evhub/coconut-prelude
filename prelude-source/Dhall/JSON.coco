@@ -185,7 +185,10 @@ def _nested(e: Expr, fields: T.Mapping[str, Expr]) -> Either[CompileError, Value
     """A record that says how to keep the name of a union's alternative, or one that only looks like it."""
     name, contents = _alternative(fields["contents"])
     match (fields["field"], fields["nesting"]):
-        case (TextLit((), field), App(Field(Union(ways), "Nested"), TextLit((), nested))) if name is not None and _is_nesting(ways):
+        case (
+            TextLit((), field),
+            App(Field(Union(ways), "Nested"), TextLit((), nested)),
+        ) if name is not None and _is_nesting(ways):
             value = _json(contents) if contents is not None else Right(Null())
             return value.__fmap__(x => Object(fd{field: String(name), nested: x}))
         case (TextLit((), field), way) if name is not None and _is_inline(way):

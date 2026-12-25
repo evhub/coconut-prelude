@@ -592,7 +592,9 @@ def _close_submenu(which: Traversal, path: T.List[int]) -> _Handled =
 @do
 async def _open_submenu(which: Traversal, path: T.List[int]) -> _Handled:
     match await preuse(_at_path(which, path)):
-        case Just(m) if m.menuSelectedIndex `isinstance` Just and _is_closed_menu(m.menuItems[m.menuSelectedIndex.x]):
+        case Just(m) if m.menuSelectedIndex `isinstance` Just and _is_closed_menu(
+            m.menuItems[m.menuSelectedIndex.x]
+        ):
             return _changing(
                 _at_path(which, path + [m.menuSelectedIndex.x]),
                 openMenu ..> _select_next,

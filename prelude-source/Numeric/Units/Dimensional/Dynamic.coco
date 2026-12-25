@@ -148,7 +148,9 @@ def promoteQuantity[Q](
     """
     quantity = x.quantity if x `isinstance` DynQuantity else x
     match dynamicDimension(tp):
-        case SomeDimension(dim) if quantity is not None and quantity `isCompatibleWith` dim:
+        case SomeDimension(dim) if (
+            quantity is not None and quantity `isCompatibleWith` dim
+        ):
             return Just(T.cast(Q, Quantity(quantity.value, dim)))
         case _:
             return nothing

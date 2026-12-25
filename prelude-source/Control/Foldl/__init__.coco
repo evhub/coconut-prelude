@@ -30,8 +30,8 @@ from prelude.System.Random import randomRIO
 
 
 # (this module defines its own versions of these)
-_map: T.Any = map
-_scan: T.Any = scan
+_map = map
+_scan = scan
 _list = list
 _dict = frozendict
 

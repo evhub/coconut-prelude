@@ -372,7 +372,9 @@ def _toggled(names: frozenset[str], name: str) -> frozenset[str] = names ^ {name
 async def _select_or_enter() -> _Action:
     browser: FileBrowser[T.Any] = await get
     match fileBrowserCursor(browser):
-        case Just(info) if not browser.fileBrowserSelectable(info) and selectDirectories(info):
+        case Just(info) if not browser.fileBrowserSelectable(info) and selectDirectories(
+            info
+        ):
             return put(await liftIO(setWorkingDirectory(info.fileInfoFilePath, browser)))
         case Just(info):
             return put(_selecting(_added, info, browser))

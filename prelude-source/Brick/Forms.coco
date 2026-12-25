@@ -529,7 +529,10 @@ async def handleFormEvent[S, E, N](
         case (MouseUp(name, _, _), _):
             await modify(setFormFocus$(name))
             return _handle_field(event, name)
-        case (VtyEvent(EvKey((KUp() or KDown() or KLeft() or KRight()) as key, ())), Just(name)):
+        case (
+            VtyEvent(EvKey((KUp() or KDown() or KLeft() or KRight()) as key, ())),
+            Just(name),
+        ):
             group = next((
                 _names(made)
                 for made in form.formFieldStates

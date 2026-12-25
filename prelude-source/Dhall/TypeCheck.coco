@@ -639,7 +639,9 @@ def _to_map(ctx: Context, e: Expr, x: Expr, annotation: Expr?) -> Val:
     match wanted:
         case None:
             raise TypeError_(e, "An empty ❰toMap❱ requires a type annotation")
-        case VBuiltin("List", (Record({"mapValue": tp, **_}),)) if conv(_map_type(tp), wanted):
+        case VBuiltin("List", (Record({"mapValue": tp, **_}),)) if conv(
+            _map_type(tp), wanted
+        ):
             return wanted
         case _:
             raise TypeError_(
