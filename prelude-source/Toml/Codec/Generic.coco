@@ -41,7 +41,7 @@ from prelude.Toml.Codec.BiMap.Conversion import (
     _Text,
     _TimeOfDay, _Word, _Word8, _ZonedTime,
 )
-import prelude.Toml.Codec.Combinator as Codecs
+from prelude.Toml.Codec import Combinator as Codecs
 from prelude.Toml.Codec.Di import dimap, dioptional
 from prelude.Toml.Codec.Types import Codec, TomlState, _read, _written
 from prelude.Toml.Type.Key import Key

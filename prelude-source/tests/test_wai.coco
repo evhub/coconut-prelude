@@ -121,7 +121,7 @@ from prelude.Network.Wai.Middleware.Gzip import (
     GzipSettings,
     defaultGzipSettings,
 )
-import prelude.Network.Wai.Middleware.Gzip as Gzip
+from prelude.Network.Wai.Middleware import Gzip
 from prelude.Network.Wai.Middleware.HealthCheckEndpoint import healthCheck
 from prelude.Network.Wai.Middleware.HttpAuth import (
     basicAuth,
@@ -129,7 +129,7 @@ from prelude.Network.Wai.Middleware.HttpAuth import (
     extractBearerAuth,
 )
 from prelude.Network.Wai.Middleware.Jsonp import jsonp
-import prelude.Network.Wai.Middleware.Local as Local
+from prelude.Network.Wai.Middleware import Local
 from prelude.Network.Wai.Middleware.MethodOverride import methodOverride
 from prelude.Network.Wai.Middleware.MethodOverridePost import methodOverridePost
 from prelude.Network.Wai.Middleware.RealIp import realIp
@@ -160,7 +160,7 @@ from prelude.Network.Wai.Middleware.Select import (
     selectMiddlewareOn,
     selectMiddlewareOnRawPathInfo,
 )
-import prelude.Network.Wai.Middleware.Static as Static
+from prelude.Network.Wai.Middleware import Static
 from prelude.Network.Wai.Middleware.Static import (
     addBase,
     hasSuffix,
@@ -171,7 +171,7 @@ from prelude.Network.Wai.Middleware.Static import (
 from prelude.Network.Wai.Middleware.Static import operator >->
 from prelude.Network.Wai.Middleware.StreamFile import streamFile
 from prelude.Network.Wai.Middleware.StripHeaders import stripHeader
-import prelude.Network.Wai.Middleware.Timeout as Timeout
+from prelude.Network.Wai.Middleware import Timeout
 from prelude.Network.Wai.Middleware.ValidateHeaders import (
     defaultValidateHeadersSettings,
     validateHeadersMiddleware,

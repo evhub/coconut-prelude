@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9851debf
+# __coconut_hash__ = 0x8938ff7b
 
 # Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Toml/Codec/Generic.coco by the Coconut compiler; edit that file rather than this one.
@@ -148,7 +148,7 @@ from prelude.Toml.Codec.BiMap.Conversion import _TimeOfDay  #30 (line in Coconut
 from prelude.Toml.Codec.BiMap.Conversion import _Word  #30 (line in Coconut source)
 from prelude.Toml.Codec.BiMap.Conversion import _Word8  #30 (line in Coconut source)
 from prelude.Toml.Codec.BiMap.Conversion import _ZonedTime  #30 (line in Coconut source)
-import prelude.Toml.Codec.Combinator as Codecs  #44 (line in Coconut source)
+from prelude.Toml.Codec import Combinator as Codecs  #44 (line in Coconut source)
 from prelude.Toml.Codec.Di import dimap  #45 (line in Coconut source)
 from prelude.Toml.Codec.Di import dioptional  #45 (line in Coconut source)
 from prelude.Toml.Codec.Types import Codec  #46 (line in Coconut source)
