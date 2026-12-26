@@ -534,7 +534,7 @@ def test_List_operations() -> None:
     assert last([1, 2, 3]) == 3
     assert tail([1, 2, 3]) == [2, 3]
     assert init([1, 2, 3]) == [1, 2]
-    assert [1, 2, 3] !! 1 == 2 == (|1, 2, 3|) `at` 1
+    assert [1, 2, 3] !! 1 == 2 == (| 1, 2, 3 |) `at` 1
     assert reverse([1, 2, 3]) == [3, 2, 1]
     assert reverse("abc") == "cba"
 
@@ -632,7 +632,7 @@ def test_Show() -> None:
     assert show(pure(1)) == "pure 1"
     assert shows(3)("abc") == "3abc"
     assert showList([1])("abc") == "[1]abc"
-    assert showList((|1, 2|))("") == "[1,2]"
+    assert showList((| 1, 2 |))("") == "[1,2]"
     assert showString("abc")("def") == "abcdef"
     assert showChar("a")("bcd") == "abcd"
     assert showParen(True, showString("abc"))("def") == "(abc)def"

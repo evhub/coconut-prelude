@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd3f0d837
+# __coconut_hash__ = 0xa49bf56b
 
-# Compiled with Coconut version 3.4.0-post_dev59
+# Compiled with Coconut version 3.4.0-post_dev75
 # This file was compiled from ../../../../prelude-source/Text/XML/Stream/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev59', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -62,7 +62,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -1028,7 +1028,7 @@ if TYPE_CHECKING:  #426 (line in Coconut source)
             return (entities, outer, [EventEndElement(_to_name(False, _coconut_case_level_1, _coconut_case_name_1)),])  #460 (line in Coconut source)
         if _coconut.isinstance(token, TokenContent) and _coconut.isinstance(token.content, ContentEntity) and _coconut.bool():  #461 (line in Coconut source)
             _coconut_case_token_1 = _coconut_sentinel  #461 (line in Coconut source)
-            _coconut_case_name_2 = _coconut.fields_of(ContentEntity)(token.content)[0]  #461 (line in Coconut source)
+            _coconut_case_name_2 = _coconut.data_fields_tuple(_coconut.fields_of(ContentEntity)(token.content))[0]  #461 (line in Coconut source)
             expanded = _expand(settings, entities, [_coconut_case_token_1,]) if _coconut_case_name_2 in entities else None  #462 (line in Coconut source)
             if expanded is None:  #463 (line in Coconut source)
                 return (entities, levels, [EventContent(_coconut_case_token_1.content),])  #464 (line in Coconut source)
@@ -1584,10 +1584,10 @@ if TYPE_CHECKING:  #694 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, ContentText, 'ContentText', 1)  # type: _coconut_matched_fields  #696 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, ContentEntity, 'ContentEntity', 1)  # type: _coconut_matched_fields  #697 (line in Coconut source)
         if _coconut.isinstance(content, ContentText):  #696 (line in Coconut source)
-            text = _coconut.fields_of(ContentText)(content)[0]  #696 (line in Coconut source)
+            text = _coconut.data_fields_tuple(_coconut.fields_of(ContentText)(content))[0]  #696 (line in Coconut source)
             return text.translate(escapes)  #696 (line in Coconut source)
         if _coconut.isinstance(content, ContentEntity):  #697 (line in Coconut source)
-            name = _coconut.fields_of(ContentEntity)(content)[0]  #697 (line in Coconut source)
+            name = _coconut.data_fields_tuple(_coconut.fields_of(ContentEntity)(content))[0]  #697 (line in Coconut source)
             return f"&{name};"  #697 (line in Coconut source)
 
 
@@ -1680,8 +1680,8 @@ if TYPE_CHECKING:  #700 (line in Coconut source)
             _coconut_case_text_3 = token.text  #712 (line in Coconut source)
             return f"<!--{_coconut_case_text_3}-->"  #712 (line in Coconut source)
         if _coconut.isinstance(token, TokenInstruction) and _coconut.isinstance(token.instruction, Instruction) and _coconut.bool():  #713 (line in Coconut source)
-            target = _coconut.fields_of(Instruction)(token.instruction)[0]  #713 (line in Coconut source)
-            _coconut_case_text_4 = _coconut.fields_of(Instruction)(token.instruction)[1]  #713 (line in Coconut source)
+            target = _coconut.data_fields_tuple(_coconut.fields_of(Instruction)(token.instruction))[0]  #713 (line in Coconut source)
+            _coconut_case_text_4 = _coconut.data_fields_tuple(_coconut.fields_of(Instruction)(token.instruction))[1]  #713 (line in Coconut source)
             return f"<?{target} {_coconut_case_text_4}?>"  #713 (line in Coconut source)
         if _coconut.isinstance(token, TokenDoctype):  #714 (line in Coconut source)
             _coconut_case_name_6 = token.name  #714 (line in Coconut source)
@@ -1853,11 +1853,11 @@ if TYPE_CHECKING:  #722 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, SystemID, 'SystemID', 1)  # type: _coconut_matched_fields  #724 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, PublicID, 'PublicID', 2)  # type: _coconut_matched_fields  #725 (line in Coconut source)
         if _coconut.isinstance(external, SystemID):  #724 (line in Coconut source)
-            _coconut_case_uri_0 = _coconut.fields_of(SystemID)(external)[0]  #724 (line in Coconut source)
+            _coconut_case_uri_0 = _coconut.data_fields_tuple(_coconut.fields_of(SystemID)(external))[0]  #724 (line in Coconut source)
             return f' SYSTEM "{_coconut_case_uri_0}"'  #724 (line in Coconut source)
         if _coconut.isinstance(external, PublicID):  #725 (line in Coconut source)
-            public = _coconut.fields_of(PublicID)(external)[0]  #725 (line in Coconut source)
-            _coconut_case_uri_1 = _coconut.fields_of(PublicID)(external)[1]  #725 (line in Coconut source)
+            public = _coconut.data_fields_tuple(_coconut.fields_of(PublicID)(external))[0]  #725 (line in Coconut source)
+            _coconut_case_uri_1 = _coconut.data_fields_tuple(_coconut.fields_of(PublicID)(external))[1]  #725 (line in Coconut source)
             return f' PUBLIC "{public}" "{_coconut_case_uri_1}"'  #725 (line in Coconut source)
 
 
@@ -1984,7 +1984,7 @@ if TYPE_CHECKING:  #760 (line in Coconut source)
             _coconut_case_event_0 = event  #770 (line in Coconut source)
             return (state._replace(beginning=_coconut_case_event_0), [])  #770 (line in Coconut source)
         if _coconut.isinstance(event, EventContent):  #771 (line in Coconut source)
-            content = _coconut.fields_of(EventContent)(event)[0]  #771 (line in Coconut source)
+            content = _coconut.data_fields_tuple(_coconut.fields_of(EventContent)(event))[0]  #771 (line in Coconut source)
             _coconut_where_token_0 = (  #772 (line in Coconut source)
                 TokenCDATA(content[0])  #773 (line in Coconut source)
                 if settings.rsUseCDATA(content)  #774 (line in Coconut source)
@@ -1992,23 +1992,23 @@ if TYPE_CHECKING:  #760 (line in Coconut source)
             return (state, [_render_token(_coconut_where_token_0),])  #771 (line in Coconut source)
 
         if _coconut.isinstance(event, EventEndElement):  #777 (line in Coconut source)
-            _coconut_case_name_7 = _coconut.fields_of(EventEndElement)(event)[0]  #777 (line in Coconut source)
+            _coconut_case_name_7 = _coconut.data_fields_tuple(_coconut.fields_of(EventEndElement)(event))[0]  #777 (line in Coconut source)
             level, outer = state.levels or (_top, ())  #778 (line in Coconut source)
             return (  #779 (line in Coconut source)
                 _Writing(outer, state.depth - 1, None),  #780 (line in Coconut source)
                 [_render_token(TokenEndElement(_from_name(level, _coconut_case_name_7))),])  #781 (line in Coconut source)
         if _coconut.isinstance(event, EventComment):  #783 (line in Coconut source)
-            _coconut_case_text_5 = _coconut.fields_of(EventComment)(event)[0]  #783 (line in Coconut source)
+            _coconut_case_text_5 = _coconut.data_fields_tuple(_coconut.fields_of(EventComment)(event))[0]  #783 (line in Coconut source)
             return (state, [_render_token(TokenComment(_coconut_case_text_5)),])  #783 (line in Coconut source)
         if _coconut.isinstance(event, EventCDATA):  #784 (line in Coconut source)
-            _coconut_case_text_6 = _coconut.fields_of(EventCDATA)(event)[0]  #784 (line in Coconut source)
+            _coconut_case_text_6 = _coconut.data_fields_tuple(_coconut.fields_of(EventCDATA)(event))[0]  #784 (line in Coconut source)
             return (state, [_render_token(TokenCDATA(_coconut_case_text_6)),])  #784 (line in Coconut source)
         if _coconut.isinstance(event, EventInstruction):  #785 (line in Coconut source)
-            instruction = _coconut.fields_of(EventInstruction)(event)[0]  #785 (line in Coconut source)
+            instruction = _coconut.data_fields_tuple(_coconut.fields_of(EventInstruction)(event))[0]  #785 (line in Coconut source)
             return (state, [_render_token(TokenInstruction(instruction)),])  #786 (line in Coconut source)
         if _coconut.isinstance(event, EventBeginDoctype):  #788 (line in Coconut source)
-            _coconut_case_name_8 = _coconut.fields_of(EventBeginDoctype)(event)[0]  #788 (line in Coconut source)
-            external = _coconut.fields_of(EventBeginDoctype)(event)[1]  #788 (line in Coconut source)
+            _coconut_case_name_8 = _coconut.data_fields_tuple(_coconut.fields_of(EventBeginDoctype)(event))[0]  #788 (line in Coconut source)
+            external = _coconut.data_fields_tuple(_coconut.fields_of(EventBeginDoctype)(event))[1]  #788 (line in Coconut source)
             return (state, [_render_token(TokenDoctype(_coconut_case_name_8, external, [])),])  #789 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(EventBeginDocument, _coconut.typing.cast(EventBeginDocument, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #791 (line in Coconut source)
         if _coconut.is_instance(event, _coconut_case_instance_0):  #791 (line in Coconut source)
@@ -2385,7 +2385,7 @@ if TYPE_CHECKING:  #929 (line in Coconut source)
 
         _coconut_case_fields_15 = _coconut_match_fields(None, ContentText, 'ContentText', 1)  # type: _coconut_matched_fields  #932 (line in Coconut source)
         if _coconut.isinstance(content, ContentText):  #933 (line in Coconut source)
-            text = _coconut.fields_of(ContentText)(content)[0]  #933 (line in Coconut source)
+            text = _coconut.data_fields_tuple(_coconut.fields_of(ContentText)(content))[0]  #933 (line in Coconut source)
             return [EventContent(ContentText(words)) for words in [_words(text),] if words]  #933 (line in Coconut source)
         return [EventContent(content),]  #935 (line in Coconut source)
 
@@ -2445,12 +2445,12 @@ if TYPE_CHECKING:  #938 (line in Coconut source)
         _coconut_case_fields_17 = _coconut_match_fields(None, EventCDATA, 'EventCDATA', 1)  # type: _coconut_matched_fields  #943 (line in Coconut source)
         _coconut_case_fields_18 = _coconut_match_fields(None, EventEndElement, 'EventEndElement', 1)  # type: _coconut_matched_fields  #951 (line in Coconut source)
         if _coconut.isinstance(event, EventContent):  #940 (line in Coconut source)
-            _coconut_case_content_0 = _coconut.fields_of(EventContent)(event)[0]  #940 (line in Coconut source)
+            _coconut_case_content_0 = _coconut.data_fields_tuple(_coconut.fields_of(EventContent)(event))[0]  #940 (line in Coconut source)
             if state.beginning is None:  #940 (line in Coconut source)
                 return (state._replace(contents=(*state.contents, _coconut_case_content_0)), [])  #941 (line in Coconut source)
         if _coconut.isinstance(event, EventCDATA):  #943 (line in Coconut source)
             _coconut_case_state_0 = _coconut_sentinel  #943 (line in Coconut source)
-            text = _coconut.fields_of(EventCDATA)(event)[0]  #943 (line in Coconut source)
+            text = _coconut.data_fields_tuple(_coconut.fields_of(EventCDATA)(event))[0]  #943 (line in Coconut source)
             if _coconut_case_state_0.beginning is None:  #943 (line in Coconut source)
                 return (_coconut_case_state_0._replace(contents=(*_coconut_case_state_0.contents, ContentText(text))), [])  #944 (line in Coconut source)
         if state.contents:  #945 (line in Coconut source)
@@ -2639,7 +2639,7 @@ if TYPE_CHECKING:  #959 (line in Coconut source)
             _coconut_case_event_6 = event  #967 (line in Coconut source)
             return (_Layout(level), _indented(level, [_coconut_case_event_6,]))  #967 (line in Coconut source)
         if _coconut.isinstance(event, EventComment):  #969 (line in Coconut source)
-            text = _coconut.fields_of(EventComment)(event)[0]  #969 (line in Coconut source)
+            text = _coconut.data_fields_tuple(_coconut.fields_of(EventComment)(event))[0]  #969 (line in Coconut source)
             return (_Layout(level), _indented(level, [EventComment(f" {_words(text)} "),]))  #970 (line in Coconut source)
         _coconut_case_instance_1 = _coconut.instance_of(EventBeginDocument, _coconut.typing.cast(EventBeginDocument, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #972 (line in Coconut source)
         _coconut_case_instance_2 = _coconut.instance_of(EventEndDoctype, _coconut.typing.cast(EventEndDoctype, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #972 (line in Coconut source)

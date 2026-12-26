@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x85c14dcc
+# __coconut_hash__ = 0x70663ccd
 
-# Compiled with Coconut version 3.4.0-post_dev59
+# Compiled with Coconut version 3.4.0-post_dev75
 # This file was compiled from ../../../../prelude-source/Codec/Picture/Jpg/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev59', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -792,7 +792,7 @@ else:  #267 (line in Coconut source)
                 height = _coconut_match_set_name_height  #276 (line in Coconut source)
                 planes = _coconut_match_set_name_planes  #276 (line in Coconut source)
                 if _coconut_match_iterators_0 and not TYPE_CHECKING:  #276 (line in Coconut source)
-                    _coconut_match_iterators_0.finish()  #276 (line in Coconut source)
+                    _coconut_match_iterators_0.clear()  #276 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types)):  #276 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((_,), _, width, height, planes)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #276 (line in Coconut source)
 
@@ -816,7 +816,7 @@ else:  #267 (line in Coconut source)
                 height = _coconut_match_set_name_height  #277 (line in Coconut source)
                 planes = _coconut_match_set_name_planes  #277 (line in Coconut source)
                 if _coconut_match_iterators_0 and not TYPE_CHECKING:  #277 (line in Coconut source)
-                    _coconut_match_iterators_0.finish()  #277 (line in Coconut source)
+                    _coconut_match_iterators_0.clear()  #277 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_14, _coconut.str_like_types)):  #277 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case((_, _), _, width, height, planes)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #277 (line in Coconut source)
 
@@ -846,7 +846,7 @@ else:  #267 (line in Coconut source)
                 planes = _coconut_match_set_name_planes  #280 (line in Coconut source)
                 if len(names) == 3:  #280 (line in Coconut source)
                     if _coconut_match_iterators_0 and not TYPE_CHECKING:  #280 (line in Coconut source)
-                        _coconut_match_iterators_0.finish()  #280 (line in Coconut source)
+                        _coconut_match_iterators_0.clear()  #280 (line in Coconut source)
 
                     return _coconut_tail_call_of(Image)(  #281 (line in Coconut source)
                         width,  #282 (line in Coconut source)
@@ -859,10 +859,10 @@ else:  #267 (line in Coconut source)
         if not _coconut_match_check_1:  #287 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #287 (line in Coconut source)
             if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("width" not in _coconut_match_kwargs) and ("height" not in _coconut_match_kwargs):  #287 (line in Coconut source)
-                if (_coconut_match_args[1] == 2) and ((not TYPE_CHECKING and (_coconut.isinstance(_coconut_match_args[4], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[4], _coconut.list)) or _coconut.isinstance(_coconut_match_args[4], _coconut.abc.Iterable))):  #287 (line in Coconut source)
+                if (_coconut_match_args[1] == 2) and ((not TYPE_CHECKING and _coconut_type(_coconut_match_args[4]) in _coconut_iterable_types or _coconut.isinstance(_coconut_match_args[4], _coconut.abc.Iterable))):  #287 (line in Coconut source)
                     _coconut_match_set_name_width = _coconut_match_args[2]  #287 (line in Coconut source)
                     _coconut_match_set_name_height = _coconut_match_args[3]  #287 (line in Coconut source)
-                    _coconut_match_temp_23 = _coconut.list(_coconut_match_iterators_0.take(_coconut_match_args[4]))  #287 (line in Coconut source)
+                    _coconut_match_temp_23 = _coconut.list(_coconut_match_iterators_0.take(_coconut.iter(_coconut_match_args[4]), _coconut_match_args[4]))  #287 (line in Coconut source)
                     if _coconut.len(_coconut_match_temp_23) >= 1:  #287 (line in Coconut source)
                         _coconut_match_set_name_key = _coconut_match_temp_23[-1]  #287 (line in Coconut source)
                         _coconut_match_temp_24 = _coconut_match_temp_23[:-1]  #287 (line in Coconut source)
@@ -875,7 +875,7 @@ else:  #267 (line in Coconut source)
                 key = _coconut_match_set_name_key  #287 (line in Coconut source)
                 colors = _coconut_match_set_name_colors  #287 (line in Coconut source)
                 if _coconut_match_iterators_0 and not TYPE_CHECKING:  #287 (line in Coconut source)
-                    _coconut_match_iterators_0.finish()  #287 (line in Coconut source)
+                    _coconut_match_iterators_0.clear()  #287 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[4], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[4], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[4], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[4], _coconut.str_like_types))):  #287 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(_, 2, width, height, [*colors, key])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #287 (line in Coconut source)
 
@@ -908,7 +908,7 @@ else:  #267 (line in Coconut source)
                 planes = _coconut_match_set_name_planes  #294 (line in Coconut source)
                 if len(names) == 4:  #294 (line in Coconut source)
                     if _coconut_match_iterators_0 and not TYPE_CHECKING:  #294 (line in Coconut source)
-                        planes, = _coconut_match_iterators_0.finish(planes)  #294 (line in Coconut source)
+                        planes, = _coconut_match_iterators_0.finish((0,), planes)  #294 (line in Coconut source)
 
                     return _coconut_tail_call_of(Image)(  #294 (line in Coconut source)
                         width,  #295 (line in Coconut source)
@@ -926,7 +926,7 @@ else:  #267 (line in Coconut source)
                     _coconut_match_check_1 = True  #302 (line in Coconut source)
             if _coconut_match_check_1:  #302 (line in Coconut source)
                 if _coconut_match_iterators_0 and not TYPE_CHECKING:  #302 (line in Coconut source)
-                    _coconut_match_iterators_0.finish()  #302 (line in Coconut source)
+                    _coconut_match_iterators_0.clear()  #302 (line in Coconut source)
 
                 raise ImageError("Unknown color space")  #303 (line in Coconut source)
 

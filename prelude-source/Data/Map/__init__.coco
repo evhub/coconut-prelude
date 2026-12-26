@@ -180,7 +180,7 @@ def insert(k: T.Any, v: V, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
     """
     insert :: Ord k => k -> a -> Map k a -> Map k a
     """
-    _sorted_dict((|m.items(), [(k, v)]|) |> flatten)
+    _sorted_dict((| m.items(), [(k, v)] |) |> flatten)
 
 
 def insertWith(
@@ -433,7 +433,7 @@ def union(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, 
     union :: Ord k => Map k a -> Map k a -> Map k a
     -- left-biased
     """
-    _sorted_dict((|m2.items(), m1.items()|) |> flatten)
+    _sorted_dict((| m2.items(), m1.items() |) |> flatten)
 
 
 def unionWith(

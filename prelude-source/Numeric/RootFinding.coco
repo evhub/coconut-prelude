@@ -160,12 +160,12 @@ def riddersIterations(bracket: (float; float), func: float -> float) -> RiddersS
     low, high = sorted(bracket)
     f_low, f_high = func(low), func(high)
     if f_low == 0:
-        return (|RiddersRoot(low)|)
+        return (| RiddersRoot(low) |)
     elif f_high == 0:
-        return (|RiddersRoot(high)|)
+        return (| RiddersRoot(high) |)
     elif f_low * f_high > 0:
-        return (|RiddersNoBracket()|)
-    return (|RiddersInterval(low, high)|) :: _ridders_from(
+        return (| RiddersNoBracket() |)
+    return (| RiddersInterval(low, high) |) :: _ridders_from(
         func, low, f_low, high, f_high
     )
 
@@ -180,13 +180,13 @@ def _ridders_from(
     m = (a + b) / 2
     fm = func(m)
     if fm == 0:
-        return (|RiddersRoot(m)|)
+        return (| RiddersRoot(m) |)
     n = m - _math.copysign(1.0, fb - fa) * (b - a) * 0.5 * fm / _math.sqrt(
         fm * fm - fa * fb
     )
     fn = func(n)
     if fn == 0:
-        return (|RiddersRoot(n)|)
+        return (| RiddersRoot(n) |)
     inside = a < n < b
     x, fx, y, fy = (
         ((a, fa, m, fm) if fm * fa < 0 else (m, fm, b, fb)) if not inside
@@ -196,7 +196,7 @@ def _ridders_from(
         else (a, fa, n, fn) if fn * fa < 0
         else (n, fn, b, fb)
     )
-    return (|(RiddersInterval if inside else RiddersBisect)(x, y)|) :: _ridders_from(
+    return (| (RiddersInterval if inside else RiddersBisect)(x, y) |) :: _ridders_from(
         func, x, fx, y, fy
     )
 
@@ -259,11 +259,11 @@ def newtonRaphsonIterations(
     f_low, f_high = func(low)[0], func(high)[0]
     start = guess if low <= guess <= high or high <= guess <= low else (low + high) / 2
     if f_low == 0:
-        return (|NewtonRoot(low)|)
+        return (| NewtonRoot(low) |)
     elif f_high == 0:
-        return (|NewtonRoot(high)|)
+        return (| NewtonRoot(high) |)
     elif f_low * f_high > 0:
-        return (|NewtonNoBracket()|)
+        return (| NewtonNoBracket() |)
     return (
         _newton_from(func, high, start, low)
         if f_low > 0
@@ -280,12 +280,12 @@ def _newton_from(
     """Steps from x, where func is negative at a, and positive at b."""
     f, slope = func(x)
     if f == 0:
-        return (|NewtonRoot(x)|)
+        return (| NewtonRoot(x) |)
     new_a, new_b = (a, x) if f > 0 else (x, b)
     y = x - f / slope if slope != 0 else _math.nan
     if (y - a) * (y - b) < 0:
-        return (|NewtonMove(x, y)|) :: _newton_from(func, new_a, y, new_b)
-    return (|NewtonBisection(new_a, new_b)|) :: _newton_from(
+        return (| NewtonMove(x, y) |) :: _newton_from(func, new_a, y, new_b)
+    return (| NewtonBisection(new_a, new_b) |) :: _newton_from(
         func, new_a, (new_a + new_b) / 2, new_b
     )
 

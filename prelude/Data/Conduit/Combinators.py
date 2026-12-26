@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x98925325
+# __coconut_hash__ = 0x88bf1d0b
 
-# Compiled with Coconut version 3.4.0-post_dev59
+# Compiled with Coconut version 3.4.0-post_dev75
 # This file was compiled from ../../../prelude-source/Data/Conduit/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev59', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -69,10 +69,10 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 if TYPE_CHECKING:
-    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, MatchError, CoconutWarning, MYPY, enumerate, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -602,7 +602,7 @@ def _gather(func: _coconut.typing.Callable[[T.Any], T.Any], most: float, gathere
 
             _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #289 (line in Coconut source)
             if _coconut.isinstance(x, Just):  #289 (line in Coconut source)
-                _coconut_case_x_0 = _coconut.fields_of(Just)(x)[0]  #289 (line in Coconut source)
+                _coconut_case_x_0 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(x))[0]  #289 (line in Coconut source)
                 return _gather(func, most - 1, (_coconut_case_x_0, gathered))  #289 (line in Coconut source)
             return _gather(func, 0, gathered)  #290 (line in Coconut source)
 
@@ -1210,7 +1210,7 @@ def mapAccumWhileM(  #601 (line in Coconut source)
 
             _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #611 (line in Coconut source)
             if _coconut.isinstance(x, Just):  #611 (line in Coconut source)
-                _coconut_case_x_1 = _coconut.fields_of(Just)(x)[0]  #611 (line in Coconut source)
+                _coconut_case_x_1 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(x))[0]  #611 (line in Coconut source)
                 return _run(func(_coconut_case_x_1, state), _coconut_where_go_on_3)  #611 (line in Coconut source)
             return _Return(state)  #612 (line in Coconut source)
 
@@ -1261,7 +1261,7 @@ def mapAccumWhileM(  #601 (line in Coconut source)
                     pass  #614 (line in Coconut source)
                 elif _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #614 (line in Coconut source)
                     _coconut.match_unhandled(result)  #614 (line in Coconut source)
-                    _coconut_exhaustiveness_field_0 = _coconut.fields_of(Right)(result)[0]  #614 (line in Coconut source)
+                    _coconut_exhaustiveness_field_0 = _coconut.data_fields_tuple(_coconut.fields_of(Right)(result))[0]  #614 (line in Coconut source)
                     if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #614 (line in Coconut source)
                         pass  #614 (line in Coconut source)
                     else:  #614 (line in Coconut source)
@@ -1271,7 +1271,7 @@ def mapAccumWhileM(  #601 (line in Coconut source)
             _coconut_case_fields_2 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #616 (line in Coconut source)
             _coconut_case_fields_3 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #619 (line in Coconut source)
             if _coconut.isinstance(result, Right) and _coconut.bool():  #616 (line in Coconut source)
-                _coconut_case_item_2 = _coconut.fields_of(Right)(result)[0]  #616 (line in Coconut source)
+                _coconut_case_item_2 = _coconut.data_fields_tuple(_coconut.fields_of(Right)(result))[0]  #616 (line in Coconut source)
                 assert _coconut.isinstance(_coconut_case_item_2, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_2, (_coconut.str, _coconut.bytes))  #616 (line in Coconut source)
                 assert _coconut.len(_coconut_case_item_2) == 2  #616 (line in Coconut source)
                 new_state = _coconut_case_item_2[0]  # pyright: ignore[reportGeneralTypeIssues]  #616 (line in Coconut source)
@@ -1447,7 +1447,7 @@ def _filling_window(missing: int, window: T.List[T.Any]) -> _C:  #660 (line in C
 
             _coconut_case_fields_4 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #668 (line in Coconut source)
             if _coconut.isinstance(x, Just):  #668 (line in Coconut source)
-                _coconut_case_x_2 = _coconut.fields_of(Just)(x)[0]  #668 (line in Coconut source)
+                _coconut_case_x_2 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(x))[0]  #668 (line in Coconut source)
                 return _filling_window(missing - 1, window + [_coconut_case_x_2,])  #668 (line in Coconut source)
             return _Yield(window)  #669 (line in Coconut source)
 
@@ -1564,12 +1564,12 @@ def _collecting(size: int, found: int, pieces: T.Any) -> _C:  #711 (line in Coco
             _coconut_case_item_3 = x  #715 (line in Coconut source)
             if _coconut.bool():  #715 (line in Coconut source)
                 assert _coconut.isinstance(_coconut_case_item_3, Just)  #715 (line in Coconut source)
-                _coconut_case_x_3 = _coconut.fields_of(Just)(_coconut_case_item_3)[0]  #715 (line in Coconut source)
+                _coconut_case_x_3 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(_coconut_case_item_3))[0]  #715 (line in Coconut source)
                 if found + len(_coconut_case_x_3) < size:  #715 (line in Coconut source)
                     return _collecting(  #715 (line in Coconut source)
                         size, found + len(_coconut_case_x_3), (_coconut_case_x_3, pieces))  #716 (line in Coconut source)
             if _coconut.isinstance(x, Just):  #718 (line in Coconut source)
-                _coconut_case_x_4 = _coconut.fields_of(Just)(x)[0]  #718 (line in Coconut source)
+                _coconut_case_x_4 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(x))[0]  #718 (line in Coconut source)
                 return _chunking(size, _joined((_coconut_case_x_4, pieces)))  #718 (line in Coconut source)
             return leftover(_joined(pieces))  #719 (line in Coconut source)
 
@@ -1670,7 +1670,7 @@ def _splitting(pred: _coconut.typing.Callable[[T.Any], bool], pieces: T.Any, x: 
 
             _coconut_case_fields_7 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #745 (line in Coconut source)
             if _coconut.isinstance(more, Just):  #745 (line in Coconut source)
-                _coconut_case_more_0 = _coconut.fields_of(Just)(more)[0]  #745 (line in Coconut source)
+                _coconut_case_more_0 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(more))[0]  #745 (line in Coconut source)
                 return _splitting(pred, (x, pieces), _coconut_case_more_0)  #745 (line in Coconut source)
             return _yield_chunk(_joined((x, pieces)))  #746 (line in Coconut source)
 
@@ -1756,7 +1756,7 @@ def _decoding(decode: _coconut.typing.Callable[[bytes], Some]) -> Conduit[bytes,
 
             _coconut_case_fields_8 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #775 (line in Coconut source)
             if _coconut.isinstance(x, Just):  #775 (line in Coconut source)
-                bs = _coconut.fields_of(Just)(x)[0]  #775 (line in Coconut source)
+                bs = _coconut.data_fields_tuple(_coconut.fields_of(Just)(x))[0]  #775 (line in Coconut source)
                 @_coconut_tco  #775 (line in Coconut source)
                 @_coconut_match_params('1 _coconut_match_arg_0')  #775 (line in Coconut source)
                 def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #775 (line in Coconut source)
@@ -1946,7 +1946,7 @@ if TYPE_CHECKING:  #802 (line in Coconut source)
 
         _coconut_case_fields_9 = _coconut_match_fields(None, Chunk, 'Chunk', 1)  # type: _coconut_matched_fields  #804 (line in Coconut source)
         if _coconut.isinstance(x, Chunk):  #804 (line in Coconut source)
-            builder = _coconut.fields_of(Chunk)(x)[0]  #804 (line in Coconut source)
+            builder = _coconut.data_fields_tuple(_coconut.fields_of(Chunk)(x))[0]  #804 (line in Coconut source)
             return ((lambda chunks: fuse(_yield_chunk(toLazyByteString(builder)), chunks)))(  #805 (line in Coconut source)
                 map(Chunk))  #804 (line in Coconut source)
         flush = x  #807 (line in Coconut source)
@@ -2077,7 +2077,7 @@ def foldl(func: _coconut.typing.Callable[[_coconut_typevar_B_10, _coconut_typeva
 
             _coconut_case_fields_10 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #861 (line in Coconut source)
             if _coconut.isinstance(x, Just):  #861 (line in Coconut source)
-                _coconut_case_x_5 = _coconut.fields_of(Just)(x)[0]  #861 (line in Coconut source)
+                _coconut_case_x_5 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(x))[0]  #861 (line in Coconut source)
                 return foldl(func, func(acc, _coconut_case_x_5))  #861 (line in Coconut source)
             return _Return(acc)  #862 (line in Coconut source)
 
@@ -2221,7 +2221,7 @@ def foldWhile(  #913 (line in Coconut source)
 
             _coconut_case_fields_11 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #924 (line in Coconut source)
             if _coconut.isinstance(x, Just):  #924 (line in Coconut source)
-                _coconut_case_x_6 = _coconut.fields_of(Just)(x)[0]  #924 (line in Coconut source)
+                _coconut_case_x_6 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(x))[0]  #924 (line in Coconut source)
                 return ((lambda r: foldWhile(func, r.x) if (isinstance)(r, Right) else _Return(r)))(  #925 (line in Coconut source)
                     func(_coconut_case_x_6, state))  #924 (line in Coconut source)
             return _Return(Right(state))  #927 (line in Coconut source)
@@ -2283,7 +2283,7 @@ def foldM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], acc: T.Any) -> 
 
             _coconut_case_fields_12 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #937 (line in Coconut source)
             if _coconut.isinstance(x, Just):  #937 (line in Coconut source)
-                _coconut_case_x_7 = _coconut.fields_of(Just)(x)[0]  #937 (line in Coconut source)
+                _coconut_case_x_7 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(x))[0]  #937 (line in Coconut source)
                 return _run(func(acc, _coconut_case_x_7), _coconut_partial(foldM, func))  #937 (line in Coconut source)
             return _Return(acc)  #938 (line in Coconut source)
 
@@ -3042,7 +3042,7 @@ def mapAccumS(  #1338 (line in Coconut source)
 
                 _coconut_case_fields_13 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #1353 (line in Coconut source)
                 if _coconut.isinstance(x, Just):  #1353 (line in Coconut source)
-                    _coconut_case_x_8 = _coconut.fields_of(Just)(x)[0]  #1353 (line in Coconut source)
+                    _coconut_case_x_8 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(x))[0]  #1353 (line in Coconut source)
                     if TYPE_CHECKING:  #1353 (line in Coconut source)
                         _coconut_lambda_8 = (lambda _coconut_lambda_arg_0: ([(_coconut_where_go_0(rest2, s2)) for [rest2, s2] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #1353 (line in Coconut source)
                     else:  #1353 (line in Coconut source)

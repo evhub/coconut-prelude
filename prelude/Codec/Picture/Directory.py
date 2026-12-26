@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa1dba1b1
+# __coconut_hash__ = 0xa4a27e9d
 
-# Compiled with Coconut version 3.4.0-post_dev59
+# Compiled with Coconut version 3.4.0-post_dev75
 # This file was compiled from ../../../prelude-source/Codec/Picture/Directory.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev59', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -319,30 +319,30 @@ if TYPE_CHECKING:  #124 (line in Coconut source)
         _coconut_case_fields_8 = _coconut_match_fields(None, ExifNone, 'ExifNone', 0)  # type: _coconut_matched_fields  #135 (line in Coconut source)
         _coconut_case_fields_9 = _coconut_match_fields(None, ExifIFD, 'ExifIFD', 1)  # type: _coconut_matched_fields  #136 (line in Coconut source)
         if _coconut.isinstance(value, ExifString):  #127 (line in Coconut source)
-            text = _coconut.fields_of(ExifString)(value)[0]  #127 (line in Coconut source)
+            text = _coconut.data_fields_tuple(_coconut.fields_of(ExifString)(value))[0]  #127 (line in Coconut source)
             return (2, len(text) + 1, text + b"\0")  #127 (line in Coconut source)
         if _coconut.isinstance(value, ExifUndefined):  #128 (line in Coconut source)
-            contents = _coconut.fields_of(ExifUndefined)(value)[0]  #128 (line in Coconut source)
+            contents = _coconut.data_fields_tuple(_coconut.fields_of(ExifUndefined)(value))[0]  #128 (line in Coconut source)
             return (7, len(contents), contents)  #128 (line in Coconut source)
         if _coconut.isinstance(value, ExifShort):  #129 (line in Coconut source)
-            _coconut_case_n_0 = _coconut.fields_of(ExifShort)(value)[0]  #129 (line in Coconut source)
+            _coconut_case_n_0 = _coconut.data_fields_tuple(_coconut.fields_of(ExifShort)(value))[0]  #129 (line in Coconut source)
             return (3, 1, pack("<H", _coconut_case_n_0))  #129 (line in Coconut source)
         if _coconut.isinstance(value, ExifShorts):  #130 (line in Coconut source)
-            _coconut_case_ns_0 = _coconut.fields_of(ExifShorts)(value)[0]  #130 (line in Coconut source)
+            _coconut_case_ns_0 = _coconut.data_fields_tuple(_coconut.fields_of(ExifShorts)(value))[0]  #130 (line in Coconut source)
             return (3, len(_coconut_case_ns_0), pack(f"<{len(_coconut_case_ns_0)}H", *_coconut_case_ns_0))  #130 (line in Coconut source)
         if _coconut.isinstance(value, ExifLong):  #131 (line in Coconut source)
-            _coconut_case_n_1 = _coconut.fields_of(ExifLong)(value)[0]  #131 (line in Coconut source)
+            _coconut_case_n_1 = _coconut.data_fields_tuple(_coconut.fields_of(ExifLong)(value))[0]  #131 (line in Coconut source)
             return (4, 1, pack("<I", _coconut_case_n_1))  #131 (line in Coconut source)
         if _coconut.isinstance(value, ExifLongs):  #132 (line in Coconut source)
-            _coconut_case_ns_1 = _coconut.fields_of(ExifLongs)(value)[0]  #132 (line in Coconut source)
+            _coconut_case_ns_1 = _coconut.data_fields_tuple(_coconut.fields_of(ExifLongs)(value))[0]  #132 (line in Coconut source)
             return (4, len(_coconut_case_ns_1), pack(f"<{len(_coconut_case_ns_1)}I", *_coconut_case_ns_1))  #132 (line in Coconut source)
         if _coconut.isinstance(value, ExifRational):  #133 (line in Coconut source)
-            _coconut_case_over_0 = _coconut.fields_of(ExifRational)(value)[0]  #133 (line in Coconut source)
-            _coconut_case_under_0 = _coconut.fields_of(ExifRational)(value)[1]  #133 (line in Coconut source)
+            _coconut_case_over_0 = _coconut.data_fields_tuple(_coconut.fields_of(ExifRational)(value))[0]  #133 (line in Coconut source)
+            _coconut_case_under_0 = _coconut.data_fields_tuple(_coconut.fields_of(ExifRational)(value))[1]  #133 (line in Coconut source)
             return (5, 1, pack("<II", _coconut_case_over_0, _coconut_case_under_0))  #133 (line in Coconut source)
         if _coconut.isinstance(value, ExifSignedRational):  #134 (line in Coconut source)
-            _coconut_case_over_1 = _coconut.fields_of(ExifSignedRational)(value)[0]  #134 (line in Coconut source)
-            _coconut_case_under_1 = _coconut.fields_of(ExifSignedRational)(value)[1]  #134 (line in Coconut source)
+            _coconut_case_over_1 = _coconut.data_fields_tuple(_coconut.fields_of(ExifSignedRational)(value))[0]  #134 (line in Coconut source)
+            _coconut_case_under_1 = _coconut.data_fields_tuple(_coconut.fields_of(ExifSignedRational)(value))[1]  #134 (line in Coconut source)
             return (10, 1, pack("<ii", _coconut_case_over_1, _coconut_case_under_1))  #134 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(ExifNone, _coconut.typing.cast(ExifNone, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #135 (line in Coconut source)
         if _coconut.is_instance(value, _coconut_case_instance_0):  #135 (line in Coconut source)
@@ -609,14 +609,14 @@ if TYPE_CHECKING:  #185 (line in Coconut source)
         _coconut_case_fields_10 = _coconut_match_fields(None, ExifString, 'ExifString', 1)  # type: _coconut_matched_fields  #187 (line in Coconut source)
         _coconut_case_fields_11 = _coconut_match_fields(None, ExifIFD, 'ExifIFD', 1)  # type: _coconut_matched_fields  #190 (line in Coconut source)
         if _coconut.isinstance(value, ExifString):  #187 (line in Coconut source)
-            text = _coconut.fields_of(ExifString)(value)[0]  #187 (line in Coconut source)
+            text = _coconut.data_fields_tuple(_coconut.fields_of(ExifString)(value))[0]  #187 (line in Coconut source)
             if tag in _TEXTS:  #187 (line in Coconut source)
                 return Metadatas(  #187 (line in Coconut source)
                     {_TEXTS[tag]: text.decode("latin-1")})  #188 (line in Coconut source)
         if _coconut.isinstance(value  #191 (line in Coconut source)
             , ExifIFD) and _coconut.bool():  #190 (line in Coconut source)
-            entries = _coconut.fields_of(ExifIFD)(  #190 (line in Coconut source)
-                value)[0]  #191 (line in Coconut source)
+            entries = _coconut.data_fields_tuple(_coconut.fields_of(ExifIFD)(  #190 (line in Coconut source)
+                value))[0]  #191 (line in Coconut source)
             return Metadatas(  #190 (line in Coconut source)
                 {Exif(tag): value for tag, value in entries})  #191 (line in Coconut source)
         if tag in _KEPT or not (isinstance)(tag, ExifTag):  #195 (line in Coconut source)

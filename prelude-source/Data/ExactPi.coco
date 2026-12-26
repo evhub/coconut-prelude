@@ -336,9 +336,9 @@ def getRationalLimit(same: (float, float) -> bool, xs: Rational$[]) -> float =
 
 def _limit(same: T.Any, xs: T.Any) -> float:
     match xs:
-        case (|x, y|) :: rest:
-            return y if same(x, y) else _limit(same, (|y|) :: rest)
-        case (|x|) :: _:
+        case (| x, y |) :: rest:
+            return y if same(x, y) else _limit(same, (| y |) :: rest)
+        case (| x |) :: _:
             return x
         case _:
             raise ValueError("did not converge")

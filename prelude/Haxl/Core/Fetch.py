@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x835cf38a
+# __coconut_hash__ = 0x80b0c61d
 
-# Compiled with Coconut version 3.4.0-post_dev59
+# Compiled with Coconut version 3.4.0-post_dev75
 # This file was compiled from ../../../prelude-source/Haxl/Core/Fetch.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev59', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_match_iterators, _coconut_pattern_call_args, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -390,7 +390,7 @@ if TYPE_CHECKING:  #177 (line in Coconut source)
                 pass  #177 (line in Coconut source)
             elif _coconut.isinstance(fallback, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #177 (line in Coconut source)
                 _coconut.match_unhandled(fallback)  #177 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(fallback)[0]  #177 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(fallback))[0]  #177 (line in Coconut source)
                 if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(DataCacheLookup, 1)[0] or DataCacheLookup):  #177 (line in Coconut source)
                     pass  #177 (line in Coconut source)
                 else:  #177 (line in Coconut source)
@@ -401,9 +401,9 @@ if TYPE_CHECKING:  #177 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, DataCacheLookup, 'DataCacheLookup', 1)  # type: _coconut_matched_fields  #179 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #180 (line in Coconut source)
         if _coconut.isinstance(fallback, Just) and _coconut.bool():  #179 (line in Coconut source)
-            _coconut_case_item_0 = _coconut.fields_of(Just)(fallback)[0]  #179 (line in Coconut source)
+            _coconut_case_item_0 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(fallback))[0]  #179 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_0, DataCacheLookup)  #179 (line in Coconut source)
-            look = _coconut.fields_of(DataCacheLookup)(_coconut_case_item_0)[0]  #179 (line in Coconut source)
+            look = _coconut.data_fields_tuple(_coconut.fields_of(DataCacheLookup)(_coconut_case_item_0))[0]  #179 (line in Coconut source)
             return unIO(look(req))  #179 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #180 (line in Coconut source)
         if _coconut.is_instance(fallback, _coconut_case_instance_0):  #180 (line in Coconut source)
@@ -498,10 +498,10 @@ if TYPE_CHECKING:  #201 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, ThrowHaxl, 'ThrowHaxl', 2)  # type: _coconut_matched_fields  #204 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, ThrowIO, 'ThrowIO', 1)  # type: _coconut_matched_fields  #205 (line in Coconut source)
         if _coconut.isinstance(result, ThrowHaxl):  #204 (line in Coconut source)
-            _coconut_case_exc_0 = _coconut.fields_of(ThrowHaxl)(result)[0]  #204 (line in Coconut source)
+            _coconut_case_exc_0 = _coconut.data_fields_tuple(_coconut.fields_of(ThrowHaxl)(result))[0]  #204 (line in Coconut source)
             return _failureCount(e, req, Left(_coconut_case_exc_0))  #204 (line in Coconut source)
         if _coconut.isinstance(result, ThrowIO):  #205 (line in Coconut source)
-            _coconut_case_exc_1 = _coconut.fields_of(ThrowIO)(result)[0]  #205 (line in Coconut source)
+            _coconut_case_exc_1 = _coconut.data_fields_tuple(_coconut.fields_of(ThrowIO)(result))[0]  #205 (line in Coconut source)
             return _failureCount(e, req, Left(_coconut_case_exc_1))  #205 (line in Coconut source)
         return (0, 0)  #206 (line in Coconut source)
 
@@ -573,7 +573,7 @@ if TYPE_CHECKING:  #209 (line in Coconut source)
 
         _coconut_case_fields_5 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #211 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #211 (line in Coconut source)
-            exc = _coconut.fields_of(Left)(result)[0]  #211 (line in Coconut source)
+            exc = _coconut.data_fields_tuple(_coconut.fields_of(Left)(result))[0]  #211 (line in Coconut source)
             return (  #213 (line in Coconut source)
                 (0, 1)  #212 (line in Coconut source)
                 if type(req).__classifyFailure__(e.userEnv, req, exc) == IgnoredForStatsFailure()  #213 (line in Coconut source)
@@ -758,7 +758,7 @@ if TYPE_CHECKING:  #285 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #287 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #288 (line in Coconut source)
         if _coconut.isinstance(x, Just):  #287 (line in Coconut source)
-            _coconut_case_x_0 = _coconut.fields_of(Just)(x)[0]  #287 (line in Coconut source)
+            _coconut_case_x_0 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(x))[0]  #287 (line in Coconut source)
             return _coconut_case_x_0  #287 (line in Coconut source)
         _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #288 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_1):  #288 (line in Coconut source)
@@ -992,14 +992,14 @@ if TYPE_CHECKING:  #382 (line in Coconut source)
         _coconut_case_fields_9 = _coconut_match_fields(None, AsyncFetch, 'AsyncFetch', 1)  # type: _coconut_matched_fields  #385 (line in Coconut source)
         _coconut_case_fields_10 = _coconut_match_fields(None, BackgroundFetch, 'BackgroundFetch', 1)  # type: _coconut_matched_fields  #388 (line in Coconut source)
         if _coconut.isinstance(perform, SyncFetch):  #384 (line in Coconut source)
-            _coconut_case_run_0 = _coconut.fields_of(SyncFetch)(perform)[0]  #384 (line in Coconut source)
+            _coconut_case_run_0 = _coconut.data_fields_tuple(_coconut.fields_of(SyncFetch)(perform))[0]  #384 (line in Coconut source)
             return SyncFetch(lambda fetches: _failing(fetches, _coconut_case_run_0(fetches)))  #384 (line in Coconut source)
         if _coconut.isinstance(perform, AsyncFetch):  #385 (line in Coconut source)
-            _coconut_case_run_1 = _coconut.fields_of(AsyncFetch)(perform)[0]  #385 (line in Coconut source)
+            _coconut_case_run_1 = _coconut.data_fields_tuple(_coconut.fields_of(AsyncFetch)(perform))[0]  #385 (line in Coconut source)
             return AsyncFetch(  #385 (line in Coconut source)
                 lambda fetches, inner: _failing(fetches, _coconut_case_run_1(fetches, inner)))  #386 (line in Coconut source)
         if _coconut.isinstance(perform, BackgroundFetch):  #388 (line in Coconut source)
-            _coconut_case_run_2 = _coconut.fields_of(BackgroundFetch)(perform)[0]  #388 (line in Coconut source)
+            _coconut_case_run_2 = _coconut.data_fields_tuple(_coconut.fields_of(BackgroundFetch)(perform))[0]  #388 (line in Coconut source)
             return BackgroundFetch(  #388 (line in Coconut source)
                 lambda fetches: _failing(fetches, _coconut_case_run_2(fetches)))  #389 (line in Coconut source)
 
@@ -1079,7 +1079,7 @@ if TYPE_CHECKING:  #397 (line in Coconut source)
 
         _coconut_case_fields_11 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #399 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #400 (line in Coconut source)
-            exc = _coconut.fields_of(Left)(result)[0]  #400 (line in Coconut source)
+            exc = _coconut.data_fields_tuple(_coconut.fields_of(Left)(result))[0]  #400 (line in Coconut source)
             return for_each(  #399 (line in Coconut source)
                 lambda fetch: unIO(fetch.result.put(Left(exc), nothing)), fetches  #400 (line in Coconut source)
                 ) or ()  #401 (line in Coconut source)
@@ -1341,7 +1341,7 @@ if TYPE_CHECKING:  #515 (line in Coconut source)
         _coconut_case_fields_12 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #517 (line in Coconut source)
         _coconut_case_fields_13 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #520 (line in Coconut source)
         if _coconut.isinstance(stats, Just):  #517 (line in Coconut source)
-            _coconut_case_stats_0 = _coconut.fields_of(Just)(stats)[0]  #517 (line in Coconut source)
+            _coconut_case_stats_0 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(stats))[0]  #517 (line in Coconut source)
             return _addStats(  #517 (line in Coconut source)
                 e, FetchDataSourceStats(callId, source, _coconut_case_stats_0, batchId))  #518 (line in Coconut source)
         _coconut_case_instance_2 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #520 (line in Coconut source)

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev59
+# Compiled with Coconut version 3.4.0-post_dev75
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev59', '39', True)
+_coconut_header_info = ('3.4.0-post_dev75', '39', True)
 _coconut_own_path = _coconut_sys.path.pop(0) if _coconut_sys.path and _coconut_sys.path[0] == _coconut_os.path.dirname(_coconut_os.path.abspath(__file__)) else None
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
@@ -41,7 +41,7 @@ def _coconut_wraps(base_func):
         return new_func
     return wrap
 from builtins import dict, map, super, zip, filter, reversed, enumerate, min, max
-py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_min, py_max = bytes, chr, dict, hex, input, int, map, object, oct, open, print, range, str, super, zip, filter, reversed, enumerate, repr, min, max
+py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_min, py_max, py_round = bytes, chr, dict, hex, input, int, map, object, oct, open, print, range, str, super, zip, filter, reversed, enumerate, repr, min, max, round
 _coconut_py_str, _coconut_py_super, _coconut_py_dict, _coconut_py_min, _coconut_py_max, _coconut_type = str, super, dict, min, max, type
 exec("_coconut_exec = exec")
 class _coconut_partial(_coconut_functools.partial):
@@ -63,6 +63,55 @@ class _coconut_partial(_coconut_functools.partial):
     def __repr__(self):
         return "functools.partial({0})".format(", ".join([_coconut.repr(self.func)] + [_coconut.repr(a) for a in self.args] + ["{0}={1}".format(k, _coconut.repr(v)) for k, v in self.keywords.items()]))
 py_breakpoint = breakpoint
+py_sum, py_pow = _coconut_py_sum, _coconut_py_pow = sum, pow
+if _coconut_sys.version_info < (3, 10):
+    class _coconut_anext_awaitable(object):
+        # what anext returns when it's given a default
+        __slots__ = ("awaitable", "default", "iterator")
+        def __init__(self, awaitable, default):
+            self.awaitable = awaitable
+            self.default = default
+            self.iterator = None
+        def _coconut_call(self, name, *args):
+            if self.iterator is None:
+                await_method = _coconut.getattr(_coconut_type(self.awaitable), "__await__", None)
+                # (what @types.coroutine gives, and, on Python 2, any generator, doesn't have __await__)
+                self.iterator = _coconut.iter(self.awaitable) if await_method is None else await_method(self.awaitable)
+            try:
+                return _coconut.next(self.iterator) if name is None else _coconut.getattr(self.iterator, name)(*args)
+            except _coconut.StopAsyncIteration:
+                raise _coconut.StopIteration(self.default)
+        def __await__(self):
+            return self
+        def __iter__(self):
+            return self
+        def __next__(self):
+            return self._coconut_call(None)
+        next = __next__
+        def send(self, value):
+            return self._coconut_call(None) if value is None else self._coconut_call("send", value)
+        def throw(self, *args):
+            return self._coconut_call("throw", *args)
+        def close(self):
+            return self._coconut_call("close")
+    def aiter(async_iterable):
+        """Return an AsyncIterator for an AsyncIterable object."""
+        aiter_method = _coconut.getattr(_coconut_type(async_iterable), "__aiter__", None)
+        if aiter_method is None:
+            raise _coconut.TypeError("'" + _coconut_type(async_iterable).__name__ + "' object is not an async iterable")
+        async_iterator = aiter_method(async_iterable)
+        if _coconut.getattr(_coconut_type(async_iterator), "__anext__", None) is None:
+            raise _coconut.TypeError("aiter() returned not an async iterator of type '" + _coconut_type(async_iterator).__name__ + "'")
+        return async_iterator
+    def anext(async_iterator, *default):
+        """Return the next item from the async iterator. If default is given and the async iterator is exhausted, it is returned instead of raising StopAsyncIteration."""
+        if _coconut.len(default) > 1:
+            raise _coconut.TypeError("anext expected at most 2 arguments, got " + _coconut.str(1 + _coconut.len(default)))
+        anext_method = _coconut.getattr(_coconut_type(async_iterator), "__anext__", None)
+        if anext_method is None:
+            raise _coconut.TypeError("'" + _coconut_type(async_iterator).__name__ + "' object is not an async iterator")
+        awaitable = anext_method(async_iterator)
+        return _coconut_anext_awaitable(awaitable, default[0]) if default else awaitable
 if _coconut_sys.platform in ("emscripten", "wasi") and (3, 13) <= _coconut_sys.version_info < (3, 14, 8):
     import operator as _coconut_operator
     if _coconut_getattr(_coconut_operator.methodcaller.__call__, "__code__", None) is None:
@@ -93,6 +142,8 @@ if _coconut_sys.version_info < (3, 10):
     EncodingWarning = Warning
 if _coconut_sys.version_info < (3, 13):
     PythonFinalizationError = RuntimeError
+if _coconut_sys.version_info < (3, 15):
+    ImportCycleError = ImportError
 def _coconut_lazy_module(name, on_import=None, attr=None, importer_globals=None, submodule=None, parent=None, external=None):
     if submodule is not None and parent is not None:
         # (for 'lazy import a.b', where parent is what a was before: a lazy module a that hasn't been loaded yet just
@@ -1010,15 +1061,10 @@ class _coconut_base_FunctionMatchError(MatchError):
     Each pattern that doesn't match raises one, so these skip MatchError.__init__ (which would make every
     one of them slower to raise) and only fill in .pattern and .value (and _unmatched_kwargs) from .args when they're needed."""
     __init__ = _coconut.Exception.__init__
-    match_iterators = None
+    pattern_iterators = None
     def args_left(self, args, kwargs):
         """Get what the pattern after the one that raised this, which was called with args and kwargs, should be called with."""
-        if self.match_iterators is None:
-            return args, kwargs
-        names = _coconut.list(kwargs)
-        values = self.match_iterators.finish(*(args + _coconut.tuple(kwargs[name] for name in names)))
-        num_args = _coconut.len(args)
-        return _coconut.tuple(values[:num_args]), _coconut_py_dict(_coconut.zip(names, values[num_args:]))
+        return (args, kwargs) if self.pattern_iterators is None else self.pattern_iterators.args_left(args, kwargs)
     def __getattr__(self, name):
         if name in ("pattern", "value", "_message", "_unmatched_kwargs"):
             MatchError.__init__(self, *self.args[:3])
@@ -1356,6 +1402,8 @@ def _coconut_reverse_for_iter(iterable):
     except _coconut.TypeError:
         if _coconut.getattr(iterable, "__reversed__", None) is not None:
             raise
+        if _coconut.isinstance(iterable, (_coconut.dict,) + _coconut_dict_view_types):
+            return _coconut.reversed(_coconut.list(iterable))
         raise _coconut.TypeError("'%s' object is not reversible, so reversed() of it can be indexed and sliced but not iterated over (use reversed(list(...)) to iterate over it in reverse)" % (iterable.__class__.__name__,))
 def _coconut_reversed_arg(iterable):
     """Coconut's reversed() of iterable, for passing to a built-in like map that iterates over its arguments right away: if it can't be iterated over, raise the error explaining why now, since PyPy's built-ins replace it with their own."""
@@ -3627,7 +3675,7 @@ class recursive_generator(_coconut_base_callable):
                 raise _coconut.TypeError("recursive_generator() requires function arguments to be hashable or pickleable") from None
         reit = _coconut_self.reit_store.get(key)
         if reit is None:
-            # (setdefault makes sure all threads get the same reiterable)
+            # (setdefault makes sure all threads get the same reiterable, though not on Python 2's OrderedDict, which is what dict is there)
             reit = _coconut_self.reit_store.setdefault(key, _coconut_caching_reiterable(_coconut_self.func(*args, **kwargs)))
         return reit
     def __repr__(self):
@@ -3869,8 +3917,8 @@ class _coconut_base_pattern_func(_coconut_base_callable):
                     try:
                         result = patterns[i](*args, **kwargs)
                     except FunctionMatchError as err:
-                        if err.match_iterators is not None:
-                            args, kwargs = err.args_left(args, kwargs)
+                        if err.pattern_iterators is not None:
+                            args, kwargs = err.pattern_iterators.args_left(args, kwargs)
                         continue
                     if contexts[depth] is not None:
                         lazy_call = _coconut_lazy_pattern_calls.get(_coconut_type(result))
@@ -3901,8 +3949,8 @@ class _coconut_base_pattern_func(_coconut_base_callable):
                     try:
                         result = patterns[i](*args, **kwargs)
                     except FunctionMatchError as err:
-                        if err.match_iterators is not None:
-                            args, kwargs = err.args_left(args, kwargs)
+                        if err.pattern_iterators is not None:
+                            args, kwargs = err.pattern_iterators.args_left(args, kwargs)
                         continue
                     if contexts[depth] is not None:
                         lazy_call = _coconut_lazy_pattern_calls.get(_coconut_type(result))
@@ -4931,6 +4979,9 @@ class _coconut_amap(_coconut_baseclass):
         return self
     async def __anext__(self):
         return self.func(await self.aiter.__anext__())
+    async def aclose(self):
+        if _coconut.hasattr(self.aiter, "aclose"):
+            await self.aiter.aclose()
 def fmap(func, obj, **kwargs):
     """fmap(func, obj) creates a copy of obj with func applied to its contents.
 
@@ -5424,35 +5475,35 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")),
     that may or may not be an error, similar to Haskell's Either.
 
     Effectively equivalent to:
-        data Expected[T](result: T? = None, error: BaseException? = None):
+        data Expected[T, E <: BaseException = BaseException](result: T? = None, error: E? = None):
             def __bool__(self) -> bool:
                 return self.error is None
-            def __fmap__[U](self, func: T -> U) -> Expected[U]:
+            def __fmap__[U](self, func: T -> U) -> Expected[U, E]:
                 """Maps func over the result if it exists.
 
                 __fmap__ should be used directly only when fmap is not available (e.g. when consuming an Expected in vanilla Python).
                 """
                 return self.__class__(func(self.result)) if self else self
-            def and_then[U](self, func: T -> Expected[U]) -> Expected[U]:
+            def and_then[U, F <: BaseException](self, func: T -> Expected[U, F]) -> Expected[U, E | F]:
                 """Maps a T -> Expected[U] over an Expected[T] to produce an Expected[U].
                 Implements a monadic bind. Equivalent to fmap ..> .join()."""
                 return self |> fmap$(func) |> .join()
-            def join(self: Expected[Expected[T]]) -> Expected[T]:
+            def join[F <: BaseException](self: Expected[Expected[T, F], E]) -> Expected[T, E | F]:
                 """Monadic join. Converts Expected[Expected[T]] to Expected[T]."""
                 if not self:
                     return self
                 if not self.result `isinstance` Expected:
                     raise TypeError("Expected.join() requires an Expected[Expected[_]]")
                 return self.result
-            def map_error(self, func: BaseException -> BaseException) -> Expected[T]:
+            def map_error[F <: BaseException](self, func: E -> F) -> Expected[T, F]:
                 """Maps func over the error if it exists."""
                 return self if self else self.__class__(error=func(self.error))
-            def handle(self, err_type, handler: BaseException -> T) -> Expected[T]:
+            def handle[U, F <: BaseException](self, err_type: type[F], handler: F -> U) -> Expected[T | U, E]:
                 """Recover from the given err_type by calling handler on the error to determine the result."""
                 if not self and isinstance(self.error, err_type):
                     return self.__class__(handler(self.error))
                 return self
-            def expect_error(self, *err_types: Type[BaseException]) -> Expected[T]:
+            def expect_error[F <: BaseException](self, *err_types: type[F]) -> Expected[T, F]:
                 """Raise any errors that do not match the given error types."""
                 if not self and not isinstance(self.error, err_types):
                     raise self.error
@@ -5462,10 +5513,10 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")),
                 if not self:
                     raise self.error
                 return self.result
-            def or_else[U](self, func: BaseException -> Expected[U]) -> Expected[T | U]:
+            def or_else[U, F <: BaseException](self, func: E -> Expected[U, F]) -> Expected[T | U, F]:
                 """Return self if no error, otherwise return the result of evaluating func on the error."""
                 return self if self else func(self.error)
-            def result_or_else[U](self, func: BaseException -> U) -> T | U:
+            def result_or_else[U](self, func: E -> U) -> T | U:
                 """Return the result if it exists, otherwise return the result of evaluating func on the error."""
                 return self.result if self else func(self.error)
             def result_or[U](self, default: U) -> T | U:
@@ -6078,13 +6129,12 @@ async def async_map(async_func, *iters, strict=False):
         import anyio
     except _coconut.ImportError as err:
         raise _coconut.missing_package(err, "anyio")
-    results = []
+    all_args = _coconut.list(zip(*iters, strict=strict))
+    results = [None] * _coconut.len(all_args)
     async def store_func_in_of(i, args):
-        got = await async_func(*args)
-        results.extend([None] * (1 + i - _coconut.len(results)))
-        results[i] = got
+        results[i] = await async_func(*args)
     async with anyio.create_task_group() as nursery:
-        for i, args in _coconut.enumerate(zip(*iters, strict=strict)):
+        for i, args in _coconut.enumerate(all_args):
             nursery.start_soon(store_func_in_of, i, args)
     return results
 def prepattern(*args, **kwargs):
@@ -6115,11 +6165,37 @@ def _coconut_self_match(cls, item):
     if _coconut.isinstance(cls, _coconut_type):
         return _coconut.issubclass(cls, _coconut_self_match_types) and not _coconut.hasattr(cls, "__match_args__")
     return _coconut_type(item) in _coconut_self_match_types
-class _coconut_match_proxy:
-    """Base class of what patterns replace the iterators that they take items from with, which otherwise acts like iterator."""
-    __slots__ = ("iterator", "__weakref__")
+class _coconut_match_iterator:
+    """An iterator over what's left of iterator after a match took items from it, which otherwise acts like iterator: gives items, in reverse order, and then the ones from source.
+
+    What things in a match look at iterator through (see _coconut_match_iterators.view) also has an index, that of its next item in items, which then has all the items that the match took from source, in order, and which, until the match is over, it adds any more that it takes to."""
+    __slots__ = ("iterator", "source", "items", "index", "match", "__weakref__")
+    def __init__(self, iterator, source, items, index=None, match=None):
+        self.iterator = iterator.iterator if _coconut_type(iterator) is _coconut_match_iterator else iterator
+        self.source = source
+        self.items = items
+        self.index = index
+        self.match = match
     def __iter__(self):
         return self
+    def __next__(self):
+        items, index = self.items, self.index
+        if index is None:
+            return items.pop() if items else _coconut.next(self.source)
+        if index < _coconut.len(items):
+            item = items[index]
+        else:
+            item = _coconut.next(self.source)
+            if not self.match:
+                return item
+            items.append(item)
+        self.index = index + 1
+        return item
+    def __copy__(self):
+        if self.match:
+            return _coconut_match_iterator(self.iterator, self.source, self.items, self.index, self.match)
+        self.source, = _coconut.itertools.tee(self.source, 1)
+        return _coconut_match_iterator(self.iterator, _coconut.itertools.tee(self.source)[1], self.items[:], self.index)
     def __repr__(self):
         return _coconut.repr(self.iterator)
     @_coconut.property
@@ -6129,189 +6205,120 @@ class _coconut_match_proxy:
         if name.startswith("__"):
             raise _coconut.AttributeError(name)
         return _coconut.getattr(self.iterator, name)
-class _coconut_match_iterator(_coconut_match_proxy):
-    """An iterator that gives items (in reverse order) that the patterns of a match took from iterator, and then the ones from source, which is where to get the rest of them."""
-    __slots__ = ("source", "items")
-    def __init__(self, iterator, source, items):
-        self.iterator = iterator
-        self.source = source
-        self.items = items
-    def __next__(self):
-        return self.items.pop() if self.items else _coconut.next(self.source)
-    def __copy__(self):
-        self.source, = _coconut.itertools.tee(self.source, 1)
-        return _coconut_match_iterator(self.iterator, _coconut.itertools.tee(self.source)[1], _coconut.list(self.items))
     def __reduce__(self):
-        return (_coconut_match_iterator, (self.iterator, self.source, self.items))
-class _coconut_match_buffer(_coconut.list):
-    """The items that the patterns of a match took from iterator, which is None once the match is over, where source is where to get more of them."""
-    __slots__ = ("iterator", "source")
-    def get_items(self, index, num):
-        """Get the num items from index on, or as many as there are, or, if num is None, all of them."""
-        if num is None:
-            self.extend(self.source)
-            return self[index:]
-        num_more = index + num - _coconut.len(self)
-        if num_more > 0:
-            self.extend(_coconut.itertools.islice(self.source, num_more))
-        return self[index:index + num]
-class _coconut_match_view(_coconut_match_proxy):
-    """What a pattern, or code in one, gets in place of an iterator that others also look at: gives the items in its buffer from index on, and, until the match is over, adds any more that it takes to it. If a name was bound to this, then buffer is None after that, and iterator is what the name got bound to instead."""
-    __slots__ = ("buffer", "index")
-    def __init__(self, buffer, index):
-        self.iterator = buffer.iterator
-        self.buffer = buffer
-        self.index = index
-    def __next__(self):
-        buffer = self.buffer
-        if buffer is None:
-            return _coconut.next(self.iterator)
-        index = self.index
-        if index < _coconut.len(buffer):
-            item = buffer[index]
-        else:
-            item = _coconut.next(buffer.source)
-            if buffer.iterator is None:
-                return item
-            buffer.append(item)
-        self.index = index + 1
-        return item
-    def __copy__(self):
-        buffer = self.buffer
-        if buffer is None:
-            self.iterator, = _coconut.itertools.tee(self.iterator, 1)
-            return _coconut.itertools.tee(self.iterator)[1]
-        if buffer.iterator is not None:
-            return _coconut_match_view(buffer, self.index)
-        buffer.source, = _coconut.itertools.tee(buffer.source, 1)
-        return _coconut_match_iterator(self.iterator, _coconut.itertools.tee(buffer.source)[1], buffer[self.index:][::-1])
-    def __reduce__(self):
-        if self.buffer is None:
-            return (_coconut.iter, (self.iterator,))
-        return (_coconut_match_iterator, (self.iterator, self.buffer.source, self.buffer[self.index:][::-1]))
+        return (_coconut_match_iterator, (self.iterator, self.source, self.items, self.index))
+_coconut_iterable_types = _coconut.frozenset((_coconut.tuple, _coconut.list, _coconut.types.GeneratorType, _coconut_match_iterator) + _coconut.tuple(_coconut.map(_coconut_type, (_coconut.iter([]), _coconut.iter(_coconut.range(0)), _coconut.map(None, ()), _coconut.itertools.chain(), _coconut.itertools.tee(())[0]))))
+def _coconut_match_source(iterator):
+    """Get what to take more items from iterator from, which skips any _coconut_match_iterators that don't have any left, so that nothing goes through one for each match that iterator has been in."""
+    while _coconut_type(iterator) is _coconut_match_iterator and iterator.index is None and not iterator.items:
+        iterator = iterator.source
+    return iterator
+def _coconut_match_take(iterator, iterable, num, taken):
+    """Get a tuple that starts with the first num items (or all of them, if it's None) of iterator, which is iter(iterable), given the last one that this returned for iterable, or None if there isn't one, which has the items that are already gone from it if it's an iterator."""
+    if taken is None or iterator is not iterable:
+        return _coconut.tuple(iterator if num is None else _coconut.itertools.islice(iterator, num))
+    if num is None:
+        return taken + _coconut.tuple(iterator)
+    return taken if _coconut.len(taken) >= num else taken + _coconut.tuple(_coconut.itertools.islice(iterator, num - _coconut.len(taken)))
+def _coconut_match_rest(iterator, iterable, num, taken):
+    """Get what's left of iterator, which is iterable or iter(iterable), after its first num items, given what _coconut_match_take last returned for iterable, or None if that was never called."""
+    if taken is None or iterator is not iterable or _coconut.iter(iterable) is not iterable:
+        return iterator
+    source = _coconut_match_source(iterator)
+    return source if _coconut.len(taken) <= num else _coconut_match_iterator(iterator, source, _coconut.list(taken[:num - 1 if num else None:-1]))
 class _coconut_match_iterators(_coconut_py_dict):
-    """What lets everything in a match that looks at the same iterator see all of its items: the _coconut_match_buffer of each iterator (as opposed to anything that can be iterated over again) that patterns took items from, by its id."""
+    """What lets everything in a match that looks at the same iterator see all of its items, when that's more than _coconut_match_take can do: what look returns for each iterator that the match took items from, by its id."""
     __slots__ = ()
     def look(self, iterator):
-        """Get the buffer for the given iterator, and the index in it of the iterator's next item."""
-        cls = _coconut_type(iterator)
-        if cls is _coconut_match_view:
-            buffer = iterator.buffer
-            if buffer is not None and self.get(_coconut.id(buffer.iterator)) is buffer:
-                return buffer, iterator.index
-        iterator_id = _coconut.id(iterator)
-        buffer = self.get(iterator_id)
-        if buffer is None:
-            buffer = self[iterator_id] = _coconut_match_buffer()
-            buffer.iterator = source = iterator
-            while True:
-                if cls is _coconut_match_iterator and not source.items:
-                    source = source.source
-                elif cls is _coconut_match_view and source.buffer is None:
-                    source = source.iterator
-                elif cls is _coconut_match_view and source.buffer.iterator is None and source.index >= _coconut.len(source.buffer):
-                    source = source.buffer.source
-                else:
-                    break
-                cls = _coconut_type(source)
-            buffer.source = source
-        return buffer, 0
-    def iter(self, iterable):
-        """Get an iterator over iterable."""
-        iterator = _coconut.iter(iterable)
+        """Get (where to get more items of iterator from, the items that the match took from there, the index in them of the next item of iterator, iterator)."""
+        look = self.get(_coconut.id(iterator))
+        if look is None:
+            if _coconut_type(iterator) is not _coconut_match_iterator:
+                look = self[_coconut.id(iterator)] = (iterator, [], 0, iterator)
+            elif iterator.match is self:
+                look = (iterator.source, iterator.items, iterator.index, iterator)
+            else:
+                look = self[_coconut.id(iterator)] = (_coconut_match_source(iterator), [], 0, iterator)
+        return look
+    def take(self, iterator, iterable, num=None):
+        """Get a tuple of the first num items, or all of them, of iterator, which is iter(iterable), without taking them from it if it's iterable itself."""
+        if iterator is not iterable:
+            return _coconut.tuple(iterator if num is None else _coconut.itertools.islice(iterator, num))
+        source, items, index, _ = self.look(iterator)
+        if num is None:
+            items.extend(source)
+            return _coconut.tuple(items[index:])
+        num_more = index + num - _coconut.len(items)
+        if num_more > 0:
+            items.extend(_coconut.itertools.islice(source, num_more))
+        return _coconut.tuple(items[index:index + num])
+    def view(self, iterator, iterable, num=0):
+        """Get an iterator over what's left of iterator, which is iter(iterable), after what take(iterator, iterable, num) returned, that doesn't take anything from it if it's iterable itself."""
         if iterator is not iterable:
             return iterator
-        buffer, index = self.look(iterator)
-        return _coconut_match_view(buffer, index)
-    def head(self, iterator, num):
-        """Get a tuple of the first num items, or as many as there are, from an iterator from iter."""
-        if _coconut_type(iterator) is not _coconut_match_view:
-            return _coconut.tuple(_coconut.itertools.islice(iterator, num))
-        items = iterator.buffer.get_items(iterator.index, num)
-        iterator.index += _coconut.len(items)
-        return _coconut.tuple(items)
-    def take(self, iterable, num=None):
-        """Get the first num items of iterable, or all of them."""
-        iterator = _coconut.iter(iterable)
-        if iterator is not iterable:
-            return iterator if num is None else _coconut.itertools.islice(iterator, num)
-        buffer, index = self.look(iterator)
-        return buffer.get_items(index, num)
+        source, items, index, _ = self.look(iterator)
+        return _coconut_match_iterator(iterator, source, items, index + num, self)
     def tee(self, iterator):
-        """Get something to use in place of an iterator from iter or copy that copy can copy."""
-        return iterator if _coconut_type(iterator) is _coconut_match_view else _coconut.itertools.tee(iterator, 1)[0]
+        """Get something to use in place of iterator, which view returned, that copy can copy."""
+        return iterator if _coconut_type(iterator) is _coconut_match_iterator else _coconut.itertools.tee(iterator, 1)[0]
     def copy(self, iterator):
         """Get another iterator over what's left of something from tee."""
-        return _coconut_match_view(*self.look(iterator)) if _coconut_type(iterator) is _coconut_match_view else _coconut.itertools.tee(iterator)[1]
+        return iterator.__copy__() if _coconut_type(iterator) is _coconut_match_iterator else _coconut.itertools.tee(iterator)[1]
     def give(self, value):
-        """Get what to give a function or guard for value, so that anything that it takes from value, if that's an iterator, is still there for everything else."""
-        if not _coconut.isinstance(value, _coconut.abc.Iterator) or _coconut.iter(value) is not value:
-            return value
-        return _coconut_match_view(*self.look(value))
+        """Get what to give code for value so that, if it's an iterator, everything else still sees anything that the code takes from it."""
+        return self.view(value, value) if _coconut.isinstance(value, _coconut.abc.Iterator) and _coconut.iter(value) is value else value
     def give_all(self, *values):
-        """Get what to give a guard for each of the given values."""
+        """Call give on each of the given values."""
         return [self.give(value) for value in values]
-    def finish(self, *values):
-        """End the match, and get what names that got bound to the given values should be bound to after it, which, for each of the iterators, is one that gives everything that it should (the iterator itself if possible) without keeping any more than that."""
-        results = []
-        copied = []
-        for i, value in _coconut.enumerate(values):
-            if i and _coconut.any(value is other for other in values[:i]):
-                results.append([result for other, result in _coconut.zip(values, results) if value is other][0])
-                continue
-            if _coconut_type(value) is _coconut_match_view:
-                buffer, index = value.buffer, value.index
-                if buffer is None or self.get(_coconut.id(buffer.iterator)) is not buffer:
-                    results.append(value)
-                    continue
-            else:
-                buffer, index = self.get(_coconut.id(value)), 0
-                if buffer is None:
-                    results.append(value)
-                    continue
-            iterator = buffer.iterator
-            source = buffer.source
-            for other in values[i + 1:]:
-                if other is not value and (other is iterator or _coconut_type(other) is _coconut_match_view and other.buffer is buffer):
-                    buffer.source, = _coconut.itertools.tee(source, 1)
-                    source = _coconut.itertools.tee(buffer.source)[1]
-                    copied.append(iterator)
-                    break
-            items = buffer[index:]
-            if not items:
-                iterator = source
-            else:
-                items.reverse()
-                is_match_iterator = _coconut_type(iterator) is _coconut_match_iterator
-                if is_match_iterator and not _coconut.any(iterator is other for other in copied):
-                    iterator.items.extend(items)
-                else:
-                    iterator = _coconut_match_iterator(iterator.iterator if is_match_iterator else iterator, source, items)
-            results.append(iterator)
-            if _coconut_type(value) is _coconut_match_view:
-                value.buffer = None
-                value.iterator = iterator
-        for buffer in self.values():
-            buffer.iterator = None
+    def finish(self, nums, *values):
+        """End the match, and get what names that got bound to values should be bound to after it: for each iterator that take was called on, what's left of it after as many items as nums says (the iterator itself if possible), which nothing else keeps any items for."""
+        looks = [self.look(value) if _coconut.id(value) in self or _coconut_type(value) is _coconut_match_iterator and value.match is self else None for value in values]
         self.clear()
+        copies = {}
+        results = []
+        for i, value in _coconut.enumerate(values):
+            if looks[i] is None:
+                results.append(value)
+                continue
+            source, items, index, _ = looks[i]
+            source = _coconut_match_source(source)
+            left = items[index + nums[i]:]
+            left.reverse()
+            others = [j for j, look in _coconut.enumerate(looks) if j != i and look is not None and look[1] is items]
+            if others:
+                same = [j for j in others if values[j] is value and not nums[i] and not nums[j]]
+                if same and same[0] < i:
+                    results.append(results[same[0]])
+                    continue
+                if _coconut.len(same) < _coconut.len(others):
+                    copies[_coconut.id(items)], source = _coconut.itertools.tee(copies.get(_coconut.id(items), source))
+            if not nums[i] and _coconut_type(value) is _coconut_match_iterator and value.match is self:
+                value.source, value.items, value.index = source, left, None
+                results.append(value if left else source)
+            else:
+                results.append(_coconut_match_iterator(value, source, left) if left else source)
         return results
-class _coconut_pattern_call_iterators(_coconut_match_iterators):
-    """The _coconut_match_iterators for a call of one of an addpattern function's patterns. Calling this gives the FunctionMatchError for that pattern to raise if it doesn't match, which the pattern after it then gets its arguments from (see args_left)."""
+class _coconut_pattern_iterators(_coconut_match_iterators):
+    """The _coconut_match_iterators for a call of one of an addpattern function's patterns, which gets called in place of its FunctionMatchError, so that what it raises when it doesn't match has the items that the pattern after it needs (see args_left)."""
     __slots__ = ("FunctionMatchError",)
+    def __init__(self, FunctionMatchError, iterable=None, taken=()):
+        self.FunctionMatchError = FunctionMatchError
+        if taken and _coconut.iter(iterable) is iterable:
+            self.look(iterable)[1].extend(taken)
     def __call__(self, *args):
         err = self.FunctionMatchError(*args)
-        err.match_iterators = self
+        if self:
+            err.pattern_iterators = self
         return err
-def _coconut_pattern_call_args(FunctionMatchError, args, kwargs):
-    """Get a _coconut_pattern_call_iterators to use in place of the given FunctionMatchError in a call of one of an addpattern function's patterns, and what to use in place of its args and kwargs, if any of those are iterators."""
-    for value in args + _coconut.tuple(kwargs.values()) if kwargs else args:
-        if _coconut.isinstance(value, _coconut.abc.Iterator):
-            break
-    else:
-        return FunctionMatchError, args, kwargs
-    iterators = _coconut_pattern_call_iterators()
-    iterators.FunctionMatchError = FunctionMatchError
-    return iterators, _coconut.tuple(iterators.give_all(*args)), _coconut_py_dict((name, iterators.give(kwargs[name])) for name in kwargs)
+    def args_left(self, args, kwargs):
+        """Get args and kwargs with, in place of each iterator that the pattern that didn't match took items from, one that still has all of them."""
+        for source, items, _, iterator in self.values():
+            if items:
+                left = _coconut_match_iterator(iterator, _coconut_match_source(source), items[::-1])
+                args = _coconut.tuple([left if arg is iterator else arg for arg in args])
+                if kwargs:
+                    kwargs = _coconut_py_dict((name, left if kwargs[name] is iterator else kwargs[name]) for name in kwargs)
+        return args, kwargs
 def _coconut_caught(types):
     """A tuple of the exception being handled if an except clause for types would catch it, and otherwise an empty tuple."""
     exc_type, exc = _coconut_sys.exc_info()[:2]
