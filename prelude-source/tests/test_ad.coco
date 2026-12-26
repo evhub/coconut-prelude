@@ -88,10 +88,10 @@ def test_floating_functions_take_any_number() -> None:
     )
     assert close(log1p(1j), cmath.log(1 + 1j)) and close(expm1(1j), cmath.exp(1j) - 1)
     assert logBase(2, 8) == 3 and close(logBase(2, 8j), cmath.log(8j) / math.log(2))
-    assert raised(-> exp(T.cast(T.Any, "x"))) `isinstance` TypeError
+    assert raised(=> exp(T.cast(T.Any, "x"))) `isinstance` TypeError
     assert (
-        raised(-> log(0)) `isinstance` ValueError
-        and raised(-> exp(1e9)) `isinstance` OverflowError
+        raised(=> log(0)) `isinstance` ValueError
+        and raised(=> exp(1e9)) `isinstance` OverflowError
     )
     assert isNaN(float("nan")) and isInfinite(-math.inf) and not isNaN(1)
     assert [signum(x) for x in (-2, 0, 3.5, -0.5)] == [-1, 0, 1.0, -1.0]

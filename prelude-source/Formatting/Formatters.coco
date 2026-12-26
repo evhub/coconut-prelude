@@ -80,7 +80,7 @@ case def _in_base:
 _digits: str = "0123456789abcdefghijklmnopqrstuvwxyz"
 
 
-def _quotients(b: _Int, n: _Int) -> _Int$[] = takewhile((!=)$(0), iterate(-> _ // b, n))
+def _quotients(b: _Int, n: _Int) -> _Int$[] = takewhile((!=)$(0), iterate(=> _ // b, n))
 
 
 #: int :: Integral a => Format r (a -> r)

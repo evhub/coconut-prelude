@@ -269,7 +269,7 @@ def hasVertex(x: T.Any, g: Graph[T.Any]) -> bool =
 
 def hasEdge(x: T.Any, y: T.Any, g: Graph[T.Any]) -> bool =
     """hasEdge :: Eq a => a -> a -> Graph a -> Bool"""
-    _AM.hasEdge(x, y, toAdjacencyMap(induce(-> _ in (x, y), g)))
+    _AM.hasEdge(x, y, toAdjacencyMap(induce(=> _ in (x, y), g)))
 
 
 def vertexCount(g: Graph[T.Any]) -> int =

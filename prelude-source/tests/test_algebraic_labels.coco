@@ -139,7 +139,7 @@ def test_amounts():
     assert [show(x) for x in (infinite, unsafeFinite(3), distance(3), capacity(infinite), distance(infinite))] == [
         "infinite", "3", "3", "capacity infinite", "distance infinite",
     ]
-    assert raised(() -> distance(-1)) `isinstance` ValueError
+    assert raised(() => distance(-1)) `isinstance` ValueError
 
 
 def test_regular_expressions():
@@ -182,7 +182,7 @@ def failures(g: T.Any, label: int -> T.Any, laws: T.List[Law]) -> T.List[(int; i
     def holds(law: Law, seed: int) -> bool:
         r = random.Random(seed)
         # (with a label that isn't zero, so that it's known which type they are)
-        made = () -> labelled(g, r, label) + g.edge(label(3), 1, 4)
+        made = () => labelled(g, r, label) + g.edge(label(3), 1, 4)
         return bool(
             law(
                 g,

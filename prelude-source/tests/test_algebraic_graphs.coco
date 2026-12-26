@@ -67,8 +67,8 @@ data Sample(
 def samples(g: T.Any, amount: int = 30) -> T.List[Sample]:
     def made(seed: int) -> Sample:
         r = random.Random(seed)
-        graph = () -> expression(g, r, r.randint(0, 9))
-        ints = () -> [r.randint(0, 7) for _ in range(r.randint(0, 6))]
+        graph = () => expression(g, r, r.randint(0, 9))
+        ints = () => [r.randint(0, 7) for _ in range(r.randint(0, 6))]
         return Sample(
             graph(), graph(), graph(), r.randint(0, 7), r.randint(0, 7), r.randint(0, 7),
             ints(), ints(), list(zip(ints(), ints())),
@@ -825,5 +825,5 @@ def test_todo():
 
 
 def test_errors():
-    assert raised(() -> TG.toAdjacencyMap(1)) `isinstance` TypeError
-    assert raised(() -> AM.vertex(1) + [2]) `isinstance` TypeError
+    assert raised(() => TG.toAdjacencyMap(1)) `isinstance` TypeError
+    assert raised(() => AM.vertex(1) + [2]) `isinstance` TypeError

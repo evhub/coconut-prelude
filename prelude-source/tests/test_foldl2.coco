@@ -38,7 +38,7 @@ def test_fold1():
     assert L1.fold1(liftA2((,), L1.head, L1.last), xs) == (3, 5)
     assert L1.fold1(L1.nonEmpty, xs) == NonEmpty(3, [1, 4, 1, 5])
     assert L1.fold1(L1.sconcat, ["a", "b", "c"]) == "abc"
-    assert raised(-> L1.fold1(L1.head, [])) `isinstance` ErrorCall
+    assert raised(=> L1.fold1(L1.head, [])) `isinstance` ErrorCall
 
 
 def test_fold1_by():

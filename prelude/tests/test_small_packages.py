@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd6b6d7b3
+# __coconut_hash__ = 0xd165247
 
 # Compiled with Coconut version 3.4.0-post_dev59
 # This file was compiled from ../../prelude-source/tests/test_small_packages.coco by the Coconut compiler; edit that file rather than this one.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x18c33f08
+# __coconut_hash__ = 0xcdf9f2b7
 
 # Compiled with Coconut version 3.4.0-post_dev59
 # This file was compiled from ../../prelude-source/tests/test_algebraic_graphs.coco by the Coconut compiler; edit that file rather than this one.

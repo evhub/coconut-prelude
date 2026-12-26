@@ -315,7 +315,7 @@ def test_wrappers():
     assert [fromSetBool(toSetBool(x)) for x in _all(M2)] == _all(M2)
     assert Lift(M2a()) | L.Bottom() | Lift(M2b()) == Lift(M2i())
     assert (
-        fmap(-> _ + 1, Lift(1)) == Lift(2)
+        fmap(=> _ + 1, Lift(1)) == Lift(2)
         and Lift(1).__bind__(_ => L.Bottom()) == L.Bottom()
     )
     assert (

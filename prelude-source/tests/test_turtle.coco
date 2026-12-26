@@ -354,7 +354,7 @@ def test_stopping():
     seen: T.List[int] = []
     numbers = select(range(10**9)).__bind__(n => liftIO(IO(() => seen.append(n) or n)))
     assert _values(limit(3, numbers)) == [0, 1, 2] == seen
-    assert _values(limitWhile(-> _ < 2, select(range(10**9)))) == [0, 1]
+    assert _values(limitWhile(=> _ < 2, select(range(10**9)))) == [0, 1]
     # the outer Shell goes on
     twice = select("ab").__bind__(c => limit(2, yes).__fmap__(y => c + y))
     assert (
@@ -367,8 +367,8 @@ def test_changing_shells():
     xs = select([1, 1, 2, 1, 3, 3])
     assert _values(uniq(xs)) == [1, 2, 1, 3] and _values(nub(xs)) == [1, 2, 3]
     assert (
-        _values(uniqOn(-> _ // 2, xs)) == [1, 2, 1, 3]
-        and _values(nubOn(-> _ % 2, xs)) == [1, 2]
+        _values(uniqOn(=> _ // 2, xs)) == [1, 2, 1, 3]
+        and _values(nubOn(=> _ % 2, xs)) == [1, 2]
     )
     assert _values(nl(select("ab"))) == [(0, "a"), (1, "b")]
     assert run(Sh.sort(xs)) == [1, 1, 1, 2, 3, 3] and run(sortOn((-), uniq(xs))) == [

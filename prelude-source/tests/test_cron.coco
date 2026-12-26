@@ -241,7 +241,7 @@ def test_matches(schedule: str, time: UTCTime, expected: bool):
 
 
 def randomField(r: random.Random, least: int, most: int) -> str:
-    base = () -> r.choice([
+    base = () => r.choice([
         "*",
         str(r.randint(least, most)),
         "-".join(map(str, sorted([r.randint(least, most), r.randint(least, most)]))),

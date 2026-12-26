@@ -84,8 +84,8 @@ def test_variables_of_your_own() -> None:
     unIO(contramap(len, makeSettableStateVar(n => ref $= n)) $= "four")
     assert unIO(get(makeGettableStateVar(readIORef(ref)))) == 4
     assert (
-        raised(-> get(T.cast(T.Any, 3))) `isinstance` TypeError
-        and raised(-> 3 $= 4) `isinstance` TypeError
+        raised(=> get(T.cast(T.Any, 3))) `isinstance` TypeError
+        and raised(=> 3 $= 4) `isinstance` TypeError
     )
 
 
@@ -189,7 +189,7 @@ def test_logarithms() -> None:
         and integerLog10(10**5000) == 5000
     )
     assert None not in [
-        raised(-> integerLogBase(2, 0)),
-        raised(-> integerLogBase(1, 5)),
-        raised(-> integerLog2(0)),
+        raised(=> integerLogBase(2, 0)),
+        raised(=> integerLogBase(1, 5)),
+        raised(=> integerLog2(0)),
     ]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x300a605e
+# __coconut_hash__ = 0xbfa0cc3d
 
 # Compiled with Coconut version 3.4.0-post_dev59
 # This file was compiled from ../../prelude-source/tests/test_algebraic_labels.coco by the Coconut compiler; edit that file rather than this one.
