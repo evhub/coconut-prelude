@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4a1beed
+# __coconut_hash__ = 0xae685d1a
 
 # Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../prelude-source/tests/test_midi.coco by the Coconut compiler; edit that file rather than this one.
@@ -179,7 +179,7 @@ def test_round_trips() -> None:  #91 (line in Coconut source)
     timed = Midi(SingleTrack(), TicksPerSecond(25, 40), [[(0, TrackEnd()),],])  #93 (line in Coconut source)
     assert parseMidi(toLazyByteString(buildMidi(timed))) == Right(timed)  #94 (line in Coconut source)
     assert toLazyByteString(buildMidi(timed))[12:14] == bytes([256 - 25, 40])  #95 (line in Coconut source)
-    assert [read(show(m)) for m in messages if not (isinstance)(m, (Reserved, Sysex))] == [  #96 (line in Coconut source)
+    assert [read(show(m), Message) for m in messages if not (isinstance)(m, (Reserved, Sysex))] == [  #96 (line in Coconut source)
         m for m in messages if not (isinstance)(m, (Reserved, Sysex))]  #97 (line in Coconut source)
 
 

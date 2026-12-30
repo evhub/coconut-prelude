@@ -1,0 +1,62 @@
+"""
+Data.GraphViz.Types.Internal.Renumber: names for subgraphs that don't have one.
+"""
+
+import itertools as _it
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Data.GraphViz.Attributes.Values import Int
+from prelude.Data.GraphViz.Types.Internal.Common import GraphID, Num, numericValue
+
+
+def renumber(graph: T.Any) -> T.Any =
+    """The graph with numbers, after the largest one that there is, for its nameless subgraphs."""
+    graph._replace(graphStatements=_renumbered(numbers, graph.graphStatements)) where:
+        names = [graph.graphID] :: _names_in(graph)
+        numbers = _it.count(
+            1 + max([0, *(n for name in names for n in _number_of(name))])
+        )
+
+
+def _names_in(graph: T.Any) -> Maybe[GraphID]$[] = (
+    name
+    for item in graph.__items__()
+    if hasattr(item, "__items__")
+    for name in [item.subGraphID] :: _names_in(item)
+)
+
+
+def _number_of(name: Maybe[GraphID]) -> int[] =
+    match name:
+        case Just(x) = [n.x for n in [numericValue(x)] if n `isinstance` Just]
+        case _ = []
+
+
+case def _renumbered:
+    """Canonical statements, or generalised ones, or a subgraph."""
+    type(numbers: T.Iterator[int], x: T.Any) -> T.Any
+    case(numbers, x if hasattr(x, "subGraphs")) =
+        x._replace(subGraphs=[_renumbered(numbers, sub) for sub in x.subGraphs])
+    case(numbers, x if hasattr(x, "subGraph")) =
+        x._replace(subGraph=_renumbered(numbers, x.subGraph))
+    case(numbers, x if hasattr(x, "subGraphStmts")) =
+        x._replace(
+            subGraphID=_name(numbers, x.subGraphID),
+            subGraphStmts=_renumbered(numbers, x.subGraphStmts),
+        )
+    case(numbers, x `isinstance` list) = [
+        _renumbered(numbers, statement) for statement in x
+    ]
+    case(_, x) = x
+
+
+case def _name:
+    type(numbers: T.Iterator[int], name: Maybe[GraphID]) -> Maybe[GraphID]
+    case(numbers, Nothing()) = Just(Num(Int(next(numbers))))
+    case(_, name) = name
+
+
+__all__ = [
+    "renumber",
+]

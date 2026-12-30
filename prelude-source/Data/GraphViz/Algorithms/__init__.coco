@@ -1,0 +1,360 @@
+"""
+Data.GraphViz.Algorithms: graphs in the order that Graphviz's canonical ones
+have, and graphs without the edges that say nothing new.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.types import Just, Maybe
+from prelude.Data.GraphViz.Attributes.Complete import (
+    Attribute,
+    defaultAttributeValue,
+)
+from prelude.Data.GraphViz.Attributes.Same import toSAttr, union, unSame
+from prelude.Data.GraphViz.Types import (
+    ClusterLookup,
+    DotRepr,
+    NodeLookup,
+    edgeInformationClean,
+    getID,
+    graphIsDirected,
+    graphIsStrict,
+    graphStructureInformationClean,
+    nodeInformationClean,
+)
+from prelude.Data.GraphViz.Types.Canonical import (
+    DotEdge,
+    DotGraph,
+    DotNode,
+    DotSG,
+    DotStmts,
+    GlobalAttributes,
+    GraphID,
+)
+from prelude.Data.GraphViz.Types.Internal.Common import (
+    partitionGlobal,
+    unPartitionGlobal,
+)
+
+
+@deriving(Ord, Read)
+data COpts(edgesInClusters: bool = True, groupAttributes: bool = True):
+    """
+    data CanonicaliseOptions = COpts {edgesInClusters, groupAttributes :: Bool}
+    -- whether edges are put into the clusters that both of their nodes are in,
+    --  and whether what all of the nodes or edges somewhere have becomes global
+    """
+    __record_syntax__ = True
+
+
+type CanonicaliseOptions = COpts
+
+defaultCanonOptions = COpts()
+
+#: dotLikeOptions :: CanonicaliseOptions
+#: -- like dot -Tcanon
+dotLikeOptions = COpts(groupAttributes=False)
+
+
+def canonicalise[N](graph: DotRepr[N]) -> DotGraph[N] =
+    """
+    canonicalise :: DotRepr dg n => dg n -> DotGraph n
+    -- the same graph with each node in one place, where it isn't kept what
+    --  order things were in, which can change how it's drawn
+    """
+    canonicaliseOptions(defaultCanonOptions, graph)
+
+
+def canonicaliseOptions[N](
+    options: CanonicaliseOptions,
+    graph: DotRepr[N],
+) -> DotGraph[N] =
+    """
+    canonicaliseOptions :: DotRepr dg n => CanonicaliseOptions -> dg n -> DotGraph n
+    """
+    _canonical(options, graph, edgeInformationClean(True, graph))
+
+
+def transitiveReduction[N](graph: DotRepr[N]) -> DotGraph[N] =
+    """
+    transitiveReduction :: DotRepr dg n => dg n -> DotGraph n
+    -- canonicalise, for a directed graph without its edges between nodes that
+    --  are also connected by a longer path, which often makes it easier to read
+    """
+    transitiveReductionOptions(defaultCanonOptions, graph)
+
+
+def transitiveReductionOptions[N](
+    options: CanonicaliseOptions,
+    graph: DotRepr[N],
+) -> DotGraph[N] =
+    """
+    transitiveReductionOptions :: DotRepr dg n => CanonicaliseOptions -> dg n -> DotGraph n
+    """
+    _canonical(
+        options, graph, _reduced(edges) if graphIsDirected(graph) else edges
+    ) where:
+        edges = edgeInformationClean(True, graph)
+
+
+# Canonicalisation:
+
+
+#: a list of the clusters that something is in, and it
+type _Located[A] = (T.Tuple[Maybe[GraphID], ...]; A)
+
+
+def _canonical(
+    options: CanonicaliseOptions,
+    graph: DotRepr[T.Any],
+    edges: DotEdge[T.Any][],
+) -> DotGraph[T.Any]:
+    globs, clusters = graphStructureInformationClean(graph)
+    nodes = nodeInformationClean(True, graph)
+    located = [
+        (_common_clusters(nodes, edge) if options.edgesInClusters else (), edge)
+        for edge in edges
+    ]
+    statements = _statements(
+        options,
+        clusters,
+        globs.attrs,  # type: ignore
+        [(path, DotNode(n, attributes)) for n, (path, attributes) in nodes.items()],
+        located,
+    )
+    return DotGraph(
+        graphIsStrict(graph), graphIsDirected(graph), getID(graph), statements
+    )
+
+
+def _common_clusters(
+    nodes: NodeLookup,
+    edge: DotEdge[T.Any],
+) -> T.Tuple[Maybe[GraphID], ...] =
+    """The clusters that both of an edge's nodes are in."""
+    tuple(
+        a
+        for a, _ in takewhile(
+            (ab => ab[0] == ab[1]),
+            zip(nodes[edge.fromNode][0], nodes[edge.toNode][0]),
+        )
+    )
+
+
+def _statements(
+    options: CanonicaliseOptions,
+    clusters: ClusterLookup,
+    globs: Attribute[],
+    nodes: _Located[DotNode[T.Any]][],
+    edges: _Located[DotEdge[T.Any]][],
+) -> DotStmts[T.Any]:
+    """
+    What's in the graph or a cluster: the clusters that nodes are in, in
+    order, and the nodes and edges that are here.
+    """
+    inner_nodes = collectby(.[0][:1], nodes)
+    inner_edges = collectby(.[0][:1], edges)
+    inside = [
+        DotSG(
+            True,
+            name,
+            _statements(
+                options,
+                clusters,
+                clusters[name][1].attrs,  # type: ignore
+                _one_further(inner_nodes[(name,)]),
+                _one_further(inner_edges.get((name,), [])),
+            ),
+        )
+        for name, in sorted(path for path in inner_nodes if path)
+    ]
+    here = DotStmts(
+        [],
+        inside,
+        [node for _, node in inner_nodes.get((), [])],
+        [edge for _, edge in inner_edges.get((), [])],
+    )
+    return _with_globals(options, globs, here)
+
+
+def _one_further[A](located: _Located[A][]) -> T.List[_Located[A]] =
+    [(path[1:], x) for path, x in located]
+
+
+def _with_globals(
+    options: CanonicaliseOptions,
+    globs: Attribute[],
+    here: DotStmts[T.Any],
+) -> DotStmts[T.Any]:
+    """
+    Statements with their attributes, and those that everything here has made
+    global, so that they can be left out of the clusters.
+    """
+    inside = [sub.subGraphStmts for sub in here.subGraphs]
+    theirs = [partitionGlobal(statements.attrStmts) for statements in inside]
+    node_globs = _common(
+        options,
+        [ns for (_, ns, _), sub in zip(theirs, inside) if _has_any(.nodeStmts, sub)],
+        [node.nodeAttributes for node in here.nodeStmts],
+    )
+    edge_globs = _common(
+        options,
+        [es for (_, _, es), sub in zip(theirs, inside) if _has_any(.edgeStmts, sub)],
+        [edge.edgeAttributes for edge in here.edgeStmts],
+    )
+    return DotStmts(
+        _nonempty(unPartitionGlobal(globs, node_globs, edge_globs)),
+        [
+            sub._replace(
+                subGraphStmts=statements._replace(
+                    attrStmts=_nonempty(
+                        unPartitionGlobal(
+                            _overriding(globs, gs),
+                            _without(ns, node_globs),
+                            _without(es, edge_globs),
+                        )
+                    )
+                )
+            )
+            for sub, statements, (gs, ns, es) in zip(here.subGraphs, inside, theirs)
+        ],
+        [
+            node._replace(nodeAttributes=_without(node.nodeAttributes, node_globs))
+            for node in here.nodeStmts
+        ],
+        [
+            edge._replace(edgeAttributes=_without(edge.edgeAttributes, edge_globs))
+            for edge in here.edgeStmts
+        ],
+    )
+
+
+def _nonempty(statements: GlobalAttributes$[]) -> T.List[GlobalAttributes] =
+    [statement for statement in statements if statement.attrs]
+
+
+def _without(attributes: Attribute$[], others: Attribute[]) -> T.List[Attribute] =
+    [attribute for attribute in attributes if attribute not in others]
+
+
+def _overriding(globs: Attribute[], attributes: Attribute[]) -> T.List[Attribute] =
+    """
+    A cluster's attributes, inside of something with globs: without what's the
+    same, and with the default values of the ones that it doesn't have.
+    """
+    _without(unSame(toSAttr(attributes) `union` toSAttr(defaults)), globs) where:
+        defaults = [
+            default.x
+            for attribute in globs
+            for default in [defaultAttributeValue(attribute)]
+            if default `isinstance` Just and default.x != attribute
+        ]
+
+
+def _common(
+    options: CanonicaliseOptions,
+    theirs: Attribute[][],
+    ours: Attribute[][],
+) -> T.List[Attribute] =
+    """The attributes that all of some things have, if there's more than one of them."""
+    _shared([*theirs, *ours]) if options.groupAttributes else []
+
+
+case def _shared:
+    type(lists: Attribute[][]) -> T.List[Attribute]
+    case([] | [_]) = []
+    case([first, *others]) =
+        [a for a in unSame(toSAttr(first)) if all(a in other for other in others)]
+
+
+def _has_any(items: DotStmts[T.Any] -> T.Any[], statements: DotStmts[T.Any]) -> bool =
+    bool(items(statements)) or any(
+        _has_any(items, sub.subGraphStmts) for sub in statements.subGraphs
+    )
+
+
+# Transitive reduction:
+
+
+type _Tagged = (int; DotEdge[T.Any])
+
+
+data _Frame(edges: _Tagged[], position: int, path: T.FrozenSet[T.Any], parent: _Frame?):
+    """The edges of a node, how many of them were followed, and the nodes on the way there."""
+
+
+def _reduced(edges: DotEdge[T.Any][]) -> T.List[DotEdge[T.Any]] =
+    """
+    The edges, by their first nodes, except the ones from a node to one that
+    a longer path from there gets to.
+    """
+    [edge for n in nodes for i, edge in outgoing[n] if i not in removed] where:
+        tagged = list(enumerate(edges))
+        outgoing = collectby(.[1].fromNode, tagged)
+        incoming = collectby(.[1].toNode, tagged)
+        nodes = sorted(outgoing)
+        removed = reduce(
+            (gone, n) => _follow(
+                outgoing, incoming, *_visit(outgoing, incoming, n, None, None, gone)
+            ),
+            nodes,
+            frozenset(),
+        )
+
+
+def _visit(
+    outgoing: T.Mapping[T.Any, _Tagged[]],
+    incoming: T.Mapping[T.Any, _Tagged[]],
+    node: T.Any,
+    tag: int?,
+    parent: _Frame?,
+    removed: T.FrozenSet[int],
+) -> (_Frame; T.FrozenSet[int]) =
+    """
+    Goes to a node, where any other edges from the nodes on the way there can
+    be removed.
+    """
+    (
+        _Frame(outgoing.get(node, []), 0, path, parent),
+        removed | {
+            i for i, edge in incoming.get(node, []) if i != tag and edge.fromNode in path
+        },
+    ) where:
+        path = (parent.path if parent is not None else frozenset()) | {node}
+
+
+def _follow(
+    outgoing: T.Mapping[T.Any, _Tagged[]],
+    incoming: T.Mapping[T.Any, _Tagged[]],
+    frame: _Frame?,
+    removed: T.FrozenSet[int],
+) -> T.FrozenSet[int]:
+    """Follows every path from a node, for which edges can be removed."""
+    match frame:
+        case None:
+            return removed
+        case _Frame(edges, position, _, parent) if position == len(edges):
+            return _follow(outgoing, incoming, parent, removed)
+        case _Frame(edges, position, path, _):
+            i, edge = edges[position]
+            after = frame._replace(position=position + 1)
+            if i in removed or edge.toNode in path:
+                return _follow(outgoing, incoming, after, removed)
+            return _follow(
+                outgoing,
+                incoming,
+                *_visit(outgoing, incoming, edge.toNode, i, after, removed),
+            )
+
+
+__all__ = [
+    "COpts",
+    "CanonicaliseOptions",
+    "defaultCanonOptions",
+    "dotLikeOptions",
+    "canonicalise",
+    "canonicaliseOptions",
+    "transitiveReduction",
+    "transitiveReductionOptions",
+]

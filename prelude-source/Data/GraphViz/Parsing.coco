@@ -1,0 +1,892 @@
+"""
+Data.GraphViz.Parsing: reading Dot code.
+
+Something can be parsed if its type has a static method __parseUnqt__, which
+is the parser of what's inside of quotes. Outside of them, it's the same with
+quotes around it or not, unless there's a __parse__ too. __parseUnqtList__ and
+__parseList__ are for lists of it. Each of these is given the arguments of the
+type, if it's generic.
+
+    data Temperature(degrees: int):
+        @staticmethod
+        def __parseUnqt__() -> Parse[Temperature] =
+            (parseUnqt(int) `seqAl` string("C")).__fmap__(Temperature)
+
+    parseIt_(Temperature, '"20C"') == Temperature(20)
+
+The functions that use these take the type first: parse(int), or
+parse(type Temperature[]).
+
+A parser that fails lets another one try (p.onFail(q)), whatever it has read,
+until it's committed (by commit, failBad, or adjustErrBad), as it is by the =
+of an attribute.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import Monadic, asActionOf
+from prelude.base.instances import defines, instance, method, noInstance
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.Data.GraphViz.Internal.ColorScheme import (
+    BrewerName,
+    Brewer,
+    BScheme,
+    ColorScheme,
+    SVG,
+    X11,
+)
+from prelude.Data.GraphViz.Exception import NotDotCode
+from prelude.Data.GraphViz.Internal.State import (
+    GraphvizState,
+    initialState,
+    setColorScheme,
+)
+from prelude.Data.GraphViz.Internal.Util import NAME_REST, NAME_START
+from prelude.Data.Version import Version
+from prelude.typevars import TypeForm
+from prelude.base.deriving import constructors_of
+from prelude.util import type_parts
+
+
+union _Result[A]:
+    """How a parser ended: in what state, where, and whether what comes next has to work."""
+    data _Good(value: A, state: GraphvizState, pos: int, committed: bool)
+    data _Bad(message: () -> str, pos: int, committed: bool)
+
+
+data Parse[A](run: (GraphvizState, str, int) -> _Result[A]) from Monadic[A]:
+    """
+    type Parse a = Parser GraphvizState a
+    -- a Monad and an Alternative
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> Parse[B] = Parse((gs, s, pos) => _Good(x, gs, pos, False))
+
+    @staticmethod
+    def __fail__(msg: str) -> Parse[T.Any] = Parse(
+        (gs, s, pos) => _Bad(() => msg, pos, False)
+    )
+
+    @staticmethod
+    def __empty__() -> Parse[T.Any] = Parse.__fail__("no parse")
+
+    def __fmap__[B](self, func: A -> B) -> Parse[B]:
+        def mapped(gs: GraphvizState, s: str, pos: int) -> _Result[B] =
+            match self.run(gs, s, pos):
+                case _Good(x, after, end, committed) = _Good(
+                    func(x), after, end, committed
+                )
+                case bad = T.cast(T.Any, bad)
+
+        return Parse(mapped)
+
+    def __bind__[B](self, func: A -> Parse[B]) -> Parse[B]:
+        def bound(gs: GraphvizState, s: str, pos: int) -> _Result[B] =
+            match self.run(gs, s, pos):
+                case _Good(x, after, end, committed) =
+                    (func(x) `asActionOf` _done).run(after, s, end) |> _committing$(committed)  # type: ignore
+                case bad = T.cast(T.Any, bad)
+
+        return Parse(bound)
+
+    def __alt__[B](self, other: Parse[B]) -> Parse[A | B] = self.onFail(other)
+
+    @staticmethod
+    def __modifyGS__(func: GraphvizState -> GraphvizState) -> Parse[Unit] =
+        Parse((gs, s, pos) => _Good((), func(gs), pos, False))
+
+    @staticmethod
+    def __getsGS__[B](func: GraphvizState -> B) -> Parse[B] =
+        Parse((gs, s, pos) => _Good(func(gs), gs, pos, False))
+
+    def onFail[B](self, other: Parse[B]) -> Parse[A | B]:
+        """
+        onFail :: Parser s a -> Parser s a -> Parser s a
+        -- the first of these to work, if the first one's failure isn't committed
+        """
+
+        def tried(gs: GraphvizState, s: str, pos: int) -> _Result[A | B] =
+            match self.run(gs, s, pos):
+                case _Bad(_, _, False) = other.run(gs, s, pos)
+                case result = result  # type: ignore
+
+        return Parse(tried)
+
+    def adjustErr(self, func: str -> str) -> Parse[A] =
+        """
+        adjustErr :: Parser s a -> (String -> String) -> Parser s a
+        """
+        _on_failure(self, func, False)
+
+    def adjustErrBad(self, func: str -> str) -> Parse[A] =
+        """
+        adjustErrBad :: Parser s a -> (String -> String) -> Parser s a
+        -- adjustErr, with a failure that nothing else gets to try after
+        """
+        _on_failure(self, func, True)
+
+
+case def _committing:
+    """A result after something that was committed or not."""
+    type(committed: bool, result: _Result[T.Any]) -> _Result[T.Any]
+    case(False, result) = result
+    case(_, _Good(x, gs, pos, _)) = _Good(x, gs, pos, True)
+    case(_, _Bad(message, pos, _)) = _Bad(message, pos, True)
+
+
+def _on_failure[A](p: Parse[A], func: str -> str, commits: bool) -> Parse[A]:
+    def adjusted(gs: GraphvizState, s: str, pos: int) -> _Result[A] =
+        match p.run(gs, s, pos):
+            case _Bad(message, end, committed) =
+                _Bad(message ..> func, end, committed or commits)
+            case good = good
+
+    return Parse(adjusted)
+
+
+_done: Parse[Unit] = Parse((gs, s, pos) => _Good((), gs, pos, False))
+
+
+# Combining parsers:
+
+
+def failBad(msg: str) -> Parse[T.Any] =
+    """
+    failBad :: String -> Parser s a
+    """
+    Parse((gs, s, pos) => _Bad(() => msg, pos, True))
+
+
+def commit[A](p: Parse[A]) -> Parse[A] =
+    """
+    commit :: Parser s a -> Parser s a
+    """
+    Parse((gs, s, pos) => _committing(True, p.run(gs, s, pos)))
+
+
+def then[A](p: Parse[T.Any], q: Parse[A]) -> Parse[A] =
+    """p *> q"""
+    p.__bind__(_ => q)
+
+
+def discard[A](p: Parse[A], q: Parse[T.Any]) -> Parse[A] =
+    """
+    discard :: Parser s a -> Parser s b -> Parser s a
+    -- p <* q
+    """
+    p.__bind__(x => q.__fmap__(_ => x))
+
+
+def both[A, B, C](func: (A, B) -> C, p: Parse[A], q: Parse[B]) -> Parse[C] =
+    """liftA2 func p q"""
+    p.__bind__(x => q.__fmap__(y => func(x, y)))
+
+
+def oneOf(ps: Parse[T.Any]$[]) -> Parse[T.Any]:
+    """
+    oneOf :: [Parser s a] -> Parser s a
+    -- the first of these to work
+    """
+    choices = tuple(ps)
+
+    def tried(gs: GraphvizState, s: str, pos: int) -> _Result[T.Any]:
+        results = (p.run(gs, s, pos) for p in choices) |> reiterable
+        ends = results |> filter$(
+            result => result `isinstance` _Good or result.committed
+        )
+        match ends |> .$[:1] |> tuple:
+            case (result,):
+                return result
+            case _:
+                return _Bad(() => _none_of(results), pos, False)
+
+    return Parse(tried)
+
+
+def _none_of(results: T.Any$[]) -> str =
+    "failed to parse any of the possible choices:\n" + "\n".join(
+        "  " + result.message().replace("\n", "\n  ") for result in results
+    )
+
+
+def optional[A](p: Parse[A]) -> Parse[Maybe[A]] =
+    """
+    optional :: Parser s a -> Parser s (Maybe a)
+    """
+    p.__fmap__(Just).onFail(Parse.__pure__(nothing))
+
+
+def many[A](p: Parse[A]) -> Parse[T.List[A]]:
+    """
+    many :: Parser s a -> Parser s [a]
+    """
+
+    def repeated(gs: GraphvizState, s: str, pos: int) -> _Result[T.List[A]]:
+        # (each result is of the next p, from where the one before it ended)
+        results = list(
+            takewhile(
+                (. is not None),
+                iterate(T.cast(T.Any, _again$(p, s)), _Good(None, gs, pos, False)),
+            )
+        )
+        values = [result.value for result in results[1:] if result `isinstance` _Good]  # type: ignore
+        match results[-1]:
+            case _Good(_, after, end, committed):
+                return _Good(values, after, end, committed)
+            case bad:
+                return bad
+
+    return Parse(repeated)
+
+
+case def _again:
+    """p after a result of it, or None if that's the last one: before p fails, or its failure if that's committed."""
+    type(p: Parse[T.Any], s: str, result: _Result[T.Any]) -> _Result[T.Any]?
+    case(_, _, _Bad(_, _, _)) = None
+    case(p, s, _Good(_, gs, pos, committed)) =
+        match p.run(gs, s, pos):
+            case _Bad(_, _, False) = None
+            case result = _committing(committed, result)
+
+
+def many1[A](p: Parse[A]) -> Parse[T.List[A]] =
+    """
+    many1 :: Parser s a -> Parser s [a]
+    """
+    both((x, xs) => [x, *xs], p.adjustErr(("In a sequence:\n"+.)), many(p))
+
+
+def sepBy1[A](p: Parse[A], sep: Parse[T.Any]) -> Parse[T.List[A]] =
+    """
+    sepBy1 :: Parser s a -> Parser s sep -> Parser s [a]
+    """
+    both((x, xs) => [x, *xs], p, many(then(sep, p)))
+
+
+def sepBy[A](p: Parse[A], sep: Parse[T.Any]) -> Parse[T.List[A]] =
+    """
+    sepBy :: Parser s a -> Parser s sep -> Parser s [a]
+    """
+    sepBy1(p, sep).onFail(Parse.__pure__([]))
+
+
+def bracket[A](opening: Parse[T.Any], closing: Parse[T.Any], p: Parse[A]) -> Parse[A] =
+    """
+    bracket :: Parser s bra -> Parser s ket -> Parser s a -> Parser s a
+    """
+    then(
+        opening.adjustErr(("Missing opening bracket:\n\t"+.)),
+        p `discard` closing.adjustErr(("When looking for closing bracket:\n\t"+.)),
+    )
+
+
+def bracketSep[A](
+    opening: Parse[T.Any],
+    sep: Parse[T.Any],
+    closing: Parse[T.Any],
+    p: Parse[A],
+) -> Parse[T.List[A]] =
+    """
+    bracketSep :: Parser s bra -> Parser s sep -> Parser s ket -> Parser s a -> Parser s [a]
+    """
+    then(opening, closing).__fmap__(_ => []).onFail(
+        then(opening, sepBy1(p, sep))
+        `discard` closing.adjustErrBad(("When looking for closing bracket:\n\t"+.))
+    )
+
+
+def ignoreSep[A, B, C](
+    func: (A, B) -> C,
+    p: Parse[A],
+    sep: Parse[T.Any],
+    q: Parse[B],
+) -> Parse[C] =
+    """
+    ignoreSep :: (a -> b -> c) -> Parse a -> Parse sep -> Parse b -> Parse c
+    """
+    both(func, p, then(sep, q))
+
+
+# Characters:
+
+
+def matching(regex: str, expected: str) -> Parse[str]:
+    """What a regular expression matches from here on."""
+    compiled = _re.compile(regex)
+
+    def matched(gs: GraphvizState, s: str, pos: int) -> _Result[str] =
+        match compiled.match(s, pos):
+            case None = _Bad(() => f"Expected {expected}", pos, False)
+            case found = _Good(found.group(), gs, found.end(), False)
+
+    return Parse(matched)
+
+
+eof: Parse[Unit] = matching(r"\Z", "the end of the input").__fmap__(_ => ())
+anyChar: Parse[str] = matching(r"(?s:.)", "a character")
+
+
+def satisfy(pred: str -> bool) -> Parse[str] =
+    """
+    satisfy :: (Char -> Bool) -> Parse Char
+    """
+    Parse(
+        (gs, s, pos) => (
+            _Good(s[pos], gs, pos + 1, False)
+            if pos < len(s) and pred(s[pos])
+            else _Bad(() => "Not the expected character", pos, False)
+        )
+    )
+
+
+def string(expected: str) -> Parse[Unit]:
+    """
+    string :: String -> Parse ()
+    -- in upper case or lower case
+    """
+    size = len(expected)
+    lower = expected.lower()
+    return Parse(
+        (gs, s, pos) => (
+            _Good((), gs, pos + size, False)
+            if s[pos : pos + size].lower() == lower
+            else _Bad(() => f"Not the expected string: {expected}", pos, False)
+        )
+    )
+
+
+def character(c: str) -> Parse[str] =
+    """
+    character :: Char -> Parse Char
+    -- in upper case or lower case
+    """
+    string(c).__fmap__(_ => c)
+
+
+def strings(choices: str$[]) -> Parse[Unit] =
+    """
+    strings :: [String] -> Parse ()
+    """
+    oneOf(map(string, choices))
+
+
+def noneOf(chars: str) -> Parse[str] =
+    """
+    noneOf :: [Char] -> Parse Char
+    """
+    satisfy(c => c not in chars)
+
+
+def stringRep[A](x: A, name: str) -> Parse[A] =
+    """
+    stringRep :: a -> String -> Parse a
+    """
+    string(name).__fmap__(_ => x)
+
+
+def stringReps[A](x: A, names: str$[]) -> Parse[A] =
+    """
+    stringReps :: a -> [String] -> Parse a
+    """
+    strings(names).__fmap__(_ => x)
+
+
+def stringParse[A](choices: (str; Parse[A])$[]) -> Parse[A] =
+    """
+    stringParse :: [(String, Parse a)] -> Parse a
+    -- the parser for the longest of the names that works
+    """
+    oneOf(
+        then(string(name), p) for name, p in sorted(choices, key=.[0], reverse=True)
+    )
+
+
+def stringValue[A](choices: (str; A)$[]) -> Parse[A]:
+    """
+    stringValue :: [(String, a)] -> Parse a
+    """
+    values = {name.lower(): x for name, x in choices}
+    names = (
+        values
+        |> sorted$(reverse=True)
+        |> map$(_re.escape)
+        |> "|".join
+    )
+    return matching(f"(?i:{names})", " or ".join(sorted(values))).__fmap__(
+        name => values[name.lower()]
+    )
+
+
+whitespace: Parse[Unit] = matching(r"\s*", "whitespace").__fmap__(_ => ())
+whitespace1: Parse[Unit] = matching(r"\s+", "whitespace").__fmap__(_ => ())
+newline: Parse[Unit] = matching(r"\r\n|\n|\r", "a new line").__fmap__(_ => ())
+newline_: Parse[Unit] = matching(r"(\s*[\r\n])*", "new lines").__fmap__(_ => ())
+consumeLine: Parse[str] = matching(r"[^\r\n]*", "a line")
+quoteChar = '"'
+parseComma: Parse[str] = character(",")
+
+
+def parseAndSpace[A](p: Parse[A]) -> Parse[A] =
+    """
+    parseAndSpace :: Parse a -> Parse a
+    """
+    p `discard` whitespace
+
+
+def wrapWhitespace[A](p: Parse[A]) -> Parse[A] =
+    """
+    wrapWhitespace :: Parse a -> Parse a
+    """
+    bracket(whitespace, whitespace, p)
+
+
+parseEq: Parse[str] = wrapWhitespace(character("="))
+
+
+def quotedParse[A](p: Parse[A]) -> Parse[A] =
+    """
+    quotedParse :: Parse a -> Parse a
+    """
+    bracket(character(quoteChar), character(quoteChar), p)
+
+
+def optionalQuoted[A](p: Parse[A]) -> Parse[A] =
+    """
+    optionalQuoted :: Parse a -> Parse a
+    """
+    quotedParse(p).onFail(p)
+
+
+def optionalQuotedString(s: str) -> Parse[Unit] = optionalQuoted(string(s))
+
+
+def orQuote(p: Parse[str]) -> Parse[str] =
+    """
+    orQuote :: Parse Char -> Parse Char
+    -- p, or an escaped quote
+    """
+    stringRep(quoteChar, '\\"').onFail(p)
+
+
+def parseAngled[A](p: Parse[A]) -> Parse[A] = bracket(character("<"), character(">"), p)
+
+
+def parseBraced[A](p: Parse[A]) -> Parse[A] = bracket(character("{"), character("}"), p)
+
+
+def tryParseList_[A](p: Parse[T.List[A]]) -> Parse[T.List[A]] =
+    """
+    tryParseList' :: Parse [a] -> Parse [a]
+    """
+    p.onFail(Parse.__pure__([]))
+
+
+def tryParseList(tp: T.Any) -> Parse[T.List[T.Any]] =
+    """
+    tryParseList :: ParseDot a => Parse [a]
+    """
+    tryParseList_(parseList(tp))
+
+
+def commaSep_[A, B](p: Parse[A], q: Parse[B]) -> Parse[(A; B)] =
+    """
+    commaSep' :: Parse a -> Parse b -> Parse (a, b)
+    """
+    ignoreSep((x, y) => (x, y), p, wrapWhitespace(parseComma), q)
+
+
+def commaSep(tp1: T.Any, tp2: T.Any) -> Parse[(T.Any; T.Any)] =
+    """
+    commaSep :: (ParseDot a, ParseDot b) => Parse (a, b)
+    """
+    commaSep_(parse(tp1), parse(tp2))
+
+
+def commaSepUnqt(tp1: T.Any, tp2: T.Any) -> Parse[(T.Any; T.Any)] =
+    """
+    commaSepUnqt :: (ParseDot a, ParseDot b) => Parse (a, b)
+    """
+    commaSep_(parseUnqt(tp1), parseUnqt(tp2))
+
+
+# Text:
+
+_MANTISSA = r"(?:\d+\.\d*|\.\d+)"
+_EXPONENT = r"[eE](?:\+|-)?\d+"
+
+stringBlock: Parse[str] = matching(f"[{NAME_START}][{NAME_REST}]*", "a name")
+
+
+def numString(quoted: bool) -> Parse[str] =
+    """
+    numString :: Bool -> Parse Text
+    -- as it's written, while Haskell's makes 1.50 into 1.5
+    """
+    matching(
+        f"-?(?:{_MANTISSA}|\\d+(?={_EXPONENT}))(?:{_EXPONENT})?"
+        if quoted
+        else f"-?{_MANTISSA}",
+        "a floating point number",
+    ).onFail(matching(r"-?\d+(?![.eE\d])", "an integer"))
+
+
+quotelessString: Parse[str] = numString(False).onFail(stringBlock)
+
+
+@memoize(None)
+def _escaped_text(
+    empty: bool,
+    chars: str,
+    bounds: str,
+) -> (Parse[str]; _re.Pattern[str]):
+    escapable = _re.escape('"\\' + chars)
+    return (
+        matching(
+            f"(?:\\\\[{escapable}]?|[^{escapable}{_re.escape(bounds)}])" + "+*"[empty],
+            "some text",
+        ),
+        _re.compile(f"\\\\([{escapable}])"),
+    )
+
+
+def parseEscaped(empty: bool, chars: str, bounds: str) -> Parse[str]:
+    """
+    parseEscaped :: Bool -> [Char] -> [Char] -> Parse Text
+    -- text (which can be empty) up to a quote or one of these characters,
+    --  the first of which can have a backslash before them instead
+    """
+    escaped, escapes = _escaped_text(empty, chars, bounds)
+    return escaped.__fmap__(escapes.sub$(r"\1"))
+
+
+quotedString: Parse[str] = parseEscaped(True, "", "")
+
+
+# Numbers:
+
+
+def _signed(regex: str, expected: str) -> Parse[str] = matching("-?" + regex, expected)
+
+
+#: digits that aren't the beginning of a floating point number
+_DIGITS = r"\d+(?![.eE\d])"
+
+parseInt: Parse[int] = matching(_DIGITS, "digits").__fmap__(int)
+parseSignedInt: Parse[int] = _signed(_DIGITS, "digits").__fmap__(int)
+
+
+def parseStrictFloat(quoted: bool) -> Parse[float] =
+    """
+    parseStrictFloat :: Bool -> Parse Double
+    -- a number with a decimal point or, if it's quoted, an exponent
+    """
+    _signed(
+        f"(?:{_MANTISSA}(?:{_EXPONENT})?|\\d+{_EXPONENT})" if quoted else _MANTISSA,
+        "a floating point number",
+    ).__fmap__(float)
+
+
+def parseSignedFloat(quoted: bool) -> Parse[float] =
+    """
+    parseSignedFloat :: Bool -> Parse Double
+    """
+    parseStrictFloat(quoted).onFail(parseSignedInt.__fmap__(float))
+
+
+onlyBool: Parse[bool] = stringValue([("true", True), ("false", False)])
+
+
+# The class:
+
+
+def _parser_of(name: str, tp: T.Any) -> Maybe[Parse[T.Any]] =
+    """The parser that a type defines with this name, if it does."""
+    (
+        Just(method(origin, name)(*args)) if origin `defines` name else Nothing()
+    ) where:
+        origin, args = type_parts(tp)
+
+
+def parseUnqt[A](tp: TypeForm[A]) -> Parse[A] =
+    """
+    parseUnqt :: ParseDot a => Parse a
+    -- what's inside of quotes
+    """
+    match _parser_of("__parseUnqt__", tp):
+        case Just(p) = p
+        case _ = _unquoted(*type_parts(tp))
+
+
+def parse[A](tp: TypeForm[A]) -> Parse[A] =
+    """
+    parse :: ParseDot a => Parse a
+    """
+    match _parser_of("__parse__", tp):
+        case Just(p) = p
+        case _ = _quoted(*type_parts(tp))
+
+
+def parseUnqtList[A](tp: TypeForm[A]) -> Parse[T.List[A]] =
+    """
+    parseUnqtList :: ParseDot a => Parse [a]
+    """
+    match _parser_of("__parseUnqtList__", tp):
+        case Just(p) = p
+        case _ if tp is float = sepBy1(parseUnqt(tp), character(":"))
+        case _ =
+            bracketSep(
+                parseAndSpace(character("[")),
+                wrapWhitespace(parseComma).onFail(whitespace1),
+                then(whitespace, character("]")),
+                parseUnqt(tp),
+            )
+
+
+def parseList[A](tp: TypeForm[A]) -> Parse[T.List[A]] =
+    """
+    parseList :: ParseDot a => Parse [a]
+    """
+    match _parser_of("__parseList__", tp):
+        case Just(p) = p
+        case _ if tp is float =
+            quotedParse(parseUnqtList(tp)).onFail(parse(tp).__fmap__(x => [x]))
+        case _ = quotedParse(parseUnqtList(tp))
+
+
+def _is_list(origin: T.Any) -> bool =
+    origin `isinstance` type and issubclass(origin, T.Sequence)
+
+
+case def _unquoted:
+    """parseUnqt, for Python's own types."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> Parse[T.Any]
+    case(==bool, _) = onlyBool.onFail(parseSignedInt.__fmap__((.!=0)))
+    case(==int, _) = parseSignedInt
+    case(==float, _) = parseSignedFloat(True)
+    case(==str, _) = quotedString
+    case(origin, (tp, *_) if _is_list(origin)) = parseUnqtList(tp)
+    case(origin, _) = noInstance("ParseDot", origin)
+
+
+case def _quoted:
+    """parse, for Python's own types and those with only __parseUnqt__."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> Parse[T.Any]
+    case(==float, _) = quotedParse(parseSignedFloat(True)).onFail(
+        parseSignedFloat(False)
+    )
+    case(==str, _) = quotelessString.onFail(quotedParse(quotedString))
+    case(origin, args if origin `defines` "__parseUnqt__") =
+        optionalQuoted(method(origin, "__parseUnqt__")(*args))
+    case(origin, (tp, *_) if _is_list(origin)) = parseList(tp)
+    case(origin, args) = optionalQuoted(_unquoted(origin, args))
+
+
+@instance(Version)
+class _ParseVersion:
+    @staticmethod
+    def __parseUnqt__() -> Parse[Version] =
+        matching(r"\d+(?:\.\d+)*", "a version").__fmap__(_version)
+
+    @staticmethod
+    def __parse__() -> Parse[Version] =
+        quotedParse(parseUnqt(Version)).onFail(
+            matching(r"\d+(?:\.\d+)?", "a version").__fmap__(_version)
+        )
+
+
+def _version(s: str) -> Version = Version([int(part) for part in s.split(".")], [])
+
+
+# Color schemes:
+
+
+def parseColorScheme(sets: bool) -> Parse[ColorScheme] =
+    """
+    parseColorScheme :: Bool -> Parse ColorScheme
+    -- a scheme, which can also be what names of colors are in from then on
+    """
+    (
+        scheme.__bind__(found => setColorScheme(found).__fmap__(_ => found))
+        if sets
+        else scheme
+    ) where:
+        scheme = stringValue([("X11", X11()), ("svg", SVG())]).onFail(
+            parseUnqt(BScheme).__fmap__(Brewer)
+        )
+
+
+@instance(ColorScheme)
+class _ParseColorScheme:
+    @staticmethod
+    def __parseUnqt__() -> Parse[ColorScheme] = parseColorScheme(True)
+
+
+@instance(BScheme)
+class _ParseBrewerScheme:
+    @staticmethod
+    def __parseUnqt__() -> Parse[BScheme] = both(
+        BScheme, parseUnqt(BrewerName), parseInt
+    )
+
+
+@instance(BrewerName)
+class _ParseBrewerName:
+    @staticmethod
+    def __parseUnqt__() -> Parse[BrewerName] =
+        stringValue(
+            [(con.__name__.lower(), con()) for con in constructors_of(BrewerName)]
+        )
+
+
+# Running parsers:
+
+
+def parseLiberally(gs: GraphvizState) -> GraphvizState =
+    """
+    parseLiberally :: GraphvizState -> GraphvizState
+    -- attributes whose values can't be parsed become UnknownAttributes
+    """
+    gs._replace(parseStrictly=False)
+
+
+def runParserWith[A](
+    func: GraphvizState -> GraphvizState,
+    p: Parse[A],
+    s: str,
+) -> (Either[str, A]; str) =
+    """
+    runParserWith :: (GraphvizState -> GraphvizState) -> Parse a -> Text -> (Either String a, Text)
+    """
+    match (p `asActionOf` _done).run(func(initialState), s, 0):  # type: ignore
+        case _Good(x, _, pos, _) = (T.cast(T.Any, Right(x)), s[pos:])
+        case _Bad(message, pos, _) = (Left(message()), s[pos:])
+
+
+def runParser[A](p: Parse[A], s: str) -> (Either[str, A]; str) =
+    """
+    runParser :: Parse a -> Text -> (Either String a, Text)
+    -- the result, and the rest of the text
+    """
+    runParserWith(ident, p, s)
+
+
+def runParser_[A](p: Parse[A], s: str) -> A =
+    """
+    runParser' :: Parse a -> Text -> a
+    -- raises NotDotCode unless p can parse all of the text
+    """
+    runParser(p `discard` then(whitespace, eof), s) |> checkValidParseWithRest
+
+
+def parseIt[A](tp: TypeForm[A], s: str) -> (A; str) =
+    """
+    parseIt :: ParseDot a => Text -> (a, Text)
+    """
+    (checkValidParse(result), rest) where:
+        result, rest = runParser(parse(tp), s)
+
+
+def parseIt_[A](tp: TypeForm[A], s: str) -> A =
+    """
+    parseIt' :: ParseDot a => Text -> a
+    -- parses all of the text
+    """
+    runParser_(parse(tp), s)
+
+
+case def checkValidParse[A]:
+    """
+    checkValidParse :: Either String a -> a
+    """
+    type(result: Either[str, A]) -> A
+    case(Right(x)) = x
+    case(Left(err)):
+        raise NotDotCode(err)
+
+
+def checkValidParseWithRest[A](result: (Either[str, A]; str)) -> A:
+    """
+    checkValidParseWithRest :: (Either String a, Text) -> a
+    """
+    match result:
+        case (Right(x), _):
+            return x
+        case (Left(err), rest):
+            raise NotDotCode(f"{err}\n\nRemaining input:\n\t{rest!r}")
+
+
+__all__ = [
+    "Parse",
+    "failBad",
+    "commit",
+    "then",
+    "discard",
+    "both",
+    "oneOf",
+    "optional",
+    "many",
+    "many1",
+    "sepBy1",
+    "sepBy",
+    "bracket",
+    "bracketSep",
+    "ignoreSep",
+    "matching",
+    "eof",
+    "anyChar",
+    "satisfy",
+    "string",
+    "character",
+    "strings",
+    "noneOf",
+    "stringRep",
+    "stringReps",
+    "stringParse",
+    "stringValue",
+    "whitespace",
+    "whitespace1",
+    "newline",
+    "newline_",
+    "consumeLine",
+    "quoteChar",
+    "parseComma",
+    "parseAndSpace",
+    "wrapWhitespace",
+    "parseEq",
+    "quotedParse",
+    "optionalQuoted",
+    "optionalQuotedString",
+    "orQuote",
+    "parseAngled",
+    "parseBraced",
+    "tryParseList_",
+    "tryParseList",
+    "commaSep_",
+    "commaSep",
+    "commaSepUnqt",
+    "stringBlock",
+    "numString",
+    "quotelessString",
+    "parseEscaped",
+    "quotedString",
+    "parseInt",
+    "parseSignedInt",
+    "parseStrictFloat",
+    "parseSignedFloat",
+    "onlyBool",
+    "parseUnqt",
+    "parse",
+    "parseUnqtList",
+    "parseList",
+    "parseColorScheme",
+    "parseLiberally",
+    "runParserWith",
+    "runParser",
+    "runParser_",
+    "parseIt",
+    "parseIt_",
+    "checkValidParse",
+    "checkValidParseWithRest",
+]

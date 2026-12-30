@@ -93,7 +93,7 @@ def test_round_trips() -> None:
     timed = Midi(SingleTrack(), TicksPerSecond(25, 40), [[(0, TrackEnd())]])
     assert parseMidi(toLazyByteString(buildMidi(timed))) == Right(timed)
     assert toLazyByteString(buildMidi(timed))[12:14] == bytes([256 - 25, 40])
-    assert [read(show(m)) for m in messages if not m `isinstance` (Reserved, Sysex)] == [
+    assert [read(show(m), Message) for m in messages if not m `isinstance` (Reserved, Sysex)] == [
         m for m in messages if not m `isinstance` (Reserved, Sysex)
     ]
 

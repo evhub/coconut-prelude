@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, a compose file from a description in Dhall, a queue of tasks in PostgreSQL, a build program that makes a website out of notes in Markdown, a site of essays with topics and a feed, a board of tasks for the terminal, drawings of trees and snowflakes, and balls that bounce in an animated GIF.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, a compose file from a description in Dhall, a queue of tasks in PostgreSQL, a build program that makes a website out of notes in Markdown, a site of essays with topics and a feed, a board of tasks for the terminal, drawings of trees and snowflakes, balls that bounce in an animated GIF, and a drawing of what a package's modules import.
 
 ## Modules
 
@@ -292,6 +292,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Text.Mustache` (`.Types`, `.Compile`, `.Render`, `.Parser`) | Templates in the mustache language (the mustache package): `substitute(mustache("Hello {{name}}!"), user)`, sections, partials, and functions in the data |
 | `prelude.Web.Scotty` (`.Cookie`, `.Session`) | Web applications (the scotty package): `get("/hello/:name", ...)`, parameters parsed as the type they're given (`pathParam("id", int)`, `jsonData(User)`), forms, uploads, cookies, sessions, `middleware`, and `scotty(3000, routes)` to serve them |
 | `prelude.Network.Wai` (`.Parse`, `.Test`, `.EventSource`, `.UrlMap`, `.Middleware.*`), `prelude.Network.Wai.Handler.Warp`, `.WarpTLS` | Haskell's interface between web applications and servers (wai, wai-extra, wai-cors, and wai-middleware-static), with middleware for logs, gzip, CORS, basic auth, static files, limits on sizes and times, and so on; and a server (warp, for HTTP/1.1) that streams, keeps connections alive, serves ranges of files, and shuts down gracefully |
+| `prelude.Data.GraphViz` (`.Attributes.*`, `.Types.*`, `.Algorithms`, `.Commands`, …) | Drawing graphs with Graphviz (graphviz): Dot code from nodes and edges, or from `Data.Graph.Inductive`'s graphs; every attribute, with its values' types; HTML-like labels; graphs written as `do` blocks; a parser and a printer of Dot code; and running `dot`, `neato`, … |
 | `prelude.Hakyll` (`.Core.*`, `.Web.*`, …) | Static sites (hakyll): rules, compilers, routes, templates, Markdown, tags, feeds, and pagination; only what has changed is made again. `watch` serves the site as it changes, and `check` finds broken links |
 | `prelude.Network.Wai.Application.Static`, `prelude.WaiAppStatic` (`.Types`, `.Listing`, `.Storage.Filesystem`, `.Storage.Embedded`, `.CmdLine`) | Serving a folder of files, or files from memory (wai-app-static): index files, lists of what's in a folder, ETags and dates, and `python -m prelude.WaiAppStatic.CmdLine` |
 | `prelude.Servant` (`.API`, `.Server`, `.Links`), `prelude.Servant.Client` | Web APIs whose server, client, and links all come from one description (the servant packages): `"users" / Capture("id", int) / Get([JSON], User) \| "users" / ReqBody([JSON], User) / PostCreated([JSON], User)`. A type checker knows from it what the handlers in `serve(api, handlers)` have to be, and what the functions in `client(api)` are |
@@ -514,6 +515,13 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.53.0
+
+- New: `Data.GraphViz` (**graphviz**), for drawing graphs. `graphElemsToDot(params, nodes, edges)` and `graphToDot(params, graph)` make a graph in Dot code, `runGraphviz(dot, Png(), "graph.png")` has Graphviz draw it, and `Params` says how: attributes for each node and edge, and which clusters they're in. There are three more types of graphs in Dot code besides `Types.Canonical`'s: `Types.Generalised` keeps statements in any order, `Types.Graph` is indexed, for changing nodes and edges, and `Types.Monadic` is written as a `do` block: `await ("a" --> "b")`. `parseDotGraph` reads Dot code, with a parser of its own, and `Algorithms` has `canonicalise` and `transitiveReduction`. What to parse comes first, as elsewhere: `parseDotGraph(DotGraph, s)`, `readDotFile(DotGraph, path)`. `Params` has defaults instead of `blankParams`, and `Types.Graph`'s `hasClusters` says whether a graph has clusters, where Haskell's says that it doesn't.
+- `Criterion`'s and `Test.Tasty.Patterns`' modules no longer lose `IO` and `Parser` to their submodules with those names.
+- A new example, `examples/imports.coco`: a drawing of what a package's modules import from each other.
+- Compiled with coconut-develop 3.4.0.post0.dev113.
 
 ## Changes in 0.52.2
 

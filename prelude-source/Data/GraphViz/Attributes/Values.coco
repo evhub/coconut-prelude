@@ -1,0 +1,1859 @@
+"""
+Data.GraphViz.Attributes.Values: the types of attributes' values. Some have
+the same names as attributes, so import this qualified along with them:
+
+    from prelude.Data.GraphViz.Attributes import Values as V
+    from prelude.Data.GraphViz.Attributes.Complete import Label, Shape
+
+    Label(V.StrLabel("a node")), Shape(V.BoxShape())
+"""
+
+import os
+import re as _re
+import typing as T
+
+from prelude.base.deriving import Bounded, Enum, Ord, Read, deriving
+from prelude.base.do_notation import \do
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.GraphViz.Attributes import HTML as Html
+from prelude.Data.GraphViz.Attributes.Internal import PN
+from prelude.Data.GraphViz.Internal.Names import named
+from prelude.Data.GraphViz.Internal.State import (
+    getLayerListSep,
+    getLayerSep,
+    setLayerListSep,
+    setLayerSep,
+)
+from prelude.Data.GraphViz.Internal.Util import noItems
+from prelude.Data.GraphViz.Internal.Util import isIntString
+from prelude.Data.GraphViz.Parsing import (
+    Parse,
+    both,
+    bracketSep,
+    character,
+    commaSep_,
+    commaSepUnqt,
+    ignoreSep,
+    matching,
+    noneOf,
+    oneOf,
+    onlyBool,
+    optional,
+    optionalQuoted,
+    orQuote,
+    parse,
+    parseAngled,
+    parseBraced,
+    parseComma,
+    parseEscaped,
+    parseSignedFloat,
+    parseStrictFloat,
+    parseUnqt,
+    parseUnqtList,
+    quoteChar,
+    quotedParse,
+    quotelessString,
+    sepBy,
+    sepBy1,
+    string,
+    stringBlock,
+    stringRep,
+    stringReps,
+    then,
+    tryParseList_,
+    whitespace,
+    whitespace1,
+    wrapWhitespace,
+)
+from prelude.Data.GraphViz.Printing import (
+    DotCode,
+    angled,
+    braces,
+    commaDel,
+    dquotes,
+    emptyCode,
+    hcat,
+    hsep,
+    listToDotOr,
+    parens,
+    printEscaped,
+    separated,
+    text,
+    toDot,
+    unqtDot,
+    unqtEscaped,
+    unqtListToDot,
+)
+
+type EscString = str
+
+
+class _Quoted:
+    """The base class of what always has to be in quotes."""
+
+    def __toDot__(self) -> DotCode = dquotes(unqtDot(self))
+
+    @classmethod
+    def __parse__(cls) -> Parse[T.Any] = quotedParse(parseUnqt(cls))
+
+
+def _or_quoted[A](p: bool -> Parse[A]) -> Parse[A] =
+    """Something in quotes, or not, which makes a difference to its numbers."""
+    quotedParse(p(True)).onFail(p(False))
+
+
+def _after_comma[A](p: Parse[A]) -> Parse[Maybe[A]] = optional(then(parseComma, p))
+
+
+_forced: Parse[bool] = optional(character("!")).__fmap__((.!=nothing))
+
+
+def _with_mark(code: DotCode, mark: bool) -> DotCode = (
+    hcat([code, text("!")]) if mark else code
+)
+
+
+# Sizes and positions:
+
+
+@deriving(Ord, Read)
+data Point(
+    xCoord: float,
+    yCoord: float,
+    zCoord: Maybe[float] = nothing,
+    forcePos: bool = False,
+) from _Quoted:
+    """
+    data Point = Point {xCoord, yCoord :: Double, zCoord :: Maybe Double, forcePos :: Bool}
+    -- a node with forcePos isn't moved from there
+    """
+
+    def __unqtDot__(self) -> DotCode =
+        _with_mark(
+            separated(text(","), coordinates |> map$(unqtDot)),
+            self.forcePos,
+        ) where:
+            coordinates = [self.xCoord, self.yCoord, *_known(self.zCoord)]
+
+    @staticmethod
+    def __unqtListToDot__(points: Point[]) -> DotCode = hsep(map(unqtDot, points))
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[Point] =
+        both(
+            (xy, rest) => Point(*xy, *rest),
+            commaSepUnqt(float, float),
+            both((z, forced) => (z, forced), _after_comma(parseUnqt(float)), _forced),
+        )
+
+    @staticmethod
+    def __parseUnqtList__() -> Parse[T.List[Point]] = sepBy1(
+        parseUnqt(Point), whitespace1
+    )
+
+
+case def _known[A]:
+    """maybeToList"""
+    type(x: Maybe[A]) -> T.List[A]
+    case(Just(x)) = [x]
+    case(Nothing()) = []
+
+
+def createPoint(x: float, y: float) -> Point =
+    """
+    createPoint :: Double -> Double -> Point
+    """
+    Point(x, y)
+
+
+def _point_2d(point: Point) -> DotCode = commaDel(point.xCoord, point.yCoord)
+
+
+_parse_2d: Parse[Point] = commaSepUnqt(float, float).__fmap__(xy => Point(*xy))
+
+
+@deriving(Ord, Read)
+data Rect(lowerLeft: Point, upperRight: Point) from _Quoted:
+    """
+    data Rect = Rect Point Point
+    """
+
+    def __unqtDot__(self) -> DotCode =
+        hcat([_point_2d(self.lowerLeft), text(","), _point_2d(self.upperRight)])
+
+    @staticmethod
+    def __unqtListToDot__(rects: Rect[]) -> DotCode = hsep(map(unqtDot, rects))
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[Rect] =
+        commaSep_(_parse_2d, _parse_2d).__fmap__(points => Rect(*points))
+
+    @staticmethod
+    def __parseUnqtList__() -> Parse[T.List[Rect]] = sepBy1(parseUnqt(Rect), whitespace1)
+
+
+@deriving(Ord, Read)
+union DPoint:
+    """
+    data DPoint = DVal Double | PVal Point
+    -- the same in both directions, or not (without the point's zCoord and forcePos)
+    """
+    data DVal(value: float)
+    data PVal(point: Point)
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(DVal(x)) = unqtDot(x)
+            case(PVal(point)) = _point_2d(point)
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(DVal(x)) = toDot(x)
+            case(PVal(point)) = dquotes(_point_2d(point))
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[DPoint] =
+            then(
+                optional(character("+")),
+                _parse_2d.__fmap__(PVal).onFail(parseUnqt(float).__fmap__(DVal)),
+            )
+
+        @staticmethod
+        def __parse__() -> Parse[DPoint] =
+            quotedParse(parseUnqt(DPoint)).onFail(parseSignedFloat(False).__fmap__(DVal))
+
+
+@deriving(Ord, Read)
+data GSize(width: float, height: Maybe[float] = nothing, desiredSize: bool = False):
+    """
+    data GraphSize = GSize {width :: Double, height :: Maybe Double, desiredSize :: Bool}
+    -- in inches; without a height, it's the same as the width. Drawings are
+    --  scaled down to it, and up too if it's the desiredSize
+    """
+
+    def __unqtDot__(self) -> DotCode =
+        _with_mark(
+            separated(text(","), map(unqtDot, [self.width, *_known(self.height)])),
+            self.desiredSize,
+        )
+
+    def __toDot__(self) -> DotCode =
+        toDot(self.width) if self == GSize(self.width) else dquotes(unqtDot(self))
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[GSize] =
+        both(
+            (w, rest) => GSize(w, *rest),
+            parseUnqt(float),
+            both(
+                (h, desired) => (h, desired),
+                _after_comma(then(whitespace, parseUnqt(float))),
+                _forced,
+            ),
+        )
+
+    @staticmethod
+    def __parse__() -> Parse[GSize] =
+        quotedParse(parseUnqt(GSize)).onFail(parseSignedFloat(False).__fmap__(GSize))
+
+
+type GraphSize = GSize
+
+
+@deriving(Ord, Read)
+data Spline(
+    endPoint: Maybe[Point],
+    startPoint: Maybe[Point],
+    splinePoints: Point[],
+) from _Quoted:
+    """
+    data Spline = Spline {endPoint, startPoint :: Maybe Point, splinePoints :: [Point]}
+    -- there have to be 3n + 1 splinePoints
+    """
+
+    def __unqtDot__(self) -> DotCode =
+        hsep([
+            *_marked("e", self.endPoint),
+            *_marked("s", self.startPoint),
+            *map(unqtDot, self.splinePoints),
+        ])
+
+    @staticmethod
+    def __unqtListToDot__(splines: Spline[]) -> DotCode =
+        separated(text(";"), map(unqtDot, splines))
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[Spline] =
+        both(
+            (ends, points) => Spline(*ends, points),
+            both((end, start) => (end, start), _parse_marked("e"), _parse_marked("s")),
+            parseUnqtList(Point),
+        )
+
+    @staticmethod
+    def __parseUnqtList__() -> Parse[T.List[Spline]] = sepBy1(
+        parseUnqt(Spline), character(";")
+    )
+
+
+def _marked(mark: str, point: Maybe[Point]) -> T.List[DotCode] =
+    [hcat([text(mark + ","), unqtDot(p)]) for p in _known(point)]
+
+
+def _parse_marked(mark: str) -> Parse[Maybe[Point]] =
+    optional(then(string(mark + ","), parseUnqt(Point)) `_before` whitespace1)
+
+
+def _before[A](p: Parse[A], q: Parse[T.Any]) -> Parse[A] = both((x, _) => x, p, q)
+
+
+@deriving(Ord, Read)
+union Pos:
+    """
+    data Pos = PointPos Point | SplinePos [Spline]
+    -- of a node and of an edge
+    """
+    data PointPos(point: Point)
+    data SplinePos(splines: Spline[])
+
+    with:
+        def __unqtDot__(self) -> DotCode = unqtDot(tuple.__getitem__(self, 0))
+
+        def __toDot__(self) -> DotCode = toDot(tuple.__getitem__(self, 0))
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Pos] = parseUnqtList(Spline).__fmap__(_pos_of)
+
+        @staticmethod
+        def __parse__() -> Parse[Pos] = quotedParse(parseUnqt(Pos))
+
+
+case def _pos_of:
+    type(splines: Spline[]) -> Pos
+    case([Spline(Nothing(), Nothing(), [point])]) = PointPos(point)
+    case(splines) = SplinePos(splines)
+
+
+@deriving(Ord, Read)
+data VP(
+    wVal: float,
+    hVal: float,
+    zVal: float = 1.0,
+    focus: Maybe[FocusType] = nothing,
+) from _Quoted:
+    """
+    data ViewPort = VP {wVal, hVal, zVal :: Double, focus :: Maybe FocusType}
+    -- the width and height that are drawn, in points, and how much larger
+    --  things are there
+    """
+
+    def __unqtDot__(self) -> DotCode =
+        separated(
+            text(","),
+            map(unqtDot, [self.wVal, self.hVal, self.zVal, *_known(self.focus)]),
+        )
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[VP] =
+        both(
+            (whz, center) => VP(*whz, center),
+            ignoreSep(
+                (w, hz) => (w, *hz),
+                parseUnqt(float),
+                parseComma,
+                ignoreSep(
+                    (h, z) => (h, z), parseUnqt(float), parseComma, parseUnqt(float)
+                ),
+            ),
+            _after_comma(parseUnqt(FocusType)),
+        )
+
+
+type ViewPort = VP
+
+
+@deriving(Ord, Read)
+union FocusType:
+    """
+    data FocusType = XY Point | NodeFocus Text
+    """
+    data XY(point: Point)
+    data NodeFocus(name: str)
+
+    with:
+        def __unqtDot__(self) -> DotCode = unqtDot(tuple.__getitem__(self, 0))
+
+        def __toDot__(self) -> DotCode = toDot(tuple.__getitem__(self, 0))
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[FocusType] = _parse_focus(parseUnqt)
+
+        @staticmethod
+        def __parse__() -> Parse[FocusType] = _parse_focus(parse)
+
+
+def _parse_focus(parser: T.Any -> Parse[T.Any]) -> Parse[FocusType] =
+    parser(Point).__fmap__(XY).onFail(parser(str).__fmap__(NodeFocus))
+
+
+@deriving(Ord, Read)
+union Ratios:
+    """
+    data Ratios = AspectRatio Double | FillRatio | CompressRatio | ExpandRatio | AutoRatio
+    """
+    data AspectRatio(ratio: float)
+    data FillRatio()
+    data CompressRatio()
+    data ExpandRatio()
+    data AutoRatio()
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(AspectRatio(ratio)) = unqtDot(ratio)
+            case(FillRatio()) = text("fill")
+            case(CompressRatio()) = text("compress")
+            case(ExpandRatio()) = text("expand")
+            case(AutoRatio()) = text("auto")
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(AspectRatio(ratio)) = toDot(ratio)
+            case(self) = unqtDot(self)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Ratios] = _parse_ratio(True)
+
+        @staticmethod
+        def __parse__() -> Parse[Ratios] = _or_quoted(_parse_ratio)
+
+
+def _parse_ratio(quoted: bool) -> Parse[Ratios] =
+    oneOf([
+        parseSignedFloat(quoted).__fmap__(AspectRatio),
+        stringRep(FillRatio(), "fill"),
+        stringRep(CompressRatio(), "compress"),
+        stringRep(ExpandRatio(), "expand"),
+        stringRep(AutoRatio(), "auto"),
+    ])
+
+
+@deriving(Ord, Read)
+union Number:
+    """
+    data Number = Int Int | Dbl Double
+    """
+    data Int(value: int)
+    data Dbl(value: float)
+
+    with:
+        def __unqtDot__(self) -> DotCode = unqtDot(tuple.__getitem__(self, 0))
+
+        def __toDot__(self) -> DotCode = toDot(tuple.__getitem__(self, 0))
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Number] = _parse_number(True)
+
+        @staticmethod
+        def __parse__() -> Parse[Number] = _or_quoted(_parse_number)
+
+
+def _parse_number(quoted: bool) -> Parse[Number] =
+    parseStrictFloat(quoted).__fmap__(Dbl).onFail(parseUnqt(int).__fmap__(Int))
+
+
+@deriving(Ord, Read)
+union Normalized:
+    """
+    data Normalized = IsNormalized | NotNormalized | NormalizedAngle Double
+    -- the angle that the first edge of a layout is at; IsNormalized is 0
+    """
+    data IsNormalized()
+    data NotNormalized()
+    data NormalizedAngle(angle: float)
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(IsNormalized()) = text("true")
+            case(NotNormalized()) = text("false")
+            case(NormalizedAngle(angle)) = unqtDot(angle)
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(NormalizedAngle(angle)) = toDot(angle)
+            case(self) = unqtDot(self)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Normalized] = _parse_normalized(True)
+
+        @staticmethod
+        def __parse__() -> Parse[Normalized] = _or_quoted(_parse_normalized)
+
+
+def _parse_normalized(quoted: bool) -> Parse[Normalized] =
+    parseSignedFloat(quoted).__fmap__(NormalizedAngle).onFail(
+        onlyBool.__fmap__(yes => IsNormalized() if yes else NotNormalized())
+    )
+
+
+# Labels:
+
+
+@deriving(Ord, Read)
+union Label:
+    """
+    data Label = StrLabel EscString | HtmlLabel Html.Label | RecordLabel RecordFields
+    -- the last is only for nodes whose shape is Record or MRecord. A StrLabel
+    --  can have Graphviz's escapes, such as "\\N" for the node's name.
+    """
+    data StrLabel(text: str)
+    data HtmlLabel(label: Html.Label)
+    data RecordLabel(fields: RecordField[])
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(StrLabel(s)) = unqtDot(s)
+            case(HtmlLabel(label)) = angled(unqtDot(label))
+            case(RecordLabel(fields)) = unqtListToDot(fields)
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(StrLabel(s)) = toDot(s)
+            case(HtmlLabel(_) as self) = unqtDot(self)
+            case(RecordLabel(fields)) = toDot(fields)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Label] = _parse_label(parseUnqt)
+
+        @staticmethod
+        def __parse__() -> Parse[Label] = _parse_label(parse)
+
+
+def _parse_label(parser: T.Any -> Parse[T.Any]) -> Parse[Label] =
+    oneOf([
+        parseAngled(parser(Html.Label)).__fmap__(HtmlLabel),
+        parser(type RecordField[]).__fmap__(RecordLabel),
+        parser(str).__fmap__(StrLabel),
+    ])
+
+
+@deriving(Ord, Read)
+union RecordField:
+    """
+    data RecordField = LabelledTarget PortName EscString | PortName PortName
+                     | FieldLabel EscString | FlipFields RecordFields
+    -- a PortName is a field without a label, and FlipFields go the other way
+    """
+    data LabelledTarget(port: PN, label: str)
+    data PortName(port: PN)
+    data FieldLabel(label: str)
+    data FlipFields(fields: RecordField[])
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(LabelledTarget(PN(port), label)) =
+                hsep([angled(_record_text(port)), _record_text(label)])
+            case(PortName(PN(port))) = angled(_record_text(port))
+            case(FieldLabel(label)) = _record_text(label)
+            case(FlipFields(fields)) = braces(unqtListToDot(fields))
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(FieldLabel(label)) = printEscaped(_RECORD_CHARS, label)
+            case(self) = dquotes(unqtDot(self))
+
+        @staticmethod
+        def __unqtListToDot__(fields: RecordField[]) -> DotCode =
+            separated(text("|"), map(unqtDot, fields))
+
+        @staticmethod
+        def __listToDot__(fields: RecordField[]) -> DotCode = listToDotOr(fields)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[RecordField] = Parse(
+            (gs, s, pos) => _parse_field().run(gs, s, pos)
+        )
+
+        @staticmethod
+        def __parse__() -> Parse[RecordField] = quotedParse(parseUnqt(RecordField))
+
+        @staticmethod
+        def __parseUnqtList__() -> Parse[T.List[RecordField]] =
+            wrapWhitespace(
+                sepBy1(parseUnqt(RecordField), wrapWhitespace(character("|")))
+            )
+
+        @staticmethod
+        def __parseList__() -> Parse[T.List[RecordField]] =
+            quotedParse(parseUnqtList(RecordField)).__bind__(_valid_fields)
+
+
+type RecordFields = RecordField[]
+
+_RECORD_CHARS = "{}| <>"
+_record_text = unqtEscaped$(_RECORD_CHARS)
+_parse_record: Parse[str] = parseEscaped(False, _RECORD_CHARS, "")
+
+
+@memoize(None)
+def _parse_field() -> Parse[RecordField] =
+    both(
+        (port, label) => PortName(port) if label == nothing else LabelledTarget(port, label.x),  # type: ignore
+        parseAngled(_parse_record).__fmap__(PN),
+        optional(then(whitespace1, _parse_record)),
+    ).onFail(_parse_record.__fmap__(FieldLabel)).onFail(
+        parseBraced(parseUnqtList(RecordField)).__fmap__(FlipFields)
+    ).adjustErr(_ => "Unable to parse RecordField")
+
+
+case def _valid_fields:
+    """A lone label is only a record's if there's something in it that has to be escaped."""
+    type(fields: T.List[RecordField]) -> Parse[T.List[RecordField]]
+    case([FieldLabel(label)] if not (set(label) & set(_RECORD_CHARS))) =
+        Parse.__fail__("This is a StrLabel, not a RecordLabel")
+    case(fields) = Parse.__pure__(fields)
+
+
+# Layers:
+
+
+def _any_of(chars: str) -> Parse[T.Any] =
+    matching(f"[{_re.escape(chars)}]+" if chars else "(?!)", f"one of {chars!r}")
+
+
+_layer_sep: Parse[T.Any] = Parse((gs, s, pos) => _any_of(gs.layerSep).run(gs, s, pos))
+_layer_list_sep: Parse[T.Any] = Parse(
+    (gs, s, pos) => _any_of(gs.layerListSep).run(gs, s, pos)
+)
+_layer_name: Parse[str] = Parse(
+    (gs, s, pos) => parseEscaped(False, "", gs.layerSep + gs.layerListSep).run(
+        gs, s, pos
+    )
+)
+
+
+@deriving(Ord, Read)
+data LSep(chars: str):
+    """
+    newtype LayerSep = LSep Text
+    -- the characters that can be between two layers of a range
+    """
+
+    @do
+    async def __unqtDot__(self) -> DotCode:
+        await setLayerSep(self.chars)
+        return unqtDot(self.chars)
+
+    @do
+    async def __toDot__(self) -> DotCode:
+        await setLayerSep(self.chars)
+        return toDot(self.chars)
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[LSep] = _parse_sep(LSep, setLayerSep, parseUnqt(str))
+
+    @staticmethod
+    def __parse__() -> Parse[LSep] = _parse_sep(LSep, setLayerSep, parse(str))
+
+
+@deriving(Ord, Read)
+data LLSep(chars: str):
+    """
+    newtype LayerListSep = LLSep Text
+    -- the characters that can be between two ranges of layers
+    """
+
+    @do
+    async def __unqtDot__(self) -> DotCode:
+        await setLayerListSep(self.chars)
+        return unqtDot(self.chars)
+
+    @do
+    async def __toDot__(self) -> DotCode:
+        await setLayerListSep(self.chars)
+        return toDot(self.chars)
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[LLSep] = _parse_sep(
+        LLSep, setLayerListSep, parseUnqt(str)
+    )
+
+    @staticmethod
+    def __parse__() -> Parse[LLSep] = _parse_sep(LLSep, setLayerListSep, parse(str))
+
+
+type LayerSep = LSep
+type LayerListSep = LLSep
+
+
+@do
+async def _parse_sep[A](make: str -> A, setter: str -> T.Any, p: Parse[str]) -> Parse[A]:
+    chars = await p
+    await setter(chars)
+    return Parse.__pure__(make(chars))
+
+
+@deriving(Ord, Read)
+union LayerID:
+    """
+    data LayerID = AllLayers | LRInt Int | LRName Text
+    -- a name can't be a number or "all"
+    """
+    data AllLayers()
+    data LRInt(number: int)
+    data LRName(name: str)
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(AllLayers()) = text("all")
+            case(LRInt(n)) = unqtDot(n)
+            case(LRName(name)) = unqtDot(name)
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(LRName(name)) = toDot(name)
+            case(self) = unqtDot(self)
+
+        @staticmethod
+        @do
+        async def __unqtListToDot__(layers: LayerID[]) -> DotCode:
+            seps = await getLayerSep
+            return separated(unqtDot(seps[0]), map(unqtDot, layers))
+
+        @staticmethod
+        def __listToDot__(layers: LayerID[]) -> DotCode = listToDotOr(layers)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[LayerID] = _layer_name.__fmap__(_layer_called)
+
+        @staticmethod
+        def __parse__() -> Parse[LayerID] = (
+            stringBlock
+            .onFail(quotedParse(_layer_name))
+            .__fmap__(_layer_called)
+            .onFail(parse(int).__fmap__(LRInt))
+        )
+
+
+case def _layer_called:
+    type(name: str) -> LayerID
+    case(name if isIntString(name)) = LRInt(int(name))
+    case(name if name.lower() == "all") = AllLayers()
+    case(name) = LRName(name)
+
+
+@deriving(Ord, Read)
+union LayerRangeElem:
+    """
+    data LayerRangeElem = LRID LayerID | LRS LayerID LayerID
+    """
+    data LRID(layer: LayerID)
+    data LRS(start: LayerID, end: LayerID)
+
+    with:
+        def __unqtDot__(self) -> DotCode = unqtListToDot(tuple.__iter__(self))
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(LRID(layer)) = toDot(layer)
+            case(self) = dquotes(unqtDot(self))
+
+        @staticmethod
+        @do
+        async def __unqtListToDot__(ranges: LayerRangeElem[]) -> DotCode:
+            seps = await getLayerListSep
+            return separated(unqtDot(seps[0]), map(unqtDot, ranges))
+
+        @staticmethod
+        def __listToDot__(ranges: LayerRangeElem[]) -> DotCode = listToDotOr(ranges)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[LayerRangeElem] =
+            _layer_range.onFail(parseUnqt(LayerID).__fmap__(LRID))
+
+        @staticmethod
+        def __parse__() -> Parse[LayerRangeElem] =
+            quotedParse(_layer_range).onFail(parse(LayerID).__fmap__(LRID))
+
+        @staticmethod
+        def __parseUnqtList__() -> Parse[T.List[LayerRangeElem]] =
+            sepBy(parseUnqt(LayerRangeElem), _layer_list_sep)
+
+        @staticmethod
+        def __parseList__() -> Parse[T.List[LayerRangeElem]] =
+            quotedParse(parseUnqtList(LayerRangeElem)).onFail(
+                parse(LayerID).__fmap__(layer => T.cast(T.Any, [LRID(layer)]))
+            )
+
+
+type LayerRange = LayerRangeElem[]
+
+_layer_range: Parse[LayerRangeElem] = (
+    ignoreSep(LRS, parseUnqt(LayerID), _layer_sep, parseUnqt(LayerID))
+)
+
+
+@deriving(Ord, Read)
+data LL(layers: LayerID[]):
+    """
+    newtype LayerList = LL [LayerID]
+    -- all of the layers' names, none of which should be a number or AllLayers
+    """
+
+    def __unqtDot__(self) -> DotCode = unqtDot(self.layers)
+
+    def __toDot__(self) -> DotCode = toDot(self.layers)
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[LL] = sepBy1(parseUnqt(LayerID), _layer_sep).__fmap__(
+        LL
+    )
+
+    @staticmethod
+    def __parse__() -> Parse[LL] =
+        oneOf([
+            quotedParse(parseUnqt(LL)),
+            stringBlock.__fmap__(name => LL([LRName(name)])),
+            stringRep(LL([]), '""'),
+        ])
+
+
+type LayerList = LL
+
+
+# Styles:
+
+
+@deriving(Ord, Read)
+union StyleName:
+    """
+    data StyleName = Dashed | Dotted | Solid | Bold | Invisible | Filled | Striped | Wedged
+                   | Diagonals | Rounded | Tapered | Radial | DD Text
+    -- DD is for what some kind of output has. Striped and Wedged are for nodes
+    --  with more than one color, and Tapered for edges.
+    """
+    data Dashed()
+    data Dotted()
+    data Solid()
+    data Bold()
+    data Invisible()
+    data Filled()
+    data Striped()
+    data Wedged()
+    data Diagonals()
+    data Rounded()
+    data Tapered()
+    data Radial()
+    data DD(name: str)
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(DD(name)) = unqtDot(name)
+            case(self) = text(_name_of_style(self))
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(DD(name)) = toDot(name)
+            case(self) = unqtDot(self)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[StyleName] = _style_text.__fmap__(_style_called)
+
+        @staticmethod
+        def __parse__() -> Parse[StyleName] =
+            quotedParse(parseUnqt(StyleName)).onFail(
+                quotelessString.__fmap__(_style_called)
+            )
+
+
+case def _name_of_style:
+    type(style: StyleName) -> str
+    case(Invisible()) = "invis"
+    case(style) = type(style).__name__.lower()
+
+
+def _style_called(name: str) -> StyleName = _STYLES.get(name.lower(), DD(name))
+
+
+_STYLES: T.Mapping[str, StyleName] = {
+    _name_of_style(style): style
+    for style in [
+        Dashed(),
+        Dotted(),
+        Solid(),
+        Bold(),
+        Invisible(),
+        Filled(),
+        Striped(),
+        Wedged(),
+        Diagonals(),
+        Rounded(),
+        Tapered(),
+        Radial(),
+    ]
+}
+
+_style_text: Parse[str] = both(
+    (+),
+    orQuote(stringRep("\\", "\\\\").onFail(noneOf(' "(),'))),
+    parseEscaped(True, "", quoteChar + "(),"),
+)
+
+
+@deriving(Ord, Read)
+data SItem(name: StyleName, args: str[] = noItems):
+    """
+    data StyleItem = SItem StyleName [Text]
+    """
+
+    def __unqtDot__(self) -> DotCode =
+        hcat([name, parens(args)] if self.args else [name]) where:
+            name = unqtDot(self.name)
+            args = separated(text(","), map(unqtDot, self.args))
+
+    def __toDot__(self) -> DotCode =
+        dquotes(unqtDot(self)) if self.args else toDot(self.name)
+
+    @staticmethod
+    def __unqtListToDot__(items: SItem[]) -> DotCode = separated(
+        text(","), map(unqtDot, items)
+    )
+
+    @staticmethod
+    def __listToDot__(items: SItem[]) -> DotCode = listToDotOr(items)
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[SItem] =
+        both(SItem, parseUnqt(StyleName), tryParseList_(_style_args))
+
+    @staticmethod
+    def __parse__() -> Parse[SItem] =
+        quotedParse(both(SItem, parseUnqt(StyleName), _style_args)).onFail(
+            parse(StyleName).__fmap__(name => SItem(name, []))
+        )
+
+    @staticmethod
+    def __parseUnqtList__() -> Parse[T.List[SItem]] =
+        sepBy1(parseUnqt(SItem), wrapWhitespace(parseComma))
+
+    @staticmethod
+    def __parseList__() -> Parse[T.List[SItem]] =
+        quotedParse(parseUnqtList(SItem)).onFail(parse(SItem).__fmap__(item => [item]))
+
+
+type StyleItem = SItem
+
+_style_args: Parse[T.List[str]] = (
+    bracketSep(character("("), parseComma, character(")"), _style_text)
+)
+
+
+# Names with something more to them:
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union DEConstraints:
+    """
+    data DEConstraints = EdgeConstraints | NoConstraints | HierConstraints
+    """
+    data EdgeConstraints()
+    data NoConstraints()
+    data HierConstraints()
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(EdgeConstraints()) = text("true")
+            case(NoConstraints()) = text("false")
+            case(HierConstraints()) = text("hier")
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[DEConstraints] = (
+            parse(bool)
+            .__fmap__(yes => EdgeConstraints() if yes else NoConstraints())
+            .onFail(stringRep(HierConstraints(), "hier"))
+        )
+
+
+@deriving(Ord, Read)
+union Overlap:
+    """
+    data Overlap = KeepOverlaps | ScaleOverlaps | ScaleXYOverlaps | PrismOverlap (Maybe Word16)
+                 | VoronoiOverlap | CompressOverlap | VpscOverlap | IpsepOverlap
+    -- how to remove overlaps: by scaling, with the Prism library (and how many
+    --  tries it gets), or (IpsepOverlap) in the layout itself, if its mode is IpSep
+    """
+    data KeepOverlaps()
+    data ScaleOverlaps()
+    data ScaleXYOverlaps()
+    data PrismOverlap(tries: Maybe[int])
+    data VoronoiOverlap()
+    data CompressOverlap()
+    data VpscOverlap()
+    data IpsepOverlap()
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(KeepOverlaps()) = text("true")
+            case(PrismOverlap(tries)) = hcat(
+                [text("prism"), *map(unqtDot, _known(tries))]
+            )
+            case(self) = text(
+                type(self)
+                .__name__.removesuffix("Overlaps")
+                .removesuffix("Overlap")
+                .lower()
+            )
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Overlap] =
+            oneOf([
+                stringRep(KeepOverlaps(), "true"),
+                stringRep(ScaleXYOverlaps(), "scalexy"),
+                stringRep(ScaleOverlaps(), "scale"),
+                then(string("prism"), optional(parse(int))).__fmap__(PrismOverlap),
+                stringRep(PrismOverlap(nothing), "false"),
+                stringRep(VoronoiOverlap(), "voronoi"),
+                stringRep(CompressOverlap(), "compress"),
+                stringRep(VpscOverlap(), "vpsc"),
+                stringRep(IpsepOverlap(), "ipsep"),
+            ])
+
+
+@deriving(Ord, Read)
+union Pack:
+    """
+    data Pack = DoPack | DontPack | PackMargin Int
+    """
+    data DoPack()
+    data DontPack()
+    data PackMargin(margin: int)
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(DoPack()) = text("true")
+            case(DontPack()) = text("false")
+            case(PackMargin(margin)) = unqtDot(margin)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Pack] =
+            parseUnqt(int).__fmap__(PackMargin).onFail(
+                onlyBool.__fmap__(yes => DoPack() if yes else DontPack())
+            )
+
+
+@deriving(Ord, Read)
+union PackMode:
+    """
+    data PackMode = PackNode | PackClust | PackGraph | PackArray Bool Bool (Maybe Int)
+    -- an array can be filled by columns, and sorted by the nodes' sortv, and
+    --  have this many columns (or rows, if it's filled by columns)
+    """
+    data PackNode()
+    data PackClust()
+    data PackGraph()
+    data PackArray(byColumns: bool, isSorted: bool, size: Maybe[int])
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(PackNode()) = text("node")
+            case(PackClust()) = text("clust")
+            case(PackGraph()) = text("graph")
+            case(PackArray(columns, sorts, size)) =
+                hcat([
+                    text("array" + ("_" if columns or sorts else "")),
+                    text(("c" if columns else "") + ("u" if sorts else "")),
+                    *map(unqtDot, _known(size)),
+                ])
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[PackMode] =
+            oneOf([
+                stringRep(PackNode(), "node"),
+                stringRep(PackClust(), "clust"),
+                stringRep(PackGraph(), "graph"),
+                both(
+                    (flags, size) => PackArray("c" in flags, "u" in flags, size),
+                    then(string("array"), matching("(?:_[cu]+)?", "c or u")),
+                    optional(parseUnqt(int)),
+                ),
+            ])
+
+
+@deriving(Ord, Read)
+union Root:
+    """
+    data Root = IsCentral | NotCentral | NodeName Text
+    -- a node is the central one, or a graph has one with this name
+    """
+    data IsCentral()
+    data NotCentral()
+    data NodeName(name: str)
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(IsCentral()) = text("true")
+            case(NotCentral()) = text("false")
+            case(NodeName(name)) = unqtDot(name)
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(NodeName(name)) = toDot(name)
+            case(self) = unqtDot(self)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Root] =
+            _central.onFail(parseUnqt(str).__fmap__(NodeName))
+
+        @staticmethod
+        def __parse__() -> Parse[Root] =
+            optionalQuoted(_central).onFail(parse(str).__fmap__(NodeName))
+
+
+_central: Parse[Root] = onlyBool.__fmap__(yes => IsCentral() if yes else NotCentral())
+
+
+@deriving(Ord, Read)
+union StartType:
+    """
+    data StartType = StartStyle STStyle | StartSeed Int | StartStyleSeed STStyle Int
+    -- where nodes are at first
+    """
+    data StartStyle(style: STStyle)
+    data StartSeed(seed: int)
+    data StartStyleSeed(style: STStyle, seed: int)
+
+    with:
+        def __unqtDot__(self) -> DotCode = hcat(map(unqtDot, tuple.__iter__(self)))
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[StartType] =
+            oneOf([
+                both(StartStyleSeed, parseUnqt(STStyle), parseUnqt(int)),
+                parseUnqt(STStyle).__fmap__(StartStyle),
+                parseUnqt(int).__fmap__(StartSeed),
+            ])
+
+
+@deriving(Ord, Read)
+data Paths(paths: str[]):
+    """
+    newtype Paths = Paths {paths :: [FilePath]}
+    """
+
+    def __unqtDot__(self) -> DotCode = unqtDot(os.pathsep.join(self.paths))
+
+    def __toDot__(self) -> DotCode = toDot(os.pathsep.join(self.paths))
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[Paths] =
+        parseUnqt(str).__fmap__(s => Paths(s.split(os.pathsep)))
+
+    @staticmethod
+    def __parse__() -> Parse[Paths] =
+        quotedParse(parseUnqt(Paths)).onFail(quotelessString.__fmap__(s => Paths([s])))
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union EdgeType:
+    """
+    data EdgeType = SplineEdges | LineEdges | NoEdges | PolyLine | Ortho | Curved | CompoundEdge
+    -- SplineEdges draws curves around nodes (all but dot need the Prism library
+    --  for that), and Ortho has no ports or labels in dot
+    """
+    data SplineEdges()
+    data LineEdges()
+    data NoEdges()
+    data PolyLine()
+    data Ortho()
+    data Curved()
+    data CompoundEdge()
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(NoEdges()) = emptyCode
+            case(self) = text(_edge_name(self))
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(NoEdges()) = text('""')
+            case(self) = unqtDot(self)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[EdgeType] =
+            oneOf([
+                parse(bool).__fmap__(yes => SplineEdges() if yes else LineEdges()),
+                stringRep(NoEdges(), "none"),
+                *(
+                    stringRep(edges, _edge_name(edges))
+                    for edges in [
+                        SplineEdges(),
+                        LineEdges(),
+                        PolyLine(),
+                        Ortho(),
+                        Curved(),
+                        CompoundEdge(),
+                    ]
+                ),
+            ])
+
+        @staticmethod
+        def __parse__() -> Parse[EdgeType] =
+            stringRep(NoEdges(), '""').onFail(optionalQuoted(parseUnqt(EdgeType)))
+
+
+def _edge_name(edges: EdgeType) -> str =
+    type(edges).__name__.removesuffix("Edges").removesuffix("Edge").lower()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union QuadType:
+    """
+    data QuadType = NormalQT | FastQT | NoQT
+    """
+    data NormalQT()
+    data FastQT()
+    data NoQT()
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(NormalQT()) = text("normal")
+            case(FastQT()) = text("fast")
+            case(NoQT()) = text("none")
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[QuadType] =
+            oneOf([
+                stringRep(NormalQT(), "normal"),
+                stringReps(FastQT(), ["fast", "2"]),
+                stringRep(NoQT(), "none"),
+                parse(bool).__fmap__(yes => NormalQT() if yes else NoQT()),
+            ])
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union SVGFontNames:
+    """
+    data SVGFontNames = SvgNames | PostScriptNames | FontConfigNames
+    """
+    data SvgNames()
+    data PostScriptNames()
+    data FontConfigNames()
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(SvgNames()) = text("svg")
+            case(PostScriptNames()) = text("ps")
+            case(FontConfigNames()) = text("gd")
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[SVGFontNames] =
+            oneOf([
+                stringRep(SvgNames(), "svg"),
+                stringRep(PostScriptNames(), "ps"),
+                stringRep(FontConfigNames(), "gd"),
+            ])
+
+        @staticmethod
+        def __parse__() -> Parse[SVGFontNames] =
+            stringRep(SvgNames(), '""').onFail(optionalQuoted(parseUnqt(SVGFontNames)))
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union NodeSize:
+    """
+    data NodeSize = GrowAsNeeded | SetNodeSize | SetShapeSize
+    -- whether a node's width and height are the least that they can be, or
+    --  exactly what they are, also for what's in it or only for its shape
+    """
+    data GrowAsNeeded()
+    data SetNodeSize()
+    data SetShapeSize()
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(GrowAsNeeded()) = text("false")
+            case(SetNodeSize()) = text("true")
+            case(SetShapeSize()) = text("shape")
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[NodeSize] = (
+            parseUnqt(bool)
+            .__fmap__(yes => SetNodeSize() if yes else GrowAsNeeded())
+            .onFail(stringRep(SetShapeSize(), "shape"))
+        )
+
+
+# Only names:
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(NoCluster="none")
+union ClusterMode:
+    """
+    data ClusterMode = Local | Global | NoCluster
+    -- NoCluster and Global are the same for now
+    """
+    data Local()
+    data Global()
+    data NoCluster()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(NoDir="none")
+union DirType:
+    """
+    data DirType = Forward | Back | Both | NoDir
+    -- which ends of an edge have arrows
+    """
+    data Forward()
+    data Back()
+    data Both()
+    data NoDir()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(KK="KK", SpringMode="spring")
+union ModeType:
+    """
+    data ModeType = Major | KK | Hier | IpSep | SpringMode | MaxEnt
+    """
+    data Major()
+    data KK()
+    data Hier()
+    data IpSep()
+    data SpringMode()
+    data MaxEnt()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named()
+union Model:
+    """
+    data Model = ShortPath | SubSet | Circuit | MDS
+    """
+    data ShortPath()
+    data SubSet()
+    data Circuit()
+    data MDS()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(
+    NotEdgeLabel="0",
+    CloseToCenter="1",
+    CloseToOldCenter="2",
+    RemoveAndStraighten="3",
+)
+union LabelScheme:
+    """
+    data LabelScheme = NotEdgeLabel | CloseToCenter | CloseToOldCenter
+         | RemoveAndStraighten
+    """
+    data NotEdgeLabel()
+    data CloseToCenter()
+    data CloseToOldCenter()
+    data RemoveAndStraighten()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(OutEdges="out", InEdges="in")
+union Order:
+    """
+    data Order = OutEdges | InEdges
+    -- which edges of a node are drawn in the order that they're given in
+    """
+    data OutEdges()
+    data InEdges()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named()
+union OutputMode:
+    """
+    data OutputMode = BreadthFirst | NodesFirst | EdgesFirst
+    """
+    data BreadthFirst()
+    data NodesFirst()
+    data EdgesFirst()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(Bl="BL", Br="BR", Tl="TL", Tr="TR", Rb="RB", Rt="RT", Lb="LB", Lt="LT")
+union PageDir:
+    """
+    data PageDir = Bl | Br | Tl | Tr | Rb | Rt | Lb | Lt
+    """
+    data Bl()
+    data Br()
+    data Tl()
+    data Tr()
+    data Rb()
+    data Rt()
+    data Lb()
+    data Lt()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(
+    SameRank="same",
+    MinRank="min",
+    SourceRank="source",
+    MaxRank="max",
+    SinkRank="sink",
+)
+union RankType:
+    """
+    data RankType = SameRank | MinRank | SourceRank | MaxRank | SinkRank
+    """
+    data SameRank()
+    data MinRank()
+    data SourceRank()
+    data MaxRank()
+    data SinkRank()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(FromTop="TB", FromLeft="LR", FromBottom="BT", FromRight="RL")
+union RankDir:
+    """
+    data RankDir = FromTop | FromLeft | FromBottom | FromRight
+    """
+    data FromTop()
+    data FromLeft()
+    data FromBottom()
+    data FromRight()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(
+    BoxShape=("box", "rectangle", "rect"),
+    Ellipse=("ellipse", "oval"),
+    PointShape="point",
+    PlainText=("plaintext", "none"),
+    DiamondShape="diamond",
+    MDiamond="Mdiamond",
+    MSquare="Msquare",
+    MCircle="Mcircle",
+    MRecord="Mrecord",
+)
+union Shape:
+    """
+    data Shape = BoxShape | Polygon | Ellipse | Circle | PointShape | Egg
+         | Triangle | PlainText | DiamondShape | Trapezium | Parallelogram
+         | House | Pentagon | Hexagon | Septagon | Octagon | DoubleCircle
+         | DoubleOctagon | TripleOctagon | InvTriangle | InvTrapezium | InvHouse
+         | MDiamond | MSquare | MCircle | Square | Star | Underline | Note | Tab
+         | Folder | Box3D | Component | Promoter | CDS | Terminator | UTR
+         | PrimerSite | RestrictionSite | FivePovOverhang | ThreePovOverhang
+         | NoOverhang | Assembly | Signature | Insulator | Ribosite | RNAStab
+         | ProteaseSite | ProteinStab | RPromoter | RArrow | LArrow | LPromoter
+         | Record | MRecord
+    -- BoxShape is also written rect or rectangle, Ellipse oval, and PlainText none;
+    --  the ones from Promoter to LPromoter are for synthetic biology; Record and
+    --  MRecord need a RecordLabel
+    """
+    data BoxShape()
+    data Polygon()
+    data Ellipse()
+    data Circle()
+    data PointShape()
+    data Egg()
+    data Triangle()
+    data PlainText()
+    data DiamondShape()
+    data Trapezium()
+    data Parallelogram()
+    data House()
+    data Pentagon()
+    data Hexagon()
+    data Septagon()
+    data Octagon()
+    data DoubleCircle()
+    data DoubleOctagon()
+    data TripleOctagon()
+    data InvTriangle()
+    data InvTrapezium()
+    data InvHouse()
+    data MDiamond()
+    data MSquare()
+    data MCircle()
+    data Square()
+    data Star()
+    data Underline()
+    data Note()
+    data Tab()
+    data Folder()
+    data Box3D()
+    data Component()
+    data Promoter()
+    data CDS()
+    data Terminator()
+    data UTR()
+    data PrimerSite()
+    data RestrictionSite()
+    data FivePovOverhang()
+    data ThreePovOverhang()
+    data NoOverhang()
+    data Assembly()
+    data Signature()
+    data Insulator()
+    data Ribosite()
+    data RNAStab()
+    data ProteaseSite()
+    data ProteinStab()
+    data RPromoter()
+    data RArrow()
+    data LArrow()
+    data LPromoter()
+    data Record()
+    data MRecord()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(
+    NoSmooth="none",
+    AvgDist="avg_dist",
+    GraphDist="graph_dist",
+    PowerDist="power_dist",
+    TriangleSmooth="triangle",
+)
+union SmoothType:
+    """
+    data SmoothType = NoSmooth | AvgDist | GraphDist | PowerDist | RNG | Spring
+         | TriangleSmooth
+    """
+    data NoSmooth()
+    data AvgDist()
+    data GraphDist()
+    data PowerDist()
+    data RNG()
+    data Spring()
+    data TriangleSmooth()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(RegularStyle="regular", SelfStyle="self", RandomStyle="random")
+union STStyle:
+    """
+    data STStyle = RegularStyle | SelfStyle | RandomStyle
+    """
+    data RegularStyle()
+    data SelfStyle()
+    data RandomStyle()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(VTop=("t", "top"), VCenter=("c", "centre", "center"), VBottom=("b", "bottom"))
+union VerticalPlacement:
+    """
+    data VerticalPlacement = VTop | VCenter | VBottom
+    """
+    data VTop()
+    data VCenter()
+    data VBottom()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(
+    UniformScale="true",
+    NoScale="false",
+    FillWidth="width",
+    FillHeight="height",
+    FillBoth="both",
+)
+union ScaleType:
+    """
+    data ScaleType = UniformScale | NoScale | FillWidth | FillHeight | FillBoth
+    """
+    data UniformScale()
+    data NoScale()
+    data FillWidth()
+    data FillHeight()
+    data FillBoth()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(JLeft=("l", "left"), JRight=("r", "right"), JCenter=("c", "center", "centre"))
+union Justification:
+    """
+    data Justification = JLeft | JRight | JCenter
+    """
+    data JLeft()
+    data JRight()
+    data JCenter()
+
+
+__all__ = [
+    "EscString",
+    "Point",
+    "createPoint",
+    "Rect",
+    "DPoint",
+    "DVal",
+    "PVal",
+    "GSize",
+    "GraphSize",
+    "Spline",
+    "Pos",
+    "PointPos",
+    "SplinePos",
+    "VP",
+    "ViewPort",
+    "FocusType",
+    "XY",
+    "NodeFocus",
+    "Ratios",
+    "AspectRatio",
+    "FillRatio",
+    "CompressRatio",
+    "ExpandRatio",
+    "AutoRatio",
+    "Number",
+    "Int",
+    "Dbl",
+    "Normalized",
+    "IsNormalized",
+    "NotNormalized",
+    "NormalizedAngle",
+    "Label",
+    "StrLabel",
+    "HtmlLabel",
+    "RecordLabel",
+    "RecordField",
+    "LabelledTarget",
+    "PortName",
+    "FieldLabel",
+    "FlipFields",
+    "RecordFields",
+    "LSep",
+    "LLSep",
+    "LayerSep",
+    "LayerListSep",
+    "LayerID",
+    "AllLayers",
+    "LRInt",
+    "LRName",
+    "LayerRangeElem",
+    "LRID",
+    "LRS",
+    "LayerRange",
+    "LL",
+    "LayerList",
+    "StyleName",
+    "Dashed",
+    "Dotted",
+    "Solid",
+    "Bold",
+    "Invisible",
+    "Filled",
+    "Striped",
+    "Wedged",
+    "Diagonals",
+    "Rounded",
+    "Tapered",
+    "Radial",
+    "DD",
+    "SItem",
+    "StyleItem",
+    "DEConstraints",
+    "EdgeConstraints",
+    "NoConstraints",
+    "HierConstraints",
+    "Overlap",
+    "KeepOverlaps",
+    "ScaleOverlaps",
+    "ScaleXYOverlaps",
+    "PrismOverlap",
+    "VoronoiOverlap",
+    "CompressOverlap",
+    "VpscOverlap",
+    "IpsepOverlap",
+    "Pack",
+    "DoPack",
+    "DontPack",
+    "PackMargin",
+    "PackMode",
+    "PackNode",
+    "PackClust",
+    "PackGraph",
+    "PackArray",
+    "Root",
+    "IsCentral",
+    "NotCentral",
+    "NodeName",
+    "StartType",
+    "StartStyle",
+    "StartSeed",
+    "StartStyleSeed",
+    "Paths",
+    "EdgeType",
+    "SplineEdges",
+    "LineEdges",
+    "NoEdges",
+    "PolyLine",
+    "Ortho",
+    "Curved",
+    "CompoundEdge",
+    "QuadType",
+    "NormalQT",
+    "FastQT",
+    "NoQT",
+    "SVGFontNames",
+    "SvgNames",
+    "PostScriptNames",
+    "FontConfigNames",
+    "NodeSize",
+    "GrowAsNeeded",
+    "SetNodeSize",
+    "SetShapeSize",
+    "ClusterMode",
+    "Local",
+    "Global",
+    "NoCluster",
+    "DirType",
+    "Forward",
+    "Back",
+    "Both",
+    "NoDir",
+    "ModeType",
+    "Major",
+    "KK",
+    "Hier",
+    "IpSep",
+    "SpringMode",
+    "MaxEnt",
+    "Model",
+    "ShortPath",
+    "SubSet",
+    "Circuit",
+    "MDS",
+    "LabelScheme",
+    "NotEdgeLabel",
+    "CloseToCenter",
+    "CloseToOldCenter",
+    "RemoveAndStraighten",
+    "Order",
+    "OutEdges",
+    "InEdges",
+    "OutputMode",
+    "BreadthFirst",
+    "NodesFirst",
+    "EdgesFirst",
+    "PageDir",
+    "Bl",
+    "Br",
+    "Tl",
+    "Tr",
+    "Rb",
+    "Rt",
+    "Lb",
+    "Lt",
+    "RankType",
+    "SameRank",
+    "MinRank",
+    "SourceRank",
+    "MaxRank",
+    "SinkRank",
+    "RankDir",
+    "FromTop",
+    "FromLeft",
+    "FromBottom",
+    "FromRight",
+    "Shape",
+    "BoxShape",
+    "Polygon",
+    "Ellipse",
+    "Circle",
+    "PointShape",
+    "Egg",
+    "Triangle",
+    "PlainText",
+    "DiamondShape",
+    "Trapezium",
+    "Parallelogram",
+    "House",
+    "Pentagon",
+    "Hexagon",
+    "Septagon",
+    "Octagon",
+    "DoubleCircle",
+    "DoubleOctagon",
+    "TripleOctagon",
+    "InvTriangle",
+    "InvTrapezium",
+    "InvHouse",
+    "MDiamond",
+    "MSquare",
+    "MCircle",
+    "Square",
+    "Star",
+    "Underline",
+    "Note",
+    "Tab",
+    "Folder",
+    "Box3D",
+    "Component",
+    "Promoter",
+    "CDS",
+    "Terminator",
+    "UTR",
+    "PrimerSite",
+    "RestrictionSite",
+    "FivePovOverhang",
+    "ThreePovOverhang",
+    "NoOverhang",
+    "Assembly",
+    "Signature",
+    "Insulator",
+    "Ribosite",
+    "RNAStab",
+    "ProteaseSite",
+    "ProteinStab",
+    "RPromoter",
+    "RArrow",
+    "LArrow",
+    "LPromoter",
+    "Record",
+    "MRecord",
+    "SmoothType",
+    "NoSmooth",
+    "AvgDist",
+    "GraphDist",
+    "PowerDist",
+    "RNG",
+    "Spring",
+    "TriangleSmooth",
+    "STStyle",
+    "RegularStyle",
+    "SelfStyle",
+    "RandomStyle",
+    "VerticalPlacement",
+    "VTop",
+    "VCenter",
+    "VBottom",
+    "ScaleType",
+    "UniformScale",
+    "NoScale",
+    "FillWidth",
+    "FillHeight",
+    "FillBoth",
+    "Justification",
+    "JLeft",
+    "JRight",
+    "JCenter",
+]

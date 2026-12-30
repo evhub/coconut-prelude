@@ -1,0 +1,619 @@
+"""
+Data.GraphViz.Types.Internal.Common: the parts of graphs, and how statements
+are printed and parsed.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.do_notation import \do
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.GraphViz.Attributes.Complete import (
+    Attribute,
+    HeadPort,
+    TailPort,
+    usedByClusters,
+    usedByGraphs,
+    usedByNodes,
+)
+from prelude.Data.GraphViz.Attributes.Internal import PortPos, parseEdgeBasedPP
+from prelude.Data.GraphViz.Attributes.Values import Dbl, Int, Number
+from prelude.Data.GraphViz.Internal.State import (
+    AttributeType,
+    ClusterAttribute,
+    EdgeAttribute,
+    GraphvizState,
+    NodeAttribute,
+    SubGraphAttribute,
+    getDirectedness,
+    getsGS,
+    modifyGS,
+    setAttributeType,
+    setDirectedness,
+    withColorSchemeOf,
+)
+from prelude.Data.GraphViz.Internal.Util import noItems
+from prelude.Data.GraphViz.Internal.Util import isIntString, isNumString
+from prelude.Data.GraphViz.Parsing import (
+    Parse,
+    both,
+    character,
+    discard,
+    many1,
+    matching,
+    newline_,
+    optional,
+    parse,
+    parseAndSpace,
+    parseBraced,
+    parseComma,
+    parseList,
+    parseUnqt,
+    parseUnqtList,
+    sepBy,
+    sepBy1,
+    string,
+    stringRep,
+    stringValue,
+    then,
+    tryParseList_,
+    whitespace,
+    whitespace1,
+    wrapWhitespace,
+)
+from prelude.Data.GraphViz.Printing import (
+    DotCode,
+    DotCodeM,
+    emptyCode,
+    hcat,
+    hsep,
+    indent,
+    renderDot,
+    text,
+    toDot,
+    unqtDot,
+    unqtListToDot,
+    vcat,
+)
+from prelude.typevars import TypeForm
+
+
+# Names of graphs:
+
+
+@deriving(Ord, Read)
+union GraphID:
+    """
+    data GraphID = Str Text | Num Number
+    """
+    data Str(text: str)
+    data Num(number: Number)
+
+    with:
+        def __unqtDot__(self) -> DotCode = unqtDot(tuple.__getitem__(self, 0))
+
+        def __toDot__(self) -> DotCode = toDot(tuple.__getitem__(self, 0))
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[GraphID] = parseUnqt(str).__fmap__(_string_num)
+
+        @staticmethod
+        def __parse__() -> Parse[GraphID] =
+            parse(str).__fmap__(_string_num).adjustErr(("Not a valid GraphID\n\t"+.))
+
+
+case def _string_num:
+    """A name, which is a number if it looks like one."""
+    type(s: str) -> GraphID
+    case(s if isIntString(s)) = Num(Int(int(s)))
+    case(s if isNumString(True, s)) = Num(Dbl(float(s)))
+    case(s) = Str(s)
+
+
+case def numericValue:
+    """
+    numericValue :: GraphID -> Maybe Int
+    -- the number that it is, or that it starts with, rounded
+    """
+    type(graph_id: GraphID) -> Maybe[int]
+    case(Num(Int(i))) = Just(i)
+    case(Num(Dbl(x))) = Just(round(x))
+    case(Str(s)) =
+        match _re.match(r"[-+]?\d+(\.\d+)?(e[-+]?\d+)?", s, _re.IGNORECASE):
+            case None = Nothing()
+            case found = Just(round(float(found.group())))
+
+
+# Attributes of everything that comes after them:
+
+
+@deriving(Ord, Read)
+union GlobalAttributes:
+    """
+    data GlobalAttributes = GraphAttrs {attrs :: Attributes}
+                          | NodeAttrs {attrs :: Attributes} | EdgeAttrs {attrs :: Attributes}
+    """
+    data GraphAttrs(attrs: Attribute[])
+    data NodeAttrs(attrs: Attribute[])
+    data EdgeAttrs(attrs: Attribute[])
+
+    with:
+        def __unqtDot__(self) -> DotCode =
+            _attributed(
+                True,
+                text(_GLOBALS[type(self)]),
+                _attribute_type(self),
+                _attribute_list(tuple.__getitem__(self, 0)),
+            )
+
+        @staticmethod
+        def __unqtListToDot__(statements: GlobalAttributes[]) -> DotCode =
+            vcat(map(unqtDot, statements))
+
+        @staticmethod
+        def __listToDot__(
+            statements: GlobalAttributes[],
+        ) -> DotCode = unqtListToDot(statements)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[GlobalAttributes] =
+            _parse_global.onFail(parse(Attribute).__fmap__(_as_global))
+
+        @staticmethod
+        def __parse__() -> Parse[GlobalAttributes] =
+            parseUnqt(GlobalAttributes).adjustErr(
+                ("Not a valid listing of global attributes\n\t"+.)
+            )
+
+        @staticmethod
+        def __parseUnqtList__() -> Parse[T.List[GlobalAttributes]] =
+            parseStatements(parseUnqt(GlobalAttributes))
+
+        @staticmethod
+        def __parseList__() -> Parse[T.List[GlobalAttributes]] =
+            parseUnqtList(GlobalAttributes)
+
+
+_GLOBALS: T.Mapping[type, str] = {
+    GraphAttrs: "graph",
+    NodeAttrs: "node",
+    EdgeAttrs: "edge",
+}
+
+
+case def _attribute_type:
+    type(globs: GlobalAttributes) -> AttributeType?
+    case(GraphAttrs(_)) = None
+    case(NodeAttrs(_)) = NodeAttribute()
+    case(EdgeAttrs(_)) = EdgeAttribute()
+
+
+@do
+async def _parse_attrs_of(
+    con: Attribute[] -> GlobalAttributes,
+) -> Parse[GlobalAttributes]:
+    old = await getsGS(.attributeType)
+    tp = _attribute_type(con([]))
+    await setAttributeType(old if tp is None else tp)
+    attributes = await then(whitespace, parseList(Attribute))
+    await setAttributeType(old)
+    return Parse.__pure__(con(attributes))
+
+
+_parse_global: Parse[GlobalAttributes] = (
+    stringValue([(name, con) for con, name in _GLOBALS.items()]).__bind__(
+        _parse_attrs_of
+    )
+)
+
+
+case def _as_global:
+    """An attribute that's a statement by itself."""
+    type(attribute: Attribute) -> GlobalAttributes
+    case(a if usedByGraphs(a) or usedByClusters(a)) = GraphAttrs([a])
+    case(a if usedByNodes(a)) = NodeAttrs([a])
+    case(a) = EdgeAttrs([a])
+
+
+def partitionGlobal(
+    statements: GlobalAttributes$[],
+) -> (T.List[Attribute]; T.List[Attribute]; T.List[Attribute]) =
+    """
+    partitionGlobal :: [GlobalAttributes] -> (Attributes, Attributes, Attributes)
+    -- those of graphs, of nodes, and of edges
+    """
+    (of_kind(GraphAttrs), of_kind(NodeAttrs), of_kind(EdgeAttrs)) where:
+        kinds = collectby(type, statements, value_func=.attrs)
+        of_kind = con => kinds[con] |> flatten |> list
+
+
+def unPartitionGlobal(
+    graphs: Attribute[],
+    nodes: Attribute[],
+    edges: Attribute[],
+) -> T.List[GlobalAttributes] =
+    """
+    unPartitionGlobal :: (Attributes, Attributes, Attributes) -> [GlobalAttributes]
+    """
+    [GraphAttrs(graphs), NodeAttrs(nodes), EdgeAttrs(edges)]
+
+
+def withGlob(
+    func: Attribute[] -> Attribute[],
+    globs: GlobalAttributes,
+) -> GlobalAttributes =
+    """
+    withGlob :: (Attributes -> Attributes) -> GlobalAttributes -> GlobalAttributes
+    """
+    type(globs)(func(globs.attrs))  # type: ignore
+
+
+# Nodes and edges:
+
+
+@deriving(Ord, Read)
+data DotNode[N](nodeID: N, nodeAttributes: Attribute[] = noItems):
+    """
+    data DotNode n = DotNode {nodeID :: n, nodeAttributes :: Attributes}
+    """
+
+    def __fmap__[M](self, func: N -> M) -> DotNode[M] =
+        DotNode(func(self.nodeID), self.nodeAttributes)
+
+    def __unqtDot__(self) -> DotCode =
+        _attributed(
+            False,
+            toDot(self.nodeID),
+            NodeAttribute(),
+            _attributes_if_any(self.nodeAttributes),
+        )
+
+    @staticmethod
+    def __unqtListToDot__(nodes: DotNode[T.Any][]) -> DotCode = vcat(map(unqtDot, nodes))
+
+    @staticmethod
+    def __listToDot__(nodes: DotNode[T.Any][]) -> DotCode = unqtListToDot(nodes)
+
+    @staticmethod
+    def __parseUnqt__(tp: TypeForm[T.Any] = str) -> Parse[DotNode[T.Any]] =
+        _parse_attributed(
+            NodeAttribute(),
+            (parse(tp) `discard` _not_an_edge).__fmap__(n => attrs => DotNode(n, attrs)),
+        )
+
+    @staticmethod
+    def __parse__(tp: TypeForm[T.Any] = str) -> Parse[DotNode[T.Any]] =
+        DotNode.__parseUnqt__(tp)
+
+    @staticmethod
+    def __parseUnqtList__(tp: TypeForm[T.Any] = str) -> Parse[T.List[DotNode[T.Any]]] =
+        parseStatements(DotNode.__parseUnqt__(tp))
+
+    @staticmethod
+    def __parseList__(tp: TypeForm[T.Any] = str) -> Parse[T.List[DotNode[T.Any]]] =
+        DotNode.__parseUnqtList__(tp)
+
+
+_not_an_edge: Parse[str] = matching(r"(?!\s*(?:->|--)|:)", "a node, and not an edge")
+
+
+@deriving(Ord, Read)
+data DotEdge[N](fromNode: N, toNode: N, edgeAttributes: Attribute[] = noItems):
+    """
+    data DotEdge n = DotEdge {fromNode, toNode :: n, edgeAttributes :: Attributes}
+    """
+
+    def __fmap__[M](self, func: N -> M) -> DotEdge[M] =
+        DotEdge(func(self.fromNode), func(self.toNode), self.edgeAttributes)
+
+    def __unqtDot__(self) -> DotCode =
+        _attributed(
+            False,
+            hsep([toDot(self.fromNode), _arrow, toDot(self.toNode)]),
+            EdgeAttribute(),
+            _attributes_if_any(self.edgeAttributes),
+        )
+
+    @staticmethod
+    def __unqtListToDot__(edges: DotEdge[T.Any][]) -> DotCode = vcat(map(unqtDot, edges))
+
+    @staticmethod
+    def __listToDot__(edges: DotEdge[T.Any][]) -> DotCode = unqtListToDot(edges)
+
+    @staticmethod
+    def __parseUnqt__(tp: TypeForm[T.Any] = str) -> Parse[DotEdge[T.Any]] =
+        _parse_attributed(
+            EdgeAttribute(),
+            both(_edge_between, _edge_node(tp) `discard` _edge_type, _edge_node(tp)),
+        )
+
+    @staticmethod
+    def __parse__(tp: TypeForm[T.Any] = str) -> Parse[DotEdge[T.Any]] =
+        DotEdge.__parseUnqt__(tp)
+
+    @staticmethod
+    def __parseUnqtList__(tp: TypeForm[T.Any] = str) -> Parse[T.List[DotEdge[T.Any]]] =
+        parseStatements(parseEdgeLine(tp)).__fmap__(edges => edges |> flatten |> list)
+
+    @staticmethod
+    def __parseList__(tp: TypeForm[T.Any] = str) -> Parse[T.List[DotEdge[T.Any]]] =
+        DotEdge.__parseUnqtList__(tp)
+
+
+@do
+async def _print_arrow() -> DotCode:
+    directed = await getDirectedness
+    return text("->" if directed else "--")
+
+
+_arrow: DotCode = _print_arrow()
+
+_edge_type: Parse[bool] = wrapWhitespace(
+    stringRep(True, "->").onFail(stringRep(False, "--"))
+)
+
+type _EdgeNode = (T.Any; Maybe[PortPos])
+
+
+def _edge_node(tp: TypeForm[T.Any]) -> Parse[_EdgeNode] =
+    """A node, and where the edge starts or ends on it."""
+    both(
+        (node, port) => (node, port),
+        parse(tp),
+        optional(then(character(":"), parseEdgeBasedPP())),
+    )
+
+
+def _edge_nodes(tp: TypeForm[T.Any]) -> Parse[T.List[_EdgeNode]] =
+    """The nodes at one end of a statement of edges."""
+    parseBraced(wrapWhitespace(parseStatements(_edge_node(tp)))).onFail(
+        sepBy1(_edge_node(tp), wrapWhitespace(parseComma))
+    )
+
+
+def _edge_between(start: _EdgeNode, end: _EdgeNode) -> Attribute[] -> DotEdge[T.Any] =
+    (attributes => DotEdge(start[0], end[0], [*ports, *attributes])) where:
+        ports = [
+            con(port.x)
+            for con, port in ((TailPort, start[1]), (HeadPort, end[1]))
+            if port `isinstance` Just
+        ]
+
+
+def parseEdgeLine(tp: TypeForm[T.Any]) -> Parse[T.List[DotEdge[T.Any]]] =
+    """
+    parseEdgeLine :: ParseDot n => Parse [DotEdge n]
+    -- a statement like a -> {b c} -> d, which is many edges
+    """
+    _parse_attributed(
+        EdgeAttribute(),
+        both(_all_edges, _edge_nodes(tp), many1(then(_edge_type, _edge_nodes(tp)))),
+    )
+
+
+def _all_edges(
+    first: _EdgeNode[],
+    others: _EdgeNode[][],
+) -> Attribute[] -> T.List[DotEdge[T.Any]] =
+    (attributes => [edge(attributes) for edge in edges]) where:
+        edges = [
+            _edge_between(start, end)
+            for starts, ends in zip([first, *others], others)
+            for start in starts
+            for end in ends
+        ]
+
+
+# Statements with attributes:
+
+
+def _attribute_list(attributes: Attribute[]) -> DotCode =
+    unqtListToDot(attributes) if attributes else text("[]")
+
+
+def _attributes_if_any(attributes: Attribute[]) -> DotCode =
+    unqtListToDot(attributes) if attributes else emptyCode
+
+
+def _attributed(
+    is_global: bool,
+    head: DotCode,
+    tp: AttributeType?,
+    attributes: DotCode,
+) -> DotCode:
+    """
+    A statement with attributes, after which only global ones keep the color
+    scheme that they set.
+    """
+    statement = hcat([hsep([head, attributes]), text(";")])
+
+    def printed(gs: GraphvizState) -> (T.Any; GraphvizState):
+        inside = gs if tp is None else gs._replace(attributeType=tp)
+        doc, after = statement.getDotCode(inside)
+        kept = after if is_global else after `withColorSchemeOf` inside
+        return (doc, kept._replace(attributeType=gs.attributeType))
+
+    return DotCodeM(printed)
+
+
+@do
+async def _parse_attributed[A](
+    tp: AttributeType,
+    p: Parse[Attribute[] -> A],
+) -> Parse[A]:
+    before = await getsGS(ident)
+    await setAttributeType(tp)
+    func = await p
+    attributes = await tryParseList_(then(whitespace, parseList(Attribute)))
+    await modifyGS(
+        after => (after `withColorSchemeOf` before._replace(attributeType=tp))._replace(
+            attributeType=before.attributeType
+        )
+    )
+    return Parse.__pure__(func(attributes))
+
+
+# Graphs and subgraphs:
+
+
+@do
+async def printGraphID(strict: bool, directed: bool, name: Maybe[GraphID]) -> DotCode:
+    """
+    printGraphID :: (a -> Bool) -> (a -> Bool) -> (a -> Maybe GraphID) -> a -> DotCode
+    """
+    await setDirectedness(directed)
+    return hsep([
+        text("strict") if strict else emptyCode,
+        text("digraph" if directed else "graph"),
+        _print_name(name),
+    ])
+
+
+case def _print_name:
+    type(name: Maybe[GraphID]) -> DotCode
+    case(Just(x)) = toDot(x)
+    case(Nothing()) = emptyCode
+
+
+@do
+async def parseGraphID() -> Parse[(bool; bool; Maybe[GraphID])]:
+    """
+    parseGraphID :: (Bool -> Bool -> Maybe GraphID -> a) -> Parse a
+    -- whether the graph is strict and directed, and its name
+    """
+    await whitespace
+    strict = await optional(parseAndSpace(string("strict")))
+    directed = await parseAndSpace(stringValue([("digraph", True), ("graph", False)]))
+    await setDirectedness(directed)
+    name = await optional(parseAndSpace(parse(GraphID)))
+    return Parse.__pure__((strict != nothing, directed, name))
+
+
+@do
+async def printStmtBased(
+    tp: AttributeType,
+    head: DotCode,
+    statements: DotCode,
+) -> DotCode:
+    """
+    printStmtBased :: (a -> DotCode) -> (a -> AttributeType) -> (a -> stmts) -> (stmts -> DotCode) -> a -> DotCode
+    -- statements in braces, which change nothing for what comes after them
+    """
+    before = await getsGS(ident)
+    await setAttributeType(tp)
+    doc = await vcat([hsep([head, text("{")]), indent(4, statements), text("}")])
+    await modifyGS(_ => before)
+    return DotCodeM.__pure__(doc)
+
+
+def parseBracesBased[A](tp: AttributeType, p: Parse[A]) -> Parse[A] =
+    """
+    parseBracesBased :: AttributeType -> Parse a -> Parse a
+    """
+    _parse_braces(tp, p).adjustErr(("Not a valid value wrapped in braces.\n\t"+.))
+
+
+@do
+async def _parse_braces[A](tp: AttributeType, p: Parse[A]) -> Parse[A]:
+    before = await getsGS(ident)
+    await setAttributeType(tp)
+    x = await then(whitespace, parseBraced(wrapWhitespace(p)))
+    await modifyGS(_ => before)
+    return Parse.__pure__(x)
+
+
+def printSubGraphID(is_cluster: bool, name: Maybe[GraphID]) -> DotCode =
+    """
+    printSubGraphID :: (a -> (Bool, Maybe GraphID)) -> a -> DotCode
+    -- clusters are the subgraphs whose names begin with "cluster"
+    """
+    hsep([text("subgraph"), _cluster_name(name) if is_cluster else _print_name(name)])
+
+
+case def _cluster_name:
+    type(name: Maybe[GraphID]) -> DotCode
+    case(Nothing()) = text("cluster")
+    case(Just(Str(s))) = toDot("cluster_" + s)
+    case(Just(name)) = toDot("cluster_" + renderDot(unqtDot(name)))
+
+
+def subGraphType(is_cluster: bool) -> AttributeType =
+    ClusterAttribute() if is_cluster else SubGraphAttribute()
+
+
+def parseSubGraph[A, B](
+    make: (bool, Maybe[GraphID], A) -> B,
+    statements: Parse[A],
+) -> Parse[B] =
+    """
+    parseSubGraph :: (Bool -> Maybe GraphID -> stmt -> c) -> Parse stmt -> Parse c
+    -- the word subgraph is optional if it doesn't have a name
+    """
+    then(string("subgraph"), then(whitespace1, _parse_cluster_id)).__bind__(
+        found =>
+        parseBracesBased(subGraphType(found[0]), statements).__fmap__(
+            stmts => make(*found, stmts)
+        )
+    ).onFail(
+        parseBracesBased(SubGraphAttribute(), statements).__fmap__(
+            stmts => make(False, nothing, stmts)
+        )
+    )
+
+
+case def _is_cluster_id:
+    """Whether a subgraph's name makes it a cluster, and its name without that."""
+    type(name: GraphID) -> (bool; Maybe[GraphID])
+    case(Str(s) if s.lower().startswith("cluster")) =
+        (True, Just(_string_num(rest)) if rest else nothing) where:
+            rest = s[len("cluster") :].removeprefix("_")
+    case(Str("")) = (False, nothing)
+    case(Str(s)) = (False, Just(_string_num(s)))
+    case(name) = (False, Just(name))
+
+
+_parse_cluster_id: Parse[(bool; Maybe[GraphID])] = (
+    parseAndSpace(parse(GraphID))
+    .__fmap__(_is_cluster_id)
+    .onFail(Parse.__pure__((False, nothing)))
+)
+
+_statement_end: Parse[T.Any] = then(
+    matching(r"\s*(?:;|\r\n|\n|\r)|\s+", "the end of a statement"),
+    newline_,
+)
+
+
+def parseStatements[A](p: Parse[A]) -> Parse[T.List[A]] =
+    """
+    parseStatements :: Parse a -> Parse [a]
+    -- statements with semicolons, new lines, or only spaces after them
+    """
+    sepBy(then(whitespace, p), _statement_end) `discard` optional(_statement_end)
+
+
+__all__ = [
+    "GraphID",
+    "Str",
+    "Num",
+    "numericValue",
+    "GlobalAttributes",
+    "GraphAttrs",
+    "NodeAttrs",
+    "EdgeAttrs",
+    "partitionGlobal",
+    "unPartitionGlobal",
+    "withGlob",
+    "DotNode",
+    "DotEdge",
+    "parseEdgeLine",
+    "printGraphID",
+    "parseGraphID",
+    "printStmtBased",
+    "parseBracesBased",
+    "printSubGraphID",
+    "subGraphType",
+    "parseSubGraph",
+    "parseStatements",
+]

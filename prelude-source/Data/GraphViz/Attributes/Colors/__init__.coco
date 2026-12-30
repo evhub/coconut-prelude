@@ -1,0 +1,373 @@
+"""
+Data.GraphViz.Attributes.Colors: colors, which are numbers or names. What a
+name means depends on the color scheme, which a ColorScheme attribute sets,
+so a name from another one is written as "/svg/red".
+"""
+
+import typing as T
+
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.do_notation import \do
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.Colour import (
+    AlphaColour,
+    Colour,
+    alphaChannel,
+    black,
+    darken,
+    opaque,
+    over,
+    withOpacity,
+)
+from prelude.Data.Colour.RGBSpace.HSV import hsv
+from prelude.Data.Colour.SRGB import sRGB, sRGB24, toSRGB24
+from prelude.Data.GraphViz.Attributes.Colors.Brewer import BC
+from prelude.Data.GraphViz.Attributes.Colors.SVG import SVGName, svgColour
+from prelude.Data.GraphViz.Attributes.Colors.X11 import Transparent, X11Name, x11Colour
+from prelude.Data.GraphViz.Internal import ColorScheme as Scheme
+from prelude.Data.GraphViz.Internal.ColorScheme import Brewer, ColorScheme
+from prelude.Data.GraphViz.Internal.State import getColorScheme
+from prelude.Data.GraphViz.Parsing import (
+    Parse,
+    both,
+    character,
+    failBad,
+    ignoreSep,
+    matching,
+    oneOf,
+    optional,
+    optionalQuoted,
+    parse,
+    parseColorScheme,
+    parseComma,
+    parseInt,
+    parseUnqt,
+    parseUnqtList,
+    quotedParse,
+    sepBy1,
+    string,
+    then,
+    whitespace,
+    whitespace1,
+)
+from prelude.Data.GraphViz.Printing import (
+    DotCode,
+    dquotes,
+    hcat,
+    listToDotOr,
+    printColorScheme,
+    separated,
+    text,
+    toDot,
+    unqtDot,
+)
+
+
+@deriving(Ord)
+union Color:
+    """
+    data Color = RGB  {red, green, blue :: Word8}
+               | RGBA {red, green, blue, alpha :: Word8}
+               | HSV  {hue, saturation, value :: Double}
+               | X11Color X11Color | SVGColor SVGColor | BrewerColor BrewerColor
+    -- HSV's are all from 0 to 1. The names are Colors.X11's, Colors.SVG's, and
+    --  BCs of Colors.Brewer
+    """
+    data RGB(red: int, green: int, blue: int)
+    data RGBA(red: int, green: int, blue: int, alpha: int)
+    data HSV(hue: float, saturation: float, value: float)
+    data X11Color(name: X11Name)
+    data SVGColor(name: SVGName)
+    data BrewerColor(color: BC)
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(RGB(*rgb) | RGBA(*rgb)) = text("#" + bytes(rgb).hex())
+            case(HSV(h, s, v)) = separated(text(","), map(unqtDot, (h, s, v)))
+            case(self) = _print_name(False, self)
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(
+                X11Color(_) | SVGColor(_) | BrewerColor(_) as self,
+            ) = _print_name(True, self)
+            case(self) = dquotes(unqtDot(self))
+
+        @staticmethod
+        def __unqtListToDot__(colors: Color[]) -> DotCode =
+            separated(text(":"), map(unqtDot, colors))
+
+        @staticmethod
+        def __listToDot__(colors: Color[]) -> DotCode = listToDotOr(colors)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Color] =
+            oneOf([_hex_color, _hsv_color, _color_name(False)])
+
+        @staticmethod
+        def __parse__() -> Parse[Color] =
+            quotedParse(parseUnqt(Color)).onFail(_color_name(True))
+
+        @staticmethod
+        def __parseUnqtList__() -> Parse[T.List[Color]] =
+            sepBy1(parseUnqt(Color), character(":")).onFail(_bad_list("Colors"))
+
+        @staticmethod
+        def __parseList__() -> Parse[T.List[Color]] =
+            oneOf([
+                _color_name(True).__fmap__(color => [color]),
+                quotedParse(parseUnqtList(Color)),
+                _bad_list("Colors"),
+            ])
+
+
+@do
+async def _bad_list(what: str) -> Parse[T.Any]:
+    scheme = await getColorScheme
+    return failBad(f"Error parsing a list of {what} with color scheme of {scheme}")
+
+
+# Names:
+
+
+def _scheme_and_name(color: T.Any) -> (ColorScheme; DotCode) =
+    match color:
+        case X11Color(name) = (Scheme.X11(), unqtDot(name))
+        case SVGColor(name) = (Scheme.SVG(), unqtDot(name))
+        case BrewerColor(BC(scheme, number)) = (Brewer(scheme), unqtDot(number))
+        case _ = noInstance("NamedColor", color)
+
+
+@do
+async def _print_name(quotes: bool, color: Color) -> DotCode:
+    """A color's name, with its scheme if that isn't the current one."""
+    scheme, name = _scheme_and_name(color)
+    current = await getColorScheme
+    if scheme == current:
+        return name
+    full = hcat([text("/"), printColorScheme(False, scheme), text("/"), name])
+    return dquotes(full) if quotes else full
+
+
+case def _names_in:
+    """The names of a color scheme, or a palette's numbers."""
+    type(scheme: ColorScheme) -> Parse[Color]
+    case(Scheme.X11()) = parseUnqt(X11Name).__fmap__(X11Color)
+    case(Scheme.SVG()) = parseUnqt(SVGName).__fmap__(SVGColor)
+    case(Brewer(scheme)) = parseInt.__fmap__(BC$(scheme) ..> BrewerColor)
+
+
+@do
+async def _color_name(quotes: bool) -> Parse[Color]:
+    """
+    A name that's in the current scheme, or after //; one with its scheme; or
+    one of X11's, after a / or if the scheme is a palette, where they're all
+    numbers.
+    """
+    scheme = await getColorScheme
+    quoted = quotedParse if quotes else ident
+    here = _names_in(scheme)
+    x11 = _names_in(Scheme.X11())
+    return oneOf([
+        optionalQuoted(here) if quotes else here,
+        quoted(then(string("//"), here)),
+        quoted(
+            then(character("/"), parseColorScheme(False) |> _then_slash).__bind__(
+                _names_in
+            )
+        ),
+        quoted(then(character("/"), x11)),
+        *(
+            [optionalQuoted(x11) if quotes else x11]
+            if scheme `isinstance` Brewer
+            else []
+        ),
+    ])
+
+
+def _then_slash[A](p: Parse[A]) -> Parse[A] = ignoreSep(
+    (x, _) => x, p, whitespace, character("/")
+)
+
+
+# Numbers:
+
+
+def _from_hex(s: str) -> Parse[Color] =
+    match bytes.fromhex(s[1:]) |> tuple:
+        case (r, g, b) = Parse.__pure__(RGB(r, g, b))
+        case (r, g, b, a) = Parse.__pure__(RGBA(r, g, b, a))
+        case _ = failBad(f"Not a valid hex Color specification: {s}")
+
+
+_hex_color: Parse[Color] = matching(r"#(?:[0-9A-Fa-f]{2})+", "a hex color").__bind__(
+    _from_hex
+)
+
+_hsv_separator = then(parseComma, whitespace).onFail(whitespace1)
+
+_hsv_color: Parse[Color] = ignoreSep(
+    (h, sv) => HSV(h, *sv),
+    parseUnqt(float),
+    _hsv_separator,
+    ignoreSep((s, v) => (s, v), parseUnqt(float), _hsv_separator, parseUnqt(float)),
+)
+
+
+# Lists of colors, for gradients and stripes:
+
+
+@deriving(Ord)
+data WC(wColor: Color, weighting: Maybe[float] = nothing):
+    """
+    data WeightedColor = WC {wColor :: Color, weighting :: Maybe Double}
+    -- a color and how much of the whole it takes up, from 0 to 1
+    """
+
+    def __unqtDot__(self) -> DotCode =
+        match self.weighting:
+            case Just(weight) = hcat([unqtDot(self.wColor), text(";"), unqtDot(weight)])
+            case Nothing() = unqtDot(self.wColor)
+
+    def __toDot__(self) -> DotCode =
+        toDot(self.wColor) if self.weighting == nothing else dquotes(unqtDot(self))
+
+    @staticmethod
+    def __unqtListToDot__(colors: WC[]) -> DotCode =
+        separated(text(":"), map(unqtDot, colors))
+
+    @staticmethod
+    def __listToDot__(colors: WC[]) -> DotCode = listToDotOr(colors)
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[WC] =
+        both(WC, parseUnqt(Color), optional(then(character(";"), parseUnqt(float))))
+
+    @staticmethod
+    def __parse__() -> Parse[WC] =
+        quotedParse(parseUnqt(WC)).onFail(parse(Color).__fmap__(toWC))
+
+    @staticmethod
+    def __parseUnqtList__() -> Parse[T.List[WC]] =
+        sepBy1(parseUnqt(WC), character(":")).onFail(_bad_list("weighted Colors"))
+
+    @staticmethod
+    def __parseList__() -> Parse[T.List[WC]] =
+        oneOf([
+            quotedParse(parseUnqtList(WC)),
+            parse(Color).__fmap__(color => [toWC(color)]),
+            _bad_list("weighted Colors"),
+        ])
+
+
+type WeightedColor = WC
+type ColorList = WC[]
+
+
+def toWC(color: Color) -> WC =
+    """
+    toWC :: Color -> WeightedColor
+    """
+    WC(color, nothing)
+
+
+def toColorList(colors: Color$[]) -> T.List[WC] =
+    """
+    toColorList :: [Color] -> ColorList
+    """
+    [toWC(color) for color in colors]
+
+
+# The class NamedColor:
+
+
+def toColor(name: T.Any) -> Color =
+    """
+    toColor :: NamedColor nc => nc -> Color
+    -- also takes a Color, or a Data.Colour
+    """
+    match name:
+        case _ `isinstance` X11Name = X11Color(name)
+        case _ `isinstance` SVGName = SVGColor(name)
+        case _ `isinstance` BC = BrewerColor(name)
+        case _ `isinstance` Color = name
+        case _ `isinstance` Colour = fromColour(name)
+        case _ `isinstance` AlphaColour = fromAColour(name)
+        case _ if name `defines` "__toColor__" = method(name, "__toColor__")()
+        case _ = noInstance("NamedColor", name)
+
+
+def colorScheme(name: T.Any) -> ColorScheme =
+    """
+    colorScheme :: NamedColor nc => nc -> ColorScheme
+    """
+    _scheme_and_name(toColor(name))[0]
+
+
+def toWColor(name: T.Any) -> WC =
+    """
+    toWColor :: NamedColor nc => nc -> WeightedColor
+    """
+    toColor(name) |> toWC
+
+
+# Data.Colour's colors:
+
+
+case def toColour:
+    """
+    toColour :: Color -> Maybe (AlphaColour Double)
+    -- Nothing for the colors of palettes
+    """
+    type(color: Color) -> Maybe[AlphaColour]
+    case(RGB(r, g, b)) = Just(opaque(sRGB24(r, g, b)))
+    case(RGBA(r, g, b, a)) = Just(sRGB24(r, g, b) `withOpacity` (a / 255))
+    case(HSV(h, s, v)) = Just(opaque(sRGB(*T.cast(T.Any, hsv(h * 360, s, v)))))
+    case(X11Color(name)) = Just(x11Colour(name))
+    case(SVGColor(name)) = Just(opaque(svgColour(name)))
+    case(BrewerColor(_)) = Nothing()
+
+
+def fromColour(colour: Colour) -> Color =
+    """
+    fromColour :: Colour Double -> Color
+    """
+    RGB(*T.cast(T.Any, toSRGB24(colour)))
+
+
+def fromAColour(colour: AlphaColour) -> Color =
+    """
+    fromAColour :: AlphaColour Double -> Color
+    """
+    X11Color(Transparent) if alpha == 0 else RGBA(
+        *T.cast(
+            T.Any,
+            (*toSRGB24(darken(1 / alpha, colour `over` black)), round(alpha * 255)),
+        )
+    ) where:
+        alpha = alphaChannel(colour)
+
+
+__all__ = [
+    "Color",
+    "RGB",
+    "RGBA",
+    "HSV",
+    "X11Color",
+    "SVGColor",
+    "BrewerColor",
+    "WC",
+    "WeightedColor",
+    "ColorList",
+    "toWC",
+    "toColorList",
+    "toColor",
+    "colorScheme",
+    "toWColor",
+    "toColour",
+    "fromColour",
+    "fromAColour",
+]

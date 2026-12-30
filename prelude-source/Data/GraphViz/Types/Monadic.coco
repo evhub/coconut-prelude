@@ -1,0 +1,219 @@
+"""
+Data.GraphViz.Types.Monadic: generalised graphs from do blocks that have one
+statement after another, like Dot code does:
+
+    @do
+    async def example() -> DotM[str, Unit]:
+        await graphAttrs([RankDir(FromLeft())])
+        await cluster(Num(Int(0)), inner)
+        await node("start", [shape(MDiamond())])
+        await ("start" --> "a0")
+        return DotM.__pure__(())
+
+    graph = digraph(Str("G"), example())
+
+mapM_ over a list of actions does the same for a graph without any await.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, Unit
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Writer import Writer, runWriter, tell
+from prelude.Data.GraphViz.Attributes.Complete import Attribute
+from prelude.Data.GraphViz.Types import (
+    DotEdge,
+    DotNode,
+    EdgeAttrs,
+    GraphAttrs,
+    GraphID,
+    NodeAttrs,
+    Num,
+    Str,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Types.Generalised import (
+    DE,
+    DN,
+    GA,
+    SG,
+    DotGraph,
+    DotSG,
+    DotStatement,
+)
+
+operator -->
+operator <->
+
+
+data DotM[N, A](unDotM: Writer[DotStatement[N][], A]) from MonadNewtype[A]:
+    """
+    newtype DotM n a = DotM { runDot :: (a, DotStmts n) }
+    -- a monad that collects statements
+    """
+
+
+#: type Dot n = DotM n ()
+type Dot[N] = DotM[N, Unit]
+
+
+def _statements[N](dot: DotM[N, T.Any]) -> T.List[DotStatement[N]] =
+    list(statements) if statements else [] where:
+        _, statements = runWriter(DotM.resolve(dot).unDotM)
+
+
+def _statement[N](statement: DotStatement[N]) -> DotM[N, Unit] = DotM.over(
+    tell([statement])
+)
+
+
+def _make[N](directed: bool, name: Maybe[GraphID], dot: DotM[N, T.Any]) -> DotGraph[N] =
+    DotGraph(False, directed, name, _statements(dot))
+
+
+def digraph[N](name: GraphID, dot: DotM[N, T.Any]) -> DotGraph[N] =
+    """
+    digraph :: GraphID -> DotM n a -> DotGraph n
+    -- a directed graph
+    """
+    _make(True, Just(name), dot)
+
+
+def digraph_[N](dot: DotM[N, T.Any]) -> DotGraph[N] =
+    """
+    digraph' :: DotM n a -> DotGraph n
+    """
+    _make(True, Nothing(), dot)
+
+
+def graph[N](name: GraphID, dot: DotM[N, T.Any]) -> DotGraph[N] =
+    """
+    graph :: GraphID -> DotM n a -> DotGraph n
+    -- an undirected graph
+    """
+    _make(False, Just(name), dot)
+
+
+def graph_[N](dot: DotM[N, T.Any]) -> DotGraph[N] =
+    """
+    graph' :: DotM n a -> DotGraph n
+    """
+    _make(False, Nothing(), dot)
+
+
+def graphAttrs(attributes: Attribute[]) -> DotM[T.Any, Unit] =
+    """
+    graphAttrs :: Attributes -> Dot n
+    -- for the graph, or the subgraph that this is in
+    """
+    _statement(GA(GraphAttrs(attributes)))
+
+
+def nodeAttrs(attributes: Attribute[]) -> DotM[T.Any, Unit] =
+    """
+    nodeAttrs :: Attributes -> Dot n
+    -- for the nodes after this
+    """
+    _statement(GA(NodeAttrs(attributes)))
+
+
+def edgeAttrs(attributes: Attribute[]) -> DotM[T.Any, Unit] =
+    """
+    edgeAttrs :: Attributes -> Dot n
+    -- for the edges after this
+    """
+    _statement(GA(EdgeAttrs(attributes)))
+
+
+def _sub[N](
+    is_cluster: bool,
+    name: Maybe[GraphID],
+    dot: DotM[N, T.Any],
+) -> DotM[N, Unit] =
+    _statement(SG(DotSG(is_cluster, name, _statements(dot))))
+
+
+def subgraph[N](name: GraphID, dot: DotM[N, T.Any]) -> DotM[N, Unit] =
+    """
+    subgraph :: GraphID -> DotM n a -> Dot n
+    """
+    _sub(False, Just(name), dot)
+
+
+def anonSubgraph[N](dot: DotM[N, T.Any]) -> DotM[N, Unit] =
+    """
+    anonSubgraph :: DotM n a -> Dot n
+    """
+    _sub(False, Nothing(), dot)
+
+
+def cluster[N](name: GraphID, dot: DotM[N, T.Any]) -> DotM[N, Unit] =
+    """
+    cluster :: GraphID -> DotM n a -> Dot n
+    """
+    _sub(True, Just(name), dot)
+
+
+def node[N](n: N, attributes: Attribute[]) -> DotM[N, Unit] =
+    """
+    node :: n -> Attributes -> Dot n
+    """
+    _statement(DN(DotNode(n, attributes)))
+
+
+def node_[N](n: N) -> DotM[N, Unit] =
+    """
+    node' :: n -> Dot n
+    """
+    node(n, [])
+
+
+def edge[N](start: N, end: N, attributes: Attribute[]) -> DotM[N, Unit] =
+    """
+    edge :: n -> n -> Attributes -> Dot n
+    """
+    _statement(DE(DotEdge(start, end, attributes)))
+
+
+def start --> end =
+    """
+    (-->) :: n -> n -> Dot n
+    -- an edge without attributes
+    """
+    edge(start, end, [])
+
+
+def start <-> end =
+    """
+    (<->) :: n -> n -> Dot n
+    -- (-->), for undirected graphs
+    """
+    edge(start, end, [])
+
+
+__all__ = [
+    (-->).__name__,
+    (<->).__name__,
+    "DotEdge",
+    "DotNode",
+    "EdgeAttrs",
+    "GraphAttrs",
+    "GraphID",
+    "NodeAttrs",
+    "Num",
+    "Str",
+    "DotM",
+    "Dot",
+    "digraph",
+    "digraph_",
+    "graph",
+    "graph_",
+    "graphAttrs",
+    "nodeAttrs",
+    "edgeAttrs",
+    "subgraph",
+    "anonSubgraph",
+    "cluster",
+    "node",
+    "node_",
+    "edge",
+]

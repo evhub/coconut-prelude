@@ -1,0 +1,934 @@
+"""
+Data.GraphViz.Types.Graph: graphs for looking things up in and for changing,
+with each node's edges beside it. Every node and cluster has only one place,
+and only clusters are kept, not other subgraphs.
+
+A graph can also be taken apart into, and made from, the context of each of its
+nodes, as in fgl:
+
+    match decompose("a", graph):
+        case Just((context, rest)): ...    # (context & rest) == graph
+"""
+
+import typing as T
+
+from prelude.base.classes import alt
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.read import lex, \read, readsPrec
+from prelude.base.show import showParen, showsPrec
+from prelude.base.types import Just, Maybe, Nothing, error, maybe
+from prelude.Data.GraphViz.Internal.Util import noItems
+from prelude.Data.GraphViz.Algorithms import COpts, canonicaliseOptions
+from prelude.Data.GraphViz.Algorithms import Clustering as _Clustering
+from prelude.Data.GraphViz.Attributes.Complete import Attribute
+from prelude.Data.GraphViz.Attributes.Same import SAttrs, toSAttr, union, unSame
+from prelude.Data.GraphViz.Parsing import Parse
+from prelude.Data.GraphViz.Printing import DotCode, unqtDot
+from prelude.Data.GraphViz.Types import (
+    ClusterLookup,
+    DotEdge,
+    DotNode,
+    DotRepr,
+    EdgeAttrs,
+    GlobalAttributes,
+    GraphAttrs,
+    GraphID,
+    NodeAttrs,
+    NodeLookup,
+    Num,
+    Str,
+    unAnonymise,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Types import Canonical as _C
+from prelude.Data.GraphViz.Types import Generalised as _G
+from prelude.Data.GraphViz.Types.Internal.Common import (
+    partitionGlobal,
+    unPartitionGlobal,
+)
+from prelude.typevars import TypeForm
+
+type EdgeMap = T.Mapping[T.Any, T.List[Attribute[]]]
+
+
+@deriving(Ord, Read)
+data GlobAttrs(graphAs: SAttrs = {}, nodeAs: SAttrs = {}, edgeAs: SAttrs = {}):
+    """data GlobAttrs = GA {graphAs, nodeAs, edgeAs :: SAttrs}"""
+
+
+@deriving(Ord, Read)
+data NodeInfo(
+    cluster: Maybe[GraphID],
+    attributes: Attribute[],
+    predecessors: EdgeMap = {},
+    successors: EdgeMap = {},
+):
+    """
+    data NodeInfo n = NI {_inCluster :: Maybe GraphID, _attributes :: Attributes,
+                          _predecessors, _successors :: EdgeMap n}
+    -- an edge from a node to itself is only one of its successors
+    """
+
+
+@deriving(Ord, Read)
+data ClusterInfo(
+    parentCluster: Maybe[GraphID] = Nothing(),
+    clusterAttrs: GlobAttrs = GlobAttrs(),
+):
+    """data ClusterInfo = CI {parentCluster :: Maybe GraphID, clusterAttrs :: GlobAttrs}"""
+
+
+@deriving(Ord, Read)
+data Cntxt[N](
+    node: N,
+    inCluster: Maybe[GraphID] = Nothing(),
+    attributes: Attribute[] = noItems,
+    predecessors: (N; Attribute[])[] = noItems,
+    successors: (N; Attribute[])[] = noItems,
+):
+    """
+    data Context n = Cntxt {node :: n, inCluster :: Maybe GraphID, attributes :: Attributes,
+                            predecessors, successors :: [(n, Attributes)]}
+    -- a node, with its edges to the other nodes in a graph
+    """
+    __record_syntax__ = True
+
+    def __and__(self, graph: DotGraph[T.Any]) -> DotGraph[N]:
+        """
+        (&) :: Ord n => Context n -> DotGraph n -> DotGraph n
+        -- the graph with this node, whose edges are to nodes that it has
+        """
+        before = _edge_map(self.predecessors)
+        after = _edge_map(self.successors)
+        n = self.node
+        added = addNode(n, self.inCluster, self.attributes, graph)
+        return added._replace(
+            values=frozendict({
+                m: info._replace(predecessors=before, successors=after)
+                if m == n
+                else info._replace(
+                    predecessors=_more_edges(
+                        {n: after[m]} if m in after else {}, info.predecessors
+                    ),
+                    successors=_more_edges(
+                        {n: before[m]} if m in before else {}, info.successors
+                    ),
+                )
+                for m, info in added.values.items()
+            }),
+        )
+
+
+type Context[N] = Cntxt[N]
+
+
+def adjacent[N](context: Context[N]) -> T.List[DotEdge[N]] =
+    """
+    adjacent :: Context n -> [DotEdge n]
+    """
+    [
+        *(
+            DotEdge(n, context.node, attributes)
+            for n, attributes in context.predecessors
+        ),
+        *(DotEdge(context.node, n, attributes) for n, attributes in context.successors),
+    ]
+
+
+data DotGraph[N](
+    strictGraph: bool = False,
+    directedGraph: bool = True,
+    graphID: Maybe[GraphID] = Nothing(),
+    graphAttrs: GlobAttrs = GlobAttrs(),
+    clusters: T.Mapping[GraphID, ClusterInfo] = frozendict(),
+    values: T.Mapping[N, NodeInfo] = frozendict(),
+) from DotRepr[N]:
+    """
+    data DotGraph n
+    -- make these with mkGraph, fromCanonical, and the functions here
+    """
+
+    def __show__(self) -> str = self.__showsPrec__(0)("")
+
+    def __showsPrec__(self, prec: int) -> str -> str =
+        showParen(
+            prec > 10,
+            s => "fromCanonical " + showsPrec(11, toCanonical(self))(s),
+        )
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (DotGraph[T.Any]; str)[] = [
+        (fromDotRepr(read(after.removesuffix(rest), _C.DotGraph)), rest)
+        for word, after in lex(s)
+        if word == "fromCanonical"
+        for rest in {rest for _, rest in readsPrec(11, after)}
+    ]
+
+    def __fmap__[M](self, func: N -> M) -> DotGraph[M] =
+        DotGraph(
+            *self[:5],
+            frozendict({
+                func(n): info._replace(
+                    predecessors=_over_keys(func, info.predecessors),
+                    successors=_over_keys(func, info.successors),
+                )
+                for n, info in self.values.items()
+            }),
+        )
+
+    @staticmethod
+    def __fromCanonical__(
+        graph: _C.DotGraph[T.Any],
+    ) -> DotGraph[T.Any] = fromDotRepr(graph)
+
+    @staticmethod
+    def __fromGeneralised__(
+        graph: _G.DotGraph[T.Any],
+    ) -> DotGraph[T.Any] = fromDotRepr(graph)
+
+    def __graphStructureInformation__(self) -> (GlobalAttributes; ClusterLookup) = (
+        GraphAttrs(unSame(globs)),
+        frozendict({
+            Just(name): ([paths[name][:-1]], GraphAttrs(unSame(theirs[name])))
+            for name in sorted(self.clusters)
+        }),
+    ) where:
+        globs, theirs = _all_attributes(.graphAs, self)
+        paths = {name: tuple(map(Just, path)) for name, path in _paths(self).items()}
+
+    def __nodeInformation__(self, with_globals: bool) -> NodeLookup =
+        frozendict({
+            n: (
+                maybe((), paths.__getitem__, info.cluster),
+                unSame(
+                    toSAttr(info.attributes)
+                    `union` maybe(globs, theirs.__getitem__, info.cluster)
+                )
+                if with_globals
+                else info.attributes,
+            )
+            for n, info in _by_key(self.values)
+        }) where:
+            globs, theirs = _all_attributes(.nodeAs, self)
+            paths = {name: tuple(map(Just, path)) for name, path in _paths(self).items()}
+
+    def __edgeInformation__(self, with_globals: bool) -> T.List[DotEdge[N]] = [
+        DotEdge(
+            n,
+            other,
+            unSame(toSAttr(attributes) `union` self.graphAttrs.edgeAs)
+            if with_globals
+            else attributes,
+        )
+        for n, info in _by_key(self.values)
+        for other, attributes in _edges_in(info.successors)
+    ]
+
+    def __unqtDot__(self) -> DotCode = unqtDot(toCanonical(self))
+
+    def __toDot__(self) -> DotCode = unqtDot(self)
+
+    @staticmethod
+    def __parseUnqt__(tp: TypeForm[T.Any] = str) -> Parse[DotGraph[T.Any]] =
+        _G.DotGraph.__parseUnqt__(tp).__fmap__(fromDotRepr)
+
+    @staticmethod
+    def __parse__(tp: TypeForm[T.Any] = str) -> Parse[DotGraph[T.Any]] = (
+        DotGraph.__parseUnqt__(tp)
+    )
+
+
+def _by_key[K, V](mapping: T.Mapping[K, V]) -> T.List[(K; V)] =
+    sorted(mapping.items(), key=.[0])  # type: ignore
+
+
+def _over_keys(
+    func: T.Any -> T.Any,
+    mapping: T.Mapping[T.Any, T.Any],
+) -> T.Mapping[T.Any, T.Any] =
+    {func(n): x for n, x in mapping.items()}
+
+
+def _edges_in(edges: EdgeMap) -> T.List[(T.Any; Attribute[])] =
+    """fromMap: each edge by itself."""
+    [(n, attributes) for n, found in _by_key(edges) for attributes in found]
+
+
+def _edge_map(edges: (T.Any; Attribute[])$[]) -> EdgeMap =
+    """toMap: the edges by the nodes that they're to."""
+    dict(collectby(.[0], edges, value_func=.[1]))
+
+
+def _more_edges(edges: EdgeMap, others: EdgeMap) -> EdgeMap =
+    {**others, **{n: [*found, *others.get(n, [])] for n, found in edges.items()}}
+
+
+def _without_key[K, V](key: K, mapping: T.Mapping[K, V]) -> T.Mapping[K, V] =
+    {k: x for k, x in mapping.items() if k != key}
+
+
+def _adjust[K, V](func: V -> V, key: K, mapping: T.Mapping[K, V]) -> T.Mapping[K, V] =
+    """The mapping with a function of what's at a key, if there is something."""
+    frozendict({**mapping, key: func(mapping[key])}) if key in mapping else mapping
+
+
+def _globs(statements: GlobalAttributes$[]) -> GlobAttrs =
+    GlobAttrs(*map(toSAttr, partitionGlobal(statements)))
+
+
+def _from_globs(globs: GlobAttrs) -> T.List[GlobalAttributes] = [
+    statement for statement in unPartitionGlobal(*map(unSame, globs)) if statement.attrs
+]
+
+
+def _paths(graph: DotGraph[T.Any]) -> T.Mapping[GraphID, T.Tuple[GraphID, ...]] =
+    """Each cluster, after the ones that it's in."""
+    {name: tuple(_ancestors(graph, name))[::-1] for name in graph.clusters}
+
+
+def _ancestors(graph: DotGraph[T.Any], name: GraphID) -> GraphID$[] =
+    unfold(
+        maybe$(None, c => (c, graph.clusters[c].parentCluster)),
+        Just(name),
+    )
+
+
+def _all_attributes(
+    which: GlobAttrs -> SAttrs,
+    graph: DotGraph[T.Any],
+) -> (SAttrs; T.Mapping[GraphID, SAttrs]) =
+    """The graph's global attributes, and each cluster's, with those of what it's in."""
+    (
+        globs,
+        {
+            name: reduce(
+                (outer, c) => which(graph.clusters[c].clusterAttrs) `union` outer,
+                path,
+                globs,
+            )
+            for name, path in _paths(graph).items()
+        },
+    ) where:
+        globs = which(graph.graphAttrs)
+
+
+# To and from the other kinds of graphs:
+
+
+def toCanonical[N](graph: DotGraph[N]) -> _C.DotGraph[N] =
+    """
+    toCanonical :: DotGraph n -> DotGraph n
+    -- without grouping any attributes together
+    """
+    _C.DotGraph(
+        graph.strictGraph,
+        graph.directedGraph,
+        graph.graphID,
+        _C.DotStmts(
+            _from_globs(graph.graphAttrs),
+            subs,
+            nodes,
+            graph.__edgeInformation__(False),
+        ),
+    ) where:
+        paths = _paths(graph)
+        subs, nodes = _Clustering.clustersToNodes(
+            _within$(paths),
+            _ => True,
+            ident,
+            name => _from_globs(graph.clusters[name].clusterAttrs),
+            .[1],
+            _by_key(graph.values),
+        )
+
+
+def fromDotRepr[N](graph: DotRepr[N]) -> DotGraph[N] =
+    """
+    fromDotRepr :: DotRepr dg n => dg n -> DotGraph n
+    -- canonicalises the graph first, with numbers for clusters without names
+    """
+    unsafeFromCanonical(
+        canonicaliseOptions(COpts(edgesInClusters=False), unAnonymise(graph))
+    )
+
+
+def unsafeFromCanonical[N](graph: _C.DotGraph[N]) -> DotGraph[N] =
+    """
+    unsafeFromCanonical :: Ord n => DotGraph n -> DotGraph n
+    -- for a canonical graph that has each node and cluster (all with names)
+    --  in one place, and edges only outside of the clusters
+    """
+    DotGraph(
+        graph.strictGraph,
+        graph.directedGraph,
+        graph.graphID,
+        _globs(statements.attrStmts),
+        frozendict(_clusters_in(Nothing(), statements)),
+        frozendict({
+            n: NodeInfo(
+                name,
+                attributes,
+                _without_key(n, _edge_map(incoming.get(n, []))),
+                _edge_map(outgoing.get(n, [])),
+            )
+            for n, (name, attributes) in _nodes_in(Nothing(), statements)
+        }),
+    ) where:
+        statements = graph.graphStatements
+        outgoing = collectby(
+            .fromNode,
+            statements.edgeStmts,
+            value_func=e => (e.toNode, e.edgeAttributes),
+        )
+        incoming = collectby(
+            .toNode,
+            statements.edgeStmts,
+            value_func=e => (e.fromNode, e.edgeAttributes),
+        )
+
+
+def _clusters_in(
+    parent: Maybe[GraphID],
+    statements: _C.DotStmts[T.Any],
+) -> (GraphID; ClusterInfo)$[] =
+    (
+        found
+        for sub in statements.subGraphs
+        for found in [
+            (
+                sub.subGraphID.x,  # type: ignore
+                ClusterInfo(parent, _globs(sub.subGraphStmts.attrStmts)),
+            )
+        ] :: _clusters_in(sub.subGraphID, sub.subGraphStmts)
+    )
+
+
+def _nodes_in(
+    parent: Maybe[GraphID],
+    statements: _C.DotStmts[T.Any],
+) -> (T.Any; (Maybe[GraphID]; Attribute[]))$[] =
+    ((node.nodeID, (parent, node.nodeAttributes)) for node in statements.nodeStmts) :: (
+        found
+        for sub in statements.subGraphs
+        for found in _nodes_in(sub.subGraphID, sub.subGraphStmts)
+    )
+
+
+def _within(
+    paths: T.Mapping[GraphID, T.Tuple[GraphID, ...]],
+    node: (T.Any; NodeInfo),
+) -> _Clustering.NodeCluster[GraphID, (T.Any; Attribute[])] =
+    """A node in the clusters around it."""
+    reduce(
+        (inside, name) => _Clustering.C(name, inside),
+        maybe((), name => paths[name][::-1], info.cluster),
+        _Clustering.N((n, info.attributes)),
+    ) where:
+        n, info = node
+
+
+# Making graphs:
+
+
+#: emptyGraph :: DotGraph n
+#: -- a directed one without a name
+emptyGraph: DotGraph[T.Any] = DotGraph()
+
+
+def mkGraph[N](nodes: DotNode[N]$[], edges: DotEdge[N]$[]) -> DotGraph[N] =
+    """
+    mkGraph :: Ord n => [DotNode n] -> [DotEdge n] -> DotGraph n
+    -- edges are only kept if both of their nodes are there
+    """
+    unsafeFromCanonical(
+        _C.DotGraph(
+            False,
+            True,
+            Nothing(),
+            _C.DotStmts(
+                [],
+                [],
+                [DotNode(n, unSame(attributes)) for n, attributes in infos.items()],
+                [
+                    edge
+                    for edge in edges
+                    if edge.fromNode in infos and edge.toNode in infos
+                ],
+            ),
+        )
+    ) where:
+        infos = {
+            n: reduce((old, new) => toSAttr(new) `union` old, found, {})
+            for n, found in collectby(.nodeID, nodes, value_func=.nodeAttributes).items()
+        }
+
+
+def composeList[N](contexts: Context[N][]) -> DotGraph[N] =
+    """
+    composeList :: Ord n => [Context n] -> DotGraph n
+    """
+    reduce((graph, context) => context & graph, contexts[::-1], emptyGraph)
+
+
+def addNode[N](
+    n: N,
+    name: Maybe[GraphID],
+    attributes: Attribute[],
+    graph: DotGraph[N],
+) -> DotGraph[N] =
+    """
+    addNode :: Ord n => n -> Maybe GraphID -> Attributes -> DotGraph n -> DotGraph n
+    -- in a cluster, or not. If the node is there, it's moved to the cluster if
+    --  there is one, and gets the attributes too
+    """
+    _add_empty_cluster(
+        name,
+        graph._replace(
+            values=frozendict({**graph.values, n: _node_added(name, attributes, old)})
+        ),
+    ) where:
+        old = graph.values.get(n)
+
+
+def _node_added(
+    name: Maybe[GraphID],
+    attributes: Attribute[],
+    old: NodeInfo?,
+) -> NodeInfo =
+    NodeInfo(name, attributes) if old is None else old._replace(
+        cluster=name `alt` old.cluster,
+        attributes=unSame(toSAttr(attributes) `union` toSAttr(old.attributes)),
+    )
+
+
+def addDotNode[N](node: DotNode[N], graph: DotGraph[N]) -> DotGraph[N] =
+    """
+    addDotNode :: Ord n => DotNode n -> DotGraph n -> DotGraph n
+    """
+    addNode(node.nodeID, Nothing(), node.nodeAttributes, graph)
+
+
+def _over_nodes[N](
+    start: N,
+    end: N,
+    before: EdgeMap -> EdgeMap,
+    after: EdgeMap -> EdgeMap,
+    graph: DotGraph[N],
+) -> DotGraph[N] =
+    """Functions of the end's predecessors and of the start's successors."""
+    graph._replace(
+        values=_adjust(
+            info => info._replace(successors=after(info.successors)),
+            start,
+            _adjust(
+                info => info._replace(predecessors=before(info.predecessors)),
+                end,
+                graph.values,
+            ),
+        )
+    )
+
+
+def addEdge[N](
+    start: N,
+    end: N,
+    attributes: Attribute[],
+    graph: DotGraph[N],
+) -> DotGraph[N] =
+    """
+    addEdge :: Ord n => n -> n -> Attributes -> DotGraph n -> DotGraph n
+    -- between nodes that are there
+    """
+    _over_nodes(
+        start,
+        end,
+        edges => edges if start == end else _more_edges({start: [attributes]}, edges),
+        _more_edges$({end: [attributes]}),
+        graph,
+    )
+
+
+def addDotEdge[N](edge: DotEdge[N], graph: DotGraph[N]) -> DotGraph[N] =
+    """
+    addDotEdge :: Ord n => DotEdge n -> DotGraph n -> DotGraph n
+    """
+    addEdge(edge.fromNode, edge.toNode, edge.edgeAttributes, graph)
+
+
+# Clusters:
+
+
+def _add_empty_cluster[N](name: Maybe[GraphID], graph: DotGraph[N]) -> DotGraph[N] =
+    maybe(
+        graph,
+        c => graph
+        if c in graph.clusters
+        else graph._replace(clusters=frozendict({**graph.clusters, c: ClusterInfo()})),
+        name,
+    )
+
+
+def addCluster[N](
+    name: GraphID,
+    parent: Maybe[GraphID],
+    attributes: GlobalAttributes[],
+    graph: DotGraph[N],
+) -> DotGraph[N] =
+    """
+    addCluster :: GraphID -> Maybe GraphID -> [GlobalAttributes] -> DotGraph n -> DotGraph n
+    -- a new cluster, in another one or not. Raises if it's there already
+    """
+    (
+        error("Cluster already exists in the graph")
+        if name in graph.clusters
+        else _add_empty_cluster(
+            parent,
+            graph._replace(
+                clusters=frozendict({
+                    **graph.clusters,
+                    name: ClusterInfo(parent, _globs(attributes)),
+                })
+            ),
+        )
+    )
+
+
+def setClusterParent[N](
+    name: GraphID,
+    parent: Maybe[GraphID],
+    graph: DotGraph[N],
+) -> DotGraph[N] =
+    """
+    setClusterParent :: GraphID -> Maybe GraphID -> DotGraph n -> DotGraph n
+    -- moves a cluster into another one, or into none. They're added if needed
+    """
+    added._replace(
+        clusters=_adjust(._replace(parentCluster=parent), name, added.clusters)
+    ) where:
+        added = _add_empty_cluster(parent, _add_empty_cluster(Just(name), graph))
+
+
+def setClusterAttributes[N](
+    name: GraphID,
+    attributes: GlobalAttributes[],
+    graph: DotGraph[N],
+) -> DotGraph[N] =
+    """
+    setClusterAttributes :: GraphID -> [GlobalAttributes] -> DotGraph n -> DotGraph n
+    """
+    added._replace(
+        clusters=_adjust(
+            ._replace(clusterAttrs=_globs(attributes)), name, added.clusters
+        )
+    ) where:
+        added = _add_empty_cluster(Just(name), graph)
+
+
+def deleteCluster[N](name: GraphID, graph: DotGraph[N]) -> DotGraph[N] =
+    """
+    deleteCluster :: GraphID -> DotGraph n -> DotGraph n
+    -- what was in the cluster is then in the one around it
+    """
+    graph._replace(
+        clusters=frozendict({
+            c: info._replace(parentCluster=parent)
+            if info.parentCluster == Just(name)
+            else info
+            for c, info in graph.clusters.items()
+            if c != name
+        }),
+        values=frozendict({
+            n: info._replace(cluster=parent) if info.cluster == Just(name) else info
+            for n, info in graph.values.items()
+        }),
+    ) where:
+        parent = (
+            graph.clusters[name].parentCluster if name in graph.clusters else Nothing()
+        )
+
+
+def removeEmptyClusters[N](graph: DotGraph[N]) -> DotGraph[N] =
+    """
+    removeEmptyClusters :: DotGraph n -> DotGraph n
+    -- without the clusters that have no nodes or clusters in them
+    """
+    graph._replace(
+        clusters=frozendict({
+            c: info for c, info in graph.clusters.items() if Just(c) in used
+        })
+    ) where:
+        used = {
+            *(info.parentCluster for info in graph.clusters.values()),
+            *(info.cluster for info in graph.values.values()),
+        }
+
+
+# Taking graphs apart:
+
+
+def decompose[N](n: N, graph: DotGraph[N]) -> Maybe[(Context[N]; DotGraph[N])]:
+    """
+    decompose :: Ord n => n -> DotGraph n -> Maybe (Context n, DotGraph n)
+    -- a node with its edges, and the graph without them
+    """
+    if n not in graph.values:
+        return Nothing()
+    info = graph.values[n]
+    return Just((
+        Cntxt(
+            n,
+            info.cluster,
+            info.attributes,
+            _edges_in(info.predecessors),
+            _edges_in(info.successors),
+        ),
+        graph._replace(
+            values=frozendict({
+                m: other._replace(
+                    predecessors=_without_key(n, other.predecessors),
+                    successors=_without_key(n, other.successors),
+                )
+                if m in info.predecessors or m in info.successors
+                else other
+                for m, other in graph.values.items()
+                if m != n
+            })
+        ),
+    ))
+
+
+def decomposeAny[N](graph: DotGraph[N]) -> Maybe[(Context[N]; DotGraph[N])] =
+    """
+    decomposeAny :: Ord n => DotGraph n -> Maybe (Context n, DotGraph n)
+    -- decompose for the first node, if there are any
+    """
+    Nothing() if isEmpty(graph) else decompose(min(graph.values), graph)  # type: ignore
+
+
+def decomposeList[N](graph: DotGraph[N]) -> T.List[Context[N]] =
+    """
+    decomposeList :: Ord n => DotGraph n -> [Context n]
+    -- each node, with its edges to the ones after it
+    """
+    list(unfold(g => maybe(None, ident, decomposeAny(g)), graph))
+
+
+def deleteNode[N](n: N, graph: DotGraph[N]) -> DotGraph[N] =
+    """
+    deleteNode :: Ord n => n -> DotGraph n -> DotGraph n
+    """
+    maybe(graph, context_rest => context_rest[1], decompose(n, graph))
+
+
+def deleteAllEdges[N](start: N, end: N, graph: DotGraph[N]) -> DotGraph[N] =
+    """
+    deleteAllEdges :: Ord n => n -> n -> DotGraph n -> DotGraph n
+    -- the ones between two nodes, in both directions
+    """
+    without(end, start, without(start, end, graph)) where:
+        without = (a, b, g) => _over_nodes(a, b, _without_key$(a), _without_key$(b), g)
+
+
+def deleteEdge[N](
+    start: N,
+    end: N,
+    attributes: Attribute[],
+    graph: DotGraph[N],
+) -> DotGraph[N] =
+    """
+    deleteEdge :: Ord n => n -> n -> Attributes -> DotGraph n -> DotGraph n
+    -- one with the same attributes, in either direction if it's undirected
+    """
+    without(
+        start, end, graph if graph.directedGraph else without(end, start, graph)
+    ) where:
+        without = (a, b, g) => _over_nodes(
+            a,
+            b,
+            _without_edge$(a, attributes),
+            _without_edge$(b, attributes),
+            g,
+        )
+
+
+def _without_edge(n: T.Any, attributes: Attribute[], edges: EdgeMap) -> EdgeMap = (
+    {**edges, n: [*found[:i], *found[i + 1 :]]}
+    if (
+        i := next(
+            (i for i, x in enumerate(found) if list(x) == list(attributes)), None
+        )
+    )
+    is not None
+    else edges
+) where:
+    found = edges.get(n, [])
+
+
+def deleteDotEdge[N](edge: DotEdge[N], graph: DotGraph[N]) -> DotGraph[N] =
+    """
+    deleteDotEdge :: Ord n => DotEdge n -> DotGraph n -> DotGraph n
+    """
+    deleteEdge(edge.fromNode, edge.toNode, edge.edgeAttributes, graph)
+
+
+# Looking things up:
+
+
+def isEmpty(graph: DotGraph[T.Any]) -> bool =
+    """
+    isEmpty :: DotGraph n -> Bool
+    -- whether there are no nodes
+    """
+    not graph.values
+
+
+def hasClusters(graph: DotGraph[T.Any]) -> bool =
+    """
+    hasClusters :: DotGraph n -> Bool
+    """
+    bool(graph.clusters)
+
+
+def isEmptyGraph(graph: DotGraph[T.Any]) -> bool =
+    """
+    isEmptyGraph :: DotGraph n -> Bool
+    -- whether there are no nodes or clusters
+    """
+    isEmpty(graph) and not hasClusters(graph)
+
+
+def graphAttributes(graph: DotGraph[T.Any]) -> T.List[GlobalAttributes] =
+    """
+    graphAttributes :: DotGraph n -> [GlobalAttributes]
+    """
+    _from_globs(graph.graphAttrs)
+
+
+def parentOf(graph: DotGraph[T.Any], name: GraphID) -> Maybe[GraphID] =
+    """
+    parentOf :: DotGraph n -> GraphID -> Maybe GraphID
+    -- the cluster that a cluster is in
+    """
+    graph.clusters[name].parentCluster
+
+
+def clusterAttributes(
+    graph: DotGraph[T.Any],
+    name: GraphID,
+) -> T.List[GlobalAttributes] =
+    """
+    clusterAttributes :: DotGraph n -> GraphID -> [GlobalAttributes]
+    """
+    _from_globs(graph.clusters[name].clusterAttrs)
+
+
+def foundInCluster[N](graph: DotGraph[N], n: N) -> Maybe[GraphID] =
+    """
+    foundInCluster :: Ord n => DotGraph n -> n -> Maybe GraphID
+    """
+    graph.values[n].cluster
+
+
+def attributesOf[N](graph: DotGraph[N], n: N) -> Attribute[] =
+    """
+    attributesOf :: Ord n => DotGraph n -> n -> Attributes
+    """
+    graph.values[n].attributes
+
+
+def predecessorsOf[N](graph: DotGraph[N], n: N) -> T.List[DotEdge[N]] =
+    """
+    predecessorsOf :: Ord n => DotGraph n -> n -> [DotEdge n]
+    -- the edges to a node, or all of its edges if the graph is undirected
+    """
+    (
+        _edges_to(graph.values[n].predecessors, n)
+        if graph.directedGraph
+        else adjacentTo(graph, n)
+    )
+
+
+def successorsOf[N](graph: DotGraph[N], n: N) -> T.List[DotEdge[N]] =
+    """
+    successorsOf :: Ord n => DotGraph n -> n -> [DotEdge n]
+    -- the edges from a node, or all of its edges if the graph is undirected
+    """
+    (
+        _edges_from(n, graph.values[n].successors)
+        if graph.directedGraph
+        else adjacentTo(graph, n)
+    )
+
+
+def adjacentTo[N](graph: DotGraph[N], n: N) -> T.List[DotEdge[N]] =
+    """
+    adjacentTo :: Ord n => DotGraph n -> n -> [DotEdge n]
+    -- all of a node's edges
+    """
+    _edges_from(n, info.successors) + _edges_to(info.predecessors, n) where:
+        info = graph.values[n]
+
+
+def _edges_from(n: T.Any, edges: EdgeMap) -> T.List[DotEdge[T.Any]] =
+    [DotEdge(n, other, attributes) for other, attributes in _edges_in(edges)]
+
+
+def _edges_to(edges: EdgeMap, n: T.Any) -> T.List[DotEdge[T.Any]] =
+    [DotEdge(other, n, attributes) for other, attributes in _edges_in(edges)]
+
+
+__all__ = [
+    "ClusterLookup",
+    "DotEdge",
+    "DotNode",
+    "DotRepr",
+    "EdgeAttrs",
+    "GlobalAttributes",
+    "GraphAttrs",
+    "GraphID",
+    "NodeAttrs",
+    "NodeLookup",
+    "Num",
+    "Str",
+    "unAnonymise",
+    "EdgeMap",
+    "GlobAttrs",
+    "NodeInfo",
+    "ClusterInfo",
+    "Cntxt",
+    "Context",
+    "adjacent",
+    "DotGraph",
+    "toCanonical",
+    "fromDotRepr",
+    "unsafeFromCanonical",
+    "emptyGraph",
+    "mkGraph",
+    "composeList",
+    "addNode",
+    "addDotNode",
+    "addEdge",
+    "addDotEdge",
+    "addCluster",
+    "setClusterParent",
+    "setClusterAttributes",
+    "deleteCluster",
+    "removeEmptyClusters",
+    "decompose",
+    "decomposeAny",
+    "decomposeList",
+    "deleteNode",
+    "deleteAllEdges",
+    "deleteEdge",
+    "deleteDotEdge",
+    "isEmpty",
+    "hasClusters",
+    "isEmptyGraph",
+    "graphAttributes",
+    "parentOf",
+    "clusterAttributes",
+    "foundInCluster",
+    "attributesOf",
+    "predecessorsOf",
+    "successorsOf",
+    "adjacentTo",
+]

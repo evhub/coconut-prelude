@@ -1,0 +1,49 @@
+"""
+Data.GraphViz.Internal.Util: what can be written without quotes.
+"""
+
+import re as _re
+import typing as T
+
+#: what begins a name, and what can come after that
+NAME_START = "A-Za-z_\x80-\U0010ffff"
+NAME_REST = NAME_START + "0-9"
+
+_NAME = _re.compile(f"[{NAME_START}][{NAME_REST}]*")
+_NUMBER = _re.compile(r"-?(\d+(\.\d*)?|\.\d+)")
+_NUMBER_WITH_EXPONENT = _re.compile(r"-?(\d+(\.\d*)?|\.\d+)(e[-+]?\d+)?", _re.IGNORECASE)
+_INTEGER = _re.compile(r"[-+]?\d+")
+
+keywords = frozenset(("node", "edge", "graph", "digraph", "subgraph", "strict"))
+
+
+def isIDString(s: str) -> bool =
+    """Whether s is a name, which needs no quotes (unless it's a keyword)."""
+    _NAME.fullmatch(s) is not None
+
+
+def isNumString(exponent: bool, s: str) -> bool =
+    """Whether s is a number, which can have an exponent only if it's quoted."""
+    (_NUMBER_WITH_EXPONENT if exponent else _NUMBER).fullmatch(s) is not None
+
+
+def isIntString(s: str) -> bool = _INTEGER.fullmatch(s) is not None
+
+
+def isKeyword(s: str) -> bool = s.lower() in keywords
+
+
+#: the default for fields with lists, which is never changed
+noItems: T.List[T.Any] = []
+
+
+__all__ = [
+    "noItems",
+    "NAME_START",
+    "NAME_REST",
+    "keywords",
+    "isIDString",
+    "isNumString",
+    "isIntString",
+    "isKeyword",
+]

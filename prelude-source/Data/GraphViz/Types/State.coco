@@ -1,0 +1,174 @@
+"""
+Data.GraphViz.Types.State: what applies to each statement of a graph: the
+global attributes before it, and the clusters that it's in.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.Data.GraphViz.Attributes.Complete import (
+    Attribute,
+    usedByClusters,
+    usedByGraphs,
+)
+from prelude.Data.GraphViz.Attributes.Same import SAttrs, toSAttr, union, unSame
+from prelude.Data.GraphViz.Types.Internal.Common import (
+    DotEdge,
+    DotNode,
+    EdgeAttrs,
+    GlobalAttributes,
+    GraphAttrs,
+    GraphID,
+    NodeAttrs,
+)
+
+#: the names of the clusters around something, from the outside in
+type Path = T.Tuple[Maybe[GraphID], ...]
+
+type ClusterLookup = T.Mapping[Maybe[GraphID], (Path[]; GlobalAttributes)]
+
+type NodeLookup = T.Mapping[T.Any, (Path; Attribute[])]
+
+
+data _Placed(item: T.Any, globs: SAttrs, path: Path):
+    """An item of a graph, the global attributes that it has, and where it is."""
+
+
+def _after(con: type?, globs: SAttrs, item: T.Any) -> SAttrs =
+    """The global attributes of a kind (or none of them) after an item."""
+    (
+        toSAttr(item.attrs) `union` globs
+        if con is not None and item `isinstance` con
+        else globs
+    )
+
+
+def _placed(con: type?, items: T.Any$[], globs: SAttrs, path: Path) -> _Placed$[]:
+    """
+    Every item, including the ones in subgraphs, which only see the global
+    attributes that are before them. A subgraph comes after what's in it, with
+    its own global attributes, but not on its own path.
+    """
+    parts = tuple(items)
+    before = scan(_after$(con), parts, globs)
+    return (
+        placed
+        for item, now in zip(parts, before)
+        for placed in _place(con, item, now, path)
+    )
+
+
+def _place(con: type?, item: T.Any, globs: SAttrs, path: Path) -> _Placed$[] =
+    """An item, or, for a subgraph, what's in it and then the subgraph."""
+    (
+        [_Placed(item, globs, path)]
+        if item `isinstance` (GlobalAttributes, DotNode, DotEdge)
+        else _placed(con, item.__items__(), globs, inside) :: [_Placed(item, last, path)]
+    ) where:
+        inside = (*path, item.subGraphID) if getattr(item, "isCluster", False) else path
+        last = (
+            reduce(_after$(con), item.__items__(), globs)
+            if hasattr(item, "__items__")
+            else globs
+        )
+
+
+def _sorted_mapping[K, V](pairs: (K; V)$[]) -> T.Mapping[K, V] =
+    frozendict(sorted(pairs, key=.[0]))  # type: ignore
+
+
+def getGraphInfo(items: T.Any$[]) -> (GlobalAttributes; ClusterLookup):
+    """
+    getGraphInfo :: GraphState a -> (GlobalAttributes, ClusterLookup)
+    -- the attributes of a graph with these items, and those of each cluster,
+    --  with the paths to where it is
+    """
+    parts = tuple(items)
+    clusters = collectby(
+        .item.subGraphID,
+        [
+            placed
+            for placed in _placed(GraphAttrs, parts, {}, ())
+            if getattr(placed.item, "isCluster", False)
+        ],
+    )
+    return (
+        GraphAttrs(_only(usedByGraphs, reduce(_after$(GraphAttrs), parts, {}))),
+        _sorted_mapping(
+            (name, (paths, GraphAttrs(_only(usedByClusters, attributes))))
+            for name, found in clusters.items()
+            for paths in [sorted({placed.path for placed in found})]
+            for attributes in [reduce((old, new) => new.globs `union` old, found, {})]
+        ),
+    )
+
+
+def _only(pred: Attribute -> bool, attributes: SAttrs) -> T.List[Attribute] =
+    [attribute for attribute in unSame(attributes) if pred(attribute)]
+
+
+data _NodeInfo(attributes: SAttrs, globs: SAttrs, path: Path)
+
+
+def _merge_nodes(old: _NodeInfo, new: _NodeInfo) -> _NodeInfo =
+    """What two statements say about a node: the global attributes of the first win."""
+    _NodeInfo(
+        new.attributes `union` old.attributes,
+        old.globs `union` new.globs,
+        new.path if new.path[: len(old.path)] == old.path else old.path,
+    )
+
+
+def _nodes_of(placed: _Placed) -> (T.Any; _NodeInfo)[] =
+    match placed.item:
+        case DotNode(n, attributes) =
+            [(n, _NodeInfo(toSAttr(attributes), placed.globs, placed.path))]
+        case DotEdge(start, end, _) =
+            [(n, _NodeInfo({}, placed.globs, placed.path)) for n in (start, end)]
+        case _ = []
+
+
+def getNodeLookup(with_globals: bool, items: T.Any$[]) -> NodeLookup:
+    """
+    getNodeLookup :: Bool -> NodeState n a -> NodeLookup n
+    -- where each node is, and its attributes, maybe with the global ones too
+    """
+    infos = collectby(
+        .[0],
+        (
+            info
+            for placed in _placed(NodeAttrs if with_globals else None, items, {}, ())
+            for info in _nodes_of(placed)
+        ),
+        value_func=.[1],
+    )
+    return _sorted_mapping(
+        (n, (info.path, unSame(info.attributes `union` info.globs)))
+        for n, found in infos.items()
+        for info in [reduce(_merge_nodes, found)]
+    )
+
+
+def getDotEdges(with_globals: bool, items: T.Any$[]) -> T.List[DotEdge[T.Any]] =
+    """
+    getDotEdges :: Bool -> EdgeState n a -> [DotEdge n]
+    """
+    [
+        placed.item._replace(
+            edgeAttributes=unSame(
+                toSAttr(placed.item.edgeAttributes) `union` placed.globs
+            )
+        )
+        for placed in _placed(EdgeAttrs if with_globals else None, items, {}, ())
+        if placed.item `isinstance` DotEdge
+    ]
+
+
+__all__ = [
+    "Path",
+    "ClusterLookup",
+    "NodeLookup",
+    "getGraphInfo",
+    "getNodeLookup",
+    "getDotEdges",
+]

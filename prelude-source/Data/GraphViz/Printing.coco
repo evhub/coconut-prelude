@@ -1,0 +1,470 @@
+"""
+Data.GraphViz.Printing: writing Dot code.
+
+Something can be printed if it defines __unqtDot__, which gives its code as it
+is inside of quotes. It's the same outside of them unless there's a __toDot__
+too, so most types that need quotes define both. The static methods
+__unqtListToDot__ and __listToDot__ are for lists of them.
+
+    data Temperature(degrees: int):
+        def __unqtDot__(self) -> DotCode = unqtDot(self.degrees) <> text("C")
+        def __toDot__(self) -> DotCode = dquotes(unqtDot(self))
+
+Code is made by functions like the ones that Prettyprinter has, but of
+DotCode, which knows the GraphvizState it's being printed in.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import Monadic, asActionOf
+from prelude.base.instances import defines, instance, method, noInstance
+from prelude.base.show import show
+from prelude.base.types import Unit
+from prelude.Data.GraphViz.Internal.ColorScheme import (
+    BrewerName,
+    Brewer,
+    BScheme,
+    ColorScheme,
+    SVG,
+    X11,
+)
+from prelude.Data.GraphViz.Internal.State import (
+    GraphvizState,
+    initialState,
+    setColorScheme,
+)
+from prelude.Data.GraphViz.Internal.Util import (
+    isIDString,
+    isKeyword,
+    isNumString,
+)
+from prelude.Data.Version import Version
+from prelude.Prettyprinter import (
+    AvailablePerLine,
+    Doc,
+    LayoutOptions,
+    layoutCompact,
+    layoutPretty,
+    renderString,
+)
+from prelude import Prettyprinter as PP
+
+
+data DotCodeM[A](getDotCode: GraphvizState -> (A; GraphvizState)) from Monadic[A]:
+    """
+    newtype DotCodeM a = DotCodeM {getDotCode :: State GraphvizState a}
+    -- a Monad, and a Monoid of the code that its actions make
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> DotCodeM[B] = DotCodeM(gs => (x, gs))
+
+    def __fmap__[B](self, func: A -> B) -> DotCodeM[B]:
+        def mapped(gs: GraphvizState) -> (B; GraphvizState):
+            x, after = self.getDotCode(gs)
+            return (func(x), after)
+
+        return DotCodeM(mapped)
+
+    def __bind__[B](self, func: A -> DotCodeM[B]) -> DotCodeM[B]:
+        def bound(gs: GraphvizState) -> (B; GraphvizState):
+            x, after = self.getDotCode(gs)
+            return (func(x) `asActionOf` _done).getDotCode(after)  # type: ignore
+
+        return DotCodeM(bound)
+
+    @staticmethod
+    def __modifyGS__(func: GraphvizState -> GraphvizState) -> DotCodeM[Unit] =
+        DotCodeM(gs => ((), func(gs)))
+
+    @staticmethod
+    def __getsGS__[B](func: GraphvizState -> B) -> DotCodeM[B] =
+        DotCodeM(gs => (func(gs), gs))
+
+    @staticmethod
+    def __mempty__() -> DotCode = emptyCode
+
+    def __mappend__(self, other: DotCode) -> DotCode = hcat(
+        [T.cast(DotCode, self), other]
+    )
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` DotCodeM and renderDot(self) == renderDot(other)  # type: ignore
+
+    __hash__ = None  # type: ignore
+
+    def __showsPrec__(self, d: int) -> str -> str = (renderDot(self) + .)  # type: ignore
+
+
+type DotCode = DotCodeM[Doc]
+
+
+# Combining code:
+
+
+def _code(doc: T.Any) -> DotCode = DotCodeM(gs => (doc, gs))
+
+
+def _is_empty(doc: Doc) -> bool = doc `isinstance` PP._Empty
+
+
+def _in_order(codes: DotCode$[], state: GraphvizState) -> (T.List[Doc]; GraphvizState):
+    """The docs of codes, each printed in the state that the one before it leaves."""
+    steps = list(
+        scan((before, code) => code.getDotCode(before[1]), codes, (None, state))
+    )
+    return (T.cast(T.Any, [doc for doc, _ in steps[1:]]), steps[-1][1])
+
+
+def _combined(combine: T.List[Doc] -> Doc, codes: DotCode$[]) -> DotCode:
+    """The docs of codes combined, apart from the empty ones."""
+    parts = tuple(codes)
+
+    def combined(gs: GraphvizState) -> (Doc; GraphvizState):
+        docs, after = _in_order(parts, gs)
+        return (combine([doc for doc in docs if not _is_empty(doc)]), after)
+
+    return DotCodeM(combined)
+
+
+def _wrapped(func: Doc -> Doc, code: DotCode) -> DotCode = code.__fmap__(func)
+
+
+_done: DotCodeM[Unit] = DotCodeM(gs => ((), gs))
+
+emptyCode: DotCode = _code(PP._Empty())
+
+
+def text(s: str) -> DotCode =
+    """Exactly these characters."""
+    _code(PP._text(s))
+
+
+char = text
+
+
+def hcat(codes: DotCode$[]) -> DotCode = _combined(PP.hcat, codes)
+
+
+def hsep(codes: DotCode$[]) -> DotCode =
+    """Codes with spaces between them (and none for the empty ones)."""
+    _combined(PP.hsep, codes)
+
+
+def vcat(codes: DotCode$[]) -> DotCode =
+    """Codes on lines of their own (and none for the empty ones)."""
+    _combined(PP.vcat, codes)
+
+
+def vcatFitting(codes: DotCode$[]) -> DotCode =
+    """
+    cat, which is a name of Python's shell too: codes on one line if they fit
+    there, and on lines of their own if they don't.
+    """
+    _combined(PP.cat, codes)
+
+
+def align(code: DotCode) -> DotCode = _wrapped(PP.align, code)
+
+
+def indent(i: int, code: DotCode) -> DotCode =
+    _wrapped(doc => doc if _is_empty(doc) else PP.indent(i, doc), code)
+
+
+def punctuate(p: DotCode, codes: DotCode$[]) -> T.List[DotCode] =
+    """Each of the codes but the last one with p after it."""
+    [hcat([code, p]) for code in items[:-1]] + items[-1:] where:
+        items = list(codes)
+
+
+def separated(p: DotCode, codes: DotCode$[]) -> DotCode =
+    """hcat . punctuate p"""
+    hcat(punctuate(p, codes))
+
+
+def commaList(codes: DotCode$[]) -> DotCode:
+    """
+    list: codes in brackets with commas between them, which are on lines of
+    their own, starting with the commas, if they don't fit on one.
+    """
+    items = tuple(codes)
+    match items:
+        case ():
+            return text("[]")
+        case (code,):
+            return wrap(text("["), text("]"), code)
+        case _:
+            return align(
+                hcat([
+                    vcatFitting(
+                        hcat([text(before), code])
+                        for before, code in zip("[" :: cycle(","), items)
+                    ),
+                    text("]"),
+                ])
+            )
+
+
+def wrap(before: DotCode, after: DotCode, code: DotCode) -> DotCode =
+    """
+    wrap :: DotCode -> DotCode -> DotCode -> DotCode
+    """
+    hcat([before, code, after])
+
+
+dquotes = wrap$(text('"'), text('"'))
+parens = wrap$(text("("), text(")"))
+braces = wrap$(text("{"), text("}"))
+angled = wrap$(text("<"), text(">"))
+
+
+def runDotCode(code: DotCode) -> Doc =
+    """
+    runDotCode :: DotCode -> Doc
+    """
+    code.getDotCode(initialState)[0]
+
+
+def renderDot(code: DotCode) -> str =
+    """
+    renderDot :: DotCode -> Text
+    """
+    renderString(
+        layoutPretty(LayoutOptions(AvailablePerLine(80, 0.4)), runDotCode(code))
+    )
+
+
+def renderDotCompact(code: DotCode) -> str =
+    """
+    renderDotCompact :: DotCode -> Text
+    -- without any indentation
+    """
+    renderString(layoutCompact(runDotCode(code)))
+
+
+# The class:
+
+
+def unqtDot(x: T.Any) -> DotCode =
+    """
+    unqtDot :: PrintDot a => a -> DotCode
+    -- x's code, without any quotes around it
+    """
+    method(x, "__unqtDot__")() if x `defines` "__unqtDot__" else _unquoted(x)
+
+
+def toDot(x: T.Any) -> DotCode =
+    """
+    toDot :: PrintDot a => a -> DotCode
+    -- x's code, in quotes if it needs them
+    """
+    method(x, "__toDot__")() if x `defines` "__toDot__" else _quoted(x)
+
+
+def printIt(x: T.Any) -> str =
+    """
+    printIt :: PrintDot a => a -> Text
+    """
+    toDot(x) |> renderDot
+
+
+case def _unquoted:
+    """unqtDot, for Python's own types."""
+    type(x: T.Any) -> DotCode
+    case(x `isinstance` bool) = text("true" if x else "false")
+    case(x `isinstance` int) = text(str(int(x)))
+    case(x `isinstance` float) = text(str(int(x)) if x.is_integer() else show(x))
+    case(x `isinstance` str) = unqtEscaped("", x)
+    case(x `isinstance` (list, tuple)) = unqtListToDot(x)
+    case(x) = noInstance("PrintDot", x)
+
+
+case def _quoted:
+    """toDot, for Python's own types and those with only __unqtDot__."""
+    type(x: T.Any) -> DotCode
+    case(x `isinstance` float) = (dquotes if "e" in show(x) else ident)(unqtDot(x))
+    case(x `isinstance` str) = printEscaped("", x)
+    case(x `isinstance` (list, tuple) if not (x `defines` "__unqtDot__")) = listToDot(x)
+    case(x) = unqtDot(x)
+
+
+def unqtListToDot(xs: T.Any$[]) -> DotCode:
+    """
+    unqtListToDot :: PrintDot a => [a] -> DotCode
+    -- an empty list is no code at all, whatever it's a list of
+    """
+    items = tuple(xs)
+    match items:
+        case ():
+            return emptyCode
+        case (x, *_) if x `defines` "__unqtListToDot__":
+            return method(x, "__unqtListToDot__")(items)
+        case (_ `isinstance` float, *_):
+            return separated(text(":"), map(unqtDot, items))
+        case _:
+            return commaList(map(unqtDot, items))
+
+
+def listToDot(xs: T.Any$[]) -> DotCode:
+    """
+    listToDot :: PrintDot a => [a] -> DotCode
+    """
+    items = tuple(xs)
+    match items:
+        case (x, *_) if x `defines` "__listToDot__":
+            return method(x, "__listToDot__")(items)
+        case (x `isinstance` float,):
+            return toDot(x)
+        case _:
+            return dquotes(unqtListToDot(items))
+
+
+def listToDotOr(xs: T.Any[]) -> DotCode =
+    """The code of a list of one thing as if it weren't in a list, or that of a longer list in quotes."""
+    toDot(xs[0]) if len(xs) == 1 else dquotes(unqtListToDot(xs))
+
+
+@instance(Version)
+class _PrintVersion:
+    def __unqtDot__(self) -> DotCode =
+        separated(text("."), self.versionBranch |> map$(unqtDot))  # type: ignore
+
+    def __toDot__(self) -> DotCode =
+        (dquotes if len(self.versionBranch) > 2 else ident)(unqtDot(self))  # type: ignore
+
+
+# Text:
+
+
+def unqtText(s: str) -> DotCode = unqtDot(s)
+
+
+def dotText(s: str) -> DotCode = toDot(s)
+
+
+@memoize(None)
+def _escapable(chars: str) -> _re.Pattern[str] =
+    """
+    What needs a backslash before it: quotes, chars, and backslashes, unless
+    they're those of an escape that Graphviz knows.
+    """
+    _re.compile(r'\\(?![NGETHLnlr])|[' + _re.escape('"' + chars) + "]")
+
+
+def _escaped(chars: str, s: str) -> str =
+    _escapable(chars).sub(r"\\\g<0>", s).replace("\n", "\\n")
+
+
+def unqtEscaped(chars: str, s: str) -> DotCode =
+    """
+    unqtEscaped :: [Char] -> Text -> DotCode
+    -- s with these characters escaped, as well as quotes and backslashes
+    """
+    text(_escaped(chars, s))
+
+
+def printEscaped(chars: str, s: str) -> DotCode =
+    """
+    printEscaped :: [Char] -> Text -> DotCode
+    -- unqtEscaped, in quotes if they're needed
+    """
+    addQuotes(escaped, text(escaped)) where:
+        escaped = _escaped(chars, s)
+
+
+def _needs_quotes(s: str) -> bool =
+    isKeyword(s) or not (isIDString(s) or isNumString(False, s))
+
+
+def addQuotes(s: str, code: DotCode) -> DotCode =
+    """
+    addQuotes :: Text -> DotCode -> DotCode
+    -- code in quotes, if s would need them
+    """
+    dquotes(code) if _needs_quotes(s) else code
+
+
+def commaDel(x: T.Any, y: T.Any) -> DotCode =
+    """
+    commaDel :: (PrintDot a, PrintDot b) => a -> b -> DotCode
+    """
+    hcat([unqtDot(x), text(","), unqtDot(y)])
+
+
+def printField(name: str, value: T.Any) -> DotCode =
+    """
+    printField :: PrintDot a => Text -> a -> DotCode
+    """
+    hcat([text(name + "="), toDot(value)])
+
+
+# Color schemes:
+
+
+def printColorScheme(sets: bool, scheme: ColorScheme) -> DotCode =
+    """
+    printColorScheme :: Bool -> ColorScheme -> DotCode
+    -- the scheme's name, which can also be what names of colors are in from then on
+    """
+    (
+        setColorScheme(scheme).__bind__(_ => name) `asActionOf` name if sets else name
+    ) where:
+        name = _scheme_name(scheme)
+
+
+case def _scheme_name:
+    type(scheme: ColorScheme) -> DotCode
+    case(X11()) = text("X11")
+    case(SVG()) = text("svg")
+    case(Brewer(BScheme(name, level))) = text(f"{type(name).__name__.lower()}{level}")
+
+
+@instance(ColorScheme)
+class _PrintColorScheme:
+    def __unqtDot__(self) -> DotCode = printColorScheme(True, self)  # type: ignore
+
+
+@instance(BrewerName)
+class _PrintBrewerName:
+    def __unqtDot__(self) -> DotCode = text(type(self).__name__.lower())
+
+
+__all__ = [
+    "DotCodeM",
+    "DotCode",
+    "emptyCode",
+    "text",
+    "char",
+    "hcat",
+    "hsep",
+    "vcat",
+    "vcatFitting",
+    "align",
+    "indent",
+    "punctuate",
+    "separated",
+    "commaList",
+    "wrap",
+    "dquotes",
+    "parens",
+    "braces",
+    "angled",
+    "runDotCode",
+    "renderDot",
+    "renderDotCompact",
+    "unqtDot",
+    "toDot",
+    "printIt",
+    "unqtListToDot",
+    "listToDot",
+    "listToDotOr",
+    "unqtText",
+    "dotText",
+    "unqtEscaped",
+    "printEscaped",
+    "addQuotes",
+    "commaDel",
+    "printField",
+    "printColorScheme",
+]

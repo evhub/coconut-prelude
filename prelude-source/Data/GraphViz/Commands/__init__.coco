@@ -1,0 +1,320 @@
+"""
+Data.GraphViz.Commands: running Graphviz's programs, which have to be
+installed, to lay graphs out and draw them.
+
+    runGraphviz(graph, Png(), "graph.png")
+"""
+
+import typing as T
+
+from prelude.base.deriving import Bounded, Enum, Ord, Read, deriving
+from prelude.base.do_notation import \do
+from prelude.base.types import Maybe, Nothing, Unit, maybe
+from prelude.Control.Exception import \catch, throwIO
+from prelude.Data.ByteString import hGetContents
+from prelude.Data.ByteString import writeFile as _writeFile
+from prelude.Data.GraphViz.Commands.Available import (
+    Circo,
+    Dot,
+    Fdp,
+    GraphvizCommand,
+    Neato,
+    Osage,
+    Patchwork,
+    Sfdp,
+    TwoPi,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Commands.IO import runCommand
+# (after the submodule IO, which would hide it otherwise)
+from prelude.base.io import IO
+from prelude.Data.GraphViz.Exception import GVProgramExc
+from prelude.Data.GraphViz.Types import DotRepr, graphIsDirected
+from prelude.Data.Maybe import isJust
+from prelude.Data.Version import Version, showVersion
+from prelude.System.Directory import findExecutable
+from prelude.System.Exit import ExitFailure, exitWith
+from prelude.System.IO import hPutStrLn, hSetBinaryMode, stderr
+
+
+#: dirCommand :: GraphvizCommand
+#: -- for directed graphs
+dirCommand = Dot()
+
+#: undirCommand :: GraphvizCommand
+#: -- for undirected ones
+undirCommand = Neato()
+
+
+def commandFor(graph: DotRepr[T.Any]) -> GraphvizCommand =
+    """
+    commandFor :: DotRepr dg n => dg n -> GraphvizCommand
+    """
+    dirCommand if graphIsDirected(graph) else undirCommand
+
+
+@deriving(Ord, Read)
+union GraphvizOutput:
+    """
+    data GraphvizOutput = Bmp | Canon | DotOutput | XDot (Maybe Version) | Eps | ...
+    -- not every Graphviz has every one of these
+    """
+    data Bmp()
+
+    data Canon():
+        """Dot code, printed nicely, without any layout."""
+
+    data DotOutput():
+        """Dot code, with the layout in its attributes."""
+
+    data XDot(version: Maybe[Version] = Nothing()):
+        """Dot code, with how everything is drawn in its attributes."""
+
+    data Eps()
+    data Fig()
+    data Gd()
+    data Gd2()
+    data Gif()
+    data Ico()
+
+    data Imap():
+        """An image map for servers."""
+
+    data Cmapx():
+        """An image map for HTML."""
+
+    data ImapNP():
+        """Imap with only rectangles."""
+
+    data CmapxNP():
+        """Cmapx with only rectangles."""
+
+    data Jpeg()
+    data Pdf()
+
+    data Plain():
+        """Simple lines of text with the layout."""
+
+    data PlainExt():
+        """Plain with the ports that edges are at."""
+
+    data Png()
+    data Ps()
+
+    data Ps2():
+        """PostScript that's to be made into a PDF."""
+
+    data Svg()
+    data SvgZ()
+    data Tiff()
+    data Vml()
+    data VmlZ()
+    data Vrml()
+    data WBmp()
+    data WebP()
+
+    with:
+        def __outputCall__(self) -> str =
+            """
+            outputCall :: GraphvizResult o => o -> String
+            """
+            (
+                "xdot" + maybe("", showVersion, self.version)  # type: ignore
+                if self `isinstance` XDot
+                else _OUTPUTS.get(type(self).__name__, (type(self).__name__.lower(),))[0]
+            )
+
+
+#: what some outputs are called, where that's not their names, and the extensions of their files
+_OUTPUTS: T.Mapping[str, T.Tuple[str, ...]] = {
+    "Canon": ("canon", "gv"),
+    "DotOutput": ("dot", "gv"),
+    "XDot": ("xdot", "gv"),
+    "Imap": ("imap", "map"),
+    "Cmapx": ("cmapx", "map"),
+    "ImapNP": ("imap_np", "map"),
+    "CmapxNP": ("cmapx_np", "map"),
+    "Jpeg": ("jpeg", "jpg"),
+    "Plain": ("plain", "txt"),
+    "PlainExt": ("plain-ext", "txt"),
+    "Ps2": ("ps2", "ps"),
+    "Tiff": ("tiff", "tif"),
+}
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union GraphvizCanvas:
+    """
+    data GraphvizCanvas = Gtk | Xlib
+    -- windows that Graphviz can show graphs in
+    """
+    data Gtk()
+    data Xlib()
+
+    with:
+        def __outputCall__(self) -> str = type(self).__name__.lower()
+
+
+def _extension(output: GraphvizOutput) -> str =
+    _OUTPUTS.get(name, (name.lower(),))[-1] where:
+        name = type(output).__name__
+
+
+def addExtension[A](
+    func: (GraphvizOutput, str) -> A,
+    output: GraphvizOutput,
+    path: str,
+) -> A =
+    """
+    addExtension :: (GraphvizOutput -> FilePath -> a) -> GraphvizOutput -> FilePath -> a
+    -- gives a function a path with the extension that's usual for its output:
+    --  addExtension(runGraphviz$(graph), Png(), "graph")
+    """
+    func(output, f"{path}.{_extension(output)}")
+
+
+def runGraphviz(graph: DotRepr[T.Any], output: GraphvizOutput, path: str) -> IO[str] =
+    """
+    runGraphviz :: PrintDotRepr dg n => dg n -> GraphvizOutput -> FilePath -> IO FilePath
+    -- writes a graph to a file, which is the result, with the usual command
+    --  for it. Raises GVProgramExc if that fails
+    """
+    runGraphvizCommand(commandFor(graph), graph, output, path)
+
+
+def runGraphvizCommand(
+    command: GraphvizCommand,
+    graph: DotRepr[T.Any],
+    output: GraphvizOutput,
+    path: str,
+) -> IO[str] =
+    """
+    runGraphvizCommand :: PrintDotRepr dg n
+                       => GraphvizCommand -> dg n -> GraphvizOutput -> FilePath -> IO FilePath
+    """
+    catch(
+        graphvizWithHandle(
+            command,
+            graph,
+            output,
+            handle => hGetContents(handle)
+            .__bind__(_writeFile$(path))
+            .__fmap__(_ => path),
+        ),
+        (
+            def (err: GVProgramExc) =>
+            throwIO(GVProgramExc(f"Unable to create {path}\n{err.args[0]}"))
+        ),
+    )
+
+
+def graphvizWithHandle[A](
+    command: GraphvizCommand,
+    graph: DotRepr[T.Any],
+    output: GraphvizOutput | GraphvizCanvas,
+    func: T.Any -> IO[A],
+) -> IO[A] =
+    """
+    graphvizWithHandle :: PrintDotRepr dg n
+                       => GraphvizCommand -> dg n -> GraphvizOutput -> (Handle -> IO a) -> IO a
+    -- what a function reads from the output, before it's closed
+    """
+    runCommand(
+        type(command).__name__.lower(),
+        [f"-T{output.__outputCall__()}"],
+        handle => hSetBinaryMode(handle, True).__bind__(_ => func(handle)),
+        graph,
+    )
+
+
+def runGraphvizCanvas(
+    command: GraphvizCommand,
+    graph: DotRepr[T.Any],
+    canvas: GraphvizCanvas,
+) -> IO[Unit] =
+    """
+    runGraphvizCanvas :: PrintDotRepr dg n => GraphvizCommand -> dg n -> GraphvizCanvas -> IO ()
+    -- shows a graph in a window, until it's closed
+    """
+    graphvizWithHandle(
+        command, graph, canvas, handle => hGetContents(handle).__fmap__(_ => ())
+    )
+
+
+def runGraphvizCanvas_(graph: DotRepr[T.Any], canvas: GraphvizCanvas) -> IO[Unit] =
+    """
+    runGraphvizCanvas' :: PrintDotRepr dg n => dg n -> GraphvizCanvas -> IO ()
+    """
+    runGraphvizCanvas(commandFor(graph), graph, canvas)
+
+
+#: isGraphvizInstalled :: IO Bool
+isGraphvizInstalled: IO[bool] = findExecutable("dot").__fmap__(isJust)
+
+
+@do
+async def quitWithoutGraphviz(err: str) -> IO[Unit]:
+    """
+    quitWithoutGraphviz :: String -> IO ()
+    -- ends the program with a message if Graphviz isn't installed
+    """
+    if await isGraphvizInstalled:
+        return IO.__pure__(())
+    await hPutStrLn(stderr, err)
+    return exitWith(ExitFailure(1))
+
+
+__all__ = [
+    "Circo",
+    "Dot",
+    "Fdp",
+    "GraphvizCommand",
+    "Neato",
+    "Osage",
+    "Patchwork",
+    "Sfdp",
+    "TwoPi",
+    "dirCommand",
+    "undirCommand",
+    "commandFor",
+    "GraphvizOutput",
+    "Bmp",
+    "Canon",
+    "DotOutput",
+    "XDot",
+    "Eps",
+    "Fig",
+    "Gd",
+    "Gd2",
+    "Gif",
+    "Ico",
+    "Imap",
+    "Cmapx",
+    "ImapNP",
+    "CmapxNP",
+    "Jpeg",
+    "Pdf",
+    "Plain",
+    "PlainExt",
+    "Png",
+    "Ps",
+    "Ps2",
+    "Svg",
+    "SvgZ",
+    "Tiff",
+    "Vml",
+    "VmlZ",
+    "Vrml",
+    "WBmp",
+    "WebP",
+    "GraphvizCanvas",
+    "Gtk",
+    "Xlib",
+    "addExtension",
+    "runGraphviz",
+    "runGraphvizCommand",
+    "graphvizWithHandle",
+    "runGraphvizCanvas",
+    "runGraphvizCanvas_",
+    "isGraphvizInstalled",
+    "quitWithoutGraphviz",
+]

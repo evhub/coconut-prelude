@@ -1,0 +1,1169 @@
+"""
+Data.GraphViz.Attributes.Colors.X11: the colors that Graphviz knows by default, such as
+Red and LightSteelBlue. The type of these names is X11Name, since X11Color(Red)
+is a Color. Transparent has no color, and is also called none and invis in Dot code.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.Data.Colour import AlphaColour, opaque, transparent
+from prelude.Data.Colour.SRGB import sRGB24
+from prelude.Data.GraphViz.Parsing import Parse, stringValue
+from prelude.Data.GraphViz.Printing import DotCode, text
+
+
+@deriving(Ord)
+data X11Name(position: int, name: str, rgb: int?):
+    """
+    data X11Color = AliceBlue | AntiqueWhite | ...
+    -- an Enum, and Bounded
+    """
+
+    def __repr__(self) -> str = self.name
+
+    def __show__(self) -> str = self.name
+
+    def __fromEnum__(self) -> int = self.position
+
+    @staticmethod
+    def __toEnum__(n: int) -> X11Name = x11Names[n]
+
+    @staticmethod
+    def __minBound__() -> X11Name = x11Names[0]
+
+    @staticmethod
+    def __maxBound__() -> X11Name = x11Names[-1]
+
+    def __unqtDot__(self) -> DotCode = text(self.name.lower())
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[X11Name] = _parse_name()
+
+
+AliceBlue = X11Name(0, "AliceBlue", 0xF0F8FF)
+AntiqueWhite = X11Name(1, "AntiqueWhite", 0xFAEBD7)
+AntiqueWhite1 = X11Name(2, "AntiqueWhite1", 0xFFEFDB)
+AntiqueWhite2 = X11Name(3, "AntiqueWhite2", 0xEEDFCC)
+AntiqueWhite3 = X11Name(4, "AntiqueWhite3", 0xCDC0B0)
+AntiqueWhite4 = X11Name(5, "AntiqueWhite4", 0x8B8378)
+Aquamarine = X11Name(6, "Aquamarine", 0x7FFFD4)
+Aquamarine1 = X11Name(7, "Aquamarine1", 0x7FFFD4)
+Aquamarine2 = X11Name(8, "Aquamarine2", 0x76EEC6)
+Aquamarine3 = X11Name(9, "Aquamarine3", 0x66CDAA)
+Aquamarine4 = X11Name(10, "Aquamarine4", 0x458B74)
+Azure = X11Name(11, "Azure", 0xF0FFFF)
+Azure1 = X11Name(12, "Azure1", 0xF0FFFF)
+Azure2 = X11Name(13, "Azure2", 0xE0EEEE)
+Azure3 = X11Name(14, "Azure3", 0xC1CDCD)
+Azure4 = X11Name(15, "Azure4", 0x838B8B)
+Beige = X11Name(16, "Beige", 0xF5F5DC)
+Bisque = X11Name(17, "Bisque", 0xFFE4C4)
+Bisque1 = X11Name(18, "Bisque1", 0xFFE4C4)
+Bisque2 = X11Name(19, "Bisque2", 0xEED5B7)
+Bisque3 = X11Name(20, "Bisque3", 0xCDB79E)
+Bisque4 = X11Name(21, "Bisque4", 0x8B7D6B)
+Black = X11Name(22, "Black", 0x000000)
+BlanchedAlmond = X11Name(23, "BlanchedAlmond", 0xFFEBCD)
+Blue = X11Name(24, "Blue", 0x0000FF)
+Blue1 = X11Name(25, "Blue1", 0x0000FF)
+Blue2 = X11Name(26, "Blue2", 0x0000EE)
+Blue3 = X11Name(27, "Blue3", 0x0000CD)
+Blue4 = X11Name(28, "Blue4", 0x00008B)
+BlueViolet = X11Name(29, "BlueViolet", 0x8A2BE2)
+Brown = X11Name(30, "Brown", 0xA52A2A)
+Brown1 = X11Name(31, "Brown1", 0xFF4040)
+Brown2 = X11Name(32, "Brown2", 0xEE3B3B)
+Brown3 = X11Name(33, "Brown3", 0xCD3333)
+Brown4 = X11Name(34, "Brown4", 0x8B2323)
+Burlywood = X11Name(35, "Burlywood", 0xDEB887)
+Burlywood1 = X11Name(36, "Burlywood1", 0xFFD39B)
+Burlywood2 = X11Name(37, "Burlywood2", 0xEEC591)
+Burlywood3 = X11Name(38, "Burlywood3", 0xCDAA7D)
+Burlywood4 = X11Name(39, "Burlywood4", 0x8B7355)
+CadetBlue = X11Name(40, "CadetBlue", 0x5F9EA0)
+CadetBlue1 = X11Name(41, "CadetBlue1", 0x98F5FF)
+CadetBlue2 = X11Name(42, "CadetBlue2", 0x8EE5EE)
+CadetBlue3 = X11Name(43, "CadetBlue3", 0x7AC5CD)
+CadetBlue4 = X11Name(44, "CadetBlue4", 0x53868B)
+Chartreuse = X11Name(45, "Chartreuse", 0x7FFF00)
+Chartreuse1 = X11Name(46, "Chartreuse1", 0x7FFF00)
+Chartreuse2 = X11Name(47, "Chartreuse2", 0x76EE00)
+Chartreuse3 = X11Name(48, "Chartreuse3", 0x66CD00)
+Chartreuse4 = X11Name(49, "Chartreuse4", 0x458B00)
+Chocolate = X11Name(50, "Chocolate", 0xD2691E)
+Chocolate1 = X11Name(51, "Chocolate1", 0xFF7F24)
+Chocolate2 = X11Name(52, "Chocolate2", 0xEE7621)
+Chocolate3 = X11Name(53, "Chocolate3", 0xCD661D)
+Chocolate4 = X11Name(54, "Chocolate4", 0x8B4513)
+Coral = X11Name(55, "Coral", 0xFF7F50)
+Coral1 = X11Name(56, "Coral1", 0xFF7256)
+Coral2 = X11Name(57, "Coral2", 0xEE6A50)
+Coral3 = X11Name(58, "Coral3", 0xCD5B45)
+Coral4 = X11Name(59, "Coral4", 0x8B3E2F)
+CornFlowerBlue = X11Name(60, "CornFlowerBlue", 0x6495ED)
+CornSilk = X11Name(61, "CornSilk", 0xFFF8DC)
+CornSilk1 = X11Name(62, "CornSilk1", 0xFFF8DC)
+CornSilk2 = X11Name(63, "CornSilk2", 0xEEE8CD)
+CornSilk3 = X11Name(64, "CornSilk3", 0xCDC8B1)
+CornSilk4 = X11Name(65, "CornSilk4", 0x8B8878)
+Crimson = X11Name(66, "Crimson", 0xDC143C)
+Cyan = X11Name(67, "Cyan", 0x00FFFF)
+Cyan1 = X11Name(68, "Cyan1", 0x00FFFF)
+Cyan2 = X11Name(69, "Cyan2", 0x00EEEE)
+Cyan3 = X11Name(70, "Cyan3", 0x00CDCD)
+Cyan4 = X11Name(71, "Cyan4", 0x008B8B)
+DarkGoldenrod = X11Name(72, "DarkGoldenrod", 0xB8860B)
+DarkGoldenrod1 = X11Name(73, "DarkGoldenrod1", 0xFFB90F)
+DarkGoldenrod2 = X11Name(74, "DarkGoldenrod2", 0xEEAD0E)
+DarkGoldenrod3 = X11Name(75, "DarkGoldenrod3", 0xCD950C)
+DarkGoldenrod4 = X11Name(76, "DarkGoldenrod4", 0x8B6508)
+DarkGreen = X11Name(77, "DarkGreen", 0x006400)
+Darkkhaki = X11Name(78, "Darkkhaki", 0xBDB76B)
+DarkOliveGreen = X11Name(79, "DarkOliveGreen", 0x556B2F)
+DarkOliveGreen1 = X11Name(80, "DarkOliveGreen1", 0xCAFF70)
+DarkOliveGreen2 = X11Name(81, "DarkOliveGreen2", 0xBCEE68)
+DarkOliveGreen3 = X11Name(82, "DarkOliveGreen3", 0xA2CD5A)
+DarkOliveGreen4 = X11Name(83, "DarkOliveGreen4", 0x6E8B3D)
+DarkOrange = X11Name(84, "DarkOrange", 0xFF8C00)
+DarkOrange1 = X11Name(85, "DarkOrange1", 0xFF7F00)
+DarkOrange2 = X11Name(86, "DarkOrange2", 0xEE7600)
+DarkOrange3 = X11Name(87, "DarkOrange3", 0xCD6600)
+DarkOrange4 = X11Name(88, "DarkOrange4", 0x8B4500)
+DarkOrchid = X11Name(89, "DarkOrchid", 0x9932CC)
+DarkOrchid1 = X11Name(90, "DarkOrchid1", 0xBF3EFF)
+DarkOrchid2 = X11Name(91, "DarkOrchid2", 0xB23AEE)
+DarkOrchid3 = X11Name(92, "DarkOrchid3", 0x9A32CD)
+DarkOrchid4 = X11Name(93, "DarkOrchid4", 0x68228B)
+DarkSalmon = X11Name(94, "DarkSalmon", 0xE9967A)
+DarkSeaGreen = X11Name(95, "DarkSeaGreen", 0x8FBC8F)
+DarkSeaGreen1 = X11Name(96, "DarkSeaGreen1", 0xC1FFC1)
+DarkSeaGreen2 = X11Name(97, "DarkSeaGreen2", 0xB4EEB4)
+DarkSeaGreen3 = X11Name(98, "DarkSeaGreen3", 0x9BCD9B)
+DarkSeaGreen4 = X11Name(99, "DarkSeaGreen4", 0x698B69)
+DarkSlateBlue = X11Name(100, "DarkSlateBlue", 0x483D8B)
+DarkSlateGray = X11Name(101, "DarkSlateGray", 0x2F4F4F)
+DarkSlateGray1 = X11Name(102, "DarkSlateGray1", 0x97FFFF)
+DarkSlateGray2 = X11Name(103, "DarkSlateGray2", 0x8DEEEE)
+DarkSlateGray3 = X11Name(104, "DarkSlateGray3", 0x79CDCD)
+DarkSlateGray4 = X11Name(105, "DarkSlateGray4", 0x528B8B)
+DarkTurquoise = X11Name(106, "DarkTurquoise", 0x00CED1)
+DarkViolet = X11Name(107, "DarkViolet", 0x9400D3)
+DeepPink = X11Name(108, "DeepPink", 0xFF1493)
+DeepPink1 = X11Name(109, "DeepPink1", 0xFF1493)
+DeepPink2 = X11Name(110, "DeepPink2", 0xEE1289)
+DeepPink3 = X11Name(111, "DeepPink3", 0xCD1076)
+DeepPink4 = X11Name(112, "DeepPink4", 0x8B0A50)
+DeepSkyBlue = X11Name(113, "DeepSkyBlue", 0x00BFFF)
+DeepSkyBlue1 = X11Name(114, "DeepSkyBlue1", 0x00BFFF)
+DeepSkyBlue2 = X11Name(115, "DeepSkyBlue2", 0x00B2EE)
+DeepSkyBlue3 = X11Name(116, "DeepSkyBlue3", 0x009ACD)
+DeepSkyBlue4 = X11Name(117, "DeepSkyBlue4", 0x00688B)
+DimGray = X11Name(118, "DimGray", 0x696969)
+DodgerBlue = X11Name(119, "DodgerBlue", 0x1E90FF)
+DodgerBlue1 = X11Name(120, "DodgerBlue1", 0x1E90FF)
+DodgerBlue2 = X11Name(121, "DodgerBlue2", 0x1C86EE)
+DodgerBlue3 = X11Name(122, "DodgerBlue3", 0x1874CD)
+DodgerBlue4 = X11Name(123, "DodgerBlue4", 0x104E8B)
+Firebrick = X11Name(124, "Firebrick", 0xB22222)
+Firebrick1 = X11Name(125, "Firebrick1", 0xFF3030)
+Firebrick2 = X11Name(126, "Firebrick2", 0xEE2C2C)
+Firebrick3 = X11Name(127, "Firebrick3", 0xCD2626)
+Firebrick4 = X11Name(128, "Firebrick4", 0x8B1A1A)
+FloralWhite = X11Name(129, "FloralWhite", 0xFFFAF0)
+ForestGreen = X11Name(130, "ForestGreen", 0x228B22)
+Gainsboro = X11Name(131, "Gainsboro", 0xDCDCDC)
+GhostWhite = X11Name(132, "GhostWhite", 0xF8F8FF)
+Gold = X11Name(133, "Gold", 0xFFD700)
+Gold1 = X11Name(134, "Gold1", 0xFFD700)
+Gold2 = X11Name(135, "Gold2", 0xEEC900)
+Gold3 = X11Name(136, "Gold3", 0xCDAD00)
+Gold4 = X11Name(137, "Gold4", 0x8B7500)
+Goldenrod = X11Name(138, "Goldenrod", 0xDAA520)
+Goldenrod1 = X11Name(139, "Goldenrod1", 0xFFC125)
+Goldenrod2 = X11Name(140, "Goldenrod2", 0xEEB422)
+Goldenrod3 = X11Name(141, "Goldenrod3", 0xCD9B1D)
+Goldenrod4 = X11Name(142, "Goldenrod4", 0x8B6914)
+Gray = X11Name(143, "Gray", 0xC0C0C0)
+Gray0 = X11Name(144, "Gray0", 0x000000)
+Gray1 = X11Name(145, "Gray1", 0x030303)
+Gray2 = X11Name(146, "Gray2", 0x050505)
+Gray3 = X11Name(147, "Gray3", 0x080808)
+Gray4 = X11Name(148, "Gray4", 0x0A0A0A)
+Gray5 = X11Name(149, "Gray5", 0x0D0D0D)
+Gray6 = X11Name(150, "Gray6", 0x0F0F0F)
+Gray7 = X11Name(151, "Gray7", 0x121212)
+Gray8 = X11Name(152, "Gray8", 0x141414)
+Gray9 = X11Name(153, "Gray9", 0x171717)
+Gray10 = X11Name(154, "Gray10", 0x1A1A1A)
+Gray11 = X11Name(155, "Gray11", 0x1C1C1C)
+Gray12 = X11Name(156, "Gray12", 0x1F1F1F)
+Gray13 = X11Name(157, "Gray13", 0x212121)
+Gray14 = X11Name(158, "Gray14", 0x242424)
+Gray15 = X11Name(159, "Gray15", 0x262626)
+Gray16 = X11Name(160, "Gray16", 0x292929)
+Gray17 = X11Name(161, "Gray17", 0x2B2B2B)
+Gray18 = X11Name(162, "Gray18", 0x2E2E2E)
+Gray19 = X11Name(163, "Gray19", 0x303030)
+Gray20 = X11Name(164, "Gray20", 0x333333)
+Gray21 = X11Name(165, "Gray21", 0x363636)
+Gray22 = X11Name(166, "Gray22", 0x383838)
+Gray23 = X11Name(167, "Gray23", 0x3B3B3B)
+Gray24 = X11Name(168, "Gray24", 0x3D3D3D)
+Gray25 = X11Name(169, "Gray25", 0x404040)
+Gray26 = X11Name(170, "Gray26", 0x424242)
+Gray27 = X11Name(171, "Gray27", 0x454545)
+Gray28 = X11Name(172, "Gray28", 0x474747)
+Gray29 = X11Name(173, "Gray29", 0x4A4A4A)
+Gray30 = X11Name(174, "Gray30", 0x4D4D4D)
+Gray31 = X11Name(175, "Gray31", 0x4F4F4F)
+Gray32 = X11Name(176, "Gray32", 0x525252)
+Gray33 = X11Name(177, "Gray33", 0x545454)
+Gray34 = X11Name(178, "Gray34", 0x575757)
+Gray35 = X11Name(179, "Gray35", 0x595959)
+Gray36 = X11Name(180, "Gray36", 0x5C5C5C)
+Gray37 = X11Name(181, "Gray37", 0x5E5E5E)
+Gray38 = X11Name(182, "Gray38", 0x616161)
+Gray39 = X11Name(183, "Gray39", 0x636363)
+Gray40 = X11Name(184, "Gray40", 0x666666)
+Gray41 = X11Name(185, "Gray41", 0x696969)
+Gray42 = X11Name(186, "Gray42", 0x6B6B6B)
+Gray43 = X11Name(187, "Gray43", 0x6E6E6E)
+Gray44 = X11Name(188, "Gray44", 0x707070)
+Gray45 = X11Name(189, "Gray45", 0x737373)
+Gray46 = X11Name(190, "Gray46", 0x757575)
+Gray47 = X11Name(191, "Gray47", 0x787878)
+Gray48 = X11Name(192, "Gray48", 0x7A7A7A)
+Gray49 = X11Name(193, "Gray49", 0x7D7D7D)
+Gray50 = X11Name(194, "Gray50", 0x7F7F7F)
+Gray51 = X11Name(195, "Gray51", 0x828282)
+Gray52 = X11Name(196, "Gray52", 0x858585)
+Gray53 = X11Name(197, "Gray53", 0x878787)
+Gray54 = X11Name(198, "Gray54", 0x8A8A8A)
+Gray55 = X11Name(199, "Gray55", 0x8C8C8C)
+Gray56 = X11Name(200, "Gray56", 0x8F8F8F)
+Gray57 = X11Name(201, "Gray57", 0x919191)
+Gray58 = X11Name(202, "Gray58", 0x949494)
+Gray59 = X11Name(203, "Gray59", 0x969696)
+Gray60 = X11Name(204, "Gray60", 0x999999)
+Gray61 = X11Name(205, "Gray61", 0x9C9C9C)
+Gray62 = X11Name(206, "Gray62", 0x9E9E9E)
+Gray63 = X11Name(207, "Gray63", 0xA1A1A1)
+Gray64 = X11Name(208, "Gray64", 0xA3A3A3)
+Gray65 = X11Name(209, "Gray65", 0xA6A6A6)
+Gray66 = X11Name(210, "Gray66", 0xA8A8A8)
+Gray67 = X11Name(211, "Gray67", 0xABABAB)
+Gray68 = X11Name(212, "Gray68", 0xADADAD)
+Gray69 = X11Name(213, "Gray69", 0xB0B0B0)
+Gray70 = X11Name(214, "Gray70", 0xB3B3B3)
+Gray71 = X11Name(215, "Gray71", 0xB5B5B5)
+Gray72 = X11Name(216, "Gray72", 0xB8B8B8)
+Gray73 = X11Name(217, "Gray73", 0xBABABA)
+Gray74 = X11Name(218, "Gray74", 0xBDBDBD)
+Gray75 = X11Name(219, "Gray75", 0xBFBFBF)
+Gray76 = X11Name(220, "Gray76", 0xC2C2C2)
+Gray77 = X11Name(221, "Gray77", 0xC4C4C4)
+Gray78 = X11Name(222, "Gray78", 0xC7C7C7)
+Gray79 = X11Name(223, "Gray79", 0xC9C9C9)
+Gray80 = X11Name(224, "Gray80", 0xCCCCCC)
+Gray81 = X11Name(225, "Gray81", 0xCFCFCF)
+Gray82 = X11Name(226, "Gray82", 0xD1D1D1)
+Gray83 = X11Name(227, "Gray83", 0xD4D4D4)
+Gray84 = X11Name(228, "Gray84", 0xD6D6D6)
+Gray85 = X11Name(229, "Gray85", 0xD9D9D9)
+Gray86 = X11Name(230, "Gray86", 0xDBDBDB)
+Gray87 = X11Name(231, "Gray87", 0xDEDEDE)
+Gray88 = X11Name(232, "Gray88", 0xE0E0E0)
+Gray89 = X11Name(233, "Gray89", 0xE3E3E3)
+Gray90 = X11Name(234, "Gray90", 0xE5E5E5)
+Gray91 = X11Name(235, "Gray91", 0xE8E8E8)
+Gray92 = X11Name(236, "Gray92", 0xEBEBEB)
+Gray93 = X11Name(237, "Gray93", 0xEDEDED)
+Gray94 = X11Name(238, "Gray94", 0xF0F0F0)
+Gray95 = X11Name(239, "Gray95", 0xF2F2F2)
+Gray96 = X11Name(240, "Gray96", 0xF5F5F5)
+Gray97 = X11Name(241, "Gray97", 0xF7F7F7)
+Gray98 = X11Name(242, "Gray98", 0xFAFAFA)
+Gray99 = X11Name(243, "Gray99", 0xFCFCFC)
+Gray100 = X11Name(244, "Gray100", 0xFFFFFF)
+Green = X11Name(245, "Green", 0x00FF00)
+Green1 = X11Name(246, "Green1", 0x00FF00)
+Green2 = X11Name(247, "Green2", 0x00EE00)
+Green3 = X11Name(248, "Green3", 0x00CD00)
+Green4 = X11Name(249, "Green4", 0x008B00)
+GreenYellow = X11Name(250, "GreenYellow", 0xADFF2F)
+HoneyDew = X11Name(251, "HoneyDew", 0xF0FFF0)
+HoneyDew1 = X11Name(252, "HoneyDew1", 0xF0FFF0)
+HoneyDew2 = X11Name(253, "HoneyDew2", 0xE0EEE0)
+HoneyDew3 = X11Name(254, "HoneyDew3", 0xC1CDC1)
+HoneyDew4 = X11Name(255, "HoneyDew4", 0x838B83)
+HotPink = X11Name(256, "HotPink", 0xFF69B4)
+HotPink1 = X11Name(257, "HotPink1", 0xFF6EB4)
+HotPink2 = X11Name(258, "HotPink2", 0xEE6AA7)
+HotPink3 = X11Name(259, "HotPink3", 0xCD6090)
+HotPink4 = X11Name(260, "HotPink4", 0x8B3A62)
+IndianRed = X11Name(261, "IndianRed", 0xCD5C5C)
+IndianRed1 = X11Name(262, "IndianRed1", 0xFF6A6A)
+IndianRed2 = X11Name(263, "IndianRed2", 0xEE6363)
+IndianRed3 = X11Name(264, "IndianRed3", 0xCD5555)
+IndianRed4 = X11Name(265, "IndianRed4", 0x8B3A3A)
+Indigo = X11Name(266, "Indigo", 0x4B0082)
+Ivory = X11Name(267, "Ivory", 0xFFFFF0)
+Ivory1 = X11Name(268, "Ivory1", 0xFFFFF0)
+Ivory2 = X11Name(269, "Ivory2", 0xEEEEE0)
+Ivory3 = X11Name(270, "Ivory3", 0xCDCDC1)
+Ivory4 = X11Name(271, "Ivory4", 0x8B8B83)
+Khaki = X11Name(272, "Khaki", 0xF0E68C)
+Khaki1 = X11Name(273, "Khaki1", 0xFFF68F)
+Khaki2 = X11Name(274, "Khaki2", 0xEEE685)
+Khaki3 = X11Name(275, "Khaki3", 0xCDC673)
+Khaki4 = X11Name(276, "Khaki4", 0x8B864E)
+Lavender = X11Name(277, "Lavender", 0xE6E6FA)
+LavenderBlush = X11Name(278, "LavenderBlush", 0xFFF0F5)
+LavenderBlush1 = X11Name(279, "LavenderBlush1", 0xFFF0F5)
+LavenderBlush2 = X11Name(280, "LavenderBlush2", 0xEEE0E5)
+LavenderBlush3 = X11Name(281, "LavenderBlush3", 0xCDC1C5)
+LavenderBlush4 = X11Name(282, "LavenderBlush4", 0x8B8386)
+LawnGreen = X11Name(283, "LawnGreen", 0x7CFC00)
+LemonChiffon = X11Name(284, "LemonChiffon", 0xFFFACD)
+LemonChiffon1 = X11Name(285, "LemonChiffon1", 0xFFFACD)
+LemonChiffon2 = X11Name(286, "LemonChiffon2", 0xEEE9BF)
+LemonChiffon3 = X11Name(287, "LemonChiffon3", 0xCDC9A5)
+LemonChiffon4 = X11Name(288, "LemonChiffon4", 0x8B8970)
+LightBlue = X11Name(289, "LightBlue", 0xADD8E6)
+LightBlue1 = X11Name(290, "LightBlue1", 0xBFEFFF)
+LightBlue2 = X11Name(291, "LightBlue2", 0xB2DFEE)
+LightBlue3 = X11Name(292, "LightBlue3", 0x9AC0CD)
+LightBlue4 = X11Name(293, "LightBlue4", 0x68838B)
+LightCoral = X11Name(294, "LightCoral", 0xF08080)
+LightCyan = X11Name(295, "LightCyan", 0xE0FFFF)
+LightCyan1 = X11Name(296, "LightCyan1", 0xE0FFFF)
+LightCyan2 = X11Name(297, "LightCyan2", 0xD1EEEE)
+LightCyan3 = X11Name(298, "LightCyan3", 0xB4CDCD)
+LightCyan4 = X11Name(299, "LightCyan4", 0x7A8B8B)
+LightGoldenrod = X11Name(300, "LightGoldenrod", 0xEEDD82)
+LightGoldenrod1 = X11Name(301, "LightGoldenrod1", 0xFFEC8B)
+LightGoldenrod2 = X11Name(302, "LightGoldenrod2", 0xEEDC82)
+LightGoldenrod3 = X11Name(303, "LightGoldenrod3", 0xCDBE70)
+LightGoldenrod4 = X11Name(304, "LightGoldenrod4", 0x8B814C)
+LightGoldenrodYellow = X11Name(305, "LightGoldenrodYellow", 0xFAFAD2)
+LightGray = X11Name(306, "LightGray", 0xD3D3D3)
+LightPink = X11Name(307, "LightPink", 0xFFB6C1)
+LightPink1 = X11Name(308, "LightPink1", 0xFFAEB9)
+LightPink2 = X11Name(309, "LightPink2", 0xEEA2AD)
+LightPink3 = X11Name(310, "LightPink3", 0xCD8C95)
+LightPink4 = X11Name(311, "LightPink4", 0x8B5F65)
+LightSalmon = X11Name(312, "LightSalmon", 0xFFA07A)
+LightSalmon1 = X11Name(313, "LightSalmon1", 0xFFA07A)
+LightSalmon2 = X11Name(314, "LightSalmon2", 0xEE9572)
+LightSalmon3 = X11Name(315, "LightSalmon3", 0xCD8162)
+LightSalmon4 = X11Name(316, "LightSalmon4", 0x8B5742)
+LightSeaGreen = X11Name(317, "LightSeaGreen", 0x20B2AA)
+LightSkyBlue = X11Name(318, "LightSkyBlue", 0x87CEFA)
+LightSkyBlue1 = X11Name(319, "LightSkyBlue1", 0xB0E2FF)
+LightSkyBlue2 = X11Name(320, "LightSkyBlue2", 0xA4D3EE)
+LightSkyBlue3 = X11Name(321, "LightSkyBlue3", 0x8DB6CD)
+LightSkyBlue4 = X11Name(322, "LightSkyBlue4", 0x607B8B)
+LightSlateBlue = X11Name(323, "LightSlateBlue", 0x8470FF)
+LightSlateGray = X11Name(324, "LightSlateGray", 0x778899)
+LightSteelBlue = X11Name(325, "LightSteelBlue", 0xB0C4DE)
+LightSteelBlue1 = X11Name(326, "LightSteelBlue1", 0xCAE1FF)
+LightSteelBlue2 = X11Name(327, "LightSteelBlue2", 0xBCD2EE)
+LightSteelBlue3 = X11Name(328, "LightSteelBlue3", 0xA2B5CD)
+LightSteelBlue4 = X11Name(329, "LightSteelBlue4", 0x6E7B8B)
+LightYellow = X11Name(330, "LightYellow", 0xFFFFE0)
+LightYellow1 = X11Name(331, "LightYellow1", 0xFFFFE0)
+LightYellow2 = X11Name(332, "LightYellow2", 0xEEEED1)
+LightYellow3 = X11Name(333, "LightYellow3", 0xCDCDB4)
+LightYellow4 = X11Name(334, "LightYellow4", 0x8B8B7A)
+LimeGreen = X11Name(335, "LimeGreen", 0x32CD32)
+Linen = X11Name(336, "Linen", 0xFAF0E6)
+Magenta = X11Name(337, "Magenta", 0xFF00FF)
+Magenta1 = X11Name(338, "Magenta1", 0xFF00FF)
+Magenta2 = X11Name(339, "Magenta2", 0xEE00EE)
+Magenta3 = X11Name(340, "Magenta3", 0xCD00CD)
+Magenta4 = X11Name(341, "Magenta4", 0x8B008B)
+Maroon = X11Name(342, "Maroon", 0xB03060)
+Maroon1 = X11Name(343, "Maroon1", 0xFF34B3)
+Maroon2 = X11Name(344, "Maroon2", 0xEE30A7)
+Maroon3 = X11Name(345, "Maroon3", 0xCD2990)
+Maroon4 = X11Name(346, "Maroon4", 0x8B1C62)
+MediumAquamarine = X11Name(347, "MediumAquamarine", 0x66CDAA)
+MediumBlue = X11Name(348, "MediumBlue", 0x0000CD)
+MediumOrchid = X11Name(349, "MediumOrchid", 0xBA55D3)
+MediumOrchid1 = X11Name(350, "MediumOrchid1", 0xE066FF)
+MediumOrchid2 = X11Name(351, "MediumOrchid2", 0xD15FEE)
+MediumOrchid3 = X11Name(352, "MediumOrchid3", 0xB452CD)
+MediumOrchid4 = X11Name(353, "MediumOrchid4", 0x7A378B)
+MediumPurple = X11Name(354, "MediumPurple", 0x9370DB)
+MediumPurple1 = X11Name(355, "MediumPurple1", 0xAB82FF)
+MediumPurple2 = X11Name(356, "MediumPurple2", 0x9F79EE)
+MediumPurple3 = X11Name(357, "MediumPurple3", 0x8968CD)
+MediumPurple4 = X11Name(358, "MediumPurple4", 0x5D478B)
+MediumSeaGreen = X11Name(359, "MediumSeaGreen", 0x3CB371)
+MediumSlateBlue = X11Name(360, "MediumSlateBlue", 0x7B68EE)
+MediumSpringGreen = X11Name(361, "MediumSpringGreen", 0x00FA9A)
+MediumTurquoise = X11Name(362, "MediumTurquoise", 0x48D1CC)
+MediumVioletRed = X11Name(363, "MediumVioletRed", 0xC71585)
+MidnightBlue = X11Name(364, "MidnightBlue", 0x191970)
+MintCream = X11Name(365, "MintCream", 0xF5FFFA)
+MistyRose = X11Name(366, "MistyRose", 0xFFE4E1)
+MistyRose1 = X11Name(367, "MistyRose1", 0xFFE4E1)
+MistyRose2 = X11Name(368, "MistyRose2", 0xEED5D2)
+MistyRose3 = X11Name(369, "MistyRose3", 0xCDB7B5)
+MistyRose4 = X11Name(370, "MistyRose4", 0x8B7D7B)
+Moccasin = X11Name(371, "Moccasin", 0xFFE4B5)
+NavajoWhite = X11Name(372, "NavajoWhite", 0xFFDEAD)
+NavajoWhite1 = X11Name(373, "NavajoWhite1", 0xFFDEAD)
+NavajoWhite2 = X11Name(374, "NavajoWhite2", 0xEECFA1)
+NavajoWhite3 = X11Name(375, "NavajoWhite3", 0xCDB38B)
+NavajoWhite4 = X11Name(376, "NavajoWhite4", 0x8B795E)
+Navy = X11Name(377, "Navy", 0x000080)
+NavyBlue = X11Name(378, "NavyBlue", 0x000080)
+OldLace = X11Name(379, "OldLace", 0xFDF5E6)
+OliveDrab = X11Name(380, "OliveDrab", 0x6B8E23)
+OliveDrab1 = X11Name(381, "OliveDrab1", 0xC0FF3E)
+OliveDrab2 = X11Name(382, "OliveDrab2", 0xB3EE3A)
+OliveDrab3 = X11Name(383, "OliveDrab3", 0x9ACD32)
+OliveDrab4 = X11Name(384, "OliveDrab4", 0x698B22)
+Orange = X11Name(385, "Orange", 0xFFA500)
+Orange1 = X11Name(386, "Orange1", 0xFFA500)
+Orange2 = X11Name(387, "Orange2", 0xEE9A00)
+Orange3 = X11Name(388, "Orange3", 0xCD8500)
+Orange4 = X11Name(389, "Orange4", 0x8B5A00)
+OrangeRed = X11Name(390, "OrangeRed", 0xFF4500)
+OrangeRed1 = X11Name(391, "OrangeRed1", 0xFF4500)
+OrangeRed2 = X11Name(392, "OrangeRed2", 0xEE4000)
+OrangeRed3 = X11Name(393, "OrangeRed3", 0xCD3700)
+OrangeRed4 = X11Name(394, "OrangeRed4", 0x8B2500)
+Orchid = X11Name(395, "Orchid", 0xDA70D6)
+Orchid1 = X11Name(396, "Orchid1", 0xFF83FA)
+Orchid2 = X11Name(397, "Orchid2", 0xEE7AE9)
+Orchid3 = X11Name(398, "Orchid3", 0xCD69C9)
+Orchid4 = X11Name(399, "Orchid4", 0x8B4789)
+PaleGoldenrod = X11Name(400, "PaleGoldenrod", 0xEEE8AA)
+PaleGreen = X11Name(401, "PaleGreen", 0x98FB98)
+PaleGreen1 = X11Name(402, "PaleGreen1", 0x9AFF9A)
+PaleGreen2 = X11Name(403, "PaleGreen2", 0x90EE90)
+PaleGreen3 = X11Name(404, "PaleGreen3", 0x7CCD7C)
+PaleGreen4 = X11Name(405, "PaleGreen4", 0x548B54)
+PaleTurquoise = X11Name(406, "PaleTurquoise", 0xAFEEEE)
+PaleTurquoise1 = X11Name(407, "PaleTurquoise1", 0xBBFFFF)
+PaleTurquoise2 = X11Name(408, "PaleTurquoise2", 0xAEEEEE)
+PaleTurquoise3 = X11Name(409, "PaleTurquoise3", 0x96CDCD)
+PaleTurquoise4 = X11Name(410, "PaleTurquoise4", 0x668B8B)
+PaleVioletRed = X11Name(411, "PaleVioletRed", 0xDB7093)
+PaleVioletRed1 = X11Name(412, "PaleVioletRed1", 0xFF82AB)
+PaleVioletRed2 = X11Name(413, "PaleVioletRed2", 0xEE799F)
+PaleVioletRed3 = X11Name(414, "PaleVioletRed3", 0xCD6889)
+PaleVioletRed4 = X11Name(415, "PaleVioletRed4", 0x8B475D)
+PapayaWhip = X11Name(416, "PapayaWhip", 0xFFEFD5)
+PeachPuff = X11Name(417, "PeachPuff", 0xFFDAB9)
+PeachPuff1 = X11Name(418, "PeachPuff1", 0xFFDAB9)
+PeachPuff2 = X11Name(419, "PeachPuff2", 0xEECBAD)
+PeachPuff3 = X11Name(420, "PeachPuff3", 0xCDAF95)
+PeachPuff4 = X11Name(421, "PeachPuff4", 0x8B7765)
+Peru = X11Name(422, "Peru", 0xCD853F)
+Pink = X11Name(423, "Pink", 0xFFC0CB)
+Pink1 = X11Name(424, "Pink1", 0xFFB5C5)
+Pink2 = X11Name(425, "Pink2", 0xEEA9B8)
+Pink3 = X11Name(426, "Pink3", 0xCD919E)
+Pink4 = X11Name(427, "Pink4", 0x8B636C)
+Plum = X11Name(428, "Plum", 0xDDA0DD)
+Plum1 = X11Name(429, "Plum1", 0xFFBBFF)
+Plum2 = X11Name(430, "Plum2", 0xEEAEEE)
+Plum3 = X11Name(431, "Plum3", 0xCD96CD)
+Plum4 = X11Name(432, "Plum4", 0x8B668B)
+PowderBlue = X11Name(433, "PowderBlue", 0xB0E0E6)
+Purple = X11Name(434, "Purple", 0xA020F0)
+Purple1 = X11Name(435, "Purple1", 0x9B30FF)
+Purple2 = X11Name(436, "Purple2", 0x912CEE)
+Purple3 = X11Name(437, "Purple3", 0x7D26CD)
+Purple4 = X11Name(438, "Purple4", 0x551A8B)
+Red = X11Name(439, "Red", 0xFF0000)
+Red1 = X11Name(440, "Red1", 0xFF0000)
+Red2 = X11Name(441, "Red2", 0xEE0000)
+Red3 = X11Name(442, "Red3", 0xCD0000)
+Red4 = X11Name(443, "Red4", 0x8B0000)
+RosyBrown = X11Name(444, "RosyBrown", 0xBC8F8F)
+RosyBrown1 = X11Name(445, "RosyBrown1", 0xFFC1C1)
+RosyBrown2 = X11Name(446, "RosyBrown2", 0xEEB4B4)
+RosyBrown3 = X11Name(447, "RosyBrown3", 0xCD9B9B)
+RosyBrown4 = X11Name(448, "RosyBrown4", 0x8B6969)
+RoyalBlue = X11Name(449, "RoyalBlue", 0x4169E1)
+RoyalBlue1 = X11Name(450, "RoyalBlue1", 0x4876FF)
+RoyalBlue2 = X11Name(451, "RoyalBlue2", 0x436EEE)
+RoyalBlue3 = X11Name(452, "RoyalBlue3", 0x3A5FCD)
+RoyalBlue4 = X11Name(453, "RoyalBlue4", 0x27408B)
+SaddleBrown = X11Name(454, "SaddleBrown", 0x8B4513)
+Salmon = X11Name(455, "Salmon", 0xFA8072)
+Salmon1 = X11Name(456, "Salmon1", 0xFF8C69)
+Salmon2 = X11Name(457, "Salmon2", 0xEE8262)
+Salmon3 = X11Name(458, "Salmon3", 0xCD7054)
+Salmon4 = X11Name(459, "Salmon4", 0x8B4C39)
+SandyBrown = X11Name(460, "SandyBrown", 0xF4A460)
+SeaGreen = X11Name(461, "SeaGreen", 0x2E8B57)
+SeaGreen1 = X11Name(462, "SeaGreen1", 0x54FF9F)
+SeaGreen2 = X11Name(463, "SeaGreen2", 0x4EEE94)
+SeaGreen3 = X11Name(464, "SeaGreen3", 0x43CD80)
+SeaGreen4 = X11Name(465, "SeaGreen4", 0x2E8B57)
+SeaShell = X11Name(466, "SeaShell", 0xFFF5EE)
+SeaShell1 = X11Name(467, "SeaShell1", 0xFFF5EE)
+SeaShell2 = X11Name(468, "SeaShell2", 0xEEE5DE)
+SeaShell3 = X11Name(469, "SeaShell3", 0xCDC5BF)
+SeaShell4 = X11Name(470, "SeaShell4", 0x8B8682)
+Sienna = X11Name(471, "Sienna", 0xA0522D)
+Sienna1 = X11Name(472, "Sienna1", 0xFF8247)
+Sienna2 = X11Name(473, "Sienna2", 0xEE7942)
+Sienna3 = X11Name(474, "Sienna3", 0xCD6839)
+Sienna4 = X11Name(475, "Sienna4", 0x8B4726)
+SkyBlue = X11Name(476, "SkyBlue", 0x87CEEB)
+SkyBlue1 = X11Name(477, "SkyBlue1", 0x87CEFF)
+SkyBlue2 = X11Name(478, "SkyBlue2", 0x7EC0EE)
+SkyBlue3 = X11Name(479, "SkyBlue3", 0x6CA6CD)
+SkyBlue4 = X11Name(480, "SkyBlue4", 0x4A708B)
+SlateBlue = X11Name(481, "SlateBlue", 0x6A5ACD)
+SlateBlue1 = X11Name(482, "SlateBlue1", 0x836FFF)
+SlateBlue2 = X11Name(483, "SlateBlue2", 0x7A67EE)
+SlateBlue3 = X11Name(484, "SlateBlue3", 0x6959CD)
+SlateBlue4 = X11Name(485, "SlateBlue4", 0x473C8B)
+SlateGray = X11Name(486, "SlateGray", 0x708090)
+SlateGray1 = X11Name(487, "SlateGray1", 0xC6E2FF)
+SlateGray2 = X11Name(488, "SlateGray2", 0xB9D3EE)
+SlateGray3 = X11Name(489, "SlateGray3", 0x9FB6CD)
+SlateGray4 = X11Name(490, "SlateGray4", 0x6C7B8B)
+Snow = X11Name(491, "Snow", 0xFFFAFA)
+Snow1 = X11Name(492, "Snow1", 0xFFFAFA)
+Snow2 = X11Name(493, "Snow2", 0xEEE9E9)
+Snow3 = X11Name(494, "Snow3", 0xCDC9C9)
+Snow4 = X11Name(495, "Snow4", 0x8B8989)
+SpringGreen = X11Name(496, "SpringGreen", 0x00FF7F)
+SpringGreen1 = X11Name(497, "SpringGreen1", 0x00FF7F)
+SpringGreen2 = X11Name(498, "SpringGreen2", 0x00EE76)
+SpringGreen3 = X11Name(499, "SpringGreen3", 0x00CD66)
+SpringGreen4 = X11Name(500, "SpringGreen4", 0x008B45)
+SteelBlue = X11Name(501, "SteelBlue", 0x4682B4)
+SteelBlue1 = X11Name(502, "SteelBlue1", 0x63B8FF)
+SteelBlue2 = X11Name(503, "SteelBlue2", 0x5CACEE)
+SteelBlue3 = X11Name(504, "SteelBlue3", 0x4F94CD)
+SteelBlue4 = X11Name(505, "SteelBlue4", 0x36648B)
+Tan = X11Name(506, "Tan", 0xD2B48C)
+Tan1 = X11Name(507, "Tan1", 0xFFA54F)
+Tan2 = X11Name(508, "Tan2", 0xEE9A49)
+Tan3 = X11Name(509, "Tan3", 0xCD853F)
+Tan4 = X11Name(510, "Tan4", 0x8B5A2B)
+Thistle = X11Name(511, "Thistle", 0xD8BFD8)
+Thistle1 = X11Name(512, "Thistle1", 0xFFE1FF)
+Thistle2 = X11Name(513, "Thistle2", 0xEED2EE)
+Thistle3 = X11Name(514, "Thistle3", 0xCDB5CD)
+Thistle4 = X11Name(515, "Thistle4", 0x8B7B8B)
+Tomato = X11Name(516, "Tomato", 0xFF6347)
+Tomato1 = X11Name(517, "Tomato1", 0xFF6347)
+Tomato2 = X11Name(518, "Tomato2", 0xEE5C42)
+Tomato3 = X11Name(519, "Tomato3", 0xCD4F39)
+Tomato4 = X11Name(520, "Tomato4", 0x8B3626)
+Transparent = X11Name(521, "Transparent", None)
+Turquoise = X11Name(522, "Turquoise", 0x40E0D0)
+Turquoise1 = X11Name(523, "Turquoise1", 0x00F5FF)
+Turquoise2 = X11Name(524, "Turquoise2", 0x00E5EE)
+Turquoise3 = X11Name(525, "Turquoise3", 0x00C5CD)
+Turquoise4 = X11Name(526, "Turquoise4", 0x00868B)
+Violet = X11Name(527, "Violet", 0xEE82EE)
+VioletRed = X11Name(528, "VioletRed", 0xD02090)
+VioletRed1 = X11Name(529, "VioletRed1", 0xFF3E96)
+VioletRed2 = X11Name(530, "VioletRed2", 0xEE3A8C)
+VioletRed3 = X11Name(531, "VioletRed3", 0xCD3278)
+VioletRed4 = X11Name(532, "VioletRed4", 0x8B2252)
+Wheat = X11Name(533, "Wheat", 0xF5DEB3)
+Wheat1 = X11Name(534, "Wheat1", 0xFFE7BA)
+Wheat2 = X11Name(535, "Wheat2", 0xEED8AE)
+Wheat3 = X11Name(536, "Wheat3", 0xCDBA96)
+Wheat4 = X11Name(537, "Wheat4", 0x8B7E66)
+White = X11Name(538, "White", 0xFFFFFF)
+WhiteSmoke = X11Name(539, "WhiteSmoke", 0xF5F5F5)
+Yellow = X11Name(540, "Yellow", 0xFFFF00)
+Yellow1 = X11Name(541, "Yellow1", 0xFFFF00)
+Yellow2 = X11Name(542, "Yellow2", 0xEEEE00)
+Yellow3 = X11Name(543, "Yellow3", 0xCDCD00)
+Yellow4 = X11Name(544, "Yellow4", 0x8B8B00)
+YellowGreen = X11Name(545, "YellowGreen", 0x9ACD32)
+
+#: all of the names, in order
+x11Names: T.Tuple[X11Name, ...] = (
+    globals().values() |> filter$(. `isinstance` X11Name) |> tuple  # type: ignore
+)
+
+
+@memoize(None)
+def _parse_name() -> Parse[X11Name] =
+    """Names in any case, with either spelling of gray."""
+    stringValue(
+        (spelling, name) for name in x11Names for spelling in _spellings(name)
+    )
+
+
+def _spellings(name: X11Name) -> T.List[str] = [
+    name.name,
+    name.name.replace("Gray", "Grey"),
+    *(["none", "invis"] if name == Transparent else []),
+]
+
+
+def x11Colour(name: X11Name) -> AlphaColour =
+    """
+    x11Colour :: X11Color -> AlphaColour Double
+    """
+    transparent if name.rgb is None else opaque(sRGB24(*name.rgb.to_bytes(3, "big")))
+
+
+__all__ = [
+    "X11Name",
+    "AliceBlue",
+    "AntiqueWhite",
+    "AntiqueWhite1",
+    "AntiqueWhite2",
+    "AntiqueWhite3",
+    "AntiqueWhite4",
+    "Aquamarine",
+    "Aquamarine1",
+    "Aquamarine2",
+    "Aquamarine3",
+    "Aquamarine4",
+    "Azure",
+    "Azure1",
+    "Azure2",
+    "Azure3",
+    "Azure4",
+    "Beige",
+    "Bisque",
+    "Bisque1",
+    "Bisque2",
+    "Bisque3",
+    "Bisque4",
+    "Black",
+    "BlanchedAlmond",
+    "Blue",
+    "Blue1",
+    "Blue2",
+    "Blue3",
+    "Blue4",
+    "BlueViolet",
+    "Brown",
+    "Brown1",
+    "Brown2",
+    "Brown3",
+    "Brown4",
+    "Burlywood",
+    "Burlywood1",
+    "Burlywood2",
+    "Burlywood3",
+    "Burlywood4",
+    "CadetBlue",
+    "CadetBlue1",
+    "CadetBlue2",
+    "CadetBlue3",
+    "CadetBlue4",
+    "Chartreuse",
+    "Chartreuse1",
+    "Chartreuse2",
+    "Chartreuse3",
+    "Chartreuse4",
+    "Chocolate",
+    "Chocolate1",
+    "Chocolate2",
+    "Chocolate3",
+    "Chocolate4",
+    "Coral",
+    "Coral1",
+    "Coral2",
+    "Coral3",
+    "Coral4",
+    "CornFlowerBlue",
+    "CornSilk",
+    "CornSilk1",
+    "CornSilk2",
+    "CornSilk3",
+    "CornSilk4",
+    "Crimson",
+    "Cyan",
+    "Cyan1",
+    "Cyan2",
+    "Cyan3",
+    "Cyan4",
+    "DarkGoldenrod",
+    "DarkGoldenrod1",
+    "DarkGoldenrod2",
+    "DarkGoldenrod3",
+    "DarkGoldenrod4",
+    "DarkGreen",
+    "Darkkhaki",
+    "DarkOliveGreen",
+    "DarkOliveGreen1",
+    "DarkOliveGreen2",
+    "DarkOliveGreen3",
+    "DarkOliveGreen4",
+    "DarkOrange",
+    "DarkOrange1",
+    "DarkOrange2",
+    "DarkOrange3",
+    "DarkOrange4",
+    "DarkOrchid",
+    "DarkOrchid1",
+    "DarkOrchid2",
+    "DarkOrchid3",
+    "DarkOrchid4",
+    "DarkSalmon",
+    "DarkSeaGreen",
+    "DarkSeaGreen1",
+    "DarkSeaGreen2",
+    "DarkSeaGreen3",
+    "DarkSeaGreen4",
+    "DarkSlateBlue",
+    "DarkSlateGray",
+    "DarkSlateGray1",
+    "DarkSlateGray2",
+    "DarkSlateGray3",
+    "DarkSlateGray4",
+    "DarkTurquoise",
+    "DarkViolet",
+    "DeepPink",
+    "DeepPink1",
+    "DeepPink2",
+    "DeepPink3",
+    "DeepPink4",
+    "DeepSkyBlue",
+    "DeepSkyBlue1",
+    "DeepSkyBlue2",
+    "DeepSkyBlue3",
+    "DeepSkyBlue4",
+    "DimGray",
+    "DodgerBlue",
+    "DodgerBlue1",
+    "DodgerBlue2",
+    "DodgerBlue3",
+    "DodgerBlue4",
+    "Firebrick",
+    "Firebrick1",
+    "Firebrick2",
+    "Firebrick3",
+    "Firebrick4",
+    "FloralWhite",
+    "ForestGreen",
+    "Gainsboro",
+    "GhostWhite",
+    "Gold",
+    "Gold1",
+    "Gold2",
+    "Gold3",
+    "Gold4",
+    "Goldenrod",
+    "Goldenrod1",
+    "Goldenrod2",
+    "Goldenrod3",
+    "Goldenrod4",
+    "Gray",
+    "Gray0",
+    "Gray1",
+    "Gray2",
+    "Gray3",
+    "Gray4",
+    "Gray5",
+    "Gray6",
+    "Gray7",
+    "Gray8",
+    "Gray9",
+    "Gray10",
+    "Gray11",
+    "Gray12",
+    "Gray13",
+    "Gray14",
+    "Gray15",
+    "Gray16",
+    "Gray17",
+    "Gray18",
+    "Gray19",
+    "Gray20",
+    "Gray21",
+    "Gray22",
+    "Gray23",
+    "Gray24",
+    "Gray25",
+    "Gray26",
+    "Gray27",
+    "Gray28",
+    "Gray29",
+    "Gray30",
+    "Gray31",
+    "Gray32",
+    "Gray33",
+    "Gray34",
+    "Gray35",
+    "Gray36",
+    "Gray37",
+    "Gray38",
+    "Gray39",
+    "Gray40",
+    "Gray41",
+    "Gray42",
+    "Gray43",
+    "Gray44",
+    "Gray45",
+    "Gray46",
+    "Gray47",
+    "Gray48",
+    "Gray49",
+    "Gray50",
+    "Gray51",
+    "Gray52",
+    "Gray53",
+    "Gray54",
+    "Gray55",
+    "Gray56",
+    "Gray57",
+    "Gray58",
+    "Gray59",
+    "Gray60",
+    "Gray61",
+    "Gray62",
+    "Gray63",
+    "Gray64",
+    "Gray65",
+    "Gray66",
+    "Gray67",
+    "Gray68",
+    "Gray69",
+    "Gray70",
+    "Gray71",
+    "Gray72",
+    "Gray73",
+    "Gray74",
+    "Gray75",
+    "Gray76",
+    "Gray77",
+    "Gray78",
+    "Gray79",
+    "Gray80",
+    "Gray81",
+    "Gray82",
+    "Gray83",
+    "Gray84",
+    "Gray85",
+    "Gray86",
+    "Gray87",
+    "Gray88",
+    "Gray89",
+    "Gray90",
+    "Gray91",
+    "Gray92",
+    "Gray93",
+    "Gray94",
+    "Gray95",
+    "Gray96",
+    "Gray97",
+    "Gray98",
+    "Gray99",
+    "Gray100",
+    "Green",
+    "Green1",
+    "Green2",
+    "Green3",
+    "Green4",
+    "GreenYellow",
+    "HoneyDew",
+    "HoneyDew1",
+    "HoneyDew2",
+    "HoneyDew3",
+    "HoneyDew4",
+    "HotPink",
+    "HotPink1",
+    "HotPink2",
+    "HotPink3",
+    "HotPink4",
+    "IndianRed",
+    "IndianRed1",
+    "IndianRed2",
+    "IndianRed3",
+    "IndianRed4",
+    "Indigo",
+    "Ivory",
+    "Ivory1",
+    "Ivory2",
+    "Ivory3",
+    "Ivory4",
+    "Khaki",
+    "Khaki1",
+    "Khaki2",
+    "Khaki3",
+    "Khaki4",
+    "Lavender",
+    "LavenderBlush",
+    "LavenderBlush1",
+    "LavenderBlush2",
+    "LavenderBlush3",
+    "LavenderBlush4",
+    "LawnGreen",
+    "LemonChiffon",
+    "LemonChiffon1",
+    "LemonChiffon2",
+    "LemonChiffon3",
+    "LemonChiffon4",
+    "LightBlue",
+    "LightBlue1",
+    "LightBlue2",
+    "LightBlue3",
+    "LightBlue4",
+    "LightCoral",
+    "LightCyan",
+    "LightCyan1",
+    "LightCyan2",
+    "LightCyan3",
+    "LightCyan4",
+    "LightGoldenrod",
+    "LightGoldenrod1",
+    "LightGoldenrod2",
+    "LightGoldenrod3",
+    "LightGoldenrod4",
+    "LightGoldenrodYellow",
+    "LightGray",
+    "LightPink",
+    "LightPink1",
+    "LightPink2",
+    "LightPink3",
+    "LightPink4",
+    "LightSalmon",
+    "LightSalmon1",
+    "LightSalmon2",
+    "LightSalmon3",
+    "LightSalmon4",
+    "LightSeaGreen",
+    "LightSkyBlue",
+    "LightSkyBlue1",
+    "LightSkyBlue2",
+    "LightSkyBlue3",
+    "LightSkyBlue4",
+    "LightSlateBlue",
+    "LightSlateGray",
+    "LightSteelBlue",
+    "LightSteelBlue1",
+    "LightSteelBlue2",
+    "LightSteelBlue3",
+    "LightSteelBlue4",
+    "LightYellow",
+    "LightYellow1",
+    "LightYellow2",
+    "LightYellow3",
+    "LightYellow4",
+    "LimeGreen",
+    "Linen",
+    "Magenta",
+    "Magenta1",
+    "Magenta2",
+    "Magenta3",
+    "Magenta4",
+    "Maroon",
+    "Maroon1",
+    "Maroon2",
+    "Maroon3",
+    "Maroon4",
+    "MediumAquamarine",
+    "MediumBlue",
+    "MediumOrchid",
+    "MediumOrchid1",
+    "MediumOrchid2",
+    "MediumOrchid3",
+    "MediumOrchid4",
+    "MediumPurple",
+    "MediumPurple1",
+    "MediumPurple2",
+    "MediumPurple3",
+    "MediumPurple4",
+    "MediumSeaGreen",
+    "MediumSlateBlue",
+    "MediumSpringGreen",
+    "MediumTurquoise",
+    "MediumVioletRed",
+    "MidnightBlue",
+    "MintCream",
+    "MistyRose",
+    "MistyRose1",
+    "MistyRose2",
+    "MistyRose3",
+    "MistyRose4",
+    "Moccasin",
+    "NavajoWhite",
+    "NavajoWhite1",
+    "NavajoWhite2",
+    "NavajoWhite3",
+    "NavajoWhite4",
+    "Navy",
+    "NavyBlue",
+    "OldLace",
+    "OliveDrab",
+    "OliveDrab1",
+    "OliveDrab2",
+    "OliveDrab3",
+    "OliveDrab4",
+    "Orange",
+    "Orange1",
+    "Orange2",
+    "Orange3",
+    "Orange4",
+    "OrangeRed",
+    "OrangeRed1",
+    "OrangeRed2",
+    "OrangeRed3",
+    "OrangeRed4",
+    "Orchid",
+    "Orchid1",
+    "Orchid2",
+    "Orchid3",
+    "Orchid4",
+    "PaleGoldenrod",
+    "PaleGreen",
+    "PaleGreen1",
+    "PaleGreen2",
+    "PaleGreen3",
+    "PaleGreen4",
+    "PaleTurquoise",
+    "PaleTurquoise1",
+    "PaleTurquoise2",
+    "PaleTurquoise3",
+    "PaleTurquoise4",
+    "PaleVioletRed",
+    "PaleVioletRed1",
+    "PaleVioletRed2",
+    "PaleVioletRed3",
+    "PaleVioletRed4",
+    "PapayaWhip",
+    "PeachPuff",
+    "PeachPuff1",
+    "PeachPuff2",
+    "PeachPuff3",
+    "PeachPuff4",
+    "Peru",
+    "Pink",
+    "Pink1",
+    "Pink2",
+    "Pink3",
+    "Pink4",
+    "Plum",
+    "Plum1",
+    "Plum2",
+    "Plum3",
+    "Plum4",
+    "PowderBlue",
+    "Purple",
+    "Purple1",
+    "Purple2",
+    "Purple3",
+    "Purple4",
+    "Red",
+    "Red1",
+    "Red2",
+    "Red3",
+    "Red4",
+    "RosyBrown",
+    "RosyBrown1",
+    "RosyBrown2",
+    "RosyBrown3",
+    "RosyBrown4",
+    "RoyalBlue",
+    "RoyalBlue1",
+    "RoyalBlue2",
+    "RoyalBlue3",
+    "RoyalBlue4",
+    "SaddleBrown",
+    "Salmon",
+    "Salmon1",
+    "Salmon2",
+    "Salmon3",
+    "Salmon4",
+    "SandyBrown",
+    "SeaGreen",
+    "SeaGreen1",
+    "SeaGreen2",
+    "SeaGreen3",
+    "SeaGreen4",
+    "SeaShell",
+    "SeaShell1",
+    "SeaShell2",
+    "SeaShell3",
+    "SeaShell4",
+    "Sienna",
+    "Sienna1",
+    "Sienna2",
+    "Sienna3",
+    "Sienna4",
+    "SkyBlue",
+    "SkyBlue1",
+    "SkyBlue2",
+    "SkyBlue3",
+    "SkyBlue4",
+    "SlateBlue",
+    "SlateBlue1",
+    "SlateBlue2",
+    "SlateBlue3",
+    "SlateBlue4",
+    "SlateGray",
+    "SlateGray1",
+    "SlateGray2",
+    "SlateGray3",
+    "SlateGray4",
+    "Snow",
+    "Snow1",
+    "Snow2",
+    "Snow3",
+    "Snow4",
+    "SpringGreen",
+    "SpringGreen1",
+    "SpringGreen2",
+    "SpringGreen3",
+    "SpringGreen4",
+    "SteelBlue",
+    "SteelBlue1",
+    "SteelBlue2",
+    "SteelBlue3",
+    "SteelBlue4",
+    "Tan",
+    "Tan1",
+    "Tan2",
+    "Tan3",
+    "Tan4",
+    "Thistle",
+    "Thistle1",
+    "Thistle2",
+    "Thistle3",
+    "Thistle4",
+    "Tomato",
+    "Tomato1",
+    "Tomato2",
+    "Tomato3",
+    "Tomato4",
+    "Transparent",
+    "Turquoise",
+    "Turquoise1",
+    "Turquoise2",
+    "Turquoise3",
+    "Turquoise4",
+    "Violet",
+    "VioletRed",
+    "VioletRed1",
+    "VioletRed2",
+    "VioletRed3",
+    "VioletRed4",
+    "Wheat",
+    "Wheat1",
+    "Wheat2",
+    "Wheat3",
+    "Wheat4",
+    "White",
+    "WhiteSmoke",
+    "Yellow",
+    "Yellow1",
+    "Yellow2",
+    "Yellow3",
+    "Yellow4",
+    "YellowGreen",
+    "x11Names",
+    "x11Colour",
+]

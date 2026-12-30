@@ -1,0 +1,78 @@
+"""
+Data.GraphViz.Algorithms.Clustering: putting nodes into (nested) clusters.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Just
+from prelude.Data.GraphViz.Attributes.Complete import Attribute
+from prelude.Data.GraphViz.Types.Canonical import (
+    DotNode,
+    DotSG,
+    DotStmts,
+    GlobalAttributes,
+    GraphID,
+)
+
+
+@deriving(Ord)
+union NodeCluster[K, A]:
+    """
+    data NodeCluster c a = N a | C c (NodeCluster c a)
+    -- a node, or what's in a cluster: C("outer", C("inner", N(1)))
+    """
+    data N(node: A)
+    data C(cluster: K, inside: NodeCluster[K, A])
+
+
+case def _path_of:
+    """A node with the clusters around it."""
+    type(cluster: NodeCluster[T.Any, T.Any], path: T.Tuple[T.Any, ...]) -> (T.Any; T.Any)
+    case(N(node), path) = (path, node)
+    case(C(cluster, inside), path) = _path_of(inside, (*path, cluster))
+
+
+def clustersToNodes(
+    clusterBy: T.Any -> NodeCluster[T.Any, T.Any],
+    isDotCluster: T.Any -> bool,
+    clusterID: T.Any -> GraphID,
+    fmtCluster: T.Any -> GlobalAttributes[],
+    fmtNode: T.Any -> Attribute[],
+    nodes: T.Any$[],
+) -> (T.List[DotSG[T.Any]]; T.List[DotNode[T.Any]]):
+    """
+    clustersToNodes :: Ord c => ((n, a) -> NodeCluster c (n, l)) -> (c -> Bool) -> (c -> GraphID)
+                       -> (c -> [GlobalAttributes]) -> ((n, l) -> Attributes) -> [(n, a)]
+                       -> ([DotSubGraph n], [DotNode n])
+    -- the clusters, which are sorted, and the nodes that aren't in any
+    """
+
+    def statements(
+        placed: (T.Any; T.Any)$[],
+    ) -> (T.List[DotSG[T.Any]]; T.List[DotNode[T.Any]]):
+        groups = collectby(.[0][:1], placed)
+        return (
+            [
+                DotSG(
+                    isDotCluster(cluster),
+                    Just(clusterID(cluster)),
+                    DotStmts(fmtCluster(cluster), *inside, []),
+                )
+                for cluster, in sorted(key for key in groups if key)
+                for inside in [
+                    statements((path[1:], node) for path, node in groups[(cluster,)])
+                ]
+            ],
+            [DotNode(node[0], fmtNode(node)) for _, node in groups.get((), [])],
+        )
+
+    return statements(_path_of(clusterBy(node), ()) for node in nodes)
+
+
+__all__ = [
+    "NodeCluster",
+    "N",
+    "C",
+    "clustersToNodes",
+]

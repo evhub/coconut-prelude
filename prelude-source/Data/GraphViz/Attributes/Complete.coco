@@ -1,0 +1,1722 @@
+"""
+Data.GraphViz.Attributes.Complete: all of the attributes that Graphviz has for
+graphs, clusters, nodes, and edges. Data.GraphViz.Attributes has functions for
+the ones that are used the most.
+
+The constructors of their values are here too, except for colors (see
+Attributes.Colors) and HTML labels (see Attributes.HTML):
+
+    [Shape(Ellipse()), Label(StrLabel("a node")), FillColor([toWColor(Red)])]
+
+Many attributes have the names of their values' types, so those types are only in
+Attributes.Values.
+"""
+
+import typing as T
+from sys import maxsize
+
+from prelude.base.deriving import Ord, Read, constructors_of, deriving
+from prelude.base.do_notation import \do
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.GraphViz.Attributes import Colors as C
+from prelude.Data.GraphViz.Internal import ColorScheme as Scheme
+from prelude.Data.GraphViz.Attributes import Values as V
+from prelude.Data.GraphViz.Attributes.Colors.X11 import Black
+from prelude.Data.GraphViz.Exception import NotCustomAttr
+from prelude.Data.GraphViz.Internal.State import getsGS
+from prelude.Data.GraphViz.Internal.Util import NAME_REST, isIDString, keywords
+from prelude.Data.GraphViz.Parsing import (
+    Parse,
+    matching,
+    parse,
+    parseEq,
+    parseUnqtList,
+    stringBlock,
+    stringRep,
+    then,
+)
+from prelude.Data.GraphViz.Printing import (
+    DotCode,
+    hcat,
+    printField,
+    printIt,
+    text,
+    toDot,
+    unqtListToDot,
+)
+from prelude.Data.Version import Version
+from prelude.util import field_types
+from prelude.Data.GraphViz.Attributes.Values import (
+    EscString,
+    Point,
+    createPoint,
+    Rect,
+    DPoint,
+    DVal,
+    PVal,
+    GSize,
+    GraphSize,
+    Spline,
+    PointPos,
+    SplinePos,
+    VP,
+    FocusType,
+    XY,
+    NodeFocus,
+    Ratios,
+    AspectRatio,
+    FillRatio,
+    CompressRatio,
+    ExpandRatio,
+    AutoRatio,
+    Number,
+    Int,
+    Dbl,
+    Normalized,
+    IsNormalized,
+    NotNormalized,
+    NormalizedAngle,
+    StrLabel,
+    HtmlLabel,
+    RecordLabel,
+    RecordField,
+    LabelledTarget,
+    PortName,
+    FieldLabel,
+    FlipFields,
+    RecordFields,
+    LSep,
+    LLSep,
+    LayerID,
+    AllLayers,
+    LRInt,
+    LRName,
+    LayerRangeElem,
+    LRID,
+    LRS,
+    LayerRange,
+    LL,
+    LayerList,
+    StyleName,
+    Dashed,
+    Dotted,
+    Solid,
+    Bold,
+    Invisible,
+    Filled,
+    Striped,
+    Wedged,
+    Diagonals,
+    Rounded,
+    Tapered,
+    Radial,
+    DD,
+    SItem,
+    StyleItem,
+    DEConstraints,
+    EdgeConstraints,
+    NoConstraints,
+    HierConstraints,
+    KeepOverlaps,
+    ScaleOverlaps,
+    ScaleXYOverlaps,
+    PrismOverlap,
+    VoronoiOverlap,
+    CompressOverlap,
+    VpscOverlap,
+    IpsepOverlap,
+    DoPack,
+    DontPack,
+    PackMargin,
+    PackNode,
+    PackClust,
+    PackGraph,
+    PackArray,
+    IsCentral,
+    NotCentral,
+    NodeName,
+    StartType,
+    StartStyle,
+    StartSeed,
+    StartStyleSeed,
+    Paths,
+    EdgeType,
+    SplineEdges,
+    LineEdges,
+    NoEdges,
+    PolyLine,
+    Ortho,
+    Curved,
+    CompoundEdge,
+    QuadType,
+    NormalQT,
+    FastQT,
+    NoQT,
+    SVGFontNames,
+    SvgNames,
+    PostScriptNames,
+    FontConfigNames,
+    NodeSize,
+    GrowAsNeeded,
+    SetNodeSize,
+    SetShapeSize,
+    ClusterMode,
+    Local,
+    Global,
+    NoCluster,
+    DirType,
+    Forward,
+    Back,
+    Both,
+    NoDir,
+    ModeType,
+    Major,
+    KK,
+    Hier,
+    IpSep,
+    SpringMode,
+    MaxEnt,
+    ShortPath,
+    SubSet,
+    Circuit,
+    MDS,
+    NotEdgeLabel,
+    CloseToCenter,
+    CloseToOldCenter,
+    RemoveAndStraighten,
+    Order,
+    OutEdges,
+    InEdges,
+    OutputMode,
+    BreadthFirst,
+    NodesFirst,
+    EdgesFirst,
+    Bl,
+    Br,
+    Tl,
+    Tr,
+    Rb,
+    Rt,
+    Lb,
+    Lt,
+    RankType,
+    SameRank,
+    MinRank,
+    SourceRank,
+    MaxRank,
+    SinkRank,
+    FromTop,
+    FromLeft,
+    FromBottom,
+    FromRight,
+    BoxShape,
+    Polygon,
+    Ellipse,
+    Circle,
+    PointShape,
+    Egg,
+    Triangle,
+    PlainText,
+    DiamondShape,
+    Trapezium,
+    Parallelogram,
+    House,
+    Pentagon,
+    Hexagon,
+    Septagon,
+    Octagon,
+    DoubleCircle,
+    DoubleOctagon,
+    TripleOctagon,
+    InvTriangle,
+    InvTrapezium,
+    InvHouse,
+    MDiamond,
+    MSquare,
+    MCircle,
+    Square,
+    Star,
+    Underline,
+    Note,
+    Tab,
+    Folder,
+    Box3D,
+    Component,
+    Promoter,
+    CDS,
+    Terminator,
+    UTR,
+    PrimerSite,
+    RestrictionSite,
+    FivePovOverhang,
+    ThreePovOverhang,
+    NoOverhang,
+    Assembly,
+    Signature,
+    Insulator,
+    Ribosite,
+    RNAStab,
+    ProteaseSite,
+    ProteinStab,
+    RPromoter,
+    RArrow,
+    LArrow,
+    LPromoter,
+    Record,
+    MRecord,
+    SmoothType,
+    NoSmooth,
+    AvgDist,
+    GraphDist,
+    PowerDist,
+    RNG,
+    Spring,
+    TriangleSmooth,
+    STStyle,
+    RegularStyle,
+    SelfStyle,
+    RandomStyle,
+    VerticalPlacement,
+    VTop,
+    VCenter,
+    VBottom,
+    ScaleType,
+    UniformScale,
+    NoScale,
+    FillWidth,
+    FillHeight,
+    FillBoth,
+    Justification,
+    JLeft,
+    JRight,
+    JCenter,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Attributes.Internal import (
+    PN,
+    Compass,
+    CompassPoint,
+    North,
+    NorthEast,
+    East,
+    SouthEast,
+    South,
+    SouthWest,
+    West,
+    NorthWest,
+    CenterPoint,
+    NoCP,
+    PortPos,
+    LabelledPort,
+    compassLookup,
+    parseEdgeBasedPP,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Attributes.Arrows import (
+    ArrowShape,
+    Box,
+    Crow,
+    Diamond,
+    DotArrow,
+    Inv,
+    NoArrow,
+    Normal,
+    Tee,
+    Vee,
+    ArrowFill,
+    OpenArrow,
+    FilledArrow,
+    ArrowSide,
+    LeftSide,
+    RightSide,
+    BothSides,
+    ArrMod,
+    noMods,
+    openMod,
+    AType,
+    ArrowType,
+    normal,
+    eDiamond,
+    openArr,
+    halfOpen,
+    emptyArr,
+    invEmpty,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Internal.Available import (
+    GraphvizCommand,
+    Dot,
+    Neato,
+    TwoPi,
+    Circo,
+    Fdp,
+    Sfdp,
+    Osage,
+    Patchwork,
+)  # NOQA (re-exported)
+
+
+@deriving(Ord, Read)
+union Attribute:
+    """
+    data Attribute = Damping Double | K Double | URL EscString | ...
+    -- where the ones that are only for some of the programs say so. Any
+    --  attribute that isn't here can be an UnknownAttribute.
+    """
+
+    data Damping(value: float):
+        """At least 0.0; Neato only"""
+
+    data K(value: float):
+        """At least 0; Sfdp, Fdp only"""
+
+    data URL(value: str):
+        """Svg, postscript, map only"""
+
+    data Area(value: float):
+        """More than 0; Patchwork only"""
+
+    data ArrowHead(value: AType)
+
+    data ArrowSize(value: float):
+        """At least 0.0"""
+
+    data ArrowTail(value: AType)
+
+    data Background(value: str):
+        """Xdot only"""
+
+    data BoundingBox(value: V.Rect):
+        """Write only"""
+
+    data BgColor(value: C.WC[])
+    data Center(value: bool)
+
+    data ClusterRank(value: V.ClusterMode):
+        """Dot only"""
+
+    data Color(value: C.WC[]):
+        """By default [WC (X11Color Black) Nothing]"""
+
+    data ColorScheme(value: Scheme.ColorScheme)
+    data Comment(value: str)
+
+    data Compound(value: bool):
+        """Dot only"""
+
+    data Concentrate(value: bool)
+
+    data Constraint(value: bool):
+        """Dot only"""
+
+    data Decorate(value: bool)
+
+    data DefaultDist(value: float):
+        """
+        By default 1+(avg. len)*sqrt(abs(V)) (unable to statically define); at least
+        The value of Epsilon.; Neato only, only if Pack DontPack
+        """
+
+    data Dim(value: int):
+        """At least 2; maximum of 10; Sfdp, Fdp, Neato only"""
+
+    data Dimen(value: int):
+        """At least 2; maximum of 10; Sfdp, Fdp, Neato only"""
+
+    data Dir(value: V.DirType):
+        """By default Forward (directed), NoDir (undirected)"""
+
+    data DirEdgeConstraints(value: V.DEConstraints):
+        """Neato only"""
+
+    data Distortion(value: float):
+        """At least -100.0"""
+
+    data DPI(value: float):
+        """Svg, bitmap output only; "resolution" is a synonym"""
+
+    data EdgeURL(value: str):
+        """Svg, map only"""
+
+    data EdgeTarget(value: str):
+        """Svg, map only"""
+
+    data EdgeTooltip(value: str):
+        """Svg, cmap only"""
+
+    data Epsilon(value: float):
+        """By default .0001 * # nodes (mode == KK), .0001 (mode == Major); Neato only"""
+
+    data ESep(value: V.DPoint):
+        """Not Dot"""
+
+    data FillColor(value: C.WC[]):
+        """
+        By default [WC (X11Color LightGray) Nothing] (nodes), [WC (X11Color Black)
+        Nothing] (clusters)
+        """
+
+    data FixedSize(value: V.NodeSize)
+    data FontColor(value: C.Color)
+    data FontName(value: str)
+
+    data FontNames(value: V.SVGFontNames):
+        """Svg only"""
+
+    data FontPath(value: V.Paths):
+        """By default system dependent"""
+
+    data FontSize(value: float):
+        """At least 1.0"""
+
+    data ForceLabels(value: bool):
+        """Only for XLabel attributes"""
+
+    data GradientAngle(value: int)
+
+    data Group(value: str):
+        """Dot only"""
+
+    data HeadURL(value: str):
+        """Svg, map only"""
+
+    data Head_LP(value: V.Point):
+        """Write only"""
+
+    data HeadClip(value: bool)
+    data HeadLabel(value: V.Label)
+    data HeadPort(value: PortPos)
+
+    data HeadTarget(value: str):
+        """Svg, map only"""
+
+    data HeadTooltip(value: str):
+        """Svg, cmap only"""
+
+    data Height(value: float):
+        """At least 0.02"""
+
+    data ID(value: str):
+        """Svg, postscript, map only"""
+
+    data Image(value: str)
+
+    data ImagePath(value: V.Paths):
+        """Printing and parsing is OS-specific"""
+
+    data ImageScale(value: V.ScaleType)
+
+    data InputScale(value: float):
+        """Fdp, Neato only, a value of 0 is equivalent to being 72"""
+
+    data Label(value: V.Label):
+        """By default StrLabel "\\N" (nodes), StrLabel "" (otherwise)"""
+
+    data LabelURL(value: str):
+        """Svg, map only"""
+
+    data LabelScheme(value: V.LabelScheme):
+        """Sfdp only"""
+
+    data LabelAngle(value: float):
+        """At least -180.0"""
+
+    data LabelDistance(value: float):
+        """At least 0.0"""
+
+    data LabelFloat(value: bool)
+    data LabelFontColor(value: C.Color)
+    data LabelFontName(value: str)
+
+    data LabelFontSize(value: float):
+        """At least 1.0"""
+
+    data LabelJust(value: V.Justification)
+
+    data LabelLoc(value: V.VerticalPlacement):
+        """By default VTop (clusters), VBottom (root graphs), VCenter (nodes)"""
+
+    data LabelTarget(value: str):
+        """Svg, map only"""
+
+    data LabelTooltip(value: str):
+        """Svg, cmap only"""
+
+    data Landscape(value: bool)
+    data Layer(value: V.LayerRangeElem[])
+    data LayerListSep(value: V.LLSep)
+    data Layers(value: V.LL)
+    data LayerSelect(value: V.LayerRangeElem[])
+    data LayerSep(value: V.LSep)
+    data Layout(value: GraphvizCommand)
+
+    data Len(value: float):
+        """By default 1.0 (Neato), 0.3 (Fdp); Fdp, Neato only"""
+
+    data Levels(value: int):
+        """At least 0; Sfdp only"""
+
+    data LevelsGap(value: float):
+        """Neato only"""
+
+    data LHead(value: str):
+        """Dot only"""
+
+    data LHeight(value: float):
+        """Write only"""
+
+    data LPos(value: V.Point):
+        """Write only"""
+
+    data LTail(value: str):
+        """Dot only"""
+
+    data LWidth(value: float):
+        """Write only"""
+
+    data Margin(value: V.DPoint):
+        """By default device dependent"""
+
+    data MaxIter(value: int):
+        """
+        By default 100 * # nodes (mode == KK), 200 (mode == Major), 600 (Fdp); Fdp,
+        Neato only
+        """
+
+    data MCLimit(value: float):
+        """Dot only"""
+
+    data MinDist(value: float):
+        """At least 0.0; Circo only"""
+
+    data MinLen(value: int):
+        """At least 0; Dot only"""
+
+    data Mode(value: V.ModeType):
+        """
+        By default Major (actually Spring for Sfdp, but this isnt used as a default
+        in this library); Neato, Sfdp only
+        """
+
+    data Model(value: V.Model):
+        """Neato only"""
+
+    data Mosek(value: bool):
+        """Neato only; requires the Mosek software"""
+
+    data NodeSep(value: float):
+        """At least 0.02"""
+
+    data NoJustify(value: bool)
+
+    data Normalize(value: V.Normalized):
+        """Not Dot"""
+
+    data NoTranslate(value: bool):
+        """Neato only"""
+
+    data Nslimit(value: float):
+        """Dot only"""
+
+    data Nslimit1(value: float):
+        """Dot only"""
+
+    data Ordering(value: V.Order):
+        """Dot only"""
+
+    data Orientation(value: float):
+        """At least 360.0"""
+
+    data OutputOrder(value: V.OutputMode)
+
+    data Overlap(value: V.Overlap):
+        """Not Dot"""
+
+    data OverlapScaling(value: float):
+        """At least -1.0e10; PrismOverlap only"""
+
+    data OverlapShrink(value: bool):
+        """PrismOverlap only"""
+
+    data Pack(value: V.Pack)
+    data PackMode(value: V.PackMode)
+
+    data Pad(value: V.DPoint):
+        """By default DVal 0.0555 (4 points)"""
+
+    data Page(value: V.Point)
+    data PageDir(value: V.PageDir)
+    data PenColor(value: C.Color)
+
+    data PenWidth(value: float):
+        """At least 0.0"""
+
+    data Peripheries(value: int):
+        """By default shape default (nodes), 1 (clusters); at least 0"""
+
+    data Pin(value: bool):
+        """Fdp, Neato only"""
+
+    data Pos(value: V.Pos)
+
+    data QuadTree(value: V.QuadType):
+        """Sfdp only"""
+
+    data Quantum(value: float):
+        """At least 0.0"""
+
+    data Rank(value: V.RankType):
+        """Dot only"""
+
+    data RankDir(value: V.RankDir):
+        """Dot only"""
+
+    data RankSep(value: float[]):
+        """By default [0.5] (Dot), [1.0] (Twopi); at least [0.02]; Twopi, Dot only"""
+
+    data Ratio(value: V.Ratios)
+
+    data Rects(value: V.Rect[]):
+        """Write only"""
+
+    data Regular(value: bool)
+
+    data ReMinCross(value: bool):
+        """Dot only"""
+
+    data RepulsiveForce(value: float):
+        """At least 0.0; Sfdp only"""
+
+    data Root(value: V.Root):
+        """By default NodeName "" (graphs), NotCentral (nodes); Circo, Twopi only"""
+
+    data Rotate(value: int)
+
+    data Rotation(value: float):
+        """Sfdp only"""
+
+    data SameHead(value: str):
+        """Dot only"""
+
+    data SameTail(value: str):
+        """Dot only"""
+
+    data SamplePoints(value: int):
+        """By default 8 (output), 20 (overlap and image maps)"""
+
+    data Scale(value: V.DPoint):
+        """Not Dot (>= 2.38.0 for anything except TwoPi)"""
+
+    data SearchSize(value: int):
+        """Dot only"""
+
+    data Sep(value: V.DPoint):
+        """Not Dot"""
+
+    data Shape(value: V.Shape)
+
+    data ShowBoxes(value: int):
+        """At least 0; Dot only; used for debugging by printing PostScript guide boxes"""
+
+    data Sides(value: int):
+        """At least 0"""
+
+    data Size(value: V.GSize)
+
+    data Skew(value: float):
+        """At least -100.0"""
+
+    data Smoothing(value: V.SmoothType):
+        """Sfdp only"""
+
+    data SortV(value: int):
+        """At least 0"""
+
+    data Splines(value: V.EdgeType):
+        """By default SplineEdges (Dot), LineEdges (other)"""
+
+    data Start(value: V.StartType):
+        """Fdp, Neato only"""
+
+    data Style(value: V.SItem[])
+
+    data StyleSheet(value: str):
+        """Svg only"""
+
+    data TailURL(value: str):
+        """Svg, map only"""
+
+    data Tail_LP(value: V.Point):
+        """Write only"""
+
+    data TailClip(value: bool)
+    data TailLabel(value: V.Label)
+    data TailPort(value: PortPos)
+
+    data TailTarget(value: str):
+        """Svg, map only"""
+
+    data TailTooltip(value: str):
+        """Svg, cmap only"""
+
+    data Target(value: str):
+        """Svg, map only"""
+
+    data Tooltip(value: str):
+        """Svg, cmap only"""
+
+    data TrueColor(value: bool):
+        """Bitmap output only"""
+
+    data Vertices(value: V.Point[]):
+        """Write only"""
+
+    data ViewPort(value: V.VP)
+
+    data VoroMargin(value: float):
+        """At least 0.0; not Dot"""
+
+    data Weight(value: V.Number):
+        """
+        At least Int 0 (Dot), Int 1 (Neato,Fdp,Sfdp); as of Graphviz 2.30: weights
+        for dot need to be Ints
+        """
+
+    data Width(value: float):
+        """At least 0.01"""
+
+    data XDotVersion(value: Version):
+        """Xdot only, equivalent to specifying version of xdot to be used"""
+
+    data XLabel(value: V.Label)
+
+    data XLP(value: V.Point):
+        """Write only"""
+
+    data UnknownAttribute(name: str, value: str)
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(UnknownAttribute(name, value)) = hcat(
+                [toDot(name), text("="), toDot(value)]
+            )
+            case(self) = printField(_INFO[type(self)].name, tuple.__getitem__(self, 0))
+
+        @staticmethod
+        def __listToDot__(attributes: Attribute[]) -> DotCode =
+            unqtListToDot(attributes)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Attribute] = stringBlock.__bind__(_parse_value)
+
+        @staticmethod
+        def __parse__() -> Parse[Attribute] = stringBlock.__bind__(_parse_value)
+
+        @staticmethod
+        def __parseList__() -> Parse[T.List[Attribute]] = parseUnqtList(Attribute)
+
+
+type Attributes = Attribute[]
+type AttributeName = str
+type CustomAttribute = Attribute
+
+
+data _Info(
+    name: str,
+    usedBy: str,
+    also: str? = None,
+    default: T.Any = None,
+    bare: T.Any = None,
+):
+    """
+    What's particular to an attribute: its name in Dot code, and another one
+    that it has; what it's for, out of Graphs, Subgraphs, Clusters, Nodes, and
+    Edges; its value if it isn't given; and its value if only its name is.
+    """
+
+
+_INFO: T.Mapping[type, _Info] = {
+    Damping: _Info("Damping", "G", default=0.99),
+    K: _Info("K", "GC", default=0.3),
+    URL: _Info("URL", "GCNE", also="href", default=""),
+    Area: _Info("area", "CN", default=1.0),
+    ArrowHead: _Info("arrowhead", "E", default=normal),
+    ArrowSize: _Info("arrowsize", "E", default=1.0),
+    ArrowTail: _Info("arrowtail", "E", default=normal),
+    Background: _Info("_background", "G", default=""),
+    BoundingBox: _Info("bb", "G"),
+    BgColor: _Info("bgcolor", "GC", default=[]),
+    Center: _Info("center", "G", default=False, bare=True),
+    ClusterRank: _Info("clusterrank", "G", default=V.Local()),
+    Color: _Info("color", "CNE", default=[C.toWC(C.X11Color(Black))]),
+    ColorScheme: _Info("colorscheme", "GCNE", default=Scheme.X11()),
+    Comment: _Info("comment", "GNE", default=""),
+    Compound: _Info("compound", "G", default=False, bare=True),
+    Concentrate: _Info("concentrate", "G", default=False, bare=True),
+    Constraint: _Info("constraint", "E", default=True, bare=True),
+    Decorate: _Info("decorate", "E", default=False, bare=True),
+    DefaultDist: _Info("defaultdist", "G"),
+    Dim: _Info("dim", "G", default=2),
+    Dimen: _Info("dimen", "G", default=2),
+    Dir: _Info("dir", "E"),
+    DirEdgeConstraints: _Info(
+        "diredgeconstraints", "G", default=V.NoConstraints(), bare=V.EdgeConstraints()
+    ),
+    Distortion: _Info("distortion", "N", default=0.0),
+    DPI: _Info("dpi", "G", also="resolution", default=96.0),
+    EdgeURL: _Info("edgeURL", "E", also="edgehref", default=""),
+    EdgeTarget: _Info("edgetarget", "E"),
+    EdgeTooltip: _Info("edgetooltip", "E", default=""),
+    Epsilon: _Info("epsilon", "G"),
+    ESep: _Info("esep", "G", default=V.DVal(3.0)),
+    FillColor: _Info("fillcolor", "CNE", default=[C.toWC(C.X11Color(Black))]),
+    FixedSize: _Info("fixedsize", "N", default=V.GrowAsNeeded(), bare=V.SetNodeSize()),
+    FontColor: _Info("fontcolor", "GCNE", default=C.X11Color(Black)),
+    FontName: _Info("fontname", "GCNE", default="Times-Roman"),
+    FontNames: _Info("fontnames", "G", default=V.SvgNames()),
+    FontPath: _Info("fontpath", "G"),
+    FontSize: _Info("fontsize", "GCNE", default=14.0),
+    ForceLabels: _Info("forcelabels", "G", default=True, bare=True),
+    GradientAngle: _Info("gradientangle", "GCN", default=0),
+    Group: _Info("group", "N", default=""),
+    HeadURL: _Info("headURL", "E", also="headhref", default=""),
+    Head_LP: _Info("head_lp", "E"),
+    HeadClip: _Info("headclip", "E", default=True, bare=True),
+    HeadLabel: _Info("headlabel", "E", default=V.StrLabel("")),
+    HeadPort: _Info("headport", "E", default=CompassPoint(CenterPoint())),
+    HeadTarget: _Info("headtarget", "E", default=""),
+    HeadTooltip: _Info("headtooltip", "E", default=""),
+    Height: _Info("height", "N", default=0.5),
+    ID: _Info("id", "GNE", default=""),
+    Image: _Info("image", "N", default=""),
+    ImagePath: _Info("imagepath", "G", default=V.Paths([])),
+    ImageScale: _Info("imagescale", "N", default=V.NoScale(), bare=V.UniformScale()),
+    InputScale: _Info("inputscale", "N"),
+    Label: _Info("label", "GCNE", default=V.StrLabel("")),
+    LabelURL: _Info("labelURL", "E", also="labelhref", default=""),
+    LabelScheme: _Info("label_scheme", "G", default=V.NotEdgeLabel()),
+    LabelAngle: _Info("labelangle", "E", default=-25.0),
+    LabelDistance: _Info("labeldistance", "E", default=1.0),
+    LabelFloat: _Info("labelfloat", "E", default=False, bare=True),
+    LabelFontColor: _Info("labelfontcolor", "E", default=C.X11Color(Black)),
+    LabelFontName: _Info("labelfontname", "E", default="Times-Roman"),
+    LabelFontSize: _Info("labelfontsize", "E", default=14.0),
+    LabelJust: _Info("labeljust", "GC", default=V.JCenter()),
+    LabelLoc: _Info("labelloc", "GCN", default=V.VTop()),
+    LabelTarget: _Info("labeltarget", "E", default=""),
+    LabelTooltip: _Info("labeltooltip", "E", default=""),
+    Landscape: _Info("landscape", "G", default=False, bare=True),
+    Layer: _Info("layer", "CNE", default=[]),
+    LayerListSep: _Info("layerlistsep", "G", default=V.LLSep(",")),
+    Layers: _Info("layers", "G", default=V.LL([])),
+    LayerSelect: _Info("layerselect", "G", default=[]),
+    LayerSep: _Info("layersep", "G", default=V.LSep(" :\t")),
+    Layout: _Info("layout", "G"),
+    Len: _Info("len", "E"),
+    Levels: _Info("levels", "G", default=maxsize),
+    LevelsGap: _Info("levelsgap", "G", default=0.0),
+    LHead: _Info("lhead", "E", default=""),
+    LHeight: _Info("LHeight", "GC"),
+    LPos: _Info("lp", "GCE"),
+    LTail: _Info("ltail", "E", default=""),
+    LWidth: _Info("lwidth", "GC"),
+    Margin: _Info("margin", "GCN"),
+    MaxIter: _Info("maxiter", "G"),
+    MCLimit: _Info("mclimit", "G", default=1.0),
+    MinDist: _Info("mindist", "G", default=1.0),
+    MinLen: _Info("minlen", "E", default=1),
+    Mode: _Info("mode", "G", default=V.Major()),
+    Model: _Info("model", "G", default=V.ShortPath()),
+    Mosek: _Info("mosek", "G", default=False, bare=True),
+    NodeSep: _Info("nodesep", "G", default=0.25),
+    NoJustify: _Info("nojustify", "GCNE", default=False, bare=True),
+    Normalize: _Info("normalize", "G", default=V.NotNormalized(), bare=V.IsNormalized()),
+    NoTranslate: _Info("notranslate", "G", default=False, bare=True),
+    Nslimit: _Info("nslimit", "G"),
+    Nslimit1: _Info("nslimit1", "G"),
+    Ordering: _Info("ordering", "GN"),
+    Orientation: _Info("orientation", "N", default=0.0),
+    OutputOrder: _Info("outputorder", "G", default=V.BreadthFirst()),
+    Overlap: _Info("overlap", "G", default=V.KeepOverlaps(), bare=V.KeepOverlaps()),
+    OverlapScaling: _Info("overlap_scaling", "G", default=-4.0),
+    OverlapShrink: _Info("overlap_shrink", "G", default=True, bare=True),
+    Pack: _Info("pack", "G", default=V.DontPack(), bare=V.DoPack()),
+    PackMode: _Info("packmode", "G", default=V.PackNode()),
+    Pad: _Info("pad", "G", default=V.DVal(0.0555)),
+    Page: _Info("page", "G"),
+    PageDir: _Info("pagedir", "G", default=V.Bl()),
+    PenColor: _Info("pencolor", "C", default=C.X11Color(Black)),
+    PenWidth: _Info("penwidth", "CNE", default=1.0),
+    Peripheries: _Info("peripheries", "CN", default=1),
+    Pin: _Info("pin", "N", default=False, bare=True),
+    Pos: _Info("pos", "NE"),
+    QuadTree: _Info("quadtree", "G", default=V.NormalQT(), bare=V.NormalQT()),
+    Quantum: _Info("quantum", "G", default=0.0),
+    Rank: _Info("rank", "SC"),
+    RankDir: _Info("rankdir", "G", default=V.FromTop()),
+    RankSep: _Info("ranksep", "G"),
+    Ratio: _Info("ratio", "G"),
+    Rects: _Info("rects", "N"),
+    Regular: _Info("regular", "N", default=False, bare=True),
+    ReMinCross: _Info("remincross", "G", default=False, bare=True),
+    RepulsiveForce: _Info("repulsiveforce", "G", default=1.0),
+    Root: _Info("root", "GN", default=V.NodeName(""), bare=V.IsCentral()),
+    Rotate: _Info("rotate", "G", default=0),
+    Rotation: _Info("rotation", "G", default=0.0),
+    SameHead: _Info("samehead", "E", default=""),
+    SameTail: _Info("sametail", "E", default=""),
+    SamplePoints: _Info("samplepoints", "N"),
+    Scale: _Info("scale", "G"),
+    SearchSize: _Info("searchsize", "G", default=30),
+    Sep: _Info("sep", "G", default=V.DVal(4.0)),
+    Shape: _Info("shape", "N", default=V.Ellipse()),
+    ShowBoxes: _Info("showboxes", "GNE", default=0),
+    Sides: _Info("sides", "N", default=4),
+    Size: _Info("size", "G"),
+    Skew: _Info("skew", "N", default=0.0),
+    Smoothing: _Info("smoothing", "G", default=V.NoSmooth()),
+    SortV: _Info("sortv", "GCN", default=0),
+    Splines: _Info("splines", "G", bare=V.SplineEdges()),
+    Start: _Info("start", "G"),
+    Style: _Info("style", "GCNE"),
+    StyleSheet: _Info("stylesheet", "G", default=""),
+    TailURL: _Info("tailURL", "E", also="tailhref", default=""),
+    Tail_LP: _Info("tail_lp", "E"),
+    TailClip: _Info("tailclip", "E", default=True, bare=True),
+    TailLabel: _Info("taillabel", "E", default=V.StrLabel("")),
+    TailPort: _Info("tailport", "E", default=CompassPoint(CenterPoint())),
+    TailTarget: _Info("tailtarget", "E", default=""),
+    TailTooltip: _Info("tailtooltip", "E", default=""),
+    Target: _Info("target", "GCNE", default=""),
+    Tooltip: _Info("tooltip", "CNE", default=""),
+    TrueColor: _Info("truecolor", "G", bare=True),
+    Vertices: _Info("vertices", "N"),
+    ViewPort: _Info("viewport", "G"),
+    VoroMargin: _Info("voro_margin", "G", default=0.05),
+    Weight: _Info("weight", "E", default=V.Int(1)),
+    Width: _Info("width", "N", default=0.75),
+    XDotVersion: _Info("xdotversion", "G"),
+    XLabel: _Info("xlabel", "NE", default=V.StrLabel("")),
+    XLP: _Info("xlp", "NE"),
+}
+
+_BY_NAME: T.Mapping[str, type] = {
+    name.lower(): con
+    for con, info in _INFO.items()
+    for name in (info.name, info.also)
+    if name is not None
+}
+
+
+# Parsing:
+
+
+@memoize(None)
+def _parse_value(name: str) -> Parse[Attribute]:
+    """The rest of an attribute with this name."""
+    con = _BY_NAME.get(name.lower())
+    unknown = _after_equals(name, parse(str).__fmap__(UnknownAttribute$(name)))
+    if con is None:
+        return unknown
+    info = _INFO[con]
+    value = parse(field_types(con)["value"])
+    given = _after_equals(
+        name,
+        (
+            value
+            if info.default is None
+            else value.onFail(stringRep(info.default, '""'))
+        ).__fmap__(con),
+    )
+    # a wrong value is only parsed as an unknown attribute when we're liberal
+    return (
+        given
+        if info.bare is None
+        else given.onFail(_no_more_name.__fmap__(_ => con(info.bare)))
+    ).onFail(unknown)
+
+
+_no_more_name = matching(f"(?![{NAME_REST}])", "the end of a name")
+
+
+@do
+async def _after_equals(name: str, p: Parse[Attribute]) -> Parse[Attribute]:
+    """
+    The value after an =, which has to be one that this attribute can have,
+    unless we're parsing liberally.
+    """
+    strict = await getsGS(.parseStrictly)
+    explain = (f"Unable to parse key=value with key of {name}\n\t"+.)
+    return then(parseEq, p.adjustErrBad(explain) if strict else p.adjustErr(explain))
+
+
+# Questions about attributes:
+
+
+def _used_by(kind: str, attribute: Attribute) -> bool =
+    attribute `isinstance` UnknownAttribute or kind in _INFO[type(attribute)].usedBy
+
+
+def usedByGraphs(attribute: Attribute) -> bool =
+    """
+    usedByGraphs :: Attribute -> Bool
+    """
+    _used_by("G", attribute)
+
+
+def usedByClusters(attribute: Attribute) -> bool =
+    """
+    usedByClusters :: Attribute -> Bool
+    """
+    _used_by("C", attribute)
+
+
+def usedBySubGraphs(attribute: Attribute) -> bool =
+    """
+    usedBySubGraphs :: Attribute -> Bool
+    -- those that aren't clusters
+    """
+    _used_by("S", attribute)
+
+
+def usedByNodes(attribute: Attribute) -> bool =
+    """
+    usedByNodes :: Attribute -> Bool
+    """
+    _used_by("N", attribute)
+
+
+def usedByEdges(attribute: Attribute) -> bool =
+    """
+    usedByEdges :: Attribute -> Bool
+    """
+    _used_by("E", attribute)
+
+
+def attributeKey(attribute: Attribute) -> type | str =
+    """What's the same for attributes that set the same thing."""
+    match attribute:
+        case UnknownAttribute(name, _) = name
+        case _ = type(attribute)
+
+
+def sameAttribute(a: Attribute, b: Attribute) -> bool =
+    """
+    sameAttribute :: Attribute -> Attribute -> Bool
+    -- whether they set the same thing, maybe to different values
+    """
+    attributeKey(a) == attributeKey(b)
+
+
+case def defaultAttributeValue:
+    """
+    defaultAttributeValue :: Attribute -> Maybe Attribute
+    -- the attribute with the value that it has if it isn't given, if there is one
+    """
+    type(attribute: Attribute) -> Maybe[Attribute]
+    case(UnknownAttribute(_, _)) = Nothing()
+    case(attribute) =
+        nothing if value is None else Just(type(attribute)(value)) where:  # type: ignore
+            value = _INFO[type(attribute)].default
+
+
+def validUnknown(name: str) -> bool =
+    """
+    validUnknown :: AttributeName -> Bool
+    -- whether an UnknownAttribute can have this name
+    """
+    isIDString(name) and name.lower() not in _KNOWN
+
+
+_KNOWN = keywords | frozenset(_BY_NAME) | {"charset"}
+
+
+def rmUnwantedAttributes(attributes: Attribute$[]) -> T.List[Attribute] =
+    """
+    rmUnwantedAttributes :: Attributes -> Attributes
+    -- without color schemes, and what has its default value
+    """
+    [
+        attribute
+        for attribute in attributes
+        if not attribute `isinstance` ColorScheme
+        and defaultAttributeValue(attribute) != Just(attribute)
+    ]
+
+
+# Custom attributes:
+
+
+def customAttribute(name: str, value: str) -> CustomAttribute =
+    """
+    customAttribute :: AttributeName -> Text -> CustomAttribute
+    -- one that Graphviz ignores, but other programs might not
+    """
+    UnknownAttribute(name, value)
+
+
+def isCustom(attribute: Attribute) -> bool =
+    """
+    isCustom :: Attribute -> Bool
+    """
+    attribute `isinstance` UnknownAttribute
+
+
+def isSpecifiedCustom(name: str, attribute: Attribute) -> bool =
+    """
+    isSpecifiedCustom :: AttributeName -> Attribute -> Bool
+    """
+    attribute `isinstance` UnknownAttribute and attribute.name == name
+
+
+case def customValue:
+    """
+    customValue :: CustomAttribute -> Text
+    -- raises NotCustomAttr for any other attribute, as customName does
+    """
+    type(attribute: Attribute) -> str
+    case(UnknownAttribute(_, value)) = value
+    case(attribute):
+        raise NotCustomAttr(printIt(attribute))
+
+
+case def customName:
+    """
+    customName :: CustomAttribute -> AttributeName
+    """
+    type(attribute: Attribute) -> str
+    case(UnknownAttribute(name, _)) = name
+    case(attribute):
+        raise NotCustomAttr(printIt(attribute))
+
+
+def findCustoms(attributes: Attribute$[]) -> (T.List[Attribute]; T.List[Attribute]) =
+    """
+    findCustoms :: Attributes -> ([CustomAttribute], Attributes)
+    """
+    (found[True], found[False]) where:
+        found = collectby(isCustom, attributes)
+
+
+def findSpecifiedCustom(
+    name: str,
+    attributes: Attribute[],
+) -> Maybe[(Attribute; T.List[Attribute])] =
+    """
+    findSpecifiedCustom :: AttributeName -> Attributes -> Maybe (CustomAttribute, Attributes)
+    -- the first with this name, and the rest
+    """
+    match [i for i, a in enumerate(attributes) if isSpecifiedCustom(name, a)][:1]:
+        case [i] = Just((attributes[i], [*attributes[:i], *attributes[i + 1 :]]))
+        case _ = Nothing()
+
+
+def deleteCustomAttributes(attributes: Attribute$[]) -> T.List[Attribute] =
+    """
+    deleteCustomAttributes :: Attributes -> Attributes
+    """
+    [attribute for attribute in attributes if not isCustom(attribute)]
+
+
+def deleteSpecifiedCustom(name: str, attributes: Attribute$[]) -> T.List[Attribute] =
+    """
+    deleteSpecifiedCustom :: AttributeName -> Attributes -> Attributes
+    """
+    [attribute for attribute in attributes if not isSpecifiedCustom(name, attribute)]
+
+
+#: how many attributes come before one with this key in the definition of Attribute
+_POSITIONS: T.Mapping[T.Any, int] = {
+    con: i for i, con in enumerate(constructors_of(Attribute))
+}
+
+
+def attributeOrder(attribute: Attribute) -> (int; str) =
+    """What attributes that don't set the same thing are sorted by."""
+    match attribute:
+        case UnknownAttribute(name, _) = (len(_POSITIONS), name)
+        case _ = (_POSITIONS[type(attribute)], "")
+
+
+__all__ = [
+    "Attribute",
+    "Damping",
+    "K",
+    "URL",
+    "Area",
+    "ArrowHead",
+    "ArrowSize",
+    "ArrowTail",
+    "Background",
+    "BoundingBox",
+    "BgColor",
+    "Center",
+    "ClusterRank",
+    "Color",
+    "ColorScheme",
+    "Comment",
+    "Compound",
+    "Concentrate",
+    "Constraint",
+    "Decorate",
+    "DefaultDist",
+    "Dim",
+    "Dimen",
+    "Dir",
+    "DirEdgeConstraints",
+    "Distortion",
+    "DPI",
+    "EdgeURL",
+    "EdgeTarget",
+    "EdgeTooltip",
+    "Epsilon",
+    "ESep",
+    "FillColor",
+    "FixedSize",
+    "FontColor",
+    "FontName",
+    "FontNames",
+    "FontPath",
+    "FontSize",
+    "ForceLabels",
+    "GradientAngle",
+    "Group",
+    "HeadURL",
+    "Head_LP",
+    "HeadClip",
+    "HeadLabel",
+    "HeadPort",
+    "HeadTarget",
+    "HeadTooltip",
+    "Height",
+    "ID",
+    "Image",
+    "ImagePath",
+    "ImageScale",
+    "InputScale",
+    "Label",
+    "LabelURL",
+    "LabelScheme",
+    "LabelAngle",
+    "LabelDistance",
+    "LabelFloat",
+    "LabelFontColor",
+    "LabelFontName",
+    "LabelFontSize",
+    "LabelJust",
+    "LabelLoc",
+    "LabelTarget",
+    "LabelTooltip",
+    "Landscape",
+    "Layer",
+    "LayerListSep",
+    "Layers",
+    "LayerSelect",
+    "LayerSep",
+    "Layout",
+    "Len",
+    "Levels",
+    "LevelsGap",
+    "LHead",
+    "LHeight",
+    "LPos",
+    "LTail",
+    "LWidth",
+    "Margin",
+    "MaxIter",
+    "MCLimit",
+    "MinDist",
+    "MinLen",
+    "Mode",
+    "Model",
+    "Mosek",
+    "NodeSep",
+    "NoJustify",
+    "Normalize",
+    "NoTranslate",
+    "Nslimit",
+    "Nslimit1",
+    "Ordering",
+    "Orientation",
+    "OutputOrder",
+    "Overlap",
+    "OverlapScaling",
+    "OverlapShrink",
+    "Pack",
+    "PackMode",
+    "Pad",
+    "Page",
+    "PageDir",
+    "PenColor",
+    "PenWidth",
+    "Peripheries",
+    "Pin",
+    "Pos",
+    "QuadTree",
+    "Quantum",
+    "Rank",
+    "RankDir",
+    "RankSep",
+    "Ratio",
+    "Rects",
+    "Regular",
+    "ReMinCross",
+    "RepulsiveForce",
+    "Root",
+    "Rotate",
+    "Rotation",
+    "SameHead",
+    "SameTail",
+    "SamplePoints",
+    "Scale",
+    "SearchSize",
+    "Sep",
+    "Shape",
+    "ShowBoxes",
+    "Sides",
+    "Size",
+    "Skew",
+    "Smoothing",
+    "SortV",
+    "Splines",
+    "Start",
+    "Style",
+    "StyleSheet",
+    "TailURL",
+    "Tail_LP",
+    "TailClip",
+    "TailLabel",
+    "TailPort",
+    "TailTarget",
+    "TailTooltip",
+    "Target",
+    "Tooltip",
+    "TrueColor",
+    "Vertices",
+    "ViewPort",
+    "VoroMargin",
+    "Weight",
+    "Width",
+    "XDotVersion",
+    "XLabel",
+    "XLP",
+    "UnknownAttribute",
+    "Attributes",
+    "AttributeName",
+    "CustomAttribute",
+    "usedByGraphs",
+    "usedByClusters",
+    "usedBySubGraphs",
+    "usedByNodes",
+    "usedByEdges",
+    "attributeKey",
+    "sameAttribute",
+    "defaultAttributeValue",
+    "validUnknown",
+    "rmUnwantedAttributes",
+    "customAttribute",
+    "isCustom",
+    "isSpecifiedCustom",
+    "customValue",
+    "customName",
+    "findCustoms",
+    "findSpecifiedCustom",
+    "deleteCustomAttributes",
+    "deleteSpecifiedCustom",
+    "attributeOrder",
+    "EscString",
+    "Point",
+    "createPoint",
+    "Rect",
+    "DPoint",
+    "DVal",
+    "PVal",
+    "GSize",
+    "GraphSize",
+    "Spline",
+    "PointPos",
+    "SplinePos",
+    "VP",
+    "FocusType",
+    "XY",
+    "NodeFocus",
+    "Ratios",
+    "AspectRatio",
+    "FillRatio",
+    "CompressRatio",
+    "ExpandRatio",
+    "AutoRatio",
+    "Number",
+    "Int",
+    "Dbl",
+    "Normalized",
+    "IsNormalized",
+    "NotNormalized",
+    "NormalizedAngle",
+    "StrLabel",
+    "HtmlLabel",
+    "RecordLabel",
+    "RecordField",
+    "LabelledTarget",
+    "PortName",
+    "FieldLabel",
+    "FlipFields",
+    "RecordFields",
+    "LSep",
+    "LLSep",
+    "LayerID",
+    "AllLayers",
+    "LRInt",
+    "LRName",
+    "LayerRangeElem",
+    "LRID",
+    "LRS",
+    "LayerRange",
+    "LL",
+    "LayerList",
+    "StyleName",
+    "Dashed",
+    "Dotted",
+    "Solid",
+    "Bold",
+    "Invisible",
+    "Filled",
+    "Striped",
+    "Wedged",
+    "Diagonals",
+    "Rounded",
+    "Tapered",
+    "Radial",
+    "DD",
+    "SItem",
+    "StyleItem",
+    "DEConstraints",
+    "EdgeConstraints",
+    "NoConstraints",
+    "HierConstraints",
+    "KeepOverlaps",
+    "ScaleOverlaps",
+    "ScaleXYOverlaps",
+    "PrismOverlap",
+    "VoronoiOverlap",
+    "CompressOverlap",
+    "VpscOverlap",
+    "IpsepOverlap",
+    "DoPack",
+    "DontPack",
+    "PackMargin",
+    "PackNode",
+    "PackClust",
+    "PackGraph",
+    "PackArray",
+    "IsCentral",
+    "NotCentral",
+    "NodeName",
+    "StartType",
+    "StartStyle",
+    "StartSeed",
+    "StartStyleSeed",
+    "Paths",
+    "EdgeType",
+    "SplineEdges",
+    "LineEdges",
+    "NoEdges",
+    "PolyLine",
+    "Ortho",
+    "Curved",
+    "CompoundEdge",
+    "QuadType",
+    "NormalQT",
+    "FastQT",
+    "NoQT",
+    "SVGFontNames",
+    "SvgNames",
+    "PostScriptNames",
+    "FontConfigNames",
+    "NodeSize",
+    "GrowAsNeeded",
+    "SetNodeSize",
+    "SetShapeSize",
+    "ClusterMode",
+    "Local",
+    "Global",
+    "NoCluster",
+    "DirType",
+    "Forward",
+    "Back",
+    "Both",
+    "NoDir",
+    "ModeType",
+    "Major",
+    "KK",
+    "Hier",
+    "IpSep",
+    "SpringMode",
+    "MaxEnt",
+    "ShortPath",
+    "SubSet",
+    "Circuit",
+    "MDS",
+    "NotEdgeLabel",
+    "CloseToCenter",
+    "CloseToOldCenter",
+    "RemoveAndStraighten",
+    "Order",
+    "OutEdges",
+    "InEdges",
+    "OutputMode",
+    "BreadthFirst",
+    "NodesFirst",
+    "EdgesFirst",
+    "Bl",
+    "Br",
+    "Tl",
+    "Tr",
+    "Rb",
+    "Rt",
+    "Lb",
+    "Lt",
+    "RankType",
+    "SameRank",
+    "MinRank",
+    "SourceRank",
+    "MaxRank",
+    "SinkRank",
+    "FromTop",
+    "FromLeft",
+    "FromBottom",
+    "FromRight",
+    "BoxShape",
+    "Polygon",
+    "Ellipse",
+    "Circle",
+    "PointShape",
+    "Egg",
+    "Triangle",
+    "PlainText",
+    "DiamondShape",
+    "Trapezium",
+    "Parallelogram",
+    "House",
+    "Pentagon",
+    "Hexagon",
+    "Septagon",
+    "Octagon",
+    "DoubleCircle",
+    "DoubleOctagon",
+    "TripleOctagon",
+    "InvTriangle",
+    "InvTrapezium",
+    "InvHouse",
+    "MDiamond",
+    "MSquare",
+    "MCircle",
+    "Square",
+    "Star",
+    "Underline",
+    "Note",
+    "Tab",
+    "Folder",
+    "Box3D",
+    "Component",
+    "Promoter",
+    "CDS",
+    "Terminator",
+    "UTR",
+    "PrimerSite",
+    "RestrictionSite",
+    "FivePovOverhang",
+    "ThreePovOverhang",
+    "NoOverhang",
+    "Assembly",
+    "Signature",
+    "Insulator",
+    "Ribosite",
+    "RNAStab",
+    "ProteaseSite",
+    "ProteinStab",
+    "RPromoter",
+    "RArrow",
+    "LArrow",
+    "LPromoter",
+    "Record",
+    "MRecord",
+    "SmoothType",
+    "NoSmooth",
+    "AvgDist",
+    "GraphDist",
+    "PowerDist",
+    "RNG",
+    "Spring",
+    "TriangleSmooth",
+    "STStyle",
+    "RegularStyle",
+    "SelfStyle",
+    "RandomStyle",
+    "VerticalPlacement",
+    "VTop",
+    "VCenter",
+    "VBottom",
+    "ScaleType",
+    "UniformScale",
+    "NoScale",
+    "FillWidth",
+    "FillHeight",
+    "FillBoth",
+    "Justification",
+    "JLeft",
+    "JRight",
+    "JCenter",
+    "PN",
+    "Compass",
+    "CompassPoint",
+    "North",
+    "NorthEast",
+    "East",
+    "SouthEast",
+    "South",
+    "SouthWest",
+    "West",
+    "NorthWest",
+    "CenterPoint",
+    "NoCP",
+    "PortPos",
+    "LabelledPort",
+    "compassLookup",
+    "parseEdgeBasedPP",
+    "ArrowShape",
+    "Box",
+    "Crow",
+    "Diamond",
+    "DotArrow",
+    "Inv",
+    "NoArrow",
+    "Normal",
+    "Tee",
+    "Vee",
+    "ArrowFill",
+    "OpenArrow",
+    "FilledArrow",
+    "ArrowSide",
+    "LeftSide",
+    "RightSide",
+    "BothSides",
+    "ArrMod",
+    "noMods",
+    "openMod",
+    "AType",
+    "ArrowType",
+    "normal",
+    "eDiamond",
+    "openArr",
+    "halfOpen",
+    "emptyArr",
+    "invEmpty",
+    "GraphvizCommand",
+    "Dot",
+    "Neato",
+    "TwoPi",
+    "Circo",
+    "Fdp",
+    "Sfdp",
+    "Osage",
+    "Patchwork",
+]

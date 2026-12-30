@@ -1,0 +1,598 @@
+"""Tests for the Data.GraphViz modules (the graphviz package), with its own properties."""
+
+import shutil
+import typing as T
+
+import pytest
+
+from prelude import read, show
+from prelude.base.classes import liftA2
+from prelude.base.do_notation import \do
+from prelude.base.io import unIO
+from prelude.base.types import Just, Nothing, Unit
+from prelude.Control.Monad import mapM_
+from prelude.Data.Graph.Inductive.Graph import (
+    edges,
+    emap,
+    labEdges,
+    labNodes,
+    mkGraph,
+    nmap,
+    nodes,
+)
+from prelude.Data.GraphViz import (
+    quitWithoutGraphviz,
+    C,
+    Circle,
+    Circo,
+    DotEdge,
+    DotNode,
+    GraphAttrs,
+    MDiamond,
+    N,
+    Num,
+    Png,
+    Record,
+    Str,
+    Svg,
+    XDot,
+    addExtension,
+    color,
+    defaultParams,
+    dotizeGraph,
+    dotToGraph,
+    edgeInformation,
+    edgeInformationClean,
+    filled,
+    fromCanonical,
+    graphEdges,
+    graphIsDirected,
+    graphNodes,
+    graphStructureInformation,
+    graphToDot,
+    isGraphvizInstalled,
+    nodeInformation,
+    nodeInformationClean,
+    nonClusteredParams,
+    parseDotGraph,
+    parseDotGraphLiberally,
+    printDotGraph,
+    quickParams,
+    runGraphviz,
+    runGraphvizCommand,
+    setDirectedness,
+    shape,
+    style,
+    textLabel,
+    toLabel,
+    unAnonymise,
+)
+from prelude.Data.GraphViz.Algorithms import (
+    canonicalise,
+    canonicaliseOptions,
+    transitiveReduction,
+    transitiveReductionOptions,
+)
+from prelude.Data.GraphViz.Attributes import HTML
+from prelude.Data.GraphViz.Attributes import Complete as A
+from prelude.Data.GraphViz.Attributes import Values as V
+from prelude.Data.GraphViz.Attributes.Colors import X11
+from prelude.Data.GraphViz.Attributes.Internal import PN, LabelledPort, North
+from prelude.Data.GraphViz.Commands.IO import (
+    hGetStrict,
+    readDotFile,
+    runCommand,
+    toUTF8,
+    writeDotFile,
+)
+from prelude.Data.GraphViz.Exception import GVProgramExc, NotDotCode, NotUTF8Dot
+from prelude.Data.GraphViz.Parsing import parseIt_
+from prelude.Data.GraphViz.PreProcessing import preProcess
+from prelude.Data.GraphViz.Printing import printIt
+from prelude.Data.GraphViz.Types import Canonical, Generalised, Graph, Monadic
+from prelude.Data.GraphViz.Types.Monadic import operator -->
+from prelude.Data.Maybe import fromJust
+from prelude.Data.Version import Version
+from prelude.tests.graphviz_helpers import (
+    by_constructor,
+    canonical_graph,
+    generalised_graph,
+    html_label,
+    options,
+)
+from prelude.tests.helpers import raised
+from prelude.Test.QuickCheck import (
+    Gen,
+    arbitrary,
+    forAll,
+    isSuccess,
+    quickCheckResult,
+)
+
+
+def _holds(gen: T.Any, pred: T.Any -> T.Any) -> bool =
+    isSuccess(unIO(quickCheckResult(forAll(gen, pred))))
+
+
+def _round_trips(tp: T.Any, x: T.Any) -> bool = parseIt_(tp, printIt(x)) == x
+
+
+@pytest.mark.parametrize("con", by_constructor, ids=con => con.__name__)
+def test_attributes(con: T.Any) -> None:
+    assert _holds(by_constructor[con], a => _round_trips(A.Attribute, a))
+
+
+def test_html_labels() -> None:
+    assert _holds(html_label, _round_trips$(HTML.Label))
+
+
+# Graphs:
+
+
+_KINDS = (Canonical.DotGraph, Generalised.DotGraph, Graph.DotGraph)
+
+
+@pytest.mark.parametrize("gen", [canonical_graph, generalised_graph])
+def test_graphs(gen: T.Any) -> None:
+    kind = Canonical.DotGraph if gen is canonical_graph else Generalised.DotGraph
+    assert _holds(gen, graph => parseDotGraph(type kind[int], printDotGraph(graph)) == graph)  # type: ignore
+    assert _holds(gen, graph => preProcess(printDotGraph(graph)) == printDotGraph(graph))
+
+
+def test_generalising_keeps_code() -> None:
+    assert _holds(
+        canonical_graph,
+        graph => printDotGraph(
+            fromCanonical(Generalised.DotGraph, graph)
+        ) == printDotGraph(graph),
+    )
+
+
+def test_indexed_graphs() -> None:
+    assert _holds(
+        canonical_graph.__fmap__(Graph.fromDotRepr),
+        graph => parseDotGraph(type Graph.DotGraph[int], printDotGraph(graph)) == graph,
+    )
+
+
+_configured: Gen[T.Any] = liftA2((,), options, canonical_graph)
+
+
+def test_canonicalising_twice() -> None:
+    def right(given: T.Any) -> bool =
+        canonicaliseOptions(opts, once) == once where:
+            opts, graph = given
+            once = canonicaliseOptions(opts, graph)
+
+    assert _holds(_configured, right)
+
+
+def test_canonicalising_keeps_nodes_and_edges() -> None:
+    def right(given: T.Any) -> bool = (
+        nodeInformationClean(True, graph) == nodeInformationClean(True, after)
+        and _sorted_edges(graph) == _sorted_edges(after)
+    ) where:
+        opts, graph = given
+        after = canonicaliseOptions(opts, graph)
+
+    assert _holds(_configured, right)
+
+
+def _sorted_edges(graph: T.Any) -> T.List[str] =
+    sorted(map(show, edgeInformationClean(True, graph)))
+
+
+def test_transitive_reduction() -> None:
+    def right(given: T.Any) -> bool = (
+        transitiveReductionOptions(opts, once) == once
+        and nodeInformationClean(True, graph) == nodeInformationClean(True, once)
+    ) where:
+        opts, graph = given
+        once = transitiveReductionOptions(opts, graph)
+
+    assert _holds(_configured, right)
+
+
+_fgl: Gen[T.Any] = (
+    arbitrary(type (int; int; int)[])
+    .__fmap__(es => [(a % 7, b % 7, c) for a, b, c in es])
+    .__fmap__(es => mkGraph([(n, str(n)) for n in range(7)], es))
+)
+
+
+@pytest.mark.parametrize("kind", _KINDS, ids=["Canonical", "Generalised", "Graph"])
+def test_everything_is_found(kind: T.Any) -> None:
+    def right(g: T.Any) -> bool:
+        directed = fromCanonical(kind, graphToDot(nonClusteredParams, g))
+        graph = fromCanonical(kind, setDirectedness(graphToDot, nonClusteredParams, g))
+        return (
+            [node.nodeID for node in graphNodes(graph)] == nodes(g)
+            and sorted((e.fromNode, e.toNode) for e in graphEdges(directed)) == sorted(
+                edges(g)
+            )
+            and graphStructureInformation(graph) == (GraphAttrs([]), {})
+        )
+
+    assert _holds(_fgl, right)
+
+
+def test_nodes_only_in_edges() -> None:
+    graph = parseDotGraph(type Generalised.DotGraph[int], "digraph { 3 -> 1 -> 2 }")
+    assert [node.nodeID for node in graphNodes(graph)] == [1, 2, 3]
+
+
+# Dot code:
+
+
+_SOURCE = r"""
+/* a comment */ digraph G { // hi
+#line 3
+  rankdir=LR; size="5,5";
+  node [shape=box, style=filled, color="red"]
+  subgraph cluster_0 { label="first"; a -> b -> {c d} [weight=2]; e [label=<<b>x</b> y>] }
+  subgraph cluster_1 { subgraph { rank=same; x; y } ; label="sec" + "ond"; z:f0:n -> x }
+  a -> c; a -> z; "q r"; 12
+  "long\
+name" [URL="http://example.com/#x", my_own="yes"]
+}"""
+
+
+def test_parsing() -> None:
+    graph = parseDotGraph(type Generalised.DotGraph[str], _SOURCE)
+    assert graph.graphID == Just(Str("G"))
+    assert graphIsDirected(graph)
+    assert [node.nodeID for node in graphNodes(graph)] == [
+        "12",
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "longname",
+        "q r",
+        "x",
+        "y",
+        "z",
+    ]
+    info = nodeInformation(True, graph)
+    assert info["x"][0] == (Just(Num(V.Int(1))),)
+    assert [show(a) for a in info["e"][1]] == [
+        "Color [WC (X11Color Red) Nothing]",
+        'Label (HtmlLabel (Text [Format Bold [Str "x"],Str " y"]))',
+        "Shape BoxShape",
+        "Style [SItem Filled []]",
+    ]
+    assert graphEdges(graph)[-1] == DotEdge("a", "z", [])
+    assert (
+        DotEdge("z", "x", [A.TailPort(LabelledPort(PN("f0"), Just(North())))])
+        in graphEdges(graph)
+    )
+    globs, clusters = graphStructureInformation(graph)
+    assert globs == GraphAttrs(
+        [A.RankDir(V.FromLeft()), A.Size(V.GSize(5.0, Just(5.0)))]
+    )
+    assert list(clusters) == [Just(Num(V.Int(0))), Just(Num(V.Int(1)))]
+    assert parseDotGraph(type Generalised.DotGraph[str], printDotGraph(graph)) == graph
+
+
+def test_printing() -> None:
+    graph = parseDotGraph(type Generalised.DotGraph[str], _SOURCE)
+    assert printDotGraph(canonicalise(graph)) == """\
+digraph G {
+    graph [rankdir=LR
+          ,size="5,5"];
+    node [color=red
+         ,shape=box
+         ,style=filled];
+    subgraph cluster_0 {
+        graph [label=first
+              ,rankdir=TB];
+        a;
+        b;
+        c;
+        d;
+        e [label=<<B>x</B> y>];
+        a -> b [weight=2];
+        b -> c [weight=2];
+        b -> d [weight=2];
+        a -> c;
+    }
+    subgraph cluster_1 {
+        graph [label=second
+              ,rankdir=TB];
+        x;
+        y;
+        z;
+        z -> x [tailport="f0:n"];
+    }
+    12;
+    longname [URL="http://example.com/#x"
+             ,my_own=yes];
+    "q r";
+    a -> z;
+}"""
+
+
+def test_reducing() -> None:
+    graph = parseDotGraph(
+        type Canonical.DotGraph[int],
+        "digraph { 1 -> 2; 2 -> 3; 1 -> 3; 3 -> 4; 1 -> 4; 4 -> 1; 5 -> 5 }",
+    )
+    assert [(e.fromNode, e.toNode) for e in transitiveReduction(graph).graphStatements.edgeStmts] == [
+        (1, 2),
+        (2, 3),
+        (3, 4),
+        (4, 1),
+    ]
+
+
+def test_errors() -> None:
+    wrong = "digraph { a [shape=nonsense] }"
+    parse_as = parseDotGraph$(type Canonical.DotGraph[str])
+    assert raised(=> parse_as(wrong)) `isinstance` NotDotCode
+    assert raised(=> parse_as("not a graph")) `isinstance` NotDotCode
+    assert raised(=> toUTF8(b"\xff")) `isinstance` NotUTF8Dot
+    liberal = parseDotGraphLiberally(type Canonical.DotGraph[str], wrong)
+    assert graphNodes(liberal) == [
+        DotNode("a", [A.UnknownAttribute("shape", "nonsense")])
+    ]
+
+
+def test_unanonymising() -> None:
+    graph = parseDotGraph(
+        type Generalised.DotGraph[str],
+        "digraph 3 { subgraph 7 { subgraph { a } } { b } }",
+    )
+    assert "subgraph 8 {" in printDotGraph(unAnonymise(graph))
+    assert "subgraph 9 {" in printDotGraph(unAnonymise(graph))
+
+
+# Types.Monadic:
+
+
+@do
+async def _inside() -> Monadic.DotM[str, Unit]:
+    await Monadic.nodeAttrs([style(filled), color(X11.White)])
+    await ("a0" --> "a1")
+    await Monadic.graphAttrs([textLabel("process #1")])
+    return Monadic.DotM.__pure__(())
+
+
+@do
+async def _whole() -> Monadic.DotM[str, Unit]:
+    await Monadic.cluster(Num(V.Int(0)), _inside())
+    await Monadic.node("start", [shape(MDiamond())])
+    await ("start" --> "a0")
+    await mapM_(n => "a1" --> n, ["b", "c"])
+    await Monadic.anonSubgraph(Monadic.node_("d"))
+    return Monadic.DotM.__pure__(())
+
+
+def test_monadic() -> None:
+    assert printDotGraph(Monadic.digraph(Str("G"), _whole())) == """\
+digraph G {
+    subgraph cluster_0 {
+        node [style=filled
+             ,color=white];
+        a0 -> a1;
+        graph [label="process #1"];
+    }
+    start [shape=Mdiamond];
+    start -> a0;
+    a1 -> b;
+    a1 -> c;
+    subgraph {
+        d;
+    }
+}"""
+    assert (
+        printDotGraph(Monadic.graph_(Monadic.edge(1, 2, [])))
+        == "graph {\n    1 -- 2;\n}"
+    )
+
+
+# Types.Graph:
+
+
+def test_edge_order() -> None:
+    first: T.Any = Graph.Cntxt(1, predecessors=[(0, [])])
+    composed = first & (Graph.Cntxt(0) & Graph.emptyGraph)
+    made = Graph.mkGraph([DotNode(0), DotNode(1)], [DotEdge(0, 1)])
+    added = Graph.addEdge(0, 1, [], Graph.mkGraph([DotNode(0), DotNode(1)], []))
+    assert (
+        [edgeInformation(False, g) for g in (composed, made, added)]
+        == [[DotEdge(0, 1, [])]] * 3
+    )
+
+
+def test_taking_apart() -> None:
+    def right(graph: T.Any) -> bool =
+        Graph.composeList(Graph.decomposeList(graph)).values == graph.values and all(
+            (context & rest) == graph
+            for n in graph.values
+            for context, rest in [fromJust(Graph.decompose(n, graph))]
+        )
+
+    assert _holds(
+        _fgl.__fmap__(g => Graph.fromDotRepr(graphToDot(nonClusteredParams, g))), right
+    )
+
+
+def test_changing_graphs() -> None:
+    one, two = Num(V.Int(1)), Num(V.Int(2))
+    graph = (
+        Graph.emptyGraph
+        |> Graph.addNode$("a", Just(one), [shape(Circle())])
+        |> Graph.addNode$("b", Nothing(), [])
+        |> Graph.addEdge$("a", "b", [])
+        |> Graph.addEdge$("a", "a", [])
+        |> Graph.setClusterParent$(one, Just(two))
+        |> Graph.setClusterAttributes$(two, [GraphAttrs([textLabel("outer")])])
+    )
+    assert Graph.parentOf(graph, one) == Just(two)
+    assert Graph.foundInCluster(graph, "a") == Just(one)
+    assert Graph.attributesOf(graph, "a") == [A.Shape(Circle())]
+    assert Graph.successorsOf(graph, "a") == [
+        DotEdge("a", "a", []),
+        DotEdge("a", "b", []),
+    ]
+    assert Graph.predecessorsOf(graph, "b") == [DotEdge("a", "b", [])]
+    assert Graph.predecessorsOf(graph, "a") == []
+    assert nodeInformation(False, graph)["a"][0] == (Just(two), Just(one))
+    assert Graph.clusterAttributes(graph, two) == [GraphAttrs([textLabel("outer")])]
+    without = Graph.deleteCluster(one, graph)
+    assert Graph.foundInCluster(without, "a") == Just(two)
+    assert (
+        Graph.hasClusters(Graph.removeEmptyClusters(Graph.deleteNode("a", without)))
+        is False
+    )
+    assert graphEdges(Graph.deleteEdge("a", "b", [], graph)) == [DotEdge("a", "a", [])]
+    assert graphEdges(Graph.deleteAllEdges("a", "a", graph)) == [DotEdge("a", "b", [])]
+    assert graphEdges(Graph.deleteNode("b", graph)) == [DotEdge("a", "a", [])]
+    assert raised(=> Graph.addCluster(one, Nothing(), [], graph)) is not None
+    assert Graph.isEmptyGraph(Graph.emptyGraph)
+    assert read(show(graph), type Graph.DotGraph[str]) == graph
+
+
+# Data.GraphViz:
+
+
+_colors = mkGraph(
+    [(1, "red"), (2, "green"), (3, "blue"), (4, "black")],
+    [(1, 2, "x"), (1, 2, "y"), (3, 4, "z")],
+)
+
+
+def test_params() -> None:
+    params = quickParams._replace(
+        clusterBy=node => (
+            C("odd", C("more", N(node)) if node[0] > 2 else N(node))
+            if node[0] % 2
+            else N(node)
+        ),
+        clusterID=Str,
+        isDotCluster=(.!="more"),
+        fmtCluster=name => [GraphAttrs([toLabel(name)])],
+        fmtEdge=_ => [],
+    )
+    assert printDotGraph(graphToDot(params, _colors)) == """\
+digraph {
+    subgraph cluster_odd {
+        graph [label=odd];
+        subgraph more {
+            graph [label=more];
+            3 [label=blue];
+        }
+        1 [label=red];
+    }
+    2 [label=green];
+    4 [label=black];
+    1 -> 2;
+    1 -> 2;
+    3 -> 4;
+}"""
+
+
+def test_dot_to_graph() -> None:
+    dot = parseDotGraph(type Canonical.DotGraph[int], "graph { 1 [label=x]; 1 -- 2 }")
+    graph = dotToGraph(dot)
+    assert labNodes(graph) == [(1, [textLabel("x")]), (2, [])]
+    assert sorted(edges(graph)) == [(1, 2), (2, 1)]
+
+
+def test_files(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "graph.gv")
+    dot = graphToDot(quickParams, _colors)
+    unIO(writeDotFile(path, dot))
+    assert unIO(readDotFile(type Canonical.DotGraph[int], path)) == dot
+
+
+_needs_dot = pytest.mark.skipif(
+    shutil.which("dot") is None, reason="Graphviz isn't installed"
+)
+
+
+@_needs_dot
+def test_drawing(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "graph")
+    dot = graphToDot(quickParams, _colors)
+    assert unIO(isGraphvizInstalled)
+    assert unIO(addExtension(runGraphviz$(dot), Svg(), path)) == f"{path}.svg"
+    assert ">green</text>" in (tmp_path / "graph.svg").read_text()
+    assert (
+        unIO(addExtension(runGraphvizCommand$(Circo(), dot), Png(), path))
+        == f"{path}.png"
+    )
+    assert (tmp_path / "graph.png").read_bytes().startswith(b"\x89PNG")
+    err = raised(=> unIO(runGraphviz(dot, XDot(Just(Version([99], []))), path)))
+    assert err `isinstance` GVProgramExc
+    assert "xdot99" in str(err)
+
+
+@_needs_dot
+def test_layout() -> None:
+    laid_out = dotizeGraph(defaultParams, _colors)
+    assert emap(.[1], nmap(.[1], laid_out)) == _colors
+    assert all(
+        any(a `isinstance` A.Pos for a in attributes)
+        for _, (attributes, _) in labNodes(laid_out)
+    )
+    routes = [
+        attributes for start, _, (attributes, _) in labEdges(laid_out) if start == 1
+    ]
+    assert len(routes) == 2
+    assert routes[0] != routes[1]
+
+
+@_needs_dot
+def test_graphviz_reads_every_kind_of_label(tmp_path: T.Any) -> None:
+    dot = Canonical.DotGraph(
+        False,
+        True,
+        Nothing(),
+        Canonical.DotStmts(
+            [],
+            [],
+            [
+                DotNode(1, [textLabel('quotes " and \\ and é')]),
+                DotNode(2, [toLabel([HTML.Str("a < b & c"), HTML.Newline([])])]),
+                DotNode(
+                    3,
+                    [
+                        shape(Record()),
+                        toLabel(
+                            [V.FlipFields([V.FieldLabel("a|b"), V.PortName(PN("p"))])]
+                        ),
+                    ],
+                ),
+            ],
+            [],
+        ),
+    )
+    path = str(tmp_path / "labels.svg")
+    unIO(runGraphviz(dot, Svg(), path))
+    svg = (tmp_path / "labels.svg").read_text()
+    assert all(s in svg for s in ("quotes", "é", "a &lt; b &amp; c", ">a|b<"))
+
+
+def test_missing_program() -> None:
+    err = raised(
+        => unIO(runCommand("no-such-program", ["-x"], hGetStrict, Graph.emptyGraph))
+    )
+    assert err `isinstance` GVProgramExc
+    assert "Unable to call the command no-such-program" in str(err)
+
+
+def test_quitting_without_graphviz(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("PATH", "")
+    ended = raised(() => unIO(quitWithoutGraphviz("Graphviz is needed")))
+    assert ended `isinstance` SystemExit and ended.code == 1
+    assert "Graphviz is needed" in capsys.readouterr().err
+
+
+@_needs_dot
+def test_going_on_with_graphviz() -> None:
+    assert unIO(quitWithoutGraphviz("Graphviz is needed")) == ()

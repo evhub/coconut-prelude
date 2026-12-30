@@ -1,0 +1,43 @@
+"""
+Data.GraphViz.Internal.Names: printing and parsing unions that are only names.
+"""
+
+import typing as T
+
+from prelude.base.deriving import _set_attrs, constructors_of
+from prelude.Data.GraphViz.Parsing import Parse, stringValue
+from prelude.Data.GraphViz.Printing import DotCode, text
+
+
+def named[C](**names: str | T.Tuple[str, ...]) -> C -> C:
+    """
+    A decorator that defines how a union of constructors without fields is
+    printed and parsed: by their names in lower case, or by the names given
+    here, the first of which is the one that's printed.
+    """
+
+    def names_of(con: type) -> T.Tuple[str, ...] =
+        (given,) if given `isinstance` str else given where:
+            given = names.get(con.__name__, con.__name__.lower())
+
+    def print_name(self: T.Any) -> DotCode = text(names_of(type(self))[0])
+
+    def define(union: C) -> C:
+        def parser() -> Parse[T.Any] =
+            stringValue(
+                (name, con()) for con in constructors_of(union) for name in names_of(con)
+            )
+
+        _set_attrs(
+            T.cast(T.Any, union),
+            __unqtDot__=print_name,
+            __parseUnqt__=staticmethod(memoize(None)(parser)),
+        )
+        return union
+
+    return define
+
+
+__all__ = [
+    "named",
+]

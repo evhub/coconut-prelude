@@ -1,0 +1,522 @@
+"""
+QuickCheck's arbitrary for graphviz's types, where not every value of a field
+can be written as Dot code and read again as the same one (as in the graphviz
+package's own tests).
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2
+from prelude.base.instances import instance
+from prelude.base.types import Just, Nothing
+from prelude.Data.GraphViz.Algorithms import COpts
+from prelude.Data.GraphViz.Attributes import Complete as A
+from prelude.Data.GraphViz.Attributes import HTML as Html
+from prelude.Data.GraphViz.Attributes import Values as V
+from prelude.Data.GraphViz.Attributes.Colors import (
+    HSV,
+    RGB,
+    RGBA,
+    SVG,
+    X11,
+    BrewerColor,
+    Color,
+    SVGColor,
+    WC,
+    X11Color,
+)
+from prelude.Data.GraphViz.Attributes.Colors.Brewer import BC
+from prelude.Data.GraphViz.Attributes.Arrows import ArrMod, ArrowShape, AType
+from prelude.Data.GraphViz.Attributes.ColorScheme import BrewerName, BScheme
+from prelude.Data.GraphViz.Attributes.Internal import PN, compassLookup
+from prelude.Data.GraphViz.Internal.Util import isNumString
+from prelude.Data.GraphViz.Types import Canonical as Can
+from prelude.Data.GraphViz.Types import Generalised as Gen_
+from prelude.Data.GraphViz.Types import (
+    DotEdge,
+    DotNode,
+    EdgeAttrs,
+    GraphAttrs,
+    NodeAttrs,
+    Num,
+    Str,
+)
+from prelude.Test.QuickCheck import (
+    Gen,
+    arbitrary,
+    choose,
+    elements,
+    frequency,
+    listOf,
+    listOf1,
+    oneof,
+    resize,
+    sized,
+    suchThat,
+)
+from prelude.base.deriving import constructors_of
+from prelude.util import field_types
+
+def _joined(first: str, rest: T.List[str]) -> str = first + "".join(rest)
+
+
+_LETTERS = "abcdefghijklmnopqrstuvwxyz'\" (),:\\"
+
+#: any text that isn't a bool
+text: Gen[str] = suchThat(
+    liftA2(
+        _joined,
+        elements(list(_LETTERS)),
+        listOf(elements(list(f"{_LETTERS}.0123456789é<>[];-"))),
+    ),
+    (. not in ("true", "false")),
+)
+
+positive: Gen[float] = arbitrary(float).__fmap__(x => abs(x) + 0.5)
+
+
+def _without(chars: str) -> Gen[str] =
+    suchThat(
+        text.__fmap__(s => "".join(c for c in s if c not in chars)),
+        s => bool(s) and s not in ("true", "false"),
+    )
+
+
+def _with(args: T.Any, x: T.Any) -> T.Any = (*args, x)
+
+
+def limited[X](most: int, gen: Gen[X]) -> Gen[X] =
+    """A generator whose size is at most something."""
+    sized(n => resize(min(n, most), gen))
+
+
+def _fill(tp: T.Any, *gens: Gen[T.Any]) -> Gen[T.Any] =
+    """A constructor with generators for its fields."""
+    reduce(
+        (made, gen) => liftA2(_with, made, gen),
+        gens,
+        Gen.__pure__(()),
+    ).__fmap__(args => tp(*args))
+
+
+def _declare(tp: T.Any, gen: () -> Gen[T.Any]) -> None:
+    @instance(tp)
+    class _Arbitrary:
+        @staticmethod
+        def __arbitrary__(*args: T.Any) -> Gen[T.Any] = gen(*args)
+
+
+def _is_int(x: float) -> bool = x == round(x)
+
+
+# Attributes' values:
+
+number: Gen[V.Number] = frequency([
+    (3, _fill(V.Dbl, suchThat(arbitrary(float), x => not _is_int(x)))),
+    (1, _fill(V.Int, arbitrary(int))),
+])
+point2D: Gen[V.Point] = _fill(V.Point, positive, positive)
+port_name: Gen[PN] = _fill(PN, suchThat(_without(":"), s => s not in compassLookup()))
+
+_declare(V.Number, => number)
+_declare(PN, => port_name)
+_declare(V.Rect, => _fill(V.Rect, point2D, point2D))
+_declare(
+    V.Point,
+    => _fill(
+        V.Point,
+        positive,
+        positive,
+        oneof([Gen.__pure__(Nothing()), positive.__fmap__(Just)]),
+        arbitrary(bool),
+    ),
+)
+_declare(V.DPoint, => oneof([_fill(V.DVal, arbitrary(float)), _fill(V.PVal, point2D)]))
+_declare(
+    V.Label,
+    => oneof([
+        _fill(V.StrLabel, text),
+        _fill(V.HtmlLabel, html_label),
+        _fill(
+            V.RecordLabel,
+            limited(
+                3,
+                suchThat(
+                    listOf1(_record_field(True)),
+                    fields => not (
+                        len(fields) == 1 and fields[0] `isinstance` V.FieldLabel
+                    ),
+                ),
+            ),
+        ),
+    ]),
+)
+
+
+def _record_field(flips: bool) -> Gen[V.RecordField] =
+    limited(
+        3,
+        oneof([
+            *([_fill(V.FlipFields, listOf1(_record_field(False)))] if flips else []),
+            _fill(V.LabelledTarget, port_name, text),
+            _fill(V.PortName, port_name),
+            _fill(V.FieldLabel, text),
+        ]),
+    )
+
+
+_layer: Gen[V.LayerID] = _fill(
+    V.LRName,
+    suchThat(_without(" :\t,"), s => s != "all" and not isNumString(True, s)),
+)
+_layer_id: Gen[V.LayerID] = oneof([
+    Gen.__pure__(V.AllLayers()),
+    _fill(V.LRInt, arbitrary(int)),
+    _layer,
+])
+_declare(V.LSep, => Gen.__pure__(V.LSep(" :\t")))
+_declare(V.LLSep, => Gen.__pure__(V.LLSep(",")))
+_declare(V.LL, => _fill(V.LL, listOf1(_layer)))
+_declare(V.LayerID, => _layer_id)
+_declare(
+    V.Pos,
+    => oneof([
+        _fill(V.PointPos, arbitrary(V.Point)),
+        _fill(
+            V.SplinePos,
+            suchThat(
+                listOf1(arbitrary(V.Spline)),
+                splines => not (
+                    len(splines) == 1
+                    and splines[0].endPoint == Nothing()
+                    and splines[0].startPoint == Nothing()
+                    and len(splines[0].splinePoints) == 1
+                ),
+            ),
+        ),
+    ]),
+)
+_maybe_point: Gen[T.Any] = oneof([
+    Gen.__pure__(Nothing()),
+    arbitrary(V.Point).__fmap__(Just),
+])
+_declare(
+    V.Spline,
+    => _fill(
+        V.Spline,
+        _maybe_point,
+        _maybe_point,
+        limited(12, suchThat(listOf(arbitrary(V.Point)), ps => len(ps) % 3 == 1)),
+    ),
+)
+_style_text = _without("(), ")
+_plain_styles = [con() for con in constructors_of(V.StyleName) if con is not V.DD]
+_declare(
+    V.StyleName,
+    => oneof([
+        elements(_plain_styles),
+        _fill(
+            V.DD,
+            suchThat(
+                _style_text,
+                s => s not in (
+                    "dashed dotted solid bold invis filled striped wedged diagonals rounded tapered radial"
+                ).split(),
+            ),
+        ),
+    ]),
+)
+_declare(
+    V.SItem, => _fill(V.SItem, arbitrary(V.StyleName), limited(5, listOf(_style_text)))
+)
+_declare(
+    V.FocusType,
+    => oneof([_fill(V.XY, arbitrary(V.Point)), _fill(V.NodeFocus, _without(","))]),
+)
+_declare(V.Paths, => _fill(V.Paths, listOf1(_without(":;"))))
+_declare(
+    V.Ratios,
+    => oneof([
+        _fill(V.AspectRatio, positive),
+        elements([V.FillRatio(), V.CompressRatio(), V.ExpandRatio(), V.AutoRatio()]),
+    ]),
+)
+_declare(V.Root, => oneof([
+    elements([V.IsCentral(), V.NotCentral()]),
+    _fill(V.NodeName, text),
+]))
+
+_byte = choose((0, 255))
+_zero_one = choose((0.0, 1.0))
+_scheme = _fill(BScheme, arbitrary(BrewerName), _byte)
+color: Gen[Color] = oneof([
+    _fill(RGB, _byte, _byte, _byte),
+    _fill(RGBA, _byte, _byte, _byte, _byte),
+    _fill(HSV, _zero_one, _zero_one, _zero_one),
+    _fill(X11Color, elements(X11.x11Names)),
+    _fill(SVGColor, elements(SVG.svgNames)),
+    _fill(BrewerColor, _fill(BC, _scheme, _byte)),
+])
+_declare(Color, => color)
+_declare(BScheme, => _scheme)
+_declare(
+    AType,
+    => _fill(
+        AType,
+        limited(4, listOf1(liftA2((,), arbitrary(ArrMod), arbitrary(ArrowShape)))),
+    ),
+)
+
+
+# HTML labels:
+
+
+html_attributes: Gen[T.Any] = limited(
+    5,
+    listOf(
+        oneof([
+            _fill(
+                Html.Sides,
+                limited(4, arbitrary(type Html.Side[])).__fmap__(
+                    xs => list(dict.fromkeys(xs))
+                ),
+            ),
+            *(
+                _fill(
+                    con,
+                    text
+                    if con in (
+                        Html.Face,
+                        Html.HRef,
+                        Html.ID,
+                        Html.Src,
+                        Html.Target,
+                        Html.Title,
+                    )
+                    else choose((0, 255))
+                    if con in (
+                        Html.Border,
+                        Html.CellBorder,
+                        Html.CellPadding,
+                        Html.CellSpacing,
+                    )
+                    else choose((0, 65535))
+                    if con in (Html.ColSpan, Html.RowSpan, Html.Height, Html.Width)
+                    else arbitrary(con).__fmap__(.[0]),
+                )
+                for con in constructors_of(Html.Attribute)
+                if con is not Html.Sides
+            ),
+        ])
+    ),
+)
+
+
+def _same_kind(x: T.Any, y: T.Any) -> bool =
+    type(x) is type(y) and not (x `isinstance` Html.Format and x.format != y.format)
+
+
+def _html_text(fonts: bool) -> Gen[T.Any] =
+    """Items, without two of the same kind beside each other."""
+    limited(5, listOf1(_html_item(fonts))).__fmap__(
+        items => reduce(_unlike_last, items, [])
+    )
+
+
+def _unlike_last(kept: T.Any, item: T.Any) -> T.Any =
+    kept if kept and _same_kind(kept[-1], item) else [*kept, item]
+
+
+def _html_item(fonts: bool) -> Gen[T.Any] =
+    limited(
+        2,
+        frequency([
+            (
+                10,
+                _fill(
+                    Html.Str,
+                    suchThat(text.__fmap__(s => " ".join(s.split())), bool),
+                ),
+            ),
+            (10, _fill(Html.Newline, html_attributes)),
+            *(
+                [
+                    (1, _fill(Html.Font, html_attributes, _html_text(False))),
+                    (3, _fill(Html.Format, arbitrary(Html._Format), _html_text(False))),
+                ]
+                if fonts
+                else []
+            ),
+        ]),
+    )
+
+
+def _html(tables: bool) -> Gen[T.Any] =
+    frequency([
+        (20, _fill(Html.Text, _html_text(tables))),
+        *([(1, _fill(Html.Table, _table()))] if tables else []),
+    ])
+
+
+def _table() -> Gen[T.Any] =
+    _fill(
+        Html.HTable,
+        oneof([Gen.__pure__(Nothing()), html_attributes.__fmap__(Just)]),
+        html_attributes,
+        limited(
+            4,
+            listOf1(
+                frequency([
+                    (5, _fill(Html.Cells, listOf1(_cell))),
+                    (1, Gen.__pure__(Html.HorizontalRule())),
+                ])
+            ),
+        ),
+    )
+
+
+_cell: Gen[T.Any] = frequency([
+    (5, _fill(Html.LabelCell, html_attributes, _html(False))),
+    (3, _fill(Html.ImgCell, html_attributes, _fill(Html.Img, html_attributes))),
+    (1, Gen.__pure__(Html.VerticalRule())),
+])
+
+html_label: Gen[Html.Label] = _html(True)
+
+
+# Attributes:
+
+_NAME_LETTERS = "abcdefghijklmnopqrstuvwxyz_"
+
+_SPECIAL = {
+    A.BgColor: listOf1(arbitrary(WC)),
+    A.Color: listOf1(arbitrary(WC)),
+    A.FillColor: listOf1(arbitrary(WC)),
+    A.RankSep: listOf1(arbitrary(float)),
+    A.Rects: listOf1(arbitrary(V.Rect)),
+    A.Style: limited(20, listOf1(arbitrary(V.SItem))),
+    A.Vertices: listOf1(arbitrary(V.Point)),
+    A.Layer: listOf1(arbitrary(V.LayerRangeElem)),
+    A.LayerSelect: listOf1(arbitrary(V.LayerRangeElem)),
+}
+
+
+def _attribute(con: T.Any) -> Gen[A.Attribute] =
+    _fill(con, _SPECIAL.get(con) ?? (
+        text if field_types(con)["value"] is str else arbitrary(con).__fmap__(.[0])
+    ))
+
+
+_unknown: Gen[A.Attribute] = _fill(
+    A.UnknownAttribute,
+    suchThat(
+        liftA2(
+            _joined,
+            elements(list(_NAME_LETTERS)),
+            listOf(elements(list(f"{_NAME_LETTERS}0123456789"))),
+        ),
+        A.validUnknown,
+    ),
+    text,
+)
+
+by_constructor: T.Mapping[T.Any, Gen[A.Attribute]] = {
+    con: _unknown if con is A.UnknownAttribute else _attribute(con)
+    for con in constructors_of(A.Attribute)
+}
+
+
+def attributes(pred: A.Attribute -> bool) -> Gen[T.List[A.Attribute]] =
+    """
+    Attributes that are used by something, without more than one of a kind,
+    or those that change how others are read.
+    """
+    limited(
+        5,
+        listOf(
+            suchThat(
+                oneof(list(by_constructor.values())),
+                a => pred(a) and not a `isinstance` _MODAL,
+            )
+        ),
+    ).__fmap__(found => list({type(a): a for a in found}.values()))
+
+
+_MODAL = (A.ColorScheme, A.LayerSep, A.LayerListSep)
+
+
+# Graphs:
+
+
+def _globals(for_graphs: A.Attribute -> bool) -> Gen[T.Any] =
+    oneof([
+        _fill(GraphAttrs, attributes(for_graphs)),
+        _fill(NodeAttrs, attributes(A.usedByNodes)),
+        _fill(EdgeAttrs, attributes(A.usedByEdges)),
+    ])
+
+
+graph_id: Gen[T.Any] = oneof([
+    _fill(Str, suchThat(text, s => not isNumString(True, s))),
+    _fill(Num, number),
+])
+_maybe_id: Gen[T.Any] = oneof([Gen.__pure__(Nothing()), graph_id.__fmap__(Just)])
+
+_node: Gen[T.Any] = _fill(DotNode, arbitrary(int), attributes(A.usedByNodes))
+_edge: Gen[T.Any] = _fill(
+    DotEdge, arbitrary(int), arbitrary(int), attributes(A.usedByEdges)
+)
+
+
+def _statements(for_graphs: A.Attribute -> bool, subs: bool) -> Gen[T.Any] =
+    _fill(
+        Can.DotStmts,
+        limited(3, listOf(_globals(for_graphs))),
+        limited(
+            2, listOf(_sub(Can.DotSG, _statements$(?, False)))
+        ) if subs else Gen.__pure__([]),
+        limited(5, listOf(_node)),
+        limited(5, listOf(_edge)),
+    )
+
+
+def _generalised(for_graphs: A.Attribute -> bool, subs: bool) -> Gen[T.Any] =
+    limited(
+        8,
+        listOf(
+            frequency([
+                *(
+                    [(1, _fill(Gen_.SG, _sub(Gen_.DotSG, _generalised$(?, False))))]
+                    if subs
+                    else []
+                ),
+                (3, _fill(Gen_.GA, _globals(for_graphs))),
+                (5, _fill(Gen_.DN, _node)),
+                (7, _fill(Gen_.DE, _edge)),
+            ])
+        ),
+    )
+
+
+def _sub(con: T.Any, statements: (A.Attribute -> bool) -> Gen[T.Any]) -> Gen[T.Any] =
+    oneof([
+        _fill(con, Gen.__pure__(is_cluster), _maybe_id, statements(pred))
+        for is_cluster, pred in [(True, A.usedByClusters), (False, A.usedBySubGraphs)]
+    ])
+
+
+canonical_graph: Gen[Can.DotGraph[int]] = _fill(
+    Can.DotGraph,
+    arbitrary(bool),
+    arbitrary(bool),
+    _maybe_id,
+    _statements(A.usedByGraphs, True),
+)
+generalised_graph: Gen[Gen_.DotGraph[int]] = _fill(
+    Gen_.DotGraph,
+    arbitrary(bool),
+    arbitrary(bool),
+    _maybe_id,
+    _generalised(A.usedByGraphs, True),
+)
+options: Gen[COpts] = _fill(COpts, arbitrary(bool), arbitrary(bool))

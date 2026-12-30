@@ -1,0 +1,357 @@
+"""
+Data.GraphViz.Attributes.Colors.SVG: the colors that SVG has names for, such as
+Red and LightSteelBlue. The type of these names is SVGName, since SVGColor(Red)
+is a Color. Many of these have the same names as X11's but not the same colors, so import
+this module qualified.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.Data.Colour import Colour
+from prelude.Data.Colour.SRGB import sRGB24
+from prelude.Data.GraphViz.Parsing import Parse, stringValue
+from prelude.Data.GraphViz.Printing import DotCode, text
+
+
+@deriving(Ord)
+data SVGName(position: int, name: str, rgb: int):
+    """
+    data SVGColor = AliceBlue | AntiqueWhite | ...
+    -- an Enum, and Bounded
+    """
+
+    def __repr__(self) -> str = self.name
+
+    def __show__(self) -> str = self.name
+
+    def __fromEnum__(self) -> int = self.position
+
+    @staticmethod
+    def __toEnum__(n: int) -> SVGName = svgNames[n]
+
+    @staticmethod
+    def __minBound__() -> SVGName = svgNames[0]
+
+    @staticmethod
+    def __maxBound__() -> SVGName = svgNames[-1]
+
+    def __unqtDot__(self) -> DotCode = text(self.name.lower())
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[SVGName] = _parse_name()
+
+
+AliceBlue = SVGName(0, "AliceBlue", 0xF0F8FF)
+AntiqueWhite = SVGName(1, "AntiqueWhite", 0xFAEBD7)
+Aqua = SVGName(2, "Aqua", 0x00FFFF)
+Aquamarine = SVGName(3, "Aquamarine", 0x7FFFD4)
+Azure = SVGName(4, "Azure", 0xF0FFFF)
+Beige = SVGName(5, "Beige", 0xF5F5DC)
+Bisque = SVGName(6, "Bisque", 0xFFE4C4)
+Black = SVGName(7, "Black", 0x000000)
+BlanchedAlmond = SVGName(8, "BlanchedAlmond", 0xFFEBCD)
+Blue = SVGName(9, "Blue", 0x0000FF)
+BlueViolet = SVGName(10, "BlueViolet", 0x8A2BE2)
+Brown = SVGName(11, "Brown", 0xA52A2A)
+Burlywood = SVGName(12, "Burlywood", 0xDEB887)
+CadetBlue = SVGName(13, "CadetBlue", 0x5F9EA0)
+Chartreuse = SVGName(14, "Chartreuse", 0x7FFF00)
+Chocolate = SVGName(15, "Chocolate", 0xD2691E)
+Coral = SVGName(16, "Coral", 0xFF7F50)
+CornflowerBlue = SVGName(17, "CornflowerBlue", 0x6495ED)
+Cornsilk = SVGName(18, "Cornsilk", 0xFFF8DC)
+Crimson = SVGName(19, "Crimson", 0xDC143C)
+Cyan = SVGName(20, "Cyan", 0x00FFFF)
+DarkBlue = SVGName(21, "DarkBlue", 0x00008B)
+DarkCyan = SVGName(22, "DarkCyan", 0x008B8B)
+DarkGoldenrod = SVGName(23, "DarkGoldenrod", 0xB8860B)
+DarkGray = SVGName(24, "DarkGray", 0xA9A9A9)
+DarkGreen = SVGName(25, "DarkGreen", 0x006400)
+DarkKhaki = SVGName(26, "DarkKhaki", 0xBDB76B)
+DarkMagenta = SVGName(27, "DarkMagenta", 0x8B008B)
+DarkOliveGreen = SVGName(28, "DarkOliveGreen", 0x556B2F)
+DarkOrange = SVGName(29, "DarkOrange", 0xFF8C00)
+DarkOrchid = SVGName(30, "DarkOrchid", 0x9932CC)
+DarkRed = SVGName(31, "DarkRed", 0x8B0000)
+DarkSalmon = SVGName(32, "DarkSalmon", 0xE9967A)
+DarkSeaGreen = SVGName(33, "DarkSeaGreen", 0x8FBC8F)
+DarkSlateBlue = SVGName(34, "DarkSlateBlue", 0x483D8B)
+DarkSlateGray = SVGName(35, "DarkSlateGray", 0x2F4F4F)
+DarkTurquoise = SVGName(36, "DarkTurquoise", 0x00CED1)
+DarkViolet = SVGName(37, "DarkViolet", 0x9400D3)
+DeepPink = SVGName(38, "DeepPink", 0xFF1493)
+DeepSkyBlue = SVGName(39, "DeepSkyBlue", 0x00BFFF)
+DimGray = SVGName(40, "DimGray", 0x696969)
+DodgerBlue = SVGName(41, "DodgerBlue", 0x1E90FF)
+Firebrick = SVGName(42, "Firebrick", 0xB22222)
+FloralWhite = SVGName(43, "FloralWhite", 0xFFFAF0)
+ForestGreen = SVGName(44, "ForestGreen", 0x228B22)
+Fuchsia = SVGName(45, "Fuchsia", 0xFF00FF)
+Gainsboro = SVGName(46, "Gainsboro", 0xDCDCDC)
+GhostWhite = SVGName(47, "GhostWhite", 0xF8F8FF)
+Gold = SVGName(48, "Gold", 0xFFD700)
+Goldenrod = SVGName(49, "Goldenrod", 0xDAA520)
+Gray = SVGName(50, "Gray", 0x808080)
+Green = SVGName(51, "Green", 0x008000)
+GreenYellow = SVGName(52, "GreenYellow", 0xADFF2F)
+Honeydew = SVGName(53, "Honeydew", 0xF0FFF0)
+HotPink = SVGName(54, "HotPink", 0xFF69B4)
+IndianRed = SVGName(55, "IndianRed", 0xCD5C5C)
+Indigo = SVGName(56, "Indigo", 0x4B0082)
+Ivory = SVGName(57, "Ivory", 0xFFFFF0)
+Khaki = SVGName(58, "Khaki", 0xF0E68C)
+Lavender = SVGName(59, "Lavender", 0xE6E6FA)
+LavenderBlush = SVGName(60, "LavenderBlush", 0xFFF0F5)
+LawnGreen = SVGName(61, "LawnGreen", 0x7CFC00)
+LemonChiffon = SVGName(62, "LemonChiffon", 0xFFFACD)
+LightBlue = SVGName(63, "LightBlue", 0xADD8E6)
+LightCoral = SVGName(64, "LightCoral", 0xF08080)
+LightCyan = SVGName(65, "LightCyan", 0xE0FFFF)
+LightGoldenrodYellow = SVGName(66, "LightGoldenrodYellow", 0xFAFAD2)
+LightGray = SVGName(67, "LightGray", 0xD3D3D3)
+LightGreen = SVGName(68, "LightGreen", 0x90EE90)
+LightPink = SVGName(69, "LightPink", 0xFFB6C1)
+LightSalmon = SVGName(70, "LightSalmon", 0xFFA07A)
+LightSeaGreen = SVGName(71, "LightSeaGreen", 0x20B2AA)
+LightSkyBlue = SVGName(72, "LightSkyBlue", 0x87CEFA)
+LightSlateGray = SVGName(73, "LightSlateGray", 0x778899)
+LightSteelBlue = SVGName(74, "LightSteelBlue", 0xB0C4DE)
+LightYellow = SVGName(75, "LightYellow", 0xFFFFE0)
+Lime = SVGName(76, "Lime", 0x00FF00)
+LimeGreen = SVGName(77, "LimeGreen", 0x32CD32)
+Linen = SVGName(78, "Linen", 0xFAF0E6)
+Magenta = SVGName(79, "Magenta", 0xFF00FF)
+Maroon = SVGName(80, "Maroon", 0x800000)
+MediumAquamarine = SVGName(81, "MediumAquamarine", 0x66CDAA)
+MediumBlue = SVGName(82, "MediumBlue", 0x0000CD)
+MediumOrchid = SVGName(83, "MediumOrchid", 0xBA55D3)
+MediumPurple = SVGName(84, "MediumPurple", 0x9370DB)
+MediumSeaGreen = SVGName(85, "MediumSeaGreen", 0x3CB371)
+MediumSlateBlue = SVGName(86, "MediumSlateBlue", 0x7B68EE)
+MediumSpringGreen = SVGName(87, "MediumSpringGreen", 0x00FA9A)
+MediumTurquoise = SVGName(88, "MediumTurquoise", 0x48D1CC)
+MediumVioletRed = SVGName(89, "MediumVioletRed", 0xC71585)
+MidnightBlue = SVGName(90, "MidnightBlue", 0x191970)
+MintCream = SVGName(91, "MintCream", 0xF5FFFA)
+MistyRose = SVGName(92, "MistyRose", 0xFFE4E1)
+Moccasin = SVGName(93, "Moccasin", 0xFFE4B5)
+NavajoWhite = SVGName(94, "NavajoWhite", 0xFFDEAD)
+Navy = SVGName(95, "Navy", 0x000080)
+OldLace = SVGName(96, "OldLace", 0xFDF5E6)
+Olive = SVGName(97, "Olive", 0x808000)
+OliveDrab = SVGName(98, "OliveDrab", 0x6B8E23)
+Orange = SVGName(99, "Orange", 0xFFA500)
+OrangeRed = SVGName(100, "OrangeRed", 0xFF4500)
+Orchid = SVGName(101, "Orchid", 0xDA70D6)
+PaleGoldenrod = SVGName(102, "PaleGoldenrod", 0xEEE8AA)
+PaleGreen = SVGName(103, "PaleGreen", 0x98FB98)
+PaleTurquoise = SVGName(104, "PaleTurquoise", 0xAFEEEE)
+PaleVioletRed = SVGName(105, "PaleVioletRed", 0xDB7093)
+PapayaWhip = SVGName(106, "PapayaWhip", 0xFFEFD5)
+PeachPuff = SVGName(107, "PeachPuff", 0xFFDAB9)
+Peru = SVGName(108, "Peru", 0xCD853F)
+Pink = SVGName(109, "Pink", 0xFFC0CB)
+Plum = SVGName(110, "Plum", 0xDDA0DD)
+PowderBlue = SVGName(111, "PowderBlue", 0xB0E0E6)
+Purple = SVGName(112, "Purple", 0x800080)
+Red = SVGName(113, "Red", 0xFF0000)
+RosyBrown = SVGName(114, "RosyBrown", 0xBC8F8F)
+RoyalBlue = SVGName(115, "RoyalBlue", 0x4169E1)
+SaddleBrown = SVGName(116, "SaddleBrown", 0x8B4513)
+Salmon = SVGName(117, "Salmon", 0xFA8072)
+SandyBrown = SVGName(118, "SandyBrown", 0xF4A460)
+SeaGreen = SVGName(119, "SeaGreen", 0x2E8B57)
+SeaShell = SVGName(120, "SeaShell", 0xFFF5EE)
+Sienna = SVGName(121, "Sienna", 0xA0522D)
+Silver = SVGName(122, "Silver", 0xC0C0C0)
+SkyBlue = SVGName(123, "SkyBlue", 0x87CEEB)
+SlateBlue = SVGName(124, "SlateBlue", 0x6A5ACD)
+SlateGray = SVGName(125, "SlateGray", 0x708090)
+Snow = SVGName(126, "Snow", 0xFFFAFA)
+SpringGreen = SVGName(127, "SpringGreen", 0x00FF7F)
+SteelBlue = SVGName(128, "SteelBlue", 0x4682B4)
+Tan = SVGName(129, "Tan", 0xD2B48C)
+Teal = SVGName(130, "Teal", 0x008080)
+Thistle = SVGName(131, "Thistle", 0xD8BFD8)
+Tomato = SVGName(132, "Tomato", 0xFF6347)
+Turquoise = SVGName(133, "Turquoise", 0x40E0D0)
+Violet = SVGName(134, "Violet", 0xEE82EE)
+Wheat = SVGName(135, "Wheat", 0xF5DEB3)
+White = SVGName(136, "White", 0xFFFFFF)
+WhiteSmoke = SVGName(137, "WhiteSmoke", 0xF5F5F5)
+Yellow = SVGName(138, "Yellow", 0xFFFF00)
+YellowGreen = SVGName(139, "YellowGreen", 0x9ACD32)
+
+#: all of the names, in order
+svgNames: T.Tuple[SVGName, ...] = (
+    globals().values() |> filter$(. `isinstance` SVGName) |> tuple  # type: ignore
+)
+
+
+@memoize(None)
+def _parse_name() -> Parse[SVGName] =
+    """Names in any case, with either spelling of gray."""
+    stringValue(
+        (spelling, name) for name in svgNames for spelling in _spellings(name)
+    )
+
+
+def _spellings(name: SVGName) -> T.List[str] = [
+    name.name,
+    name.name.replace("Gray", "Grey"),
+]
+
+
+def svgColour(name: SVGName) -> Colour =
+    """
+    svgColour :: SVGColor -> Colour Double
+    """
+    sRGB24(*name.rgb.to_bytes(3, "big"))
+
+
+__all__ = [
+    "SVGName",
+    "AliceBlue",
+    "AntiqueWhite",
+    "Aqua",
+    "Aquamarine",
+    "Azure",
+    "Beige",
+    "Bisque",
+    "Black",
+    "BlanchedAlmond",
+    "Blue",
+    "BlueViolet",
+    "Brown",
+    "Burlywood",
+    "CadetBlue",
+    "Chartreuse",
+    "Chocolate",
+    "Coral",
+    "CornflowerBlue",
+    "Cornsilk",
+    "Crimson",
+    "Cyan",
+    "DarkBlue",
+    "DarkCyan",
+    "DarkGoldenrod",
+    "DarkGray",
+    "DarkGreen",
+    "DarkKhaki",
+    "DarkMagenta",
+    "DarkOliveGreen",
+    "DarkOrange",
+    "DarkOrchid",
+    "DarkRed",
+    "DarkSalmon",
+    "DarkSeaGreen",
+    "DarkSlateBlue",
+    "DarkSlateGray",
+    "DarkTurquoise",
+    "DarkViolet",
+    "DeepPink",
+    "DeepSkyBlue",
+    "DimGray",
+    "DodgerBlue",
+    "Firebrick",
+    "FloralWhite",
+    "ForestGreen",
+    "Fuchsia",
+    "Gainsboro",
+    "GhostWhite",
+    "Gold",
+    "Goldenrod",
+    "Gray",
+    "Green",
+    "GreenYellow",
+    "Honeydew",
+    "HotPink",
+    "IndianRed",
+    "Indigo",
+    "Ivory",
+    "Khaki",
+    "Lavender",
+    "LavenderBlush",
+    "LawnGreen",
+    "LemonChiffon",
+    "LightBlue",
+    "LightCoral",
+    "LightCyan",
+    "LightGoldenrodYellow",
+    "LightGray",
+    "LightGreen",
+    "LightPink",
+    "LightSalmon",
+    "LightSeaGreen",
+    "LightSkyBlue",
+    "LightSlateGray",
+    "LightSteelBlue",
+    "LightYellow",
+    "Lime",
+    "LimeGreen",
+    "Linen",
+    "Magenta",
+    "Maroon",
+    "MediumAquamarine",
+    "MediumBlue",
+    "MediumOrchid",
+    "MediumPurple",
+    "MediumSeaGreen",
+    "MediumSlateBlue",
+    "MediumSpringGreen",
+    "MediumTurquoise",
+    "MediumVioletRed",
+    "MidnightBlue",
+    "MintCream",
+    "MistyRose",
+    "Moccasin",
+    "NavajoWhite",
+    "Navy",
+    "OldLace",
+    "Olive",
+    "OliveDrab",
+    "Orange",
+    "OrangeRed",
+    "Orchid",
+    "PaleGoldenrod",
+    "PaleGreen",
+    "PaleTurquoise",
+    "PaleVioletRed",
+    "PapayaWhip",
+    "PeachPuff",
+    "Peru",
+    "Pink",
+    "Plum",
+    "PowderBlue",
+    "Purple",
+    "Red",
+    "RosyBrown",
+    "RoyalBlue",
+    "SaddleBrown",
+    "Salmon",
+    "SandyBrown",
+    "SeaGreen",
+    "SeaShell",
+    "Sienna",
+    "Silver",
+    "SkyBlue",
+    "SlateBlue",
+    "SlateGray",
+    "Snow",
+    "SpringGreen",
+    "SteelBlue",
+    "Tan",
+    "Teal",
+    "Thistle",
+    "Tomato",
+    "Turquoise",
+    "Violet",
+    "Wheat",
+    "White",
+    "WhiteSmoke",
+    "Yellow",
+    "YellowGreen",
+    "svgNames",
+    "svgColour",
+]

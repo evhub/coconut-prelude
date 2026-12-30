@@ -6,6 +6,7 @@ import sys
 import threading
 import time
 import typing as T
+from glob import glob
 
 import pytest
 
@@ -341,12 +342,16 @@ def test_resources() -> None:
 
 
 def test_other_rules_run_while_one_waits() -> None:
+    def others_run(deadline: float) -> None:
+        while len(glob("free*")) < 10 and time.monotonic() < deadline:
+            time.sleep(0.01)
+
     @do
     async def rules():
         lock = await newResource("lock", 1)
         return all_of(
             "lock*" %> (
-                out => withResource(lock, 1, do_io(() => time.sleep(0.2))) `seqM` log(
+                out => withResource(lock, 1, do_io(() => others_run(time.monotonic() + 30))) `seqM` log(
                     "L"
                 ) `seqM` writeFile_(out, "")
             ),

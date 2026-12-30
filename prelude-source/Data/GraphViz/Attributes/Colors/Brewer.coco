@@ -1,0 +1,95 @@
+"""
+Data.GraphViz.Attributes.Colors.Brewer: the colors of ColorBrewer's palettes,
+which have numbers from 1.
+"""
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.Data.GraphViz.Internal.ColorScheme import (
+    Accent,
+    Blues,
+    Brbg,
+    BrewerName,
+    BScheme,
+    Bugn,
+    Bupu,
+    Dark2,
+    Gnbu,
+    Greens,
+    Greys,
+    Oranges,
+    Orrd,
+    Paired,
+    Pastel1,
+    Pastel2,
+    Piyg,
+    Prgn,
+    Pubu,
+    Pubugn,
+    Puor,
+    Purd,
+    Purples,
+    Rdbu,
+    Rdgy,
+    Rdpu,
+    Rdylbu,
+    Rdylgn,
+    Reds,
+    Set1,
+    Set2,
+    Set3,
+    Spectral,
+    Ylgn,
+    Ylgnbu,
+    Ylorbr,
+    Ylorrd,
+)  # NOQA (re-exported)
+
+
+@deriving(Ord, Read)
+data BC(scheme: BScheme, number: int):
+    """
+    data BrewerColor = BC BrewerScheme Word8
+    -- a color of a palette, starting at 1
+    """
+
+
+__all__ = [
+    "Accent",
+    "Blues",
+    "Brbg",
+    "BrewerName",
+    "BScheme",
+    "Bugn",
+    "Bupu",
+    "Dark2",
+    "Gnbu",
+    "Greens",
+    "Greys",
+    "Oranges",
+    "Orrd",
+    "Paired",
+    "Pastel1",
+    "Pastel2",
+    "Piyg",
+    "Prgn",
+    "Pubu",
+    "Pubugn",
+    "Puor",
+    "Purd",
+    "Purples",
+    "Rdbu",
+    "Rdgy",
+    "Rdpu",
+    "Rdylbu",
+    "Rdylgn",
+    "Reds",
+    "Set1",
+    "Set2",
+    "Set3",
+    "Spectral",
+    "Ylgn",
+    "Ylgnbu",
+    "Ylorbr",
+    "Ylorrd",
+    "BC",
+]

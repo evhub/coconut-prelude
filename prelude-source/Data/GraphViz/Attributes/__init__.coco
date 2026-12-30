@@ -1,0 +1,505 @@
+"""
+Data.GraphViz.Attributes: the attributes that are used the most, as functions.
+The rest are in Attributes.Complete, and the names of colors are in
+Attributes.Colors.X11 (and SVG and Brewer).
+
+    from prelude.Data.GraphViz.Attributes.Colors.X11 import Crimson, LightGray
+
+    [shape(BoxShape()), style(filled), fillColor(LightGray), textLabel("a node")]
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.show import show
+from prelude.Data.GraphViz.Attributes import HTML as Html
+from prelude.Data.GraphViz.Attributes import Values as V
+from prelude.Data.GraphViz.Attributes import Complete as A
+from prelude.Data.GraphViz.Attributes.Arrows import (
+    ArrMod,
+    ArrowShape,
+    ArrowType,
+    AType,
+    Box,
+    BothSides,
+    Crow,
+    Diamond,
+    DotArrow,
+    Inv,
+    NoArrow,
+    OpenArrow,
+    Tee,
+    Vee,
+    noMods,
+    normal,
+    openMod,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Attributes.Colors import toColor, toWColor
+from prelude.Data.GraphViz.Attributes.Complete import Attribute
+from prelude.Data.GraphViz.Attributes.Internal import PN
+from prelude.Data.GraphViz.Attributes.Values import (
+    Assembly,
+    Back,
+    Both,
+    Box3D,
+    BoxShape,
+    CDS,
+    Circle,
+    Component,
+    DiamondShape,
+    DirType,
+    DoubleCircle,
+    DoubleOctagon,
+    Egg,
+    Ellipse,
+    FivePovOverhang,
+    Folder,
+    Forward,
+    Hexagon,
+    House,
+    InEdges,
+    Insulator,
+    InvHouse,
+    InvTrapezium,
+    InvTriangle,
+    LArrow,
+    LPromoter,
+    MaxRank,
+    MCircle,
+    MDiamond,
+    MinRank,
+    MRecord,
+    MSquare,
+    NoDir,
+    NoOverhang,
+    Note,
+    Octagon,
+    Order,
+    OutEdges,
+    Parallelogram,
+    Pentagon,
+    PlainText,
+    PointShape,
+    Polygon,
+    PrimerSite,
+    Promoter,
+    ProteaseSite,
+    ProteinStab,
+    RankType,
+    RArrow,
+    Record,
+    RestrictionSite,
+    Ribosite,
+    RNAStab,
+    RPromoter,
+    SameRank,
+    Septagon,
+    Shape,
+    Signature,
+    SinkRank,
+    SItem,
+    SourceRank,
+    Square,
+    Star,
+    StyleItem,
+    Tab,
+    Terminator,
+    ThreePovOverhang,
+    Trapezium,
+    Triangle,
+    TripleOctagon,
+    Underline,
+    UTR,
+)  # NOQA (re-exported)
+
+
+# Labels:
+
+
+case def toLabelValue:
+    """
+    toLabelValue :: Labellable a => a -> Label
+    -- text, numbers, Html Labels (or HTables, or lists of TextItems), and the
+    --  RecordFields of a record can be labels, and so can what defines
+    --  __toLabelValue__
+    """
+    type(x: T.Any) -> V.Label
+    case(x `isinstance` str) = V.StrLabel(x)
+    case(x `isinstance` (bool, int, float)) = V.StrLabel(show(x))
+    case(x `isinstance` V.Label) = x
+    case(x `isinstance` Html.Label) = V.HtmlLabel(x)
+    case(x `isinstance` Html.HTable) = V.HtmlLabel(Html.Table(x))
+    case(x `isinstance` V.RecordField) = V.RecordLabel([x])
+    case(x `isinstance` PN) = V.RecordLabel([V.PortName(x)])
+    case(x if x `defines` "__toLabelValue__") = method(x, "__toLabelValue__")()
+    case((PN(_) as port, label `isinstance` str)) = V.RecordLabel(
+        [V.LabelledTarget(port, label)]
+    )
+    case(x `isinstance` (list, tuple)) = (
+        V.HtmlLabel(Html.Text(x))
+        if x and x[0] `isinstance` Html.TextItem
+        else V.RecordLabel(x)
+    )
+    case(x) = noInstance("Labellable", x)
+
+
+def toLabel(x: T.Any) -> Attribute =
+    """
+    toLabel :: Labellable a => a -> Attribute
+    """
+    A.Label(toLabelValue(x))
+
+
+def textLabel(s: str) -> Attribute =
+    """
+    textLabel :: Text -> Attribute
+    -- where "\\N" is a node's name, "\\n" and "\\l" and "\\r" begin a new line
+    --  after one in the center or on the left or the right, and so on
+    """
+    toLabel(s)
+
+
+def xLabel(x: T.Any) -> Attribute =
+    """
+    xLabel :: Labellable a => a -> Attribute
+    -- a label outside of a node, or near an edge
+    """
+    A.XLabel(toLabelValue(x))
+
+
+def xTextLabel(s: str) -> Attribute =
+    """
+    xTextLabel :: Text -> Attribute
+    """
+    xLabel(s)
+
+
+def textLabelValue(s: str) -> V.Label =
+    """
+    textLabelValue :: Text -> Label
+    """
+    V.StrLabel(s)
+
+
+#: forceLabels :: Attribute
+#: -- draws xLabels even if they overlap other things
+forceLabels: Attribute = A.ForceLabels(True)
+
+
+# Colors, which can also be names, such as Red, or Data.Colour's:
+
+
+def bgColor(c: T.Any) -> Attribute =
+    """
+    bgColor :: NamedColor nc => nc -> Attribute
+    """
+    A.BgColor([toWColor(c)])
+
+
+def bgColors(c1: T.Any, c2: T.Any) -> Attribute =
+    """
+    bgColors :: NamedColor nc => nc -> nc -> Attribute
+    -- a gradient (see also gradientAngle)
+    """
+    A.BgColor([toWColor(c1), toWColor(c2)])
+
+
+def fillColor(c: T.Any) -> Attribute =
+    """
+    fillColor :: NamedColor nc => nc -> Attribute
+    -- of what has the filled style
+    """
+    A.FillColor([toWColor(c)])
+
+
+def fillColors(c1: T.Any, c2: T.Any) -> Attribute =
+    """
+    fillColors :: NamedColor nc => nc -> nc -> Attribute
+    """
+    A.FillColor([toWColor(c1), toWColor(c2)])
+
+
+def fontColor(c: T.Any) -> Attribute =
+    """
+    fontColor :: NamedColor nc => nc -> Attribute
+    """
+    A.FontColor(toColor(c))
+
+
+def penColor(c: T.Any) -> Attribute =
+    """
+    penColor :: NamedColor nc => nc -> Attribute
+    -- of the line around a cluster
+    """
+    A.PenColor(toColor(c))
+
+
+def color(c: T.Any) -> Attribute =
+    """
+    color :: NamedColor nc => nc -> Attribute
+    -- of lines
+    """
+    A.Color([toWColor(c)])
+
+
+# Styles:
+
+type Style = StyleItem
+
+
+def style(s: Style) -> Attribute =
+    """
+    style :: Style -> Attribute
+    """
+    styles([s])
+
+
+def styles(items: Style[]) -> Attribute =
+    """
+    styles :: [Style] -> Attribute
+    """
+    A.Style(items)
+
+
+dashed: Style = SItem(V.Dashed(), [])
+dotted: Style = SItem(V.Dotted(), [])
+solid: Style = SItem(V.Solid(), [])
+bold: Style = SItem(V.Bold(), [])
+invis: Style = SItem(V.Invisible(), [])
+filled: Style = SItem(V.Filled(), [])
+diagonals: Style = SItem(V.Diagonals(), [])
+striped: Style = SItem(V.Striped(), [])
+wedged: Style = SItem(V.Wedged(), [])
+rounded: Style = SItem(V.Rounded(), [])
+tapered: Style = SItem(V.Tapered(), [])
+radial: Style = SItem(V.Radial(), [])
+
+
+def penWidth(width: float) -> Attribute =
+    """
+    penWidth :: Double -> Attribute
+    """
+    A.PenWidth(width)
+
+
+def gradientAngle(angle: int) -> Attribute =
+    """
+    gradientAngle :: Int -> Attribute
+    """
+    A.GradientAngle(angle)
+
+
+def shape(s: Shape) -> Attribute =
+    """
+    shape :: Shape -> Attribute
+    """
+    A.Shape(s)
+
+
+# Arrows:
+
+type Arrow = ArrowType
+
+
+def arrowTo(arrow: Arrow) -> Attribute =
+    """
+    arrowTo :: Arrow -> Attribute
+    -- the arrow of an edge's end
+    """
+    A.ArrowHead(arrow)
+
+
+def arrowFrom(arrow: Arrow) -> Attribute =
+    """
+    arrowFrom :: Arrow -> Attribute
+    -- the arrow of an edge's start, if its edgeEnds are Back or Both
+    """
+    A.ArrowTail(arrow)
+
+
+def edgeEnds(ends: DirType) -> Attribute =
+    """
+    edgeEnds :: DirType -> Attribute
+    """
+    A.Dir(ends)
+
+
+def _filled(shape: ArrowShape) -> Arrow = AType([(noMods, shape)])
+
+
+def _open(shape: ArrowShape) -> Arrow = AType(
+    [(ArrMod(OpenArrow(), BothSides()), shape)]
+)
+
+
+box = _filled(Box())
+crow = _filled(Crow())
+diamond = _filled(Diamond())
+dotArrow = _filled(DotArrow())
+inv = _filled(Inv())
+noArrow = _filled(NoArrow())
+\tee = _filled(Tee())
+vee = _filled(Vee())
+oDot = _open(DotArrow())
+oBox = _open(Box())
+oDiamond = _open(Diamond())
+invDot = AType([(noMods, Inv()), (noMods, DotArrow())])
+invODot = AType([(noMods, Inv()), (openMod, DotArrow())])
+
+
+def ordering(order: Order) -> Attribute =
+    """
+    ordering :: Order -> Attribute
+    """
+    A.Ordering(order)
+
+
+def rank(tp: RankType) -> Attribute =
+    """
+    rank :: RankType -> Attribute
+    -- for a subgraph whose nodes should be in the same layer
+    """
+    A.Rank(tp)
+
+
+__all__ = [
+    "ArrMod",
+    "ArrowShape",
+    "ArrowType",
+    "AType",
+    "Box",
+    "BothSides",
+    "Crow",
+    "Diamond",
+    "DotArrow",
+    "Inv",
+    "NoArrow",
+    "OpenArrow",
+    "Tee",
+    "Vee",
+    "noMods",
+    "normal",
+    "openMod",
+    "Assembly",
+    "Back",
+    "Both",
+    "Box3D",
+    "BoxShape",
+    "CDS",
+    "Circle",
+    "Component",
+    "DiamondShape",
+    "DirType",
+    "DoubleCircle",
+    "DoubleOctagon",
+    "Egg",
+    "Ellipse",
+    "FivePovOverhang",
+    "Folder",
+    "Forward",
+    "Hexagon",
+    "House",
+    "InEdges",
+    "Insulator",
+    "InvHouse",
+    "InvTrapezium",
+    "InvTriangle",
+    "LArrow",
+    "LPromoter",
+    "MaxRank",
+    "MCircle",
+    "MDiamond",
+    "MinRank",
+    "MRecord",
+    "MSquare",
+    "NoDir",
+    "NoOverhang",
+    "Note",
+    "Octagon",
+    "Order",
+    "OutEdges",
+    "Parallelogram",
+    "Pentagon",
+    "PlainText",
+    "PointShape",
+    "Polygon",
+    "PrimerSite",
+    "Promoter",
+    "ProteaseSite",
+    "ProteinStab",
+    "RankType",
+    "RArrow",
+    "Record",
+    "RestrictionSite",
+    "Ribosite",
+    "RNAStab",
+    "RPromoter",
+    "SameRank",
+    "Septagon",
+    "Shape",
+    "Signature",
+    "SinkRank",
+    "SItem",
+    "SourceRank",
+    "Square",
+    "Star",
+    "StyleItem",
+    "Tab",
+    "Terminator",
+    "ThreePovOverhang",
+    "Trapezium",
+    "Triangle",
+    "TripleOctagon",
+    "Underline",
+    "UTR",
+    "toLabelValue",
+    "toLabel",
+    "textLabel",
+    "xLabel",
+    "xTextLabel",
+    "textLabelValue",
+    "forceLabels",
+    "bgColor",
+    "bgColors",
+    "fillColor",
+    "fillColors",
+    "fontColor",
+    "penColor",
+    "color",
+    "Style",
+    "style",
+    "styles",
+    "dashed",
+    "dotted",
+    "solid",
+    "bold",
+    "invis",
+    "filled",
+    "diagonals",
+    "striped",
+    "wedged",
+    "rounded",
+    "tapered",
+    "radial",
+    "penWidth",
+    "gradientAngle",
+    "shape",
+    "Arrow",
+    "arrowTo",
+    "arrowFrom",
+    "edgeEnds",
+    "box",
+    "crow",
+    "diamond",
+    "dotArrow",
+    "inv",
+    "noArrow",
+    "vee",
+    "oDot",
+    "oBox",
+    "oDiamond",
+    "invDot",
+    "invODot",
+    "ordering",
+    "rank",
+]

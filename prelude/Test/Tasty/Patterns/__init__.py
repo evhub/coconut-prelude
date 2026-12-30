@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf60d2724
+# __coconut_hash__ = 0x69611c79
 
 # Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Patterns/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -108,7 +108,6 @@ from prelude.base.types import nothing  #14 (line in Coconut source)
 from prelude.base.types import either  #14 (line in Coconut source)
 from prelude.base.types import error  #14 (line in Coconut source)
 from prelude.Control.Applicative import some  #15 (line in Coconut source)
-from prelude.Options.Applicative import Parser  #16 (line in Coconut source)
 from prelude.Options.Applicative import metavar  #16 (line in Coconut source)
 from prelude.Options.Applicative import short  #16 (line in Coconut source)
 from prelude.Test.Tasty.Options import IsOption  #17 (line in Coconut source)
@@ -117,126 +116,128 @@ from prelude.Test.Tasty.Patterns.Eval import asB  #18 (line in Coconut source)
 from prelude.Test.Tasty.Patterns.Eval import eval_  #18 (line in Coconut source)
 from prelude.Test.Tasty.Patterns.Eval import withFields  #18 (line in Coconut source)
 from prelude.Test.Tasty.Patterns.Parser import parseAwkExpr  #19 (line in Coconut source)
-from prelude.Test.Tasty.Patterns.Types import And  #20 (line in Coconut source)
-from prelude.Test.Tasty.Patterns.Types import ERE  #20 (line in Coconut source)
-from prelude.Test.Tasty.Patterns.Types import Expr  #20 (line in Coconut source)
-from prelude.Test.Tasty.Patterns.Types import Path  #20 (line in Coconut source)
+# (after the submodule Parser, which would hide it otherwise)
+from prelude.Options.Applicative import Parser  #21 (line in Coconut source)
+from prelude.Test.Tasty.Patterns.Types import And  #22 (line in Coconut source)
+from prelude.Test.Tasty.Patterns.Types import ERE  #22 (line in Coconut source)
+from prelude.Test.Tasty.Patterns.Types import Expr  #22 (line in Coconut source)
+from prelude.Test.Tasty.Patterns.Types import Path  #22 (line in Coconut source)
 
 
-class TestPattern(_coconut.NamedTuple("TestPattern", [("expr", 'Maybe[Expr]')]), IsOption):  #23 (line in Coconut source)
+class TestPattern(_coconut.NamedTuple("TestPattern", [("expr", 'Maybe[Expr]')]), IsOption):  #25 (line in Coconut source)
     """
     newtype TestPattern = TestPattern (Maybe Expr)
-    """  #26 (line in Coconut source)
-    __slots__ = ()  #23 (line in Coconut source)
-    _coconut_is_data = True  #23 (line in Coconut source)
-    __match_args__ = ('expr',)  #23 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #23 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #23 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #23 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
-    def __eq__(self, other):  #23 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #23 (line in Coconut source)
-    def __hash__(self):  #23 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #23 (line in Coconut source)
-    if not TYPE_CHECKING:  #23 (line in Coconut source)
-        expr: Maybe[Expr]  #23 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (expr,) = _coconut.data_field_getters(1)  #23 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
-    __optionName__ = "pattern"  #27 (line in Coconut source)
-    __optionHelp__ = "Select only tests which satisfy a pattern or awk expression."  #28 (line in Coconut source)
+    """  #28 (line in Coconut source)
+    __slots__ = ()  #25 (line in Coconut source)
+    _coconut_is_data = True  #25 (line in Coconut source)
+    __match_args__ = ('expr',)  #25 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #25 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #25 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #25 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
+    def __eq__(self, other):  #25 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #25 (line in Coconut source)
+    def __hash__(self):  #25 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #25 (line in Coconut source)
+    if not TYPE_CHECKING:  #25 (line in Coconut source)
+        expr: Maybe[Expr]  #25 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (expr,) = _coconut.data_field_getters(1)  #25 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
+    __optionName__ = "pattern"  #29 (line in Coconut source)
+    __optionHelp__ = "Select only tests which satisfy a pattern or awk expression."  #30 (line in Coconut source)
 
-    @staticmethod  #30 (line in Coconut source)
-    def __defaultValue__() -> TestPattern:  #31 (line in Coconut source)
-        return noPattern  #31 (line in Coconut source)
-
-
-    @staticmethod  #33 (line in Coconut source)
-    @_coconut_tco  #34 (line in Coconut source)
-    def __parseValue__(text: str) -> Maybe[TestPattern]:  #34 (line in Coconut source)
-        return _coconut_tail_call_of(parseTestPattern)(text)  #34 (line in Coconut source)
+    @staticmethod  #32 (line in Coconut source)
+    def __defaultValue__() -> TestPattern:  #33 (line in Coconut source)
+        return noPattern  #33 (line in Coconut source)
 
 
-    @classmethod  #36 (line in Coconut source)
-    @_coconut_tco  #37 (line in Coconut source)
-    def __optionCLParser__(cls) -> Parser:  #37 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(  #38 (line in Coconut source)
-            _all_of,  #39 (line in Coconut source)
-            some(mkOptionCLParser(cls, (mappend)(short("p"), metavar("PATTERN")))))  #38 (line in Coconut source)
+    @staticmethod  #35 (line in Coconut source)
+    @_coconut_tco  #36 (line in Coconut source)
+    def __parseValue__(text: str) -> Maybe[TestPattern]:  #36 (line in Coconut source)
+        return _coconut_tail_call_of(parseTestPattern)(text)  #36 (line in Coconut source)
+
+
+    @classmethod  #38 (line in Coconut source)
+    @_coconut_tco  #39 (line in Coconut source)
+    def __optionCLParser__(cls) -> Parser:  #39 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(  #40 (line in Coconut source)
+            _all_of,  #41 (line in Coconut source)
+            some(mkOptionCLParser(cls, (mappend)(short("p"), metavar("PATTERN")))))  #40 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('expr',))  #38 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('expr',))  #40 (line in Coconut source)
 
-def _all_of(patterns: _coconut.typing.Sequence[TestPattern]) -> TestPattern:  #43 (line in Coconut source)
-    """What matches all of some patterns."""  #44 (line in Coconut source)
-    _coconut_where_exprs_0 = [e for p in patterns for e in p.expr]  #46 (line in Coconut source)
+def _all_of(patterns: _coconut.typing.Sequence[TestPattern]) -> TestPattern:  #45 (line in Coconut source)
+    """What matches all of some patterns."""  #46 (line in Coconut source)
+    _coconut_where_exprs_0 = [e for p in patterns for e in p.expr]  #48 (line in Coconut source)
 
 
     #: noPattern :: TestPattern
-    return TestPattern(Just(foldr1(And, _coconut_where_exprs_0)) if _coconut_where_exprs_0 else nothing)  #45 (line in Coconut source)
+    return TestPattern(Just(foldr1(And, _coconut_where_exprs_0)) if _coconut_where_exprs_0 else nothing)  #47 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_of)  #43 (line in Coconut source)
-
-
-noPattern = TestPattern(nothing)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_of)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def parseExpr(text: str) -> Maybe[Expr]:  #53 (line in Coconut source)
+noPattern = TestPattern(nothing)  #52 (line in Coconut source)
+
+
+@_coconut_tco  #55 (line in Coconut source)
+def parseExpr(text: str) -> Maybe[Expr]:  #55 (line in Coconut source)
     """
     parseExpr :: String -> Maybe Expr
-    """  #56 (line in Coconut source)
-    if _re.fullmatch(r"[\w. -]*", text):  #57 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(ERE(text))  #57 (line in Coconut source)
-    return _coconut_tail_call_of(parseAwkExpr)(text)  #57 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    if _re.fullmatch(r"[\w. -]*", text):  #59 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(ERE(text))  #59 (line in Coconut source)
+    return _coconut_tail_call_of(parseAwkExpr)(text)  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseExpr)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseExpr)  #55 (line in Coconut source)
 
 
-@_coconut_tco  #60 (line in Coconut source)
-def parseTestPattern(text: str) -> Maybe[TestPattern]:  #60 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
+def parseTestPattern(text: str) -> Maybe[TestPattern]:  #62 (line in Coconut source)
     """
     parseTestPattern :: String -> Maybe TestPattern
-    """  #63 (line in Coconut source)
-    if text:  #64 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(lambda e: TestPattern(Just(e)), parseExpr(text))  #64 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(noPattern)  #64 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    if text:  #66 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(lambda e: TestPattern(Just(e)), parseExpr(text))  #66 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(noPattern)  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseTestPattern)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseTestPattern)  #62 (line in Coconut source)
 
 
-@_coconut_tco  #67 (line in Coconut source)
-def exprMatches(e: Expr, path: Path) -> bool:  #67 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def exprMatches(e: Expr, path: Path) -> bool:  #69 (line in Coconut source)
     """
     exprMatches :: Expr -> Path -> Bool
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(either)(error, asB, withFields(path, eval_(e)))  #71 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(either)(error, asB, withFields(path, eval_(e)))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exprMatches)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exprMatches)  #69 (line in Coconut source)
 
 
-def testPatternMatches(pattern: TestPattern, path: Path) -> bool:  #74 (line in Coconut source)
+def testPatternMatches(pattern: TestPattern, path: Path) -> bool:  #76 (line in Coconut source)
     """
     testPatternMatches :: TestPattern -> Path -> Bool
-    """  #77 (line in Coconut source)
-    return all((exprMatches(e, path) for e in pattern.expr))  #78 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return all((exprMatches(e, path) for e in pattern.expr))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(testPatternMatches)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(testPatternMatches)  #76 (line in Coconut source)
 
 
-__all__ = [  #81 (line in Coconut source)
-    "TestPattern",  #82 (line in Coconut source)
-    "noPattern",  #83 (line in Coconut source)
-    "parseExpr",  #84 (line in Coconut source)
-    "parseTestPattern",  #85 (line in Coconut source)
-    "exprMatches",  #86 (line in Coconut source)
-    "testPatternMatches"]  #87 (line in Coconut source)
+__all__ = [  #83 (line in Coconut source)
+    "TestPattern",  #84 (line in Coconut source)
+    "noPattern",  #85 (line in Coconut source)
+    "parseExpr",  #86 (line in Coconut source)
+    "parseTestPattern",  #87 (line in Coconut source)
+    "exprMatches",  #88 (line in Coconut source)
+    "testPatternMatches"]  #89 (line in Coconut source)

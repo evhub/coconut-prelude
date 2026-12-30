@@ -13,10 +13,12 @@ from prelude.base.classes import mappend, \fmap
 from prelude.base.foldable import foldr1
 from prelude.base.types import Maybe, Just, nothing, either, error
 from prelude.Control.Applicative import some
-from prelude.Options.Applicative import Parser, metavar, short
+from prelude.Options.Applicative import metavar, short
 from prelude.Test.Tasty.Options import IsOption, mkOptionCLParser
 from prelude.Test.Tasty.Patterns.Eval import asB, eval_, withFields
 from prelude.Test.Tasty.Patterns.Parser import parseAwkExpr
+# (after the submodule Parser, which would hide it otherwise)
+from prelude.Options.Applicative import Parser
 from prelude.Test.Tasty.Patterns.Types import And, ERE, Expr, Path
 
 

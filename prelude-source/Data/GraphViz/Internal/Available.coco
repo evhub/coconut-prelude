@@ -1,0 +1,51 @@
+"""
+Data.GraphViz.Internal.Available: Graphviz's programs that lay graphs out.
+"""
+
+from prelude.base.deriving import Bounded, Enum, Ord, Read, deriving
+from prelude.Data.GraphViz.Internal.Names import named
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named()
+union GraphvizCommand:
+    """
+    data GraphvizCommand = Dot | Neato | TwoPi | Circo | Fdp | Sfdp | Osage | Patchwork
+    """
+
+    data Dot():
+        """In layers from top to bottom: for directed graphs."""
+
+    data Neato():
+        """With edges like springs: for undirected graphs."""
+
+    data TwoPi():
+        """In circles around one node."""
+
+    data Circo():
+        """In one circle for each part that has cycles."""
+
+    data Fdp():
+        """Neato's way, for undirected graphs with clusters."""
+
+    data Sfdp():
+        """Fdp's way, for large graphs."""
+
+    data Osage():
+        """In rectangles, for clusters."""
+
+    data Patchwork():
+        """As a treemap, for clusters."""
+
+
+__all__ = [
+    "GraphvizCommand",
+    "Dot",
+    "Neato",
+    "TwoPi",
+    "Circo",
+    "Fdp",
+    "Sfdp",
+    "Osage",
+    "Patchwork",
+]

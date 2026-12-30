@@ -1,0 +1,37 @@
+"""
+Data.GraphViz.Exception: what can go wrong in reading Dot code or in running
+Graphviz.
+"""
+
+
+class GraphvizException(Exception):
+    """
+    data GraphvizException = NotDotCode String | NotUTF8Dot String
+                           | GVProgramExc String | NotCustomAttr String
+    -- each of these is a subclass
+    """
+
+
+class NotDotCode(GraphvizException):
+    def __str__(self) -> str = f"Error when parsing Dot code:\n{self.args[0]}"
+
+
+class NotUTF8Dot(GraphvizException):
+    def __str__(self) -> str = f"Invalid UTF-8 Dot code: {self.args[0]}"
+
+
+class GVProgramExc(GraphvizException):
+    def __str__(self) -> str = f"Error running utility program: {self.args[0]}"
+
+
+class NotCustomAttr(GraphvizException):
+    def __str__(self) -> str = f"Not a custom Attribute: {self.args[0]}"
+
+
+__all__ = [
+    "GraphvizException",
+    "NotDotCode",
+    "NotUTF8Dot",
+    "GVProgramExc",
+    "NotCustomAttr",
+]

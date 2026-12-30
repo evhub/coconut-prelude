@@ -1,0 +1,130 @@
+"""
+Data.GraphViz.Internal.State: what has been seen so far, for printing and
+parsing what depends on it: which color scheme names of colors are in, and
+what separates layers. These work both in Printing's DotCodeM and in Parsing's
+Parse.
+"""
+
+import typing as T
+
+from prelude.base.classes import ByType
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.instances import method
+from prelude.Data.GraphViz.Internal.ColorScheme import ColorScheme, X11
+
+
+@deriving(Ord, Read)
+union AttributeType:
+    """
+    data AttributeType = GraphAttribute | SubGraphAttribute | ClusterAttribute
+                       | NodeAttribute | EdgeAttribute
+    """
+    data GraphAttribute()
+    data SubGraphAttribute()
+    data ClusterAttribute()
+    data NodeAttribute()
+    data EdgeAttribute()
+
+
+data GraphvizState(
+    parseStrictly: bool = True,
+    directedEdges: bool = True,
+    layerSep: str = " :\t",
+    layerListSep: str = ",",
+    attributeType: AttributeType = GraphAttribute(),
+    graphColor: ColorScheme = X11(),
+    clusterColor: ColorScheme = X11(),
+    nodeColor: ColorScheme = X11(),
+    edgeColor: ColorScheme = X11(),
+):
+    """
+    data GraphvizState = GS {parseStrictly, directedEdges :: Bool, layerSep, layerListSep :: String, ...}
+    -- each kind of attribute has a color scheme of its own
+    """
+    __record_syntax__ = True
+
+
+initialState = GraphvizState()
+
+
+def modifyGS(func: GraphvizState -> GraphvizState) -> T.Any =
+    """
+    modifyGS :: GraphvizStateM m => (GraphvizState -> GraphvizState) -> m ()
+    """
+    ByType("modifyGS", example => method(example, "__modifyGS__")(func))
+
+
+def getsGS(func: GraphvizState -> T.Any) -> T.Any =
+    """
+    getsGS :: GraphvizStateM m => (GraphvizState -> a) -> m a
+    """
+    ByType("getsGS", example => method(example, "__getsGS__")(func))
+
+
+getDirectedness = getsGS(.directedEdges)
+getAttributeType = getsGS(.attributeType)
+getLayerSep = getsGS(.layerSep)
+getLayerListSep = getsGS(.layerListSep)
+
+
+def setDirectedness(directed: bool) -> T.Any = modifyGS(
+    gs => gs._replace(directedEdges=directed)
+)
+
+
+def setAttributeType(tp: AttributeType) -> T.Any = modifyGS(
+    gs => gs._replace(attributeType=tp)
+)
+
+
+def setLayerSep(sep: str) -> T.Any = modifyGS(gs => gs._replace(layerSep=sep))
+
+
+def setLayerListSep(sep: str) -> T.Any = modifyGS(gs => gs._replace(layerListSep=sep))
+
+
+case def _color_field:
+    """The field with the color scheme of a kind of attribute."""
+    type(tp: AttributeType) -> str
+    case(GraphAttribute() | SubGraphAttribute()) = "graphColor"
+    case(ClusterAttribute()) = "clusterColor"
+    case(NodeAttribute()) = "nodeColor"
+    case(EdgeAttribute()) = "edgeColor"
+
+
+getColorScheme = getsGS(gs => getattr(gs, _color_field(gs.attributeType)))
+
+
+def setColorScheme(scheme: ColorScheme) -> T.Any =
+    modifyGS(gs => gs._replace(**{_color_field(gs.attributeType): scheme}))
+
+
+def withColorSchemeOf(gs: GraphvizState, other: GraphvizState) -> GraphvizState =
+    """gs with the color scheme that other has for its kind of attribute."""
+    gs._replace(**{field: getattr(other, field)}) where:
+        field = _color_field(other.attributeType)
+
+
+__all__ = [
+    "AttributeType",
+    "GraphAttribute",
+    "SubGraphAttribute",
+    "ClusterAttribute",
+    "NodeAttribute",
+    "EdgeAttribute",
+    "GraphvizState",
+    "initialState",
+    "modifyGS",
+    "getsGS",
+    "getDirectedness",
+    "getAttributeType",
+    "getLayerSep",
+    "getLayerListSep",
+    "setDirectedness",
+    "setAttributeType",
+    "setLayerSep",
+    "setLayerListSep",
+    "getColorScheme",
+    "setColorScheme",
+    "withColorSchemeOf",
+]

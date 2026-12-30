@@ -1,0 +1,811 @@
+"""
+Data.GraphViz (from the graphviz package): graphs in Graphviz's Dot language,
+which its programs lay out and draw.
+
+    from prelude.Data.Graph.Inductive.Graph import mkGraph
+
+    graph = mkGraph([(1, "one"), (2, "two")], [(1, 2, "next")])
+    putStrLn(printDotGraph(graphToDot(quickParams, graph)))
+    runGraphviz(graphToDot(quickParams, graph), Svg(), "graph.svg")
+
+How the graph looks is in Params: attributes (see Data.GraphViz.Attributes) of
+the graph, of each node and edge, and of the clusters that nodes are in.
+Data.GraphViz.Types.Monadic writes graphs with do notation instead,
+Data.GraphViz.Types reads Dot code, and Data.GraphViz.Algorithms simplifies it.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.io import IO, unsafePerformIO
+from prelude.base.types import Nothing, Unit
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Monad import \void
+from prelude.Data.Graph.Inductive.Graph import Gr, labEdges, labNodes, mkGraph
+from prelude.Data.GraphViz.Internal.Util import noItems
+from prelude.Data.GraphViz.Algorithms.Clustering import (
+    C,
+    N,
+    NodeCluster,
+    clustersToNodes,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Attributes.Complete import (
+    Attribute,
+    customAttribute,
+    customValue,
+    findSpecifiedCustom,
+)
+from prelude.Data.GraphViz.Types import (
+    Generalised as _G,
+)
+from prelude.Data.GraphViz.Commands.IO import hGetDot
+from prelude.Data.Maybe import fromJust
+from prelude.Data.GraphViz.Types import (
+    DotEdge,
+    DotNode,
+    EdgeAttrs,
+    GlobalAttributes,
+    GraphAttrs,
+    GraphID,
+    NodeAttrs,
+    Num,
+    Str,
+    numericValue,
+    withGlob,
+    ClusterLookup,
+    NodeLookup,
+    Path,
+    getDotEdges,
+    getGraphInfo,
+    getNodeLookup,
+    Dbl,
+    Int,
+    Number,
+    DotRepr,
+    fromCanonical,
+    getID,
+    setID,
+    graphIsDirected,
+    setIsDirected,
+    graphIsStrict,
+    setStrictness,
+    mapDotGraph,
+    graphStructureInformation,
+    nodeInformation,
+    edgeInformation,
+    unAnonymise,
+    graphStructureInformationClean,
+    nodeInformationClean,
+    edgeInformationClean,
+    graphNodes,
+    graphEdges,
+    printDotGraph,
+    parseDotGraph,
+    parseDotGraphLiberally,
+    toGraphID,
+    textGraphID,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Types.Canonical import (
+    DotGraph,
+    DotStmts,
+    DotStatements,
+    DotSG,
+    DotSubGraph,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Attributes import (
+    ArrMod,
+    ArrowShape,
+    ArrowType,
+    AType,
+    Box,
+    BothSides,
+    Crow,
+    Diamond,
+    DotArrow,
+    Inv,
+    NoArrow,
+    OpenArrow,
+    Tee,
+    Vee,
+    noMods,
+    normal,
+    openMod,
+    Assembly,
+    Back,
+    Both,
+    Box3D,
+    BoxShape,
+    CDS,
+    Circle,
+    Component,
+    DiamondShape,
+    DirType,
+    DoubleCircle,
+    DoubleOctagon,
+    Egg,
+    Ellipse,
+    FivePovOverhang,
+    Folder,
+    Forward,
+    Hexagon,
+    House,
+    InEdges,
+    Insulator,
+    InvHouse,
+    InvTrapezium,
+    InvTriangle,
+    LArrow,
+    LPromoter,
+    MaxRank,
+    MCircle,
+    MDiamond,
+    MinRank,
+    MRecord,
+    MSquare,
+    NoDir,
+    NoOverhang,
+    Note,
+    Octagon,
+    Order,
+    OutEdges,
+    Parallelogram,
+    Pentagon,
+    PlainText,
+    PointShape,
+    Polygon,
+    PrimerSite,
+    Promoter,
+    ProteaseSite,
+    ProteinStab,
+    RankType,
+    RArrow,
+    Record,
+    RestrictionSite,
+    Ribosite,
+    RNAStab,
+    RPromoter,
+    SameRank,
+    Septagon,
+    Shape,
+    Signature,
+    SinkRank,
+    SItem,
+    SourceRank,
+    Square,
+    Star,
+    StyleItem,
+    Tab,
+    Terminator,
+    ThreePovOverhang,
+    Trapezium,
+    Triangle,
+    TripleOctagon,
+    Underline,
+    UTR,
+    toLabelValue,
+    toLabel,
+    textLabel,
+    xLabel,
+    xTextLabel,
+    textLabelValue,
+    forceLabels,
+    bgColor,
+    bgColors,
+    fillColor,
+    fillColors,
+    fontColor,
+    penColor,
+    color,
+    Style,
+    \style,
+    styles,
+    dashed,
+    dotted,
+    solid,
+    bold,
+    invis,
+    filled,
+    diagonals,
+    striped,
+    wedged,
+    rounded,
+    tapered,
+    radial,
+    penWidth,
+    gradientAngle,
+    shape,
+    Arrow,
+    arrowTo,
+    arrowFrom,
+    edgeEnds,
+    box,
+    crow,
+    diamond,
+    dotArrow,
+    inv,
+    noArrow,
+    vee,
+    oDot,
+    oBox,
+    oDiamond,
+    invDot,
+    invODot,
+    ordering,
+    rank,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Commands import (
+    Circo,
+    Dot,
+    Fdp,
+    GraphvizCommand,
+    Neato,
+    Osage,
+    Patchwork,
+    Sfdp,
+    TwoPi,
+    dirCommand,
+    undirCommand,
+    commandFor,
+    GraphvizOutput,
+    Bmp,
+    Canon,
+    DotOutput,
+    XDot,
+    Eps,
+    Fig,
+    Gd,
+    Gd2,
+    Gif,
+    Ico,
+    Imap,
+    Cmapx,
+    ImapNP,
+    CmapxNP,
+    Jpeg,
+    Pdf,
+    Plain,
+    PlainExt,
+    Png,
+    Ps,
+    Ps2,
+    Svg,
+    SvgZ,
+    Tiff,
+    Vml,
+    VmlZ,
+    Vrml,
+    WBmp,
+    WebP,
+    GraphvizCanvas,
+    Gtk,
+    Xlib,
+    addExtension,
+    runGraphviz,
+    runGraphvizCommand,
+    graphvizWithHandle,
+    runGraphvizCanvas,
+    runGraphvizCanvas_,
+    isGraphvizInstalled,
+    quitWithoutGraphviz,
+)  # NOQA (re-exported)
+
+#: a node's or edge's attributes, and its label
+type AttributeNode[NL] = (Attribute[]; NL)
+type AttributeEdge[EL] = (Attribute[]; EL)
+
+
+data Params(
+    isDirected: bool = True,
+    globalAttributes: GlobalAttributes[] = noItems,
+    clusterBy: T.Any -> NodeCluster[T.Any, T.Any] = N,
+    isDotCluster: T.Any -> bool = _ => True,
+    clusterID: T.Any -> GraphID = _ => Num(Int(0)),
+    fmtCluster: T.Any -> GlobalAttributes[] = _ => [],
+    fmtNode: T.Any -> Attribute[] = _ => [],
+    fmtEdge: T.Any -> Attribute[] = _ => [],
+):
+    """
+    data GraphvizParams n nl el cl l = Params
+        { isDirected :: Bool, globalAttributes :: [GlobalAttributes]
+        , clusterBy :: (n, nl) -> NodeCluster cl (n, l), isDotCluster :: cl -> Bool
+        , clusterID :: cl -> GraphID, fmtCluster :: cl -> [GlobalAttributes]
+        , fmtNode :: (n, l) -> Attributes, fmtEdge :: (n, n, el) -> Attributes }
+    -- how to make Dot code of a graph. The functions take a node and its label
+    --  in a tuple, an edge's nodes and its label, or a cluster, which can be
+    --  of any type that has an order. clusterBy gives the clusters around a
+    --  node, such as C("outer", C("inner", N(node)))
+    """
+
+
+type GraphvizParams = Params
+
+#: defaultParams :: GraphvizParams n nl el cl nl
+#: -- a directed graph, without clusters or attributes
+defaultParams = Params()
+
+#: nonClusteredParams :: GraphvizParams n nl el () nl
+nonClusteredParams = defaultParams
+
+#: quickParams :: (Labellable nl, Labellable el) => GraphvizParams n nl el () nl
+#: -- shows the labels
+quickParams = Params(
+    fmtNode=node => [toLabel(node[1])],
+    fmtEdge=edge => [toLabel(edge[2])],
+)
+
+
+def setDirectedness[R](func: (Params, Gr) -> R, params: Params, graph: Gr) -> R =
+    """
+    setDirectedness :: (Ord el, Graph gr) => (GraphvizParams Node nl el cl l -> gr nl el -> a)
+                       -> GraphvizParams Node nl el cl l -> gr nl el -> a
+    -- gives the function an undirected graph if every edge has one back that's
+    --  the same: setDirectedness(graphToDot, params, graph)
+    """
+    func(params._replace(isDirected=not _is_undirected(graph)), graph)
+
+
+def _is_undirected(graph: Gr) -> bool =
+    all((end, start, label) in edges for start, end, label in edges) where:
+        edges = labEdges(graph)
+
+
+def graphToDot(params: Params, graph: Gr) -> DotGraph[int] =
+    """
+    graphToDot :: (Ord cl, Graph gr) => GraphvizParams Node nl el cl l -> gr nl el -> DotGraph Node
+    """
+    graphElemsToDot(params, labNodes(graph), labEdges(graph))
+
+
+def graphElemsToDot[A](
+    params: Params,
+    nodes: (A; T.Any)$[],
+    edges: (A; A; T.Any)$[],
+) -> DotGraph[A] =
+    """
+    graphElemsToDot :: (Ord cl, Ord n)
+                    => GraphvizParams n nl el cl l -> [(n, nl)] -> [(n, n, el)] -> DotGraph n
+    -- graphToDot, for a graph of any kind. Edges in an undirected graph go
+    --  from smaller nodes to larger ones, and the others are left out, since
+    --  they're taken to be the same edges
+    """
+    DotGraph(
+        False,
+        params.isDirected,
+        Nothing(),
+        DotStmts(
+            params.globalAttributes,
+            subs,
+            alone,
+            [
+                DotEdge(edge[0], edge[1], params.fmtEdge(edge))
+                for edge in edges
+                if params.isDirected or edge[0] <= edge[1]  # type: ignore
+            ],
+        ),
+    ) where:
+        subs, alone = clustersToNodes(
+            params.clusterBy,
+            params.isDotCluster,
+            params.clusterID,
+            params.fmtCluster,
+            params.fmtNode,
+            nodes,
+        )
+
+
+def dotToGraph(graph: DotRepr[int]) -> Gr[Attribute[], Attribute[]] =
+    """
+    dotToGraph :: (DotRepr dg Node, Graph gr) => dg Node -> gr Attributes Attributes
+    -- without the clusters or global attributes, and with edges in both
+    --  directions if the graph is undirected
+    """
+    mkGraph(
+        [(node.nodeID, node.nodeAttributes) for node in graphNodes(graph)],
+        [
+            both
+            for start, end, attributes in graphEdges(graph)
+            for both in (
+                [(start, end, attributes)]
+                if graphIsDirected(graph)
+                else [(end, start, attributes), (start, end, attributes)]
+            )
+        ],
+    )
+
+
+# Attributes from Graphviz:
+
+
+def graphToGraph(params: Params, graph: Gr) -> IO[Gr] =
+    """
+    graphToGraph :: (Ord cl, Graph gr) => GraphvizParams Node nl el cl l -> gr nl el
+                                       -> IO (gr (AttributeNode nl) (AttributeEdge el))
+    -- the graph with the attributes that Graphviz gives it, such as each
+    --  node's position, before the labels: (attributes, label)
+    """
+    dotAttributes(
+        params.isDirected,
+        with_ids,
+        graphToDot(
+            params._replace(fmtEdge=setEdgeIDAttribute(params.fmtEdge)), with_ids
+        ),
+    ) where:
+        with_ids = addEdgeIDs(graph)
+
+
+def dotizeGraph(params: Params, graph: Gr) -> Gr =
+    """
+    dotizeGraph :: (Ord cl, Graph gr) => GraphvizParams Node nl el cl l -> gr nl el
+                                      -> gr (AttributeNode nl) (AttributeEdge el)
+    -- graphToGraph for only the layout, without any IO, since the same graph
+    --  is always laid out in the same way
+    """
+    unsafePerformIO(
+        graphToGraph(
+            params._replace(fmtCluster=_ => [], fmtNode=_ => [], fmtEdge=_ => []),
+            graph,
+        )
+    )
+
+
+@deriving(Ord)
+data EID[EL](eID: str, eLbl: EL):
+    """
+    data EdgeID el = EID {eID :: Text, eLbl :: el}
+    -- an edge's label, and something to tell it apart by from the others
+    --  between the same nodes
+    """
+    __record_syntax__ = True
+
+
+type EdgeID[EL] = EID[EL]
+
+
+def addEdgeIDs(graph: Gr) -> Gr =
+    """
+    addEdgeIDs :: Graph gr => gr nl el -> gr nl (EdgeID el)
+    """
+    mkGraph(
+        labNodes(graph),
+        [
+            (start, end, EID(str(i), label))
+            for i, (start, end, label) in enumerate(labEdges(graph), 1)
+        ],
+    )
+
+
+_ID_NAME = "graphviz_distinguish_multiple_edges"
+
+
+def setEdgeIDAttribute(func: T.Any -> Attribute[]) -> T.Any -> T.List[Attribute] =
+    """
+    setEdgeIDAttribute :: (LEdge el -> Attributes) -> (LEdge (EdgeID el) -> Attributes)
+    -- also puts the ID into a custom attribute
+    """
+    edge => [
+        customAttribute(_ID_NAME, edge[2].eID),
+        *func((edge[0], edge[1], edge[2].eLbl)),
+    ]
+
+
+def dotAttributes(directed: bool, graph: Gr, dot: DotRepr[int]) -> IO[Gr] =
+    """
+    dotAttributes :: (Graph gr, PPDotRepr dg Node, FromGeneralisedDot dg Node)
+                  => Bool -> gr nl (EdgeID el) -> dg Node
+                  -> IO (gr (AttributeNode nl) (AttributeEdge el))
+    -- the graph with the attributes that Graphviz gives to Dot code for it,
+    --  which has to have the edges' IDs
+    """
+    graphvizWithHandle(
+        dirCommand if directed else undirCommand,
+        dot,
+        DotOutput(),
+        hGetDot$(type _G.DotGraph[int]),
+    ).__fmap__(augmentGraph$(graph))
+
+
+def augmentGraph(graph: Gr, dot: DotRepr[int]) -> Gr =
+    """
+    augmentGraph :: (Graph gr, DotRepr dg Node)
+                 => gr nl (EdgeID el) -> dg Node -> gr (AttributeNode nl) (AttributeEdge el)
+    """
+    mkGraph(
+        [(n, (nodes[n], label)) for n, label in labNodes(graph)],
+        [
+            (start, end, (edges[label.eID], label.eLbl))
+            for start, end, label in labEdges(graph)
+        ],
+    ) where:
+        nodes = {node.nodeID: node.nodeAttributes for node in graphNodes(dot)}
+        edges = {
+            customValue(name): attributes
+            for edge in graphEdges(dot)
+            for name, attributes in [
+                fromJust(findSpecifiedCustom(_ID_NAME, edge.edgeAttributes))
+            ]
+        }
+
+
+def preview(graph: Gr) -> IO[Unit] =
+    """
+    preview :: (Ord el, Graph gr, Labellable nl, Labellable el) => gr nl el -> IO ()
+    -- shows a graph with its labels in a window (of the X Window System), and
+    --  goes on without waiting for it to be closed
+    """
+    void(
+        forkIO(
+            void(
+                runGraphvizCanvas_(
+                    setDirectedness(graphToDot, quickParams, graph), Xlib()
+                )
+            )
+        )
+    )
+
+
+__all__ = [
+    "C",
+    "N",
+    "NodeCluster",
+    "clustersToNodes",
+    "AttributeNode",
+    "AttributeEdge",
+    "Params",
+    "GraphvizParams",
+    "defaultParams",
+    "nonClusteredParams",
+    "quickParams",
+    "setDirectedness",
+    "graphToDot",
+    "graphElemsToDot",
+    "dotToGraph",
+    "graphToGraph",
+    "dotizeGraph",
+    "EID",
+    "EdgeID",
+    "addEdgeIDs",
+    "setEdgeIDAttribute",
+    "dotAttributes",
+    "augmentGraph",
+    "preview",
+    "DotEdge",
+    "DotNode",
+    "EdgeAttrs",
+    "GlobalAttributes",
+    "GraphAttrs",
+    "GraphID",
+    "NodeAttrs",
+    "Num",
+    "Str",
+    "numericValue",
+    "withGlob",
+    "ClusterLookup",
+    "NodeLookup",
+    "Path",
+    "getDotEdges",
+    "getGraphInfo",
+    "getNodeLookup",
+    "Dbl",
+    "Int",
+    "Number",
+    "DotRepr",
+    "fromCanonical",
+    "getID",
+    "setID",
+    "graphIsDirected",
+    "setIsDirected",
+    "graphIsStrict",
+    "setStrictness",
+    "mapDotGraph",
+    "graphStructureInformation",
+    "nodeInformation",
+    "edgeInformation",
+    "unAnonymise",
+    "graphStructureInformationClean",
+    "nodeInformationClean",
+    "edgeInformationClean",
+    "graphNodes",
+    "graphEdges",
+    "printDotGraph",
+    "parseDotGraph",
+    "parseDotGraphLiberally",
+    "toGraphID",
+    "textGraphID",
+    "DotGraph",
+    "DotStmts",
+    "DotStatements",
+    "DotSG",
+    "DotSubGraph",
+    "ArrMod",
+    "ArrowShape",
+    "ArrowType",
+    "AType",
+    "Box",
+    "BothSides",
+    "Crow",
+    "Diamond",
+    "DotArrow",
+    "Inv",
+    "NoArrow",
+    "OpenArrow",
+    "Tee",
+    "Vee",
+    "noMods",
+    "normal",
+    "openMod",
+    "Assembly",
+    "Back",
+    "Both",
+    "Box3D",
+    "BoxShape",
+    "CDS",
+    "Circle",
+    "Component",
+    "DiamondShape",
+    "DirType",
+    "DoubleCircle",
+    "DoubleOctagon",
+    "Egg",
+    "Ellipse",
+    "FivePovOverhang",
+    "Folder",
+    "Forward",
+    "Hexagon",
+    "House",
+    "InEdges",
+    "Insulator",
+    "InvHouse",
+    "InvTrapezium",
+    "InvTriangle",
+    "LArrow",
+    "LPromoter",
+    "MaxRank",
+    "MCircle",
+    "MDiamond",
+    "MinRank",
+    "MRecord",
+    "MSquare",
+    "NoDir",
+    "NoOverhang",
+    "Note",
+    "Octagon",
+    "Order",
+    "OutEdges",
+    "Parallelogram",
+    "Pentagon",
+    "PlainText",
+    "PointShape",
+    "Polygon",
+    "PrimerSite",
+    "Promoter",
+    "ProteaseSite",
+    "ProteinStab",
+    "RankType",
+    "RArrow",
+    "Record",
+    "RestrictionSite",
+    "Ribosite",
+    "RNAStab",
+    "RPromoter",
+    "SameRank",
+    "Septagon",
+    "Shape",
+    "Signature",
+    "SinkRank",
+    "SItem",
+    "SourceRank",
+    "Square",
+    "Star",
+    "StyleItem",
+    "Tab",
+    "Terminator",
+    "ThreePovOverhang",
+    "Trapezium",
+    "Triangle",
+    "TripleOctagon",
+    "Underline",
+    "UTR",
+    "toLabelValue",
+    "toLabel",
+    "textLabel",
+    "xLabel",
+    "xTextLabel",
+    "textLabelValue",
+    "forceLabels",
+    "bgColor",
+    "bgColors",
+    "fillColor",
+    "fillColors",
+    "fontColor",
+    "penColor",
+    "color",
+    "Style",
+    "style",
+    "styles",
+    "dashed",
+    "dotted",
+    "solid",
+    "bold",
+    "invis",
+    "filled",
+    "diagonals",
+    "striped",
+    "wedged",
+    "rounded",
+    "tapered",
+    "radial",
+    "penWidth",
+    "gradientAngle",
+    "shape",
+    "Arrow",
+    "arrowTo",
+    "arrowFrom",
+    "edgeEnds",
+    "box",
+    "crow",
+    "diamond",
+    "dotArrow",
+    "inv",
+    "noArrow",
+    "vee",
+    "oDot",
+    "oBox",
+    "oDiamond",
+    "invDot",
+    "invODot",
+    "ordering",
+    "rank",
+    "Circo",
+    "Dot",
+    "Fdp",
+    "GraphvizCommand",
+    "Neato",
+    "Osage",
+    "Patchwork",
+    "Sfdp",
+    "TwoPi",
+    "dirCommand",
+    "undirCommand",
+    "commandFor",
+    "GraphvizOutput",
+    "Bmp",
+    "Canon",
+    "DotOutput",
+    "XDot",
+    "Eps",
+    "Fig",
+    "Gd",
+    "Gd2",
+    "Gif",
+    "Ico",
+    "Imap",
+    "Cmapx",
+    "ImapNP",
+    "CmapxNP",
+    "Jpeg",
+    "Pdf",
+    "Plain",
+    "PlainExt",
+    "Png",
+    "Ps",
+    "Ps2",
+    "Svg",
+    "SvgZ",
+    "Tiff",
+    "Vml",
+    "VmlZ",
+    "Vrml",
+    "WBmp",
+    "WebP",
+    "GraphvizCanvas",
+    "Gtk",
+    "Xlib",
+    "addExtension",
+    "runGraphviz",
+    "runGraphvizCommand",
+    "graphvizWithHandle",
+    "runGraphvizCanvas",
+    "runGraphvizCanvas_",
+    "isGraphvizInstalled",
+    "quitWithoutGraphviz",
+]

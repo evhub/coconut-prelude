@@ -1,0 +1,156 @@
+"""
+Draws what the modules of a Python package import from each other:
+
+    python -m prelude.examples.imports src/mypackage imports.svg
+    python -m prelude.examples.imports src/mypackage imports.gv     # Dot code, without Graphviz
+
+Each folder is a cluster, and modules are darker the more others import them.
+An import isn't drawn if other ones already lead to the same module.
+"""
+
+import ast
+import typing as T
+from pathlib import Path
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.Control.Monad import void
+from prelude.base.do_notation import \do
+from prelude.Data.Colour import blend
+from prelude.Data.Colour.Names import steelblue, white
+from prelude.Data.GraphViz import (
+    BoxShape,
+    C,
+    DotGraph,
+    GraphAttrs,
+    N,
+    NodeAttrs,
+    NodeCluster,
+    Params,
+    Png,
+    Str,
+    Svg,
+    filled,
+    graphElemsToDot,
+    quitWithoutGraphviz,
+    rounded,
+    runGraphviz,
+    shape,
+    style,
+    styles,
+    textLabel,
+)
+from prelude.Data.GraphViz.Algorithms import transitiveReduction
+from prelude.Data.GraphViz.Attributes.Colors import fromColour, toWColor
+from prelude.Data.GraphViz.Attributes.Complete import FillColor, FromLeft, RankDir
+from prelude.Data.GraphViz.Commands.IO import writeDotFile
+from prelude.System.Environment import getArgs
+from prelude.System.Exit import die
+
+
+def modules(root: Path) -> T.Mapping[str, Path] =
+    """The modules in a package's folder, by their full names."""
+    {
+        ".".join(_name_in(path.relative_to(folder))): path
+        for path in sorted(root.rglob("*.py"))
+    } where:
+        # (the first folder that isn't a package itself)
+        folder = next(up for up in root.parents if not (up / "__init__.py").exists())
+
+
+def _name_in(path: Path) -> str[] =
+    path.parent.parts if path.stem == "__init__" else path.with_suffix("").parts
+
+
+case def imported:
+    """
+    The names that a statement in a module may import, the longest first. The
+    module's package is what relative imports start from.
+    """
+    type(package: str[], node: ast.AST) -> str[][]
+    case(_, ast.Import(names=names)) = [[alias.name] for alias in names]
+    case(package, ast.ImportFrom(module=module, names=names, level=level)) =
+        [[f"{base}.{alias.name}", base] for alias in names] where:
+            start = package[: len(package) - level + 1] if level else []
+            base = ".".join([*start, *([module] if module else [])])
+    case(_, _) = []
+
+
+def imports(found: T.Mapping[str, Path], name: str) -> T.Set[str] =
+    """The other modules that a module imports."""
+    {
+        target
+        for node in ast.walk(ast.parse(found[name].read_text()))
+        for names in imported(package, node)
+        for target in [n for n in names if n in found][:1]
+        if target != name
+    } where:
+        parts = name.split(".")
+        package = parts if found[name].stem == "__init__" else parts[:-1]
+
+
+def cluster(root: str, node: (str; bool)) -> NodeCluster[str, (str; bool)] =
+    """A module in the clusters of the packages that it's in, below the root."""
+    foldr(C, N(node), packages) where:
+        name, is_package = node
+        parts = name.split(".")
+        below = range(root.count(".") + 2, len(parts) + is_package)
+        packages = [".".join(parts[:i]) for i in below]
+
+
+def drawing(root: Path) -> DotGraph[str] =
+    """The graph of a package's modules."""
+    graphElemsToDot(
+        Params(
+            globalAttributes=[
+                GraphAttrs([RankDir(FromLeft())]),
+                NodeAttrs([shape(BoxShape()), styles([filled, rounded])]),
+            ],
+            clusterBy=cluster$(package),
+            clusterID=Str,
+            fmtCluster=name => [GraphAttrs([textLabel(_last(name)), style(rounded)])],
+            fmtNode=node => [
+                textLabel(_last(node[0])),
+                FillColor(
+                    [toWColor(fromColour(blend(shade(node[0]), steelblue, white)))]
+                ),
+            ],
+        ),
+        [(name, path.stem == "__init__") for name, path in found.items()],
+        [(a, b, ()) for a, b in edges],
+    ) |> transitiveReduction where:
+        found = modules(root)
+        edges = [
+            (name, target) for name in found for target in sorted(imports(found, name))
+        ]
+        importers = {
+            name: sum(1 for _, target in edges if target == name) for name in found
+        }
+        most = max([1, *importers.values()])
+        shade = name => importers[name] / most
+        package = min(found, key=len)
+
+
+def _last(name: str) -> str = name.split(".")[-1]
+
+
+@do
+async def main() -> IO[Unit]:
+    match await getArgs:
+        case [folder, output] if Path(folder).is_dir():
+            graph = drawing(Path(folder).resolve())
+            if output.endswith(".gv"):
+                return writeDotFile(output, graph)
+            await quitWithoutGraphviz(
+                "Graphviz isn't installed, so only a .gv file can be made"
+            )
+            return void(
+                runGraphviz(graph, Png() if output.endswith(".png") else Svg(), output)
+            )
+        case _:
+            return die(
+                "Usage: python -m prelude.examples.imports FOLDER (FILE.svg | FILE.png | FILE.gv)"
+            )
+
+
+if __name__ == "__main__":
+    unIO(main())

@@ -1,0 +1,170 @@
+"""
+Data.GraphViz.Attributes.Internal: the places on a node that an edge can go to.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Bounded, Enum, Ord, Read, constructors_of, deriving
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.GraphViz.Internal.Names import named
+from prelude.Data.GraphViz.Parsing import (
+    Parse,
+    both,
+    character,
+    ignoreSep,
+    optional,
+    parse,
+    parseEscaped,
+    parseUnqt,
+    quotedParse,
+    quotelessString,
+    then,
+)
+from prelude.Data.GraphViz.Printing import (
+    DotCode,
+    dquotes,
+    hcat,
+    printIt,
+    text,
+    toDot,
+    unqtDot,
+)
+
+
+@deriving(Ord, Read)
+data PN(portName: str):
+    """
+    newtype PortName = PN {portName :: Text}
+    -- a name can't have a colon in it
+    """
+
+    def __unqtDot__(self) -> DotCode = unqtDot(self.portName)
+
+    def __toDot__(self) -> DotCode = toDot(self.portName)
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[PN] = parseEscaped(False, "", '":').__fmap__(PN)
+
+    @staticmethod
+    def __parse__() -> Parse[PN] =
+        quotedParse(parseUnqt(PN)).onFail(quotelessString.__fmap__(PN))
+
+
+type PortName = PN
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(
+    North="n",
+    NorthEast="ne",
+    East="e",
+    SouthEast="se",
+    South="s",
+    SouthWest="sw",
+    West="w",
+    NorthWest="nw",
+    CenterPoint="c",
+    NoCP="_",
+)
+union Compass:
+    """
+    data CompassPoint = North | NorthEast | East | SouthEast | South
+                      | SouthWest | West | NorthWest | CenterPoint | NoCP
+    -- PortPos has a CompassPoint too, so the type has another name here
+    """
+    data North()
+    data NorthEast()
+    data East()
+    data SouthEast()
+    data South()
+    data SouthWest()
+    data West()
+    data NorthWest()
+    data CenterPoint()
+    data NoCP()
+
+
+@deriving(Ord, Read)
+union PortPos:
+    """
+    data PortPos = LabelledPort PortName (Maybe CompassPoint) | CompassPoint CompassPoint
+    """
+    data LabelledPort(name: PN, point: Maybe[Compass] = nothing)
+    data CompassPoint(point: Compass)
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(LabelledPort(name, Just(point))) =
+                hcat([unqtDot(name), text(":"), unqtDot(point)])
+            case(LabelledPort(name, Nothing())) = unqtDot(name)
+            case(CompassPoint(point)) = unqtDot(point)
+
+        case def __toDot__:
+            type(self) -> DotCode
+            case(LabelledPort(name, Nothing())) = toDot(name)
+            case(LabelledPort(_, _) as self) = dquotes(unqtDot(self))
+            case(CompassPoint(point)) = unqtDot(point)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[PortPos] =
+            both(
+                _port_pos,
+                parseUnqt(PN),
+                optional(then(character(":"), parseUnqt(Compass))),
+            )
+
+        @staticmethod
+        def __parse__() -> Parse[PortPos] =
+            quotedParse(parseUnqt(PortPos)).onFail(
+                quotelessString.__fmap__(name => _port_pos(PN(name), nothing))
+            )
+
+
+@memoize(None)
+def compassLookup() -> T.Mapping[str, Compass] =
+    """The compass points by the names that they have in Dot code."""
+    frozendict({printIt(con()): con() for con in constructors_of(Compass)})
+
+
+case def _port_pos:
+    """A port, unless it has the name of a compass point."""
+    type(name: PN, point: Maybe[Compass]) -> PortPos
+    case(PN(name), Nothing() if name in compassLookup()) =
+        CompassPoint(compassLookup()[name])
+    case(name, point) = LabelledPort(name, point)
+
+
+def parseEdgeBasedPP() -> Parse[PortPos] =
+    """
+    parseEdgeBasedPP :: Parse PortPos
+    -- after an edge's node, where a port and a point can each have quotes
+    """
+    ignoreSep(
+        (name, point) => LabelledPort(name, Just(point)),
+        parse(PN),
+        character(":"),
+        parse(Compass),
+    ).onFail(parse(PortPos))
+
+
+__all__ = [
+    "PN",
+    "PortName",
+    "Compass",
+    "CompassPoint",
+    "North",
+    "NorthEast",
+    "East",
+    "SouthEast",
+    "South",
+    "SouthWest",
+    "West",
+    "NorthWest",
+    "CenterPoint",
+    "NoCP",
+    "PortPos",
+    "LabelledPort",
+    "compassLookup",
+    "parseEdgeBasedPP",
+]

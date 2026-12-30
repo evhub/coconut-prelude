@@ -1,5 +1,6 @@
 """Tests for the layout of the package itself."""
 
+import ast
 import os
 import subprocess
 import sys
@@ -50,6 +51,35 @@ def test_all_names_exist() -> None:
         if ismodule(getattr(m, x))
     ]
     assert hidden == ["prelude.Hedgehog.Gen", "prelude.Hedgehog.Range"]
+
+
+def test_submodules_hide_nothing() -> None:
+    # nor can X import something from elsewhere with that name, unless it's after X.Y is imported
+    #  (or only for a base class or an annotation, as in these two)
+    root = Path(prelude.__file__).parent
+    imported = [
+        (
+            import_module(".".join(path.relative_to(root.parent).parent.parts)),
+            module,
+            alias,
+        )
+        for path in root.rglob("*/__init__.py")
+        for node in ast.parse(path.read_text()).body
+        if node `isinstance` ast.ImportFrom
+        for module in [node.module or ""]
+        if module.startswith("prelude.")
+        for alias in node.names
+    ]
+    hidden = {
+        f"{package.__name__}.{name}"
+        for package, module, alias in imported
+        for name in [alias.asname or alias.name]
+        if ismodule(getattr(package, name, None))
+        and not ismodule(getattr(import_module(module), alias.name))
+    }
+    assert hidden == {
+        "prelude.Control.Monad.Logger.CallStack", "prelude.Test.QuickCheck.Monadic"
+    } and len(imported) > 1000
 
 
 # imports each module in a process of its own, with only the Prelude already loaded

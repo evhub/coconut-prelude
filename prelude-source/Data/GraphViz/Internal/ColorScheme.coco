@@ -1,0 +1,118 @@
+"""
+Data.GraphViz.Internal.ColorScheme: what the names of colors mean.
+"""
+
+from prelude.base.deriving import Bounded, Enum, Ord, Read, deriving
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union BrewerName:
+    """
+    data BrewerName = Accent | Blues | Brbg | Bugn | Bupu | Dark2 | Gnbu | Greens
+                    | Greys | Oranges | Orrd | Paired | Pastel1 | Pastel2 | Piyg
+                    | Prgn | Pubu | Pubugn | Puor | Purd | Purples | Rdbu | Rdgy
+                    | Rdpu | Rdylbu | Rdylgn | Reds | Set1 | Set2 | Set3
+                    | Spectral | Ylgn | Ylgnbu | Ylorbr | Ylorrd
+    -- the palettes of https://colorbrewer2.org. Most have versions with 3 to 9
+    --  colors, but Accent, Dark2, Pastel2, and Set2 have up to 8; Brbg, Piyg,
+    --  Prgn, Puor, Rdbu, Rdgy, Rdylbu, Rdylgn, and Spectral up to 11; and
+    --  Paired and Set3 up to 12.
+    """
+    data Accent()
+    data Blues()
+    data Brbg()
+    data Bugn()
+    data Bupu()
+    data Dark2()
+    data Gnbu()
+    data Greens()
+    data Greys()
+    data Oranges()
+    data Orrd()
+    data Paired()
+    data Pastel1()
+    data Pastel2()
+    data Piyg()
+    data Prgn()
+    data Pubu()
+    data Pubugn()
+    data Puor()
+    data Purd()
+    data Purples()
+    data Rdbu()
+    data Rdgy()
+    data Rdpu()
+    data Rdylbu()
+    data Rdylgn()
+    data Reds()
+    data Set1()
+    data Set2()
+    data Set3()
+    data Spectral()
+    data Ylgn()
+    data Ylgnbu()
+    data Ylorbr()
+    data Ylorrd()
+
+
+@deriving(Ord, Read)
+data BScheme(name: BrewerName, level: int):
+    """
+    data BrewerScheme = BScheme BrewerName Word8
+    -- a palette, in its version with this many colors
+    """
+
+
+@deriving(Ord, Read)
+union ColorScheme:
+    """
+    data ColorScheme = X11 | SVG | Brewer BrewerScheme
+    """
+    data X11()
+    data SVG()
+    data Brewer(scheme: BScheme)
+
+
+__all__ = [
+    "BrewerName",
+    "Accent",
+    "Blues",
+    "Brbg",
+    "Bugn",
+    "Bupu",
+    "Dark2",
+    "Gnbu",
+    "Greens",
+    "Greys",
+    "Oranges",
+    "Orrd",
+    "Paired",
+    "Pastel1",
+    "Pastel2",
+    "Piyg",
+    "Prgn",
+    "Pubu",
+    "Pubugn",
+    "Puor",
+    "Purd",
+    "Purples",
+    "Rdbu",
+    "Rdgy",
+    "Rdpu",
+    "Rdylbu",
+    "Rdylgn",
+    "Reds",
+    "Set1",
+    "Set2",
+    "Set3",
+    "Spectral",
+    "Ylgn",
+    "Ylgnbu",
+    "Ylorbr",
+    "Ylorrd",
+    "BScheme",
+    "ColorScheme",
+    "X11",
+    "SVG",
+    "Brewer",
+]

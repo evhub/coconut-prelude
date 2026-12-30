@@ -1,0 +1,81 @@
+"""
+Data.GraphViz.PreProcessing: Dot code without its comments, C preprocessor
+lines, and split lines, and with strings joined by + made into one.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.Data.GraphViz.Exception import NotDotCode
+from prelude.Data.GraphViz.Parsing import (
+    Parse,
+    character,
+    commit,
+    many,
+    matching,
+    oneOf,
+    runParser,
+    sepBy1,
+    then,
+)
+from prelude.base.types import Left, Right
+
+
+def preProcess(s: str) -> str =
+    """
+    preProcess :: Text -> Text
+    """
+    match runParser(many(_next), s):
+        case (Right(parts), _) = "".join(parts)
+        case (Left(err), _) = _not_dot(err)
+
+
+def _not_dot(err: str) -> T.NoReturn:
+    raise NotDotCode(err)
+
+
+def _dropped(regex: str) -> Parse[str] = matching(regex, "a comment").__fmap__(_ => "")
+
+
+_unwanted: Parse[str] = _dropped(
+    r"//[^\r\n]*|/\*(?s:.*?)\*/|(?:\r\n|\n|\r)\#[^\r\n]*|\\(?:\r\n|\n|\r)"
+)
+
+_string: Parse[str] = then(
+    character('"'),
+    matching(r'(?:\\"|\\\\|[^"])*', "a string").__bind__(
+        s => commit(character('"')).__fmap__(
+            _ => _re.sub(r"(\\[\"\\])|\\(?:\r\n|\n|\r)", r"\1", s)
+        )
+    ),
+)
+
+_strings: Parse[str] = sepBy1(
+    _string,
+    then(
+        many(oneOf([matching(r"\s+", "whitespace"), _unwanted])),
+        then(character("+"), many(oneOf([matching(r"\s+", "whitespace"), _unwanted]))),
+    ),
+).__fmap__(parts => '"' + "".join(parts) + '"')
+
+
+def _html(gs: T.Any, s: str, pos: int) -> T.Any =
+    """An HTML label, as it is."""
+    then(
+        character("<"),
+        many(matching("[^<>]+", "text").onFail(Parse(_html))),
+    ).__bind__(parts => character(">").__fmap__(_ => "<" + "".join(parts) + ">")).run(gs, s, pos)
+
+
+_next: Parse[str] = oneOf([
+    matching(r'[^\n\r\\/"<]+', "text"),
+    _strings,
+    Parse(_html),
+    _unwanted,
+    matching("(?s:.)", "a character"),
+])
+
+
+__all__ = [
+    "preProcess",
+]

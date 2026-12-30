@@ -1,0 +1,703 @@
+"""
+Data.GraphViz.Attributes.HTML: labels in Graphviz's language of tables and
+text, which looks like HTML. Many names here are the same as other modules',
+so import it qualified:
+
+    from prelude.Data.GraphViz.Attributes import HTML as Html
+
+    toLabel(Html.Table(Html.HTable(nothing, [Html.Border(0)], [
+        Html.Cells([Html.LabelCell([], Html.Text([Html.Str("a & b")]))]),
+    ])))
+
+The Haskell types with the name of something else here are HTable (Table),
+TextItem[] (Text), and _Align, _Scale, and _Style, for the attributes Align,
+Scale, and Style.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.deriving import Bounded, Enum, Ord, Read, constructors_of, deriving
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.GraphViz.Attributes import Colors as C
+from prelude.Data.GraphViz.Attributes.Internal import PN
+from prelude.Data.GraphViz.Internal.Names import named
+from prelude.Data.GraphViz.Parsing import (
+    Parse,
+    both,
+    character,
+    discard,
+    many,
+    matching,
+    oneOf,
+    parseAngled,
+    parseEq,
+    parseList,
+    parseUnqt,
+    parseUnqtList,
+    quotedParse,
+    sepBy,
+    sepBy1,
+    string,
+    stringValue,
+    then,
+    tryParseList_,
+    whitespace,
+    whitespace1,
+    wrapWhitespace,
+)
+from prelude.Data.GraphViz.Printing import (
+    DotCode,
+    align,
+    angled,
+    dquotes,
+    hcat,
+    hsep,
+    text,
+    unqtDot,
+    unqtListToDot,
+    vcatFitting,
+)
+from prelude.util import field_types
+
+
+# Text:
+
+
+def _escape(quotes: bool, s: str) -> str =
+    """s with what means something in HTML escaped, and every space but the first of a run of them."""
+    s |> _re.sub$(r"[&<>]" if quotes else r'[&<>"]', c => f"&{_ESCAPES[c.group()]};") |> _re.sub$(
+        r"(?<=\s)\s", c => f"&#{ord(c.group())};"
+    )
+
+
+_ESCAPES = {'"': "quot", "<": "lt", ">": "gt", "&": "amp"}
+_UNESCAPES = {name: c for c, name in _ESCAPES.items()} | {"nbsp": " ", "apos": "'"}
+
+
+case def _unescaped:
+    """The character that an entity stands for, or nothing if it's none that Graphviz has."""
+    type(entity: str) -> str
+    case("#" + digits) = _character(digits.lower())
+    case(name) = _UNESCAPES.get(name, "")
+
+
+case def _character:
+    type(digits: str) -> str
+    case("x" + digits if _re.fullmatch("[0-9a-f]+", digits)) = chr(int(digits, 16))
+    case(digits if digits.isdecimal()) = chr(int(digits))
+    case(_) = ""
+
+
+def _parse_text(quotes: bool) -> Parse[str] =
+    """Text, up to a character that would have been escaped."""
+    matching(
+        r"(?:&[^;]+;|[^&<>])+" if quotes else r'(?:&[^;]+;|[^&<>"])+', "some text"
+    ).__fmap__(_re.sub$(r"&([^;]+);", found => _unescaped(found.group(1))))
+
+
+# Tags:
+
+
+def _print_tag(tag: str, attributes: Attribute[], inside: DotCode) -> DotCode =
+    hcat([_opening(tag, attributes, ""), inside, text(f"</{tag}>")])
+
+
+def _print_empty(
+    tag: str,
+    attributes: Attribute[],
+) -> DotCode = _opening(tag, attributes, "/")
+
+
+def _opening(tag: str, attributes: Attribute[], ending: str) -> DotCode =
+    angled(hcat([hsep([text(tag), unqtListToDot(attributes)]), text(ending)]))
+
+
+def _failing_in[A](what: str, p: Parse[A]) -> Parse[A] =
+    p.adjustErr((f"Can't parse {what}\n\t"+.))
+
+
+_attributes: Parse[T.List[T.Any]] = tryParseList_(
+    then(whitespace1, Parse((gs, s, pos) => parseList(Attribute).run(gs, s, pos)))
+)
+
+
+def _closing(tag: Parse[T.Any]) -> Parse[T.Any] =
+    parseAngled(then(character("/"), tag) `discard` whitespace)
+
+
+def _parse_tag[A, B](
+    make: (T.List[Attribute], A) -> B,
+    tag: str,
+    inside: Parse[A],
+) -> Parse[B] =
+    _failing_in(
+        f"Html tag: {tag}",
+        both(
+            make,
+            parseAngled(then(string(tag), _attributes) `discard` whitespace),
+            wrapWhitespace(inside) `discard` _closing(string(tag)),
+        ),
+    )
+
+
+def _parse_empty[A](make: T.List[Attribute] -> A, tag: str) -> Parse[A] =
+    _failing_in(
+        f"empty Html tag: {tag}",
+        parseAngled(
+            then(string(tag), _attributes)
+            `discard` whitespace
+            `discard` character("/")
+        ).__fmap__(make),
+    )
+
+
+# Attributes:
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(HLeft="LEFT", HCenter="CENTER", HRight="RIGHT", HText="TEXT")
+union _Align:
+    """
+    data Align = HLeft | HCenter | HRight | HText
+    -- HText, for LabelCells, aligns the lines of the text by themselves
+    """
+    data HLeft()
+    data HCenter()
+    data HRight()
+    data HText()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(HTop="TOP", HMiddle="MIDDLE", HBottom="BOTTOM")
+union _VAlign:
+    """
+    data VAlign = HTop | HMiddle | HBottom
+    """
+    data HTop()
+    data HMiddle()
+    data HBottom()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(RuleBetween="*")
+union CellFormat:
+    """
+    data CellFormat = RuleBetween
+    """
+    data RuleBetween()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(
+    NaturalSize="FALSE",
+    ScaleUniformly="TRUE",
+    ExpandWidth="WIDTH",
+    ExpandHeight="HEIGHT",
+    ExpandBoth="BOTH",
+)
+union _Scale:
+    """
+    data Scale = NaturalSize | ScaleUniformly | ExpandWidth | ExpandHeight | ExpandBoth
+    """
+    data NaturalSize()
+    data ScaleUniformly()
+    data ExpandWidth()
+    data ExpandHeight()
+    data ExpandBoth()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(LeftSide="L", RightSide="R", TopSide="T", BottomSide="B")
+union Side:
+    """
+    data Side = LeftSide | RightSide | TopSide | BottomSide
+    """
+    data LeftSide()
+    data RightSide()
+    data TopSide()
+    data BottomSide()
+
+    with:
+        @staticmethod
+        def __unqtListToDot__(sides: Side[]) -> DotCode = hcat(map(unqtDot, sides))
+
+        @staticmethod
+        def __parseUnqtList__() -> Parse[T.List[Side]] = many(parseUnqt(Side))
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(Rounded="ROUNDED", Radial="RADIAL")
+union _Style:
+    """
+    data Style = Rounded | Radial
+    """
+    data Rounded()
+    data Radial()
+
+
+@deriving(Ord, Read)
+union Attribute:
+    """
+    data Attribute = Align Align | BAlign Align | BGColor Color | Border Word8 | ...
+    -- each says which tags it's for: a table's FONT, TABLE, TD (a cell), FONT,
+    --  BR (a new line), or IMG
+    """
+
+    data Align(value: _Align):
+        """TABLE, TD, BR"""
+
+    data BAlign(value: _Align):
+        """TD: how the lines that end with BRs are aligned"""
+
+    data BGColor(value: C.Color):
+        """TABLE, TD, FONT"""
+
+    data Border(value: int):
+        """TABLE, TD: 1 by default; 0 is no border"""
+
+    data CellBorder(value: int):
+        """TABLE: 1 by default"""
+
+    data CellPadding(value: int):
+        """TABLE, TD: 2 by default"""
+
+    data CellSpacing(value: int):
+        """TABLE, TD: 2 by default, and at most 127"""
+
+    data Color(value: C.Color):
+        """TABLE, TD"""
+
+    data ColSpan(value: int):
+        """TD: 1 by default"""
+
+    data Columns(value: CellFormat):
+        """TABLE"""
+
+    data Face(value: str):
+        """FONT"""
+
+    data FixedSize(value: bool):
+        """TABLE, TD: False by default"""
+
+    data GradientAngle(value: int):
+        """TABLE, TD: 0 by default"""
+
+    data Height(value: int):
+        """TABLE, TD"""
+
+    data HRef(value: str):
+        """TABLE, TD"""
+
+    data ID(value: str):
+        """TABLE, TD"""
+
+    data PointSize(value: float):
+        """FONT"""
+
+    data Port(value: PN):
+        """TABLE, TD"""
+
+    data Rows(value: CellFormat):
+        """TABLE"""
+
+    data RowSpan(value: int):
+        """TD"""
+
+    data Scale(value: _Scale):
+        """IMG"""
+
+    data Sides(value: Side[]):
+        """TABLE, TD: all of them by default"""
+
+    data Src(value: str):
+        """IMG"""
+
+    data Style(value: _Style):
+        """TABLE, TD"""
+
+    data Target(value: str):
+        """TABLE, TD"""
+
+    data Title(value: str):
+        """TABLE, TD: also called TOOLTIP"""
+
+    data VAlign(value: _VAlign):
+        """TABLE, TD"""
+
+    data Width(value: int):
+        """TABLE, TD"""
+
+    with:
+        def __unqtDot__(self) -> DotCode = hcat([
+            text(_tag_name(type(self)) + "="),
+            dquotes(_print_value(tuple.__getitem__(self, 0))),
+        ])
+
+        @staticmethod
+        def __unqtListToDot__(attributes: Attribute[]) -> DotCode =
+            hsep(map(unqtDot, attributes))
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Attribute] = _parse_attribute()
+
+        @staticmethod
+        def __parseUnqtList__() -> Parse[T.List[Attribute]] =
+            sepBy(_parse_attribute(), whitespace1)
+
+        @staticmethod
+        def __parseList__() -> Parse[T.List[Attribute]] = parseUnqtList(Attribute)
+
+
+type Attributes = Attribute[]
+
+
+def _tag_name(con: type) -> str =
+    "POINT-SIZE" if con is PointSize else con.__name__.upper()
+
+
+case def _print_value:
+    type(value: T.Any) -> DotCode
+    case(value `isinstance` bool) = text(str(value).upper())
+    case(value `isinstance` str) = text(_escape(False, value))
+    case(PN(name)) = text(_escape(False, name))
+    case(value) = unqtDot(value)
+
+
+def _parse_value(tp: T.Any) -> Parse[T.Any] =
+    match tp:
+        case ==bool = stringValue([("TRUE", True), ("FALSE", False)])
+        case ==str = _parse_text(False)
+        case ==PN = _parse_text(False).__fmap__(PN)
+        case _ = parseUnqt(tp)
+
+
+@memoize(None)
+def _parse_attribute() -> Parse[Attribute]:
+    """An attribute, by its name, and then a value of its type in quotes."""
+    cons = constructors_of(Attribute)
+    parsers = {
+        con: _failing_in(
+            f"HTML.Attribute.{_tag_name(con)}",
+            quotedParse(_parse_value(field_types(con)["value"])),
+        ).__fmap__(con)
+        for con in cons
+    }
+    name = stringValue([(_tag_name(con), con) for con in cons] + [("TOOLTIP", Title)])
+    return (name `discard` parseEq).__bind__(parsers.__getitem__)
+
+
+# Labels:
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(
+    Italics="I",
+    Bold="B",
+    Underline="U",
+    Overline="O",
+    Subscript="SUB",
+    Superscript="SUP",
+)
+union _Format:
+    """
+    data Format = Italics | Bold | Underline | Overline | Subscript | Superscript
+    """
+    data Italics()
+    data Bold()
+    data Underline()
+    data Overline()
+    data Subscript()
+    data Superscript()
+
+
+@deriving(Ord, Read)
+union TextItem:
+    """
+    data TextItem = Str Text | Newline Attributes | Font Attributes Text | Format Format Text
+    -- where the last two's Text is a list of TextItems. Whitespace doesn't
+    --  matter in Dot code, so use a Newline for a new line.
+    """
+    data Str(text: str)
+    data Newline(attributes: Attribute[])
+    data Font(attributes: Attribute[], text: TextItem[])
+    data Format(format: _Format, text: TextItem[])
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(Str(s)) = text(_escape(True, s))
+            case(Newline(attributes)) = _print_empty("BR", attributes)
+            case(Font(attributes, items)) = _print_tag(
+                "FONT", attributes, unqtListToDot(items)
+            )
+            case(Format(tag, items)) = hcat([
+                angled(unqtDot(tag)),
+                unqtListToDot(items),
+                angled(hcat([text("/"), unqtDot(tag)])),
+            ])
+
+        @staticmethod
+        def __unqtListToDot__(items: TextItem[]) -> DotCode = hcat(map(unqtDot, items))
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[TextItem] = Parse(
+            (gs, s, pos) => _parse_item().run(gs, s, pos)
+        )
+
+        @staticmethod
+        def __parseUnqtList__() -> Parse[T.List[TextItem]] = many(parseUnqt(TextItem))
+
+
+@memoize(None)
+def _parse_item() -> Parse[TextItem] =
+    _failing_in(
+        "Html.TextItem",
+        oneOf([
+            _parse_text(True).__fmap__(Str),
+            _parse_empty(Newline, "BR"),
+            _parse_tag(Font, "FONT", parseUnqtList(TextItem)),
+            both(
+                Format,
+                parseAngled(parseUnqt(_Format) `discard` whitespace),
+                parseUnqtList(TextItem) `discard` _closing(parseUnqt(_Format)),
+            ),
+        ]),
+    )
+
+
+@deriving(Ord, Read)
+union Label:
+    """
+    data Label = Text Text | Table Table
+    """
+    data Text(items: TextItem[])
+    data Table(table: HTable)
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(Text(items)) = unqtListToDot(items)
+            case(Table(table)) = unqtDot(table)
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Label] =
+            _failing_in(
+                "Html.Label",
+                parseUnqt(HTable)
+                .__fmap__(Table)
+                .onFail(parseUnqtList(TextItem).__fmap__(Text)),
+            )
+
+        @staticmethod
+        def __parse__() -> Parse[Label] = parseUnqt(Label)
+
+
+@deriving(Ord, Read)
+data HTable(
+    tableFontAttrs: Maybe[Attribute[]],
+    tableAttrs: Attribute[],
+    tableRows: Row[],
+):
+    """
+    data Table = HTable {tableFontAttrs :: Maybe Attributes, tableAttrs :: Attributes, tableRows :: [Row]}
+    -- the first are for a FONT tag around the table; it should have some rows
+    """
+
+    def __unqtDot__(self) -> DotCode =
+        match self.tableFontAttrs:
+            case Just(attributes) = _print_tag("FONT", attributes, table)
+            case Nothing() = table
+        where:
+            table = _print_tag("TABLE", self.tableAttrs, unqtListToDot(self.tableRows))
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[HTable] =
+        _failing_in(
+            "Html.Table",
+            wrapWhitespace(
+                _parse_tag(
+                    (attributes, table) => table._replace(
+                        tableFontAttrs=Just(attributes)
+                    ),
+                    "FONT",
+                    table,
+                )
+            ).onFail(table),
+        ) where:
+            table = wrapWhitespace(
+                _parse_tag(HTable$(nothing), "TABLE", parseUnqtList(Row))
+            )
+
+
+@deriving(Ord, Read)
+union Row:
+    """
+    data Row = Cells [Cell] | HorizontalRule
+    -- the latter goes between rows
+    """
+    data Cells(cells: Cell[])
+    data HorizontalRule()
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(Cells(cells)) = _print_tag("TR", [], unqtListToDot(cells))
+            case(HorizontalRule()) = _print_empty("HR", [])
+
+        @staticmethod
+        def __unqtListToDot__(rows: Row[]) -> DotCode = (
+            rows
+            |> map$(unqtDot)
+            |> vcatFitting
+            |> align
+        )
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Row] =
+            _failing_in(
+                "Html.Row",
+                wrapWhitespace(
+                    _parse_tag((_, cells) => Cells(cells), "TR", parseUnqtList(Cell)).onFail(
+                        _parse_empty(_ => HorizontalRule(), "HR")
+                    )
+                ),
+            )
+
+        @staticmethod
+        def __parseUnqtList__() -> Parse[T.List[Row]] =
+            wrapWhitespace(sepBy1(parseUnqt(Row), whitespace))
+
+
+@deriving(Ord, Read)
+union Cell:
+    """
+    data Cell = LabelCell Attributes Label | ImgCell Attributes Img | VerticalRule
+    -- the last one goes between cells
+    """
+    data LabelCell(attributes: Attribute[], label: Label)
+    data ImgCell(attributes: Attribute[], image: Img)
+    data VerticalRule()
+
+    with:
+        case def __unqtDot__:
+            type(self) -> DotCode
+            case(LabelCell(attributes, inside) | ImgCell(attributes, inside)) =
+                _print_tag("TD", attributes, unqtDot(inside))
+            case(VerticalRule()) = _print_empty("VR", [])
+
+        @staticmethod
+        def __unqtListToDot__(cells: Cell[]) -> DotCode = hsep(map(unqtDot, cells))
+
+        @staticmethod
+        def __parseUnqt__() -> Parse[Cell] = Parse(
+            (gs, s, pos) => _parse_cell().run(gs, s, pos)
+        )
+
+        @staticmethod
+        def __parseUnqtList__() -> Parse[T.List[Cell]] =
+            wrapWhitespace(sepBy1(parseUnqt(Cell), whitespace))
+
+
+@memoize(None)
+def _parse_cell() -> Parse[Cell] =
+    """(A cell can have a table in it, so this is made once it's needed.)"""
+    _failing_in(
+        "Html.Cell",
+        oneOf([
+            _parse_tag(LabelCell, "TD", parseUnqt(Label)),
+            _parse_tag(ImgCell, "TD", parseUnqt(Img)),
+            _parse_empty(_ => VerticalRule(), "VR"),
+        ]),
+    )
+
+
+@deriving(Ord, Read)
+data Img(attributes: Attribute[]):
+    """
+    newtype Img = Img Attributes
+    """
+
+    def __unqtDot__(self) -> DotCode = _print_empty("IMG", self.attributes)
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[Img] =
+        _failing_in("Html.Img", wrapWhitespace(_parse_empty(Img, "IMG")))
+
+
+__all__ = [
+    "Align",
+    "HLeft",
+    "HCenter",
+    "HRight",
+    "HText",
+    "VAlign",
+    "HTop",
+    "HMiddle",
+    "HBottom",
+    "CellFormat",
+    "RuleBetween",
+    "Scale",
+    "NaturalSize",
+    "ScaleUniformly",
+    "ExpandWidth",
+    "ExpandHeight",
+    "ExpandBoth",
+    "Side",
+    "LeftSide",
+    "RightSide",
+    "TopSide",
+    "BottomSide",
+    "Style",
+    "Rounded",
+    "Radial",
+    "Attribute",
+    "BAlign",
+    "BGColor",
+    "Border",
+    "CellBorder",
+    "CellPadding",
+    "CellSpacing",
+    "Color",
+    "ColSpan",
+    "Columns",
+    "Face",
+    "FixedSize",
+    "GradientAngle",
+    "Height",
+    "HRef",
+    "ID",
+    "PointSize",
+    "Port",
+    "Rows",
+    "RowSpan",
+    "Sides",
+    "Src",
+    "Target",
+    "Title",
+    "Width",
+    "Attributes",
+    "Format",
+    "Italics",
+    "Bold",
+    "Underline",
+    "Overline",
+    "Subscript",
+    "Superscript",
+    "TextItem",
+    "Str",
+    "Newline",
+    "Font",
+    "Label",
+    "Text",
+    "Table",
+    "HTable",
+    "Row",
+    "Cells",
+    "HorizontalRule",
+    "Cell",
+    "LabelCell",
+    "ImgCell",
+    "VerticalRule",
+    "Img",
+]

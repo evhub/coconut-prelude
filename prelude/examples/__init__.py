@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb4fa85d3
+# __coconut_hash__ = 0x6ffac63d
 
 # Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../prelude-source/examples/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -32,6 +32,7 @@ Complete programs that use the prelude:
 - pendulum: how strong gravity is, from some pendulums' swings (Control.Monad.Bayes,
   Numeric.Units.Dimensional)
 - fleet: a compose file from a description of some services (Dhall, Data.Yaml)
+- imports: a drawing of what a package's modules import (Data.GraphViz)
 """
 
 # Coconut Header: -------------------------------------------------------------

@@ -1,0 +1,4 @@
+"""
+Data.GraphViz.Internal: what printing and parsing keep track of, and what they
+have in common.
+"""

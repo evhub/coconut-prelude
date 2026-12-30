@@ -1,0 +1,304 @@
+"""
+Data.GraphViz.Types.Generalised: graphs with statements of any kind in any
+order, which every graph in Dot code can be read as. Global attributes are only
+for what comes after them.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.do_notation import \do
+from prelude.base.instances import method
+from prelude.base.types import Maybe
+from prelude.Data.GraphViz.Internal.State import GraphAttribute
+from prelude.Data.GraphViz.Parsing import (
+    Parse,
+    newline_,
+    oneOf,
+    parseUnqt,
+    sepBy,
+    then,
+    whitespace,
+    wrapWhitespace,
+)
+from prelude.Data.GraphViz.Printing import DotCode, unqtDot, unqtListToDot, vcat
+from prelude.Data.GraphViz.Types import (
+    DotEdge,
+    DotNode,
+    DotRepr,
+    EdgeAttrs,
+    GlobalAttributes,
+    GraphAttrs,
+    GraphID,
+    NodeAttrs,
+    Num,
+    Str,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Types import Canonical as _C
+from prelude.Data.GraphViz.Types.Internal.Common import (
+    parseBracesBased,
+    parseEdgeLine,
+    parseGraphID,
+    parseStatements,
+    parseSubGraph,
+    printGraphID,
+    printStmtBased,
+    printSubGraphID,
+    subGraphType,
+)
+from prelude.Data.GraphViz.Types.Internal.Renumber import renumber
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+
+@deriving(Ord, Read)
+data DotGraph[N](
+    strictGraph: bool,
+    directedGraph: bool,
+    graphID: Maybe[GraphID],
+    graphStatements: DotStatement[N][],
+) from DotRepr[N]:
+    """
+    data DotGraph n = DotGraph {strictGraph, directedGraph :: Bool,
+                                graphID :: Maybe GraphID, graphStatements :: DotStatements n}
+    """
+    __record_syntax__ = True
+
+    def __fmap__[M](self, func: N -> M) -> DotGraph[M] =
+        DotGraph(
+            self.strictGraph,
+            self.directedGraph,
+            self.graphID,
+            [statement.__fmap__(func) for statement in self.graphStatements],
+        )
+
+    def __items__(self) -> T.Any$[] = _items(self.graphStatements)
+
+    @staticmethod
+    def __fromCanonical__(graph: _C.DotGraph[T.Any]) -> DotGraph[T.Any] = (
+        generaliseDotGraph(graph)
+    )
+
+    def __unAnonymise__(self) -> DotGraph[N] = renumber(self)
+
+    def __unqtDot__(self) -> DotCode =
+        printStmtBased(
+            GraphAttribute(),
+            printGraphID(self.strictGraph, self.directedGraph, self.graphID),
+            unqtListToDot(self.graphStatements),
+        )
+
+    def __toDot__(self) -> DotCode = unqtDot(self)
+
+    @staticmethod
+    def __parseUnqt__(
+        tp: TypeForm[T.Any] = str,
+    ) -> Parse[DotGraph[T.Any]] = _parse_graph(tp)
+
+    @staticmethod
+    def __parse__(tp: TypeForm[T.Any] = str) -> Parse[DotGraph[T.Any]] =
+        _parse_graph(tp).adjustErr(("Not a valid generalised DotGraph\n\t"+.))
+
+
+def _items(statements: DotStatement[T.Any][]) -> T.Any$[] =
+    (tuple.__getitem__(statement, 0) for statement in statements)  # type: ignore
+
+
+@do
+async def _parse_graph(tp: TypeForm[T.Any]) -> Parse[DotGraph[T.Any]]:
+    strict, directed, name = await parseGraphID()
+    statements = await parseBracesBased(GraphAttribute(), _parse_statements(tp))
+    return Parse.__pure__(DotGraph(strict, directed, name, statements))
+
+
+@deriving(Ord, Read)
+union DotStatement[N]:
+    """
+    data DotStatement n = GA GlobalAttributes | SG (DotSubGraph n) | DN (DotNode n) | DE (DotEdge n)
+    """
+    data GA(globalAttributes: GlobalAttributes)
+    data SG(subGraph: DotSG[N])
+    data DN(dotNode: DotNode[N])
+    data DE(dotEdge: DotEdge[N])
+
+    with:
+        case def __fmap__[M]:
+            type(self, func: N -> M) -> DotStatement[M]
+            case(GA(globs), _) = GA(globs)
+            case(self, func) = T.cast(T.Any, type(self))(
+                tuple.__getitem__(self, 0).__fmap__(func)
+            )
+
+        def __unqtDot__(self) -> DotCode = unqtDot(tuple.__getitem__(self, 0))
+
+        @staticmethod
+        def __unqtListToDot__(statements: DotStatement[T.Any][]) -> DotCode =
+            vcat(map(unqtDot, statements))
+
+        @staticmethod
+        def __listToDot__(statements: DotStatement[T.Any][]) -> DotCode =
+            unqtListToDot(statements)
+
+        @staticmethod
+        def __parseUnqt__(tp: TypeForm[T.Any] = str) -> Parse[DotStatement[T.Any]] =
+            oneOf([
+                parseUnqt(GlobalAttributes).__fmap__(GA),
+                DotSG.__parseUnqt__(tp).__fmap__(SG),
+                DotNode.__parseUnqt__(tp).__fmap__(DN),
+                DotEdge.__parseUnqt__(tp).__fmap__(DE),
+            ])
+
+        @staticmethod
+        def __parse__(tp: TypeForm[T.Any] = str) -> Parse[DotStatement[T.Any]] = (
+            T.cast(T.Any, DotStatement)
+            .__parseUnqt__(tp)
+            .adjustErr(("Not a valid statement\n\t"+.))
+        )
+
+        @staticmethod
+        def __parseUnqtList__(
+            tp: TypeForm[T.Any] = str,
+        ) -> Parse[T.List[DotStatement[T.Any]]] =
+            _parse_statements(tp)
+
+        @staticmethod
+        def __parseList__(
+            tp: TypeForm[T.Any] = str,
+        ) -> Parse[T.List[DotStatement[T.Any]]] =
+            _parse_statements(tp)
+
+
+type DotStatements[N] = DotStatement[N][]
+
+
+def _parse_statements(tp: TypeForm[T.Any]) -> Parse[T.List[DotStatement[T.Any]]] =
+    """Statements, where one of edges can be more than one of ours."""
+    (
+        wrapWhitespace(
+            parseStatements(
+                parseEdgeLine(tp)
+                .__fmap__(edges => T.cast(T.Any, [DE(edge) for edge in edges]))
+                .onFail(
+                    T.cast(T.Any, DotStatement)
+                    .__parse__(tp)
+                    .__fmap__(statement => [statement])
+                )
+            )
+        )
+        .__fmap__(statements => statements |> flatten |> list)
+        .adjustErr(("Not a valid generalised DotStatements\n\t"+.))
+    )
+
+
+@deriving(Ord, Read)
+data DotSG[N](
+    isCluster: bool,
+    subGraphID: Maybe[GraphID],
+    subGraphStmts: DotStatement[N][],
+):
+    """
+    data DotSubGraph n = DotSG {isCluster :: Bool, subGraphID :: Maybe GraphID,
+                                subGraphStmts :: DotStatements n}
+    """
+    __record_syntax__ = True
+
+    def __fmap__[M](self, func: N -> M) -> DotSG[M] =
+        DotSG(
+            self.isCluster,
+            self.subGraphID,
+            [statement.__fmap__(func) for statement in self.subGraphStmts],
+        )
+
+    def __items__(self) -> T.Any$[] = _items(self.subGraphStmts)
+
+    def __unqtDot__(self) -> DotCode =
+        printStmtBased(
+            subGraphType(self.isCluster),
+            printSubGraphID(self.isCluster, self.subGraphID),
+            unqtListToDot(self.subGraphStmts),
+        )
+
+    @staticmethod
+    def __unqtListToDot__(subs: DotSG[T.Any][]) -> DotCode = vcat(map(unqtDot, subs))
+
+    @staticmethod
+    def __listToDot__(subs: DotSG[T.Any][]) -> DotCode = unqtListToDot(subs)
+
+    @staticmethod
+    def __parseUnqt__(tp: TypeForm[T.Any] = str) -> Parse[DotSG[T.Any]] = Parse(
+        (gs, s, pos) => parseSubGraph(DotSG, _parse_statements(tp)).run(gs, s, pos)
+    )
+
+    @staticmethod
+    def __parse__(tp: TypeForm[T.Any] = str) -> Parse[DotSG[T.Any]] =
+        DotSG.__parseUnqt__(tp).adjustErr(("Not a valid Sub Graph\n\t"+.))
+
+    @staticmethod
+    def __parseUnqtList__(tp: TypeForm[T.Any] = str) -> Parse[T.List[DotSG[T.Any]]] =
+        sepBy(then(whitespace, DotSG.__parseUnqt__(tp)), newline_)
+
+    @staticmethod
+    def __parseList__(tp: TypeForm[T.Any] = str) -> Parse[T.List[DotSG[T.Any]]] =
+        DotSG.__parseUnqtList__(tp)
+
+
+type DotSubGraph[N] = DotSG[N]
+
+
+# To and from the other kinds of graphs:
+
+
+def generaliseDotGraph[N](graph: _C.DotGraph[N]) -> DotGraph[N] =
+    """The same graph as a generalised one."""
+    DotGraph(
+        graph.strictGraph,
+        graph.directedGraph,
+        graph.graphID,
+        generaliseStatements(graph.graphStatements),
+    )
+
+
+def generaliseStatements[N](statements: _C.DotStmts[N]) -> T.List[DotStatement[N]] = [
+    *map(GA, statements.attrStmts),
+    *(
+        SG(DotSG(sub.isCluster, sub.subGraphID, generaliseStatements(sub.subGraphStmts)))
+        for sub in statements.subGraphs
+    ),
+    *map(DN, statements.nodeStmts),
+    *map(DE, statements.edgeStmts),
+]
+
+
+def fromGeneralised(tp: T.Any, graph: DotGraph[T.Any]) -> T.Any =
+    """
+    fromGeneralised :: FromGeneralisedDot dg n => DotGraph n -> dg n
+    -- takes the kind of graph to make first: the canonical one is canonicalised
+    """
+    graph if origin is DotGraph else method(origin, "__fromGeneralised__")(graph) where:
+        origin, _ = type_parts(tp)
+
+
+__all__ = [
+    "DotEdge",
+    "DotNode",
+    "DotRepr",
+    "EdgeAttrs",
+    "GlobalAttributes",
+    "GraphAttrs",
+    "GraphID",
+    "NodeAttrs",
+    "Num",
+    "Str",
+    "DotGraph",
+    "DotStatement",
+    "GA",
+    "SG",
+    "DN",
+    "DE",
+    "DotStatements",
+    "DotSG",
+    "DotSubGraph",
+    "generaliseDotGraph",
+    "generaliseStatements",
+    "fromGeneralised",
+]

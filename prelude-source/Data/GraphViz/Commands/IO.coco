@@ -1,0 +1,184 @@
+"""
+Data.GraphViz.Commands.IO: reading and writing Dot code, always in UTF-8, and
+running programs that take it.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Nothing, Unit
+from prelude.Control.Concurrent.Async import concurrently
+from prelude.Control.Exception import bracket, \catch, throwIO
+from prelude.Data.ByteString import hGetContents, hPutStr
+from prelude.Data.GraphViz.Exception import GVProgramExc, NotUTF8Dot
+from prelude.Data.GraphViz.Printing import renderDotCompact, toDot
+from prelude.Data.GraphViz.Types import DotRepr, parseDotGraph, printDotGraph
+from prelude.System.Exit import ExitSuccess
+from prelude.System.IO import (
+    ReadMode,
+    WriteMode,
+    hClose,
+    stdin,
+    stdout,
+    withFile,
+)
+from prelude.System.IO.Temp import withSystemTempFile
+from prelude.System.Process import (
+    ProcessHandle,
+    cleanupProcess,
+    runInteractiveProcess,
+    waitForProcess,
+)
+from prelude.typevars import TypeForm
+
+
+def toUTF8(s: bytes) -> str:
+    """
+    toUTF8 :: ByteString -> Text
+    -- raises NotUTF8Dot if it's in another encoding
+    """
+    try:
+        return s.decode()
+    except UnicodeDecodeError as err:
+        raise NotUTF8Dot(str(err)) from err
+
+
+def hPutDot(handle: T.Any, graph: DotRepr[T.Any]) -> IO[Unit] =
+    """
+    hPutDot :: PrintDotRepr dg n => Handle -> dg n -> IO ()
+    """
+    hPutStr(handle, f"{printDotGraph(graph)}\n".encode())
+
+
+def hPutCompactDot(handle: T.Any, graph: DotRepr[T.Any]) -> IO[Unit] =
+    """
+    hPutCompactDot :: PrintDotRepr dg n => Handle -> dg n -> IO ()
+    -- in one line for each statement, for programs to read
+    """
+    hPutStr(handle, f"{renderDotCompact(toDot(graph))}\n".encode())
+
+
+def hGetStrict(handle: T.Any) -> IO[str] =
+    """
+    hGetStrict :: Handle -> IO Text
+    """
+    hGetContents(handle).__fmap__(toUTF8)
+
+
+def hGetDot[G](tp: TypeForm[G], handle: T.Any) -> IO[G] =
+    """
+    hGetDot :: ParseDotRepr dg n => Handle -> IO (dg n)
+    -- takes the type of graph first, as parseDotGraph does
+    """
+    hGetStrict(handle).__fmap__(parseDotGraph$(tp))
+
+
+def writeDotFile(path: str, graph: DotRepr[T.Any]) -> IO[Unit] =
+    """
+    writeDotFile :: PrintDotRepr dg n => FilePath -> dg n -> IO ()
+    """
+    withFile(path, WriteMode(), hPutDot$(?, graph))
+
+
+def readDotFile[G](tp: TypeForm[G], path: str) -> IO[G] =
+    """
+    readDotFile :: ParseDotRepr dg n => FilePath -> IO (dg n)
+    """
+    withFile(path, ReadMode(), hGetDot$(tp))
+
+
+def putDot(graph: DotRepr[T.Any]) -> IO[Unit] =
+    """
+    putDot :: PrintDotRepr dg n => dg n -> IO ()
+    """
+    hPutDot(stdout, graph)
+
+
+def readDot[G](tp: TypeForm[G]) -> IO[G] =
+    """
+    readDot :: ParseDotRepr dg n => IO (dg n)
+    -- from the standard input
+    """
+    hGetDot(tp, stdin)
+
+
+def runCommand[A](
+    cmd: str,
+    args: str$[],
+    output: T.Any -> IO[A],
+    graph: DotRepr[T.Any],
+) -> IO[A] =
+    """
+    runCommand :: PrintDotRepr dg n => String -> [String] -> (Handle -> IO a) -> dg n -> IO a
+    -- runs a program with a file of Dot code after its arguments, and gives
+    --  its output to a function. Raises GVProgramExc if it fails
+    """
+    withSystemTempFile(
+        "graphviz.gv", (path, handle) => _run(cmd, [*args, path], output, graph, handle)
+    )
+
+
+@do
+async def _run(
+    cmd: str,
+    args: str[],
+    output: T.Any -> IO[T.Any],
+    graph: DotRepr[T.Any],
+    handle: T.Any,
+) -> IO[T.Any]:
+    await hPutCompactDot(handle, graph)
+    await hClose(handle)
+    return bracket(
+        catch(
+            runInteractiveProcess(cmd, args, Nothing(), Nothing()),
+            (def (err: OSError) => throwIO(_not_runnable(cmd, args, err))),
+        ),
+        _clean_up,
+        started => _outcome(cmd, output, *started),
+    )
+
+
+def _clean_up(started: T.Any) -> IO[T.Any] =
+    cleanupProcess((Nothing(), Nothing(), Nothing(), started[3])).__bind__(
+        _ => hClose(started[1]).__bind__(_ => hClose(started[2]))
+    )
+
+
+@do
+async def _outcome(
+    cmd: str,
+    output: T.Any -> IO[T.Any],
+    inp: T.Any,
+    outp: T.Any,
+    errp: T.Any,
+    process: ProcessHandle,
+) -> IO[T.Any]:
+    await hClose(inp)
+    result, errors = await concurrently(output(outp), hGetContents(errp))
+    code = await waitForProcess(process)
+    if code == ExitSuccess():
+        return IO.__pure__(result)
+    return throwIO(
+        GVProgramExc(f"Error messages from {cmd}:\n{errors.decode(errors='replace')}")
+    )
+
+
+def _not_runnable(cmd: str, args: str[], err: OSError) -> GVProgramExc =
+    GVProgramExc(
+        f"Unable to call the command {cmd} with the arguments: \"{' '.join(args)}\" because of: {err}"
+    )
+
+
+__all__ = [
+    "toUTF8",
+    "hPutDot",
+    "hPutCompactDot",
+    "hGetStrict",
+    "hGetDot",
+    "writeDotFile",
+    "readDotFile",
+    "putDot",
+    "readDot",
+    "runCommand",
+]

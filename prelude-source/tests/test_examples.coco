@@ -32,6 +32,7 @@ from prelude.examples import (
     drawing,
     essays,
     fleet,
+    imports,
     jobs,
     language,
     library,
@@ -609,3 +610,30 @@ def test_essays(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     assert "max-width" in made("style.css")
     said("check", "--internal-links")
     assert "updated" not in said("build")
+
+
+def test_imports(tmp_path: T.Any) -> None:
+    package = tmp_path / "shop"
+    (package / "pages").mkdir(parents=True)
+    codes = {
+        "__init__.py": "from .pages import home\n",
+        "money.py": "import json\n",
+        "stock.py": "from shop.money import price\n",
+        "pages/__init__.py": "",
+        "pages/home.py": "from .. import stock\nfrom ..money import price\n",
+    }
+    consume((package / name).write_text(code) for name, code in codes.items())
+    output = tmp_path / "shop.gv"
+    unIO(withArgs([str(package), str(output)], imports.main()))
+    edges = [
+        line.strip().split(" [")[0]
+        for line in output.read_text().splitlines()
+        if "->" in line
+    ]
+    assert edges == [
+        "shop -> \"shop.pages.home\";",
+        "\"shop.pages.home\" -> \"shop.stock\";",
+        "\"shop.stock\" -> \"shop.money\";",
+    ]
+    assert "subgraph \"cluster_shop.pages\"" in output.read_text()
+    assert raised(() => unIO(withArgs([], imports.main()))) `isinstance` SystemExit

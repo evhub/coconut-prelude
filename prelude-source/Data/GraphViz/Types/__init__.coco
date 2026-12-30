@@ -1,0 +1,356 @@
+"""
+Data.GraphViz.Types: what all of the kinds of graphs have in common. There are
+three of these: Types.Canonical's have global attributes, then subgraphs, then
+nodes, and then edges; Types.Generalised's have any statements in any order,
+as Dot code can; and Types.Graph's are for looking things up and changing them.
+(Types.Monadic makes Generalised ones with do notation.) They're generic in
+the type of the nodes:
+
+    graph = parseDotGraph(Generalised.DotGraph[str], "digraph { a -> b }")
+    graphNodes(graph) |> map$(.nodeID) |> list     # ["a", "b"]
+"""
+
+import typing as T
+
+from prelude.base.instances import method
+from prelude.base.types import Just, Maybe
+from prelude.Data.GraphViz.Attributes.Complete import (
+    Attribute,
+    rmUnwantedAttributes,
+    usedByClusters,
+    usedByEdges,
+    usedByGraphs,
+    usedByNodes,
+)
+from prelude.Data.GraphViz.Attributes.Values import Dbl, Int, Number  # NOQA (re-exported)
+from prelude.Data.GraphViz.Internal.State import GraphvizState
+from prelude.Data.GraphViz.Parsing import (
+    checkValidParseWithRest,
+    parse,
+    parseLiberally,
+    runParserWith,
+)
+from prelude.Data.GraphViz.PreProcessing import preProcess
+from prelude.Data.GraphViz.Printing import printIt
+from prelude.Data.GraphViz.Types.Internal.Common import (
+    DotEdge,
+    DotNode,
+    EdgeAttrs,
+    GlobalAttributes,
+    GraphAttrs,
+    GraphID,
+    NodeAttrs,
+    Num,
+    Str,
+    numericValue,
+    withGlob,
+)  # NOQA (re-exported)
+from prelude.Data.GraphViz.Types.State import (
+    ClusterLookup,
+    NodeLookup,
+    Path,
+    getDotEdges,
+    getGraphInfo,
+    getNodeLookup,
+)  # NOQA (re-exported)
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+
+class DotRepr[N]:
+    """
+    class Ord n => DotRepr dg n
+    -- a base class for data types with the fields strictGraph, directedGraph,
+    --  and graphID. __items__ gives what's in the graph: GlobalAttributes,
+    --  DotNodes, DotEdges, and subgraphs, which have __items__ too.
+    """
+    __slots__ = ()
+
+    if T.TYPE_CHECKING:
+        def _replace(self, **kwargs: T.Any) -> T.Self = self
+
+        def __fmap__(self, func: N -> T.Any) -> T.Any = ...
+
+        def __items__(self) -> T.Any$[] = ()
+
+        @staticmethod
+        def __fromCanonical__(graph: T.Any) -> T.Any = ...
+
+    def __graphStructureInformation__(self) -> (GlobalAttributes; ClusterLookup) =
+        getGraphInfo(self.__items__())
+
+    def __nodeInformation__(self, with_globals: bool) -> NodeLookup =
+        getNodeLookup(with_globals, self.__items__())
+
+    def __edgeInformation__(self, with_globals: bool) -> T.List[DotEdge[N]] =
+        getDotEdges(with_globals, self.__items__())
+
+    def __unAnonymise__(self) -> T.Self = self
+
+
+def fromCanonical(tp: T.Any, graph: T.Any) -> T.Any =
+    """
+    fromCanonical :: DotRepr dg n => DotGraph n -> dg n
+    -- takes the kind of graph to make from one of Types.Canonical
+    """
+    method(type_parts(tp)[0], "__fromCanonical__")(graph)
+
+
+def getID(graph: DotRepr[T.Any]) -> Maybe[GraphID] =
+    """
+    getID :: DotRepr dg n => dg n -> Maybe GraphID
+    """
+    graph.graphID  # type: ignore
+
+
+def setID[G <: DotRepr[T.Any]](name: GraphID, graph: G) -> G =
+    """
+    setID :: DotRepr dg n => GraphID -> dg n -> dg n
+    """
+    graph._replace(graphID=Just(name))
+
+
+def graphIsDirected(graph: DotRepr[T.Any]) -> bool =
+    """
+    graphIsDirected :: DotRepr dg n => dg n -> Bool
+    """
+    graph.directedGraph  # type: ignore
+
+
+def setIsDirected[G <: DotRepr[T.Any]](directed: bool, graph: G) -> G =
+    """
+    setIsDirected :: DotRepr dg n => Bool -> dg n -> dg n
+    """
+    graph._replace(directedGraph=directed)
+
+
+def graphIsStrict(graph: DotRepr[T.Any]) -> bool =
+    """
+    graphIsStrict :: DotRepr dg n => dg n -> Bool
+    -- whether only one edge can be between two nodes
+    """
+    graph.strictGraph  # type: ignore
+
+
+def setStrictness[G <: DotRepr[T.Any]](strict: bool, graph: G) -> G =
+    """
+    setStrictness :: DotRepr dg n => Bool -> dg n -> dg n
+    """
+    graph._replace(strictGraph=strict)
+
+
+def mapDotGraph(func: T.Any -> T.Any, graph: DotRepr[T.Any]) -> T.Any =
+    """
+    mapDotGraph :: (DotRepr dg n, DotRepr dg n') => (n -> n') -> dg n -> dg n'
+    -- changes the nodes, where different ones should stay different
+    """
+    graph.__fmap__(func)
+
+
+def graphStructureInformation(
+    graph: DotRepr[T.Any],
+) -> (GlobalAttributes; ClusterLookup) =
+    """
+    graphStructureInformation :: DotRepr dg n => dg n -> (GlobalAttributes, ClusterLookup)
+    -- the graph's attributes, and each cluster's, with the paths to where it is
+    """
+    graph.__graphStructureInformation__()
+
+
+def nodeInformation(with_globals: bool, graph: DotRepr[T.Any]) -> NodeLookup =
+    """
+    nodeInformation :: DotRepr dg n => Bool -> dg n -> NodeLookup n
+    -- all of the nodes, also those that are only in edges, with the paths to
+    --  their clusters, and their attributes, maybe with the global ones too
+    """
+    graph.__nodeInformation__(with_globals)
+
+
+def edgeInformation[N](with_globals: bool, graph: DotRepr[N]) -> T.List[DotEdge[N]] =
+    """
+    edgeInformation :: DotRepr dg n => Bool -> dg n -> [DotEdge n]
+    """
+    graph.__edgeInformation__(with_globals)
+
+
+def unAnonymise[G <: DotRepr[T.Any]](graph: G) -> G =
+    """
+    unAnonymise :: DotRepr dg n => dg n -> dg n
+    -- gives numbers to the subgraphs without names
+    """
+    graph.__unAnonymise__()
+
+
+def _clean(pred: Attribute -> bool, attributes: Attribute[]) -> T.List[Attribute] = (
+    attributes
+    |> rmUnwantedAttributes
+    |> filter$(pred)
+    |> list
+)
+
+
+def graphStructureInformationClean(
+    graph: DotRepr[T.Any],
+) -> (GlobalAttributes; ClusterLookup) =
+    """
+    graphStructureInformationClean :: DotRepr dg n => dg n -> (GlobalAttributes, ClusterLookup)
+    -- without attributes that do nothing, such as those with their default values
+    """
+    (
+        withGlob(_clean$(usedByGraphs), globs),
+        frozendict({
+            name: (paths, withGlob(_clean$(usedByClusters), attributes))
+            for name, (paths, attributes) in clusters.items()
+        }),
+    ) where:
+        globs, clusters = graphStructureInformation(graph)
+
+
+def nodeInformationClean(with_globals: bool, graph: DotRepr[T.Any]) -> NodeLookup =
+    """
+    nodeInformationClean :: DotRepr dg n => Bool -> dg n -> NodeLookup n
+    """
+    frozendict({
+        n: (path, _clean(usedByNodes, attributes))
+        for n, (path, attributes) in nodeInformation(with_globals, graph).items()
+    })
+
+
+def edgeInformationClean[N](
+    with_globals: bool,
+    graph: DotRepr[N],
+) -> T.List[DotEdge[N]] =
+    """
+    edgeInformationClean :: DotRepr dg n => Bool -> dg n -> [DotEdge n]
+    """
+    [
+        edge._replace(edgeAttributes=_clean(usedByEdges, edge.edgeAttributes))
+        for edge in edgeInformation(with_globals, graph)
+    ]
+
+
+def graphNodes[N](graph: DotRepr[N]) -> T.List[DotNode[N]] =
+    """
+    graphNodes :: DotRepr dg n => dg n -> [DotNode n]
+    -- all of the nodes, in order, without the global attributes
+    """
+    [
+        DotNode(n, attributes)
+        for n, (_, attributes) in nodeInformation(False, graph).items()
+    ]
+
+
+def graphEdges[N](graph: DotRepr[N]) -> T.List[DotEdge[N]] =
+    """
+    graphEdges :: DotRepr dg n => dg n -> [DotEdge n]
+    """
+    edgeInformation(False, graph)
+
+
+# Dot code:
+
+
+def printDotGraph(graph: DotRepr[T.Any]) -> str =
+    """
+    printDotGraph :: PrintDotRepr dg n => dg n -> Text
+    """
+    printIt(graph)
+
+
+def parseDotGraph[G](tp: TypeForm[G], s: str) -> G =
+    """
+    parseDotGraph :: ParseDotRepr dg n => Text -> dg n
+    -- takes the type of graph first: parseDotGraph(DotGraph[int], s). Raises
+    --  NotDotCode if there isn't one
+    """
+    _parse_graph(tp, ident, s)
+
+
+def parseDotGraphLiberally[G](tp: TypeForm[G], s: str) -> G =
+    """
+    parseDotGraphLiberally :: ParseDotRepr dg n => Text -> dg n
+    -- attributes that have wrong values become UnknownAttributes
+    """
+    _parse_graph(tp, parseLiberally, s)
+
+
+def _parse_graph[G](tp: TypeForm[G], func: GraphvizState -> GraphvizState, s: str) -> G =
+    checkValidParseWithRest(
+        runParserWith(func, parse(tp).adjustErr((_COULD_NOT+.)), preProcess(s))
+    )
+
+
+_COULD_NOT = """Unable to parse the Dot graph; usually this is because of either:
+  * Wrong choice of representation: try the Generalised one
+  * Wrong choice of node type; try with `DotGraph[str]`.
+
+The actual parsing error was:
+\t"""
+
+
+# Names:
+
+
+case def toGraphID:
+    """
+    toGraphID :: ToGraphID a => a -> GraphID
+    """
+    type(x: GraphID | str | float) -> GraphID
+    case(x `isinstance` GraphID) = x
+    case(x `isinstance` int) = Num(Int(int(x)))
+    case(x `isinstance` float) = Num(Dbl(x))
+    case(x) = Str(str(x))
+
+
+def textGraphID(s: str) -> GraphID =
+    """
+    textGraphID :: Text -> GraphID
+    """
+    Str(s)
+
+
+__all__ = [
+    "DotEdge",
+    "DotNode",
+    "EdgeAttrs",
+    "GlobalAttributes",
+    "GraphAttrs",
+    "GraphID",
+    "NodeAttrs",
+    "Num",
+    "Str",
+    "numericValue",
+    "withGlob",
+    "ClusterLookup",
+    "NodeLookup",
+    "Path",
+    "getDotEdges",
+    "getGraphInfo",
+    "getNodeLookup",
+    "Dbl",
+    "Int",
+    "Number",
+    "DotRepr",
+    "fromCanonical",
+    "getID",
+    "setID",
+    "graphIsDirected",
+    "setIsDirected",
+    "graphIsStrict",
+    "setStrictness",
+    "mapDotGraph",
+    "graphStructureInformation",
+    "nodeInformation",
+    "edgeInformation",
+    "unAnonymise",
+    "graphStructureInformationClean",
+    "nodeInformationClean",
+    "edgeInformationClean",
+    "graphNodes",
+    "graphEdges",
+    "printDotGraph",
+    "parseDotGraph",
+    "parseDotGraphLiberally",
+    "toGraphID",
+    "textGraphID",
+]

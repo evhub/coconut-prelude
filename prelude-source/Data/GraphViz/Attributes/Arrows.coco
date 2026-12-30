@@ -1,0 +1,137 @@
+"""
+Data.GraphViz.Attributes.Arrows: the shapes that arrows are made of.
+"""
+
+from prelude.base.deriving import Bounded, Enum, Ord, Read, deriving
+from prelude.Data.GraphViz.Internal.Names import named
+from prelude.Data.GraphViz.Parsing import Parse, both, many1, parseUnqt, stringValue
+from prelude.Data.GraphViz.Printing import DotCode, hcat, unqtDot
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(DotArrow="dot", NoArrow="none")
+union ArrowShape:
+    """
+    data ArrowShape = Box | Crow | Diamond | DotArrow | Inv | NoArrow | Normal | Tee | Vee
+    """
+    data Box()
+    data Crow()
+    data Diamond()
+    data DotArrow()
+    data Inv()
+    data NoArrow()
+    data Normal()
+    data Tee()
+    data Vee()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(OpenArrow="o", FilledArrow="")
+union ArrowFill:
+    """
+    data ArrowFill = OpenArrow | FilledArrow
+    """
+    data OpenArrow()
+    data FilledArrow()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+@named(LeftSide="l", RightSide="r", BothSides="")
+union ArrowSide:
+    """
+    data ArrowSide = LeftSide | RightSide | BothSides
+    -- the side of the edge that an arrow is on
+    """
+    data LeftSide()
+    data RightSide()
+    data BothSides()
+
+
+@deriving(Ord, Read)
+data ArrMod(arrowFill: ArrowFill, arrowSide: ArrowSide):
+    """
+    data ArrowModifier = ArrMod {arrowFill :: ArrowFill, arrowSide :: ArrowSide}
+    """
+
+    def __unqtDot__(self) -> DotCode = hcat(
+        [unqtDot(self.arrowFill), unqtDot(self.arrowSide)]
+    )
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[ArrMod] =
+        both(ArrMod, parseUnqt(ArrowFill), parseUnqt(ArrowSide))
+
+
+noMods = ArrMod(FilledArrow(), BothSides())
+openMod = ArrMod(OpenArrow(), BothSides())
+
+
+@deriving(Ord, Read)
+data AType(parts: (ArrMod; ArrowShape)[]):
+    """
+    newtype ArrowType = AType [(ArrowModifier, ArrowShape)]
+    -- shapes one after another, starting at the node
+    """
+
+    def __unqtDot__(self) -> DotCode =
+        hcat([unqtDot(part) for parts in self.parts for part in parts])
+
+    @staticmethod
+    def __parseUnqt__() -> Parse[AType] =
+        stringValue([
+            ("ediamond", eDiamond),
+            ("open", openArr),
+            ("halfopen", halfOpen),
+            ("empty", emptyArr),
+            ("invempty", invEmpty),
+        ]).onFail(
+            many1(
+                both(
+                    (mods, shape) => (mods, shape),
+                    parseUnqt(ArrMod),
+                    parseUnqt(ArrowShape),
+                )
+            ).__fmap__(AType)
+        )
+
+
+type ArrowType = AType
+
+normal = AType([(noMods, Normal())])
+eDiamond = AType([(openMod, Diamond())])
+openArr = AType([(noMods, Vee())])
+halfOpen = AType([(ArrMod(FilledArrow(), LeftSide()), Vee())])
+emptyArr = AType([(openMod, Normal())])
+invEmpty = AType([(noMods, Inv()), (openMod, Normal())])
+
+
+__all__ = [
+    "ArrowShape",
+    "Box",
+    "Crow",
+    "Diamond",
+    "DotArrow",
+    "Inv",
+    "NoArrow",
+    "Normal",
+    "Tee",
+    "Vee",
+    "ArrowFill",
+    "OpenArrow",
+    "FilledArrow",
+    "ArrowSide",
+    "LeftSide",
+    "RightSide",
+    "BothSides",
+    "ArrMod",
+    "noMods",
+    "openMod",
+    "AType",
+    "ArrowType",
+    "normal",
+    "eDiamond",
+    "openArr",
+    "halfOpen",
+    "emptyArr",
+    "invEmpty",
+]

@@ -1,0 +1,46 @@
+"""
+Data.GraphViz.Attributes.Same: sets of attributes, with at most one of each
+kind: dicts from what they set to them.
+"""
+
+import typing as T
+
+from prelude.Data.GraphViz.Attributes.Complete import (
+    Attribute,
+    attributeKey,
+    attributeOrder,
+)
+
+type SAttrs = T.Mapping[T.Any, Attribute]
+
+
+def toSAttr(attributes: Attribute$[]) -> SAttrs =
+    """
+    toSAttr :: Attributes -> SAttrs
+    -- the last of each kind
+    """
+    {attributeKey(attribute): attribute for attribute in attributes}
+
+
+def union(attributes: SAttrs, others: SAttrs) -> SAttrs =
+    """
+    Set.union :: SAttrs -> SAttrs -> SAttrs
+    -- the attributes, and those of the others that they don't have
+    """
+    {**others, **attributes}
+
+
+def unSame(attributes: SAttrs) -> T.List[Attribute] =
+    """
+    unSame :: SAttrs -> Attributes
+    -- in the order that Attribute has them in
+    """
+    sorted(attributes.values(), key=attributeOrder)
+
+
+__all__ = [
+    "SAttrs",
+    "toSAttr",
+    "union",
+    "unSame",
+]
