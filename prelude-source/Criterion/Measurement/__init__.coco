@@ -132,13 +132,12 @@ def _timed(n: int, act: IO[T.Any], times: T.List[(float; float)]) -> Measured:
     )
 
 
-def _add_measured(x: (Measured; float), y: (Measured; float)) -> (Measured; float) =
-    (
-        Measured(
-            *[_combined(name, a, b) for name, a, b in zip(Measured._fields, x[0], y[0])]
-        ),
-        y[1],
-    )
+def _add_measured(x: (Measured; float), y: (Measured; float)) -> (Measured; float) = (
+    Measured(
+        *[_combined(name, a, b) for name, a, b in zip(Measured._fields, x[0], y[0])]
+    ),
+    y[1],
+)
 
 
 case def _combined:

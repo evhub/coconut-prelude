@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8ccf814f
+# __coconut_hash__ = 0x769478e4
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Statistics/Sample/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -65,8 +65,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -299,279 +299,282 @@ def geometricMean(xs: Sample) -> float:  #93 (line in Coconut source)
     """
     geometricMean :: Vector v Double => v Double -> Double
     """  #96 (line in Coconut source)
-    return _coconut_tail_call_of(_math.exp)(mean(list(map(_math.log, xs))))  #97 (line in Coconut source)
+    return _coconut_tail_call_of((_math.exp))(  #97 (line in Coconut source)
+        (mean)(  #101 (line in Coconut source)
+        (list)(  #100 (line in Coconut source)
+        (map)(_math.log, xs))))  #99 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(geometricMean)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #100 (line in Coconut source)
-def centralMoment(k: int, xs: Sample) -> float:  #100 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def centralMoment(k: int, xs: Sample) -> float:  #106 (line in Coconut source)
     """
     centralMoment :: Vector v Double => Int -> v Double -> Double
     -- the mean of the kth powers of how far they are from the mean
-    """  #104 (line in Coconut source)
-    if k < 0:  #105 (line in Coconut source)
-        return _coconut_tail_call_of(error)("centralMoment: negative input")  #106 (line in Coconut source)
-    elif k < 2:  #107 (line in Coconut source)
-        return 1.0 - k  #108 (line in Coconut source)
-    m = mean(xs)  #109 (line in Coconut source)
-    return _total([(x - m)**k for x in xs]) / len(xs)  #110 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    if k < 0:  #111 (line in Coconut source)
+        return _coconut_tail_call_of(error)("centralMoment: negative input")  #112 (line in Coconut source)
+    elif k < 2:  #113 (line in Coconut source)
+        return 1.0 - k  #114 (line in Coconut source)
+    m = mean(xs)  #115 (line in Coconut source)
+    return _total([(x - m)**k for x in xs]) / len(xs)  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(centralMoment)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(centralMoment)  #106 (line in Coconut source)
 
 
-def centralMoments(j: int, k: int, xs: Sample) -> (_coconut.typing.Tuple[float, float]):  #113 (line in Coconut source)
+def centralMoments(j: int, k: int, xs: Sample) -> (_coconut.typing.Tuple[float, float]):  #119 (line in Coconut source)
     """
     centralMoments :: Vector v Double => Int -> Int -> v Double -> (Double, Double)
-    """  #116 (line in Coconut source)
-    return (centralMoment(j, xs), centralMoment(k, xs))  #117 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return (centralMoment(j, xs), centralMoment(k, xs))  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(centralMoments)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(centralMoments)  #119 (line in Coconut source)
 
 
-def skewness(xs: Sample) -> float:  #120 (line in Coconut source)
+def skewness(xs: Sample) -> float:  #126 (line in Coconut source)
     """
     skewness :: Vector v Double => v Double -> Double
     -- positive if the tail above the mean is longer
-    """  #124 (line in Coconut source)
-    return centralMoment(3, xs) * centralMoment(2, xs)**(-1.5)  #125 (line in Coconut source)
+    """  #130 (line in Coconut source)
+    return centralMoment(3, xs) * centralMoment(2, xs)**(-1.5)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewness)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skewness)  #126 (line in Coconut source)
 
 
-def kurtosis(xs: Sample) -> float:  #128 (line in Coconut source)
+def kurtosis(xs: Sample) -> float:  #134 (line in Coconut source)
     """
     kurtosis :: Vector v Double => v Double -> Double
     -- the excess kurtosis, 0 for a normal distribution
-    """  #132 (line in Coconut source)
-    return centralMoment(4, xs) / centralMoment(2, xs)**2 - 3  #133 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return centralMoment(4, xs) / centralMoment(2, xs)**2 - 3  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kurtosis)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kurtosis)  #134 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def _square_errors(m: float, xs: Sample) -> float:  #136 (line in Coconut source)
-    return _coconut_tail_call_of(_total)([(x - m)**2 for x in xs])  #136 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
+def _square_errors(m: float, xs: Sample) -> float:  #142 (line in Coconut source)
+    return _coconut_tail_call_of(_total)([(x - m)**2 for x in xs])  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_square_errors)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_square_errors)  #142 (line in Coconut source)
 
 
-def variance(xs: Sample) -> float:  #139 (line in Coconut source)
+def variance(xs: Sample) -> float:  #145 (line in Coconut source)
     """
     variance :: Vector v Double => v Double -> Double
     -- of the sample itself, dividing by how many there are
-    """  #143 (line in Coconut source)
-    return meanVariance(xs)[1]  #144 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return meanVariance(xs)[1]  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(variance)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(variance)  #145 (line in Coconut source)
 
 
-def varianceUnbiased(xs: Sample) -> float:  #147 (line in Coconut source)
+def varianceUnbiased(xs: Sample) -> float:  #153 (line in Coconut source)
     """
     varianceUnbiased :: Vector v Double => v Double -> Double
     -- an estimate of what the sample is from's, dividing by one less
-    """  #151 (line in Coconut source)
-    return meanVarianceUnb(xs)[1]  #152 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return meanVarianceUnb(xs)[1]  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(varianceUnbiased)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(varianceUnbiased)  #153 (line in Coconut source)
 
 
-def meanVariance(xs: Sample) -> (_coconut.typing.Tuple[float, float]):  #155 (line in Coconut source)
+def meanVariance(xs: Sample) -> (_coconut.typing.Tuple[float, float]):  #161 (line in Coconut source)
     """
     meanVariance :: Vector v Double => v Double -> (Double, Double)
-    """  #158 (line in Coconut source)
-    _coconut_where_m_0 = mean(xs)  #160 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    _coconut_where_m_0 = mean(xs)  #166 (line in Coconut source)
 
 
-    return (_coconut_where_m_0, _square_errors(_coconut_where_m_0, xs) / len(xs) if len(xs) > 1 else 0.0)  #159 (line in Coconut source)
+    return (_coconut_where_m_0, _square_errors(_coconut_where_m_0, xs) / len(xs) if len(xs) > 1 else 0.0)  #165 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(meanVariance)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(meanVariance)  #161 (line in Coconut source)
 
 
-def meanVarianceUnb(xs: Sample) -> (_coconut.typing.Tuple[float, float]):  #163 (line in Coconut source)
+def meanVarianceUnb(xs: Sample) -> (_coconut.typing.Tuple[float, float]):  #169 (line in Coconut source)
     """
     meanVarianceUnb :: Vector v Double => v Double -> (Double, Double)
-    """  #166 (line in Coconut source)
-    _coconut_where_m_1 = mean(xs)  #168 (line in Coconut source)
+    """  #172 (line in Coconut source)
+    _coconut_where_m_1 = mean(xs)  #174 (line in Coconut source)
 
 
-    return (_coconut_where_m_1, _square_errors(_coconut_where_m_1, xs) / (len(xs) - 1) if len(xs) > 1 else 0.0)  #167 (line in Coconut source)
+    return (_coconut_where_m_1, _square_errors(_coconut_where_m_1, xs) / (len(xs) - 1) if len(xs) > 1 else 0.0)  #173 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(meanVarianceUnb)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(meanVarianceUnb)  #169 (line in Coconut source)
 
 
-@_coconut_tco  #171 (line in Coconut source)
-def stdDev(xs: Sample) -> float:  #171 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
+def stdDev(xs: Sample) -> float:  #177 (line in Coconut source)
     """
     stdDev :: Vector v Double => v Double -> Double
     -- the square root of varianceUnbiased
-    """  #175 (line in Coconut source)
-    return _coconut_tail_call_of((_math.sqrt))(varianceUnbiased(xs))  #176 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    return _coconut_tail_call_of((_math.sqrt))(varianceUnbiased(xs))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stdDev)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stdDev)  #177 (line in Coconut source)
 
 
-def stdErrMean(xs: Sample) -> float:  #179 (line in Coconut source)
+def stdErrMean(xs: Sample) -> float:  #185 (line in Coconut source)
     """
     stdErrMean :: Vector v Double => v Double -> Double
     -- the standard error of the mean
-    """  #183 (line in Coconut source)
-    return stdDev(xs) / _math.sqrt(len(xs))  #184 (line in Coconut source)
+    """  #189 (line in Coconut source)
+    return stdDev(xs) / _math.sqrt(len(xs))  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stdErrMean)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stdErrMean)  #185 (line in Coconut source)
 
 
-def varianceWeighted(xs: WeightedSample) -> float:  #187 (line in Coconut source)
+def varianceWeighted(xs: WeightedSample) -> float:  #193 (line in Coconut source)
     """
     varianceWeighted :: Vector v (Double, Double) => v (Double, Double) -> Double
-    """  #190 (line in Coconut source)
-    _coconut_where_total_0, _coconut_where___0, _coconut_where_s_0 = _welford_weighted(xs)  #192 (line in Coconut source)
+    """  #196 (line in Coconut source)
+    _coconut_where_total_0, _coconut_where___0, _coconut_where_s_0 = _welford_weighted(xs)  #198 (line in Coconut source)
 
 
-    return _coconut_where_s_0 / _coconut_where_total_0 if len(xs) > 1 else 0.0  #191 (line in Coconut source)
+    return _coconut_where_s_0 / _coconut_where_total_0 if len(xs) > 1 else 0.0  #197 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(varianceWeighted)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(varianceWeighted)  #193 (line in Coconut source)
 
 
-def fastVariance(xs: _coconut.typing.Iterable[float]) -> float:  #195 (line in Coconut source)
+def fastVariance(xs: _coconut.typing.Iterable[float]) -> float:  #201 (line in Coconut source)
     """
     fastVariance :: Vector v Double => v Double -> Double
-    """  #198 (line in Coconut source)
-    _coconut_where_n_0, _coconut_where___1, _coconut_where_s_1 = _welford(xs)  #200 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    _coconut_where_n_0, _coconut_where___1, _coconut_where_s_1 = _welford(xs)  #206 (line in Coconut source)
 
 
-    return _coconut_where_s_1 / _coconut_where_n_0 if _coconut_where_n_0 > 1 else 0.0  #199 (line in Coconut source)
+    return _coconut_where_s_1 / _coconut_where_n_0 if _coconut_where_n_0 > 1 else 0.0  #205 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastVariance)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastVariance)  #201 (line in Coconut source)
 
 
-def fastVarianceUnbiased(xs: _coconut.typing.Iterable[float]) -> float:  #203 (line in Coconut source)
+def fastVarianceUnbiased(xs: _coconut.typing.Iterable[float]) -> float:  #209 (line in Coconut source)
     """
     fastVarianceUnbiased :: Vector v Double => v Double -> Double
-    """  #206 (line in Coconut source)
-    _coconut_where_n_1, _coconut_where___2, _coconut_where_s_2 = _welford(xs)  #208 (line in Coconut source)
+    """  #212 (line in Coconut source)
+    _coconut_where_n_1, _coconut_where___2, _coconut_where_s_2 = _welford(xs)  #214 (line in Coconut source)
 
 
-    return _coconut_where_s_2 / (_coconut_where_n_1 - 1) if _coconut_where_n_1 > 1 else 0.0  #207 (line in Coconut source)
+    return _coconut_where_s_2 / (_coconut_where_n_1 - 1) if _coconut_where_n_1 > 1 else 0.0  #213 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastVarianceUnbiased)  #203 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastVarianceUnbiased)  #209 (line in Coconut source)
 
 
-@_coconut_tco  #211 (line in Coconut source)
-def fastStdDev(xs: _coconut.typing.Iterable[float]) -> float:  #211 (line in Coconut source)
+@_coconut_tco  #217 (line in Coconut source)
+def fastStdDev(xs: _coconut.typing.Iterable[float]) -> float:  #217 (line in Coconut source)
     """
     fastStdDev :: Vector v Double => v Double -> Double
-    """  #214 (line in Coconut source)
-    return _coconut_tail_call_of((_math.sqrt))(fastVariance(xs))  #215 (line in Coconut source)
+    """  #220 (line in Coconut source)
+    return _coconut_tail_call_of((_math.sqrt))(fastVariance(xs))  #221 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastStdDev)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fastStdDev)  #217 (line in Coconut source)
 
 
-@_coconut_tco  #218 (line in Coconut source)
-def covariance(xys: _coconut.typing.Sequence[(_coconut.typing.Tuple[float, float])]) -> float:  #218 (line in Coconut source)
+@_coconut_tco  #224 (line in Coconut source)
+def covariance(xys: _coconut.typing.Sequence[(_coconut.typing.Tuple[float, float])]) -> float:  #224 (line in Coconut source)
     """
     covariance :: (Vector v (Double, Double), Vector v Double) => v (Double, Double) -> Double
-    """  #221 (line in Coconut source)
-    if not xys:  #222 (line in Coconut source)
-        return 0.0  #223 (line in Coconut source)
-    mx, my = mean([x for x, _ in xys]), mean([y for _, y in xys])  #224 (line in Coconut source)
-    return _coconut_tail_call_of(mean)([(x - mx) * (y - my) for x, y in xys])  #225 (line in Coconut source)
+    """  #227 (line in Coconut source)
+    if not xys:  #228 (line in Coconut source)
+        return 0.0  #229 (line in Coconut source)
+    mx, my = mean([x for x, _ in xys]), mean([y for _, y in xys])  #230 (line in Coconut source)
+    return _coconut_tail_call_of(mean)([(x - mx) * (y - my) for x, y in xys])  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(covariance)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(covariance)  #224 (line in Coconut source)
 
 
-def correlation(xys: _coconut.typing.Sequence[(_coconut.typing.Tuple[float, float])]) -> float:  #228 (line in Coconut source)
+def correlation(xys: _coconut.typing.Sequence[(_coconut.typing.Tuple[float, float])]) -> float:  #234 (line in Coconut source)
     """
     correlation :: (Vector v (Double, Double), Vector v Double) => v (Double, Double) -> Double
     -- Pearson's, from -1 to 1 (nan if either side is all the same)
-    """  #232 (line in Coconut source)
-    if not xys:  #233 (line in Coconut source)
-        return 0.0  #234 (line in Coconut source)
-    spread = _math.sqrt(variance([x for x, _ in xys]) * variance([y for _, y in xys]))  #235 (line in Coconut source)
-    return covariance(xys) / spread if spread != 0 else _math.nan  #236 (line in Coconut source)
+    """  #238 (line in Coconut source)
+    if not xys:  #239 (line in Coconut source)
+        return 0.0  #240 (line in Coconut source)
+    spread = _math.sqrt(variance([x for x, _ in xys]) * variance([y for _, y in xys]))  #241 (line in Coconut source)
+    return covariance(xys) / spread if spread != 0 else _math.nan  #242 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(correlation)  #228 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(correlation)  #234 (line in Coconut source)
 
 
-@_coconut_tco  #239 (line in Coconut source)
-def covariance2(xs: Sample, ys: Sample) -> float:  #239 (line in Coconut source)
+@_coconut_tco  #245 (line in Coconut source)
+def covariance2(xs: Sample, ys: Sample) -> float:  #245 (line in Coconut source)
     """
     covariance2 :: Vector v Double => v Double -> v Double -> Double
     -- of two samples of the same length
-    """  #243 (line in Coconut source)
-    return _coconut_tail_call_of(covariance)(pair(xs, ys))  #244 (line in Coconut source)
+    """  #249 (line in Coconut source)
+    return _coconut_tail_call_of(covariance)(pair(xs, ys))  #250 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(covariance2)  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(covariance2)  #245 (line in Coconut source)
 
 
-@_coconut_tco  #247 (line in Coconut source)
-def correlation2(xs: Sample, ys: Sample) -> float:  #247 (line in Coconut source)
+@_coconut_tco  #253 (line in Coconut source)
+def correlation2(xs: Sample, ys: Sample) -> float:  #253 (line in Coconut source)
     """
     correlation2 :: Vector v Double => v Double -> v Double -> Double
-    """  #250 (line in Coconut source)
-    return _coconut_tail_call_of(correlation)(pair(xs, ys))  #251 (line in Coconut source)
+    """  #256 (line in Coconut source)
+    return _coconut_tail_call_of(correlation)(pair(xs, ys))  #257 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(correlation2)  #247 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(correlation2)  #253 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #254 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #254 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #260 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #260 (line in Coconut source)
 
-@_coconut_tco  #258 (line in Coconut source)
-def pair(xs: _coconut.typing.Sequence[_coconut_typevar_A_1], ys: _coconut.typing.Sequence[_coconut_typevar_B_0]) -> Vector[(_coconut.typing.Tuple[_coconut_typevar_A_1, _coconut_typevar_B_0])]:  #254 (line in Coconut source)
+@_coconut_tco  #264 (line in Coconut source)
+def pair(xs: _coconut.typing.Sequence[_coconut_typevar_A_1], ys: _coconut.typing.Sequence[_coconut_typevar_B_0]) -> Vector[(_coconut.typing.Tuple[_coconut_typevar_A_1, _coconut_typevar_B_0])]:  #260 (line in Coconut source)
     """
     pair :: (Vector v a, Vector v b, Vector v (a, b)) => v a -> v b -> v (a, b)
     -- zip, for vectors of the same length
-    """  #258 (line in Coconut source)
-    if len(xs) == len(ys):  #261 (line in Coconut source)
-        return tuple(zip(xs, ys))  #260 (line in Coconut source)
-    return _coconut_tail_call_of(error)("pair: vector must have same length")  #262 (line in Coconut source)
+    """  #264 (line in Coconut source)
+    if len(xs) == len(ys):  #267 (line in Coconut source)
+        return tuple(zip(xs, ys))  #266 (line in Coconut source)
+    return _coconut_tail_call_of(error)("pair: vector must have same length")  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair)  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair)  #260 (line in Coconut source)
 
 
-__all__ = [  #266 (line in Coconut source)
-    "range",  #267 (line in Coconut source)
-    "mean",  #268 (line in Coconut source)
-    "expectation",  #269 (line in Coconut source)
-    "welfordMean",  #270 (line in Coconut source)
-    "meanWeighted",  #271 (line in Coconut source)
-    "harmonicMean",  #272 (line in Coconut source)
-    "geometricMean",  #273 (line in Coconut source)
-    "centralMoment",  #274 (line in Coconut source)
-    "centralMoments",  #275 (line in Coconut source)
-    "skewness",  #276 (line in Coconut source)
-    "kurtosis",  #277 (line in Coconut source)
-    "variance",  #278 (line in Coconut source)
-    "varianceUnbiased",  #279 (line in Coconut source)
-    "meanVariance",  #280 (line in Coconut source)
-    "meanVarianceUnb",  #281 (line in Coconut source)
-    "stdDev",  #282 (line in Coconut source)
-    "stdErrMean",  #283 (line in Coconut source)
-    "varianceWeighted",  #284 (line in Coconut source)
-    "fastVariance",  #285 (line in Coconut source)
-    "fastVarianceUnbiased",  #286 (line in Coconut source)
-    "fastStdDev",  #287 (line in Coconut source)
-    "covariance",  #288 (line in Coconut source)
-    "correlation",  #289 (line in Coconut source)
-    "covariance2",  #290 (line in Coconut source)
-    "correlation2",  #291 (line in Coconut source)
-    "pair",  #292 (line in Coconut source)
-    "Sample",  #293 (line in Coconut source)
-    "WeightedSample"]  #294 (line in Coconut source)
+__all__ = [  #272 (line in Coconut source)
+    "range",  #273 (line in Coconut source)
+    "mean",  #274 (line in Coconut source)
+    "expectation",  #275 (line in Coconut source)
+    "welfordMean",  #276 (line in Coconut source)
+    "meanWeighted",  #277 (line in Coconut source)
+    "harmonicMean",  #278 (line in Coconut source)
+    "geometricMean",  #279 (line in Coconut source)
+    "centralMoment",  #280 (line in Coconut source)
+    "centralMoments",  #281 (line in Coconut source)
+    "skewness",  #282 (line in Coconut source)
+    "kurtosis",  #283 (line in Coconut source)
+    "variance",  #284 (line in Coconut source)
+    "varianceUnbiased",  #285 (line in Coconut source)
+    "meanVariance",  #286 (line in Coconut source)
+    "meanVarianceUnb",  #287 (line in Coconut source)
+    "stdDev",  #288 (line in Coconut source)
+    "stdErrMean",  #289 (line in Coconut source)
+    "varianceWeighted",  #290 (line in Coconut source)
+    "fastVariance",  #291 (line in Coconut source)
+    "fastVarianceUnbiased",  #292 (line in Coconut source)
+    "fastStdDev",  #293 (line in Coconut source)
+    "covariance",  #294 (line in Coconut source)
+    "correlation",  #295 (line in Coconut source)
+    "covariance2",  #296 (line in Coconut source)
+    "correlation2",  #297 (line in Coconut source)
+    "pair",  #298 (line in Coconut source)
+    "Sample",  #299 (line in Coconut source)
+    "WeightedSample"]  #300 (line in Coconut source)

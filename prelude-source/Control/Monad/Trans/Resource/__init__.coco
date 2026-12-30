@@ -326,11 +326,10 @@ def _register(state: InternalState, free: ReleaseType -> IO[T.Any]) -> IO[Releas
     atomicModifyIORef(state, registered) where:
         case def registered:
             type(releases: ReleaseMap) -> (ReleaseMap; ReleaseKey)
-            case(_Open(key, threads, releases)) =
-                (
-                    _Open(key + 1, threads, {**releases, key: free}),
-                    ReleaseKey(state, key),
-                )
+            case(_Open(key, threads, releases)) = (
+                _Open(key + 1, threads, {**releases, key: free}),
+                ReleaseKey(state, key),
+            )
             case(_Closed()):
                 raise InvalidAccess("register'")
 
@@ -339,17 +338,16 @@ def _unregister(key: ReleaseKey) -> IO[Maybe[ReleaseType -> IO[T.Any]]] =
     atomicModifyIORef(key.state, unregistered) where:
         case def unregistered:
             type(releases: ReleaseMap) -> (ReleaseMap; Maybe[ReleaseType -> IO[T.Any]])
-            case(_Open(next_key, threads, releases) if key.key in releases) =
-                (
-                    _Open(
-                        next_key,
-                        threads,
-                        frozendict(
-                            {k: free for k, free in releases.items() if k != key.key}
-                        ),
+            case(_Open(next_key, threads, releases) if key.key in releases) = (
+                _Open(
+                    next_key,
+                    threads,
+                    frozendict(
+                        {k: free for k, free in releases.items() if k != key.key}
                     ),
-                    Just(releases[key.key]),
-                )
+                ),
+                Just(releases[key.key]),
+            )
             case(releases) = (releases, nothing)
 
 

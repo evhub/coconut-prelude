@@ -270,7 +270,9 @@ def mkInlineParser(
     ) -> Either[ParseError, Chunks]:
         match chunks(refs, toks):
             case Right(found):
-                match processBrackets(output, bracketedSpecs, refs, before + found, bottoms):
+                match processBrackets(
+                    output, bracketedSpecs, refs, before + found, bottoms
+                ):
                     case Left(st):
                         # (a link ended in the middle of a chunk, so what's after it is parsed again)
                         right: Cursor = st.rightCursor
@@ -554,12 +556,11 @@ def _plain_run(
     )))
 
 
-def _plain(output: T.Any, tok: Tok) -> T.Any =
-    (
-        softBreak(output)
-        if tok.tokType `isinstance` LineEnd
-        else str_(output, tok.tokContents)
-    )
+def _plain(output: T.Any, tok: Tok) -> T.Any = (
+    softBreak(output)
+    if tok.tokType `isinstance` LineEnd
+    else str_(output, tok.tokContents)
+)
 
 
 def _joined(output: T.Any, xs: T.Any$[]) -> T.Any = reduce(
@@ -742,12 +743,11 @@ _uri: InlineParser[(str; str)] = try_(_uri_)
 _email_symbols = frozenset(".!#$%&'*+/=?^_`{|}~-]")
 
 
-def _is_in_email(tok: Tok) -> bool =
-    (
-        tok.tokContents in _email_symbols
-        or tok.tokType `isinstance` WordChars
-        and tok.tokContents.isascii()
-    )
+def _is_in_email(tok: Tok) -> bool = (
+    tok.tokContents in _email_symbols
+    or tok.tokType `isinstance` WordChars
+    and tok.tokContents.isascii()
+)
 
 
 @lazy
@@ -777,21 +777,19 @@ async def _email() -> InlineParser[(str; str)]:
 
 
 data Cursor(center: Chunk?, befores: T.Any, afters: T.Any):
-    def left(self) -> Cursor =
-        (
-            Cursor(None, (), after)
-            if not self.befores
-            else Cursor(self.befores[0], self.befores[1], after)
-        ) where:
-            after = self.afters if self.center is None else (self.center, self.afters)
+    def left(self) -> Cursor = (
+        Cursor(None, (), after)
+        if not self.befores
+        else Cursor(self.befores[0], self.befores[1], after)
+    ) where:
+        after = self.afters if self.center is None else (self.center, self.afters)
 
-    def right(self) -> Cursor =
-        (
-            Cursor(None, before, ())
-            if not self.afters
-            else Cursor(self.afters[0], before, self.afters[1])
-        ) where:
-            before = self.befores if self.center is None else (self.center, self.befores)
+    def right(self) -> Cursor = (
+        Cursor(None, before, ())
+        if not self.afters
+        else Cursor(self.afters[0], before, self.afters[1])
+    ) where:
+        before = self.befores if self.center is None else (self.center, self.befores)
 
 
 def _items(linked: T.Any) -> Chunks = [*unfold(rest => rest or None, linked)]
@@ -812,10 +810,10 @@ def _skip_to(pos: SourcePos, chunks: T.Any) -> T.Any =
 
 def _up_to(pos: SourcePos, chunks: T.Any) -> Chunks =
     """The chunks before the one at pos."""
-    list(
-        takewhile(
-            chunk => not posEq(chunk.chunkPos, pos), unfold(rest => rest or None, chunks)
-        )
+    (
+        unfold(rest => rest or None, chunks)
+        |> takewhile$(chunk => not posEq(chunk.chunkPos, pos))
+        |> list
     )
 
 
@@ -842,12 +840,11 @@ def _starting(chunks: Chunks, i: int, bottoms: _Bottoms) -> DState =
 def _finished(st: DState) -> Chunks = _items(st.rightCursor.befores)[::-1]
 
 
-def _is_delim(c: str, chunk: Chunk?) -> bool =
-    (
-        chunk is not None
-        and chunk.chunkType `isinstance` Delim
-        and T.cast(Delim, chunk.chunkType).delimType == c
-    )
+def _is_delim(c: str, chunk: Chunk?) -> bool = (
+    chunk is not None
+    and chunk.chunkType `isinstance` Delim
+    and T.cast(Delim, chunk.chunkType).delimType == c
+)
 
 
 # Emphasis:
@@ -1153,7 +1150,12 @@ def _bracketed(
     ])
     # (from the middle of the tokens, since copying the rest of them for each bracket would take long)
     after = close_at + 1
-    match _parse(ending, after, _State(toks, 0, incSourceColumn(closer.chunkPos, 1), after, ()), ()):
+    match _parse(
+        ending,
+        after,
+        _State(toks, 0, incSourceColumn(closer.chunkPos, 1), after, ()),
+        (),
+    ):
         case _Ok((spec, construct), stop, there, _):
             has_prefix = isJust(spec.bracketedPrefix)
             start = left.left() if has_prefix else left

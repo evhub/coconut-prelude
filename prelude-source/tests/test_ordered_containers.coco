@@ -225,14 +225,13 @@ def test_sorted_lists_can_go_on_forever():
 
 
 def test_sorted_list_laws():
-    def sorts(xs: T.List[int], ys: T.List[int], x: int) -> bool =
-        (
-            toList(sorted_xs <> SL.toSortedList(ys)) == sorted([*xs, *ys])
-            and toList(SL.insert(x, sorted_xs)) == sorted([*xs, x])
-            and SL.delete(x, SL.insert(x, sorted_xs)) == sorted_xs
-            and SL.elemOrd(x, sorted_xs) == (x in xs)
-        ) where:
-            sorted_xs = SL.toSortedList(xs)
+    def sorts(xs: T.List[int], ys: T.List[int], x: int) -> bool = (
+        toList(sorted_xs <> SL.toSortedList(ys)) == sorted([*xs, *ys])
+        and toList(SL.insert(x, sorted_xs)) == sorted([*xs, x])
+        and SL.delete(x, SL.insert(x, sorted_xs)) == sorted_xs
+        and SL.elemOrd(x, sorted_xs) == (x in xs)
+    ) where:
+        sorted_xs = SL.toSortedList(xs)
 
     assert isSuccess(unIO(quickCheckResult(sorts)))
 

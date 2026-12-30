@@ -48,12 +48,11 @@ class LazyTail[A]:
     @property
     def tail(self) -> T.Any = self._tail()
 
-    def __eq__(self, other: object) -> bool =
-        (
-            other `isinstance` type(self)
-            and self.head == other.head
-            and self.tail == other.tail
-        )
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` type(self)
+        and self.head == other.head
+        and self.tail == other.tail
+    )
 
     def __hash__(self) -> int = hash((type(self), self.head, self.tail))
 

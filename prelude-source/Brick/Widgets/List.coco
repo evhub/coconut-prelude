@@ -346,12 +346,11 @@ def renderListWithIndex[N, E](
     selected = fromMaybe(-1, entries.listSelected)
     chosen_attr = listSelectedFocusedAttr if focused else listSelectedAttr
 
-    def draw_one(n: int, x: E) -> Widget[N] =
-        (
-            visible(withDefAttr(chosen_attr, draw(n, True, x)))
-            if n == selected
-            else draw(n, False, x)
-        )
+    def draw_one(n: int, x: E) -> Widget[N] = (
+        visible(withDefAttr(chosen_attr, draw(n, True, x)))
+        if n == selected
+        else draw(n, False, x)
+    )
 
     def draw_all(
         context: Context[N],

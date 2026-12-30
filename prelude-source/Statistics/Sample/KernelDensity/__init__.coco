@@ -68,17 +68,16 @@ def _bandwidth(count_: int, waves: float[]) -> float:
             c = (1 + 0.5 ** (s + 0.5)) / 3
             k0 = _math.prod(range(1, 2 * s, 2)) / m_sqrt_2_pi
 
-    def error_at(t: float) -> float =
-        (
-            t - (count_ * 2 * _math.sqrt(_math.pi) * h) ** (-0.4)
-            if h > 0
-            else -_math.inf
-        ) where:
-            h = reduce(
-                (h1, s) => next_roughness(h1, s) if h1 > 0 else 0.0,
-                range(6, 1, -1),
-                roughness(7, t),
-            )
+    def error_at(t: float) -> float = (
+        t - (count_ * 2 * _math.sqrt(_math.pi) * h) ** (-0.4)
+        if h > 0
+        else -_math.inf
+    ) where:
+        h = reduce(
+            (h1, s) => next_roughness(h1, s) if h1 > 0 else 0.0,
+            range(6, 1, -1),
+            roughness(7, t),
+        )
 
     return fromRoot(
         0.28 * count_ ** (-0.4),

@@ -65,11 +65,10 @@ case def generate:
         b"".join(_blocks(prf(password), iterations, size, convert(salt)))[:size]
 
 
-def _blocks(prf: bytes -> bytes, iterations: int, size: int, salt: bytes) -> bytes$[] =
-    (
-        _block(prf, iterations, salt + i.to_bytes(4, "big"))
-        for i in range(1, -(-size // len(prf(b""))) + 1)
-    )
+def _blocks(prf: bytes -> bytes, iterations: int, size: int, salt: bytes) -> bytes$[] = (
+    _block(prf, iterations, salt + i.to_bytes(4, "big"))
+    for i in range(1, -(-size // len(prf(b""))) + 1)
+)
 
 
 def _block(prf: bytes -> bytes, iterations: int, start: bytes) -> bytes =

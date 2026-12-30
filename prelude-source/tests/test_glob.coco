@@ -228,5 +228,7 @@ def test_glob(tmp_path: Path, monkeypatch: T.Any) -> None:
         ("System", ".*"): ["System/.", "System/..", "System/.hidden"],
     }
     assert {(d, p): unIO(globDir1(p, d)) for d, p in cases} == cases
-    assert {(d, p): unIO(globDir([p, p], d))[0] for d, p in cases if d} == {k: v for k, v in cases.items() if k[0]}
+    assert {(d, p): unIO(globDir([p, p], d))[0] for d, p in cases if d} == {
+        k: v for k, v in cases.items() if k[0]
+    }
     assert unIO(glob("System/*E")) == ["System/README"]

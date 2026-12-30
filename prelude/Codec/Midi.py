@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf8e3aab6
+# __coconut_hash__ = 0xe2f7455d
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../prelude-source/Codec/Midi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -66,8 +66,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -261,7 +261,7 @@ class MultiPattern(_coconut_union_FileType, _coconut.collections.namedtuple("Mul
 
 
 if TYPE_CHECKING:  #51 (line in Coconut source)
-    FileType = SingleTrack | MultiTrack | MultiPattern  #51 (line in Coconut source)
+    FileType: _coconut.typing.TypeAlias = SingleTrack | MultiTrack | MultiPattern  #51 (line in Coconut source)
 else:  #51 (line in Coconut source)
     _coconut_union_FileType.__union_variants__ = (SingleTrack, MultiTrack, MultiPattern)  #51 (line in Coconut source)
     _coconut_union_FileType.__union__ = _coconut_union_FileType  #51 (line in Coconut source)
@@ -329,7 +329,7 @@ class TicksPerSecond(_coconut_union_TimeDiv, _coconut.NamedTuple("TicksPerSecond
 
 
 if TYPE_CHECKING:  #63 (line in Coconut source)
-    TimeDiv = TicksPerBeat | TicksPerSecond  #63 (line in Coconut source)
+    TimeDiv: _coconut.typing.TypeAlias = TicksPerBeat | TicksPerSecond  #63 (line in Coconut source)
 else:  #63 (line in Coconut source)
     _coconut_union_TimeDiv.__union_variants__ = (TicksPerBeat, TicksPerSecond)  #63 (line in Coconut source)
     _coconut_union_TimeDiv.__union__ = _coconut_union_TimeDiv  #63 (line in Coconut source)
@@ -923,7 +923,7 @@ class Sysex(_coconut_union_Message, _coconut.NamedTuple("Sysex", [("status", 'in
 
 
 if TYPE_CHECKING:  #74 (line in Coconut source)
-    Message = NoteOff | NoteOn | KeyPressure | ControlChange | ProgramChange | ChannelPressure | PitchWheel | SequenceNumber | Text | Copyright | TrackName | InstrumentName | Lyrics | Marker | CuePoint | ChannelPrefix | ProgramName | DeviceName | TrackEnd | TempoChange | SMPTEOffset | TimeSignature | KeySignature | Reserved | Sysex  #74 (line in Coconut source)
+    Message: _coconut.typing.TypeAlias = NoteOff | NoteOn | KeyPressure | ControlChange | ProgramChange | ChannelPressure | PitchWheel | SequenceNumber | Text | Copyright | TrackName | InstrumentName | Lyrics | Marker | CuePoint | ChannelPrefix | ProgramName | DeviceName | TrackEnd | TempoChange | SMPTEOffset | TimeSignature | KeySignature | Reserved | Sysex  #74 (line in Coconut source)
 else:  #74 (line in Coconut source)
     _coconut_union_Message.__union_variants__ = (NoteOff, NoteOn, KeyPressure, ControlChange, ProgramChange, ChannelPressure, PitchWheel, SequenceNumber, Text, Copyright, TrackName, InstrumentName, Lyrics, Marker, CuePoint, ChannelPrefix, ProgramName, DeviceName, TrackEnd, TempoChange, SMPTEOffset, TimeSignature, KeySignature, Reserved, Sysex)  #74 (line in Coconut source)
     _coconut_union_Message.__union__ = _coconut_union_Message  #74 (line in Coconut source)
@@ -2102,7 +2102,7 @@ def _get_var_len(data: bytes, at: int, so_far: int=0) -> (_coconut.typing.Tuple[
                 _coconut_tre_check_0 = _get_var_len is _coconut_recursive_func_0  #398 (line in Coconut source)
             except _coconut.NameError:  #398 (line in Coconut source)
                 _coconut_tre_check_0 = False  #398 (line in Coconut source)
-            if _coconut_tre_check_0:  #398 (line in Coconut source)
+            if not TYPE_CHECKING and _coconut_tre_check_0:  #398 (line in Coconut source)
                 (data, at, so_far,) = (data, at + 1, n,)  #398 (line in Coconut source)
                 continue  #398 (line in Coconut source)
             else:  #398 (line in Coconut source)
@@ -2409,126 +2409,125 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunks)  #489 (line in Coconut
 
 
 def _parse_division(two: bytes) -> TimeDiv:  #501 (line in Coconut source)
-    return (  #502 (line in Coconut source)
-        TicksPerSecond(256 - two[0], two[1])  #503 (line in Coconut source)
-        if two[0] & 0x80  #504 (line in Coconut source)
-        else TicksPerBeat(int.from_bytes(two, "big")))  #505 (line in Coconut source)
+    return (TicksPerSecond(256 - two[0], two[1])  #502 (line in Coconut source)
+        if two[0] & 0x80  #503 (line in Coconut source)
+        else TicksPerBeat(int.from_bytes(two, "big")))  #504 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_division)  #501 (line in Coconut source)
 
 
-def _parsed(data: bytes) -> Midi:  #509 (line in Coconut source)
-    if data[:4] != b"MThd":  #510 (line in Coconut source)
-        raise _Invalid("it doesn't start with MThd")  #511 (line in Coconut source)
-    size = int.from_bytes(_taken(data, 4, 4), "big")  #512 (line in Coconut source)
-    header = _taken(data, 8, max(size, 6))  #513 (line in Coconut source)
-    kind, count_ = (int.from_bytes(header[i:i + 2], "big") for i in (0, 2))  #514 (line in Coconut source)
-    tracks = [  #515 (line in Coconut source)
-        _messages(contents)  #516 (line in Coconut source)
-        for name, contents in _chunks(data, 8 + size)  #517 (line in Coconut source)
-        if name == b"MTrk"]  #518 (line in Coconut source)
-    if kind >= len(_formats) or len(tracks) < count_ or (kind == 0 and count_ != 1):  #520 (line in Coconut source)
-        raise _Invalid("Invalid Midi file format")  #521 (line in Coconut source)
-    return Midi(_formats[kind], _parse_division(header[4:6]), tracks[:count_])  #522 (line in Coconut source)
+def _parsed(data: bytes) -> Midi:  #508 (line in Coconut source)
+    if data[:4] != b"MThd":  #509 (line in Coconut source)
+        raise _Invalid("it doesn't start with MThd")  #510 (line in Coconut source)
+    size = int.from_bytes(_taken(data, 4, 4), "big")  #511 (line in Coconut source)
+    header = _taken(data, 8, max(size, 6))  #512 (line in Coconut source)
+    kind, count_ = (int.from_bytes(header[i:i + 2], "big") for i in (0, 2))  #513 (line in Coconut source)
+    tracks = [  #514 (line in Coconut source)
+        _messages(contents)  #515 (line in Coconut source)
+        for name, contents in _chunks(data, 8 + size)  #516 (line in Coconut source)
+        if name == b"MTrk"]  #517 (line in Coconut source)
+    if kind >= len(_formats) or len(tracks) < count_ or (kind == 0 and count_ != 1):  #519 (line in Coconut source)
+        raise _Invalid("Invalid Midi file format")  #520 (line in Coconut source)
+    return Midi(_formats[kind], _parse_division(header[4:6]), tracks[:count_])  #521 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parsed)  #509 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parsed)  #508 (line in Coconut source)
 
 
-@_coconut_tco  #525 (line in Coconut source)
-def parseMidi(data: bytes) -> Either[str, Midi]:  #525 (line in Coconut source)
+@_coconut_tco  #524 (line in Coconut source)
+def parseMidi(data: bytes) -> Either[str, Midi]:  #524 (line in Coconut source)
     """
     parseMidi :: ByteString -> Either String Midi
     -- (a note that's on with a velocity of 0 is one that's off, but it's
     --  given as it's written)
-    """  #530 (line in Coconut source)
-    try:  #531 (line in Coconut source)
-        return Right(_parsed(data))  #532 (line in Coconut source)
-    except _Invalid as err:  #533 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(str(err))  #534 (line in Coconut source)
+    """  #529 (line in Coconut source)
+    try:  #530 (line in Coconut source)
+        return Right(_parsed(data))  #531 (line in Coconut source)
+    except _Invalid as err:  #532 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(str(err))  #533 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseMidi)  #525 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseMidi)  #524 (line in Coconut source)
 
 
-@_coconut_tco  #537 (line in Coconut source)
-def importFile(path: str) -> IO[Either[str, Midi]]:  #537 (line in Coconut source)
+@_coconut_tco  #536 (line in Coconut source)
+def importFile(path: str) -> IO[Either[str, Midi]]:  #536 (line in Coconut source)
     """
     importFile :: FilePath -> IO (Either String Midi)
-    """  #540 (line in Coconut source)
-    return _coconut_tail_call_of(readFile(path).__fmap__)(parseMidi)  #541 (line in Coconut source)
+    """  #539 (line in Coconut source)
+    return _coconut_tail_call_of(readFile(path).__fmap__)(parseMidi)  #540 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(importFile)  #537 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(importFile)  #536 (line in Coconut source)
 
 
-__all__ = [  #544 (line in Coconut source)
-    "Ticks",  #545 (line in Coconut source)
-    "Time",  #546 (line in Coconut source)
-    "Channel",  #547 (line in Coconut source)
-    "Key",  #548 (line in Coconut source)
-    "Velocity",  #549 (line in Coconut source)
-    "Pressure",  #550 (line in Coconut source)
-    "Preset",  #551 (line in Coconut source)
-    "Bank",  #552 (line in Coconut source)
-    "Tempo",  #553 (line in Coconut source)
-    "Track",  #554 (line in Coconut source)
-    "FileType",  #555 (line in Coconut source)
-    "SingleTrack",  #556 (line in Coconut source)
-    "MultiTrack",  #557 (line in Coconut source)
-    "MultiPattern",  #558 (line in Coconut source)
-    "TimeDiv",  #559 (line in Coconut source)
-    "TicksPerBeat",  #560 (line in Coconut source)
-    "TicksPerSecond",  #561 (line in Coconut source)
-    "Message",  #562 (line in Coconut source)
-    "NoteOff",  #563 (line in Coconut source)
-    "NoteOn",  #564 (line in Coconut source)
-    "KeyPressure",  #565 (line in Coconut source)
-    "ControlChange",  #566 (line in Coconut source)
-    "ProgramChange",  #567 (line in Coconut source)
-    "ChannelPressure",  #568 (line in Coconut source)
-    "PitchWheel",  #569 (line in Coconut source)
-    "SequenceNumber",  #570 (line in Coconut source)
-    "Text",  #571 (line in Coconut source)
-    "Copyright",  #572 (line in Coconut source)
-    "TrackName",  #573 (line in Coconut source)
-    "InstrumentName",  #574 (line in Coconut source)
-    "Lyrics",  #575 (line in Coconut source)
-    "Marker",  #576 (line in Coconut source)
-    "CuePoint",  #577 (line in Coconut source)
-    "ChannelPrefix",  #578 (line in Coconut source)
-    "ProgramName",  #579 (line in Coconut source)
-    "DeviceName",  #580 (line in Coconut source)
-    "TrackEnd",  #581 (line in Coconut source)
-    "TempoChange",  #582 (line in Coconut source)
-    "SMPTEOffset",  #583 (line in Coconut source)
-    "TimeSignature",  #584 (line in Coconut source)
-    "KeySignature",  #585 (line in Coconut source)
-    "Reserved",  #586 (line in Coconut source)
-    "Sysex",  #587 (line in Coconut source)
-    "Midi",  #588 (line in Coconut source)
-    "isNoteOff",  #589 (line in Coconut source)
-    "isNoteOn",  #590 (line in Coconut source)
-    "isKeyPressure",  #591 (line in Coconut source)
-    "isControlChange",  #592 (line in Coconut source)
-    "isProgramChange",  #593 (line in Coconut source)
-    "isChannelPressure",  #594 (line in Coconut source)
-    "isPitchWheel",  #595 (line in Coconut source)
-    "isTrackEnd",  #596 (line in Coconut source)
-    "isSysexMessage",  #597 (line in Coconut source)
-    "isChannelMessage",  #598 (line in Coconut source)
-    "isMetaMessage",  #599 (line in Coconut source)
-    "removeTrackEnds",  #600 (line in Coconut source)
-    "toAbsTime",  #601 (line in Coconut source)
-    "fromAbsTime",  #602 (line in Coconut source)
-    "merge",  #603 (line in Coconut source)
-    "toSingleTrack",  #604 (line in Coconut source)
-    "toRealTime",  #605 (line in Coconut source)
-    "fromRealTime",  #606 (line in Coconut source)
-    "buildMessage",  #607 (line in Coconut source)
-    "buildTrack",  #608 (line in Coconut source)
-    "buildMidi",  #609 (line in Coconut source)
-    "exportFile",  #610 (line in Coconut source)
-    "parseMidi",  #611 (line in Coconut source)
-    "importFile"]  #612 (line in Coconut source)
+__all__ = [  #543 (line in Coconut source)
+    "Ticks",  #544 (line in Coconut source)
+    "Time",  #545 (line in Coconut source)
+    "Channel",  #546 (line in Coconut source)
+    "Key",  #547 (line in Coconut source)
+    "Velocity",  #548 (line in Coconut source)
+    "Pressure",  #549 (line in Coconut source)
+    "Preset",  #550 (line in Coconut source)
+    "Bank",  #551 (line in Coconut source)
+    "Tempo",  #552 (line in Coconut source)
+    "Track",  #553 (line in Coconut source)
+    "FileType",  #554 (line in Coconut source)
+    "SingleTrack",  #555 (line in Coconut source)
+    "MultiTrack",  #556 (line in Coconut source)
+    "MultiPattern",  #557 (line in Coconut source)
+    "TimeDiv",  #558 (line in Coconut source)
+    "TicksPerBeat",  #559 (line in Coconut source)
+    "TicksPerSecond",  #560 (line in Coconut source)
+    "Message",  #561 (line in Coconut source)
+    "NoteOff",  #562 (line in Coconut source)
+    "NoteOn",  #563 (line in Coconut source)
+    "KeyPressure",  #564 (line in Coconut source)
+    "ControlChange",  #565 (line in Coconut source)
+    "ProgramChange",  #566 (line in Coconut source)
+    "ChannelPressure",  #567 (line in Coconut source)
+    "PitchWheel",  #568 (line in Coconut source)
+    "SequenceNumber",  #569 (line in Coconut source)
+    "Text",  #570 (line in Coconut source)
+    "Copyright",  #571 (line in Coconut source)
+    "TrackName",  #572 (line in Coconut source)
+    "InstrumentName",  #573 (line in Coconut source)
+    "Lyrics",  #574 (line in Coconut source)
+    "Marker",  #575 (line in Coconut source)
+    "CuePoint",  #576 (line in Coconut source)
+    "ChannelPrefix",  #577 (line in Coconut source)
+    "ProgramName",  #578 (line in Coconut source)
+    "DeviceName",  #579 (line in Coconut source)
+    "TrackEnd",  #580 (line in Coconut source)
+    "TempoChange",  #581 (line in Coconut source)
+    "SMPTEOffset",  #582 (line in Coconut source)
+    "TimeSignature",  #583 (line in Coconut source)
+    "KeySignature",  #584 (line in Coconut source)
+    "Reserved",  #585 (line in Coconut source)
+    "Sysex",  #586 (line in Coconut source)
+    "Midi",  #587 (line in Coconut source)
+    "isNoteOff",  #588 (line in Coconut source)
+    "isNoteOn",  #589 (line in Coconut source)
+    "isKeyPressure",  #590 (line in Coconut source)
+    "isControlChange",  #591 (line in Coconut source)
+    "isProgramChange",  #592 (line in Coconut source)
+    "isChannelPressure",  #593 (line in Coconut source)
+    "isPitchWheel",  #594 (line in Coconut source)
+    "isTrackEnd",  #595 (line in Coconut source)
+    "isSysexMessage",  #596 (line in Coconut source)
+    "isChannelMessage",  #597 (line in Coconut source)
+    "isMetaMessage",  #598 (line in Coconut source)
+    "removeTrackEnds",  #599 (line in Coconut source)
+    "toAbsTime",  #600 (line in Coconut source)
+    "fromAbsTime",  #601 (line in Coconut source)
+    "merge",  #602 (line in Coconut source)
+    "toSingleTrack",  #603 (line in Coconut source)
+    "toRealTime",  #604 (line in Coconut source)
+    "fromRealTime",  #605 (line in Coconut source)
+    "buildMessage",  #606 (line in Coconut source)
+    "buildTrack",  #607 (line in Coconut source)
+    "buildMidi",  #608 (line in Coconut source)
+    "exportFile",  #609 (line in Coconut source)
+    "parseMidi",  #610 (line in Coconut source)
+    "importFile"]  #611 (line in Coconut source)

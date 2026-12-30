@@ -77,7 +77,12 @@ def _matching[S](tags: Tag[S][]) -> T.Dict[int, int]:
                 ends[opened[begin]] = i  # NOQA (what this is all for)
             del opened[max(0, begin) :]  # NOQA (as above)
 
-    consume(starmap(place, enumerate(tags)))
+    (
+        tags
+        |> enumerate
+        |> starmap$(place)
+        |> consume
+    )
     return ends
 
 
@@ -100,12 +105,11 @@ def parseTreeOptions[S: (str, bytes)](
 
 case def _flattened[S]:
     type(tree: TagTree[S]) -> Tag[S]$[]
-    case(TagBranch(name, attributes, inside)) =
-        (
-            [TagOpen(name, attributes)]
-            :: flatten(map(_flattened, inside))
-            :: [TagClose(name)]
-        )
+    case(TagBranch(name, attributes, inside)) = (
+        [TagOpen(name, attributes)]
+        :: flatten(map(_flattened, inside))
+        :: [TagClose(name)]
+    )
     case(TagLeaf(tag)) = [tag]
 
 
@@ -113,7 +117,12 @@ def flattenTree[S](trees: TagTree[S]$[]) -> T.List[Tag[S]] =
     """
     flattenTree :: [TagTree str] -> [Tag str]
     """
-    list(flatten(map(_flattened, trees)))
+    (
+        trees
+        |> map$(_flattened)
+        |> flatten
+        |> list
+    )
 
 
 def renderTree[S: (str, bytes)](trees: TagTree[S]$[]) -> S =

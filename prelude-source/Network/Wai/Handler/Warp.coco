@@ -500,12 +500,11 @@ def _send_head(turn: _Turn, status: Status, headers: ResponseHeaders) -> None:
 _ALT_SVC = _H.mk(b"Alt-Svc")
 
 
-def _has_body(turn: _Turn, status: Status) -> bool =
-    (
-        turn.request.requestMethod != b"HEAD"
-        and status.statusCode >= 200
-        and status.statusCode not in (204, 304)
-    )
+def _has_body(turn: _Turn, status: Status) -> bool = (
+    turn.request.requestMethod != b"HEAD"
+    and status.statusCode >= 200
+    and status.statusCode not in (204, 304)
+)
 
 
 def _without(names: T.Any$[], headers: ResponseHeaders) -> ResponseHeaders = [

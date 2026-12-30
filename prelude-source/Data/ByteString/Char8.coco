@@ -208,7 +208,12 @@ def foldr1(func: (str, str) -> str, bs: bytes) -> str =
     """
     foldr1 :: (Char -> Char -> Char) -> ByteString -> Char
     """
-    reduce((acc, c) => func(c, acc), reversed(unpack(_B._nonempty("foldr1", bs))))
+    (
+        _B._nonempty("foldr1", bs)
+        |> unpack
+        |> reversed
+        |> reduce$((acc, c) => func(c, acc))
+    )
 
 
 foldr1_ = foldr1

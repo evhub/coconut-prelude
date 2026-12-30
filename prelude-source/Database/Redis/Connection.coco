@@ -204,10 +204,11 @@ def _first_answer(info: ConnInfo, nodes: _Cluster.Node[]) -> _Cluster.ShardMap =
         ask = address => _ask(
             info._replace(connectAddr=ConnectAddrHostPort(*address)), clusterSlots
         ) |> fmap$(_shard_map$(address[0]))
-        answers = reiterable(map(
-            address => safe_call(unIO, ask(address)),
-            dict.fromkeys(node.address for node in nodes),
-        ))
+        answers = (
+            dict.fromkeys(node.address for node in nodes)
+            |> map$(address => safe_call(unIO, ask(address)))
+            |> reiterable
+        )
 
 
 def _open_node(info: ConnInfo, host: str, port: int) -> _PP.Connection:

@@ -201,7 +201,12 @@ def mapAccumM(
         case def go_on:
             type(x: Maybe[T.Any]) -> ConduitT[T.Any, T.Any, T.Any]
             case(Just(x)) =
-                _run(func(x, state), def ((new_state, y)) => _then(_Yield(y), () => mapAccumM(func, new_state)))
+                _run(
+                    func(x, state),
+                    def ((new_state, y)) => _then(
+                        _Yield(y), () => mapAccumM(func, new_state)
+                    )
+                )
             case(_) = _Return(state)
 
 

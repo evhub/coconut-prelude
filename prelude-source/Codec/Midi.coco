@@ -498,12 +498,11 @@ def _chunks(data: bytes, start: int) -> (bytes; bytes)$[]:
     return unfold(step, start)
 
 
-def _parse_division(two: bytes) -> TimeDiv =
-    (
-        TicksPerSecond(256 - two[0], two[1])
-        if two[0] & 0x80
-        else TicksPerBeat(int.from_bytes(two, "big"))
-    )
+def _parse_division(two: bytes) -> TimeDiv = (
+    TicksPerSecond(256 - two[0], two[1])
+    if two[0] & 0x80
+    else TicksPerBeat(int.from_bytes(two, "big"))
+)
 
 
 def _parsed(data: bytes) -> Midi:

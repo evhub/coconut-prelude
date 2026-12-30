@@ -34,12 +34,11 @@ async def smallCheck(depth: Depth, prop: T.Any) -> IO[Unit]:
     return putStrLn(_report(good + bad, bad, failure))
 
 
-def _count(quality: TestQuality, counts: (int; int)) -> (int; int) =
-    (
-        (counts[0] + 1, counts[1])
-        if quality `isinstance` GoodTest
-        else (counts[0], counts[1] + 1)
-    )
+def _count(quality: TestQuality, counts: (int; int)) -> (int; int) = (
+    (counts[0] + 1, counts[1])
+    if quality `isinstance` GoodTest
+    else (counts[0], counts[1] + 1)
+)
 
 
 case def _report:

@@ -110,13 +110,12 @@ def _probe(terminal: Terminal, name: str) -> bytes? =
         case Nothing() = None
 
 
-def _require(terminal: Terminal, name: str) -> bytes =
-    (
-        output
-        if output is not None
-        else error(f'Terminal does not define required capability "{name}"')
-    ) where:
-        output = _probe(terminal, name)
+def _require(terminal: Terminal, name: str) -> bytes = (
+    output
+    if output is not None
+    else error(f'Terminal does not define required capability "{name}"')
+) where:
+    output = _probe(terminal, name)
 
 
 def _with_parameters(terminal: Terminal, name: str) -> ((...) -> bytes)? =

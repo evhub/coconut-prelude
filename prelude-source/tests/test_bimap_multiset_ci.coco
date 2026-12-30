@@ -132,13 +132,12 @@ def test_bimap_properties() -> None:
         (bi, pair) => Bimap.insert(*pair, bi), pairs, Bimap.empty
     )
 
-    def is_consistent(pairs: Pairs) -> bool =
-        (
-            bi == by_insertion(pairs)
-            and Bimap.valid(bi)
-            and all(bi !> (bi ! x) == x for x in Bimap.keys(bi))
-        ) where:
-            bi = Bimap.fromList(pairs)
+    def is_consistent(pairs: Pairs) -> bool = (
+        bi == by_insertion(pairs)
+        and Bimap.valid(bi)
+        and all(bi !> (bi ! x) == x for x in Bimap.keys(bi))
+    ) where:
+        bi = Bimap.fromList(pairs)
 
     def keeps_the_rest(pairs: Pairs, x: int, y: int) -> bool =
         all(

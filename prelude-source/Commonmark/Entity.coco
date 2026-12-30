@@ -52,11 +52,10 @@ async def _char_entity() -> Parsec[T.List[Tok]]:
 charEntity: Parsec[T.List[Tok]] = _char_entity
 
 
-def _is_number(word: str) -> bool =
-    (
-        len(word) <= 7 and _all_digits(16, word[1:]) if word[:1] in ("x", "X")
-        else len(word) <= 7 and _all_digits(10, word)
-    )
+def _is_number(word: str) -> bool = (
+    len(word) <= 7 and _all_digits(16, word[1:]) if word[:1] in ("x", "X")
+    else len(word) <= 7 and _all_digits(10, word)
+)
 
 
 @lazy

@@ -377,14 +377,13 @@ def _as_bytes(piece: Builder | bytes) -> bytes = (
 # For while something's being written:
 
 
-def _in_color(settings: DetailedSettings, color: Color, text: str) -> str =
-    (
-        setSGRCode([SetColor(Foreground(), Dull(), color)])
-        + text
-        + setSGRCode([Reset()])
-        if settings.useColors
-        else text
-    )
+def _in_color(settings: DetailedSettings, color: Color, text: str) -> str = (
+    setSGRCode([SetColor(Foreground(), Dull(), color)])
+    + text
+    + setSGRCode([Reset()])
+    if settings.useColors
+    else text
+)
 
 
 _METHOD_COLORS = {

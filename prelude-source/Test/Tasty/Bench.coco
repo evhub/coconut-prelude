@@ -203,14 +203,13 @@ union TimeMode from IsOption:
         def __defaultValue__() -> TimeMode = CpuTime()
 
         @staticmethod
-        def __parseValue__(text: str) -> Maybe[TimeMode] =
-            (
-                Just(CpuTime())
-                if text == "cpu"
-                else Just(WallTime())
-                if text == "wall"
-                else nothing
-            )
+        def __parseValue__(text: str) -> Maybe[TimeMode] = (
+            Just(CpuTime())
+            if text == "cpu"
+            else Just(WallTime())
+            if text == "wall"
+            else nothing
+        )
 
 
 data CsvPath(path: Maybe[str]) from IsOption:
@@ -714,14 +713,13 @@ def _slowdown(est: Estimate, old: int, deviation: int) -> float =
     )
 
 
-def _show_slowdown(ratio: float) -> str =
-    (
-        ",       same as baseline"
-        if not percents
-        else f", {abs(percents):2} % {word} than baseline".replace(" %", "%")
-    ) where:
-        percents = int((ratio - 1) * 100)
-        word = "more" if percents > 0 else "less"
+def _show_slowdown(ratio: float) -> str = (
+    ",       same as baseline"
+    if not percents
+    else f", {abs(percents):2} % {word} than baseline".replace(" %", "%")
+) where:
+    percents = int((ratio - 1) * 100)
+    word = "more" if percents > 0 else "less"
 
 
 # Reporters:

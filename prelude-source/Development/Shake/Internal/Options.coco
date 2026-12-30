@@ -205,17 +205,16 @@ def shakeAbbreviationsApply(opts: ShakeOptions, msg: str) -> str =
     )
 
 
-def _abbreviate(abbreviations: (str; str)[], msg: str) -> str =
-    (
-        _re.sub(
-            "|".join(_re.escape(long) for long, _ in abbreviations),
-            (found => short[found[0]]),
-            msg,
-        )
-        if short
-        else msg
-    ) where:
-        short = dict(abbreviations)
+def _abbreviate(abbreviations: (str; str)[], msg: str) -> str = (
+    _re.sub(
+        "|".join(_re.escape(long) for long, _ in abbreviations),
+        (found => short[found[0]]),
+        msg,
+    )
+    if short
+    else msg
+) where:
+    short = dict(abbreviations)
 
 
 __all__ = [

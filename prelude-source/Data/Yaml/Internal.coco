@@ -625,11 +625,10 @@ case def _next_event:
     type(style: StringStyle, todo: _Todo) -> (Event; _Todo)?
     case(_, None) = None
     case(style, (String(text), rest)) = (stringScalar(style, nothing, text), rest)
-    case(_, (Array(elems), rest)) =
-        (
-            EventSequenceStart(NoTag(), AnySequence(), nothing),
-            _before(elems, (EventSequenceEnd(), rest)),
-        )
+    case(_, (Array(elems), rest)) = (
+        EventSequenceStart(NoTag(), AnySequence(), nothing),
+        _before(elems, (EventSequenceEnd(), rest)),
+    )
     case(_, (Object(items), rest)) =
         fields = [part for key, value in items.items() for part in (String(key), value)]
         (

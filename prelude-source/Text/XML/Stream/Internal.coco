@@ -464,12 +464,11 @@ case def _token_to_events:
             return (entities, levels, [EventContent(token.content)])
         inner_levels, events = _events_of(settings, levels, expanded)
         return (entities, inner_levels, events)
-    case(_, entities, levels, TokenDoctype(name, external, declared)) =
-        (
-            {**dict(reversed(declared)), **entities},
-            levels,
-            [EventBeginDoctype(name, external), EventEndDoctype()],
-        )
+    case(_, entities, levels, TokenDoctype(name, external, declared)) = (
+        {**dict(reversed(declared)), **entities},
+        levels,
+        [EventBeginDoctype(name, external), EventEndDoctype()],
+    )
     case(_, entities, levels, TokenComment(text)) = (
         entities, levels, [EventComment(text)]
     )
@@ -788,11 +787,10 @@ case def _render_next:
     case(_, state, EventBeginDoctype(name, external)) = (
         state, [_render_token(TokenDoctype(name, external, []))]
     )
-    case(settings, state, EventBeginDocument()) =
-        (
-            state,
-            [_render_token(_xml_declaration_token)] if settings.rsXMLDeclaration else [],
-        )
+    case(settings, state, EventBeginDocument()) = (
+        state,
+        [_render_token(_xml_declaration_token)] if settings.rsXMLDeclaration else [],
+    )
     case(_, state, _) = (state, [])
 
 

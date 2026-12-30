@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe232fe81
+# __coconut_hash__ = 0x3df1a4bd
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Codec/Picture/ColorQuant.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -59,8 +59,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -166,7 +166,7 @@ class Uniform(_coconut_union_PaletteCreationMethod, _coconut.collections.namedtu
 
 
 if TYPE_CHECKING:  #16 (line in Coconut source)
-    PaletteCreationMethod = MedianMeanCut | Uniform  #16 (line in Coconut source)
+    PaletteCreationMethod: _coconut.typing.TypeAlias = MedianMeanCut | Uniform  #16 (line in Coconut source)
 else:  #16 (line in Coconut source)
     _coconut_union_PaletteCreationMethod.__union_variants__ = (MedianMeanCut, Uniform)  #16 (line in Coconut source)
     _coconut_union_PaletteCreationMethod.__union__ = _coconut_union_PaletteCreationMethod  #16 (line in Coconut source)
@@ -324,166 +324,169 @@ def _dithered(img: Image[T.Any], pixels: T.List[_Color]) -> T.List[_Color]:  #12
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(dithered, None, lambda: {"int": lambda: int, "_Color": lambda: _Color})  #125 (line in Coconut source)
 
 
-    return list(starmap(dithered, enumerate(pixels)))  #134 (line in Coconut source)
+    return (  #134 (line in Coconut source)
+        (list)(  #138 (line in Coconut source)
+        (starmap)(dithered,  #137 (line in Coconut source)
+        (enumerate)(pixels))))  #136 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dithered)  #121 (line in Coconut source)
 
 
-def _uniform_colors(most: int) -> T.List[_Color]:  #137 (line in Coconut source)
-    """Up to that many colors, with the same distances between them."""  #138 (line in Coconut source)
-    bits = most.bit_length() - 1  #139 (line in Coconut source)
-    r, g, b = (bits + 2) // 3, (bits + 1) // 3, bits // 3  #140 (line in Coconut source)
-    steps = [range(0, 256, 1 << 8 - n) for n in (r, g, b)]  #141 (line in Coconut source)
-    return [(x, y, z) for x, y, z in cartesian_product(*steps)]  #142 (line in Coconut source)
+def _uniform_colors(most: int) -> T.List[_Color]:  #142 (line in Coconut source)
+    """Up to that many colors, with the same distances between them."""  #143 (line in Coconut source)
+    bits = most.bit_length() - 1  #144 (line in Coconut source)
+    r, g, b = (bits + 2) // 3, (bits + 1) // 3, bits // 3  #145 (line in Coconut source)
+    steps = [range(0, 256, 1 << 8 - n) for n in (r, g, b)]  #146 (line in Coconut source)
+    return [(x, y, z) for x, y, z in cartesian_product(*steps)]  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_uniform_colors)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_uniform_colors)  #142 (line in Coconut source)
 
 
-class _Cluster(_coconut.NamedTuple("_Cluster", [("size", 'float'), ("mean", '(_coconut.typing.Tuple[float, float, float])'), ("widest", 'int'), ("colors", 'T.List[_Color]')])):  #145 (line in Coconut source)
-    """Colors that will be one, their mean, and which component they differ the most in."""  #151 (line in Coconut source)
+class _Cluster(_coconut.NamedTuple("_Cluster", [("size", 'float'), ("mean", '(_coconut.typing.Tuple[float, float, float])'), ("widest", 'int'), ("colors", 'T.List[_Color]')])):  #150 (line in Coconut source)
+    """Colors that will be one, their mean, and which component they differ the most in."""  #156 (line in Coconut source)
 
 
-    __slots__ = ()  #145 (line in Coconut source)
-    _coconut_is_data = True  #145 (line in Coconut source)
-    __match_args__ = ('size', 'mean', 'widest', 'colors')  #145 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #145 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #145 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #145 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #145 (line in Coconut source)
-    def __eq__(self, other):  #145 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #145 (line in Coconut source)
-    def __hash__(self):  #145 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #145 (line in Coconut source)
-    if not TYPE_CHECKING:  #145 (line in Coconut source)
-        size: float  #145 (line in Coconut source)
-        mean: (_coconut.typing.Tuple[float, float, float])  #145 (line in Coconut source)
-        widest: int  #145 (line in Coconut source)
-        colors: T.List[_Color]  #145 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #145 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #145 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #145 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #145 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #145 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (size, mean, widest, colors,) = _coconut.data_field_getters(4)  #145 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #145 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('size', 'mean', 'widest', 'colors'))  #145 (line in Coconut source)
+    __slots__ = ()  #150 (line in Coconut source)
+    _coconut_is_data = True  #150 (line in Coconut source)
+    __match_args__ = ('size', 'mean', 'widest', 'colors')  #150 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #150 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #150 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #150 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #150 (line in Coconut source)
+    def __eq__(self, other):  #150 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #150 (line in Coconut source)
+    def __hash__(self):  #150 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #150 (line in Coconut source)
+    if not TYPE_CHECKING:  #150 (line in Coconut source)
+        size: float  #150 (line in Coconut source)
+        mean: (_coconut.typing.Tuple[float, float, float])  #150 (line in Coconut source)
+        widest: int  #150 (line in Coconut source)
+        colors: T.List[_Color]  #150 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #150 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #150 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #150 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #150 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #150 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (size, mean, widest, colors,) = _coconut.data_field_getters(4)  #150 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #150 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('size', 'mean', 'widest', 'colors'))  #150 (line in Coconut source)
 
-def _cluster(colors: T.List[_Color]) -> _Cluster:  #154 (line in Coconut source)
-    planes = list(zip(*colors))  #155 (line in Coconut source)
-    ranges = [max(plane) - min(plane) for plane in planes]  #156 (line in Coconut source)
-    r, g, b = [sum(plane) / len(colors) for plane in planes]  #157 (line in Coconut source)
-    size = (  #158 (line in Coconut source)
-        (ranges[0] + 1) * (ranges[1] + 1) * (ranges[2] + 1) * len(colors)  #159 (line in Coconut source)
-        if any(ranges)  #160 (line in Coconut source)
-        else 0)  #161 (line in Coconut source)
-    return _Cluster(size, (r, g, b), ranges.index(max(ranges)), colors)  #163 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cluster)  #154 (line in Coconut source)
+def _cluster(colors: T.List[_Color]) -> _Cluster:  #159 (line in Coconut source)
+    planes = list(zip(*colors))  #160 (line in Coconut source)
+    ranges = [max(plane) - min(plane) for plane in planes]  #161 (line in Coconut source)
+    r, g, b = [sum(plane) / len(colors) for plane in planes]  #162 (line in Coconut source)
+    size = (  #163 (line in Coconut source)
+        (ranges[0] + 1) * (ranges[1] + 1) * (ranges[2] + 1) * len(colors)  #164 (line in Coconut source)
+        if any(ranges)  #165 (line in Coconut source)
+        else 0)  #166 (line in Coconut source)
+    return _Cluster(size, (r, g, b), ranges.index(max(ranges)), colors)  #168 (line in Coconut source)
 
 
-def _mean_colors(most: int, pixels: T.List[_Color]) -> T.List[_Color]:  #166 (line in Coconut source)
-    """Split the colors into clusters, the largest first."""  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cluster)  #159 (line in Coconut source)
 
-    def divide(clusters: T.List[_Cluster], _) -> T.List[_Cluster]:  #169 (line in Coconut source)
-        if TYPE_CHECKING:  #170 (line in Coconut source)
-            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(cluster.size) for [_coconut_wildcard, cluster] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #170 (line in Coconut source)
-        else:  #170 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #170 (line in Coconut source)
-            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #170 (line in Coconut source)
-                if TYPE_CHECKING:  #170 (line in Coconut source)
-                    _coconut_match_set_name_cluster = _coconut_sentinel  #170 (line in Coconut source)
-                    cluster = _coconut_sentinel  #170 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #170 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #170 (line in Coconut source)
-                if not (_coconut_match_args_len == 1):  #170 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('def ((_, cluster))', _coconut_match_args, _coconut_match_kwargs)  #170 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #170 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #170 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('def ((_, cluster))', _coconut_match_args, _coconut_match_kwargs)  #170 (line in Coconut source)
-                _coconut_match_set_name_cluster = _coconut_match_temp_0[1]  #170 (line in Coconut source)
-                if _coconut_match_kwargs:  #170 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('def ((_, cluster))', _coconut_match_args, _coconut_match_kwargs)  #170 (line in Coconut source)
-                cluster = _coconut_match_set_name_cluster  #170 (line in Coconut source)
-                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #170 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, cluster))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #170 (line in Coconut source)
-                return cluster.size  #170 (line in Coconut source)
+def _mean_colors(most: int, pixels: T.List[_Color]) -> T.List[_Color]:  #171 (line in Coconut source)
+    """Split the colors into clusters, the largest first."""  #172 (line in Coconut source)
 
-        i, largest = max(enumerate(clusters), key=(((lambda _coconut_lambda_arg_0: ([(cluster.size) for [_coconut_wildcard, cluster] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)))  #170 (line in Coconut source)
-        if not largest.size:  #171 (line in Coconut source)
-            return clusters  #172 (line in Coconut source)
-        at, middle = largest.widest, largest.mean[largest.widest]  #173 (line in Coconut source)
-        under = [color for color in largest.colors if color[at] < middle]  #174 (line in Coconut source)
-        over = [color for color in largest.colors if color[at] >= middle]  #175 (line in Coconut source)
-        return [*clusters[:i], *clusters[i + 1:], _cluster(under), _cluster(over)]  #176 (line in Coconut source)
+    def divide(clusters: T.List[_Cluster], _) -> T.List[_Cluster]:  #174 (line in Coconut source)
+        if TYPE_CHECKING:  #175 (line in Coconut source)
+            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(cluster.size) for [_coconut_wildcard, cluster] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #175 (line in Coconut source)
+        else:  #175 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #175 (line in Coconut source)
+            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #175 (line in Coconut source)
+                if TYPE_CHECKING:  #175 (line in Coconut source)
+                    _coconut_match_set_name_cluster = _coconut_sentinel  #175 (line in Coconut source)
+                    cluster = _coconut_sentinel  #175 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #175 (line in Coconut source)
+
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #175 (line in Coconut source)
+                if not (_coconut_match_args_len == 1):  #175 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((_, cluster))', _coconut_match_args, _coconut_match_kwargs)  #175 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #175 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #175 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((_, cluster))', _coconut_match_args, _coconut_match_kwargs)  #175 (line in Coconut source)
+                _coconut_match_set_name_cluster = _coconut_match_temp_0[1]  #175 (line in Coconut source)
+                if _coconut_match_kwargs:  #175 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((_, cluster))', _coconut_match_args, _coconut_match_kwargs)  #175 (line in Coconut source)
+                cluster = _coconut_match_set_name_cluster  #175 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #175 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, cluster))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #175 (line in Coconut source)
+                return cluster.size  #175 (line in Coconut source)
+
+        i, largest = max(enumerate(clusters), key=(((lambda _coconut_lambda_arg_0: ([(cluster.size) for [_coconut_wildcard, cluster] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)))  #175 (line in Coconut source)
+        if not largest.size:  #176 (line in Coconut source)
+            return clusters  #177 (line in Coconut source)
+        at, middle = largest.widest, largest.mean[largest.widest]  #178 (line in Coconut source)
+        under = [color for color in largest.colors if color[at] < middle]  #179 (line in Coconut source)
+        over = [color for color in largest.colors if color[at] >= middle]  #180 (line in Coconut source)
+        return [*clusters[:i], *clusters[i + 1:], _cluster(under), _cluster(over)]  #181 (line in Coconut source)
 
     # (some of the pixels are enough, if there are many)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(divide, None, lambda: {"T": lambda: T, "_Cluster": lambda: _Cluster})  #169 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(divide, None, lambda: {"T": lambda: T, "_Cluster": lambda: _Cluster})  #174 (line in Coconut source)
 
 
-    sample = pixels[::9] if len(pixels) > 9 * 4096 else pixels  #179 (line in Coconut source)
-    clusters = reduce(divide, range(most - 1), [_cluster(sample),])  #180 (line in Coconut source)
-    return sorted({  #181 (line in Coconut source)
-            (round(r), round(g), round(b))  #183 (line in Coconut source)
-            for r, g, b in (cluster.mean for cluster in clusters)})  #184 (line in Coconut source)
+    sample = pixels[::9] if len(pixels) > 9 * 4096 else pixels  #184 (line in Coconut source)
+    clusters = reduce(divide, range(most - 1), [_cluster(sample),])  #185 (line in Coconut source)
+    return sorted({  #186 (line in Coconut source)
+            (round(r), round(g), round(b))  #188 (line in Coconut source)
+            for r, g, b in (cluster.mean for cluster in clusters)})  #189 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mean_colors)  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mean_colors)  #171 (line in Coconut source)
 
 
-def palettizeWithAlpha(  #189 (line in Coconut source)
-    frames: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, Image[PixelRGBA8]])],  #190 (line in Coconut source)
-    dispose: GifDisposalMethod  #191 (line in Coconut source)
-    ) -> T.List[GifFrame]:  #192 (line in Coconut source)
+def palettizeWithAlpha(  #194 (line in Coconut source)
+    frames: _coconut.typing.Iterable[(_coconut.typing.Tuple[int, Image[PixelRGBA8]])],  #195 (line in Coconut source)
+    dispose: GifDisposalMethod  #196 (line in Coconut source)
+    ) -> T.List[GifFrame]:  #197 (line in Coconut source)
     """
     palettizeWithAlpha :: [(GifDelay, Image PixelRGBA8)] -> GifDisposalMethod -> [GifFrame]
     -- each with a palette of its own, and one color that isn't drawn, for the
     --  pixels that are fully transparent
-    """  #197 (line in Coconut source)
-    return [_clear_frame(delay, img, dispose) for delay, img in frames]  #198 (line in Coconut source)
+    """  #202 (line in Coconut source)
+    return [_clear_frame(delay, img, dispose) for delay, img in frames]  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(palettizeWithAlpha)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(palettizeWithAlpha)  #194 (line in Coconut source)
 
 
-@_coconut_tco  #201 (line in Coconut source)
-def _clear_frame(  #201 (line in Coconut source)
-    delay: int,  #202 (line in Coconut source)
-    img: Image[PixelRGBA8],  #203 (line in Coconut source)
-    dispose: GifDisposalMethod  #204 (line in Coconut source)
-    ) -> GifFrame:  #205 (line in Coconut source)
-    alphas = img.imageData[3::4]  #206 (line in Coconut source)
-    opaque = Image(  #207 (line in Coconut source)
-        img.imageWidth,  #208 (line in Coconut source)
-        img.imageHeight,  #209 (line in Coconut source)
-        interleaved(  #210 (line in Coconut source)
-            (bytes((x if a else 0 for x, a in zip(img.imageData[i::4], alphas)))  #211 (line in Coconut source)
-            for i in range(3))),  #212 (line in Coconut source)
-        PixelRGB8)  #214 (line in Coconut source)
-    indices, palette = palettize(PaletteOptions(MedianMeanCut(), False, 255), opaque)  #216 (line in Coconut source)
-    clear = palette.imageWidth  #217 (line in Coconut source)
-    drawn = bytes((i if a else clear for i, a in zip(indices.imageData, alphas)))  #218 (line in Coconut source)
-    return _coconut_tail_call_of(GifFrame)(  #219 (line in Coconut source)
-        0,  #220 (line in Coconut source)
-        0,  #221 (line in Coconut source)
-        Just(Image(clear + 1, 1, palette.imageData + bytes(3), PixelRGB8)),  #222 (line in Coconut source)
-        Just(clear),  #223 (line in Coconut source)
-        delay,  #224 (line in Coconut source)
-        dispose,  #225 (line in Coconut source)
-        Image(img.imageWidth, img.imageHeight, drawn, Pixel8))  #226 (line in Coconut source)
+@_coconut_tco  #206 (line in Coconut source)
+def _clear_frame(  #206 (line in Coconut source)
+    delay: int,  #207 (line in Coconut source)
+    img: Image[PixelRGBA8],  #208 (line in Coconut source)
+    dispose: GifDisposalMethod  #209 (line in Coconut source)
+    ) -> GifFrame:  #210 (line in Coconut source)
+    alphas = img.imageData[3::4]  #211 (line in Coconut source)
+    opaque = Image(  #212 (line in Coconut source)
+        img.imageWidth,  #213 (line in Coconut source)
+        img.imageHeight,  #214 (line in Coconut source)
+        interleaved(  #215 (line in Coconut source)
+            (bytes((x if a else 0 for x, a in zip(img.imageData[i::4], alphas)))  #216 (line in Coconut source)
+            for i in range(3))),  #217 (line in Coconut source)
+        PixelRGB8)  #219 (line in Coconut source)
+    indices, palette = palettize(PaletteOptions(MedianMeanCut(), False, 255), opaque)  #221 (line in Coconut source)
+    clear = palette.imageWidth  #222 (line in Coconut source)
+    drawn = bytes((i if a else clear for i, a in zip(indices.imageData, alphas)))  #223 (line in Coconut source)
+    return _coconut_tail_call_of(GifFrame)(  #224 (line in Coconut source)
+        0,  #225 (line in Coconut source)
+        0,  #226 (line in Coconut source)
+        Just(Image(clear + 1, 1, palette.imageData + bytes(3), PixelRGB8)),  #227 (line in Coconut source)
+        Just(clear),  #228 (line in Coconut source)
+        delay,  #229 (line in Coconut source)
+        dispose,  #230 (line in Coconut source)
+        Image(img.imageWidth, img.imageHeight, drawn, Pixel8))  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_clear_frame)  #201 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_clear_frame)  #206 (line in Coconut source)
 
 
-__all__ = [  #230 (line in Coconut source)
-    "MedianMeanCut",  #231 (line in Coconut source)
-    "Uniform",  #232 (line in Coconut source)
-    "PaletteCreationMethod",  #233 (line in Coconut source)
-    "PaletteOptions",  #234 (line in Coconut source)
-    "defaultPaletteOptions",  #235 (line in Coconut source)
-    "palettize",  #236 (line in Coconut source)
-    "palettizeWithAlpha"]  #237 (line in Coconut source)
+__all__ = [  #235 (line in Coconut source)
+    "MedianMeanCut",  #236 (line in Coconut source)
+    "Uniform",  #237 (line in Coconut source)
+    "PaletteCreationMethod",  #238 (line in Coconut source)
+    "PaletteOptions",  #239 (line in Coconut source)
+    "defaultPaletteOptions",  #240 (line in Coconut source)
+    "palettize",  #241 (line in Coconut source)
+    "palettizeWithAlpha"]  #242 (line in Coconut source)

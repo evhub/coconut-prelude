@@ -375,15 +375,14 @@ case def _next_piece:
     """The next event of a linked list of nodes and events, and what's left of it."""
     type(waiting: T.Any) -> (Event; T.Any)?
     case(()) = None
-    case((NodeElement(Element(name, attributes, nodes)), rest)) =
-        (
-            EventBeginElement(name, attributes),
-            reduce(
-                (linked, node) => (node, linked),
-                reversed(nodes),
-                (EventEndElement(name), rest),
-            ),
-        )
+    case((NodeElement(Element(name, attributes, nodes)), rest)) = (
+        EventBeginElement(name, attributes),
+        reduce(
+            (linked, node) => (node, linked),
+            reversed(nodes),
+            (EventEndElement(name), rest),
+        ),
+    )
     case((NodeContent(content), rest)) = (EventContent(content), rest)
     case((NodeComment(text), rest)) = (EventComment(text), rest)
     case((NodeInstruction(instruction), rest)) = (EventInstruction(instruction), rest)

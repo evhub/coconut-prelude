@@ -92,7 +92,9 @@ def compile_(
     compile :: CompOption -> ExecOption -> String -> Either String Regex
     -- (from Text.Regex.TDFA.String) or what's wrong with the regular expression
     """
-    match compileRegex(Options(comp.extended, comp.caseSensitive, comp.multiline), _chars(source)):
+    match compileRegex(
+        Options(comp.extended, comp.caseSensitive, comp.multiline), _chars(source)
+    ):
         case Left(message) = Left(message)
         case Right(program) = Right(Regex(program, comp, exec_, source))
 

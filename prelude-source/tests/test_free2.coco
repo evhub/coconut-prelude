@@ -232,12 +232,11 @@ def _values(w: T.Any) -> T.List[T.Any] = toList_(w)
 def nats() -> Cofree[int] = coiter(n => Identity(n + 1), 0)
 
 
-def stream_take(n: int, w: Cofree[T.Any]) -> T.List[T.Any] =
-    (
-        iterate(((.runIdentity) .. unwrap), w)$[:n]
-        |> map$(.head)
-        |> list
-    )
+def stream_take(n: int, w: Cofree[T.Any]) -> T.List[T.Any] = (
+    iterate(((.runIdentity) .. unwrap), w)$[:n]
+    |> map$(.head)
+    |> list
+)
 
 
 def test_cofree_streams() -> None:

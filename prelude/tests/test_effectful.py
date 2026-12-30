@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf9e97a32
+# __coconut_hash__ = 0x218f9dd3
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../prelude-source/tests/test_effectful.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -54,8 +54,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -633,7 +633,7 @@ def test_error() -> None:  #309 (line in Coconut source)
         (name, place) = getCallStack(stack)[0]  #324 (line in Coconut source)
         assert problem == "oops", TYPE_CHECKING or _coconut_assert_msg('problem == "oops"', 'problem', problem)  #325 (line in Coconut source)
         assert place.srcLocFile.endswith("test_effectful.coco")  #326 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #327 (line in Coconut source)
+    else:  #327 (line in Coconut source)
         assert False  #328 (line in Coconut source)
     assert (  #329 (line in Coconut source)
         runPureEff(  #330 (line in Coconut source)
@@ -651,237 +651,237 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_error)  #309 (line in Coco
 def test_error_types() -> None:  #343 (line in Coconut source)
     @_coconut_tco  #344 (line in Coconut source)
     def nested(problem: T.Any) -> T.Any:  #344 (line in Coconut source)
-        return _coconut_tail_call_of((runPureEff))(  #345 (line in Coconut source)
-            (runErrorNoCallStack)(  #348 (line in Coconut source)
+        return _coconut_tail_call_of((runPureEff))(  #348 (line in Coconut source)
             (runErrorNoCallStack)(  #347 (line in Coconut source)
-            throwError(problem)  #346 (line in Coconut source)
-            , str)  #347 (line in Coconut source)
-            , int))  #348 (line in Coconut source)
+            (runErrorNoCallStack)(  #346 (line in Coconut source)
+            throwError(problem)  #345 (line in Coconut source)
+            , str)  #346 (line in Coconut source)
+            , int))  #347 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(nested, None, lambda: {"T": lambda: T})  #344 (line in Coconut source)
 
 
-    assert nested("a") == Right(Left("a"))  #352 (line in Coconut source)
-    assert nested(1) == Left(1)  #353 (line in Coconut source)
-    with pytest.raises(Exception, match="no handler for this Error"):  #354 (line in Coconut source)
-        nested(1.5)  #355 (line in Coconut source)
-    skipping = (  #356 (line in Coconut source)
-        (runErrorNoCallStack)(  #360 (line in Coconut source)
+    assert nested("a") == Right(Left("a"))  #351 (line in Coconut source)
+    assert nested(1) == Left(1)  #352 (line in Coconut source)
+    with pytest.raises(Exception, match="no handler for this Error"):  #353 (line in Coconut source)
+        nested(1.5)  #354 (line in Coconut source)
+    skipping = (  #355 (line in Coconut source)
         (runErrorNoCallStack)(  #359 (line in Coconut source)
-        (catchError)(  #358 (line in Coconut source)
-        throwError(1)  #357 (line in Coconut source)
-        , lambda _stack, _e: pure("no"), str)  #358 (line in Coconut source)
-        , str)  #359 (line in Coconut source)
-        , int))  #360 (line in Coconut source)
-    assert runPureEff(skipping) == Left(1)  #362 (line in Coconut source)
+        (runErrorNoCallStack)(  #358 (line in Coconut source)
+        (catchError)(  #357 (line in Coconut source)
+        throwError(1)  #356 (line in Coconut source)
+        , lambda _stack, _e: pure("no"), str)  #357 (line in Coconut source)
+        , str)  #358 (line in Coconut source)
+        , int))  #359 (line in Coconut source)
+    assert runPureEff(skipping) == Left(1)  #361 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_error_types)  #343 (line in Coconut source)
 
 
-def test_exceptions() -> None:  #365 (line in Coconut source)
-    boom: Action[T.Any] = throwM(ValueError("boom"))  #366 (line in Coconut source)
-    @_coconut_tco  #367 (line in Coconut source)
-    def _coconut_lambda_1(exc: ValueError):  #367 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(str(exc))  #367 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"ValueError": lambda: ValueError})  #367 (line in Coconut source)
+def test_exceptions() -> None:  #364 (line in Coconut source)
+    boom: Action[T.Any] = throwM(ValueError("boom"))  #365 (line in Coconut source)
+    @_coconut_tco  #366 (line in Coconut source)
+    def _coconut_lambda_1(exc: ValueError):  #366 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(str(exc))  #366 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"ValueError": lambda: ValueError})  #366 (line in Coconut source)
 
     # an error unwinds through finalizers, as an exception does
 
-    assert unIO(runEff(catch(boom, _coconut_lambda_1))) == "boom"  #367 (line in Coconut source)
+    assert unIO(runEff(catch(boom, _coconut_lambda_1))) == "boom"  #366 (line in Coconut source)
 
-    finalized = (  #369 (line in Coconut source)
-        (runState)(0,  #372 (line in Coconut source)
-        (runErrorNoCallStack)(  #371 (line in Coconut source)
-        finally_(throwError("oops"), modify(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))))  #370 (line in Coconut source)
-    assert unIO(runEff(finalized)) == (Left("oops"), 1)  #374 (line in Coconut source)
-    order = (  #375 (line in Coconut source)
-        (execState)([],  #377 (line in Coconut source)
-        bracket_(modify(_coconut_complex_partial(_coconut.operator.add, {1: ["in",]}, 2, ())), modify(_coconut_complex_partial(_coconut.operator.add, {1: ["out",]}, 2, ())), modify(_coconut_complex_partial(_coconut.operator.add, {1: ["use",]}, 2, ())))))  #376 (line in Coconut source)
-    assert unIO(runEff(order)) == ["in", "use", "out"]  #379 (line in Coconut source)
-    def _coconut_lambda_2(exc: ValueError):  #380 (line in Coconut source)
-        return get  #380 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"ValueError": lambda: ValueError})  #380 (line in Coconut source)
-
-
-
-    kept = (catch)((_coconut_op_U3e_U3e_U3e)(modify(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), boom), _coconut_lambda_2)  #380 (line in Coconut source)
-    assert unIO(runEff(evalState(1, kept))) == 2  #381 (line in Coconut source)
+    finalized = (  #368 (line in Coconut source)
+        (runState)(0,  #371 (line in Coconut source)
+        (runErrorNoCallStack)(  #370 (line in Coconut source)
+        finally_(throwError("oops"), modify(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))))  #369 (line in Coconut source)
+    assert unIO(runEff(finalized)) == (Left("oops"), 1)  #373 (line in Coconut source)
+    order = (  #374 (line in Coconut source)
+        (execState)([],  #376 (line in Coconut source)
+        bracket_(modify(_coconut_complex_partial(_coconut.operator.add, {1: ["in",]}, 2, ())), modify(_coconut_complex_partial(_coconut.operator.add, {1: ["out",]}, 2, ())), modify(_coconut_complex_partial(_coconut.operator.add, {1: ["use",]}, 2, ())))))  #375 (line in Coconut source)
+    assert unIO(runEff(order)) == ["in", "use", "out"]  #378 (line in Coconut source)
+    def _coconut_lambda_2(exc: ValueError):  #379 (line in Coconut source)
+        return get  #379 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"ValueError": lambda: ValueError})  #379 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions)  #365 (line in Coconut source)
+
+    kept = (catch)((_coconut_op_U3e_U3e_U3e)(modify(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), boom), _coconut_lambda_2)  #379 (line in Coconut source)
+    assert unIO(runEff(evalState(1, kept))) == 2  #380 (line in Coconut source)
 
 
-def test_unlift() -> None:  #384 (line in Coconut source)
-    @do  #385 (line in Coconut source)
-    async def program() -> Eff[int]:  #386 (line in Coconut source)
-        done = await liftIO(newEmptyMVar)  #387 (line in Coconut source)
-        await withRunInIO(lambda run: forkIO(run((_coconut_op_U3e_U3e_U3e)(modify(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), liftIO(putMVar(done, ()))))))  #388 (line in Coconut source)
-        await liftIO(takeMVar(done))  #389 (line in Coconut source)
-        return get  #390 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions)  #364 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"Eff": lambda: Eff, "int": lambda: int})  #385 (line in Coconut source)
+def test_unlift() -> None:  #383 (line in Coconut source)
+    @do  #384 (line in Coconut source)
+    async def program() -> Eff[int]:  #385 (line in Coconut source)
+        done = await liftIO(newEmptyMVar)  #386 (line in Coconut source)
+        await withRunInIO(lambda run: forkIO(run((_coconut_op_U3e_U3e_U3e)(modify(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), liftIO(putMVar(done, ()))))))  #387 (line in Coconut source)
+        await liftIO(takeMVar(done))  #388 (line in Coconut source)
+        return get  #389 (line in Coconut source)
 
 
-    assert unIO(runEff(evalState(1, program()))) == 2  #392 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"Eff": lambda: Eff, "int": lambda: int})  #384 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unlift)  #384 (line in Coconut source)
+    assert unIO(runEff(evalState(1, program()))) == 2  #391 (line in Coconut source)
 
 
-def test_fail() -> None:  #395 (line in Coconut source)
-    assert runPureEff(runFail(pure(1))) == Right(1)  #396 (line in Coconut source)
-    assert runPureEff((runState)(1, runFail((_coconut_op_U3e_U3e_U3e)(put(2), fail("no"))))) == (Left("no"), 2)  #397 (line in Coconut source)
-    assert runPureEff(runFail(fail("no"))) == Left("no")  #398 (line in Coconut source)
-    with pytest.raises(OSError, match="no"):  #399 (line in Coconut source)
-        unIO(runEff(runFailIO(fail("no"))))  #400 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unlift)  #383 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fail)  #395 (line in Coconut source)
+def test_fail() -> None:  #394 (line in Coconut source)
+    assert runPureEff(runFail(pure(1))) == Right(1)  #395 (line in Coconut source)
+    assert runPureEff((runState)(1, runFail((_coconut_op_U3e_U3e_U3e)(put(2), fail("no"))))) == (Left("no"), 2)  #396 (line in Coconut source)
+    assert runPureEff(runFail(fail("no"))) == Left("no")  #397 (line in Coconut source)
+    with pytest.raises(OSError, match="no"):  #398 (line in Coconut source)
+        unIO(runEff(runFailIO(fail("no"))))  #399 (line in Coconut source)
 
 
-def test_nondet() -> None:  #403 (line in Coconut source)
-    program = (alt)(((_coconut_op_U3e_U3e_U3e)(modify(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), emptyEff)), get)  #404 (line in Coconut source)
-    keep = OnEmptyKeep()  #405 (line in Coconut source)
-    rollback = OnEmptyRollback()  #406 (line in Coconut source)
-    assert ((runPureEff)((runState)(0, (runNonDet)(rollback, program)))) == (  #407 (line in Coconut source)
-        Right(0), 0)  #408 (line in Coconut source)
-    assert ((runPureEff)((runState)(0, (runNonDet)(keep, program)))) == (Right(1), 1)  #410 (line in Coconut source)
-    nothing_there, left_over = ((  #411 (line in Coconut source)
-        runPureEff)(  #415 (line in Coconut source)
-        (runState)(0,  #414 (line in Coconut source)
-        (runNonDet)(rollback, ((_coconut_op_U3e_U3e_U3e)(  #413 (line in Coconut source)
-        modify(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), empty))))))  #412 (line in Coconut source)
-    assert (isinstance)(nothing_there, Left) and left_over == 0  #417 (line in Coconut source)
-    assert (  #418 (line in Coconut source)
-        ((runPureEff)((runNonDet)(keep, sumEff([emptyEff, pure(2), pure(3)]))))  #419 (line in Coconut source)
-        == Right(2))  #420 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fail)  #394 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_nondet)  #403 (line in Coconut source)
+def test_nondet() -> None:  #402 (line in Coconut source)
+    program = (alt)(((_coconut_op_U3e_U3e_U3e)(modify(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), emptyEff)), get)  #403 (line in Coconut source)
+    keep = OnEmptyKeep()  #404 (line in Coconut source)
+    rollback = OnEmptyRollback()  #405 (line in Coconut source)
+    assert ((runPureEff)((runState)(0, (runNonDet)(rollback, program)))) == (  #406 (line in Coconut source)
+        Right(0), 0)  #407 (line in Coconut source)
+    assert ((runPureEff)((runState)(0, (runNonDet)(keep, program)))) == (Right(1), 1)  #409 (line in Coconut source)
+    nothing_there, left_over = ((  #410 (line in Coconut source)
+        runPureEff)(  #414 (line in Coconut source)
+        (runState)(0,  #413 (line in Coconut source)
+        (runNonDet)(rollback, ((_coconut_op_U3e_U3e_U3e)(  #412 (line in Coconut source)
+        modify(_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), empty))))))  #411 (line in Coconut source)
+    assert (isinstance)(nothing_there, Left) and left_over == 0  #416 (line in Coconut source)
+    assert (  #417 (line in Coconut source)
+        ((runPureEff)((runNonDet)(keep, sumEff([emptyEff, pure(2), pure(3)]))))  #418 (line in Coconut source)
+        == Right(2))  #419 (line in Coconut source)
 
 
-def test_labeled() -> None:  #424 (line in Coconut source)
-    @do  #425 (line in Coconut source)
-    async def program() -> Eff[Unit]:  #426 (line in Coconut source)
-        await LS.modify("a", (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #427 (line in Coconut source)
-        await LS.modify("b", (_coconut_complex_partial(_coconut.operator.add, {1: 10}, 2, ())))  #428 (line in Coconut source)
-        a = await LS.get("a")  #429 (line in Coconut source)
-        return labeled("b", modify(_coconut_complex_partial(_coconut.operator.add, {1: a}, 2, ())))  #430 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_nondet)  #402 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"Eff": lambda: Eff, "Unit": lambda: Unit})  #425 (line in Coconut source)
+def test_labeled() -> None:  #423 (line in Coconut source)
+    @do  #424 (line in Coconut source)
+    async def program() -> Eff[Unit]:  #425 (line in Coconut source)
+        await LS.modify("a", (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #426 (line in Coconut source)
+        await LS.modify("b", (_coconut_complex_partial(_coconut.operator.add, {1: 10}, 2, ())))  #427 (line in Coconut source)
+        a = await LS.get("a")  #428 (line in Coconut source)
+        return labeled("b", modify(_coconut_complex_partial(_coconut.operator.add, {1: a}, 2, ())))  #429 (line in Coconut source)
 
 
-    assert (  #432 (line in Coconut source)
-        ((runPureEff)((LS.runState)("b", 0, (LS.execState)("a", 1, program()))))  #433 (line in Coconut source)
-        == (2, 12))  #434 (line in Coconut source)
-    assert ((  #436 (line in Coconut source)
-            (runPureEff)(  #440 (line in Coconut source)
-            (runLabeled)("x", _coconut_lambda_partial(interpret_, FileSystem, lambda op: pure(op.path * 2)),  #439 (line in Coconut source)
-            Labeled("x", ReadFile("f")))))  #438 (line in Coconut source)
-        == "ff")  #442 (line in Coconut source)
-    assert ((  #444 (line in Coconut source)
-            (runPureEff)(  #448 (line in Coconut source)
-            (LR.runReader)("r", 1,  #447 (line in Coconut source)
-            LR.local("r", (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), LR.asks("r", (_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ())))))))  #446 (line in Coconut source)
-        == 20)  #450 (line in Coconut source)
-    assert (  #452 (line in Coconut source)
-        ((runPureEff)((LW.runWriter)("w", (_coconut_op_U3e_U3e_U3e)(LW.tell("w", "a"), LW.tell("w", "b")))))  #453 (line in Coconut source)
-        == ((), "ab"))  #454 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"Eff": lambda: Eff, "Unit": lambda: Unit})  #424 (line in Coconut source)
+
+
+    assert (  #431 (line in Coconut source)
+        ((runPureEff)((LS.runState)("b", 0, (LS.execState)("a", 1, program()))))  #432 (line in Coconut source)
+        == (2, 12))  #433 (line in Coconut source)
+    assert ((  #435 (line in Coconut source)
+            (runPureEff)(  #439 (line in Coconut source)
+            (runLabeled)("x", _coconut_lambda_partial(interpret_, FileSystem, lambda op: pure(op.path * 2)),  #438 (line in Coconut source)
+            Labeled("x", ReadFile("f")))))  #437 (line in Coconut source)
+        == "ff")  #441 (line in Coconut source)
+    assert ((  #443 (line in Coconut source)
+            (runPureEff)(  #447 (line in Coconut source)
+            (LR.runReader)("r", 1,  #446 (line in Coconut source)
+            LR.local("r", (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), LR.asks("r", (_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ())))))))  #445 (line in Coconut source)
+        == 20)  #449 (line in Coconut source)
+    assert (  #451 (line in Coconut source)
+        ((runPureEff)((LW.runWriter)("w", (_coconut_op_U3e_U3e_U3e)(LW.tell("w", "a"), LW.tell("w", "b")))))  #452 (line in Coconut source)
+        == ((), "ab"))  #453 (line in Coconut source)
     # without a label, it's another effect
-    with pytest.raises(Exception, match="no handler for State"):  #457 (line in Coconut source)
-        runPureEff(LS.evalState("a", 1, get))  #458 (line in Coconut source)
-    with pytest.raises(Exception, match="labeled 'c'"):  #459 (line in Coconut source)
-        runPureEff(LS.evalState("a", 1, labeled("c", get)))  #460 (line in Coconut source)
+    with pytest.raises(Exception, match="no handler for State"):  #456 (line in Coconut source)
+        runPureEff(LS.evalState("a", 1, get))  #457 (line in Coconut source)
+    with pytest.raises(Exception, match="labeled 'c'"):  #458 (line in Coconut source)
+        runPureEff(LS.evalState("a", 1, labeled("c", get)))  #459 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_labeled)  #424 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_labeled)  #423 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #463 (line in Coconut source)
-class Write(Effect[_coconut_typevar_A_3], _coconut.typing.Generic[_coconut_typevar_A_3]):  #463 (line in Coconut source)
-    """Writing lines."""  #464 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #462 (line in Coconut source)
+class Write(Effect[_coconut_typevar_A_3], _coconut.typing.Generic[_coconut_typevar_A_3]):  #462 (line in Coconut source)
+    """Writing lines."""  #463 (line in Coconut source)
 
 
-class Line(_coconut.NamedTuple("Line", [("text", 'str')]), Write[Unit]):  #467 (line in Coconut source)
-    __slots__ = ()  #467 (line in Coconut source)
-    _coconut_is_data = True  #467 (line in Coconut source)
-    __match_args__ = ('text',)  #467 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #467 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #467 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #467 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #467 (line in Coconut source)
-    def __eq__(self, other):  #467 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #467 (line in Coconut source)
-    def __hash__(self):  #467 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #467 (line in Coconut source)
-    if not TYPE_CHECKING:  #467 (line in Coconut source)
-        text: str  #467 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #467 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #467 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #467 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #467 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #467 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (text,) = _coconut.data_field_getters(1)  #467 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #467 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('text',))  #467 (line in Coconut source)
+class Line(_coconut.NamedTuple("Line", [("text", 'str')]), Write[Unit]):  #466 (line in Coconut source)
+    __slots__ = ()  #466 (line in Coconut source)
+    _coconut_is_data = True  #466 (line in Coconut source)
+    __match_args__ = ('text',)  #466 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #466 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #466 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #466 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #466 (line in Coconut source)
+    def __eq__(self, other):  #466 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #466 (line in Coconut source)
+    def __hash__(self):  #466 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #466 (line in Coconut source)
+    if not TYPE_CHECKING:  #466 (line in Coconut source)
+        text: str  #466 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #466 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #466 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #466 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #466 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #466 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (text,) = _coconut.data_field_getters(1)  #466 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #466 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('text',))  #466 (line in Coconut source)
 
 
-def test_provider() -> None:  #470 (line in Coconut source)
-    @do  #471 (line in Coconut source)
-    async def program() -> Eff[Unit]:  #472 (line in Coconut source)
-        await provideWith_(Write, "in.txt", (_coconut_op_U3e_U3e_U3e)(Line("hi"), Line("there")))  #473 (line in Coconut source)
-        return provideWith_(Write, "out.txt", (_coconut_op_U3e_U3e_U3e)(Line("good"), Line("bye")))  #474 (line in Coconut source)
+def test_provider() -> None:  #469 (line in Coconut source)
+    @do  #470 (line in Coconut source)
+    async def program() -> Eff[Unit]:  #471 (line in Coconut source)
+        await provideWith_(Write, "in.txt", (_coconut_op_U3e_U3e_U3e)(Line("hi"), Line("there")))  #472 (line in Coconut source)
+        return provideWith_(Write, "out.txt", (_coconut_op_U3e_U3e_U3e)(Line("good"), Line("bye")))  #473 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"Eff": lambda: Eff, "Unit": lambda: Unit})  #471 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(program, None, lambda: {"Eff": lambda: Eff, "Unit": lambda: Unit})  #470 (line in Coconut source)
 
 
-    def runWrite(path: str) -> _coconut.typing.Callable[[Eff[T.Any]], Eff[T.Any]]:  #476 (line in Coconut source)
-        return _coconut_lambda_partial(interpret_,  #477 (line in Coconut source)
-            Write, lambda op: modify(_coconut_lambda_partial(insertWith, lambda new, old: old + new, path, [op.text,])))  #478 (line in Coconut source)
+    def runWrite(path: str) -> _coconut.typing.Callable[[Eff[T.Any]], Eff[T.Any]]:  #475 (line in Coconut source)
+        return _coconut_lambda_partial(interpret_,  #476 (line in Coconut source)
+            Write, lambda op: modify(_coconut_lambda_partial(insertWith, lambda new, old: old + new, path, [op.text,])))  #477 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWrite, None, lambda: {"str": lambda: str, "_coconut": lambda: _coconut, "Eff": lambda: Eff, "T": lambda: T})  #476 (line in Coconut source)
-
-
-    adjusted = (interpose)(  #481 (line in Coconut source)
-        (Write, Provider),  #482 (line in Coconut source)
-        lambda env, op: passthrough(env, ProvideWith(Write, "logs/" + op.input, op.action)),  #483 (line in Coconut source)
-        program())  #481 (line in Coconut source)
-    assert ((runPureEff)((execState)({}, (runProvider_)(Write, runWrite, program())))) == {  #485 (line in Coconut source)
-        "in.txt": ["hi", "there"], "out.txt": ["good", "bye"]}  #486 (line in Coconut source)
-    assert ((list)((runPureEff)((execState)({}, (runProvider_)(Write, runWrite, adjusted))))) == [  #488 (line in Coconut source)
-        "logs/in.txt", "logs/out.txt"]  #489 (line in Coconut source)
-    assert ((  #491 (line in Coconut source)
-            (runPureEff)(  #496 (line in Coconut source)
-            (execState)({},  #495 (line in Coconut source)
-            (runProvider_)(Write, lambda _: runWrite("p"),  #494 (line in Coconut source)
-            provide_(Write, Line("x"))))))  #493 (line in Coconut source)
-        == {"p": ["x",]})  #498 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(runWrite, None, lambda: {"str": lambda: str, "_coconut": lambda: _coconut, "Eff": lambda: Eff, "T": lambda: T})  #475 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_provider)  #470 (line in Coconut source)
+    adjusted = (interpose)(  #480 (line in Coconut source)
+        (Write, Provider),  #481 (line in Coconut source)
+        lambda env, op: passthrough(env, ProvideWith(Write, "logs/" + op.input, op.action)),  #482 (line in Coconut source)
+        program())  #480 (line in Coconut source)
+    assert ((runPureEff)((execState)({}, (runProvider_)(Write, runWrite, program())))) == {  #484 (line in Coconut source)
+        "in.txt": ["hi", "there"], "out.txt": ["good", "bye"]}  #485 (line in Coconut source)
+    assert ((list)((runPureEff)((execState)({}, (runProvider_)(Write, runWrite, adjusted))))) == [  #487 (line in Coconut source)
+        "logs/in.txt", "logs/out.txt"]  #488 (line in Coconut source)
+    assert ((  #490 (line in Coconut source)
+            (runPureEff)(  #495 (line in Coconut source)
+            (execState)({},  #494 (line in Coconut source)
+            (runProvider_)(Write, lambda _: runWrite("p"),  #493 (line in Coconut source)
+            provide_(Write, Line("x"))))))  #492 (line in Coconut source)
+        == {"p": ["x",]})  #497 (line in Coconut source)
 
 
-class Counter(Effect[T.Any]):  #502 (line in Coconut source)
-    """Making unique numbers."""  #503 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_provider)  #469 (line in Coconut source)
 
 
-next_number: Eff[int] = stateStaticRep(Counter, lambda n: (n, n + 1))  #506 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #506 (line in Coconut source)
+class Counter(Effect[T.Any]):  #501 (line in Coconut source)
+    """Making unique numbers."""  #502 (line in Coconut source)
 
 
-def test_static() -> None:  #509 (line in Coconut source)
-    assert runPureEff(evalStaticRep(Counter, 5, (_coconut_op_U3e_U3e_U3e)(next_number, next_number))) == 6  #510 (line in Coconut source)
+next_number: Eff[int] = stateStaticRep(Counter, lambda n: (n, n + 1))  #505 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #505 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_static)  #509 (line in Coconut source)
+def test_static() -> None:  #508 (line in Coconut source)
+    assert runPureEff(evalStaticRep(Counter, 5, (_coconut_op_U3e_U3e_U3e)(next_number, next_number))) == 6  #509 (line in Coconut source)
 
 
-def test_monoid() -> None:  #513 (line in Coconut source)
-    assert ((runPureEff)((runWriter)(mappend((_coconut_op_U3e_U3e_U3e)(tell("a"), pure("x")), pure("y"))))) == (  #514 (line in Coconut source)
-        "xy", "a")  #515 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_static)  #508 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_monoid)  #513 (line in Coconut source)
+
+def test_monoid() -> None:  #512 (line in Coconut source)
+    assert ((runPureEff)((runWriter)(mappend((_coconut_op_U3e_U3e_U3e)(tell("a"), pure("x")), pure("y"))))) == (  #513 (line in Coconut source)
+        "xy", "a")  #514 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_monoid)  #512 (line in Coconut source)

@@ -56,14 +56,13 @@ def _item(token: T.Match[bytes], tokens: _Tokens) -> ArrayFormat = (
 )
 
 
-def _is_array(tokens: T.List[T.Match[bytes]], size: int) -> bool =
-    (
-        sum(len(token[0]) for token in tokens) == size
-        and tokens[0][3] == b"{"
-        and tokens[-1][3] == b"}"
-        and braces.count(b"{") == braces.count(b"}")
-    ) where:
-        braces = [token[3] for token in tokens]
+def _is_array(tokens: T.List[T.Match[bytes]], size: int) -> bool = (
+    sum(len(token[0]) for token in tokens) == size
+    and tokens[0][3] == b"{"
+    and tokens[-1][3] == b"}"
+    and braces.count(b"{") == braces.count(b"}")
+) where:
+    braces = [token[3] for token in tokens]
 
 
 def arrayFormat(delim: str, text: bytes) -> Either[str, ArrayFormat] =

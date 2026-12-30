@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf926225
+# __coconut_hash__ = 0x4604c3c0
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../prelude-source/tests/test_fast_logger.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -54,8 +54,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -235,7 +235,7 @@ def _soon(cond: _coconut.typing.Callable[[], bool], tries: int=300) -> bool:  #1
             _coconut_tre_check_0 = _soon is _coconut_recursive_func_0  #118 (line in Coconut source)
         except _coconut.NameError:  #118 (line in Coconut source)
             _coconut_tre_check_0 = False  #118 (line in Coconut source)
-        if _coconut_tre_check_0:  #118 (line in Coconut source)
+        if not TYPE_CHECKING and _coconut_tre_check_0:  #118 (line in Coconut source)
             (cond, tries,) = (cond, tries - 1,)  #118 (line in Coconut source)
             continue  #118 (line in Coconut source)
         else:  #118 (line in Coconut source)
@@ -327,153 +327,157 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contents)  #181 (line in Cocon
 def test_rotate(tmp_path: Path) -> None:  #186 (line in Coconut source)
     @_coconut_tco  #187 (line in Coconut source)
     def rotated(suffixes: T.List[str], kept: int) -> T.Dict[str, str]:  #187 (line in Coconut source)
-        consume(map(os.remove, list(tmp_path.iterdir())))  #188 (line in Coconut source)
-        consume(map(lambda s: (tmp_path / ("log" + s)).write_text(s), suffixes))  #189 (line in Coconut source)
-        unIO(rotate(FileLogSpec(str(tmp_path / "log"), 0, kept)))  #190 (line in Coconut source)
-        return _coconut_tail_call_of(_contents)(tmp_path)  #191 (line in Coconut source)
+        (  #188 (line in Coconut source)
+            (consume)(  #192 (line in Coconut source)
+            (map)(os.remove,  #191 (line in Coconut source)
+            (list)(  #190 (line in Coconut source)
+            tmp_path.iterdir()))))  #189 (line in Coconut source)
+        consume(map(lambda s: (tmp_path / ("log" + s)).write_text(s), suffixes))  #194 (line in Coconut source)
+        unIO(rotate(FileLogSpec(str(tmp_path / "log"), 0, kept)))  #195 (line in Coconut source)
+        return _coconut_tail_call_of(_contents)(tmp_path)  #196 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotated, None, lambda: {"T": lambda: T, "str": lambda: str, "int": lambda: int})  #187 (line in Coconut source)
 
 
-    assert rotated(["", ".0", ".1", ".2"], 3) == {  #193 (line in Coconut source)
-        "log.0": "", "log.1": ".0", "log.2": ".1"}  #194 (line in Coconut source)
-    assert rotated(["", ".0", ".2"], 3) == {"log.0": "", "log.1": ".0", "log.2": ".2"}  #196 (line in Coconut source)
-    assert rotated(["", ".0"], 2**63) == {"log.0": "", "log.1": ".0"}  #197 (line in Coconut source)
-    assert rotated(["",], 0) == {"log": ""}  #198 (line in Coconut source)
-    unIO(check(str(tmp_path / "log")))  #199 (line in Coconut source)
-    assert (  #200 (line in Coconut source)
-        (isinstance)(raised(lambda: unIO(check(str(tmp_path / "missing" / "log")))), OSError))  #201 (line in Coconut source)
+    assert rotated(["", ".0", ".1", ".2"], 3) == {  #198 (line in Coconut source)
+        "log.0": "", "log.1": ".0", "log.2": ".1"}  #199 (line in Coconut source)
+    assert rotated(["", ".0", ".2"], 3) == {"log.0": "", "log.1": ".0", "log.2": ".2"}  #201 (line in Coconut source)
+    assert rotated(["", ".0"], 2**63) == {"log.0": "", "log.1": ".0"}  #202 (line in Coconut source)
+    assert rotated(["",], 0) == {"log": ""}  #203 (line in Coconut source)
+    unIO(check(str(tmp_path / "log")))  #204 (line in Coconut source)
+    assert (  #205 (line in Coconut source)
+        (isinstance)(raised(lambda: unIO(check(str(tmp_path / "missing" / "log")))), OSError))  #206 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_rotate)  #186 (line in Coconut source)
 
 
-def test_rotating_file(tmp_path: Path) -> None:  #205 (line in Coconut source)
-    spec = FileLogSpec(str(tmp_path / "log"), log_file_size=1000, log_backup_number=3)  #206 (line in Coconut source)
-    unIO(  #207 (line in Coconut source)
-        withFastLogger(  #208 (line in Coconut source)
-            LogFile(spec, 50), lambda log: mapM_(lambda i: log(f"message {i:4}\n"), range(300))))  #209 (line in Coconut source)
-    found = _contents(tmp_path)  #212 (line in Coconut source)
-    assert set(found) == {"log", "log.0", "log.1", "log.2"}  #213 (line in Coconut source)
-    assert all((1000 < len(found[f"log.{i}"]) < 1300 for i in range(3)))  #214 (line in Coconut source)
+def test_rotating_file(tmp_path: Path) -> None:  #210 (line in Coconut source)
+    spec = FileLogSpec(str(tmp_path / "log"), log_file_size=1000, log_backup_number=3)  #211 (line in Coconut source)
+    unIO(  #212 (line in Coconut source)
+        withFastLogger(  #213 (line in Coconut source)
+            LogFile(spec, 50), lambda log: mapM_(lambda i: log(f"message {i:4}\n"), range(300))))  #214 (line in Coconut source)
+    found = _contents(tmp_path)  #217 (line in Coconut source)
+    assert set(found) == {"log", "log.0", "log.1", "log.2"}  #218 (line in Coconut source)
+    assert all((1000 < len(found[f"log.{i}"]) < 1300 for i in range(3)))  #219 (line in Coconut source)
     # (the oldest are gone, and the rest are in order)
-    kept = (found["log.2"] + found["log.1"] + found["log.0"] + found["log"]).splitlines()  #216 (line in Coconut source)
-    assert kept == [f"message {i:4}" for i in range(300 - len(kept), 300)]  #217 (line in Coconut source)
+    kept = (found["log.2"] + found["log.1"] + found["log.0"] + found["log"]).splitlines()  #221 (line in Coconut source)
+    assert kept == [f"message {i:4}" for i in range(300 - len(kept), 300)]  #222 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_rotating_file)  #205 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_rotating_file)  #210 (line in Coconut source)
 
 
-def test_timed_file(tmp_path: Path) -> None:  #220 (line in Coconut source)
-    finished = unIO(newIORef([]))  #221 (line in Coconut source)
+def test_timed_file(tmp_path: Path) -> None:  #225 (line in Coconut source)
+    finished = unIO(newIORef([]))  #226 (line in Coconut source)
     # (a time that's different for each message)
-    spec = TimedFileLogSpec(  #223 (line in Coconut source)
-        str(tmp_path / "log"),  #224 (line in Coconut source)
-        "now",  #225 (line in Coconut source)
-        lambda before, now: False,  #226 (line in Coconut source)
-        lambda path: modifyIORef(finished, (_coconut_complex_partial(_coconut.operator.add, {1: [os.path.basename(path),]}, 2, ()))))  #227 (line in Coconut source)
-    log, close = unIO(newFastLogger(LogFileTimedRotate(spec, 100)))  #229 (line in Coconut source)
-    unIO((seqM)((seqM)(log("a"), log("b")), close))  #230 (line in Coconut source)
-    assert unIO(readIORef(finished)) == ["now-log",] * 2  #231 (line in Coconut source)
-    assert _contents(tmp_path) == {"now-log": "ab"}  #232 (line in Coconut source)
-    assert (  #233 (line in Coconut source)
-        prefixTime("t", "logs/app.log") == os.path.join("logs", "t-app.log")  #234 (line in Coconut source)
-        and prefixTime("t", "a") == "t-a")  #235 (line in Coconut source)
+    spec = TimedFileLogSpec(  #228 (line in Coconut source)
+        str(tmp_path / "log"),  #229 (line in Coconut source)
+        "now",  #230 (line in Coconut source)
+        lambda before, now: False,  #231 (line in Coconut source)
+        lambda path: modifyIORef(finished, (_coconut_complex_partial(_coconut.operator.add, {1: [os.path.basename(path),]}, 2, ()))))  #232 (line in Coconut source)
+    log, close = unIO(newFastLogger(LogFileTimedRotate(spec, 100)))  #234 (line in Coconut source)
+    unIO((seqM)((seqM)(log("a"), log("b")), close))  #235 (line in Coconut source)
+    assert unIO(readIORef(finished)) == ["now-log",] * 2  #236 (line in Coconut source)
+    assert _contents(tmp_path) == {"now-log": "ab"}  #237 (line in Coconut source)
+    assert (  #238 (line in Coconut source)
+        prefixTime("t", "logs/app.log") == os.path.join("logs", "t-app.log")  #239 (line in Coconut source)
+        and prefixTime("t", "a") == "t-a")  #240 (line in Coconut source)
 
 
 # auto-update:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_timed_file)  #220 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_timed_file)  #225 (line in Coconut source)
 
 
-def test_auto_update() -> None:  #242 (line in Coconut source)
-    n = unIO(newIORef(0))  #243 (line in Coconut source)
-    next_n = (seqM)(modifyIORef(n, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), readIORef(n))  #244 (line in Coconut source)
-    get = unIO(mkAutoUpdate(UpdateSettings(next_n, updateFreq=50000)))  #245 (line in Coconut source)
-    assert [unIO(get) for _ in range(5)] == [1,] * 5  #246 (line in Coconut source)
-    time.sleep(0.06)  #247 (line in Coconut source)
-    assert [unIO(get) for _ in range(5)] == [2,] * 5  #248 (line in Coconut source)
-    modified = unIO(  #249 (line in Coconut source)
-        mkAutoUpdateWithModify(UpdateSettings(pure(10), updateFreq=0), lambda x: pure(x * 2)))  #250 (line in Coconut source)
-    assert [unIO(modified) for _ in range(3)] == [10, 20, 40]  #252 (line in Coconut source)
-    assert unIO(unIO(mkAutoUpdate(defaultUpdateSettings))) == ()  #253 (line in Coconut source)
+def test_auto_update() -> None:  #247 (line in Coconut source)
+    n = unIO(newIORef(0))  #248 (line in Coconut source)
+    next_n = (seqM)(modifyIORef(n, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), readIORef(n))  #249 (line in Coconut source)
+    get = unIO(mkAutoUpdate(UpdateSettings(next_n, updateFreq=50000)))  #250 (line in Coconut source)
+    assert [unIO(get) for _ in range(5)] == [1,] * 5  #251 (line in Coconut source)
+    time.sleep(0.06)  #252 (line in Coconut source)
+    assert [unIO(get) for _ in range(5)] == [2,] * 5  #253 (line in Coconut source)
+    modified = unIO(  #254 (line in Coconut source)
+        mkAutoUpdateWithModify(UpdateSettings(pure(10), updateFreq=0), lambda x: pure(x * 2)))  #255 (line in Coconut source)
+    assert [unIO(modified) for _ in range(3)] == [10, 20, 40]  #257 (line in Coconut source)
+    assert unIO(unIO(mkAutoUpdate(defaultUpdateSettings))) == ()  #258 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_auto_update)  #242 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_auto_update)  #247 (line in Coconut source)
 
 
-def test_debounce() -> None:  #256 (line in Coconut source)
-    @do  #257 (line in Coconut source)
-    async def runs(edge: T.Any) -> IO[T.List[int]]:  #258 (line in Coconut source)
-        n = await newIORef(0)  #259 (line in Coconut source)
-        run = await mkDebounce(DebounceSettings(modifyIORef(n, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), 100000, edge))  #260 (line in Coconut source)
-        await run  #261 (line in Coconut source)
-        await run  #262 (line in Coconut source)
-        await run  #263 (line in Coconut source)
-        await threadDelay(30000)  #264 (line in Coconut source)
-        early = await readIORef(n)  #265 (line in Coconut source)
-        await threadDelay(120000)  #266 (line in Coconut source)
-        later = await readIORef(n)  #267 (line in Coconut source)
-        await threadDelay(150000)  #268 (line in Coconut source)
-        await run  #269 (line in Coconut source)
-        await threadDelay(200000)  #270 (line in Coconut source)
-        end = await readIORef(n)  #271 (line in Coconut source)
-        return pure([early, later, end])  #272 (line in Coconut source)
+def test_debounce() -> None:  #261 (line in Coconut source)
+    @do  #262 (line in Coconut source)
+    async def runs(edge: T.Any) -> IO[T.List[int]]:  #263 (line in Coconut source)
+        n = await newIORef(0)  #264 (line in Coconut source)
+        run = await mkDebounce(DebounceSettings(modifyIORef(n, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), 100000, edge))  #265 (line in Coconut source)
+        await run  #266 (line in Coconut source)
+        await run  #267 (line in Coconut source)
+        await run  #268 (line in Coconut source)
+        await threadDelay(30000)  #269 (line in Coconut source)
+        early = await readIORef(n)  #270 (line in Coconut source)
+        await threadDelay(120000)  #271 (line in Coconut source)
+        later = await readIORef(n)  #272 (line in Coconut source)
+        await threadDelay(150000)  #273 (line in Coconut source)
+        await run  #274 (line in Coconut source)
+        await threadDelay(200000)  #275 (line in Coconut source)
+        end = await readIORef(n)  #276 (line in Coconut source)
+        return pure([early, later, end])  #277 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(runs, None, lambda: {"T": lambda: T, "IO": lambda: IO, "int": lambda: int})  #257 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(runs, None, lambda: {"T": lambda: T, "IO": lambda: IO, "int": lambda: int})  #262 (line in Coconut source)
 
 
-    assert unIO(runs(leadingEdge)) == [1, 2, 3]  #274 (line in Coconut source)
-    assert unIO(runs(leadingMuteEdge)) == [1, 1, 2]  #275 (line in Coconut source)
-    assert unIO(runs(trailingEdge)) == [0, 1, 2]  #276 (line in Coconut source)
-    assert unIO(runs(trailingDelayEdge)) == [0, 1, 2]  #277 (line in Coconut source)
+    assert unIO(runs(leadingEdge)) == [1, 2, 3]  #279 (line in Coconut source)
+    assert unIO(runs(leadingMuteEdge)) == [1, 1, 2]  #280 (line in Coconut source)
+    assert unIO(runs(trailingEdge)) == [0, 1, 2]  #281 (line in Coconut source)
+    assert unIO(runs(trailingDelayEdge)) == [0, 1, 2]  #282 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_debounce)  #256 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_debounce)  #261 (line in Coconut source)
 
 
-def test_debounce_exceptions() -> None:  #280 (line in Coconut source)
-    n = unIO(newIORef(0))  #281 (line in Coconut source)
-    action = (bind)(modifyIORef(n, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), (lambda _: IO(lambda: 1 // 0)))  #282 (line in Coconut source)
-    run = unIO(mkDebounce(DebounceSettings(action, 1000)))  #283 (line in Coconut source)
-    unIO(run)  #284 (line in Coconut source)
-    assert _soon(lambda: unIO(readIORef(n)) == 1)  #285 (line in Coconut source)
-    time.sleep(0.02)  #286 (line in Coconut source)
-    unIO(run)  #287 (line in Coconut source)
-    assert _soon(lambda: unIO(readIORef(n)) == 2)  #288 (line in Coconut source)
+def test_debounce_exceptions() -> None:  #285 (line in Coconut source)
+    n = unIO(newIORef(0))  #286 (line in Coconut source)
+    action = (bind)(modifyIORef(n, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), (lambda _: IO(lambda: 1 // 0)))  #287 (line in Coconut source)
+    run = unIO(mkDebounce(DebounceSettings(action, 1000)))  #288 (line in Coconut source)
+    unIO(run)  #289 (line in Coconut source)
+    assert _soon(lambda: unIO(readIORef(n)) == 1)  #290 (line in Coconut source)
+    time.sleep(0.02)  #291 (line in Coconut source)
+    unIO(run)  #292 (line in Coconut source)
+    assert _soon(lambda: unIO(readIORef(n)) == 2)  #293 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_debounce_exceptions)  #280 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_debounce_exceptions)  #285 (line in Coconut source)
 
 
-def test_reaper() -> None:  #291 (line in Coconut source)
-    seen = unIO(newIORef([]))  #292 (line in Coconut source)
+def test_reaper() -> None:  #296 (line in Coconut source)
+    seen = unIO(newIORef([]))  #297 (line in Coconut source)
 
-    @_coconut_tco  #294 (line in Coconut source)
-    def countdown(n: int) -> IO[T.Any]:  #294 (line in Coconut source)
-        return _coconut_tail_call_of((seqM))(modifyIORef(seen, (_coconut_complex_partial(_coconut.operator.add, {1: [n,]}, 2, ()))), pure(Just(n - 1) if n else nothing))  #295 (line in Coconut source)
+    @_coconut_tco  #299 (line in Coconut source)
+    def countdown(n: int) -> IO[T.Any]:  #299 (line in Coconut source)
+        return _coconut_tail_call_of((seqM))(modifyIORef(seen, (_coconut_complex_partial(_coconut.operator.add, {1: [n,]}, 2, ()))), pure(Just(n - 1) if n else nothing))  #300 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(countdown, None, lambda: {"int": lambda: int, "IO": lambda: IO, "T": lambda: T})  #294 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(countdown, None, lambda: {"int": lambda: int, "IO": lambda: IO, "T": lambda: T})  #299 (line in Coconut source)
 
 
-    settings = ReaperSettings(mkListAction(countdown), reaperDelay=2000)  #297 (line in Coconut source)
-    reaper = unIO(mkReaper(settings))  #298 (line in Coconut source)
-    assert unIO(reaper.reaperRead) == ()  #299 (line in Coconut source)
-    unIO(mapM_(reaper.reaperAdd, [2, 0]))  #300 (line in Coconut source)
-    assert _soon(  #301 (line in Coconut source)
-        lambda: sorted(unIO(readIORef(seen))) == [0, 0, 1, 2] and not unIO(  #302 (line in Coconut source)
-            reaper.reaperRead))  #303 (line in Coconut source)
+    settings = ReaperSettings(mkListAction(countdown), reaperDelay=2000)  #302 (line in Coconut source)
+    reaper = unIO(mkReaper(settings))  #303 (line in Coconut source)
+    assert unIO(reaper.reaperRead) == ()  #304 (line in Coconut source)
+    unIO(mapM_(reaper.reaperAdd, [2, 0]))  #305 (line in Coconut source)
+    assert _soon(  #306 (line in Coconut source)
+        lambda: sorted(unIO(readIORef(seen))) == [0, 0, 1, 2] and not unIO(  #307 (line in Coconut source)
+            reaper.reaperRead))  #308 (line in Coconut source)
     # (its thread has ended, and another one starts)
-    unIO(reaper.reaperAdd(1))  #307 (line in Coconut source)
-    assert _soon(lambda: sorted(unIO(readIORef(seen))) == [0, 0, 0, 1, 1, 2])  #308 (line in Coconut source)
-    slow = unIO(mkReaper(settings._replace(reaperDelay=10000000)))  #309 (line in Coconut source)
-    unIO(mapM_(slow.reaperAdd, [1, 2]))  #310 (line in Coconut source)
-    assert (  #311 (line in Coconut source)
-        unIO(slow.reaperModify(lambda xs: [*xs, 3])) == [2, 1, 3]  #312 (line in Coconut source)
-        and unIO(slow.reaperStop) == [2, 1, 3])  #313 (line in Coconut source)
-    assert unIO(slow.reaperRead) == ()  #315 (line in Coconut source)
-    unIO(slow.reaperKill)  #316 (line in Coconut source)
+    unIO(reaper.reaperAdd(1))  #312 (line in Coconut source)
+    assert _soon(lambda: sorted(unIO(readIORef(seen))) == [0, 0, 0, 1, 1, 2])  #313 (line in Coconut source)
+    slow = unIO(mkReaper(settings._replace(reaperDelay=10000000)))  #314 (line in Coconut source)
+    unIO(mapM_(slow.reaperAdd, [1, 2]))  #315 (line in Coconut source)
+    assert (  #316 (line in Coconut source)
+        unIO(slow.reaperModify(lambda xs: [*xs, 3])) == [2, 1, 3]  #317 (line in Coconut source)
+        and unIO(slow.reaperStop) == [2, 1, 3])  #318 (line in Coconut source)
+    assert unIO(slow.reaperRead) == ()  #320 (line in Coconut source)
+    unIO(slow.reaperKill)  #321 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reaper)  #291 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reaper)  #296 (line in Coconut source)

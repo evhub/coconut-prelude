@@ -24,12 +24,11 @@ data DiscreteUniform(rangeFrom: int, rangeTo: int) from DiscreteDistr:
         1 / self._size() if self.rangeFrom <= n <= self.rangeTo else 0.0
     )
 
-    def __cumulative__(self, x: float) -> float =
-        (
-            0.0 if x < self.rangeFrom
-            else 1.0 if x > self.rangeTo
-            else (_math.floor(x) - self.rangeFrom + 1) / self._size()
-        )
+    def __cumulative__(self, x: float) -> float = (
+        0.0 if x < self.rangeFrom
+        else 1.0 if x > self.rangeTo
+        else (_math.floor(x) - self.rangeFrom + 1) / self._size()
+    )
 
     def __mean__(self) -> float = (self.rangeFrom + self.rangeTo) / 2
 

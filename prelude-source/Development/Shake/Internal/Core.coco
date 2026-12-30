@@ -650,12 +650,11 @@ def flattenDepends(depends: T.Any) -> T.Tuple[T.Tuple[Entry, ...], ...] =
     tuple(group for group in map(_unseen$(set()), _in_order(depends)) if group)
 
 
-def _in_order(depends: T.Any) -> T.List[T.Tuple[Entry, ...]] =
-    (
-        unfold((rest => (rest[0], rest[1]) if rest else None), depends)
-        |> list
-        |> .[::-1]
-    )
+def _in_order(depends: T.Any) -> T.List[T.Tuple[Entry, ...]] = (
+    unfold((rest => (rest[0], rest[1]) if rest else None), depends)
+    |> list
+    |> .[::-1]
+)
 
 
 def _unseen(seen: T.Set[Entry], group: T.Tuple[Entry, ...]) -> T.Tuple[Entry, ...] =
@@ -836,25 +835,23 @@ case def _described_result:
         )
 
 
-def _mode(old: Result?) -> Action[RunMode] =
-    (
-        \pure(RunDependenciesChanged()) if old is None
-        else _any_changed(old.built, iter(old.depends)) |> fmap$(
-            changed => RunDependenciesChanged() if changed else RunDependenciesSame()
-        )
+def _mode(old: Result?) -> Action[RunMode] = (
+    \pure(RunDependenciesChanged()) if old is None
+    else _any_changed(old.built, iter(old.depends)) |> fmap$(
+        changed => RunDependenciesChanged() if changed else RunDependenciesSame()
     )
+)
 
 
-def _any_changed(since: int, groups: T.Iterator[T.Tuple[Entry, ...]]) -> Action[Bool] =
-    (
-        # (whatever the rule needed later might depend on what it got earlier, so this goes in order)
-        \pure(False) if (group := next(groups, None)) is None
-        else demandAll(group, _is_newer$(since), False) `bind` (
-            found => \pure(True) if found `isinstance` Just else _any_changed(
-                since, groups
-            )
+def _any_changed(since: int, groups: T.Iterator[T.Tuple[Entry, ...]]) -> Action[Bool] = (
+    # (whatever the rule needed later might depend on what it got earlier, so this goes in order)
+    \pure(False) if (group := next(groups, None)) is None
+    else demandAll(group, _is_newer$(since), False) `bind` (
+        found => \pure(True) if found `isinstance` Just else _any_changed(
+            since, groups
         )
     )
+)
 
 
 case def _is_newer:
@@ -1049,18 +1046,17 @@ def _share(env: Env, shared: _Shared) -> IO[Unit] =
     ))
 
 
-def _build_next(shared: _Shared, i: int) -> Action[Unit] =
-    (
-        \pure(()) if i >= len(shared.entries)
-        else _demand(shared.entries[i]) `bind` (result => withEnv(
-            _ => atomicModifyIORef(shared.group, _found$(shared.wanted, result)) `bind` ident `seqM` readIORef(
-                shared.group
-            )
-        )) `bind` (
-            group => \pure(()) if group.found `isinstance` Just and not shared.on_and_on
-            else _build_next(shared, next(shared.numbers))
+def _build_next(shared: _Shared, i: int) -> Action[Unit] = (
+    \pure(()) if i >= len(shared.entries)
+    else _demand(shared.entries[i]) `bind` (result => withEnv(
+        _ => atomicModifyIORef(shared.group, _found$(shared.wanted, result)) `bind` ident `seqM` readIORef(
+            shared.group
         )
+    )) `bind` (
+        group => \pure(()) if group.found `isinstance` Just and not shared.on_and_on
+        else _build_next(shared, next(shared.numbers))
     )
+)
 
 
 case def _found:
@@ -1106,17 +1102,16 @@ case def _apply:
     case(keys) = getEnv `bind` (env => _need_all(env, _entries(env, keys)))
 
 
-def _need_all(env: Env, entries: T.Tuple[Entry, ...]) -> Action[T.List[T.Any]] =
-    (
-        timed(demandAll(entries, (result => not result), env.shared.opts.shakeStaunch))
-        `bind` maybe$(\pure(()), either$(throwAction, _ => \pure(())))
-        `seqM` modifyLocal(local => local._replace(depends=(entries, local.depends)))
-        `seqM` withEnv(
-            _ => IO(
-                () => [T.cast(T.Any, statusOf(entry)).result.value for entry in entries]
-            )
+def _need_all(env: Env, entries: T.Tuple[Entry, ...]) -> Action[T.List[T.Any]] = (
+    timed(demandAll(entries, (result => not result), env.shared.opts.shakeStaunch))
+    `bind` maybe$(\pure(()), either$(throwAction, _ => \pure(())))
+    `seqM` modifyLocal(local => local._replace(depends=(entries, local.depends)))
+    `seqM` withEnv(
+        _ => IO(
+            () => [T.cast(T.Any, statusOf(entry)).result.value for entry in entries]
         )
     )
+)
 
 
 def _entries(env: Env, keys: T.Tuple[T.Any, ...]) -> T.Tuple[Entry, ...]:

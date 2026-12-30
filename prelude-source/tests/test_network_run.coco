@@ -191,17 +191,16 @@ def test_client_settings() -> None:
     assert len(unIO(readIORef(made))) == 1
 
 
-def _free_port() -> str =
-    (
-        unIO(
-            bracket(
-                resolve(Datagram, Just(HOST), "0", []).__bind__(openServerSocket),
-                close,
-                socketPort,
-            )
+def _free_port() -> str = (
+    unIO(
+        bracket(
+            resolve(Datagram, Just(HOST), "0", []).__bind__(openServerSocket),
+            close,
+            socketPort,
         )
-        |> str
     )
+    |> str
+)
 
 
 def _asked_until_answered(message: bytes) -> (Socket, SockAddr) -> IO[bytes]:

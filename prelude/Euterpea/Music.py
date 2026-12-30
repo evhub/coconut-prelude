@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ce89f41
+# __coconut_hash__ = 0x53fc7ee9
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../prelude-source/Euterpea/Music.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -62,8 +62,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -897,7 +897,7 @@ class Loudness(_coconut_union_Dynamic, _coconut.NamedTuple("Loudness", [("amount
 
 
 if TYPE_CHECKING:  #333 (line in Coconut source)
-    Dynamic = Accent | Crescendo | Diminuendo | OfStdLoudness | Loudness  #333 (line in Coconut source)
+    Dynamic: _coconut.typing.TypeAlias = Accent | Crescendo | Diminuendo | OfStdLoudness | Loudness  #333 (line in Coconut source)
 else:  #333 (line in Coconut source)
     _coconut_union_Dynamic.__union_variants__ = (Accent, Crescendo, Diminuendo, OfStdLoudness, Loudness)  #333 (line in Coconut source)
     _coconut_union_Dynamic.__union__ = _coconut_union_Dynamic  #333 (line in Coconut source)
@@ -961,7 +961,7 @@ class Accelerando(_coconut_union_Tempo, _coconut.NamedTuple("Accelerando", [("am
 
 
 if TYPE_CHECKING:  #345 (line in Coconut source)
-    Tempo = Ritardando | Accelerando  #345 (line in Coconut source)
+    Tempo: _coconut.typing.TypeAlias = Ritardando | Accelerando  #345 (line in Coconut source)
 else:  #345 (line in Coconut source)
     _coconut_union_Tempo.__union_variants__ = (Ritardando, Accelerando)  #345 (line in Coconut source)
     _coconut_union_Tempo.__union__ = _coconut_union_Tempo  #345 (line in Coconut source)
@@ -1367,7 +1367,7 @@ class Stopped(_coconut_union_Articulation, _coconut.collections.namedtuple("Stop
 
 
 if TYPE_CHECKING:  #353 (line in Coconut source)
-    Articulation = Staccato | Legato | Slurred | Tenuto | Marcato | Pedal | Fermata | FermataDown | Breath | DownBow | UpBow | Harmonic | Pizzicato | LeftPizz | BartokPizz | Swell | Wedge | Thumb | Stopped  #353 (line in Coconut source)
+    Articulation: _coconut.typing.TypeAlias = Staccato | Legato | Slurred | Tenuto | Marcato | Pedal | Fermata | FermataDown | Breath | DownBow | UpBow | Harmonic | Pizzicato | LeftPizz | BartokPizz | Swell | Wedge | Thumb | Stopped  #353 (line in Coconut source)
 else:  #353 (line in Coconut source)
     _coconut_union_Articulation.__union_variants__ = (Staccato, Legato, Slurred, Tenuto, Marcato, Pedal, Fermata, FermataDown, Breath, DownBow, UpBow, Harmonic, Pizzicato, LeftPizz, BartokPizz, Swell, Wedge, Thumb, Stopped)  #353 (line in Coconut source)
     _coconut_union_Articulation.__union__ = _coconut_union_Articulation  #353 (line in Coconut source)
@@ -1653,7 +1653,7 @@ class DiatonicTrans(_coconut_union_Ornament, _coconut.NamedTuple("DiatonicTrans"
 
 
 if TYPE_CHECKING:  #378 (line in Coconut source)
-    Ornament = Trill | Mordent | InvMordent | DoubleMordent | Turn | TrilledTurn | ShortTrill | Arpeggio | ArpeggioUp | ArpeggioDown | Instruction | Head | DiatonicTrans  #378 (line in Coconut source)
+    Ornament: _coconut.typing.TypeAlias = Trill | Mordent | InvMordent | DoubleMordent | Turn | TrilledTurn | ShortTrill | Arpeggio | ArpeggioUp | ArpeggioDown | Instruction | Head | DiatonicTrans  #378 (line in Coconut source)
 else:  #378 (line in Coconut source)
     _coconut_union_Ornament.__union_variants__ = (Trill, Mordent, InvMordent, DoubleMordent, Turn, TrilledTurn, ShortTrill, Arpeggio, ArpeggioUp, ArpeggioDown, Instruction, Head, DiatonicTrans)  #378 (line in Coconut source)
     _coconut_union_Ornament.__union__ = _coconut_union_Ornament  #378 (line in Coconut source)
@@ -1761,7 +1761,7 @@ class Orn(_coconut_union_PhraseAttribute, _coconut.NamedTuple("Orn", [("ornament
 
 
 if TYPE_CHECKING:  #397 (line in Coconut source)
-    PhraseAttribute = Dyn | Tmp | Art | Orn  #397 (line in Coconut source)
+    PhraseAttribute: _coconut.typing.TypeAlias = Dyn | Tmp | Art | Orn  #397 (line in Coconut source)
 else:  #397 (line in Coconut source)
     _coconut_union_PhraseAttribute.__union_variants__ = (Dyn, Tmp, Art, Orn)  #397 (line in Coconut source)
     _coconut_union_PhraseAttribute.__union__ = _coconut_union_PhraseAttribute  #397 (line in Coconut source)
@@ -1870,7 +1870,7 @@ class Params(_coconut_union_NoteAttribute, _coconut.NamedTuple("Params", [("para
 
 
 if TYPE_CHECKING:  #407 (line in Coconut source)
-    NoteAttribute = OfVolume | Fingering | Dynamics | Params  #407 (line in Coconut source)
+    NoteAttribute: _coconut.typing.TypeAlias = OfVolume | Fingering | Dynamics | Params  #407 (line in Coconut source)
 else:  #407 (line in Coconut source)
     _coconut_union_NoteAttribute.__union_variants__ = (OfVolume, Fingering, Dynamics, Params)  #407 (line in Coconut source)
     _coconut_union_NoteAttribute.__union__ = _coconut_union_NoteAttribute  #407 (line in Coconut source)
@@ -2028,7 +2028,7 @@ class Custom(_coconut_union_Control, _coconut.NamedTuple("Custom", [("text", 'st
 
 
 if TYPE_CHECKING:  #418 (line in Coconut source)
-    Control = OfTempo | Transpose | Instrument | Phrase | KeySig | Custom  #418 (line in Coconut source)
+    Control: _coconut.typing.TypeAlias = OfTempo | Transpose | Instrument | Phrase | KeySig | Custom  #418 (line in Coconut source)
 else:  #418 (line in Coconut source)
     _coconut_union_Control.__union_variants__ = (OfTempo, Transpose, Instrument, Phrase, KeySig, Custom)  #418 (line in Coconut source)
     _coconut_union_Control.__union__ = _coconut_union_Control  #418 (line in Coconut source)
@@ -2192,7 +2192,7 @@ class Rest(_coconut_union_Primitive[_coconut_typevar_A_0], _coconut_data_fields_
         __reduce__ = _coconut_data_reduce  #440 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('dur',))  #440 (line in Coconut source)
 if TYPE_CHECKING:  #435 (line in Coconut source)
-    Primitive = _coconut.typing.Union[Note[_coconut_typevar_A_0], Rest[_coconut_typevar_A_0]]  #435 (line in Coconut source)
+    Primitive: _coconut.typing.TypeAlias = _coconut.typing.Union[Note[_coconut_typevar_A_0], Rest[_coconut_typevar_A_0]]  #435 (line in Coconut source)
 else:  #435 (line in Coconut source)
     _coconut_union_Primitive.__union_variants__ = (Note, Rest)  #435 (line in Coconut source)
     _coconut_union_Primitive.__union__ = _coconut_union_Primitive  #435 (line in Coconut source)
@@ -2415,7 +2415,7 @@ class Forever(_coconut_union_Music[_coconut_typevar_A_1], _coconut_data_fields_F
         __reduce__ = _coconut_data_reduce  #458 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('music',))  #458 (line in Coconut source)
 if TYPE_CHECKING:  #448 (line in Coconut source)
-    Music = _coconut.typing.Union[Prim[_coconut_typevar_A_1], Seq[_coconut_typevar_A_1], Par[_coconut_typevar_A_1], Modify[_coconut_typevar_A_1], Forever[_coconut_typevar_A_1]]  #448 (line in Coconut source)
+    Music: _coconut.typing.TypeAlias = _coconut.typing.Union[Prim[_coconut_typevar_A_1], Seq[_coconut_typevar_A_1], Par[_coconut_typevar_A_1], Modify[_coconut_typevar_A_1], Forever[_coconut_typevar_A_1]]  #448 (line in Coconut source)
 else:  #448 (line in Coconut source)
     _coconut_union_Music.__union_variants__ = (Prim, Seq, Par, Modify, Forever)  #448 (line in Coconut source)
     _coconut_union_Music.__union__ = _coconut_union_Music  #448 (line in Coconut source)
@@ -2448,6 +2448,7 @@ def _next_part(todo: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T
     if _coconut_case_match_check_0 is False:  #513 (line in Coconut source)
         if TYPE_CHECKING:  #513 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #513 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #513 (line in Coconut source)
             _coconut_match_set_name_p = _coconut_sentinel  #513 (line in Coconut source)
             _coconut_match_set_name_rest_ = _coconut_sentinel  #513 (line in Coconut source)
             p = _coconut_sentinel  #513 (line in Coconut source)
@@ -2473,6 +2474,7 @@ def _next_part(todo: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T
         if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #514 (line in Coconut source)
             if TYPE_CHECKING:  #514 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #514 (line in Coconut source)
+                _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #514 (line in Coconut source)
                 _coconut_match_set_name_control = _coconut_sentinel  #514 (line in Coconut source)
                 _coconut_match_set_name_m = _coconut_sentinel  #514 (line in Coconut source)
                 _coconut_match_set_name_rest_ = _coconut_sentinel  #514 (line in Coconut source)
@@ -2500,6 +2502,7 @@ def _next_part(todo: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T
         if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #515 (line in Coconut source)
             if TYPE_CHECKING:  #515 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #515 (line in Coconut source)
+                _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #515 (line in Coconut source)
                 _coconut_match_set_name_m = _coconut_sentinel  #515 (line in Coconut source)
                 _coconut_match_set_name_rest_ = _coconut_sentinel  #515 (line in Coconut source)
                 m = _coconut_sentinel  #515 (line in Coconut source)
@@ -2523,6 +2526,7 @@ def _next_part(todo: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T
         if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #516 (line in Coconut source)
             if TYPE_CHECKING:  #516 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #516 (line in Coconut source)
+                _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #516 (line in Coconut source)
                 _coconut_match_set_name_m = _coconut_sentinel  #516 (line in Coconut source)
                 _coconut_match_set_name_rest_ = _coconut_sentinel  #516 (line in Coconut source)
                 m = _coconut_sentinel  #516 (line in Coconut source)
@@ -2729,8 +2733,7 @@ def _run_fold(  #530 (line in Coconut source)
                 return _coconut_tail_call_of(_run_fold)(modified, prim, steps, (m, (after_forever, rest_)), done)  #557 (line in Coconut source)
         if _coconut_case_match_check_1 is False:  #558 (line in Coconut source)
             if TYPE_CHECKING:  #558 (line in Coconut source)
-                try: assert not _coconut.isinstance(item, (Prim, Seq, Par, Modify, Forever))  #558 (line in Coconut source)
-                finally: pass  #558 (line in Coconut source)
+                assert not _coconut.isinstance(item, (Prim, Seq, Par, Modify, Forever))  #558 (line in Coconut source)
             return _coconut_tail_call_of(_run_fold)(modified, prim, steps, rest_, item(done))  #559 (line in Coconut source)
         return None  #530 (line in Coconut source)
 
@@ -3365,7 +3368,7 @@ def _pieces(which: T.Any, todo: _Todo, found: T.List[Music[_coconut_typevar_A_20
                 _coconut_tre_check_0 = _pieces is _coconut_recursive_func_1  #907 (line in Coconut source)
             except _coconut.NameError:  #907 (line in Coconut source)
                 _coconut_tre_check_0 = False  #907 (line in Coconut source)
-            if _coconut_tre_check_0:  #907 (line in Coconut source)
+            if not TYPE_CHECKING and _coconut_tre_check_0:  #907 (line in Coconut source)
                 (which, todo, found,) = (which, (x, (y, rest_)), found,)  #907 (line in Coconut source)
                 continue  #907 (line in Coconut source)
             else:  #907 (line in Coconut source)
@@ -3376,7 +3379,7 @@ def _pieces(which: T.Any, todo: _Todo, found: T.List[Music[_coconut_typevar_A_20
             _coconut_tre_check_0 = _pieces is _coconut_recursive_func_1  #909 (line in Coconut source)
         except _coconut.NameError:  #909 (line in Coconut source)
             _coconut_tre_check_0 = False  #909 (line in Coconut source)
-        if _coconut_tre_check_0:  #909 (line in Coconut source)
+        if not TYPE_CHECKING and _coconut_tre_check_0:  #909 (line in Coconut source)
             (which, todo, found,) = (which, rest_, found,)  #909 (line in Coconut source)
             continue  #909 (line in Coconut source)
         else:  #909 (line in Coconut source)
@@ -4311,17 +4314,20 @@ if TYPE_CHECKING:  #1156 (line in Coconut source)
         if _coconut.isinstance(x, int):  #1159 (line in Coconut source)
             _coconut_case_n_0 = x  #1159 (line in Coconut source)
             return (pitch(_coconut_case_n_0), ())  #1159 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((x,)))  # type: ignore  #1160 (line in Coconut source)
         if _coconut.isinstance(x, _coconut.abc.Sequence) and not _coconut.isinstance(x, (_coconut.str, _coconut.bytes)) and _coconut.len(x) == 2 and _coconut.bool():  # type: ignore  #1160 (line in Coconut source)
             _coconut_case_item_0 = x[0]  # type: ignore  # pyright: ignore[reportGeneralTypeIssues]  #1160 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_0, PitchClass)  # type: ignore  #1160 (line in Coconut source)
             _coconut_case_p_0 = x  # type: ignore  #1160 (line in Coconut source)
             return (_coconut_case_p_0, ())  # type: ignore  #1160 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((x,)))  #1161 (line in Coconut source)
         if _coconut.isinstance(x, _coconut.abc.Sequence) and not _coconut.isinstance(x, (_coconut.str, _coconut.bytes)) and _coconut.len(x) == 2 and _coconut.bool():  #1161 (line in Coconut source)
             _coconut_case_item_1 = x[0]  # pyright: ignore[reportGeneralTypeIssues]  #1161 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_1, int)  #1161 (line in Coconut source)
             _coconut_case_n_1 = _coconut_case_item_1  #1161 (line in Coconut source)
             _coconut_case_v_0 = x[1]  # pyright: ignore[reportGeneralTypeIssues]  #1161 (line in Coconut source)
             return _to_note1((pitch(_coconut_case_n_1), _coconut_case_v_0))  #1161 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((x,)))  #1162 (line in Coconut source)
         if _coconut.isinstance(x, _coconut.abc.Sequence) and not _coconut.isinstance(x, (_coconut.str, _coconut.bytes)) and _coconut.len(x) == 2 and _coconut.bool():  #1162 (line in Coconut source)
             _coconut_case_p_1 = _coconut_sentinel  #1162 (line in Coconut source)
             _coconut_case_item_2 = x[1]  # pyright: ignore[reportGeneralTypeIssues]  #1162 (line in Coconut source)

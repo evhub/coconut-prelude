@@ -29,15 +29,14 @@ data WeibullDistribution(wdShape: float, wdLambda: float) from ContDistr:
     def __complCumulative__(self, x: float) -> float =
         1.0 if x < 0 else _math.exp(-(x / self.wdLambda) ** self.wdShape)
 
-    def __logDensity__(self, x: float) -> float =
-        (
-            -_math.inf if x < 0 or x == 0 and k > 1
-            else _math.inf if x == 0 and k < 1
-            else _math.log(k / scale) + (
-                0.0 if k == 1 else (k - 1) * _math.log(x / scale)
-            ) - (x / scale) ** k
-        ) where:
-            k, scale = self.wdShape, self.wdLambda
+    def __logDensity__(self, x: float) -> float = (
+        -_math.inf if x < 0 or x == 0 and k > 1
+        else _math.inf if x == 0 and k < 1
+        else _math.log(k / scale) + (
+            0.0 if k == 1 else (k - 1) * _math.log(x / scale)
+        ) - (x / scale) ** k
+    ) where:
+        k, scale = self.wdShape, self.wdLambda
 
     def __quantile__(self, p: float) -> float =
         _math.inf if p == 1 else self.wdLambda * (-log1p(-p)) ** (1 / self.wdShape)
@@ -52,21 +51,19 @@ data WeibullDistribution(wdShape: float, wdLambda: float) from ContDistr:
             _math.gamma(1 + 2 / self.wdShape) - _math.gamma(1 + 1 / self.wdShape) ** 2
         )
 
-    def __entropy__(self) -> float =
-        (
-            m_eulerMascheroni * (1 - 1 / self.wdShape)
-            + _math.log(self.wdLambda / self.wdShape)
-            + 1
-        )
+    def __entropy__(self) -> float = (
+        m_eulerMascheroni * (1 - 1 / self.wdShape)
+        + _math.log(self.wdLambda / self.wdShape)
+        + 1
+    )
 
     @staticmethod
-    def __fromSample__(xs: float[]) -> Maybe[WeibullDistribution] =
-        (
-            eitherToMaybe(weibullDistrApproxMeanStddevErr(m, _math.sqrt(v)))
-            if len(xs) > 1 and m != 0 != v
-            else nothing
-        ) where:
-            m, v = meanVarianceUnb(xs) if xs else (0.0, 0.0)
+    def __fromSample__(xs: float[]) -> Maybe[WeibullDistribution] = (
+        eitherToMaybe(weibullDistrApproxMeanStddevErr(m, _math.sqrt(v)))
+        if len(xs) > 1 and m != 0 != v
+        else nothing
+    ) where:
+        m, v = meanVarianceUnb(xs) if xs else (0.0, 0.0)
 
     def __showsPrec__(self, d: int) -> ShowS = shown("weibullDistr", *self)(d)
 

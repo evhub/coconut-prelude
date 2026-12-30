@@ -202,14 +202,20 @@ async def _continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
     return pure((pos, node))
 
 
-def _all_toks(node: BlockNode) -> T.List[Tok] = list(
-    flatten(map(getBlockText, _blocks_of([node])))
+def _all_toks(node: BlockNode) -> T.List[Tok] = (
+    [node]
+    |> _blocks_of
+    |> map$(getBlockText)
+    |> flatten
+    |> list
 )
 
 
 def _uses(toks: T.List[Tok]) -> T.List[str] =
     """The footnotes that something refers to."""
-    match runParser(many(_footnote_label.__alt__(anyTok.__fmap__(const(None)))), (), "", toks):
+    match runParser(
+        many(_footnote_label.__alt__(anyTok.__fmap__(const(None)))), (), "", toks
+    ):
         case Right(names) = [name for name in names if name is not None]
         case _ = []
 

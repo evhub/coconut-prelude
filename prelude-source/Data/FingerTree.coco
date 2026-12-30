@@ -527,7 +527,12 @@ def fmapWithPos[V, A, B](
     fmapWithPos :: (Measured v1 a1, Measured v2 a2) => (v1 -> a1 -> a2) -> FingerTree v1 a1 -> FingerTree v2 a2
     -- func also gets the measure of everything before the element
     """
-    fromList(starmap(func, _with_pos(t)))
+    (
+        t
+        |> _with_pos
+        |> starmap$(func)
+        |> fromList
+    )
 
 
 def fmapWithContext[V, A, B](
@@ -538,7 +543,12 @@ def fmapWithContext[V, A, B](
     fmapWithContext :: (Measured v1 a1, Measured v2 a2) => (v1 -> a1 -> v1 -> a2) -> FingerTree v1 a1 -> FingerTree v2 a2
     -- func also gets the measures of everything before and after the element
     """
-    fromList(starmap(func, _with_context(t)))
+    (
+        t
+        |> _with_context
+        |> starmap$(func)
+        |> fromList
+    )
 
 
 def unsafeFmap[V, A, B](func: A -> B, t: FingerTree[V, A]) -> FingerTree[V, B] =

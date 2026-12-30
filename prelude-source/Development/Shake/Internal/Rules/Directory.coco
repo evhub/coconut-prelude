@@ -65,18 +65,17 @@ def _directories(path: str) -> T.List[str] =
     [name for name in _contents(path) if _os.path.isdir(_os.path.join(path, name))]
 
 
-def _files(root: str, directory: str, found: Walk) -> T.List[str] =
-    (
-        [
-            path
-            for path in map(inside, files)
-            if _os.path.isfile(_os.path.join(root, path))
-        ]
-        + [path for name, rest in directories if _os.path.isdir(_os.path.join(root, inside(name)))
-           for path in _files(root, inside(name), rest)]
-    ) where:
-        inside = (name => f"{directory}/{name}" if directory else name)
-        files, directories = _step(_os.path.join(root, directory), found)
+def _files(root: str, directory: str, found: Walk) -> T.List[str] = (
+    [
+        path
+        for path in map(inside, files)
+        if _os.path.isfile(_os.path.join(root, path))
+    ]
+    + [path for name, rest in directories if _os.path.isdir(_os.path.join(root, inside(name)))
+       for path in _files(root, inside(name), rest)]
+) where:
+    inside = (name => f"{directory}/{name}" if directory else name)
+    files, directories = _step(_os.path.join(root, directory), found)
 
 
 def _step(directory: str, found: Walk) -> (T.List[str]; T.List[(str; Walk)]) =
@@ -248,14 +247,13 @@ def _remove_directory(path: str) -> None:
     _shutil.rmtree(path) if not _os.path.islink(path) else _os.remove(path)
 
 
-def _remove_item(path: str) -> None =
-    (
-        _remove_directory(path)
-        if _os.path.isdir(path)
-        else _os.remove(path)
-        if _os.path.lexists(path)
-        else None
-    )
+def _remove_item(path: str) -> None = (
+    _remove_directory(path)
+    if _os.path.isdir(path)
+    else _os.remove(path)
+    if _os.path.lexists(path)
+    else None
+)
 
 
 def _remove(directory: str, found: Walk) -> None:

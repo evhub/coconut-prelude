@@ -539,13 +539,12 @@ _application: Parsec[Expr] = _application_of.__fmap__(.[1])
 # Fields:
 
 
-def _operand_at(text: str, start: int) -> (Parsec[Expr]; int) =
-    (
-        _import if text[start : start + 1] in ("/", ".", "~") or _IMPORT_WORD.match(
-            text, start
-        ) else _completed,
-        start,
-    )
+def _operand_at(text: str, start: int) -> (Parsec[Expr]; int) = (
+    _import if text[start : start + 1] in ("/", ".", "~") or _IMPORT_WORD.match(
+        text, start
+    ) else _completed,
+    start,
+)
 
 
 _IMPORT_WORD = _re.compile("env:|https?://|missing(?![A-Za-z0-9_/-])")

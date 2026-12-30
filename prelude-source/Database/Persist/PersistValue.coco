@@ -147,16 +147,15 @@ def _rational(text: str) -> Either[str, _Fraction]:
         return Left(f"not a rational number: {text!r}")
 
 
-def _time_of_day(text: str) -> Either[str, TimeOfDay] =
-    (
-        Right(found.x)
-        if found `isinstance` Just
-        else Left(f"not a time of day: {text!r}")
-    ) where:
-        found = (
-            parseTimeM(TimeOfDay, False, defaultTimeLocale, "%H:%M:%S%Q", text)
-            `asTypeOf` nothing
-        )
+def _time_of_day(text: str) -> Either[str, TimeOfDay] = (
+    Right(found.x)
+    if found `isinstance` Just
+    else Left(f"not a time of day: {text!r}")
+) where:
+    found = (
+        parseTimeM(TimeOfDay, False, defaultTimeLocale, "%H:%M:%S%Q", text)
+        `asTypeOf` nothing
+    )
 
 
 def toPersistJSON(x: PersistValue) -> str =

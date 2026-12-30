@@ -142,14 +142,13 @@ def accum(acc: T.Any, func: (T.Any, T.Any) -> T.Any) -> Circuit =
     Circuit(x => (accum(func(acc, x), func), func(acc, x)))
 
 
-def run_circuit(circuit: Circuit, xs: T.Any$[]) -> T.List[T.Any] =
-    (
-        xs
-        |> scan$((def ((c, _), x) => c.step(x)), ?, (circuit, None))
-        |> .$[1:]
-        |> map$(.[1])
-        |> list
-    )
+def run_circuit(circuit: Circuit, xs: T.Any$[]) -> T.List[T.Any] = (
+    xs
+    |> scan$((def ((c, _), x) => c.step(x)), ?, (circuit, None))
+    |> .$[1:]
+    |> map$(.[1])
+    |> list
+)
 
 
 def test_user_defined_arrow() -> None:

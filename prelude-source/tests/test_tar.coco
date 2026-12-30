@@ -100,17 +100,16 @@ EVERYTHING: T.List[Entry] = [
 ]
 
 
-def of_tarfile(info: tarfile.TarInfo) -> T.Any =
-    (
-        info.name,
-        info.type,
-        info.size,
-        info.mode,
-        info.mtime,
-        info.linkname,
-        info.uname,
-        info.uid,
-    )
+def of_tarfile(info: tarfile.TarInfo) -> T.Any = (
+    info.name,
+    info.type,
+    info.size,
+    info.mode,
+    info.mtime,
+    info.linkname,
+    info.uname,
+    info.uid,
+)
 
 
 def test_write_is_read() -> None:
@@ -369,8 +368,13 @@ def test_changed_file(tmp_path: T.Any) -> None:
 # Checks:
 
 
-def archive_of(*entries: T.Any) -> T.Any =
-    Tar.read(Tar.write(flatten(map(Tar.encodeLongNames, entries))))
+def archive_of(*entries: T.Any) -> T.Any = (
+    entries
+    |> map$(Tar.encodeLongNames)
+    |> flatten
+    |> Tar.write
+    |> Tar.read
+)
 
 
 @pytest.mark.parametrize(

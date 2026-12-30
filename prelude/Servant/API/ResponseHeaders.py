@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xad91d5b8
+# __coconut_hash__ = 0x9b8158ee
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Servant/API/ResponseHeaders.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -63,8 +63,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -191,7 +191,7 @@ class UndecodableHeader(_coconut_union_ResponseHeader, _coconut.NamedTuple("Unde
 
 
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    ResponseHeader = HeaderValue | MissingHeader | UndecodableHeader  #21 (line in Coconut source)
+    ResponseHeader: _coconut.typing.TypeAlias = HeaderValue | MissingHeader | UndecodableHeader  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     _coconut_union_ResponseHeader.__union_variants__ = (HeaderValue, MissingHeader, UndecodableHeader)  #21 (line in Coconut source)
     _coconut_union_ResponseHeader.__union__ = _coconut_union_ResponseHeader  #21 (line in Coconut source)
@@ -298,356 +298,356 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(WithHeaders)  #45 (line in Coco
 
 
 def _with_header(header: ResponseHeader, x: T.Any) -> Headers[T.Any]:  #56 (line in Coconut source)
-    return (  #57 (line in Coconut source)
-        Headers(x.getResponse, (header, *x.getHeadersHList))  #58 (line in Coconut source)
-        if (isinstance)(x, Headers)  #59 (line in Coconut source)
-        else Headers(x, (header,)))  #60 (line in Coconut source)
+    return (Headers(x.getResponse, (header, *x.getHeadersHList))  #57 (line in Coconut source)
+        if (isinstance)(x, Headers)  #58 (line in Coconut source)
+        else Headers(x, (header,)))  #59 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_header)  #56 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  # pyright: ignore[reportOverlappingOverload]  #65 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  # pyright: ignore[reportOverlappingOverload]  #64 (line in Coconut source)
 
-@T.overload  #64 (line in Coconut source)
-def addHeader(value: T.Any, x: Headers[_coconut_typevar_A_2]) -> Headers[_coconut_typevar_A_2]:  # pyright: ignore[reportOverlappingOverload]  #65 (line in Coconut source)
-    ...  # pyright: ignore[reportOverlappingOverload]  #65 (line in Coconut source)
+@T.overload  #63 (line in Coconut source)
+def addHeader(value: T.Any, x: Headers[_coconut_typevar_A_2]) -> Headers[_coconut_typevar_A_2]:  # pyright: ignore[reportOverlappingOverload]  #64 (line in Coconut source)
+    ...  # pyright: ignore[reportOverlappingOverload]  #64 (line in Coconut source)
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #67 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #66 (line in Coconut source)
 
-@T.overload  #66 (line in Coconut source)
-def addHeader(value: T.Any, x: _coconut_typevar_A_3) -> Headers[_coconut_typevar_A_3]:  #67 (line in Coconut source)
-    ...  #67 (line in Coconut source)
+@T.overload  #65 (line in Coconut source)
+def addHeader(value: T.Any, x: _coconut_typevar_A_3) -> Headers[_coconut_typevar_A_3]:  #66 (line in Coconut source)
+    ...  #66 (line in Coconut source)
 
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def addHeader(value: T.Any, x: T.Any) -> T.Any:  #70 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def addHeader(value: T.Any, x: T.Any) -> T.Any:  #69 (line in Coconut source)
     """
     addHeader :: AddHeader '[Optional, Strict] h v orig new => v -> orig -> new
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(_with_header)(HeaderValue(value), x)  #74 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(_with_header)(HeaderValue(value), x)  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addHeader)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addHeader)  #69 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  # pyright: ignore[reportOverlappingOverload]  #78 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  # pyright: ignore[reportOverlappingOverload]  #77 (line in Coconut source)
 
-@T.overload  #77 (line in Coconut source)
-def noHeader(x: Headers[_coconut_typevar_A_4]) -> Headers[_coconut_typevar_A_4]:  # pyright: ignore[reportOverlappingOverload]  #78 (line in Coconut source)
-    ...  # pyright: ignore[reportOverlappingOverload]  #78 (line in Coconut source)
+@T.overload  #76 (line in Coconut source)
+def noHeader(x: Headers[_coconut_typevar_A_4]) -> Headers[_coconut_typevar_A_4]:  # pyright: ignore[reportOverlappingOverload]  #77 (line in Coconut source)
+    ...  # pyright: ignore[reportOverlappingOverload]  #77 (line in Coconut source)
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #80 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #79 (line in Coconut source)
 
-@T.overload  #79 (line in Coconut source)
-def noHeader(x: _coconut_typevar_A_5) -> Headers[_coconut_typevar_A_5]:  #80 (line in Coconut source)
-    ...  #80 (line in Coconut source)
+@T.overload  #78 (line in Coconut source)
+def noHeader(x: _coconut_typevar_A_5) -> Headers[_coconut_typevar_A_5]:  #79 (line in Coconut source)
+    ...  #79 (line in Coconut source)
 
 
 
-@_coconut_tco  #83 (line in Coconut source)
-def noHeader(x: T.Any) -> T.Any:  #83 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def noHeader(x: T.Any) -> T.Any:  #82 (line in Coconut source)
     """
     noHeader :: AddHeader '[Optional, Strict] h v orig new => orig -> new
     -- leaves one of the API's headers out
-    """  #87 (line in Coconut source)
-    return _coconut_tail_call_of(_with_header)(MissingHeader(), x)  #88 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of(_with_header)(MissingHeader(), x)  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(noHeader)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(noHeader)  #82 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #91 (line in Coconut source)
-    def _render_header(name: str, header: ResponseHeader) -> T.List[_Header.Header]:  #91 (line in Coconut source)
+if TYPE_CHECKING:  #90 (line in Coconut source)
+    def _render_header(name: str, header: ResponseHeader) -> T.List[_Header.Header]:  #90 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #91 (line in Coconut source)
-            if _coconut.isinstance(header, HeaderValue) or _coconut.isinstance(header, UndecodableHeader) or _coconut.isinstance(header, MissingHeader):  #91 (line in Coconut source)
-                pass  #91 (line in Coconut source)
-            else:  #91 (line in Coconut source)
-                _coconut.match_must_be_total(header)  #91 (line in Coconut source)
-        if _coconut.isinstance(header, HeaderValue):  #93 (line in Coconut source)
-            _coconut_case_x_0 = header.value  #93 (line in Coconut source)
-            return [(_header_name(name), toHeader(_coconut_case_x_0)),]  #93 (line in Coconut source)
-        if _coconut.isinstance(header, UndecodableHeader):  #94 (line in Coconut source)
-            _coconut_case_x_1 = header.bytes  #94 (line in Coconut source)
-            return [(_header_name(name), _coconut_case_x_1),]  #94 (line in Coconut source)
-        if _coconut.isinstance(header, MissingHeader):  #95 (line in Coconut source)
-            return []  #95 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #90 (line in Coconut source)
+            if _coconut.isinstance(header, HeaderValue) or _coconut.isinstance(header, UndecodableHeader) or _coconut.isinstance(header, MissingHeader):  #90 (line in Coconut source)
+                pass  #90 (line in Coconut source)
+            else:  #90 (line in Coconut source)
+                _coconut.match_must_be_total(header)  #90 (line in Coconut source)
+        if _coconut.isinstance(header, HeaderValue):  #92 (line in Coconut source)
+            _coconut_case_x_0 = header.value  #92 (line in Coconut source)
+            return [(_header_name(name), toHeader(_coconut_case_x_0)),]  #92 (line in Coconut source)
+        if _coconut.isinstance(header, UndecodableHeader):  #93 (line in Coconut source)
+            _coconut_case_x_1 = header.bytes  #93 (line in Coconut source)
+            return [(_header_name(name), _coconut_case_x_1),]  #93 (line in Coconut source)
+        if _coconut.isinstance(header, MissingHeader):  #94 (line in Coconut source)
+            return []  #94 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #91 (line in Coconut source)
-else:  #91 (line in Coconut source)
-    @_coconut_match_params('2 name, header', {"name": 'str', "header": 'ResponseHeader', "return": 'T.List[_Header.Header]'})  #91 (line in Coconut source)
-    def _render_header(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #91 (line in Coconut source)
+        raise _coconut.NotImplementedError  #90 (line in Coconut source)
+else:  #90 (line in Coconut source)
+    @_coconut_match_params('2 name, header', {"name": 'str', "header": 'ResponseHeader', "return": 'T.List[_Header.Header]'})  #90 (line in Coconut source)
+    def _render_header(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #90 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #91 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #91 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #90 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #90 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #91 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #90 (line in Coconut source)
+        if not _coconut_match_check_0:  #92 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("name" not in _coconut_match_kwargs):  #92 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_args[0]  #92 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #92 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, HeaderValue):  #92 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is HeaderValue and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, HeaderValue, 'HeaderValue', 1)  #92 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #92 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #92 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #92 (line in Coconut source)
+                            _coconut_match_check_0 = True  #92 (line in Coconut source)
+            if _coconut_match_check_0:  #92 (line in Coconut source)
+                name = _coconut_match_set_name_name  #92 (line in Coconut source)
+                x = _coconut_match_set_name_x  #92 (line in Coconut source)
+
+                return [(_header_name(name), toHeader(x)),]  #92 (line in Coconut source)
+
         if not _coconut_match_check_0:  #93 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("name" not in _coconut_match_kwargs):  #93 (line in Coconut source)
                 _coconut_match_set_name_name = _coconut_match_args[0]  #93 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #93 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, HeaderValue):  #93 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is HeaderValue and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, HeaderValue, 'HeaderValue', 1)  #93 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #93 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #93 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1]  #93 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, UndecodableHeader):  #93 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is UndecodableHeader and _coconut.len(_coconut_match_temp_2) == 1 else _coconut_match_data_fields(_coconut_match_temp_2, UndecodableHeader, 'UndecodableHeader', 1)  #93 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #93 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_3[0]  #93 (line in Coconut source)
                         if not _coconut_match_kwargs:  #93 (line in Coconut source)
                             _coconut_match_check_0 = True  #93 (line in Coconut source)
             if _coconut_match_check_0:  #93 (line in Coconut source)
                 name = _coconut_match_set_name_name  #93 (line in Coconut source)
                 x = _coconut_match_set_name_x  #93 (line in Coconut source)
 
-                return [(_header_name(name), toHeader(x)),]  #93 (line in Coconut source)
+                return [(_header_name(name), x),]  #93 (line in Coconut source)
 
         if not _coconut_match_check_0:  #94 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("name" not in _coconut_match_kwargs):  #94 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_args[0]  #94 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1]  #94 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, UndecodableHeader):  #94 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is UndecodableHeader and _coconut.len(_coconut_match_temp_2) == 1 else _coconut_match_data_fields(_coconut_match_temp_2, UndecodableHeader, 'UndecodableHeader', 1)  #94 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #94 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_3[0]  #94 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #94 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1]  #94 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, MissingHeader):  #94 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is MissingHeader and _coconut.len(_coconut_match_temp_4) == 0 else _coconut_match_data_fields(_coconut_match_temp_4, MissingHeader, 'MissingHeader', 0)  #94 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #94 (line in Coconut source)
                         if not _coconut_match_kwargs:  #94 (line in Coconut source)
                             _coconut_match_check_0 = True  #94 (line in Coconut source)
             if _coconut_match_check_0:  #94 (line in Coconut source)
-                name = _coconut_match_set_name_name  #94 (line in Coconut source)
-                x = _coconut_match_set_name_x  #94 (line in Coconut source)
 
-                return [(_header_name(name), x),]  #94 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #95 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #95 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1]  #95 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, MissingHeader):  #95 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is MissingHeader and _coconut.len(_coconut_match_temp_4) == 0 else _coconut_match_data_fields(_coconut_match_temp_4, MissingHeader, 'MissingHeader', 0)  #95 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #95 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #95 (line in Coconut source)
-                            _coconut_match_check_0 = True  #95 (line in Coconut source)
-            if _coconut_match_check_0:  #95 (line in Coconut source)
-
-                return []  #95 (line in Coconut source)
+                return []  #94 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #91 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _render_header', _coconut_match_args, _coconut_match_kwargs)  #91 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #90 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _render_header', _coconut_match_args, _coconut_match_kwargs)  #90 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #98 (line in Coconut source)
-    def splitHeaders(tp: T.Any, x: T.Any) -> (_coconut.typing.Tuple[T.List[_Header.Header], T.Any, T.Any]):  #98 (line in Coconut source)
+if TYPE_CHECKING:  #97 (line in Coconut source)
+    def splitHeaders(tp: T.Any, x: T.Any) -> (_coconut.typing.Tuple[T.List[_Header.Header], T.Any, T.Any]):  #97 (line in Coconut source)
         """
     The headers to send with a result of a type in an API, and what's to go in
     the body, and its type.
-    """  #98 (line in Coconut source)
+    """  #97 (line in Coconut source)
 
-        _coconut_case_item_0 = tp  #104 (line in Coconut source)
-        _coconut_case_item_1 = x  #104 (line in Coconut source)
-        if _coconut.bool():  #104 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, HeadersOf)  #104 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_1, Headers)  #104 (line in Coconut source)
-            _coconut_case_headers_0 = _coconut_case_item_0.headers  #104 (line in Coconut source)
-            _coconut_case_tp_0 = _coconut_case_item_0.result  #104 (line in Coconut source)
-            _coconut_case_x_2 = _coconut_case_item_1.getResponse  #104 (line in Coconut source)
-            values = _coconut_case_item_1.getHeadersHList  #104 (line in Coconut source)
-            if len(_coconut_case_headers_0) == len(values):  #104 (line in Coconut source)
-                return ([  #105 (line in Coconut source)
-                        sent  #107 (line in Coconut source)
-                        for header, value in zip(_coconut_case_headers_0, values)  #108 (line in Coconut source)
-                        for sent in _render_header(header.headerName, value)]  #109 (line in Coconut source)
-                    , _coconut_case_x_2, _coconut_case_tp_0)  #110 (line in Coconut source)
-        if _coconut.isinstance(tp, HeadersOf):  #114 (line in Coconut source)
-            _coconut_case_headers_1 = tp.headers  #114 (line in Coconut source)
-            raise TypeError(  #115 (line in Coconut source)
-                f"the API has {[header.headerName for header in _coconut_case_headers_1]} for the headers of this result, unlike {x}")  #116 (line in Coconut source)
-        return ([], x, tp)  #118 (line in Coconut source)
+        _coconut_case_item_0 = tp  #103 (line in Coconut source)
+        _coconut_case_item_1 = x  #103 (line in Coconut source)
+        if _coconut.bool():  #103 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, HeadersOf)  #103 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, Headers)  #103 (line in Coconut source)
+            _coconut_case_headers_0 = _coconut_case_item_0.headers  #103 (line in Coconut source)
+            _coconut_case_tp_0 = _coconut_case_item_0.result  #103 (line in Coconut source)
+            _coconut_case_x_2 = _coconut_case_item_1.getResponse  #103 (line in Coconut source)
+            values = _coconut_case_item_1.getHeadersHList  #103 (line in Coconut source)
+            if len(_coconut_case_headers_0) == len(values):  #103 (line in Coconut source)
+                return ([sent  #105 (line in Coconut source)
+                        for header, value in zip(_coconut_case_headers_0, values)  #106 (line in Coconut source)
+                        for sent in _render_header(header.headerName, value)]  #107 (line in Coconut source)
+                    , _coconut_case_x_2, _coconut_case_tp_0)  #108 (line in Coconut source)
+        if _coconut.isinstance(tp, HeadersOf):  #112 (line in Coconut source)
+            _coconut_case_headers_1 = tp.headers  #112 (line in Coconut source)
+            raise TypeError(  #113 (line in Coconut source)
+                f"the API has {[header.headerName for header in _coconut_case_headers_1]} for the headers of this result, unlike {x}")  #114 (line in Coconut source)
+        return ([], x, tp)  #116 (line in Coconut source)
 
 
-else:  #98 (line in Coconut source)
-    @_coconut_match_params('0 tp, x', {"tp": 'T.Any', "x": 'T.Any', "return": '(_coconut.typing.Tuple[T.List[_Header.Header], T.Any, T.Any])'})  #98 (line in Coconut source)
-    def splitHeaders(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #98 (line in Coconut source)
+else:  #97 (line in Coconut source)
+    @_coconut_match_params('0 tp, x', {"tp": 'T.Any', "x": 'T.Any', "return": '(_coconut.typing.Tuple[T.List[_Header.Header], T.Any, T.Any])'})  #97 (line in Coconut source)
+    def splitHeaders(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #97 (line in Coconut source)
         """
     The headers to send with a result of a type in an API, and what's to go in
     the body, and its type.
-    """  #98 (line in Coconut source)
+    """  #97 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #98 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #98 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #97 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #97 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #98 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #98 (line in Coconut source)
-        if not _coconut_match_check_1:  #104 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #104 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #104 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1]  #104 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_6, HeadersOf)) and (_coconut.isinstance(_coconut_match_temp_7, Headers)):  #104 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is HeadersOf and _coconut.len(_coconut_match_temp_6) == 2 else _coconut_match_data_fields(_coconut_match_temp_6, HeadersOf, 'HeadersOf', 2)  #104 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_temp_7 if _coconut_type(_coconut_match_temp_7) is Headers and _coconut.len(_coconut_match_temp_7) == 2 else _coconut_match_data_fields(_coconut_match_temp_7, Headers, 'Headers', 2)  #104 (line in Coconut source)
-                    if (_coconut_match_temp_8 is not None) and (_coconut_match_temp_9 is not None):  #104 (line in Coconut source)
-                        _coconut_match_set_name_headers = _coconut_match_temp_8[0]  #104 (line in Coconut source)
-                        _coconut_match_set_name_tp = _coconut_match_temp_8[1]  #104 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_9[0]  #104 (line in Coconut source)
-                        _coconut_match_set_name_values = _coconut_match_temp_9[1]  #104 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #104 (line in Coconut source)
-                            _coconut_match_check_1 = True  #104 (line in Coconut source)
-            if _coconut_match_check_1:  #104 (line in Coconut source)
-                headers = _coconut_match_set_name_headers  #104 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #104 (line in Coconut source)
-                x = _coconut_match_set_name_x  #104 (line in Coconut source)
-                values = _coconut_match_set_name_values  #104 (line in Coconut source)
-                if len(headers) == len(values):  #104 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #97 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #97 (line in Coconut source)
+        if not _coconut_match_check_1:  #103 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #103 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #103 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1]  #103 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_6, HeadersOf)) and (_coconut.isinstance(_coconut_match_temp_7, Headers)):  #103 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is HeadersOf and _coconut.len(_coconut_match_temp_6) == 2 else _coconut_match_data_fields(_coconut_match_temp_6, HeadersOf, 'HeadersOf', 2)  #103 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_temp_7 if _coconut_type(_coconut_match_temp_7) is Headers and _coconut.len(_coconut_match_temp_7) == 2 else _coconut_match_data_fields(_coconut_match_temp_7, Headers, 'Headers', 2)  #103 (line in Coconut source)
+                    if (_coconut_match_temp_8 is not None) and (_coconut_match_temp_9 is not None):  #103 (line in Coconut source)
+                        _coconut_match_set_name_headers = _coconut_match_temp_8[0]  #103 (line in Coconut source)
+                        _coconut_match_set_name_tp = _coconut_match_temp_8[1]  #103 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_9[0]  #103 (line in Coconut source)
+                        _coconut_match_set_name_values = _coconut_match_temp_9[1]  #103 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #103 (line in Coconut source)
+                            _coconut_match_check_1 = True  #103 (line in Coconut source)
+            if _coconut_match_check_1:  #103 (line in Coconut source)
+                headers = _coconut_match_set_name_headers  #103 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #103 (line in Coconut source)
+                x = _coconut_match_set_name_x  #103 (line in Coconut source)
+                values = _coconut_match_set_name_values  #103 (line in Coconut source)
+                if len(headers) == len(values):  #103 (line in Coconut source)
 
-                    return ([sent  #107 (line in Coconut source)
-                            for header, value in zip(headers, values)  #108 (line in Coconut source)
-                            for sent in _render_header(header.headerName, value)],  #109 (line in Coconut source)
-                        x,  #111 (line in Coconut source)
-                        tp)  #112 (line in Coconut source)
-                else:  #104 (line in Coconut source)
-                    _coconut_match_check_1 = False  #104 (line in Coconut source)
+                    return ([sent  #105 (line in Coconut source)
+                            for header, value in zip(headers, values)  #106 (line in Coconut source)
+                            for sent in _render_header(header.headerName, value)],  #107 (line in Coconut source)
+                        x,  #109 (line in Coconut source)
+                        tp)  #110 (line in Coconut source)
+                else:  #103 (line in Coconut source)
+                    _coconut_match_check_1 = False  #103 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #114 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #114 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #114 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0]  #114 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #114 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, HeadersOf):  #114 (line in Coconut source)
-                    _coconut_match_temp_12 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is HeadersOf and _coconut.len(_coconut_match_temp_10) == 2 else _coconut_match_data_fields(_coconut_match_temp_10, HeadersOf, 'HeadersOf', 2)  #114 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_11  #114 (line in Coconut source)
-                    if _coconut_match_temp_12 is not None:  #114 (line in Coconut source)
-                        _coconut_match_set_name_headers = _coconut_match_temp_12[0]  #114 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #114 (line in Coconut source)
-                            _coconut_match_check_1 = True  #114 (line in Coconut source)
-            if _coconut_match_check_1:  #114 (line in Coconut source)
-                headers = _coconut_match_set_name_headers  #114 (line in Coconut source)
-                x = _coconut_match_set_name_x  #114 (line in Coconut source)
+        if not _coconut_match_check_1:  #112 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #112 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #112 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0]  #112 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #112 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, HeadersOf):  #112 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is HeadersOf and _coconut.len(_coconut_match_temp_10) == 2 else _coconut_match_data_fields(_coconut_match_temp_10, HeadersOf, 'HeadersOf', 2)  #112 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_11  #112 (line in Coconut source)
+                    if _coconut_match_temp_12 is not None:  #112 (line in Coconut source)
+                        _coconut_match_set_name_headers = _coconut_match_temp_12[0]  #112 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #112 (line in Coconut source)
+                            _coconut_match_check_1 = True  #112 (line in Coconut source)
+            if _coconut_match_check_1:  #112 (line in Coconut source)
+                headers = _coconut_match_set_name_headers  #112 (line in Coconut source)
+                x = _coconut_match_set_name_x  #112 (line in Coconut source)
 
-                raise TypeError(  #115 (line in Coconut source)
-                    f"the API has {[header.headerName for header in headers]} for the headers of this result, unlike {x}")  #116 (line in Coconut source)
+                raise TypeError(  #113 (line in Coconut source)
+                    f"the API has {[header.headerName for header in headers]} for the headers of this result, unlike {x}")  #114 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #118 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #118 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #118 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #118 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #118 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_13  #118 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_14  #118 (line in Coconut source)
-                if not _coconut_match_kwargs:  #118 (line in Coconut source)
-                    _coconut_match_check_1 = True  #118 (line in Coconut source)
-            if _coconut_match_check_1:  #118 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #118 (line in Coconut source)
-                x = _coconut_match_set_name_x  #118 (line in Coconut source)
+        if not _coconut_match_check_1:  #116 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #116 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #116 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #116 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #116 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_13  #116 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_14  #116 (line in Coconut source)
+                if not _coconut_match_kwargs:  #116 (line in Coconut source)
+                    _coconut_match_check_1 = True  #116 (line in Coconut source)
+            if _coconut_match_check_1:  #116 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #116 (line in Coconut source)
+                x = _coconut_match_set_name_x  #116 (line in Coconut source)
 
-                return ([], x, tp)  #118 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #98 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def splitHeaders', _coconut_match_args, _coconut_match_kwargs)  #98 (line in Coconut source)
+                return ([], x, tp)  #116 (line in Coconut source)
 
 
 
-
-if TYPE_CHECKING:  #121 (line in Coconut source)
-    @_coconut_tco  #121 (line in Coconut source)
-    def _find_header(header: HeaderOf[T.Any, T.Any], values: _coconut.typing.Sequence[bytes]) -> ResponseHeader:  #121 (line in Coconut source)
-
-        if _coconut.isinstance(values, _coconut.abc.Sequence) and not _coconut.isinstance(values, (_coconut.str, _coconut.bytes)) and _coconut.len(values) == 0:  #123 (line in Coconut source)
-            return MissingHeader()  #123 (line in Coconut source)
-        if _coconut.isinstance(values, _coconut.abc.Sequence) and not _coconut.isinstance(values, (_coconut.str, _coconut.bytes)) and _coconut.len(values) >= 1:  #124 (line in Coconut source)
-            x = values[0]  # pyright: ignore[reportGeneralTypeIssues]  #124 (line in Coconut source)
-            return either(  #124 (line in Coconut source)
-                const(UndecodableHeader(x)), HeaderValue, parseHeader(header.headerType, x))  #125 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #121 (line in Coconut source)
-else:  #121 (line in Coconut source)
-    @_coconut_tco  #121 (line in Coconut source)
-    @_coconut_match_params('2 header, values', {"header": 'HeaderOf[T.Any, T.Any]', "values": '_coconut.typing.Sequence[bytes]', "return": 'ResponseHeader'})  #121 (line in Coconut source)
-    def _find_header(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #121 (line in Coconut source)
-
-        _coconut_match_check_2 = False  # type: _coconut.bool  #121 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #121 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #121 (line in Coconut source)
-        if not _coconut_match_check_2:  #123 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #123 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[1]  #123 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_15, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_15, _coconut.list) or _coconut.isinstance(_coconut_match_temp_15, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_15) == 0):  #123 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #123 (line in Coconut source)
-                        _coconut_match_check_2 = True  #123 (line in Coconut source)
-            if _coconut_match_check_2:  #123 (line in Coconut source)
-                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_15, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_15, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_15, _coconut.str_like_types)):  #123 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(_, [])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #123 (line in Coconut source)
-
-                return MissingHeader()  #123 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #124 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("header" not in _coconut_match_kwargs):  #124 (line in Coconut source)
-                _coconut_match_set_name_header = _coconut_match_args[0]  #124 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[1]  #124 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list) or _coconut.isinstance(_coconut_match_temp_16, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_16) >= 1):  #124 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_16[0]  #124 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #124 (line in Coconut source)
-                        _coconut_match_check_2 = True  #124 (line in Coconut source)
-            if _coconut_match_check_2:  #124 (line in Coconut source)
-                header = _coconut_match_set_name_header  #124 (line in Coconut source)
-                x = _coconut_match_set_name_x  #124 (line in Coconut source)
-                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_16, _coconut.str_like_types)):  #124 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(header, [x] + _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #124 (line in Coconut source)
-
-                return _coconut_tail_call_of(either)(  #124 (line in Coconut source)
-                    const(UndecodableHeader(x)), HeaderValue, parseHeader(header.headerType, x))  #125 (line in Coconut source)
-
-
-
-        if _coconut_match_check_2 is False:  #121 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _find_header', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #97 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def splitHeaders', _coconut_match_args, _coconut_match_kwargs)  #97 (line in Coconut source)
 
 
 
 
-def buildHeadersTo(  #129 (line in Coconut source)
-    headers: _coconut.typing.Sequence[HeaderOf[T.Any, T.Any]],  #130 (line in Coconut source)
-    received: _coconut.typing.Sequence[_Header.Header]  #131 (line in Coconut source)
-    ) -> T.Tuple[ResponseHeader, ...]:  #132 (line in Coconut source)
+if TYPE_CHECKING:  #119 (line in Coconut source)
+    @_coconut_tco  #119 (line in Coconut source)
+    def _find_header(header: HeaderOf[T.Any, T.Any], values: _coconut.typing.Sequence[bytes]) -> ResponseHeader:  #119 (line in Coconut source)
+
+        _coconut.must_not_be_text(_coconut.matched_text((values,)))  #121 (line in Coconut source)
+        if _coconut.isinstance(values, _coconut.abc.Sequence) and not _coconut.isinstance(values, (_coconut.str, _coconut.bytes)) and _coconut.len(values) == 0:  #121 (line in Coconut source)
+            return MissingHeader()  #121 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((values,)))  #122 (line in Coconut source)
+        if _coconut.isinstance(values, _coconut.abc.Sequence) and not _coconut.isinstance(values, (_coconut.str, _coconut.bytes)) and _coconut.len(values) >= 1:  #122 (line in Coconut source)
+            x = values[0]  # pyright: ignore[reportGeneralTypeIssues]  #122 (line in Coconut source)
+            return either(  #122 (line in Coconut source)
+                const(UndecodableHeader(x)), HeaderValue, parseHeader(header.headerType, x))  #123 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #119 (line in Coconut source)
+else:  #119 (line in Coconut source)
+    @_coconut_tco  #119 (line in Coconut source)
+    @_coconut_match_params('2 header, values', {"header": 'HeaderOf[T.Any, T.Any]', "values": '_coconut.typing.Sequence[bytes]', "return": 'ResponseHeader'})  #119 (line in Coconut source)
+    def _find_header(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #119 (line in Coconut source)
+
+        _coconut_match_check_2 = False  # type: _coconut.bool  #119 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #119 (line in Coconut source)
+        if not _coconut_match_check_2:  #121 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #121 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[1]  #121 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_15, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_15, _coconut.list) or _coconut.isinstance(_coconut_match_temp_15, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_15) == 0):  #121 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #121 (line in Coconut source)
+                        _coconut_match_check_2 = True  #121 (line in Coconut source)
+            if _coconut_match_check_2:  #121 (line in Coconut source)
+                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_15, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_15, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_15, _coconut.str_like_types)):  #121 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(_, [])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #121 (line in Coconut source)
+
+                return MissingHeader()  #121 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #122 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("header" not in _coconut_match_kwargs):  #122 (line in Coconut source)
+                _coconut_match_set_name_header = _coconut_match_args[0]  #122 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[1]  #122 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list) or _coconut.isinstance(_coconut_match_temp_16, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_16) >= 1):  #122 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_16[0]  #122 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #122 (line in Coconut source)
+                        _coconut_match_check_2 = True  #122 (line in Coconut source)
+            if _coconut_match_check_2:  #122 (line in Coconut source)
+                header = _coconut_match_set_name_header  #122 (line in Coconut source)
+                x = _coconut_match_set_name_x  #122 (line in Coconut source)
+                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_16, _coconut.str_like_types)):  #122 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(header, [x] + _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #122 (line in Coconut source)
+
+                return _coconut_tail_call_of(either)(  #122 (line in Coconut source)
+                    const(UndecodableHeader(x)), HeaderValue, parseHeader(header.headerType, x))  #123 (line in Coconut source)
+
+
+
+        if _coconut_match_check_2 is False:  #119 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _find_header', _coconut_match_args, _coconut_match_kwargs)  #119 (line in Coconut source)
+
+
+
+
+def buildHeadersTo(  #127 (line in Coconut source)
+    headers: _coconut.typing.Sequence[HeaderOf[T.Any, T.Any]],  #128 (line in Coconut source)
+    received: _coconut.typing.Sequence[_Header.Header]  #129 (line in Coconut source)
+    ) -> T.Tuple[ResponseHeader, ...]:  #130 (line in Coconut source)
     """
     buildHeadersTo :: BuildHeadersTo hs => [Network.HTTP.Types.Header] -> HList hs
     -- what a client has got for the API's headers
-    """  #136 (line in Coconut source)
-    return tuple(  #137 (line in Coconut source)
-        (_find_header(  #138 (line in Coconut source)
-            h, [x for name, x in received if name == _header_name(h.headerName)])  #139 (line in Coconut source)
-        for h in headers))  #141 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    return tuple(  #135 (line in Coconut source)
+        (_find_header(  #136 (line in Coconut source)
+            h, [x for name, x in received if name == _header_name(h.headerName)])  #137 (line in Coconut source)
+        for h in headers))  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildHeadersTo)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildHeadersTo)  #127 (line in Coconut source)
 
 
-def lookupResponseHeader(i: int, x: Headers[T.Any]) -> ResponseHeader:  #145 (line in Coconut source)
+def lookupResponseHeader(i: int, x: Headers[T.Any]) -> ResponseHeader:  #143 (line in Coconut source)
     """
     lookupResponseHeader :: HasResponseHeader h a headers => Headers headers r -> ResponseHeader h a
     -- the i'th of the API's headers. (Haskell looks for one by name, which is
     --  in the type there.)
-    """  #150 (line in Coconut source)
-    return x.getHeadersHList[i]  #151 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    return x.getHeadersHList[i]  #149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupResponseHeader)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupResponseHeader)  #143 (line in Coconut source)
 
 
-__all__ = [  #154 (line in Coconut source)
-    "ResponseHeader",  #155 (line in Coconut source)
-    "Headers",  #156 (line in Coconut source)
-    "HeadersOf",  #157 (line in Coconut source)
-    "WithHeaders",  #158 (line in Coconut source)
-    "addHeader",  #159 (line in Coconut source)
-    "noHeader",  #160 (line in Coconut source)
-    "splitHeaders",  #161 (line in Coconut source)
-    "buildHeadersTo",  #162 (line in Coconut source)
-    "lookupResponseHeader",  #163 (line in Coconut source)
-    "HeaderValue",  #164 (line in Coconut source)
-    "MissingHeader",  #165 (line in Coconut source)
-    "UndecodableHeader"]  #166 (line in Coconut source)
+__all__ = [  #152 (line in Coconut source)
+    "ResponseHeader",  #153 (line in Coconut source)
+    "Headers",  #154 (line in Coconut source)
+    "HeadersOf",  #155 (line in Coconut source)
+    "WithHeaders",  #156 (line in Coconut source)
+    "addHeader",  #157 (line in Coconut source)
+    "noHeader",  #158 (line in Coconut source)
+    "splitHeaders",  #159 (line in Coconut source)
+    "buildHeadersTo",  #160 (line in Coconut source)
+    "lookupResponseHeader",  #161 (line in Coconut source)
+    "HeaderValue",  #162 (line in Coconut source)
+    "MissingHeader",  #163 (line in Coconut source)
+    "UndecodableHeader"]  #164 (line in Coconut source)

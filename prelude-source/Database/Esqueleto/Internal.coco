@@ -178,12 +178,11 @@ case def _expr:
     case(x) = val(x)
 
 
-def _in_parens(x: SqlExpr[T.Any]) -> Render =
-    (
-        x.render
-        if x.simple
-        else (def (ctx: Context) -> Clause => _around("(", x.render(ctx), ")"))
-    )
+def _in_parens(x: SqlExpr[T.Any]) -> Render = (
+    x.render
+    if x.simple
+    else (def (ctx: Context) -> Clause => _around("(", x.render(ctx), ")"))
+)
 
 
 def _around(before: str, clause: Clause, after: str) -> Clause = (
@@ -975,12 +974,11 @@ def on(join: Join, cond: T.Any -> SqlExpr[bool]) -> From =
 
 
 def _join(join: Join, cond: T.Any -> Maybe[SqlExpr[bool]]) -> From =
-    def right_side(refs: T.Tuple[T.Any, ...]) -> From =
-        (
-            join.right
-            if join.right `isinstance` From
-            else join.right(refs[0] if len(refs) == 1 else refs)
-        )
+    def right_side(refs: T.Tuple[T.Any, ...]) -> From = (
+        join.right
+        if join.right `isinstance` From
+        else join.right(refs[0] if len(refs) == 1 else refs)
+    )
 
     def both(
         left: (T.Tuple[T.Any, ...]; Render),

@@ -96,7 +96,7 @@ def embed[A, B](sf: AnySF[A, B], samples: _Samples[A]) -> B$[]:
         return (step(sample[0], x), x)
 
     return scan(next_sample, later, (asSF(sf).sfTF(first), first)) |> map$(
-        state => state[0][0]
+        .[0][0]
     )
 
 

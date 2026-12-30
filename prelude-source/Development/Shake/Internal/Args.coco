@@ -130,11 +130,10 @@ def _optional[A](
     Option(short, long, OptArg(func ..> Right, name), description)
 
 
-def _number[A](least: int, flag: str, func: int -> A, text: str) -> Either[str, A] =
-    (
-        Right(func(int(text))) if text.isdecimal() and int(text) >= least
-        else Left(f"the `--{flag}' option requires a number, {least} or above")
-    )
+def _number[A](least: int, flag: str, func: int -> A, text: str) -> Either[str, A] = (
+    Right(func(int(text))) if text.isdecimal() and int(text) >= least
+    else Left(f"the `--{flag}' option requires a number, {least} or above")
+)
 
 
 def _optional_number[A](
@@ -153,17 +152,16 @@ def _optional_number[A](
     )
 
 
-def _abbreviate(text: str) -> Either[str, _Change] =
-    (
-        Right(
-            opts => opts._replace(
-                shakeAbbreviations=(*opts.shakeAbbreviations, (full, short))
-            )
+def _abbreviate(text: str) -> Either[str, _Change] = (
+    Right(
+        opts => opts._replace(
+            shakeAbbreviations=(*opts.shakeAbbreviations, (full, short))
         )
-        if equals
-        else Left("the `--abbrev' option requires an = in the argument")
-    ) where:
-        full, equals, short = text.partition("=")
+    )
+    if equals
+    else Left("the `--abbrev' option requires an = in the argument")
+) where:
+    full, equals, short = text.partition("=")
 
 
 _verbosities: T.Tuple[Verbosity, ...] = (
@@ -517,13 +515,12 @@ case def _names:
     ]
 
 
-def _shown_descr(descr: Option) -> T.List[str] =
-    (
-        [f"  {names:<28}{descr.description}"]
-        if len(names) <= 26
-        else [f"  {names}", " " * 30 + descr.description]
-    ) where:
-        names = ", ".join(_names(descr.short, descr.long, descr.argDescr))
+def _shown_descr(descr: Option) -> T.List[str] = (
+    [f"  {names:<28}{descr.description}"]
+    if len(names) <= 26
+    else [f"  {names}", " " * 30 + descr.description]
+) where:
+    names = ", ".join(_names(descr.short, descr.long, descr.argDescr))
 
 
 def _by_name(descr: Option) -> str = (
@@ -546,14 +543,13 @@ case def _message_color:
     case(_) = _color$(Blue())
 
 
-def _in_color(opts: ShakeOptions) -> ShakeOptions =
-    (
-        opts if not opts.shakeColor
-        else opts._replace(
-            shakeOutput=((level, msg) => output(level, _message_color(level)(msg)))
-        )
-    ) where:
-        output = opts.shakeOutput
+def _in_color(opts: ShakeOptions) -> ShakeOptions = (
+    opts if not opts.shakeColor
+    else opts._replace(
+        shakeOutput=((level, msg) => output(level, _message_color(level)(msg)))
+    )
+) where:
+    output = opts.shakeOutput
 
 
 def shakeArgs(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[Unit] =
@@ -662,17 +658,16 @@ case def _start:
         targets: T.List[str],
         errors: T.List[str],
     ) -> IO[Unit]
-    case(program, _, _, errors if errors) =
-        (
-            _say(
-                program.plain,
-                Error(),
-                "\n".join(
-                    f"shake: {line}" for line in "\n".join(errors).splitlines() if line
-                ),
-            )
-            `seqM` _show_help(program, False) `seqM` exitFailure
+    case(program, _, _, errors if errors) = (
+        _say(
+            program.plain,
+            Error(),
+            "\n".join(
+                f"shake: {line}" for line in "\n".join(errors).splitlines() if line
+            ),
         )
+        `seqM` _show_help(program, False) `seqM` exitFailure
+    )
     case(program, _, _, _ if program.extras.help) = _show_help(program, True)
     case(program, _, _, _ if program.extras.version) =
         _say(program.plain, Info(), "Shake build system, version 0.19.9 (in Coconut)")
@@ -804,11 +799,10 @@ case def _finish:
     ) =
         either(throwIO, \pure, result)
     case(_, extras, _, Left(exc) if extras.exception) = throwIO(exc)
-    case(opts, _, _, Left(exc)) =
-        (
-            _say(opts, Error(), _color(Red(), str(exc)) if opts.shakeColor else str(exc))
-            `seqM` exitFailure
-        )
+    case(opts, _, _, Left(exc)) = (
+        _say(opts, Error(), _color(Red(), str(exc)) if opts.shakeColor else str(exc))
+        `seqM` exitFailure
+    )
     case(opts, _, seconds, _) = _say(
         opts, Info(), _color(Green(), text) if opts.shakeColor else text
     ) where:

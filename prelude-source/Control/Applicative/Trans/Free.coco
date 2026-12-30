@@ -144,12 +144,11 @@ def _over_steps(
     m: ApT[T.Any],
 ) -> ApT[T.Any] =
     ApT(steps if steps `isinstance` _PurePlaceholder else on_outer(steps)) where:
-        def on_steps(x: ApF[T.Any]) -> ApF[T.Any] =
-            (
-                Ap(on_step(x.fx), _over_steps(on_step, on_outer, x.rest))
-                if x `isinstance` Ap
-                else x
-            )
+        def on_steps(x: ApF[T.Any]) -> ApF[T.Any] = (
+            Ap(on_step(x.fx), _over_steps(on_step, on_outer, x.rest))
+            if x `isinstance` Ap
+            else x
+        )
 
         steps = \fmap(on_steps, m.getApT)
 

@@ -331,12 +331,11 @@ def _line_end(options: Options) -> Parsec[str] =
     )
 
 
-def _plain(options: Options) -> Parsec[str] =
-    (
-        noneOf("\\[")
-        if not options.extended
-        else noneOf("^.[$()|*+?{\\") <|> try_(char("{") <* notFollowedBy(digitChar))
-    )
+def _plain(options: Options) -> Parsec[str] = (
+    noneOf("\\[")
+    if not options.extended
+    else noneOf("^.[$()|*+?{\\") <|> try_(char("{") <* notFollowedBy(digitChar))
+)
 
 
 @do

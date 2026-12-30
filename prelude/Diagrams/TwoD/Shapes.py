@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xba5f6bb
+# __coconut_hash__ = 0x3910ace0
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Shapes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -57,8 +57,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -355,79 +355,77 @@ def roundedRect_(w: float, h: float, opts: RoundedRectOpts) -> QDiagram:  #166 (
     top_left, top_right, bottom_left, bottom_right = opts  #172 (line in Coconut source)
 
     def beside(length: float, other: float, r: float) -> float:  #174 (line in Coconut source)
-        return (  #175 (line in Coconut source)
-            _sign(r) * max(length / 2, min(length - abs(other), abs(r)))  #176 (line in Coconut source)
-            if abs(r) > length / 2  #177 (line in Coconut source)
-            else r)  #178 (line in Coconut source)
+        return (_sign(r) * max(length / 2, min(length - abs(other), abs(r)))  #175 (line in Coconut source)
+            if abs(r) > length / 2  #176 (line in Coconut source)
+            else r)  #177 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(beside, None, lambda: {"float": lambda: float})  #174 (line in Coconut source)
 
 
-    def opposite(other: float, r: float) -> float:  #181 (line in Coconut source)
-        return (  #182 (line in Coconut source)
-            _sign(r) * max(diagonal / 2, min(abs(r), diagonal + other))  #183 (line in Coconut source)
-            if r < 0 > other and abs(r) > diagonal / 2  #184 (line in Coconut source)
-            else r)  #185 (line in Coconut source)
+    def opposite(other: float, r: float) -> float:  #180 (line in Coconut source)
+        return (_sign(r) * max(diagonal / 2, min(abs(r), diagonal + other))  #181 (line in Coconut source)
+            if r < 0 > other and abs(r) > diagonal / 2  #182 (line in Coconut source)
+            else r)  #183 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(opposite, None, lambda: {"float": lambda: float})  #181 (line in Coconut source)
-
-
-    @_coconut_tco  #188 (line in Coconut source)
-    def clamped(horizontal: float, vertical: float, across: float, r: float) -> float:  #188 (line in Coconut source)
-        return _coconut_tail_call_of(opposite)(across, beside(h, vertical, beside(w, horizontal, r)))  #189 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamped, None, lambda: {"float": lambda: float})  #188 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(opposite, None, lambda: {"float": lambda: float})  #180 (line in Coconut source)
 
 
-    tl = clamped(top_right, bottom_left, bottom_right, top_left)  #191 (line in Coconut source)
-    bl = clamped(bottom_right, top_left, top_right, bottom_left)  #192 (line in Coconut source)
-    tr = clamped(top_left, bottom_right, bottom_left, top_right)  #193 (line in Coconut source)
-    br = clamped(bottom_left, top_right, top_left, bottom_right)  #194 (line in Coconut source)
+    @_coconut_tco  #186 (line in Coconut source)
+    def clamped(horizontal: float, vertical: float, across: float, r: float) -> float:  #186 (line in Coconut source)
+        return _coconut_tail_call_of(opposite)(across, beside(h, vertical, beside(w, horizontal, r)))  #187 (line in Coconut source)
 
-    @_coconut_tco  #196 (line in Coconut source)
-    def corner(k: int, r: float) -> Trail:  #196 (line in Coconut source)
-        if r == 0:  #197 (line in Coconut source)
-            return emptyTrail  #198 (line in Coconut source)
-        start = (k + (3 if r < 0 else 0)) * _math.pi / 2  #199 (line in Coconut source)
-        sweep = Angle(_sign(r) * _math.pi / 2)  #200 (line in Coconut source)
-        return _coconut_tail_call_of(scale)(  #201 (line in Coconut source)
-            abs(r), arcT(Direction(V2(_math.cos(start), _math.sin(start))), sweep))  #202 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(corner, None, lambda: {"int": lambda: int, "float": lambda: float, "Trail": lambda: Trail})  #196 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamped, None, lambda: {"float": lambda: float})  #186 (line in Coconut source)
 
 
-    side = lambda x, y: trailFromOffsets([V2(x, y),])  #205 (line in Coconut source)
-    return _coconut_tail_call_of(trailLike)(  #206 (line in Coconut source)
-        (at)  #211 (line in Coconut source)
-        (glueTrail((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #206 (line in Coconut source)
-        side(0, h - abs(tr) - abs(br)), corner(0, tr)),  #207 (line in Coconut source)
-        side(abs(tr) + abs(tl) - w, 0)), corner(1, tl)),  #208 (line in Coconut source)
-        side(0, abs(tl) + abs(bl) - h)), corner(2, bl)),  #209 (line in Coconut source)
-        side(w - abs(bl) - abs(br), 0)), corner(3, br))),  #210 (line in Coconut source)
-        p2(w / 2, abs(br) - h / 2)))  #211 (line in Coconut source)
+    tl = clamped(top_right, bottom_left, bottom_right, top_left)  #189 (line in Coconut source)
+    bl = clamped(bottom_right, top_left, top_right, bottom_left)  #190 (line in Coconut source)
+    tr = clamped(top_left, bottom_right, bottom_left, top_right)  #191 (line in Coconut source)
+    br = clamped(bottom_left, top_right, top_left, bottom_right)  #192 (line in Coconut source)
+
+    @_coconut_tco  #194 (line in Coconut source)
+    def corner(k: int, r: float) -> Trail:  #194 (line in Coconut source)
+        if r == 0:  #195 (line in Coconut source)
+            return emptyTrail  #196 (line in Coconut source)
+        start = (k + (3 if r < 0 else 0)) * _math.pi / 2  #197 (line in Coconut source)
+        sweep = Angle(_sign(r) * _math.pi / 2)  #198 (line in Coconut source)
+        return _coconut_tail_call_of(scale)(  #199 (line in Coconut source)
+            abs(r), arcT(Direction(V2(_math.cos(start), _math.sin(start))), sweep))  #200 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(corner, None, lambda: {"int": lambda: int, "float": lambda: float, "Trail": lambda: Trail})  #194 (line in Coconut source)
+
+
+    side = lambda x, y: trailFromOffsets([V2(x, y),])  #203 (line in Coconut source)
+    return _coconut_tail_call_of(trailLike)(  #204 (line in Coconut source)
+        (at)  #209 (line in Coconut source)
+        (glueTrail((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #204 (line in Coconut source)
+        side(0, h - abs(tr) - abs(br)), corner(0, tr)),  #205 (line in Coconut source)
+        side(abs(tr) + abs(tl) - w, 0)), corner(1, tl)),  #206 (line in Coconut source)
+        side(0, abs(tl) + abs(bl) - h)), corner(2, bl)),  #207 (line in Coconut source)
+        side(w - abs(bl) - abs(br), 0)), corner(3, br))),  #208 (line in Coconut source)
+        p2(w / 2, abs(br) - h / 2)))  #209 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(roundedRect_)  #166 (line in Coconut source)
 
 
-__all__ = [  #214 (line in Coconut source)
-    "hrule",  #215 (line in Coconut source)
-    "vrule",  #216 (line in Coconut source)
-    "rect",  #217 (line in Coconut source)
-    "square",  #218 (line in Coconut source)
-    "unitSquare",  #219 (line in Coconut source)
-    "regPoly",  #220 (line in Coconut source)
-    "triangle",  #221 (line in Coconut source)
-    "eqTriangle",  #222 (line in Coconut source)
-    "pentagon",  #223 (line in Coconut source)
-    "hexagon",  #224 (line in Coconut source)
-    "heptagon",  #225 (line in Coconut source)
-    "septagon",  #226 (line in Coconut source)
-    "octagon",  #227 (line in Coconut source)
-    "nonagon",  #228 (line in Coconut source)
-    "decagon",  #229 (line in Coconut source)
-    "hendecagon",  #230 (line in Coconut source)
-    "dodecagon",  #231 (line in Coconut source)
-    "RoundedRectOpts",  #232 (line in Coconut source)
-    "roundedRect",  #233 (line in Coconut source)
-    "roundedRect_"]  #234 (line in Coconut source)
+__all__ = [  #212 (line in Coconut source)
+    "hrule",  #213 (line in Coconut source)
+    "vrule",  #214 (line in Coconut source)
+    "rect",  #215 (line in Coconut source)
+    "square",  #216 (line in Coconut source)
+    "unitSquare",  #217 (line in Coconut source)
+    "regPoly",  #218 (line in Coconut source)
+    "triangle",  #219 (line in Coconut source)
+    "eqTriangle",  #220 (line in Coconut source)
+    "pentagon",  #221 (line in Coconut source)
+    "hexagon",  #222 (line in Coconut source)
+    "heptagon",  #223 (line in Coconut source)
+    "septagon",  #224 (line in Coconut source)
+    "octagon",  #225 (line in Coconut source)
+    "nonagon",  #226 (line in Coconut source)
+    "decagon",  #227 (line in Coconut source)
+    "hendecagon",  #228 (line in Coconut source)
+    "dodecagon",  #229 (line in Coconut source)
+    "RoundedRectOpts",  #230 (line in Coconut source)
+    "roundedRect",  #231 (line in Coconut source)
+    "roundedRect_"]  #232 (line in Coconut source)

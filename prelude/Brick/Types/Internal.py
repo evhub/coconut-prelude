@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7980fe96
+# __coconut_hash__ = 0xcac7760e
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Brick/Types/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -56,8 +56,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -184,7 +184,7 @@ class Down(_coconut_union_Direction, _coconut.collections.namedtuple("Down", ())
 
 
 if TYPE_CHECKING:  #29 (line in Coconut source)
-    Direction = Up | Down  #29 (line in Coconut source)
+    Direction: _coconut.typing.TypeAlias = Up | Down  #29 (line in Coconut source)
 else:  #29 (line in Coconut source)
     _coconut_union_Direction.__union_variants__ = (Up, Down)  #29 (line in Coconut source)
     _coconut_union_Direction.__union__ = _coconut_union_Direction  #29 (line in Coconut source)
@@ -414,7 +414,7 @@ class SetLeft(_coconut_union_ScrollRequest, _coconut.NamedTuple("SetLeft", [("co
 
 
 if TYPE_CHECKING:  #35 (line in Coconut source)
-    ScrollRequest = HScrollBy | HScrollPage | HScrollToBeginning | HScrollToEnd | VScrollBy | VScrollPage | VScrollToBeginning | VScrollToEnd | SetTop | SetLeft  #35 (line in Coconut source)
+    ScrollRequest: _coconut.typing.TypeAlias = HScrollBy | HScrollPage | HScrollToBeginning | HScrollToEnd | VScrollBy | VScrollPage | VScrollToBeginning | VScrollToEnd | SetTop | SetLeft  #35 (line in Coconut source)
 else:  #35 (line in Coconut source)
     _coconut_union_ScrollRequest.__union_variants__ = (HScrollBy, HScrollPage, HScrollToBeginning, HScrollToEnd, VScrollBy, VScrollPage, VScrollToBeginning, VScrollToEnd, SetTop, SetLeft)  #35 (line in Coconut source)
     _coconut_union_ScrollRequest.__union__ = _coconut_union_ScrollRequest  #35 (line in Coconut source)
@@ -476,7 +476,7 @@ class Greedy(_coconut_union_Size, _coconut.collections.namedtuple("Greedy", ()),
 
 
 if TYPE_CHECKING:  #50 (line in Coconut source)
-    Size = Fixed | Greedy  #50 (line in Coconut source)
+    Size: _coconut.typing.TypeAlias = Fixed | Greedy  #50 (line in Coconut source)
 else:  #50 (line in Coconut source)
     _coconut_union_Size.__union_variants__ = (Fixed, Greedy)  #50 (line in Coconut source)
     _coconut_union_Size.__union__ = _coconut_union_Size  #50 (line in Coconut source)
@@ -554,7 +554,7 @@ class Both(_coconut_union_ViewportType, _coconut.collections.namedtuple("Both", 
 
 
 if TYPE_CHECKING:  #59 (line in Coconut source)
-    ViewportType = Vertical | Horizontal | Both  #59 (line in Coconut source)
+    ViewportType: _coconut.typing.TypeAlias = Vertical | Horizontal | Both  #59 (line in Coconut source)
 else:  #59 (line in Coconut source)
     _coconut_union_ViewportType.__union_variants__ = (Vertical, Horizontal, Both)  #59 (line in Coconut source)
     _coconut_union_ViewportType.__union__ = _coconut_union_ViewportType  #59 (line in Coconut source)
@@ -891,7 +891,7 @@ class Reposition(_coconut_union_ClampPolicy, _coconut.collections.namedtuple("Re
 
 
 if TYPE_CHECKING:  #122 (line in Coconut source)
-    ClampPolicy = Truncate | Reposition  #122 (line in Coconut source)
+    ClampPolicy: _coconut.typing.TypeAlias = Truncate | Reposition  #122 (line in Coconut source)
 else:  #122 (line in Coconut source)
     _coconut_union_ClampPolicy.__union_variants__ = (Truncate, Reposition)  #122 (line in Coconut source)
     _coconut_union_ClampPolicy.__union__ = _coconut_union_ClampPolicy  #122 (line in Coconut source)
@@ -1065,7 +1065,7 @@ class InvalidateEntire(_coconut_union_CacheInvalidateRequest[_coconut_typevar_N_
 
 
 if TYPE_CHECKING:  #150 (line in Coconut source)
-    CacheInvalidateRequest = _coconut.typing.Union[InvalidateSingle[_coconut_typevar_N_4], InvalidateEntire[_coconut_typevar_N_4]]  #150 (line in Coconut source)
+    CacheInvalidateRequest: _coconut.typing.TypeAlias = _coconut.typing.Union[InvalidateSingle[_coconut_typevar_N_4], InvalidateEntire[_coconut_typevar_N_4]]  #150 (line in Coconut source)
 else:  #150 (line in Coconut source)
     _coconut_union_CacheInvalidateRequest.__union_variants__ = (InvalidateSingle, InvalidateEntire)  #150 (line in Coconut source)
     _coconut_union_CacheInvalidateRequest.__union__ = _coconut_union_CacheInvalidateRequest  #150 (line in Coconut source)
@@ -1204,7 +1204,7 @@ class OnRight(_coconut_union_VScrollBarOrientation, _coconut.collections.namedtu
 
 
 if TYPE_CHECKING:  #168 (line in Coconut source)
-    VScrollBarOrientation = OnLeft | OnRight  #168 (line in Coconut source)
+    VScrollBarOrientation: _coconut.typing.TypeAlias = OnLeft | OnRight  #168 (line in Coconut source)
 else:  #168 (line in Coconut source)
     _coconut_union_VScrollBarOrientation.__union_variants__ = (OnLeft, OnRight)  #168 (line in Coconut source)
     _coconut_union_VScrollBarOrientation.__union__ = _coconut_union_VScrollBarOrientation  #168 (line in Coconut source)
@@ -1262,7 +1262,7 @@ class OnTop(_coconut_union_HScrollBarOrientation, _coconut.collections.namedtupl
 
 
 if TYPE_CHECKING:  #174 (line in Coconut source)
-    HScrollBarOrientation = OnBottom | OnTop  #174 (line in Coconut source)
+    HScrollBarOrientation: _coconut.typing.TypeAlias = OnBottom | OnTop  #174 (line in Coconut source)
 else:  #174 (line in Coconut source)
     _coconut_union_HScrollBarOrientation.__union_variants__ = (OnBottom, OnTop)  #174 (line in Coconut source)
     _coconut_union_HScrollBarOrientation.__union__ = _coconut_union_HScrollBarOrientation  #174 (line in Coconut source)
@@ -1382,7 +1382,7 @@ class SBTroughAfter(_coconut_union_ClickableScrollbarElement, _coconut.collectio
 
 
 if TYPE_CHECKING:  #180 (line in Coconut source)
-    ClickableScrollbarElement = SBHandleBefore | SBHandleAfter | SBBar | SBTroughBefore | SBTroughAfter  #180 (line in Coconut source)
+    ClickableScrollbarElement: _coconut.typing.TypeAlias = SBHandleBefore | SBHandleAfter | SBBar | SBTroughBefore | SBTroughAfter  #180 (line in Coconut source)
 else:  #180 (line in Coconut source)
     _coconut_union_ClickableScrollbarElement.__union_variants__ = (SBHandleBefore, SBHandleAfter, SBBar, SBTroughBefore, SBTroughAfter)  #180 (line in Coconut source)
     _coconut_union_ClickableScrollbarElement.__union__ = _coconut_union_ClickableScrollbarElement  #180 (line in Coconut source)
@@ -2049,7 +2049,7 @@ class MouseUp(_coconut_union_BrickEvent[_coconut_typevar_N_12, _coconut_typevar_
 
 
 if TYPE_CHECKING:  #325 (line in Coconut source)
-    BrickEvent = _coconut.typing.Union[VtyEvent[_coconut_typevar_N_12, _coconut_typevar_E_0], AppEvent[_coconut_typevar_N_12, _coconut_typevar_E_0], MouseDown[_coconut_typevar_N_12, _coconut_typevar_E_0], MouseUp[_coconut_typevar_N_12, _coconut_typevar_E_0]]  #325 (line in Coconut source)
+    BrickEvent: _coconut.typing.TypeAlias = _coconut.typing.Union[VtyEvent[_coconut_typevar_N_12, _coconut_typevar_E_0], AppEvent[_coconut_typevar_N_12, _coconut_typevar_E_0], MouseDown[_coconut_typevar_N_12, _coconut_typevar_E_0], MouseUp[_coconut_typevar_N_12, _coconut_typevar_E_0]]  #325 (line in Coconut source)
 else:  #325 (line in Coconut source)
     _coconut_union_BrickEvent.__union_variants__ = (VtyEvent, AppEvent, MouseDown, MouseUp)  #325 (line in Coconut source)
     _coconut_union_BrickEvent.__union__ = _coconut_union_BrickEvent  #325 (line in Coconut source)
@@ -2127,7 +2127,7 @@ class Halt(_coconut_union_NextAction, _coconut.collections.namedtuple("Halt", ()
 
 
 if TYPE_CHECKING:  #345 (line in Coconut source)
-    NextAction = Continue | ContinueWithoutRedraw | Halt  #345 (line in Coconut source)
+    NextAction: _coconut.typing.TypeAlias = Continue | ContinueWithoutRedraw | Halt  #345 (line in Coconut source)
 else:  #345 (line in Coconut source)
     _coconut_union_NextAction.__union_variants__ = (Continue, ContinueWithoutRedraw, Halt)  #345 (line in Coconut source)
     _coconut_union_NextAction.__union__ = _coconut_union_NextAction  #345 (line in Coconut source)

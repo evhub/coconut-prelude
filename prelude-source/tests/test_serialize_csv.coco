@@ -90,12 +90,11 @@ def test_cereal_partial() -> None:
     data_ = S.encode([1.0, 2.0]) + b"rest"
     pieces = [data_[i : i + 3] for i in range(0, len(data_), 3)]
 
-    def fed(result: T.Any, piece: bytes) -> T.Any =
-        (
-            result.resume(piece)
-            if result `isinstance` S.Partial
-            else S.Done(result.value, result.rest + piece)
-        )
+    def fed(result: T.Any, piece: bytes) -> T.Any = (
+        result.resume(piece)
+        if result `isinstance` S.Partial
+        else S.Done(result.value, result.rest + piece)
+    )
 
     assert reduce(fed, pieces, first) == S.Done([1.0, 2.0], b"rest")
     assert reduce(fed, pieces, first.__fmap__(sum)) == S.Done(3.0, b"rest")
@@ -215,12 +214,11 @@ def test_csv_incremental(n: int, text: T.Any) -> None:
     assert Csv.decode(Row, I.HasHeader(), text) == Right(PEOPLE)
 
 
-def after_header(parser: T.Any, pieces: T.List[T.Any]) -> (T.Any; T.List[T.Any]) =
-    (
-        (parser, pieces)
-        if not parser `isinstance` I.PartialH
-        else after_header(parser.feed(pieces[0]), pieces[1:])
-    )
+def after_header(parser: T.Any, pieces: T.List[T.Any]) -> (T.Any; T.List[T.Any]) = (
+    (parser, pieces)
+    if not parser `isinstance` I.PartialH
+    else after_header(parser.feed(pieces[0]), pieces[1:])
+)
 
 
 @pytest.mark.parametrize("n", [1, 4, 1000])

@@ -181,12 +181,11 @@ _RANGE = _re.compile(
 _ESCAPED = _re.compile(rb'\\(.)|"(")', _re.DOTALL)
 
 
-def _unescaped(quoted: bytes?, plain: bytes?) -> bytes =
-    (
-        plain ?? b""
-        if quoted is None
-        else _ESCAPED.sub(found => found[1] ?? found[2], quoted)
-    )
+def _unescaped(quoted: bytes?, plain: bytes?) -> bytes = (
+    plain ?? b""
+    if quoted is None
+    else _ESCAPED.sub(found => found[1] ?? found[2], quoted)
+)
 
 
 def _bound(

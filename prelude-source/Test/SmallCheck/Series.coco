@@ -416,7 +416,12 @@ genericSeries = series
 
 def _either_of(all_series: Series$[]) -> Series =
     """Taking turns, as xs | (ys | (zs | …))."""
-    reduce((found, s) => s | found, reversed(tuple(all_series)))
+    (
+        all_series
+        |> tuple
+        |> reversed
+        |> reduce$((found, s) => s | found)
+    )
 
 
 def _constructor(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> Series =

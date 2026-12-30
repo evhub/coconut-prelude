@@ -27,11 +27,10 @@ type _Node = T.Tuple[T.Any, ...]?
 def _count(node: _Node) -> int = 0 if node is None else node[0]
 
 
-def _node(k: T.Any, p: T.Any, v: T.Any, left: _Node, right: _Node) -> _Node =
-    (
-        _count(left) + _count(right) + 1, k, p, v, left, right,
-        min([(p, k), *(child[6] for child in (left, right) if child is not None)]),
-    )
+def _node(k: T.Any, p: T.Any, v: T.Any, left: _Node, right: _Node) -> _Node = (
+    _count(left) + _count(right) + 1, k, p, v, left, right,
+    min([(p, k), *(child[6] for child in (left, right) if child is not None)]),
+)
 
 
 def _balanced(k: T.Any, p: T.Any, v: T.Any, left: _Node, right: _Node) -> _Node:
@@ -346,14 +345,13 @@ def atMostView[K, P, V](
         taken = unfold(_next_due$(limit), queue) |> list
 
 
-def _next_due(limit: T.Any, queue: OrdPSQ[T.Any, T.Any, T.Any]) -> T.Any =
-    (
-        ((found.x, rest), rest)
-        if found `isinstance` Just and found.x[1] <= limit
-        else None
-    ) where:
-        found: T.Any = findMin(queue)
-        rest = deleteMin(queue)
+def _next_due(limit: T.Any, queue: OrdPSQ[T.Any, T.Any, T.Any]) -> T.Any = (
+    ((found.x, rest), rest)
+    if found `isinstance` Just and found.x[1] <= limit
+    else None
+) where:
+    found: T.Any = findMin(queue)
+    rest = deleteMin(queue)
 
 
 # Traversals:

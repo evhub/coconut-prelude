@@ -272,8 +272,12 @@ _by_alias: frozendict[str, str] = frozendict(
 )
 
 # (the longest first, since some emojis are the start of others)
-_any_emoji = _re.compile(
-    "|".join(map(_re.escape, sorted(_aliases, key=len, reverse=True)))
+_any_emoji = (
+    _aliases
+    |> sorted$(key=len, reverse=True)
+    |> map$(_re.escape)
+    |> "|".join
+    |> _re.compile
 )
 
 

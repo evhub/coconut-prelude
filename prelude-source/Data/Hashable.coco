@@ -90,12 +90,11 @@ class Hashed[A]:
         self._value = value  # NOQA (setting the fields of a new object)
         self._hash = \hash(value)  # NOQA (setting the fields of a new object)
 
-    def __eq__(self, other: T.Any) -> bool =
-        (
-            other `isinstance` Hashed
-            and self._hash == other._hash
-            and self._value == other._value
-        )
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` Hashed
+        and self._hash == other._hash
+        and self._value == other._value
+    )
 
     def __hash__(self) -> int = self._hash
 

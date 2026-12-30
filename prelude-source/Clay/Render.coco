@@ -257,7 +257,12 @@ def _selector(cfg: Config, s: Selector) -> str =
 
 def _alternatives(s: Selector) -> str[] =
     [x + refined for x in _paths(s.path, bool(refined))] where:
-        refined = "".join(map(_predicate, sorted(s.refinement.unFilter)))
+        refined = (
+            s.refinement.unFilter
+            |> sorted
+            |> map$(_predicate)
+            |> "".join
+        )
 
 
 def _between(sep: str, xs: Selector, ys: Selector) -> str[] = [

@@ -167,12 +167,11 @@ def withCheckedProcessCleanup[R](
     )))
 
 
-def _check_exit(cp: CreateProcess, result: T.Any, code: ExitCode) -> IO[T.Any] =
-    (
-        pure(result)
-        if code `isinstance` ExitSuccess
-        else throwIO(ProcessExitedUnsuccessfully(cp, code))
-    )
+def _check_exit(cp: CreateProcess, result: T.Any, code: ExitCode) -> IO[T.Any] = (
+    pure(result)
+    if code `isinstance` ExitSuccess
+    else throwIO(ProcessExitedUnsuccessfully(cp, code))
+)
 
 
 __all__ = [

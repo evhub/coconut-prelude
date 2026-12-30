@@ -288,7 +288,12 @@ def _barriers(
             steps = list(gradientDescent(walled(steepness), at[1])$[:20])
 
     stages = scan(stage, [2.0**n for n in range(1, 65)], ([xs], xs))
-    return map((ys => (func(ys), ys)), flatten(map(.[0], stages)))
+    return (
+        stages
+        |> map$(.[0])
+        |> flatten
+        |> map$(ys => (func(ys), ys))
+    )
 
 
 case def _wall:

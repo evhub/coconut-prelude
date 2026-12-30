@@ -83,12 +83,11 @@ def test_small_functions():
 
 
 data Point(x: int, y: int):
-    def __formatArg__(self, fmt: FieldFormat) -> str =
-        (
-            formatArg(self.x, fmt) + "," + formatArg(self.y, fmt)
-            if fmt.fmtChar in "dv"
-            else errorBadFormat(fmt.fmtChar)
-        )
+    def __formatArg__(self, fmt: FieldFormat) -> str = (
+        formatArg(self.x, fmt) + "," + formatArg(self.y, fmt)
+        if fmt.fmtChar in "dv"
+        else errorBadFormat(fmt.fmtChar)
+    )
 
 
 def test_printf_fields():

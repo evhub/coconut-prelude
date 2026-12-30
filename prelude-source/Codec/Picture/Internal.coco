@@ -58,7 +58,12 @@ def decoded_array(code: str, contents: bytes, order: str) -> array[T.Any]:
 def interleaved(planes: T.Any$[]) -> bytes:
     """The first byte of each plane, then the second of each, and so on, as they are in an image."""
     given = [plane if plane `isinstance` bytes else bytes(plane) for plane in planes]
-    whole = bytearray(sum(map(len, given)))
+    whole = (
+        given
+        |> map$(len)
+        |> sum
+        |> bytearray
+    )
     consume(
         whole.__setitem__(slice(i, None, len(given)), plane)
         for i, plane in enumerate(given)

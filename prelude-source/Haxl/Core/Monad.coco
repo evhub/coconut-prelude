@@ -733,12 +733,11 @@ def _flatten(todo: T.Any, found: T.Any) -> T.Any$[]:
             return _flatten(rest, found)
 
 
-def _unlinked(linked: T.Any) -> T.Any$[] =
-    (
-        iterate((.[1]), linked)
-        |> takewhile$(bool)
-        |> map$(.[0])
-    )
+def _unlinked(linked: T.Any) -> T.Any$[] = (
+    iterate((.[1]), linked)
+    |> takewhile$(bool)
+    |> map$(.[0])
+)
 
 
 case def mapWriteTree[W]:
@@ -815,11 +814,10 @@ case def _mappedWrites:
         return result
 
 
-def _moveWrites(func: T.Any -> T.Any, old: IORef[T.Any], new: IORef[T.Any]) -> Unit =
-    (
-        () if writes `isinstance` Mempty else modifyRef(new, (. `mappend` func(writes)))
-    ) where:
-        writes = readRef(old)
+def _moveWrites(func: T.Any -> T.Any, old: IORef[T.Any], new: IORef[T.Any]) -> Unit = (
+    () if writes `isinstance` Mempty else modifyRef(new, (. `mappend` func(writes)))
+) where:
+    writes = readRef(old)
 
 
 # Exceptions:

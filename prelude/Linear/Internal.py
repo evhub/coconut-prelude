@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb8f70b2b
+# __coconut_hash__ = 0xde8bbb15
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../prelude-source/Linear/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -57,10 +57,10 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 if TYPE_CHECKING:
-    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -272,256 +272,256 @@ class Vector(Monadic[_coconut_typevar_A_0], FloatingNumber, _coconut.typing.Gene
 
     @_coconut_tco  #118 (line in Coconut source)
     def __indexRep__(self, position: T.Any) -> T.Any:  #118 (line in Coconut source)
-        if (isinstance)(position, E):  #121 (line in Coconut source)
-            return _coconut_tail_call_of(view)(position.el, self)  #120 (line in Coconut source)
-        return self._elements()[self._positions().index(position)]  #122 (line in Coconut source)
+        if (isinstance)(position, E):  #120 (line in Coconut source)
+            return _coconut_tail_call_of(view)(position.el, self)  #119 (line in Coconut source)
+        return self._elements()[self._positions().index(position)]  #121 (line in Coconut source)
 
 
-    @classmethod  #125 (line in Coconut source)
-    @_coconut_tco  #126 (line in Coconut source)
-    def __tabulate__(cls, func: _coconut.typing.Callable[[str], T.Any]) -> T.Any:  #126 (line in Coconut source)
-        return _coconut_tail_call_of(cls._of)(  #126 (line in Coconut source)
-            map(func, cls._positions()))  #127 (line in Coconut source)
+    @classmethod  #124 (line in Coconut source)
+    @_coconut_tco  #125 (line in Coconut source)
+    def __tabulate__(cls, func: _coconut.typing.Callable[[str], T.Any]) -> T.Any:  #125 (line in Coconut source)
+        return _coconut_tail_call_of(cls._of)(  #125 (line in Coconut source)
+            map(func, cls._positions()))  #126 (line in Coconut source)
 
 
-    def _component(self, name: str) -> T.Any:  #130 (line in Coconut source)
-        """The element that _x, _y, _z, or _w is about."""  #131 (line in Coconut source)
-        return self._elements()[self._positions().index(name)]  #132 (line in Coconut source)
+    def _component(self, name: str) -> T.Any:  #129 (line in Coconut source)
+        """The element that _x, _y, _z, or _w is about."""  #130 (line in Coconut source)
+        return self._elements()[self._positions().index(name)]  #131 (line in Coconut source)
 
 
-    @_coconut_tco  #134 (line in Coconut source)
-    def _with_component(self, name: str, x: T.Any) -> T.Any:  #134 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)(  #135 (line in Coconut source)
-            (x if other == name else y  #136 (line in Coconut source)
-            for other, y in zip(self._positions(), self._elements())))  #137 (line in Coconut source)
+    @_coconut_tco  #133 (line in Coconut source)
+    def _with_component(self, name: str, x: T.Any) -> T.Any:  #133 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)(  #134 (line in Coconut source)
+            (x if other == name else y  #135 (line in Coconut source)
+            for other, y in zip(self._positions(), self._elements())))  #136 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #140 (line in Coconut source)
-    def __add__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #140 (line in Coconut source)
-        return _coconut_tail_call_of(self._arithmetic)((_coconut.operator.add), other)  # type: ignore[override]  #140 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #139 (line in Coconut source)
+    def __add__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #139 (line in Coconut source)
+        return _coconut_tail_call_of(self._arithmetic)((_coconut.operator.add), other)  # type: ignore[override]  #139 (line in Coconut source)
 
 
-    @_coconut_tco  #142 (line in Coconut source)
-    def __radd__(self, other: T.Any) -> T.Self:  #142 (line in Coconut source)
-        return _coconut_tail_call_of(self._arithmetic)((_coconut.operator.add), other)  #142 (line in Coconut source)
+    @_coconut_tco  #141 (line in Coconut source)
+    def __radd__(self, other: T.Any) -> T.Self:  #141 (line in Coconut source)
+        return _coconut_tail_call_of(self._arithmetic)((_coconut.operator.add), other)  #141 (line in Coconut source)
 
 
-    @_coconut_tco  #144 (line in Coconut source)
-    def __sub__(self, other: T.Any) -> T.Self:  #144 (line in Coconut source)
-        return _coconut_tail_call_of(self._arithmetic)((_coconut_minus), other)  #144 (line in Coconut source)
+    @_coconut_tco  #143 (line in Coconut source)
+    def __sub__(self, other: T.Any) -> T.Self:  #143 (line in Coconut source)
+        return _coconut_tail_call_of(self._arithmetic)((_coconut_minus), other)  #143 (line in Coconut source)
 
 
-    @_coconut_tco  #146 (line in Coconut source)
-    def __rsub__(self, other: T.Any) -> T.Self:  #146 (line in Coconut source)
-        return _coconut_tail_call_of(self._arithmetic)(  #146 (line in Coconut source)
-            (lambda x, y: y - x), other)  #147 (line in Coconut source)
+    @_coconut_tco  #145 (line in Coconut source)
+    def __rsub__(self, other: T.Any) -> T.Self:  #145 (line in Coconut source)
+        return _coconut_tail_call_of(self._arithmetic)(  #145 (line in Coconut source)
+            (lambda x, y: y - x), other)  #146 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #150 (line in Coconut source)
-    def __mul__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #150 (line in Coconut source)
-        return _coconut_tail_call_of(self._arithmetic)((_coconut.operator.mul), other)  # type: ignore[override]  #150 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #149 (line in Coconut source)
+    def __mul__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #149 (line in Coconut source)
+        return _coconut_tail_call_of(self._arithmetic)((_coconut.operator.mul), other)  # type: ignore[override]  #149 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #152 (line in Coconut source)
-    def __rmul__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #152 (line in Coconut source)
-        return _coconut_tail_call_of(self._arithmetic)((lambda x, y: y * x), other)  # type: ignore[override]  #152 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #151 (line in Coconut source)
+    def __rmul__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #151 (line in Coconut source)
+        return _coconut_tail_call_of(self._arithmetic)((lambda x, y: y * x), other)  # type: ignore[override]  #151 (line in Coconut source)
 
 
-    @_coconut_tco  #154 (line in Coconut source)
-    def __truediv__(self, other: T.Any) -> T.Self:  #154 (line in Coconut source)
-        return _coconut_tail_call_of(self._arithmetic)((_coconut.operator.truediv), other)  #154 (line in Coconut source)
+    @_coconut_tco  #153 (line in Coconut source)
+    def __truediv__(self, other: T.Any) -> T.Self:  #153 (line in Coconut source)
+        return _coconut_tail_call_of(self._arithmetic)((_coconut.operator.truediv), other)  #153 (line in Coconut source)
 
 
-    @_coconut_tco  #156 (line in Coconut source)
-    def __rtruediv__(self, other: T.Any) -> T.Self:  #156 (line in Coconut source)
-        return _coconut_tail_call_of(self._arithmetic)(  #156 (line in Coconut source)
-            (lambda x, y: y / x), other)  #157 (line in Coconut source)
+    @_coconut_tco  #155 (line in Coconut source)
+    def __rtruediv__(self, other: T.Any) -> T.Self:  #155 (line in Coconut source)
+        return _coconut_tail_call_of(self._arithmetic)(  #155 (line in Coconut source)
+            (lambda x, y: y / x), other)  #156 (line in Coconut source)
 
 
-    @_coconut_tco  #160 (line in Coconut source)
-    def __pow__(self, other: T.Any) -> T.Self:  #160 (line in Coconut source)
-        return _coconut_tail_call_of(self._arithmetic)((_coconut.operator.pow), other)  #160 (line in Coconut source)
+    @_coconut_tco  #159 (line in Coconut source)
+    def __pow__(self, other: T.Any) -> T.Self:  #159 (line in Coconut source)
+        return _coconut_tail_call_of(self._arithmetic)((_coconut.operator.pow), other)  #159 (line in Coconut source)
 
 
-    @_coconut_tco  #162 (line in Coconut source)
-    def __rpow__(self, other: T.Any) -> T.Self:  #162 (line in Coconut source)
-        return _coconut_tail_call_of(self._arithmetic)(  #162 (line in Coconut source)
-            (lambda x, y: y**x), other)  #163 (line in Coconut source)
+    @_coconut_tco  #161 (line in Coconut source)
+    def __rpow__(self, other: T.Any) -> T.Self:  #161 (line in Coconut source)
+        return _coconut_tail_call_of(self._arithmetic)(  #161 (line in Coconut source)
+            (lambda x, y: y**x), other)  #162 (line in Coconut source)
 
 
-    @_coconut_tco  #166 (line in Coconut source)
-    def __neg__(self) -> T.Self:  #166 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)((_coconut_minus))  #166 (line in Coconut source)
+    @_coconut_tco  #165 (line in Coconut source)
+    def __neg__(self) -> T.Self:  #165 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)((_coconut_minus))  #165 (line in Coconut source)
 
 
-    def __pos__(self) -> T.Self:  #168 (line in Coconut source)
-        return self  #168 (line in Coconut source)
+    def __pos__(self) -> T.Self:  #167 (line in Coconut source)
+        return self  #167 (line in Coconut source)
 
 
-    @_coconut_tco  #170 (line in Coconut source)
-    def __abs__(self) -> T.Self:  #170 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(abs)  #170 (line in Coconut source)
+    @_coconut_tco  #169 (line in Coconut source)
+    def __abs__(self) -> T.Self:  #169 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(abs)  #169 (line in Coconut source)
 
 
-    @_coconut_tco  #172 (line in Coconut source)
-    def __signum__(self) -> T.Self:  #172 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(signum)  #172 (line in Coconut source)
+    @_coconut_tco  #171 (line in Coconut source)
+    def __signum__(self) -> T.Self:  #171 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(signum)  #171 (line in Coconut source)
 
 
-    @_coconut_tco  #174 (line in Coconut source)
-    def __exp__(self) -> T.Self:  #174 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(exp)  #174 (line in Coconut source)
+    @_coconut_tco  #173 (line in Coconut source)
+    def __exp__(self) -> T.Self:  #173 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(exp)  #173 (line in Coconut source)
 
 
-    @_coconut_tco  #176 (line in Coconut source)
-    def __expm1__(self) -> T.Self:  #176 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(expm1)  #176 (line in Coconut source)
+    @_coconut_tco  #175 (line in Coconut source)
+    def __expm1__(self) -> T.Self:  #175 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(expm1)  #175 (line in Coconut source)
 
 
-    @_coconut_tco  #178 (line in Coconut source)
-    def __log__(self) -> T.Self:  #178 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(log)  #178 (line in Coconut source)
+    @_coconut_tco  #177 (line in Coconut source)
+    def __log__(self) -> T.Self:  #177 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(log)  #177 (line in Coconut source)
 
 
-    @_coconut_tco  #180 (line in Coconut source)
-    def __log1p__(self) -> T.Self:  #180 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(log1p)  #180 (line in Coconut source)
+    @_coconut_tco  #179 (line in Coconut source)
+    def __log1p__(self) -> T.Self:  #179 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(log1p)  #179 (line in Coconut source)
 
 
-    @_coconut_tco  #182 (line in Coconut source)
-    def __sqrt__(self) -> T.Self:  #182 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(sqrt)  #182 (line in Coconut source)
+    @_coconut_tco  #181 (line in Coconut source)
+    def __sqrt__(self) -> T.Self:  #181 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(sqrt)  #181 (line in Coconut source)
 
 
-    @_coconut_tco  #184 (line in Coconut source)
-    def __sin__(self) -> T.Self:  #184 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(sin)  #184 (line in Coconut source)
+    @_coconut_tco  #183 (line in Coconut source)
+    def __sin__(self) -> T.Self:  #183 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(sin)  #183 (line in Coconut source)
 
 
-    @_coconut_tco  #186 (line in Coconut source)
-    def __cos__(self) -> T.Self:  #186 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(cos)  #186 (line in Coconut source)
+    @_coconut_tco  #185 (line in Coconut source)
+    def __cos__(self) -> T.Self:  #185 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(cos)  #185 (line in Coconut source)
 
 
-    @_coconut_tco  #188 (line in Coconut source)
-    def __tan__(self) -> T.Self:  #188 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(tan)  #188 (line in Coconut source)
+    @_coconut_tco  #187 (line in Coconut source)
+    def __tan__(self) -> T.Self:  #187 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(tan)  #187 (line in Coconut source)
 
 
-    @_coconut_tco  #190 (line in Coconut source)
-    def __asin__(self) -> T.Self:  #190 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(asin)  #190 (line in Coconut source)
+    @_coconut_tco  #189 (line in Coconut source)
+    def __asin__(self) -> T.Self:  #189 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(asin)  #189 (line in Coconut source)
 
 
-    @_coconut_tco  #192 (line in Coconut source)
-    def __acos__(self) -> T.Self:  #192 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(acos)  #192 (line in Coconut source)
+    @_coconut_tco  #191 (line in Coconut source)
+    def __acos__(self) -> T.Self:  #191 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(acos)  #191 (line in Coconut source)
 
 
-    @_coconut_tco  #194 (line in Coconut source)
-    def __atan__(self) -> T.Self:  #194 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(atan)  #194 (line in Coconut source)
+    @_coconut_tco  #193 (line in Coconut source)
+    def __atan__(self) -> T.Self:  #193 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(atan)  #193 (line in Coconut source)
 
 
-    @_coconut_tco  #196 (line in Coconut source)
-    def __sinh__(self) -> T.Self:  #196 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(sinh)  #196 (line in Coconut source)
+    @_coconut_tco  #195 (line in Coconut source)
+    def __sinh__(self) -> T.Self:  #195 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(sinh)  #195 (line in Coconut source)
 
 
-    @_coconut_tco  #198 (line in Coconut source)
-    def __cosh__(self) -> T.Self:  #198 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(cosh)  #198 (line in Coconut source)
+    @_coconut_tco  #197 (line in Coconut source)
+    def __cosh__(self) -> T.Self:  #197 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(cosh)  #197 (line in Coconut source)
 
 
-    @_coconut_tco  #200 (line in Coconut source)
-    def __tanh__(self) -> T.Self:  #200 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(tanh)  #200 (line in Coconut source)
+    @_coconut_tco  #199 (line in Coconut source)
+    def __tanh__(self) -> T.Self:  #199 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(tanh)  #199 (line in Coconut source)
 
 
-    @_coconut_tco  #202 (line in Coconut source)
-    def __asinh__(self) -> T.Self:  #202 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(asinh)  #202 (line in Coconut source)
+    @_coconut_tco  #201 (line in Coconut source)
+    def __asinh__(self) -> T.Self:  #201 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(asinh)  #201 (line in Coconut source)
 
 
-    @_coconut_tco  #204 (line in Coconut source)
-    def __acosh__(self) -> T.Self:  #204 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(acosh)  #204 (line in Coconut source)
+    @_coconut_tco  #203 (line in Coconut source)
+    def __acosh__(self) -> T.Self:  #203 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(acosh)  #203 (line in Coconut source)
 
 
-    @_coconut_tco  #206 (line in Coconut source)
-    def __atanh__(self) -> T.Self:  #206 (line in Coconut source)
-        return _coconut_tail_call_of(self._over)(atanh)  #206 (line in Coconut source)
+    @_coconut_tco  #205 (line in Coconut source)
+    def __atanh__(self) -> T.Self:  #205 (line in Coconut source)
+        return _coconut_tail_call_of(self._over)(atanh)  #205 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #206 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #206 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #205 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #205 (line in Coconut source)
 
-@_coconut_tco  #209 (line in Coconut source)
-def component(name: str) -> T.Any:  #209 (line in Coconut source)
-    """The lens of an element, of any vector that has one by that name."""  #210 (line in Coconut source)
-    return _coconut_tail_call_of(lens)(lambda v: v._component(name), lambda v, x: v._with_component(name, x))  #211 (line in Coconut source)
+@_coconut_tco  #208 (line in Coconut source)
+def component(name: str) -> T.Any:  #208 (line in Coconut source)
+    """The lens of an element, of any vector that has one by that name."""  #209 (line in Coconut source)
+    return _coconut_tail_call_of(lens)(lambda v: v._component(name), lambda v, x: v._with_component(name, x))  #210 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(component)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(component)  #208 (line in Coconut source)
 
 
-@_coconut_tco  #214 (line in Coconut source)
-def components(like: T.Any, names: str) -> T.Any:  #214 (line in Coconut source)
-    """The lens of several elements, as a vector of the type like, such as _xz."""  #215 (line in Coconut source)
-    @_coconut_tco  #216 (line in Coconut source)
-    def _coconut_where_get_0(v: T.Any) -> T.Any:  #216 (line in Coconut source)
-        return _coconut_tail_call_of(like._of)((v._component(name) for name in names))  #217 (line in Coconut source)
+@_coconut_tco  #213 (line in Coconut source)
+def components(like: T.Any, names: str) -> T.Any:  #213 (line in Coconut source)
+    """The lens of several elements, as a vector of the type like, such as _xz."""  #214 (line in Coconut source)
+    @_coconut_tco  #215 (line in Coconut source)
+    def _coconut_where_get_0(v: T.Any) -> T.Any:  #215 (line in Coconut source)
+        return _coconut_tail_call_of(like._of)((v._component(name) for name in names))  #216 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_get_0, None, lambda: {"T": lambda: T})  #217 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_get_0, None, lambda: {"T": lambda: T})  #216 (line in Coconut source)
 
 
-    def _coconut_where_put_0(v: T.Any, xs: T.Any) -> T.Any:  #219 (line in Coconut source)
-        if TYPE_CHECKING:  #220 (line in Coconut source)
-            _coconut_lambda_0 = (lambda acc, _coconut_lambda_arg_1: ([(acc._with_component(name, x)) for [name, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #221 (line in Coconut source)
-        else:  #220 (line in Coconut source)
-            @_coconut_tco  #220 (line in Coconut source)
-            @_coconut_match_params('2 acc, _coconut_match_arg_1')  #220 (line in Coconut source)
-            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #220 (line in Coconut source)
-                if TYPE_CHECKING:  #220 (line in Coconut source)
-                    _coconut_match_set_name_acc = _coconut_sentinel  #220 (line in Coconut source)
-                    _coconut_match_set_name_name = _coconut_sentinel  #220 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #220 (line in Coconut source)
-                    acc = _coconut_sentinel  #220 (line in Coconut source)
-                    name = _coconut_sentinel  #220 (line in Coconut source)
-                    x = _coconut_sentinel  #220 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #220 (line in Coconut source)
+    def _coconut_where_put_0(v: T.Any, xs: T.Any) -> T.Any:  #218 (line in Coconut source)
+        if TYPE_CHECKING:  #219 (line in Coconut source)
+            _coconut_lambda_0 = (lambda acc, _coconut_lambda_arg_1: ([(acc._with_component(name, x)) for [name, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #220 (line in Coconut source)
+        else:  #219 (line in Coconut source)
+            @_coconut_tco  #219 (line in Coconut source)
+            @_coconut_match_params('2 acc, _coconut_match_arg_1')  #219 (line in Coconut source)
+            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #219 (line in Coconut source)
+                if TYPE_CHECKING:  #219 (line in Coconut source)
+                    _coconut_match_set_name_acc = _coconut_sentinel  #219 (line in Coconut source)
+                    _coconut_match_set_name_name = _coconut_sentinel  #219 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_sentinel  #219 (line in Coconut source)
+                    acc = _coconut_sentinel  #219 (line in Coconut source)
+                    name = _coconut_sentinel  #219 (line in Coconut source)
+                    x = _coconut_sentinel  #219 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #219 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #220 (line in Coconut source)
-                if not (_coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("acc" not in _coconut_match_kwargs)):  #220 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('def (acc, (name, x))', _coconut_match_args, _coconut_match_kwargs)  #220 (line in Coconut source)
-                _coconut_match_set_name_acc = _coconut_match_args[0]  #220 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #220 (line in Coconut source)
-                if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #220 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('def (acc, (name, x))', _coconut_match_args, _coconut_match_kwargs)  #220 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_match_temp_0[0]  #220 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_0[1]  #220 (line in Coconut source)
-                if _coconut_match_kwargs:  #220 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('def (acc, (name, x))', _coconut_match_args, _coconut_match_kwargs)  #220 (line in Coconut source)
-                acc = _coconut_match_set_name_acc  #220 (line in Coconut source)
-                name = _coconut_match_set_name_name  #220 (line in Coconut source)
-                x = _coconut_match_set_name_x  #220 (line in Coconut source)
-                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #220 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def (acc, (name, x))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #220 (line in Coconut source)
-                return _coconut_tail_call_of(acc._with_component)(name, x)  #221 (line in Coconut source)
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #219 (line in Coconut source)
+                if not (_coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("acc" not in _coconut_match_kwargs)):  #219 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def (acc, (name, x))', _coconut_match_args, _coconut_match_kwargs)  #219 (line in Coconut source)
+                _coconut_match_set_name_acc = _coconut_match_args[0]  #219 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #219 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #219 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def (acc, (name, x))', _coconut_match_args, _coconut_match_kwargs)  #219 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_match_temp_0[0]  #219 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_0[1]  #219 (line in Coconut source)
+                if _coconut_match_kwargs:  #219 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def (acc, (name, x))', _coconut_match_args, _coconut_match_kwargs)  #219 (line in Coconut source)
+                acc = _coconut_match_set_name_acc  #219 (line in Coconut source)
+                name = _coconut_match_set_name_name  #219 (line in Coconut source)
+                x = _coconut_match_set_name_x  #219 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #219 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def (acc, (name, x))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #219 (line in Coconut source)
+                return _coconut_tail_call_of(acc._with_component)(name, x)  #220 (line in Coconut source)
 
-        return reduce(  #220 (line in Coconut source)
-            (((lambda acc, _coconut_lambda_arg_1: ([(acc._with_component(name, x)) for [name, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #221 (line in Coconut source)
-            zip(names, xs._elements()),  #222 (line in Coconut source)
-            v)  #223 (line in Coconut source)
+        return reduce(  #219 (line in Coconut source)
+            (((lambda acc, _coconut_lambda_arg_1: ([(acc._with_component(name, x)) for [name, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #220 (line in Coconut source)
+            zip(names, xs._elements()),  #221 (line in Coconut source)
+            v)  #222 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_put_0, None, lambda: {"T": lambda: T})  #219 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_put_0, None, lambda: {"T": lambda: T})  #218 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(lens)(_coconut_where_get_0, _coconut_where_put_0)  #216 (line in Coconut source)
+    return _coconut_tail_call_of(lens)(_coconut_where_get_0, _coconut_where_put_0)  #215 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(components)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(components)  #213 (line in Coconut source)
 
 
-__all__ = ["E", "Vector", "component", "components"]  #227 (line in Coconut source)
+__all__ = ["E", "Vector", "component", "components"]  #226 (line in Coconut source)

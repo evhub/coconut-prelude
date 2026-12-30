@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa3db1b37
+# __coconut_hash__ = 0x8e2542bb
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../../prelude-source/Network/WebSockets/Connection/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -56,8 +56,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -425,6 +425,9 @@ else:  #186 (line in Coconut source)
                         _coconut_match_set_name_offers = _coconut_match_temp_3[0]  #191 (line in Coconut source)
                         if not _coconut_match_kwargs:  #191 (line in Coconut source)
                             _coconut_match_check_0 = True  #191 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #191 (line in Coconut source)
+                        _coconut_match_check_0 = None  #191 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Right, 'Right', 1, ())  #191 (line in Coconut source)
             if _coconut_match_check_0:  #191 (line in Coconut source)
                 offers = _coconut_match_set_name_offers  #191 (line in Coconut source)
 
@@ -440,6 +443,9 @@ else:  #186 (line in Coconut source)
                         _coconut_match_set_name_err = _coconut_match_temp_5[0]  #192 (line in Coconut source)
                         if not _coconut_match_kwargs:  #192 (line in Coconut source)
                             _coconut_match_check_0 = True  #192 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  #192 (line in Coconut source)
+                        _coconut_match_check_0 = None  #192 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_4, Left, 'Left', 1, ())  #192 (line in Coconut source)
             if _coconut_match_check_0:  #192 (line in Coconut source)
                 request = _coconut_match_set_name_request  #192 (line in Coconut source)
                 err = _coconut_match_set_name_err  #192 (line in Coconut source)
@@ -449,8 +455,8 @@ else:  #186 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #186 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _requested', _coconut_match_args, _coconut_match_kwargs)  #186 (line in Coconut source)
+        if not _coconut_match_check_0:  #186 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _requested', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #186 (line in Coconut source)
 
 
 
@@ -532,6 +538,9 @@ else:  #237 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_7[0]  #239 (line in Coconut source)
                         if not _coconut_match_kwargs:  #239 (line in Coconut source)
                             _coconut_match_check_1 = True  #239 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_7 is None:  #239 (line in Coconut source)
+                        _coconut_match_check_1 = None  #239 (line in Coconut source)
+                        _coconut_match_left_out_1 = (_coconut_match_temp_6, Right, 'Right', 1, ())  #239 (line in Coconut source)
             if _coconut_match_check_1:  #239 (line in Coconut source)
                 x = _coconut_match_set_name_x  #239 (line in Coconut source)
 
@@ -546,6 +555,9 @@ else:  #237 (line in Coconut source)
                         _coconut_match_set_name_err = _coconut_match_temp_9[0]  #240 (line in Coconut source)
                         if not _coconut_match_kwargs:  #240 (line in Coconut source)
                             _coconut_match_check_1 = True  #240 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_9 is None:  #240 (line in Coconut source)
+                        _coconut_match_check_1 = None  #240 (line in Coconut source)
+                        _coconut_match_left_out_1 = (_coconut_match_temp_8, Left, 'Left', 1, ())  #240 (line in Coconut source)
             if _coconut_match_check_1:  #240 (line in Coconut source)
                 err = _coconut_match_set_name_err  #240 (line in Coconut source)
 
@@ -553,8 +565,8 @@ else:  #237 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #237 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _or_throw[A]', _coconut_match_args, _coconut_match_kwargs)  #237 (line in Coconut source)
+        if not _coconut_match_check_1:  #237 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _or_throw[A]', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_1 is None and _coconut_match_left_out_1)  #237 (line in Coconut source)
 
 
 
@@ -648,6 +660,9 @@ else:  #260 (line in Coconut source)
                         _coconut_match_set_name_extension = _coconut_match_temp_13[0]  #265 (line in Coconut source)
                         if not _coconut_match_kwargs:  #265 (line in Coconut source)
                             _coconut_match_check_2 = True  #265 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_13 is None:  #265 (line in Coconut source)
+                        _coconut_match_check_2 = None  #265 (line in Coconut source)
+                        _coconut_match_left_out_2 = (_coconut_match_temp_12, Right, 'Right', 1, ())  #265 (line in Coconut source)
             if _coconut_match_check_2:  #265 (line in Coconut source)
                 extension = _coconut_match_set_name_extension  #265 (line in Coconut source)
 
@@ -663,6 +678,9 @@ else:  #260 (line in Coconut source)
                         _coconut_match_set_name_err = _coconut_match_temp_15[0]  #266 (line in Coconut source)
                         if not _coconut_match_kwargs:  #266 (line in Coconut source)
                             _coconut_match_check_2 = True  #266 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_15 is None:  #266 (line in Coconut source)
+                        _coconut_match_check_2 = None  #266 (line in Coconut source)
+                        _coconut_match_left_out_2 = (_coconut_match_temp_14, Left, 'Left', 1, ())  #266 (line in Coconut source)
             if _coconut_match_check_2:  #266 (line in Coconut source)
                 pending = _coconut_match_set_name_pending  #266 (line in Coconut source)
                 err = _coconut_match_set_name_err  #266 (line in Coconut source)
@@ -672,8 +690,8 @@ else:  #260 (line in Coconut source)
 
 
 
-        if _coconut_match_check_2 is False:  #260 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _agreed_or_reject', _coconut_match_args, _coconut_match_kwargs)  #260 (line in Coconut source)
+        if not _coconut_match_check_2:  #260 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _agreed_or_reject', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_2 is None and _coconut_match_left_out_2)  #260 (line in Coconut source)
 
 
 
@@ -817,6 +835,9 @@ else:  #329 (line in Coconut source)
                         _coconut_match_set_name_message = _coconut_match_temp_17[0]  #331 (line in Coconut source)
                         if not _coconut_match_kwargs:  #331 (line in Coconut source)
                             _coconut_match_check_3 = True  #331 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_17 is None:  #331 (line in Coconut source)
+                        _coconut_match_check_3 = None  #331 (line in Coconut source)
+                        _coconut_match_left_out_3 = (_coconut_match_temp_16, Data, 'Data', 4, ())  #331 (line in Coconut source)
             if _coconut_match_check_3:  #331 (line in Coconut source)
                 message = _coconut_match_set_name_message  #331 (line in Coconut source)
 
@@ -832,6 +853,9 @@ else:  #329 (line in Coconut source)
                         _coconut_match_set_name_message = _coconut_match_temp_19[0]  #332 (line in Coconut source)
                         if not _coconut_match_kwargs:  #332 (line in Coconut source)
                             _coconut_match_check_3 = True  #332 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_19 is None:  #332 (line in Coconut source)
+                        _coconut_match_check_3 = None  #332 (line in Coconut source)
+                        _coconut_match_left_out_3 = (_coconut_match_temp_18, Control, 'Control', 1, ())  #332 (line in Coconut source)
             if _coconut_match_check_3:  #332 (line in Coconut source)
                 connection = _coconut_match_set_name_connection  #332 (line in Coconut source)
                 message = _coconut_match_set_name_message  #332 (line in Coconut source)
@@ -840,8 +864,8 @@ else:  #329 (line in Coconut source)
 
 
 
-        if _coconut_match_check_3 is False:  #329 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _on_message', _coconut_match_args, _coconut_match_kwargs)  #329 (line in Coconut source)
+        if not _coconut_match_check_3:  #329 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _on_message', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_3 is None and _coconut_match_left_out_3)  #329 (line in Coconut source)
 
 
 
@@ -857,7 +881,7 @@ if TYPE_CHECKING:  #335 (line in Coconut source)
                 _coconut.match_must_be_total(message)  #335 (line in Coconut source)
         _coconut_case_fields_8 = _coconut_match_fields(None, Close, 'Close', 2)  # type: _coconut_matched_fields  #337 (line in Coconut source)
         _coconut_case_fields_9 = _coconut_match_fields(None, Pong, 'Pong', 1)  # type: _coconut_matched_fields  #342 (line in Coconut source)
-        _coconut_case_fields_10 = _coconut_match_fields(None, Ping, 'Ping', 1)  # type: _coconut_matched_fields  #348 (line in Coconut source)
+        _coconut_case_fields_10 = _coconut_match_fields(None, Ping, 'Ping', 1)  # type: _coconut_matched_fields  #347 (line in Coconut source)
         if _coconut.isinstance(message, Close):  #337 (line in Coconut source)
             code = _coconut.data_fields_tuple(_coconut.fields_of(Close)(message))[0]  #337 (line in Coconut source)
             reason = _coconut.data_fields_tuple(_coconut.fields_of(Close)(message))[1]  #337 (line in Coconut source)
@@ -867,15 +891,14 @@ if TYPE_CHECKING:  #335 (line in Coconut source)
                 when(not sent, send(connection, Control(_coconut_case_message_2))),  #339 (line in Coconut source)
                 throwIO(CloseRequest(code, reason))))))  #340 (line in Coconut source)
         if _coconut.isinstance(message, Pong):  #342 (line in Coconut source)
-            return (  #343 (line in Coconut source)
-                (seqM)(  #346 (line in Coconut source)
-                (seqM)(  #345 (line in Coconut source)
-                tryPutMVar(connection.connectionHeartbeat, ()),  #344 (line in Coconut source)
-                connection.connectionOptions.connectionOnPong),  #345 (line in Coconut source)
-                receiveDataMessage(connection)))  #346 (line in Coconut source)
-        if _coconut.isinstance(message, Ping):  #348 (line in Coconut source)
-            payload = _coconut.data_fields_tuple(_coconut.fields_of(Ping)(message))[0]  #348 (line in Coconut source)
-            return (seqM)(send(connection, Control(Pong(payload))), receiveDataMessage(connection))  #349 (line in Coconut source)
+            return ((seqM)(  #345 (line in Coconut source)
+                (seqM)(  #344 (line in Coconut source)
+                tryPutMVar(connection.connectionHeartbeat, ()),  #343 (line in Coconut source)
+                connection.connectionOptions.connectionOnPong),  #344 (line in Coconut source)
+                receiveDataMessage(connection)))  #345 (line in Coconut source)
+        if _coconut.isinstance(message, Ping):  #347 (line in Coconut source)
+            payload = _coconut.data_fields_tuple(_coconut.fields_of(Ping)(message))[0]  #347 (line in Coconut source)
+            return (seqM)(send(connection, Control(Pong(payload))), receiveDataMessage(connection))  #348 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #335 (line in Coconut source)
@@ -903,6 +926,9 @@ else:  #335 (line in Coconut source)
                         _coconut_match_set_name_reason = _coconut_match_temp_22[1]  #337 (line in Coconut source)
                         if not _coconut_match_kwargs:  #337 (line in Coconut source)
                             _coconut_match_check_4 = True  #337 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_22 is None:  #337 (line in Coconut source)
+                        _coconut_match_check_4 = None  #337 (line in Coconut source)
+                        _coconut_match_left_out_4 = (_coconut_match_temp_21, Close, 'Close', 2, ())  #337 (line in Coconut source)
             if _coconut_match_check_4:  #337 (line in Coconut source)
                 connection = _coconut_match_set_name_connection  #337 (line in Coconut source)
                 message = _coconut_match_set_name_message  #337 (line in Coconut source)
@@ -924,338 +950,350 @@ else:  #335 (line in Coconut source)
                     if _coconut_match_temp_24 is not None:  #342 (line in Coconut source)
                         if not _coconut_match_kwargs:  #342 (line in Coconut source)
                             _coconut_match_check_4 = True  #342 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_24 is None:  #342 (line in Coconut source)
+                        _coconut_match_check_4 = None  #342 (line in Coconut source)
+                        _coconut_match_left_out_4 = (_coconut_match_temp_23, Pong, 'Pong', 1, ())  #342 (line in Coconut source)
             if _coconut_match_check_4:  #342 (line in Coconut source)
                 connection = _coconut_match_set_name_connection  #342 (line in Coconut source)
 
-                return _coconut_tail_call_of((seqM))(  #346 (line in Coconut source)
-                    (seqM)(  #345 (line in Coconut source)
-                    tryPutMVar(connection.connectionHeartbeat, ()),  #344 (line in Coconut source)
-                    connection.connectionOptions.connectionOnPong),  #345 (line in Coconut source)
-                    receiveDataMessage(connection))  #346 (line in Coconut source)
+                return _coconut_tail_call_of((seqM))(  #345 (line in Coconut source)
+                    (seqM)(  #344 (line in Coconut source)
+                    tryPutMVar(connection.connectionHeartbeat, ()),  #343 (line in Coconut source)
+                    connection.connectionOptions.connectionOnPong),  #344 (line in Coconut source)
+                    receiveDataMessage(connection))  #345 (line in Coconut source)
 
-        if not _coconut_match_check_4:  #348 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #348 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("connection" not in _coconut_match_kwargs):  #348 (line in Coconut source)
-                _coconut_match_set_name_connection = _coconut_match_args[0]  #348 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_match_args[1]  #348 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_25, Ping):  #348 (line in Coconut source)
-                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, Ping, 'Ping', 1)  # type: _coconut_matched_fields  #348 (line in Coconut source)
-                    if _coconut_match_temp_26 is not None:  #348 (line in Coconut source)
-                        _coconut_match_set_name_payload = _coconut_match_temp_26[0]  #348 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #348 (line in Coconut source)
-                            _coconut_match_check_4 = True  #348 (line in Coconut source)
-            if _coconut_match_check_4:  #348 (line in Coconut source)
-                connection = _coconut_match_set_name_connection  #348 (line in Coconut source)
-                payload = _coconut_match_set_name_payload  #348 (line in Coconut source)
+        if not _coconut_match_check_4:  #347 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #347 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("connection" not in _coconut_match_kwargs):  #347 (line in Coconut source)
+                _coconut_match_set_name_connection = _coconut_match_args[0]  #347 (line in Coconut source)
+                _coconut_match_temp_25 = _coconut_match_args[1]  #347 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_25, Ping):  #347 (line in Coconut source)
+                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, Ping, 'Ping', 1)  # type: _coconut_matched_fields  #347 (line in Coconut source)
+                    if _coconut_match_temp_26 is not None:  #347 (line in Coconut source)
+                        _coconut_match_set_name_payload = _coconut_match_temp_26[0]  #347 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #347 (line in Coconut source)
+                            _coconut_match_check_4 = True  #347 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_26 is None:  #347 (line in Coconut source)
+                        _coconut_match_check_4 = None  #347 (line in Coconut source)
+                        _coconut_match_left_out_4 = (_coconut_match_temp_25, Ping, 'Ping', 1, ())  #347 (line in Coconut source)
+            if _coconut_match_check_4:  #347 (line in Coconut source)
+                connection = _coconut_match_set_name_connection  #347 (line in Coconut source)
+                payload = _coconut_match_set_name_payload  #347 (line in Coconut source)
 
-                return _coconut_tail_call_of((seqM))(send(connection, Control(Pong(payload))), receiveDataMessage(connection))  #349 (line in Coconut source)
-
-
-
-        if _coconut_match_check_4 is False:  #335 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _on_control', _coconut_match_args, _coconut_match_kwargs)  #335 (line in Coconut source)
+                return _coconut_tail_call_of((seqM))(send(connection, Control(Pong(payload))), receiveDataMessage(connection))  #348 (line in Coconut source)
 
 
 
+        if not _coconut_match_check_4:  #335 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _on_control', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_4 is None and _coconut_match_left_out_4)  #335 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #352 (line in Coconut source)
 
-@_coconut_tco  #357 (line in Coconut source)
-def receiveData(tp: type[_coconut_typevar_A_1], connection: Connection) -> IO[_coconut_typevar_A_1]:  #352 (line in Coconut source)
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #351 (line in Coconut source)
+
+@_coconut_tco  #356 (line in Coconut source)
+def receiveData(tp: type[_coconut_typevar_A_1], connection: Connection) -> IO[_coconut_typevar_A_1]:  #351 (line in Coconut source)
     """
     receiveData :: WebSocketsData a => Connection -> IO a
     -- given the type to receive: str, bytes, or one of your own (see
     --  Network.WebSockets.Types)
-    """  #357 (line in Coconut source)
-    return _coconut_tail_call_of(receiveDataMessage(connection).__bind__)(  #358 (line in Coconut source)
-        lambda message: IO(lambda: fromDataMessage(tp, message)))  #359 (line in Coconut source)
+    """  #356 (line in Coconut source)
+    return _coconut_tail_call_of(receiveDataMessage(connection).__bind__)(  #357 (line in Coconut source)
+        lambda message: IO(lambda: fromDataMessage(tp, message)))  #358 (line in Coconut source)
 
 
 # Sending:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(receiveData)  #352 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(receiveData)  #351 (line in Coconut source)
 
 
-@_coconut_tco  #366 (line in Coconut source)
-def send(connection: Connection, message: Message) -> IO[Unit]:  #366 (line in Coconut source)
+@_coconut_tco  #365 (line in Coconut source)
+def send(connection: Connection, message: Message) -> IO[Unit]:  #365 (line in Coconut source)
     """
     send :: Connection -> Message -> IO ()
-    """  #369 (line in Coconut source)
-    return _coconut_tail_call_of(_send_all)(connection, [message,])  #370 (line in Coconut source)
+    """  #368 (line in Coconut source)
+    return _coconut_tail_call_of(_send_all)(connection, [message,])  #369 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(send)  #366 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(send)  #365 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #373 (line in Coconut source)
-    def _is_close(message: Message) -> bool:  #373 (line in Coconut source)
+if TYPE_CHECKING:  #372 (line in Coconut source)
+    def _is_close(message: Message) -> bool:  #372 (line in Coconut source)
 
-        _coconut_case_fields_11 = _coconut_match_fields(None, Control, 'Control', 1)  # type: _coconut_matched_fields  #375 (line in Coconut source)
-        _coconut_case_fields_12 = _coconut_match_fields(None, Close, 'Close', 2)  # type: _coconut_matched_fields  #375 (line in Coconut source)
-        if _coconut.isinstance(message, Control) and _coconut.bool():  #375 (line in Coconut source)
-            _coconut_case_item_0 = _coconut.data_fields_tuple(_coconut.fields_of(Control)(message))[0]  #375 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, Close)  #375 (line in Coconut source)
-            return True  #375 (line in Coconut source)
-        return False  #376 (line in Coconut source)
+        _coconut_case_fields_11 = _coconut_match_fields(None, Control, 'Control', 1)  # type: _coconut_matched_fields  #374 (line in Coconut source)
+        _coconut_case_fields_12 = _coconut_match_fields(None, Close, 'Close', 2)  # type: _coconut_matched_fields  #374 (line in Coconut source)
+        if _coconut.isinstance(message, Control) and _coconut.bool():  #374 (line in Coconut source)
+            _coconut_case_item_0 = _coconut.data_fields_tuple(_coconut.fields_of(Control)(message))[0]  #374 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, Close)  #374 (line in Coconut source)
+            return True  #374 (line in Coconut source)
+        return False  #375 (line in Coconut source)
 
 
-else:  #373 (line in Coconut source)
-    @_coconut_match_params('1 message', {"message": 'Message', "return": 'bool'})  #373 (line in Coconut source)
-    def _is_close(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #373 (line in Coconut source)
+else:  #372 (line in Coconut source)
+    @_coconut_match_params('1 message', {"message": 'Message', "return": 'bool'})  #372 (line in Coconut source)
+    def _is_close(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #372 (line in Coconut source)
 
-        _coconut_match_check_5 = False  # type: _coconut.bool  #373 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #373 (line in Coconut source)
+        _coconut_match_check_5 = False  # type: _coconut.bool  #372 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #372 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #373 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #372 (line in Coconut source)
+        if not _coconut_match_check_5:  #374 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #374 (line in Coconut source)
+                _coconut_match_temp_27 = _coconut_match_args[0]  #374 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_27, Control):  #374 (line in Coconut source)
+                    _coconut_match_temp_28 = _coconut_match_fields(_coconut_match_temp_27, Control, 'Control', 1)  # type: _coconut_matched_fields  #374 (line in Coconut source)
+                    if _coconut_match_temp_28 is not None:  #374 (line in Coconut source)
+                        _coconut_match_temp_29 = _coconut_match_temp_28[0]  #374 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_29, Close):  #374 (line in Coconut source)
+                            _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_29, Close, 'Close', 2)  # type: _coconut_matched_fields  #374 (line in Coconut source)
+                            if _coconut_match_temp_30 is not None:  #374 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #374 (line in Coconut source)
+                                    _coconut_match_check_5 = True  #374 (line in Coconut source)
+                            elif not TYPE_CHECKING and _coconut_match_temp_30 is None:  #374 (line in Coconut source)
+                                _coconut_match_check_5 = None  #374 (line in Coconut source)
+                                _coconut_match_left_out_5 = (_coconut_match_temp_29, Close, 'Close', 2, ())  #374 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_28 is None:  #374 (line in Coconut source)
+                        _coconut_match_check_5 = None  #374 (line in Coconut source)
+                        _coconut_match_left_out_5 = (_coconut_match_temp_27, Control, 'Control', 1, ())  #374 (line in Coconut source)
+            if _coconut_match_check_5:  #374 (line in Coconut source)
+
+                return True  #374 (line in Coconut source)
+
         if not _coconut_match_check_5:  #375 (line in Coconut source)
             if _coconut_match_args_len == 1:  #375 (line in Coconut source)
-                _coconut_match_temp_27 = _coconut_match_args[0]  #375 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_27, Control):  #375 (line in Coconut source)
-                    _coconut_match_temp_28 = _coconut_match_fields(_coconut_match_temp_27, Control, 'Control', 1)  # type: _coconut_matched_fields  #375 (line in Coconut source)
-                    if _coconut_match_temp_28 is not None:  #375 (line in Coconut source)
-                        _coconut_match_temp_29 = _coconut_match_temp_28[0]  #375 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_29, Close):  #375 (line in Coconut source)
-                            _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_29, Close, 'Close', 2)  # type: _coconut_matched_fields  #375 (line in Coconut source)
-                            if _coconut_match_temp_30 is not None:  #375 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #375 (line in Coconut source)
-                                    _coconut_match_check_5 = True  #375 (line in Coconut source)
+                if not _coconut_match_kwargs:  #375 (line in Coconut source)
+                    _coconut_match_check_5 = True  #375 (line in Coconut source)
             if _coconut_match_check_5:  #375 (line in Coconut source)
 
-                return True  #375 (line in Coconut source)
-
-        if not _coconut_match_check_5:  #376 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #376 (line in Coconut source)
-                if not _coconut_match_kwargs:  #376 (line in Coconut source)
-                    _coconut_match_check_5 = True  #376 (line in Coconut source)
-            if _coconut_match_check_5:  #376 (line in Coconut source)
-
-                return False  #376 (line in Coconut source)
+                return False  #375 (line in Coconut source)
 
 
 
-        if _coconut_match_check_5 is False:  #373 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _is_close', _coconut_match_args, _coconut_match_kwargs)  #373 (line in Coconut source)
+        if not _coconut_match_check_5:  #372 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _is_close', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_5 is None and _coconut_match_left_out_5)  #372 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #379 (line in Coconut source)
-def _send_all(connection: Connection, messages: _coconut.typing.Sequence[Message]) -> IO[Unit]:  #379 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(when(  #380 (line in Coconut source)
-            any(map(_is_close, messages)),  #382 (line in Coconut source)
-            writeIORef(connection.connectionSentClose, True)),  #383 (line in Coconut source)
-        when(bool(messages), connection.connectionWrite(messages)))  #385 (line in Coconut source)
+@_coconut_tco  #378 (line in Coconut source)
+def _send_all(connection: Connection, messages: _coconut.typing.Sequence[Message]) -> IO[Unit]:  #378 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(when(  #383 (line in Coconut source)
+            any(map(_is_close, messages)),  #380 (line in Coconut source)
+            writeIORef(connection.connectionSentClose, True)),  #381 (line in Coconut source)
+        when(bool(messages), connection.connectionWrite(messages)))  #383 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_send_all)  #379 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_send_all)  #378 (line in Coconut source)
 
 
-@_coconut_tco  #389 (line in Coconut source)
-def sendDataMessage(connection: Connection, message: DataMessage) -> IO[Unit]:  #389 (line in Coconut source)
+@_coconut_tco  #387 (line in Coconut source)
+def sendDataMessage(connection: Connection, message: DataMessage) -> IO[Unit]:  #387 (line in Coconut source)
     """
     sendDataMessage :: Connection -> DataMessage -> IO ()
-    """  #392 (line in Coconut source)
-    return _coconut_tail_call_of(sendDataMessages)(connection, [message,])  #393 (line in Coconut source)
+    """  #390 (line in Coconut source)
+    return _coconut_tail_call_of(sendDataMessages)(connection, [message,])  #391 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendDataMessage)  #389 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendDataMessage)  #387 (line in Coconut source)
 
 
-@_coconut_tco  #396 (line in Coconut source)
-def sendDataMessages(connection: Connection, messages: _coconut.typing.Iterable[DataMessage]) -> IO[Unit]:  #396 (line in Coconut source)
+@_coconut_tco  #394 (line in Coconut source)
+def sendDataMessages(connection: Connection, messages: _coconut.typing.Iterable[DataMessage]) -> IO[Unit]:  #394 (line in Coconut source)
     """
     sendDataMessages :: Connection -> [DataMessage] -> IO ()
     -- sends several at once, which takes fewer packets
-    """  #400 (line in Coconut source)
-    return _coconut_tail_call_of(_send_all)(connection, [Data(message) for message in messages])  #401 (line in Coconut source)
+    """  #398 (line in Coconut source)
+    return _coconut_tail_call_of(_send_all)(connection, [Data(message) for message in messages])  #399 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendDataMessages)  #396 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendDataMessages)  #394 (line in Coconut source)
 
 
-@_coconut_tco  #404 (line in Coconut source)
-def sendTextData(connection: Connection, x: T.Any) -> IO[Unit]:  #404 (line in Coconut source)
+@_coconut_tco  #402 (line in Coconut source)
+def sendTextData(connection: Connection, x: T.Any) -> IO[Unit]:  #402 (line in Coconut source)
     """
     sendTextData :: WebSocketsData a => Connection -> a -> IO ()
     -- sends a str, or bytes that are UTF-8
-    """  #408 (line in Coconut source)
-    return _coconut_tail_call_of(sendTextDatas)(connection, [x,])  #409 (line in Coconut source)
+    """  #406 (line in Coconut source)
+    return _coconut_tail_call_of(sendTextDatas)(connection, [x,])  #407 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendTextData)  #404 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendTextData)  #402 (line in Coconut source)
 
 
-@_coconut_tco  #412 (line in Coconut source)
-def sendTextDatas(connection: Connection, xs: _coconut.typing.Iterable[T.Any]) -> IO[Unit]:  #412 (line in Coconut source)
+@_coconut_tco  #410 (line in Coconut source)
+def sendTextDatas(connection: Connection, xs: _coconut.typing.Iterable[T.Any]) -> IO[Unit]:  #410 (line in Coconut source)
     """
     sendTextDatas :: WebSocketsData a => Connection -> [a] -> IO ()
-    """  #415 (line in Coconut source)
-    return _coconut_tail_call_of(sendDataMessages)(connection, map(_coconut_base_compose(toLazyByteString, (Text, 0, False)), xs))  #416 (line in Coconut source)
+    """  #413 (line in Coconut source)
+    return _coconut_tail_call_of(sendDataMessages)(connection, map(_coconut_base_compose(toLazyByteString, (Text, 0, False)), xs))  #414 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendTextDatas)  #412 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendTextDatas)  #410 (line in Coconut source)
 
 
-@_coconut_tco  #419 (line in Coconut source)
-def sendBinaryData(connection: Connection, x: T.Any) -> IO[Unit]:  #419 (line in Coconut source)
+@_coconut_tco  #417 (line in Coconut source)
+def sendBinaryData(connection: Connection, x: T.Any) -> IO[Unit]:  #417 (line in Coconut source)
     """
     sendBinaryData :: WebSocketsData a => Connection -> a -> IO ()
-    """  #422 (line in Coconut source)
-    return _coconut_tail_call_of(sendBinaryDatas)(connection, [x,])  #423 (line in Coconut source)
+    """  #420 (line in Coconut source)
+    return _coconut_tail_call_of(sendBinaryDatas)(connection, [x,])  #421 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendBinaryData)  #419 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendBinaryData)  #417 (line in Coconut source)
 
 
-@_coconut_tco  #426 (line in Coconut source)
-def sendBinaryDatas(connection: Connection, xs: _coconut.typing.Iterable[T.Any]) -> IO[Unit]:  #426 (line in Coconut source)
+@_coconut_tco  #424 (line in Coconut source)
+def sendBinaryDatas(connection: Connection, xs: _coconut.typing.Iterable[T.Any]) -> IO[Unit]:  #424 (line in Coconut source)
     """
     sendBinaryDatas :: WebSocketsData a => Connection -> [a] -> IO ()
-    """  #429 (line in Coconut source)
-    return _coconut_tail_call_of(sendDataMessages)(connection, map(_coconut_base_compose(toLazyByteString, (Binary, 0, False)), xs))  #430 (line in Coconut source)
+    """  #427 (line in Coconut source)
+    return _coconut_tail_call_of(sendDataMessages)(connection, map(_coconut_base_compose(toLazyByteString, (Binary, 0, False)), xs))  #428 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendBinaryDatas)  #426 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendBinaryDatas)  #424 (line in Coconut source)
 
 
-@_coconut_tco  #433 (line in Coconut source)
-def sendClose(connection: Connection, x: T.Any) -> IO[Unit]:  #433 (line in Coconut source)
+@_coconut_tco  #431 (line in Coconut source)
+def sendClose(connection: Connection, x: T.Any) -> IO[Unit]:  #431 (line in Coconut source)
     """
     sendClose :: WebSocketsData a => Connection -> a -> IO ()
     -- asks the other side to close the connection, for a reason. Go on
     --  receiving until there's a CloseRequest, which is the answer.
-    """  #438 (line in Coconut source)
-    return _coconut_tail_call_of(sendCloseCode)(connection, 1000, x)  #439 (line in Coconut source)
+    """  #436 (line in Coconut source)
+    return _coconut_tail_call_of(sendCloseCode)(connection, 1000, x)  #437 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendClose)  #433 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendClose)  #431 (line in Coconut source)
 
 
-@_coconut_tco  #442 (line in Coconut source)
-def sendCloseCode(connection: Connection, code: int, x: T.Any) -> IO[Unit]:  #442 (line in Coconut source)
+@_coconut_tco  #440 (line in Coconut source)
+def sendCloseCode(connection: Connection, code: int, x: T.Any) -> IO[Unit]:  #440 (line in Coconut source)
     """
     sendCloseCode :: WebSocketsData a => Connection -> Word16 -> a -> IO ()
-    """  #445 (line in Coconut source)
-    return _coconut_tail_call_of(send)(connection, Control(Close(code, toLazyByteString(x))))  #446 (line in Coconut source)
+    """  #443 (line in Coconut source)
+    return _coconut_tail_call_of(send)(connection, Control(Close(code, toLazyByteString(x))))  #444 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendCloseCode)  #442 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendCloseCode)  #440 (line in Coconut source)
 
 
-@_coconut_tco  #449 (line in Coconut source)
-def sendPing(connection: Connection, x: T.Any) -> IO[Unit]:  #449 (line in Coconut source)
+@_coconut_tco  #447 (line in Coconut source)
+def sendPing(connection: Connection, x: T.Any) -> IO[Unit]:  #447 (line in Coconut source)
     """
     sendPing :: WebSocketsData a => Connection -> a -> IO ()
-    """  #452 (line in Coconut source)
-    return _coconut_tail_call_of(send)(connection, Control(Ping(toLazyByteString(x))))  #453 (line in Coconut source)
+    """  #450 (line in Coconut source)
+    return _coconut_tail_call_of(send)(connection, Control(Ping(toLazyByteString(x))))  #451 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendPing)  #449 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendPing)  #447 (line in Coconut source)
 
 
-@_coconut_tco  #456 (line in Coconut source)
-def sendPong(connection: Connection, x: T.Any) -> IO[Unit]:  #456 (line in Coconut source)
+@_coconut_tco  #454 (line in Coconut source)
+def sendPong(connection: Connection, x: T.Any) -> IO[Unit]:  #454 (line in Coconut source)
     """
     sendPong :: WebSocketsData a => Connection -> a -> IO ()
-    """  #459 (line in Coconut source)
-    return _coconut_tail_call_of(send)(connection, Control(Pong(toLazyByteString(x))))  #460 (line in Coconut source)
+    """  #457 (line in Coconut source)
+    return _coconut_tail_call_of(send)(connection, Control(Pong(toLazyByteString(x))))  #458 (line in Coconut source)
 
 
 # Pings, which keep whatever's between the two sides from closing a connection that's quiet:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendPong)  #456 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sendPong)  #454 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #466 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #464 (line in Coconut source)
 
-@_coconut_tco  #476 (line in Coconut source)
-def withPingThread(  #466 (line in Coconut source)
-    connection: Connection,  #467 (line in Coconut source)
-    seconds: int,  #468 (line in Coconut source)
-    action: IO[T.Any],  #469 (line in Coconut source)
-    app: IO[_coconut_typevar_A_2]  #470 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_2]:  #471 (line in Coconut source)
+@_coconut_tco  #474 (line in Coconut source)
+def withPingThread(  #464 (line in Coconut source)
+    connection: Connection,  #465 (line in Coconut source)
+    seconds: int,  #466 (line in Coconut source)
+    action: IO[T.Any],  #467 (line in Coconut source)
+    app: IO[_coconut_typevar_A_2]  #468 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_2]:  #469 (line in Coconut source)
     """
     withPingThread :: Connection -> Int -> IO () -> IO a -> IO a
     -- sends a ping every so many seconds, and does the action after each,
     --  for as long as the application runs
-    """  #476 (line in Coconut source)
-    return _coconut_tail_call_of(withAsync)(pingThread(connection, seconds, action), const(app))  #477 (line in Coconut source)
+    """  #474 (line in Coconut source)
+    return _coconut_tail_call_of(withAsync)(pingThread(connection, seconds, action), const(app))  #475 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withPingThread)  #466 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withPingThread)  #464 (line in Coconut source)
 
 
-@_coconut_tco  #480 (line in Coconut source)
-def forkPingThread(connection: Connection, seconds: int) -> IO[Unit]:  #480 (line in Coconut source)
+@_coconut_tco  #478 (line in Coconut source)
+def forkPingThread(connection: Connection, seconds: int) -> IO[Unit]:  #478 (line in Coconut source)
     """
     forkPingThread :: Connection -> Int -> IO ()
     -- until the connection closes; withPingThread is better at stopping
-    """  #484 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(forkIO(pingThread(connection, seconds, IO.__pure__(()))), IO.__pure__(()))  #485 (line in Coconut source)
+    """  #482 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(forkIO(pingThread(connection, seconds, IO.__pure__(()))), IO.__pure__(()))  #483 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkPingThread)  #480 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkPingThread)  #478 (line in Coconut source)
 
 
-@_coconut_tco  #488 (line in Coconut source)
-def pingThread(connection: Connection, seconds: int, action: IO[T.Any]) -> IO[Unit]:  #488 (line in Coconut source)
+@_coconut_tco  #486 (line in Coconut source)
+def pingThread(connection: Connection, seconds: int, action: IO[T.Any]) -> IO[Unit]:  #486 (line in Coconut source)
     """
     pingThread :: Connection -> Int -> IO () -> IO ()
     -- what the two above run in a thread, which ends once it can't send
-    """  #492 (line in Coconut source)
-    if seconds <= 0:  #495 (line in Coconut source)
-        return _coconut_tail_call_of(IO.__pure__)(())  #495 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(try_(_ping_from(connection, seconds, action, 1)), IO.__pure__(()))  #496 (line in Coconut source)
+    """  #490 (line in Coconut source)
+    if seconds <= 0:  #493 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(())  #493 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(try_(_ping_from(connection, seconds, action, 1)), IO.__pure__(()))  #494 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pingThread)  #488 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pingThread)  #486 (line in Coconut source)
 
 
-@do  #500 (line in Coconut source)
-async def _ping_from(  #501 (line in Coconut source)
-    connection: Connection,  #502 (line in Coconut source)
-    seconds: int,  #503 (line in Coconut source)
-    action: IO[T.Any],  #504 (line in Coconut source)
-    n: int  #505 (line in Coconut source)
-    ) -> IO[Unit]:  #506 (line in Coconut source)
-    await threadDelay(seconds * 1000000)  #507 (line in Coconut source)
-    await sendPing(connection, str(n))  #508 (line in Coconut source)
-    await action  #509 (line in Coconut source)
-    return _ping_from(connection, seconds, action, n + 1)  #510 (line in Coconut source)
+@do  #498 (line in Coconut source)
+async def _ping_from(  #499 (line in Coconut source)
+    connection: Connection,  #500 (line in Coconut source)
+    seconds: int,  #501 (line in Coconut source)
+    action: IO[T.Any],  #502 (line in Coconut source)
+    n: int  #503 (line in Coconut source)
+    ) -> IO[Unit]:  #504 (line in Coconut source)
+    await threadDelay(seconds * 1000000)  #505 (line in Coconut source)
+    await sendPing(connection, str(n))  #506 (line in Coconut source)
+    await action  #507 (line in Coconut source)
+    return _ping_from(connection, seconds, action, n + 1)  #508 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ping_from)  #500 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ping_from)  #498 (line in Coconut source)
 
 
-__all__ = [  #513 (line in Coconut source)
-    "Connection",  #514 (line in Coconut source)
-    "PendingConnection",  #515 (line in Coconut source)
-    "AcceptRequest",  #516 (line in Coconut source)
-    "defaultAcceptRequest",  #517 (line in Coconut source)
-    "acceptRequest",  #518 (line in Coconut source)
-    "RejectRequest",  #519 (line in Coconut source)
-    "defaultRejectRequest",  #520 (line in Coconut source)
-    "rejectRequestWith",  #521 (line in Coconut source)
-    "rejectRequest",  #522 (line in Coconut source)
-    "receive",  #523 (line in Coconut source)
-    "receiveDataMessage",  #524 (line in Coconut source)
-    "receiveData",  #525 (line in Coconut source)
-    "send",  #526 (line in Coconut source)
-    "sendDataMessage",  #527 (line in Coconut source)
-    "sendDataMessages",  #528 (line in Coconut source)
-    "sendTextData",  #529 (line in Coconut source)
-    "sendTextDatas",  #530 (line in Coconut source)
-    "sendBinaryData",  #531 (line in Coconut source)
-    "sendBinaryDatas",  #532 (line in Coconut source)
-    "sendClose",  #533 (line in Coconut source)
-    "sendCloseCode",  #534 (line in Coconut source)
-    "sendPing",  #535 (line in Coconut source)
-    "sendPong",  #536 (line in Coconut source)
-    "withPingThread",  #537 (line in Coconut source)
-    "forkPingThread",  #538 (line in Coconut source)
-    "pingThread",  #539 (line in Coconut source)
-    "acceptRequestWith"]  #540 (line in Coconut source)
+__all__ = [  #511 (line in Coconut source)
+    "Connection",  #512 (line in Coconut source)
+    "PendingConnection",  #513 (line in Coconut source)
+    "AcceptRequest",  #514 (line in Coconut source)
+    "defaultAcceptRequest",  #515 (line in Coconut source)
+    "acceptRequest",  #516 (line in Coconut source)
+    "RejectRequest",  #517 (line in Coconut source)
+    "defaultRejectRequest",  #518 (line in Coconut source)
+    "rejectRequestWith",  #519 (line in Coconut source)
+    "rejectRequest",  #520 (line in Coconut source)
+    "receive",  #521 (line in Coconut source)
+    "receiveDataMessage",  #522 (line in Coconut source)
+    "receiveData",  #523 (line in Coconut source)
+    "send",  #524 (line in Coconut source)
+    "sendDataMessage",  #525 (line in Coconut source)
+    "sendDataMessages",  #526 (line in Coconut source)
+    "sendTextData",  #527 (line in Coconut source)
+    "sendTextDatas",  #528 (line in Coconut source)
+    "sendBinaryData",  #529 (line in Coconut source)
+    "sendBinaryDatas",  #530 (line in Coconut source)
+    "sendClose",  #531 (line in Coconut source)
+    "sendCloseCode",  #532 (line in Coconut source)
+    "sendPing",  #533 (line in Coconut source)
+    "sendPong",  #534 (line in Coconut source)
+    "withPingThread",  #535 (line in Coconut source)
+    "forkPingThread",  #536 (line in Coconut source)
+    "pingThread",  #537 (line in Coconut source)
+    "acceptRequestWith"]  #538 (line in Coconut source)

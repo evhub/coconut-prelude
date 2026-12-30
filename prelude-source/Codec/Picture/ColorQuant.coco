@@ -131,7 +131,12 @@ def _dithered(img: Image[T.Any], pixels: T.List[_Color]) -> T.List[_Color]:
             min(255, b + (amount + 15946 & 16)),
         )
 
-    return list(starmap(dithered, enumerate(pixels)))
+    return (
+        pixels
+        |> enumerate
+        |> starmap$(dithered)
+        |> list
+    )
 
 
 def _uniform_colors(most: int) -> T.List[_Color]:

@@ -451,7 +451,12 @@ def _search(
     after = source.uncons(rest) if going else nothing
     match after:
         case Just((symbol, others)):
-            left = list(flatten(map(_taken$(program, symbol), going)))
+            left = (
+                going
+                |> map$(_taken$(program, symbol))
+                |> flatten
+                |> list
+            )
             return (
                 _search(program, choose, source, index + 1, others, left, found)
                 if left
@@ -513,7 +518,7 @@ def _infix(
     found = [one for one in ours if one is not None]
     if not found:
         return (here, None)
-    best = min(found, key=one => one.thread.start)
+    best = min(found, key=.thread.start)
     # (a thread that hasn't begun would only begin after this one)
     return (
         [t for t in here if t.start is not None and t.start <= best.thread.start], best

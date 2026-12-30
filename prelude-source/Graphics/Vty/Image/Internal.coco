@@ -121,22 +121,20 @@ case def vertJoin:
         )
 
 
-def _to_height(height: int, image: Image) -> Image =
-    (
-        image if missing <= 0 else VertJoin(image, BGFill(width, missing), width, height)
-    ) where:
-        missing = height - imageHeight(image)
-        width = imageWidth(image)
+def _to_height(height: int, image: Image) -> Image = (
+    image if missing <= 0 else VertJoin(image, BGFill(width, missing), width, height)
+) where:
+    missing = height - imageHeight(image)
+    width = imageWidth(image)
 
 
-def _to_width(width: int, image: Image) -> Image =
-    (
-        image
-        if missing <= 0
-        else HorizJoin(image, BGFill(missing, height), width, height)
-    ) where:
-        missing = width - imageWidth(image)
-        height = imageHeight(image)
+def _to_width(width: int, image: Image) -> Image = (
+    image
+    if missing <= 0
+    else HorizJoin(image, BGFill(missing, height), width, height)
+) where:
+    missing = width - imageWidth(image)
+    height = imageHeight(image)
 
 
 case def rewriteAttrs:

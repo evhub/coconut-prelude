@@ -133,7 +133,10 @@ def test_parse() -> None:
         ("<!-- a -- b --->", [TagComment(" a -- b -")]),
         ("", []),
     ]
-    assert [(page, parseTags(page)) for page, tags in cases if parseTags(page) != tags] == []
+    assert (
+        [(page, parseTags(page)) for page, tags in cases if parseTags(page) != tags]
+        == []
+    )
 
 
 def test_positions() -> None:

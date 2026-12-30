@@ -371,7 +371,9 @@ def _migration(conn: _sqlite3.Connection, definition: EntityDef) -> CautiousMigr
     """What makes a table be as its definition says, by comparing it with how it was made."""
     table = definition.entityDB
     new_sql = _create_table(definition, table)
-    match conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+    match conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)
+    ).fetchone():
         case None = [(False, new_sql)]
         case (==new_sql,) = []
         case _ = _copy_table(conn, definition, new_sql)

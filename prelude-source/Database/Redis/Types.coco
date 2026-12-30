@@ -307,12 +307,11 @@ union RedisType:
 
     with:
         @staticmethod
-        def __decode__(r: Reply) -> Either[Reply, RedisType] =
-            (
-                Right(_TYPES[r.line])
-                if r `isinstance` SingleLine and r.line in _TYPES
-                else Left(r)
-            )
+        def __decode__(r: Reply) -> Either[Reply, RedisType] = (
+            Right(_TYPES[r.line])
+            if r `isinstance` SingleLine and r.line in _TYPES
+            else Left(r)
+        )
 
 
 _TYPES: dict[bytes, RedisType] = {

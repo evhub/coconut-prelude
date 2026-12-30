@@ -346,12 +346,11 @@ data Lift(m) from Polymorphic:
     resolved using the __lift__ method (see asTypeOf)
     """
 
-    def resolve_as(self, example: T.Any) -> T.Any =
-        (
-            method(example, "__lift__")(self.m)
-            if example `defines` "__lift__"
-            else noInstance("MonadTrans", example)
-        )
+    def resolve_as(self, example: T.Any) -> T.Any = (
+        method(example, "__lift__")(self.m)
+        if example `defines` "__lift__"
+        else noInstance("MonadTrans", example)
+    )
 
     def __fmap__(self, func: T.Any) -> T.Any =
         Deferred(self, fmap$(func))
@@ -368,12 +367,11 @@ data LiftIO(io) from Polymorphic:
     resolved using the __liftIO__ method (see asTypeOf)
     """
 
-    def resolve_as(self, example: T.Any) -> T.Any =
-        (
-            method(example, "__liftIO__")(self.io)
-            if example `defines` "__liftIO__"
-            else noInstance("MonadIO", example)
-        )
+    def resolve_as(self, example: T.Any) -> T.Any = (
+        method(example, "__liftIO__")(self.io)
+        if example `defines` "__liftIO__"
+        else noInstance("MonadIO", example)
+    )
 
     def __fmap__(self, func: T.Any) -> T.Any =
         Deferred(self, fmap$(func))

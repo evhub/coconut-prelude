@@ -237,14 +237,13 @@ def test_options_that_change():
 
 
 def test_colors_times_and_places():
-    def decorated(options: LogOptions) -> LogOptions =
-        (
-            options
-            |> setLogUseColor$(True)
-            |> setLogUseLoc$(True)
-            |> setLogUseTime$(True)
-            |> setLogVerboseFormat$(True)
-        )
+    def decorated(options: LogOptions) -> LogOptions = (
+        options
+        |> setLogUseColor$(True)
+        |> setLogUseLoc$(True)
+        |> setLogUseTime$(True)
+        |> setLogVerboseFormat$(True)
+    )
 
     out = logged(decorated, logWarn("careful"))
     time = r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{6}: "

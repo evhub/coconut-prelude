@@ -172,13 +172,12 @@ def raster(func: (int, int) -> AlphaColour | Colour, w: int, h: int) -> DImage:
     return DImage(ImageRaster(contents, "image/png"), w, h)
 
 
-def _chunk(kind: bytes, data_: bytes) -> bytes =
-    (
-        _struct.pack(">I", len(data_))
-        + kind
-        + data_
-        + _struct.pack(">I", _zlib.crc32(kind + data_))
-    )
+def _chunk(kind: bytes, data_: bytes) -> bytes = (
+    _struct.pack(">I", len(data_))
+    + kind
+    + data_
+    + _struct.pack(">I", _zlib.crc32(kind + data_))
+)
 
 
 def rasterDia(func: (int, int) -> AlphaColour | Colour, w: int, h: int) -> QDiagram =

@@ -67,11 +67,10 @@ def _solve(r: Matrix, b: float[]) -> Vector[float] =
     reduce(prepended, reversed(range(r.rows)), no_results) where:
         no_results: Vector[float] = ()
 
-        def prepended(xs: Vector[float], i: int) -> Vector[float] =
-            (
-                (b[i] - _total(map((*), row(r, i)[i + 1 :], xs))) / unsafeIndex(r, i, i),
-                *xs,
-            )
+        def prepended(xs: Vector[float], i: int) -> Vector[float] = (
+            (b[i] - _total(map((*), row(r, i)[i + 1 :], xs))) / unsafeIndex(r, i, i),
+            *xs,
+        )
 
 
 def rSquare(a: Matrix, b: float[], x: float[]) -> float =
@@ -116,15 +115,14 @@ def bootstrapRegress(
     def estimated(x: float, xs: float[]) -> Estimate[ConfInt[float], float] =
         estimateFromInterval(x, _middle(cl, xs), cl)
 
-    def summarized(results: (Vector[float]; float)[]) -> T.Any =
-        (
-            tuple(
-                estimated(c, [cs[i] for cs, _ in results])
-                for i, c in enumerate(coefficients)
-            ),
-            estimated(r2, [r for _, r in results]),
-        ) where:
-            coefficients, r2 = regress(preds, resps)
+    def summarized(results: (Vector[float]; float)[]) -> T.Any = (
+        tuple(
+            estimated(c, [cs[i] for cs, _ in results])
+            for i, c in enumerate(coefficients)
+        ),
+        estimated(r2, [r for _, r in results]),
+    ) where:
+        coefficients, r2 = regress(preds, resps)
 
     return (
         getNumCapabilities

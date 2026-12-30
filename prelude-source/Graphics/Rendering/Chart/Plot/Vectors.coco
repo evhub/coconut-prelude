@@ -142,11 +142,10 @@ async def _arrow(style: VectorStyle, start: Point, end: Point) -> BackendProgram
     )
 
 
-def _legend_ends(r: Rect) -> (Point; Point) =
-    (
-        Point(r.start.x, (r.start.y + r.end.y) / 2),
-        Point(r.end.x, (r.start.y + r.end.y) / 2),
-    )
+def _legend_ends(r: Rect) -> (Point; Point) = (
+    Point(r.start.x, (r.start.y + r.end.y) / 2),
+    Point(r.end.x, (r.start.y + r.end.y) / 2),
+)
 
 
 __all__ = [

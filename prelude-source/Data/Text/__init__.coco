@@ -549,11 +549,10 @@ def breakOnAll(needle: str, haystack: str) -> T.List[(str; str)] =
     ]
 
 
-def _find_all(needle: str, haystack: str) -> int$[] =
-    (
-        iterate(i => haystack.find(needle, i + len(needle)), haystack.find(needle))
-        |> takewhile$(.>=0)
-    )
+def _find_all(needle: str, haystack: str) -> int$[] = (
+    iterate(i => haystack.find(needle, i + len(needle)), haystack.find(needle))
+    |> takewhile$(.>=0)
+)
 
 
 def break_(pred: str -> bool, t: str) -> (str; str) =

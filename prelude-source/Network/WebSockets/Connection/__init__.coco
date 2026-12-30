@@ -339,12 +339,11 @@ case def _on_control:
             when(not sent, send(connection, Control(message)))
             `seqM` throwIO(CloseRequest(code, reason))
         ))
-    case(connection, Pong(_)) =
-        (
-            tryPutMVar(connection.connectionHeartbeat, ())
-            `seqM` connection.connectionOptions.connectionOnPong
-            `seqM` receiveDataMessage(connection)
-        )
+    case(connection, Pong(_)) = (
+        tryPutMVar(connection.connectionHeartbeat, ())
+        `seqM` connection.connectionOptions.connectionOnPong
+        `seqM` receiveDataMessage(connection)
+    )
     case(connection, Ping(payload)) =
         send(connection, Control(Pong(payload))) `seqM` receiveDataMessage(connection)
 
@@ -376,14 +375,13 @@ case def _is_close:
     case(_) = False
 
 
-def _send_all(connection: Connection, messages: Message[]) -> IO[Unit] =
-    (
-        when(
-            any(map(_is_close, messages)),
-            writeIORef(connection.connectionSentClose, True),
-        )
-        `seqM` when(bool(messages), connection.connectionWrite(messages))
+def _send_all(connection: Connection, messages: Message[]) -> IO[Unit] = (
+    when(
+        any(map(_is_close, messages)),
+        writeIORef(connection.connectionSentClose, True),
     )
+    `seqM` when(bool(messages), connection.connectionWrite(messages))
+)
 
 
 def sendDataMessage(connection: Connection, message: DataMessage) -> IO[Unit] =

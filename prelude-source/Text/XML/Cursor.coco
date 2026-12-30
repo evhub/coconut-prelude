@@ -275,12 +275,11 @@ def content(cursor: Cursor) -> T.List[str] =
     [cursor.node.content] if cursor.node `isinstance` NodeContent else []
 
 
-def _attributes(cursor: Cursor) -> Attributes =
-    (
-        cursor.node.element.elementAttributes
-        if cursor.node `isinstance` NodeElement
-        else Attributes()
-    )
+def _attributes(cursor: Cursor) -> Attributes = (
+    cursor.node.element.elementAttributes
+    if cursor.node `isinstance` NodeElement
+    else Attributes()
+)
 
 
 def attribute(name: Name | str) -> Cursor -> T.List[str] =

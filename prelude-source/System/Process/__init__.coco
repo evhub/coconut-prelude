@@ -134,14 +134,13 @@ def _maybe_pipe(pipe: T.Any) -> Maybe =
     nothing if pipe is None else Just(pipe)
 
 
-def _create_process(cp: CreateProcess) -> (Maybe; Maybe; Maybe; ProcessHandle) =
-    (
-        _maybe_pipe(p.stdin),
-        _maybe_pipe(p.stdout),
-        _maybe_pipe(p.stderr),
-        ProcessHandle(p),
-    ) where:
-        p = _popen(cp)
+def _create_process(cp: CreateProcess) -> (Maybe; Maybe; Maybe; ProcessHandle) = (
+    _maybe_pipe(p.stdin),
+    _maybe_pipe(p.stdout),
+    _maybe_pipe(p.stderr),
+    ProcessHandle(p),
+) where:
+    p = _popen(cp)
 
 
 def createProcess(
@@ -379,12 +378,11 @@ def interruptProcessGroupOf(ph: ProcessHandle) -> IO[Unit] =
     IO(() => _interrupt_group(ph.popen) ?? ())
 
 
-def _quote(arg: str) -> str =
-    (
-        arg
-        if arg and all(c.isalnum() or c in "-_.,/" for c in arg)
-        else "'" + arg.replace("'", "'\\''") + "'"
-    )
+def _quote(arg: str) -> str = (
+    arg
+    if arg and all(c.isalnum() or c in "-_.,/" for c in arg)
+    else "'" + arg.replace("'", "'\\''") + "'"
+)
 
 
 def showCommandForUser(executable: str, args: str$[]) -> str =

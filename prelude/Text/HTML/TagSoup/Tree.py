@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b034b88
+# __coconut_hash__ = 0x3ca64b8f
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Tree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -57,8 +57,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -291,7 +291,7 @@ class TagLeaf(_coconut_union_TagTree[_coconut_typevar_S_0], _coconut_data_fields
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tag',))  #26 (line in Coconut source)
 
 if TYPE_CHECKING:  #19 (line in Coconut source)
-    TagTree = _coconut.typing.Union[TagBranch[_coconut_typevar_S_0], TagLeaf[_coconut_typevar_S_0]]  #19 (line in Coconut source)
+    TagTree: _coconut.typing.TypeAlias = _coconut.typing.Union[TagBranch[_coconut_typevar_S_0], TagLeaf[_coconut_typevar_S_0]]  #19 (line in Coconut source)
 else:  #19 (line in Coconut source)
     _coconut_union_TagTree.__union_variants__ = (TagBranch, TagLeaf)  #19 (line in Coconut source)
     _coconut_union_TagTree.__union__ = _coconut_union_TagTree  #19 (line in Coconut source)
@@ -350,201 +350,206 @@ def _matching(tags: _coconut.typing.Sequence[Tag[_coconut_typevar_S_2]]) -> T.Di
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(place, None, lambda: {"int": lambda: int, "Tag": lambda: Tag, "_coconut_typevar_S_2": lambda: _coconut_typevar_S_2})  #68 (line in Coconut source)
 
 
-    consume(starmap(place, enumerate(tags)))  #80 (line in Coconut source)
-    return ends  #81 (line in Coconut source)
+    (  #80 (line in Coconut source)
+        (consume)(  #84 (line in Coconut source)
+        (starmap)(place,  #83 (line in Coconut source)
+        (enumerate)(tags))))  #82 (line in Coconut source)
+    return ends  #86 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_matching)  #59 (line in Coconut source)
 
 
-_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", 'str', 'bytes', infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", 'str', 'bytes', infer_variance=True)  #89 (line in Coconut source)
 
-@_coconut_tco  #87 (line in Coconut source)
-def parseTree(text: _coconut_typevar_S_3) -> T.List[TagTree[_coconut_typevar_S_3]]:  #84 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def parseTree(text: _coconut_typevar_S_3) -> T.List[TagTree[_coconut_typevar_S_3]]:  #89 (line in Coconut source)
     """
     parseTree :: StringLike str => str -> [TagTree str]
-    """  #87 (line in Coconut source)
-    return _coconut_tail_call_of(parseTreeOptions)(parseOptions, text)  #88 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    return _coconut_tail_call_of(parseTreeOptions)(parseOptions, text)  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseTree)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseTree)  #89 (line in Coconut source)
 
 
-_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", 'str', 'bytes', infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", 'str', 'bytes', infer_variance=True)  #96 (line in Coconut source)
 
-@_coconut_tco  #97 (line in Coconut source)
-def parseTreeOptions(  #91 (line in Coconut source)
-    options: ParseOptions,  #92 (line in Coconut source)
-    text:  #93 (line in Coconut source)
-    _coconut_typevar_S_4) -> T.List[TagTree[_coconut_typevar_S_4]]:  #94 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def parseTreeOptions(  #96 (line in Coconut source)
+    options: ParseOptions,  #97 (line in Coconut source)
+    text:  #98 (line in Coconut source)
+    _coconut_typevar_S_4) -> T.List[TagTree[_coconut_typevar_S_4]]:  #99 (line in Coconut source)
     """
     parseTreeOptions :: StringLike str => ParseOptions str -> str -> [TagTree str]
-    """  #97 (line in Coconut source)
-    return _coconut_tail_call_of(tagTree)(parseTagsOptions(options, text))  #98 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _coconut_tail_call_of(tagTree)(parseTagsOptions(options, text))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseTreeOptions)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseTreeOptions)  #96 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #101 (line in Coconut source)
-    _coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #101 (line in Coconut source)
-    def _flattened(tree: TagTree[_coconut_typevar_S_5]) -> _coconut.typing.Iterable[Tag[_coconut_typevar_S_5]]:  #101 (line in Coconut source)
+if TYPE_CHECKING:  #106 (line in Coconut source)
+    _coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #106 (line in Coconut source)
+    def _flattened(tree: TagTree[_coconut_typevar_S_5]) -> _coconut.typing.Iterable[Tag[_coconut_typevar_S_5]]:  #106 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #101 (line in Coconut source)
-            if _coconut.isinstance(tree, TagBranch) or _coconut.isinstance(tree, TagLeaf):  #101 (line in Coconut source)
-                pass  #101 (line in Coconut source)
-            else:  #101 (line in Coconut source)
-                _coconut.match_must_be_total(tree)  #101 (line in Coconut source)
-        if _coconut.isinstance(tree, TagBranch):  #103 (line in Coconut source)
-            name = tree.name  #103 (line in Coconut source)
-            attributes = tree.attributes  #103 (line in Coconut source)
-            inside = tree.inside  #103 (line in Coconut source)
-            return (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in  #104 (line in Coconut source)
-                (lambda: [TagOpen(name, attributes),],  #105 (line in Coconut source)
-                lambda: flatten(map(_flattened, inside)),  #106 (line in Coconut source)
-                lambda: [TagClose(name),]))))  #107 (line in Coconut source)
-        if _coconut.isinstance(tree, TagLeaf):  #109 (line in Coconut source)
-            tag = tree.tag  #109 (line in Coconut source)
-            return [tag,]  #109 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #101 (line in Coconut source)
-else:  #101 (line in Coconut source)
-    @_coconut_match_params('1 tree')  #101 (line in Coconut source)
-    def _flattened(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #101 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #101 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #101 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #101 (line in Coconut source)
-        if not _coconut_match_check_1:  #103 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #103 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #103 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, TagBranch):  #103 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_match_temp_6, TagBranch, 'TagBranch', 3)  #103 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #103 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_7[0]  #103 (line in Coconut source)
-                        _coconut_match_set_name_attributes = _coconut_match_temp_7[1]  #103 (line in Coconut source)
-                        _coconut_match_set_name_inside = _coconut_match_temp_7[2]  #103 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #103 (line in Coconut source)
-                            _coconut_match_check_1 = True  #103 (line in Coconut source)
-            if _coconut_match_check_1:  #103 (line in Coconut source)
-                name = _coconut_match_set_name_name  #103 (line in Coconut source)
-                attributes = _coconut_match_set_name_attributes  #103 (line in Coconut source)
-                inside = _coconut_match_set_name_inside  #103 (line in Coconut source)
-
-                return (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [TagOpen(name, attributes),],  #105 (line in Coconut source)
-                    lambda: flatten(map(_flattened, inside)),  #106 (line in Coconut source)
-                    lambda: [TagClose(name),]))))  #107 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #109 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #109 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #109 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, TagLeaf):  #109 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_data_fields(_coconut_match_temp_8, TagLeaf, 'TagLeaf', 1)  #109 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #109 (line in Coconut source)
-                        _coconut_match_set_name_tag = _coconut_match_temp_9[0]  #109 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #109 (line in Coconut source)
-                            _coconut_match_check_1 = True  #109 (line in Coconut source)
-            if _coconut_match_check_1:  #109 (line in Coconut source)
-                tag = _coconut_match_set_name_tag  #109 (line in Coconut source)
-
-                return [tag,]  #109 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #106 (line in Coconut source)
+            if _coconut.isinstance(tree, TagBranch) or _coconut.isinstance(tree, TagLeaf):  #106 (line in Coconut source)
+                pass  #106 (line in Coconut source)
+            else:  #106 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #106 (line in Coconut source)
+        if _coconut.isinstance(tree, TagBranch):  #108 (line in Coconut source)
+            name = tree.name  #108 (line in Coconut source)
+            attributes = tree.attributes  #108 (line in Coconut source)
+            inside = tree.inside  #108 (line in Coconut source)
+            return (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [TagOpen(name, attributes),],  #109 (line in Coconut source)
+                lambda: flatten(map(_flattened, inside)),  #110 (line in Coconut source)
+                lambda: [TagClose(name),]))))  #111 (line in Coconut source)
+        if _coconut.isinstance(tree, TagLeaf):  #113 (line in Coconut source)
+            tag = tree.tag  #113 (line in Coconut source)
+            return [tag,]  #113 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #106 (line in Coconut source)
+else:  #106 (line in Coconut source)
+    @_coconut_match_params('1 tree')  #106 (line in Coconut source)
+    def _flattened(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #106 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #101 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _flattened[S]', _coconut_match_args, _coconut_match_kwargs)  #101 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #106 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #106 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #106 (line in Coconut source)
+        if not _coconut_match_check_1:  #108 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #108 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #108 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, TagBranch):  #108 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_match_temp_6, TagBranch, 'TagBranch', 3)  #108 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #108 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_7[0]  #108 (line in Coconut source)
+                        _coconut_match_set_name_attributes = _coconut_match_temp_7[1]  #108 (line in Coconut source)
+                        _coconut_match_set_name_inside = _coconut_match_temp_7[2]  #108 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #108 (line in Coconut source)
+                            _coconut_match_check_1 = True  #108 (line in Coconut source)
+            if _coconut_match_check_1:  #108 (line in Coconut source)
+                name = _coconut_match_set_name_name  #108 (line in Coconut source)
+                attributes = _coconut_match_set_name_attributes  #108 (line in Coconut source)
+                inside = _coconut_match_set_name_inside  #108 (line in Coconut source)
+
+                return (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [TagOpen(name, attributes),],  #109 (line in Coconut source)
+                    lambda: flatten(map(_flattened, inside)),  #110 (line in Coconut source)
+                    lambda: [TagClose(name),]))))  #111 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #113 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #113 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #113 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, TagLeaf):  #113 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_data_fields(_coconut_match_temp_8, TagLeaf, 'TagLeaf', 1)  #113 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #113 (line in Coconut source)
+                        _coconut_match_set_name_tag = _coconut_match_temp_9[0]  #113 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #113 (line in Coconut source)
+                            _coconut_match_check_1 = True  #113 (line in Coconut source)
+            if _coconut_match_check_1:  #113 (line in Coconut source)
+                tag = _coconut_match_set_name_tag  #113 (line in Coconut source)
+
+                return [tag,]  #113 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #106 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _flattened[S]', _coconut_match_args, _coconut_match_kwargs)  #106 (line in Coconut source)
 
-_coconut_typevar_S_6 = _coconut.typing.TypeVar("_coconut_typevar_S_6", infer_variance=True)  #112 (line in Coconut source)
 
-def flattenTree(trees: _coconut.typing.Iterable[TagTree[_coconut_typevar_S_6]]) -> T.List[Tag[_coconut_typevar_S_6]]:  #112 (line in Coconut source)
+
+
+_coconut_typevar_S_6 = _coconut.typing.TypeVar("_coconut_typevar_S_6", infer_variance=True)  #116 (line in Coconut source)
+
+def flattenTree(trees: _coconut.typing.Iterable[TagTree[_coconut_typevar_S_6]]) -> T.List[Tag[_coconut_typevar_S_6]]:  #116 (line in Coconut source)
     """
     flattenTree :: [TagTree str] -> [Tag str]
-    """  #115 (line in Coconut source)
-    return list(flatten(map(_flattened, trees)))  #116 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return (  #120 (line in Coconut source)
+        (list)(  #124 (line in Coconut source)
+        (flatten)(  #123 (line in Coconut source)
+        (map)(_flattened, trees))))  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(flattenTree)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(flattenTree)  #116 (line in Coconut source)
 
 
-_coconut_typevar_S_7 = _coconut.typing.TypeVar("_coconut_typevar_S_7", 'str', 'bytes', infer_variance=True)  #119 (line in Coconut source)
+_coconut_typevar_S_7 = _coconut.typing.TypeVar("_coconut_typevar_S_7", 'str', 'bytes', infer_variance=True)  #128 (line in Coconut source)
 
-@_coconut_tco  #122 (line in Coconut source)
-def renderTree(trees: _coconut.typing.Iterable[TagTree[_coconut_typevar_S_7]]) -> _coconut_typevar_S_7:  #119 (line in Coconut source)
+@_coconut_tco  #131 (line in Coconut source)
+def renderTree(trees: _coconut.typing.Iterable[TagTree[_coconut_typevar_S_7]]) -> _coconut_typevar_S_7:  #128 (line in Coconut source)
     """
     renderTree :: StringLike str => [TagTree str] -> str
-    """  #122 (line in Coconut source)
-    return _coconut_tail_call_of(renderTreeOptions)(renderOptions, trees)  #123 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return _coconut_tail_call_of(renderTreeOptions)(renderOptions, trees)  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderTree)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderTree)  #128 (line in Coconut source)
 
 
-_coconut_typevar_S_8 = _coconut.typing.TypeVar("_coconut_typevar_S_8", 'str', 'bytes', infer_variance=True)  #126 (line in Coconut source)
+_coconut_typevar_S_8 = _coconut.typing.TypeVar("_coconut_typevar_S_8", 'str', 'bytes', infer_variance=True)  #135 (line in Coconut source)
 
-@_coconut_tco  #132 (line in Coconut source)
-def renderTreeOptions(  #126 (line in Coconut source)
-    options: RenderOptions,  #127 (line in Coconut source)
-    trees: _coconut.typing.Iterable[TagTree[_coconut_typevar_S_8]]) -> _coconut_typevar_S_8:  #128 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
+def renderTreeOptions(  #135 (line in Coconut source)
+    options: RenderOptions,  #136 (line in Coconut source)
+    trees: _coconut.typing.Iterable[TagTree[_coconut_typevar_S_8]]) -> _coconut_typevar_S_8:  #137 (line in Coconut source)
     """
     renderTreeOptions :: StringLike str => RenderOptions str -> [TagTree str] -> str
-    """  #132 (line in Coconut source)
-    return _coconut_tail_call_of(renderTagsOptions)(options, flattenTree(trees))  #133 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(renderTagsOptions)(options, flattenTree(trees))  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderTreeOptions)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderTreeOptions)  #135 (line in Coconut source)
 
 
-_coconut_typevar_S_9 = _coconut.typing.TypeVar("_coconut_typevar_S_9", infer_variance=True)  #136 (line in Coconut source)
+_coconut_typevar_S_9 = _coconut.typing.TypeVar("_coconut_typevar_S_9", infer_variance=True)  #145 (line in Coconut source)
 
-def universeTree(trees: _coconut.typing.Iterable[TagTree[_coconut_typevar_S_9]]) -> T.List[TagTree[_coconut_typevar_S_9]]:  #136 (line in Coconut source)
+def universeTree(trees: _coconut.typing.Iterable[TagTree[_coconut_typevar_S_9]]) -> T.List[TagTree[_coconut_typevar_S_9]]:  #145 (line in Coconut source)
     """
     universeTree :: [TagTree str] -> [TagTree str]
     -- these trees and all the ones inside of them, from first to last
-    """  #140 (line in Coconut source)
-    return [  #141 (line in Coconut source)
-        found for tree in trees  #142 (line in Coconut source)
-        for found in (  #143 (line in Coconut source)
-            [tree, *universeTree(tree.inside)] if (isinstance)(tree, TagBranch) else [tree,])]  #144 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return [  #150 (line in Coconut source)
+        found for tree in trees  #151 (line in Coconut source)
+        for found in (  #152 (line in Coconut source)
+            [tree, *universeTree(tree.inside)] if (isinstance)(tree, TagBranch) else [tree,])]  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(universeTree)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(universeTree)  #145 (line in Coconut source)
 
 
-_coconut_typevar_S_10 = _coconut.typing.TypeVar("_coconut_typevar_S_10", infer_variance=True)  #149 (line in Coconut source)
+_coconut_typevar_S_10 = _coconut.typing.TypeVar("_coconut_typevar_S_10", infer_variance=True)  #158 (line in Coconut source)
 
-def transformTree(  #149 (line in Coconut source)
-    func: _coconut.typing.Callable[[TagTree[_coconut_typevar_S_10]], _coconut.typing.Iterable[TagTree[_coconut_typevar_S_10]]],  #150 (line in Coconut source)
-    trees: _coconut.typing.Iterable[TagTree[_coconut_typevar_S_10]]  #151 (line in Coconut source)
-    ) -> T.List[TagTree[_coconut_typevar_S_10]]:  #152 (line in Coconut source)
+def transformTree(  #158 (line in Coconut source)
+    func: _coconut.typing.Callable[[TagTree[_coconut_typevar_S_10]], _coconut.typing.Iterable[TagTree[_coconut_typevar_S_10]]],  #159 (line in Coconut source)
+    trees: _coconut.typing.Iterable[TagTree[_coconut_typevar_S_10]]  #160 (line in Coconut source)
+    ) -> T.List[TagTree[_coconut_typevar_S_10]]:  #161 (line in Coconut source)
     """
     transformTree :: (TagTree str -> [TagTree str]) -> [TagTree str] -> [TagTree str]
     -- puts any number of trees in the place of each one, from the inside out
-    """  #156 (line in Coconut source)
-    return [  #157 (line in Coconut source)
-        new for tree in trees  #158 (line in Coconut source)
-        for new in func(  #159 (line in Coconut source)
-            TagBranch(tree.name, tree.attributes, transformTree(func, tree.inside))  #160 (line in Coconut source)
-            if (isinstance)(tree, TagBranch)  #161 (line in Coconut source)
-            else tree)]  #162 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    return [  #166 (line in Coconut source)
+        new for tree in trees  #167 (line in Coconut source)
+        for new in func(  #168 (line in Coconut source)
+            TagBranch(tree.name, tree.attributes, transformTree(func, tree.inside))  #169 (line in Coconut source)
+            if (isinstance)(tree, TagBranch)  #170 (line in Coconut source)
+            else tree)]  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformTree)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformTree)  #158 (line in Coconut source)
 
 
-__all__ = [  #167 (line in Coconut source)
-    "TagTree",  #168 (line in Coconut source)
-    "tagTree",  #169 (line in Coconut source)
-    "parseTree",  #170 (line in Coconut source)
-    "parseTreeOptions",  #171 (line in Coconut source)
-    "flattenTree",  #172 (line in Coconut source)
-    "renderTree",  #173 (line in Coconut source)
-    "renderTreeOptions",  #174 (line in Coconut source)
-    "universeTree",  #175 (line in Coconut source)
-    "transformTree",  #176 (line in Coconut source)
-    "TagBranch",  #177 (line in Coconut source)
-    "TagLeaf"]  #178 (line in Coconut source)
+__all__ = [  #176 (line in Coconut source)
+    "TagTree",  #177 (line in Coconut source)
+    "tagTree",  #178 (line in Coconut source)
+    "parseTree",  #179 (line in Coconut source)
+    "parseTreeOptions",  #180 (line in Coconut source)
+    "flattenTree",  #181 (line in Coconut source)
+    "renderTree",  #182 (line in Coconut source)
+    "renderTreeOptions",  #183 (line in Coconut source)
+    "universeTree",  #184 (line in Coconut source)
+    "transformTree",  #185 (line in Coconut source)
+    "TagBranch",  #186 (line in Coconut source)
+    "TagLeaf"]  #187 (line in Coconut source)

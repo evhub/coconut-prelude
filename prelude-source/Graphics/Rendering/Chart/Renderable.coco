@@ -204,11 +204,10 @@ def rlabel(
     radians = math.radians(angle)
     c, s_ = abs(math.cos(radians)), abs(math.sin(radians))
 
-    def room(size: TextSize) -> RectSize =
-        (
-            size.textSizeWidth * c + size.textSizeHeight * s_,
-            size.textSizeWidth * s_ + size.textSizeHeight * c,
-        )
+    def room(size: TextSize) -> RectSize = (
+        size.textSizeWidth * c + size.textSizeHeight * s_,
+        size.textSizeWidth * s_ + size.textSizeHeight * c,
+    )
 
     def render(size: RectSize) -> BackendProgram[PickFn[str]]:
         def drawn(ts: TextSize) -> BackendProgram[Unit]:

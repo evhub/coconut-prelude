@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32927ef
+# __coconut_hash__ = 0xd5e819df
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Brick/Keybindings/Parse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -60,8 +60,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -225,149 +225,149 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseBinding)  #106 (line in Co
 
 @_coconut_tco  #120 (line in Coconut source)
 def _parse_modifier(name: str) -> Either[str, Modifier]:  #120 (line in Coconut source)
-    if name in _MODIFIERS:  #123 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(_MODIFIERS[name])  #122 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(f'Unknown modifier prefix: "{name}"')  #124 (line in Coconut source)
+    if name in _MODIFIERS:  #122 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(_MODIFIERS[name])  #121 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f'Unknown modifier prefix: "{name}"')  #123 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_modifier)  #120 (line in Coconut source)
 
 
-@_coconut_tco  #128 (line in Coconut source)
-def _parse_key(whole: str, name: str) -> Either[str, Key]:  #128 (line in Coconut source)
-    _coconut_case_match_to_0 = name  #129 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #130 (line in Coconut source)
-    if TYPE_CHECKING:  #130 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #130 (line in Coconut source)
-    _coconut_case_match_check_0 = True  #130 (line in Coconut source)
-    if _coconut_case_match_check_0 and not (name in _KEYS):  #130 (line in Coconut source)
-        _coconut_case_match_check_0 = False  #130 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #130 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def _parse_key(whole: str, name: str) -> Either[str, Key]:  #127 (line in Coconut source)
+    _coconut_case_match_to_0 = name  #128 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #129 (line in Coconut source)
+    if TYPE_CHECKING:  #129 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #129 (line in Coconut source)
+    _coconut_case_match_check_0 = True  #129 (line in Coconut source)
+    if _coconut_case_match_check_0 and not (name in _KEYS):  #129 (line in Coconut source)
+        _coconut_case_match_check_0 = False  #129 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #129 (line in Coconut source)
+        if TYPE_CHECKING:  #129 (line in Coconut source)
+            assert name in _KEYS  #129 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(_KEYS[name])  #129 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #130 (line in Coconut source)
         if TYPE_CHECKING:  #130 (line in Coconut source)
-            assert name in _KEYS  #130 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(_KEYS[name])  #130 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #130 (line in Coconut source)
+        _coconut_case_match_check_0 = True  #130 (line in Coconut source)
+        if _coconut_case_match_check_0 and not (len(name) == 1):  #130 (line in Coconut source)
+            _coconut_case_match_check_0 = False  #130 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #130 (line in Coconut source)
+            if TYPE_CHECKING:  #130 (line in Coconut source)
+                assert len(name) == 1  #130 (line in Coconut source)
+            return _coconut_tail_call_of(Right)(KChar(whole[-1]))  #130 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #131 (line in Coconut source)
         if TYPE_CHECKING:  #131 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #131 (line in Coconut source)
-        _coconut_case_match_check_0 = True  #131 (line in Coconut source)
-        if _coconut_case_match_check_0 and not (len(name) == 1):  #131 (line in Coconut source)
+            _coconut_match_set_name_number = _coconut_sentinel  #131 (line in Coconut source)
+            number = _coconut_sentinel  #131 (line in Coconut source)
+        if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.str)) and (_coconut.len(_coconut_case_match_to_0) >= 1) and (_coconut_case_match_to_0.startswith("f")):  #131 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_case_match_to_0[1:]  #131 (line in Coconut source)
+            _coconut_match_set_name_number = _coconut_match_temp_0  #131 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #131 (line in Coconut source)
+        if _coconut_case_match_check_0:  #131 (line in Coconut source)
+            number = _coconut_match_set_name_number  #131 (line in Coconut source)
+        if _coconut_case_match_check_0 and not (number.isdecimal()):  #131 (line in Coconut source)
             _coconut_case_match_check_0 = False  #131 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #131 (line in Coconut source)
             if TYPE_CHECKING:  #131 (line in Coconut source)
-                assert len(name) == 1  #131 (line in Coconut source)
-            return _coconut_tail_call_of(Right)(KChar(whole[-1]))  #131 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #132 (line in Coconut source)
-        if TYPE_CHECKING:  #132 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #132 (line in Coconut source)
-            _coconut_match_set_name_number = _coconut_sentinel  #132 (line in Coconut source)
-            number = _coconut_sentinel  #132 (line in Coconut source)
-        if (_coconut.isinstance(_coconut_case_match_to_0, _coconut.str)) and (_coconut.len(_coconut_case_match_to_0) >= 1) and (_coconut_case_match_to_0.startswith("f")):  #132 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_case_match_to_0[1:]  #132 (line in Coconut source)
-            _coconut_match_set_name_number = _coconut_match_temp_0  #132 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #132 (line in Coconut source)
-        if _coconut_case_match_check_0:  #132 (line in Coconut source)
-            number = _coconut_match_set_name_number  #132 (line in Coconut source)
-        if _coconut_case_match_check_0 and not (number.isdecimal()):  #132 (line in Coconut source)
-            _coconut_case_match_check_0 = False  #132 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #132 (line in Coconut source)
-            if TYPE_CHECKING:  #132 (line in Coconut source)
-                assert number.isdecimal()  #132 (line in Coconut source)
-            return _coconut_tail_call_of(Right)(KFun(int(number)))  #132 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(f'Unknown keybinding: "{name}"')  #133 (line in Coconut source)
+                assert number.isdecimal()  #131 (line in Coconut source)
+            return _coconut_tail_call_of(Right)(KFun(int(number)))  #131 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f'Unknown keybinding: "{name}"')  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_key)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_key)  #127 (line in Coconut source)
 
 
-_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #136 (line in Coconut source)
+_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #135 (line in Coconut source)
 
-@_coconut_tco  #140 (line in Coconut source)
-def keybindingIniParser(  #136 (line in Coconut source)
-    events: KeyEvents[_coconut_typevar_K_0],  #137 (line in Coconut source)
-    section: str  #138 (line in Coconut source)
-    ) -> IniParser[Maybe[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_0, BindingState])]]]:  #139 (line in Coconut source)
-    """keybindingIniParser :: KeyEvents k -> Text -> IniParser (Maybe [(k, BindingState)])"""  #140 (line in Coconut source)
-    if TYPE_CHECKING:  #141 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(fieldMbOf(name, parseBindingList).__fmap__(  #142 (line in Coconut source)
-                lambda state: state.__fmap__(lambda keys: (event, keys)))) for  #143 (line in Coconut source)
-            [name, event] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #142 (line in Coconut source)
-    else:  #141 (line in Coconut source)
-        @_coconut_tco  #141 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #141 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #141 (line in Coconut source)
-            if TYPE_CHECKING:  #141 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_sentinel  #141 (line in Coconut source)
-                _coconut_match_set_name_event = _coconut_sentinel  #141 (line in Coconut source)
-                name = _coconut_sentinel  #141 (line in Coconut source)
-                event = _coconut_sentinel  #141 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #142 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def keybindingIniParser(  #135 (line in Coconut source)
+    events: KeyEvents[_coconut_typevar_K_0],  #136 (line in Coconut source)
+    section: str  #137 (line in Coconut source)
+    ) -> IniParser[Maybe[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_0, BindingState])]]]:  #138 (line in Coconut source)
+    """keybindingIniParser :: KeyEvents k -> Text -> IniParser (Maybe [(k, BindingState)])"""  #139 (line in Coconut source)
+    if TYPE_CHECKING:  #140 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(fieldMbOf(name, parseBindingList).__fmap__(  #141 (line in Coconut source)
+                lambda state: state.__fmap__(lambda keys: (event, keys)))) for  #142 (line in Coconut source)
+            [name, event] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #141 (line in Coconut source)
+    else:  #140 (line in Coconut source)
+        @_coconut_tco  #140 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #140 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #140 (line in Coconut source)
+            if TYPE_CHECKING:  #140 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_sentinel  #140 (line in Coconut source)
+                _coconut_match_set_name_event = _coconut_sentinel  #140 (line in Coconut source)
+                name = _coconut_sentinel  #140 (line in Coconut source)
+                event = _coconut_sentinel  #140 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #141 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #141 (line in Coconut source)
-            if not (_coconut_match_args_len == 1):  #141 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((name, event))', _coconut_match_args, _coconut_match_kwargs)  #141 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_args[0]  #141 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #141 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((name, event))', _coconut_match_args, _coconut_match_kwargs)  #141 (line in Coconut source)
-            _coconut_match_set_name_name = _coconut_match_temp_1[0]  #141 (line in Coconut source)
-            _coconut_match_set_name_event = _coconut_match_temp_1[1]  #141 (line in Coconut source)
-            if _coconut_match_kwargs:  #141 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((name, event))', _coconut_match_args, _coconut_match_kwargs)  #141 (line in Coconut source)
-            name = _coconut_match_set_name_name  #141 (line in Coconut source)
-            event = _coconut_match_set_name_event  #141 (line in Coconut source)
-            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #141 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((name, event))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #141 (line in Coconut source)
-            return _coconut_tail_call_of(fieldMbOf(name, parseBindingList).__fmap__)(  #142 (line in Coconut source)
-                    lambda state: state.__fmap__(lambda keys: (event, keys)))  #143 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #140 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #140 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((name, event))', _coconut_match_args, _coconut_match_kwargs)  #140 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_args[0]  #140 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #140 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((name, event))', _coconut_match_args, _coconut_match_kwargs)  #140 (line in Coconut source)
+            _coconut_match_set_name_name = _coconut_match_temp_1[0]  #140 (line in Coconut source)
+            _coconut_match_set_name_event = _coconut_match_temp_1[1]  #140 (line in Coconut source)
+            if _coconut_match_kwargs:  #140 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((name, event))', _coconut_match_args, _coconut_match_kwargs)  #140 (line in Coconut source)
+            name = _coconut_match_set_name_name  #140 (line in Coconut source)
+            event = _coconut_match_set_name_event  #140 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #140 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((name, event))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #140 (line in Coconut source)
+            return _coconut_tail_call_of(fieldMbOf(name, parseBindingList).__fmap__)(  #141 (line in Coconut source)
+                    lambda state: state.__fmap__(lambda keys: (event, keys)))  #142 (line in Coconut source)
 
-    return _coconut_tail_call_of(sectionMb)(section, mapM(  #141 (line in Coconut source)
-        (((lambda _coconut_lambda_arg_0: ([(fieldMbOf(name, parseBindingList).__fmap__(  #142 (line in Coconut source)
-            lambda state: state.__fmap__(lambda keys: (event, keys)))) for  #143 (line in Coconut source)
-        [name, event] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #142 (line in Coconut source)
-        keyEventsList(events)  #145 (line in Coconut source)
-        ).__fmap__(_coconut_base_compose(catMaybes, (list, 0, False))))  #146 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keybindingIniParser)  #136 (line in Coconut source)
+    return _coconut_tail_call_of(sectionMb)(section, mapM(  #140 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(fieldMbOf(name, parseBindingList).__fmap__(  #141 (line in Coconut source)
+            lambda state: state.__fmap__(lambda keys: (event, keys)))) for  #142 (line in Coconut source)
+        [name, event] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #141 (line in Coconut source)
+        keyEventsList(events)  #144 (line in Coconut source)
+        ).__fmap__(_coconut_base_compose(catMaybes, (list, 0, False))))  #145 (line in Coconut source)
 
 
-_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keybindingIniParser)  #135 (line in Coconut source)
 
-@_coconut_tco  #157 (line in Coconut source)
-def keybindingsFromIni(  #149 (line in Coconut source)
-    events: KeyEvents[_coconut_typevar_K_1],  #150 (line in Coconut source)
-    section: str,  #151 (line in Coconut source)
-    contents: str  #152 (line in Coconut source)
-    ) -> Either[str, Maybe[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_1, BindingState])]]]:  #153 (line in Coconut source)
+
+_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #148 (line in Coconut source)
+
+@_coconut_tco  #156 (line in Coconut source)
+def keybindingsFromIni(  #148 (line in Coconut source)
+    events: KeyEvents[_coconut_typevar_K_1],  #149 (line in Coconut source)
+    section: str,  #150 (line in Coconut source)
+    contents: str  #151 (line in Coconut source)
+    ) -> Either[str, Maybe[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_1, BindingState])]]]:  #152 (line in Coconut source)
     """
     keybindingsFromIni :: KeyEvents k -> Text -> Text -> Either String (Maybe [(k, BindingState)])
     -- Nothing if there's no such section
-    """  #157 (line in Coconut source)
-    return _coconut_tail_call_of(parseIniFile)(contents, keybindingIniParser(events, section))  #158 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return _coconut_tail_call_of(parseIniFile)(contents, keybindingIniParser(events, section))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keybindingsFromIni)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keybindingsFromIni)  #148 (line in Coconut source)
 
 
-_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #161 (line in Coconut source)
+_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #160 (line in Coconut source)
 
-@_coconut_tco  #168 (line in Coconut source)
-def keybindingsFromFile(  #161 (line in Coconut source)
-    events: KeyEvents[_coconut_typevar_K_2],  #162 (line in Coconut source)
-    section: str,  #163 (line in Coconut source)
-    path: str  #164 (line in Coconut source)
-    ) -> IO[Either[str, Maybe[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_2, BindingState])]]]]:  #165 (line in Coconut source)
+@_coconut_tco  #167 (line in Coconut source)
+def keybindingsFromFile(  #160 (line in Coconut source)
+    events: KeyEvents[_coconut_typevar_K_2],  #161 (line in Coconut source)
+    section: str,  #162 (line in Coconut source)
+    path: str  #163 (line in Coconut source)
+    ) -> IO[Either[str, Maybe[T.List[(_coconut.typing.Tuple[_coconut_typevar_K_2, BindingState])]]]]:  #164 (line in Coconut source)
     """
     keybindingsFromFile :: KeyEvents k -> Text -> FilePath -> IO (Either String (Maybe [(k, BindingState)]))
-    """  #168 (line in Coconut source)
-    return _coconut_tail_call_of(readFile(path).__fmap__)(_coconut_partial(keybindingsFromIni, events, section))  #169 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of(readFile(path).__fmap__)(_coconut_partial(keybindingsFromIni, events, section))  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keybindingsFromFile)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keybindingsFromFile)  #160 (line in Coconut source)
 
 
-__all__ = [  #172 (line in Coconut source)
-    "parseBindingList",  #173 (line in Coconut source)
-    "parseBinding",  #174 (line in Coconut source)
-    "keybindingIniParser",  #175 (line in Coconut source)
-    "keybindingsFromIni",  #176 (line in Coconut source)
-    "keybindingsFromFile"]  #177 (line in Coconut source)
+__all__ = [  #171 (line in Coconut source)
+    "parseBindingList",  #172 (line in Coconut source)
+    "parseBinding",  #173 (line in Coconut source)
+    "keybindingIniParser",  #174 (line in Coconut source)
+    "keybindingsFromIni",  #175 (line in Coconut source)
+    "keybindingsFromFile"]  #176 (line in Coconut source)

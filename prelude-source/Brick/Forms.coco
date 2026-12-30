@@ -394,13 +394,12 @@ def editField[A, N](
     --  value of the text's lines, how to draw them, and what to put around that
     """
 
-    def updated(new: A, e: T.Any) -> T.Any =
-        (
-            e
-            if text == "\n".join(getEditContents(e))
-            else applyEdit(clearZipper ..> insertMany$(text), e)
-        ) where:
-            text = shown(new)
+    def updated(new: A, e: T.Any) -> T.Any = (
+        e
+        if text == "\n".join(getEditContents(e))
+        else applyEdit(clearZipper ..> insertMany$(text), e)
+    ) where:
+        text = shown(new)
 
     return state => FormFieldState(
         applyEdit(gotoEOF, editor(name, limit, shown(view(part, state)))), part, updated, (FormField(

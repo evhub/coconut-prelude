@@ -77,7 +77,7 @@ def test_types(tp):
     # shrinking gives values of the same type, and ends
     smaller = (
         iterate(x => next(iter(shrink(tp, x)), None), xs[-1])
-        |> takewhile$(x => x is not None)
+        |> takewhile$(. is not None)
         |> list
     )
     assert len(smaller) < 200 and all(x `isinstance` wanted for x in smaller)

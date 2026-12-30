@@ -22,13 +22,12 @@ def escapeHTML[S: (str, bytes)](text: S) -> S =
     escapeXML(text) if text `isinstance` str else _in_str(escapeXML, text)
 
 
-def _in_str(func: str -> str, text: bytes) -> bytes =
-    (
-        text
-        |> toString
-        |> func
-        |> castString$(bytes)
-    )
+def _in_str(func: str -> str, text: bytes) -> bytes = (
+    text
+    |> toString
+    |> func
+    |> castString$(bytes)
+)
 
 
 data RenderOptions(

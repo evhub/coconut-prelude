@@ -137,12 +137,11 @@ class Combinator[S, C]:
         other: Combinator[(A;), (B;)],
     ) -> Combinator[T.Tuple[*Ss, A], T.Tuple[*Cs, B]]: ...
 
-    def __truediv__(self, other: T.Any) -> T.Any =
-        (
-            Under(_parts(self), other)
-            if other `isinstance` Api
-            else Steps((*_parts(self), *_parts(other)))
-        )
+    def __truediv__(self, other: T.Any) -> T.Any = (
+        Under(_parts(self), other)
+        if other `isinstance` Api
+        else Steps((*_parts(self), *_parts(other)))
+    )
 
 
 data Steps[S, C](parts: T.Tuple[T.Any, ...]) from Combinator[S, C]:

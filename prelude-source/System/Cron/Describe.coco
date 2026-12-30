@@ -138,13 +138,12 @@ _weekdays = _Kind(
 )
 
 
-def _at(twenty_four: bool, minute: int, hour: int) -> str =
-    (
-        f"{hour:02}:{minute:02}"
-        if twenty_four
-        else f"{hour % 12 if hour > 12 else hour:02}:{minute:02} {half}"
-    ) where:
-        half = "AM" if hour < 12 else "PM"
+def _at(twenty_four: bool, minute: int, hour: int) -> str = (
+    f"{hour:02}:{minute:02}"
+    if twenty_four
+    else f"{hour % 12 if hour > 12 else hour:02}:{minute:02} {half}"
+) where:
+    half = "AM" if hour < 12 else "PM"
 
 
 def _hours(twenty_four: bool) -> _Kind = _Kind(
@@ -159,12 +158,11 @@ def _hours(twenty_four: bool) -> _Kind = _Kind(
 def _words(*words: str) -> str = " ".join(filter(None, words))
 
 
-def _listed(xs: T.List[str]) -> str =
-    (
-        " and ".join(xs)
-        if len(xs) < 3
-        else ", ".join(xs[:-2]) + ", " + " and ".join(xs[-2:])
-    )
+def _listed(xs: T.List[str]) -> str = (
+    " and ".join(xs)
+    if len(xs) < 3
+    else ", ".join(xs[:-2]) + ", " + " and ".join(xs[-2:])
+)
 
 
 case def _item:

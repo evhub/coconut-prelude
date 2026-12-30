@@ -185,7 +185,12 @@ def _contents(directory: Path) -> T.Dict[str, str] = {
 
 def test_rotate(tmp_path: Path) -> None:
     def rotated(suffixes: T.List[str], kept: int) -> T.Dict[str, str]:
-        consume(map(os.remove, list(tmp_path.iterdir())))
+        (
+            tmp_path.iterdir()
+            |> list
+            |> map$(os.remove)
+            |> consume
+        )
         consume(map(s => (tmp_path / ("log" + s)).write_text(s), suffixes))
         unIO(rotate(FileLogSpec(str(tmp_path / "log"), 0, kept)))
         return _contents(tmp_path)

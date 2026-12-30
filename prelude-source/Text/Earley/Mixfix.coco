@@ -71,7 +71,12 @@ def mixfixExpressionSeparate(
         first = tighter if assoc == RightAssoc() else same
         last = tighter if assoc == LeftAssoc() else same
         parts = list(holey)
-        begins = len(list(takewhile((==)$(nothing), parts)))
+        begins = (
+            parts
+            |> takewhile$((==)$(nothing))
+            |> list
+            |> len
+        )
         # (an identifier of nothing but holes has only those at the beginning)
         ends = len(parts) - len(list(takewhile((==)$(nothing), reversed(parts))))
         found = [

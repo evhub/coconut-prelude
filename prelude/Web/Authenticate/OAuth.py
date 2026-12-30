@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6e6b476
+# __coconut_hash__ = 0xa722bb34
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Web/Authenticate/OAuth.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -79,10 +79,10 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 if TYPE_CHECKING:
-    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -274,7 +274,7 @@ class HMACSHA512(_coconut_union_SignMethod, _coconut.collections.namedtuple("HMA
 
 
 if TYPE_CHECKING:  #71 (line in Coconut source)
-    SignMethod = PLAINTEXT | HMACSHA1 | HMACSHA256 | HMACSHA512  #71 (line in Coconut source)
+    SignMethod: _coconut.typing.TypeAlias = PLAINTEXT | HMACSHA1 | HMACSHA256 | HMACSHA512  #71 (line in Coconut source)
 else:  #71 (line in Coconut source)
     _coconut_union_SignMethod.__union_variants__ = (PLAINTEXT, HMACSHA1, HMACSHA256, HMACSHA512)  #71 (line in Coconut source)
     _coconut_union_SignMethod.__union__ = _coconut_union_SignMethod  #71 (line in Coconut source)
@@ -336,7 +336,7 @@ class OAuth10a(_coconut_union_OAuthVersion, _coconut.collections.namedtuple("OAu
 
 
 if TYPE_CHECKING:  #83 (line in Coconut source)
-    OAuthVersion = OAuth10 | OAuth10a  #83 (line in Coconut source)
+    OAuthVersion: _coconut.typing.TypeAlias = OAuth10 | OAuth10a  #83 (line in Coconut source)
 else:  #83 (line in Coconut source)
     _coconut_union_OAuthVersion.__union_variants__ = (OAuth10, OAuth10a)  #83 (line in Coconut source)
     _coconut_union_OAuthVersion.__union__ = _coconut_union_OAuthVersion  #83 (line in Coconut source)
@@ -965,345 +965,345 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(addMaybeProxy)  #443 (line in C
 
 @_coconut_tco  #450 (line in Coconut source)
 def _credential_from(res: Response[bytes]) -> Either[Response[bytes], Credential]:  #450 (line in Coconut source)
-    if res.responseStatus == status200:  #453 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(Credential(parseSimpleQuery(res.responseBody)))  #452 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(res)  #454 (line in Coconut source)
+    if res.responseStatus == status200:  #452 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(Credential(parseSimpleQuery(res.responseBody)))  #451 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(res)  #453 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_credential_from)  #450 (line in Coconut source)
 
 
-@_coconut_tco  #458 (line in Coconut source)
-def _or_throw(what: str, result: Either[Response[bytes], Credential]) -> IO[Credential]:  #458 (line in Coconut source)
-    _coconut_case_match_to_1 = result  #459 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #460 (line in Coconut source)
-    if TYPE_CHECKING:  #460 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #460 (line in Coconut source)
-        _coconut_match_set_name_cred = _coconut_sentinel  #460 (line in Coconut source)
-        cred = _coconut_sentinel  #460 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Right):  #460 (line in Coconut source)
-        _coconut_match_temp_11 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #460 (line in Coconut source)
-        if _coconut_match_temp_11 is not None:  #460 (line in Coconut source)
-            _coconut_match_set_name_cred = _coconut_match_temp_11[0]  #460 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #460 (line in Coconut source)
-    if _coconut_case_match_check_1:  #460 (line in Coconut source)
-        cred = _coconut_match_set_name_cred  #460 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #460 (line in Coconut source)
-        return _coconut_tail_call_of(IO.__pure__)(cred)  #460 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #461 (line in Coconut source)
-        if TYPE_CHECKING:  #461 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #461 (line in Coconut source)
-            _coconut_match_set_name_res = _coconut_sentinel  #461 (line in Coconut source)
-            res = _coconut_sentinel  #461 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, Left):  #461 (line in Coconut source)
-            _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #461 (line in Coconut source)
-            if _coconut_match_temp_12 is not None:  #461 (line in Coconut source)
-                _coconut_match_set_name_res = _coconut_match_temp_12[0]  #461 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #461 (line in Coconut source)
-        if _coconut_case_match_check_1:  #461 (line in Coconut source)
-            res = _coconut_match_set_name_res  #461 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #461 (line in Coconut source)
-            return _coconut_tail_call_of(throwIO)(  #461 (line in Coconut source)
-                OAuthException(  #462 (line in Coconut source)
-                    f"{what} Failed: {res.responseBody.decode('utf-8', 'replace')}"))  #463 (line in Coconut source)
+@_coconut_tco  #457 (line in Coconut source)
+def _or_throw(what: str, result: Either[Response[bytes], Credential]) -> IO[Credential]:  #457 (line in Coconut source)
+    _coconut_case_match_to_1 = result  #458 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #459 (line in Coconut source)
+    if TYPE_CHECKING:  #459 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #459 (line in Coconut source)
+        _coconut_match_set_name_cred = _coconut_sentinel  #459 (line in Coconut source)
+        cred = _coconut_sentinel  #459 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Right):  #459 (line in Coconut source)
+        _coconut_match_temp_11 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #459 (line in Coconut source)
+        if _coconut_match_temp_11 is not None:  #459 (line in Coconut source)
+            _coconut_match_set_name_cred = _coconut_match_temp_11[0]  #459 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #459 (line in Coconut source)
+    if _coconut_case_match_check_1:  #459 (line in Coconut source)
+        cred = _coconut_match_set_name_cred  #459 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #459 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(cred)  #459 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #460 (line in Coconut source)
+        if TYPE_CHECKING:  #460 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #460 (line in Coconut source)
+            _coconut_match_set_name_res = _coconut_sentinel  #460 (line in Coconut source)
+            res = _coconut_sentinel  #460 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Left):  #460 (line in Coconut source)
+            _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #460 (line in Coconut source)
+            if _coconut_match_temp_12 is not None:  #460 (line in Coconut source)
+                _coconut_match_set_name_res = _coconut_match_temp_12[0]  #460 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #460 (line in Coconut source)
+        if _coconut_case_match_check_1:  #460 (line in Coconut source)
+            res = _coconut_match_set_name_res  #460 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #460 (line in Coconut source)
+            return _coconut_tail_call_of(throwIO)(  #460 (line in Coconut source)
+                OAuthException(  #461 (line in Coconut source)
+                    f"{what} Failed: {res.responseBody.decode('utf-8', 'replace')}"))  #462 (line in Coconut source)
 
 
-    if _coconut_case_match_check_1 is False:  #459 (line in Coconut source)
-        if TYPE_CHECKING:  #459 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #459 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #459 (line in Coconut source)
-                _coconut.match_already_handled()  #459 (line in Coconut source)
-            else:  #459 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_1)  #459 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_1)  #459 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #458 (line in Coconut source)
+        if TYPE_CHECKING:  #458 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #458 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #458 (line in Coconut source)
+                _coconut.match_already_handled()  #458 (line in Coconut source)
+            else:  #458 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_1)  #458 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_1)  #458 (line in Coconut source)
 
-    raise _coconut_MatchError('match result:', _coconut_case_match_to_1)  #459 (line in Coconut source)
+    raise _coconut_MatchError('match result:', _coconut_case_match_to_1)  #458 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_or_throw)  #458 (line in Coconut source)
-
-
-@do  #468 (line in Coconut source)
-async def _post(  #469 (line in Coconut source)
-    url: str,  #470 (line in Coconut source)
-    hook: _coconut.typing.Callable[[Request], Request],  #471 (line in Coconut source)
-    sign: _coconut.typing.Callable[[Request], IO[Request]],  #472 (line in Coconut source)
-    manager: Manager  #473 (line in Coconut source)
-    ) -> IO[T.Any]:  #474 (line in Coconut source)
-    req = await asIO(parseUrl(url))  #475 (line in Coconut source)
-    signed = await sign(hook(setRequestIgnoreStatus(req)._replace(method=b"POST")))  #476 (line in Coconut source)
-    return (fmap)(_credential_from, httpLbs(signed, manager))  #477 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_or_throw)  #457 (line in Coconut source)
 
 
+@do  #467 (line in Coconut source)
+async def _post(  #468 (line in Coconut source)
+    url: str,  #469 (line in Coconut source)
+    hook: _coconut.typing.Callable[[Request], Request],  #470 (line in Coconut source)
+    sign: _coconut.typing.Callable[[Request], IO[Request]],  #471 (line in Coconut source)
+    manager: Manager  #472 (line in Coconut source)
+    ) -> IO[T.Any]:  #473 (line in Coconut source)
+    req = await asIO(parseUrl(url))  #474 (line in Coconut source)
+    signed = await sign(hook(setRequestIgnoreStatus(req)._replace(method=b"POST")))  #475 (line in Coconut source)
+    return (fmap)(_credential_from, httpLbs(signed, manager))  #476 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_post)  #468 (line in Coconut source)
 
 
-@_coconut_tco  #480 (line in Coconut source)
-def getTemporaryCredential_(  #480 (line in Coconut source)
-    hook: _coconut.typing.Callable[[Request], Request],  #481 (line in Coconut source)
-    app: OAuth,  #482 (line in Coconut source)
-    manager: Manager  #483 (line in Coconut source)
-    ) -> IO[Credential]:  #484 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_post)  #467 (line in Coconut source)
+
+
+@_coconut_tco  #479 (line in Coconut source)
+def getTemporaryCredential_(  #479 (line in Coconut source)
+    hook: _coconut.typing.Callable[[Request], Request],  #480 (line in Coconut source)
+    app: OAuth,  #481 (line in Coconut source)
+    manager: Manager  #482 (line in Coconut source)
+    ) -> IO[Credential]:  #483 (line in Coconut source)
     """
     getTemporaryCredential' :: MonadIO m => (Request -> Request) -> OAuth -> Manager -> m Credential
     -- given what else to do to the request
-    """  #488 (line in Coconut source)
-    _coconut_where_cred_0 = maybe(  #492 (line in Coconut source)
-        emptyCredential,  #493 (line in Coconut source)
-        lambda callback: insert(b"oauth_callback", callback, emptyCredential),  #494 (line in Coconut source)
-        app.oauthCallback)  #495 (line in Coconut source)
+    """  #487 (line in Coconut source)
+    _coconut_where_cred_0 = maybe(  #491 (line in Coconut source)
+        emptyCredential,  #492 (line in Coconut source)
+        lambda callback: insert(b"oauth_callback", callback, emptyCredential),  #493 (line in Coconut source)
+        app.oauthCallback)  #494 (line in Coconut source)
 
-    @_coconut_tco  #498 (line in Coconut source)
-    def _coconut_where_sign_0(req: Request) -> IO[Request]:  #498 (line in Coconut source)
-        return _coconut_tail_call_of(_sign)(  #498 (line in Coconut source)
-            app, _coconut_where_cred_0, False, _add_auth_header, req)  #499 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_sign_0, None, lambda: {"Request": lambda: Request, "IO": lambda: IO})  #498 (line in Coconut source)
+    @_coconut_tco  #497 (line in Coconut source)
+    def _coconut_where_sign_0(req: Request) -> IO[Request]:  #497 (line in Coconut source)
+        return _coconut_tail_call_of(_sign)(  #497 (line in Coconut source)
+            app, _coconut_where_cred_0, False, _add_auth_header, req)  #498 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((bind))(_post(app.oauthRequestUri, hook, _coconut_where_sign_0, manager), _coconut_partial(_or_throw,  #489 (line in Coconut source)
-        "Gaining OAuth Temporary Credential"))  #490 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTemporaryCredential_)  #480 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_sign_0, None, lambda: {"Request": lambda: Request, "IO": lambda: IO})  #497 (line in Coconut source)
 
 
-@_coconut_tco  #503 (line in Coconut source)
-def getTemporaryCredential(app: OAuth, manager: Manager) -> IO[Credential]:  #503 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_post(app.oauthRequestUri, hook, _coconut_where_sign_0, manager), _coconut_partial(_or_throw,  #488 (line in Coconut source)
+        "Gaining OAuth Temporary Credential"))  #489 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTemporaryCredential_)  #479 (line in Coconut source)
+
+
+@_coconut_tco  #502 (line in Coconut source)
+def getTemporaryCredential(app: OAuth, manager: Manager) -> IO[Credential]:  #502 (line in Coconut source)
     """
     getTemporaryCredential :: MonadIO m => OAuth -> Manager -> m Credential
     -- what authorizeUrl needs
-    """  #507 (line in Coconut source)
-    return _coconut_tail_call_of(getTemporaryCredential_)(ident, app, manager)  #508 (line in Coconut source)
+    """  #506 (line in Coconut source)
+    return _coconut_tail_call_of(getTemporaryCredential_)(ident, app, manager)  #507 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTemporaryCredential)  #503 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTemporaryCredential)  #502 (line in Coconut source)
 
 
-@_coconut_tco  #511 (line in Coconut source)
-def getTemporaryCredentialWithScope(  #511 (line in Coconut source)
-    scope: bytes,  #512 (line in Coconut source)
-    app: OAuth,  #513 (line in Coconut source)
-    manager: Manager  #514 (line in Coconut source)
-    ) -> IO[Credential]:  #515 (line in Coconut source)
+@_coconut_tco  #510 (line in Coconut source)
+def getTemporaryCredentialWithScope(  #510 (line in Coconut source)
+    scope: bytes,  #511 (line in Coconut source)
+    app: OAuth,  #512 (line in Coconut source)
+    manager: Manager  #513 (line in Coconut source)
+    ) -> IO[Credential]:  #514 (line in Coconut source)
     """
     getTemporaryCredentialWithScope :: MonadIO m => ByteString -> OAuth -> Manager -> m Credential
-    """  #518 (line in Coconut source)
-    return _coconut_tail_call_of(getTemporaryCredential_)(_coconut_partial(addScope, scope), app, manager)  #519 (line in Coconut source)
+    """  #517 (line in Coconut source)
+    return _coconut_tail_call_of(getTemporaryCredential_)(_coconut_partial(addScope, scope), app, manager)  #518 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTemporaryCredentialWithScope)  #511 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTemporaryCredentialWithScope)  #510 (line in Coconut source)
 
 
-@_coconut_tco  #522 (line in Coconut source)
-def getTemporaryCredentialProxy(  #522 (line in Coconut source)
-    proxy: Maybe[Proxy],  #523 (line in Coconut source)
-    app: OAuth,  #524 (line in Coconut source)
-    manager: Manager  #525 (line in Coconut source)
-    ) -> IO[Credential]:  #526 (line in Coconut source)
+@_coconut_tco  #521 (line in Coconut source)
+def getTemporaryCredentialProxy(  #521 (line in Coconut source)
+    proxy: Maybe[Proxy],  #522 (line in Coconut source)
+    app: OAuth,  #523 (line in Coconut source)
+    manager: Manager  #524 (line in Coconut source)
+    ) -> IO[Credential]:  #525 (line in Coconut source)
     """
     getTemporaryCredentialProxy :: MonadIO m => Maybe Proxy -> OAuth -> Manager -> m Credential
-    """  #529 (line in Coconut source)
-    return _coconut_tail_call_of(getTemporaryCredential_)(_coconut_partial(addMaybeProxy, proxy), app, manager)  #530 (line in Coconut source)
+    """  #528 (line in Coconut source)
+    return _coconut_tail_call_of(getTemporaryCredential_)(_coconut_partial(addMaybeProxy, proxy), app, manager)  #529 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTemporaryCredentialProxy)  #522 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getTemporaryCredentialProxy)  #521 (line in Coconut source)
 
 
-def authorizeUrl_(  #533 (line in Coconut source)
-    params: _coconut.typing.Callable[[OAuth, Credential], SimpleQuery],  #534 (line in Coconut source)
-    app: OAuth,  #535 (line in Coconut source)
-    cred: Credential  #536 (line in Coconut source)
-    ) -> str:  #537 (line in Coconut source)
+def authorizeUrl_(  #532 (line in Coconut source)
+    params: _coconut.typing.Callable[[OAuth, Credential], SimpleQuery],  #533 (line in Coconut source)
+    app: OAuth,  #534 (line in Coconut source)
+    cred: Credential  #535 (line in Coconut source)
+    ) -> str:  #536 (line in Coconut source)
     """
     authorizeUrl' :: (OAuth -> Credential -> SimpleQuery) -> OAuth -> Credential -> String
     -- with other parameters than the application's key
-    """  #541 (line in Coconut source)
-    _coconut_where_callback_0 = maybe([], lambda uri: [(b"oauth_callback", uri),], app.oauthCallback)  #546 (line in Coconut source)
-    _coconut_where_token_0 = (b"oauth_token", _get(b"oauth_token", cred))  #547 (line in Coconut source)
+    """  #540 (line in Coconut source)
+    _coconut_where_callback_0 = maybe([], lambda uri: [(b"oauth_callback", uri),], app.oauthCallback)  #545 (line in Coconut source)
+    _coconut_where_token_0 = (b"oauth_token", _get(b"oauth_token", cred))  #546 (line in Coconut source)
 
 
-    return (  #542 (line in Coconut source)
-        app.oauthAuthorizeUri  #543 (line in Coconut source)
-        + renderSimpleQuery(True, [*_coconut_where_callback_0, _coconut_where_token_0, *params(app, cred)]).decode())  #544 (line in Coconut source)
+    return (  #541 (line in Coconut source)
+        app.oauthAuthorizeUri  #542 (line in Coconut source)
+        + renderSimpleQuery(True, [*_coconut_where_callback_0, _coconut_where_token_0, *params(app, cred)]).decode())  #543 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(authorizeUrl_)  #533 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(authorizeUrl_)  #532 (line in Coconut source)
 
 
-@_coconut_tco  #550 (line in Coconut source)
-def authorizeUrl(app: OAuth, cred: Credential) -> str:  #550 (line in Coconut source)
+@_coconut_tco  #549 (line in Coconut source)
+def authorizeUrl(app: OAuth, cred: Credential) -> str:  #549 (line in Coconut source)
     """
     authorizeUrl :: OAuth -> Credential -> String
     -- where the user goes to let the application in, given a temporary
     --  credential. The service then gives them a verifier.
-    """  #555 (line in Coconut source)
-    return _coconut_tail_call_of(authorizeUrl_)(  #556 (line in Coconut source)
-        lambda app_, _cred: [(b"oauth_consumer_key", app_.oauthConsumerKey),], app, cred)  #557 (line in Coconut source)
+    """  #554 (line in Coconut source)
+    return _coconut_tail_call_of(authorizeUrl_)(  #555 (line in Coconut source)
+        lambda app_, _cred: [(b"oauth_consumer_key", app_.oauthConsumerKey),], app, cred)  #556 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(authorizeUrl)  #550 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(authorizeUrl)  #549 (line in Coconut source)
 
 
-class AccessTokenRequest(_coconut.NamedTuple("AccessTokenRequest", [("accessTokenAddAuth", '_AddAuth'), ("accessTokenRequestHook", '_coconut.typing.Callable[[Request], Request]'), ("accessTokenOAuth", 'OAuth'), ("accessTokenTemporaryCredential", 'Credential'), ("accessTokenManager", 'Manager')])):  #561 (line in Coconut source)
+class AccessTokenRequest(_coconut.NamedTuple("AccessTokenRequest", [("accessTokenAddAuth", '_AddAuth'), ("accessTokenRequestHook", '_coconut.typing.Callable[[Request], Request]'), ("accessTokenOAuth", 'OAuth'), ("accessTokenTemporaryCredential", 'Credential'), ("accessTokenManager", 'Manager')])):  #560 (line in Coconut source)
     """
     data AccessTokenRequest = AccessTokenRequest {accessTokenAddAuth :: ByteString -> Credential -> Request -> Request, ...}
-    """  #570 (line in Coconut source)
+    """  #569 (line in Coconut source)
 
 
-    __slots__ = ()  #561 (line in Coconut source)
-    _coconut_is_data = True  #561 (line in Coconut source)
-    __match_args__ = ('accessTokenAddAuth', 'accessTokenRequestHook', 'accessTokenOAuth', 'accessTokenTemporaryCredential', 'accessTokenManager')  #561 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #561 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #561 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #561 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #561 (line in Coconut source)
-    def __eq__(self, other):  #561 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #561 (line in Coconut source)
-    def __hash__(self):  #561 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #561 (line in Coconut source)
-    if not TYPE_CHECKING:  #561 (line in Coconut source)
-        accessTokenAddAuth: _AddAuth  #561 (line in Coconut source)
-        accessTokenRequestHook: _coconut.typing.Callable[[Request], Request]  #561 (line in Coconut source)
-        accessTokenOAuth: OAuth  #561 (line in Coconut source)
-        accessTokenTemporaryCredential: Credential  #561 (line in Coconut source)
-        accessTokenManager: Manager  #561 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #561 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #561 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #561 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #561 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #561 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (accessTokenAddAuth, accessTokenRequestHook, accessTokenOAuth, accessTokenTemporaryCredential, accessTokenManager,) = _coconut.data_field_getters(5)  #561 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #561 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('accessTokenAddAuth', 'accessTokenRequestHook', 'accessTokenOAuth', 'accessTokenTemporaryCredential', 'accessTokenManager'))  #561 (line in Coconut source)
+    __slots__ = ()  #560 (line in Coconut source)
+    _coconut_is_data = True  #560 (line in Coconut source)
+    __match_args__ = ('accessTokenAddAuth', 'accessTokenRequestHook', 'accessTokenOAuth', 'accessTokenTemporaryCredential', 'accessTokenManager')  #560 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #560 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #560 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #560 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #560 (line in Coconut source)
+    def __eq__(self, other):  #560 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #560 (line in Coconut source)
+    def __hash__(self):  #560 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #560 (line in Coconut source)
+    if not TYPE_CHECKING:  #560 (line in Coconut source)
+        accessTokenAddAuth: _AddAuth  #560 (line in Coconut source)
+        accessTokenRequestHook: _coconut.typing.Callable[[Request], Request]  #560 (line in Coconut source)
+        accessTokenOAuth: OAuth  #560 (line in Coconut source)
+        accessTokenTemporaryCredential: Credential  #560 (line in Coconut source)
+        accessTokenManager: Manager  #560 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #560 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #560 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #560 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #560 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #560 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (accessTokenAddAuth, accessTokenRequestHook, accessTokenOAuth, accessTokenTemporaryCredential, accessTokenManager,) = _coconut.data_field_getters(5)  #560 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #560 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('accessTokenAddAuth', 'accessTokenRequestHook', 'accessTokenOAuth', 'accessTokenTemporaryCredential', 'accessTokenManager'))  #560 (line in Coconut source)
 
-def defaultAccessTokenRequest(  #573 (line in Coconut source)
-    app: OAuth,  #574 (line in Coconut source)
-    cred: Credential,  #575 (line in Coconut source)
-    manager: Manager  #576 (line in Coconut source)
-    ) -> AccessTokenRequest:  #577 (line in Coconut source)
+def defaultAccessTokenRequest(  #572 (line in Coconut source)
+    app: OAuth,  #573 (line in Coconut source)
+    cred: Credential,  #574 (line in Coconut source)
+    manager: Manager  #575 (line in Coconut source)
+    ) -> AccessTokenRequest:  #576 (line in Coconut source)
     """
     defaultAccessTokenRequest :: OAuth -> Credential -> Manager -> AccessTokenRequest
-    """  #580 (line in Coconut source)
-    return AccessTokenRequest(_add_auth_header, ident, app, cred, manager)  #581 (line in Coconut source)
+    """  #579 (line in Coconut source)
+    return AccessTokenRequest(_add_auth_header, ident, app, cred, manager)  #580 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultAccessTokenRequest)  #573 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultAccessTokenRequest)  #572 (line in Coconut source)
 
 
-@_coconut_tco  #584 (line in Coconut source)
-def getAccessTokenWith(  #584 (line in Coconut source)
-    params: AccessTokenRequest  #585 (line in Coconut source)
-    ) -> IO[Either[Response[bytes], Credential]]:  #586 (line in Coconut source)
+@_coconut_tco  #583 (line in Coconut source)
+def getAccessTokenWith(  #583 (line in Coconut source)
+    params: AccessTokenRequest  #584 (line in Coconut source)
+    ) -> IO[Either[Response[bytes], Credential]]:  #585 (line in Coconut source)
     """
     getAccessTokenWith :: MonadIO m => AccessTokenRequest -> m (Either (Response ByteString) Credential)
     -- or the response, if it wasn't a success
-    """  #590 (line in Coconut source)
-    _coconut_where_app_0 = params.accessTokenOAuth  #597 (line in Coconut source)
-    _coconut_where_given_0 = params.accessTokenTemporaryCredential  #598 (line in Coconut source)
-    _coconut_where_cred_1 = (  #599 (line in Coconut source)
-        delete(b"oauth_verifier", _coconut_where_given_0) if _coconut_where_app_0.oauthVersion == OAuth10() else _coconut_where_given_0)  #600 (line in Coconut source)
+    """  #589 (line in Coconut source)
+    _coconut_where_app_0 = params.accessTokenOAuth  #596 (line in Coconut source)
+    _coconut_where_given_0 = params.accessTokenTemporaryCredential  #597 (line in Coconut source)
+    _coconut_where_cred_1 = (  #598 (line in Coconut source)
+        delete(b"oauth_verifier", _coconut_where_given_0) if _coconut_where_app_0.oauthVersion == OAuth10() else _coconut_where_given_0)  #599 (line in Coconut source)
 
-    @_coconut_tco  #603 (line in Coconut source)
-    def _coconut_where_sign_1(req: Request) -> IO[Request]:  #603 (line in Coconut source)
-        return _coconut_tail_call_of(_sign)(  #603 (line in Coconut source)
-            _coconut_where_app_0, _coconut_where_cred_1, False, params.accessTokenAddAuth, req)  #604 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_sign_1, None, lambda: {"Request": lambda: Request, "IO": lambda: IO})  #603 (line in Coconut source)
+    @_coconut_tco  #602 (line in Coconut source)
+    def _coconut_where_sign_1(req: Request) -> IO[Request]:  #602 (line in Coconut source)
+        return _coconut_tail_call_of(_sign)(  #602 (line in Coconut source)
+            _coconut_where_app_0, _coconut_where_cred_1, False, params.accessTokenAddAuth, req)  #603 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_post)(  #591 (line in Coconut source)
-        _coconut_where_app_0.oauthAccessTokenUri,  #592 (line in Coconut source)
-        params.accessTokenRequestHook,  #593 (line in Coconut source)
-        _coconut_where_sign_1,  #594 (line in Coconut source)
-        params.accessTokenManager)  #595 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessTokenWith)  #584 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_sign_1, None, lambda: {"Request": lambda: Request, "IO": lambda: IO})  #602 (line in Coconut source)
 
 
-@_coconut_tco  #608 (line in Coconut source)
-def getAccessToken_(  #608 (line in Coconut source)
-    hook: _coconut.typing.Callable[[Request], Request],  #609 (line in Coconut source)
-    app: OAuth,  #610 (line in Coconut source)
-    cred: Credential,  #611 (line in Coconut source)
-    manager: Manager  #612 (line in Coconut source)
-    ) -> IO[Credential]:  #613 (line in Coconut source)
+    return _coconut_tail_call_of(_post)(  #590 (line in Coconut source)
+        _coconut_where_app_0.oauthAccessTokenUri,  #591 (line in Coconut source)
+        params.accessTokenRequestHook,  #592 (line in Coconut source)
+        _coconut_where_sign_1,  #593 (line in Coconut source)
+        params.accessTokenManager)  #594 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessTokenWith)  #583 (line in Coconut source)
+
+
+@_coconut_tco  #607 (line in Coconut source)
+def getAccessToken_(  #607 (line in Coconut source)
+    hook: _coconut.typing.Callable[[Request], Request],  #608 (line in Coconut source)
+    app: OAuth,  #609 (line in Coconut source)
+    cred: Credential,  #610 (line in Coconut source)
+    manager: Manager  #611 (line in Coconut source)
+    ) -> IO[Credential]:  #612 (line in Coconut source)
     """
     getAccessToken' :: MonadIO m => (Request -> Request) -> OAuth -> Credential -> Manager -> m Credential
-    """  #616 (line in Coconut source)
-    _coconut_where_params_1 = defaultAccessTokenRequest(app, cred, manager)._replace(  #618 (line in Coconut source)
-        accessTokenRequestHook=hook)  #619 (line in Coconut source)
+    """  #615 (line in Coconut source)
+    _coconut_where_params_1 = defaultAccessTokenRequest(app, cred, manager)._replace(  #617 (line in Coconut source)
+        accessTokenRequestHook=hook)  #618 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((bind))(getAccessTokenWith(_coconut_where_params_1), _coconut_partial(_or_throw, "Gaining OAuth Token Credential"))  #617 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(getAccessTokenWith(_coconut_where_params_1), _coconut_partial(_or_throw, "Gaining OAuth Token Credential"))  #616 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessToken_)  #608 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessToken_)  #607 (line in Coconut source)
 
 
-@_coconut_tco  #623 (line in Coconut source)
-def getAccessToken(app: OAuth, cred: Credential, manager: Manager) -> IO[Credential]:  #623 (line in Coconut source)
+@_coconut_tco  #622 (line in Coconut source)
+def getAccessToken(app: OAuth, cred: Credential, manager: Manager) -> IO[Credential]:  #622 (line in Coconut source)
     """
     getAccessToken :: MonadIO m => OAuth -> Credential -> Manager -> m Credential
     -- the credential to sign requests with, given the temporary one with the
     --  user's verifier
-    """  #628 (line in Coconut source)
-    return _coconut_tail_call_of(getAccessToken_)(ident, app, cred, manager)  #629 (line in Coconut source)
+    """  #627 (line in Coconut source)
+    return _coconut_tail_call_of(getAccessToken_)(ident, app, cred, manager)  #628 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessToken)  #623 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessToken)  #622 (line in Coconut source)
 
 
-@_coconut_tco  #632 (line in Coconut source)
-def getAccessTokenProxy(  #632 (line in Coconut source)
-    proxy: Maybe[Proxy],  #633 (line in Coconut source)
-    app: OAuth,  #634 (line in Coconut source)
-    cred: Credential,  #635 (line in Coconut source)
-    manager: Manager  #636 (line in Coconut source)
-    ) -> IO[Credential]:  #637 (line in Coconut source)
+@_coconut_tco  #631 (line in Coconut source)
+def getAccessTokenProxy(  #631 (line in Coconut source)
+    proxy: Maybe[Proxy],  #632 (line in Coconut source)
+    app: OAuth,  #633 (line in Coconut source)
+    cred: Credential,  #634 (line in Coconut source)
+    manager: Manager  #635 (line in Coconut source)
+    ) -> IO[Credential]:  #636 (line in Coconut source)
     """
     getAccessTokenProxy :: MonadIO m => Maybe Proxy -> OAuth -> Credential -> Manager -> m Credential
-    """  #640 (line in Coconut source)
-    return _coconut_tail_call_of(getAccessToken_)(_coconut_partial(addMaybeProxy, proxy), app, cred, manager)  #641 (line in Coconut source)
+    """  #639 (line in Coconut source)
+    return _coconut_tail_call_of(getAccessToken_)(_coconut_partial(addMaybeProxy, proxy), app, cred, manager)  #640 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessTokenProxy)  #632 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessTokenProxy)  #631 (line in Coconut source)
 
 
-getTokenCredential = getAccessToken  #644 (line in Coconut source)
-getTokenCredentialProxy = getAccessTokenProxy  #645 (line in Coconut source)
+getTokenCredential = getAccessToken  #643 (line in Coconut source)
+getTokenCredentialProxy = getAccessTokenProxy  #644 (line in Coconut source)
 
 
-__all__ = [  #648 (line in Coconut source)
-    "signOAuth",  #649 (line in Coconut source)
-    "SignMethod",  #650 (line in Coconut source)
-    "OAuthVersion",  #651 (line in Coconut source)
-    "OAuth",  #652 (line in Coconut source)
-    "newOAuth",  #653 (line in Coconut source)
-    "OAuthException",  #654 (line in Coconut source)
-    "Credential",  #655 (line in Coconut source)
-    "emptyCredential",  #656 (line in Coconut source)
-    "newCredential",  #657 (line in Coconut source)
-    "insert",  #658 (line in Coconut source)
-    "inserts",  #659 (line in Coconut source)
-    "delete",  #660 (line in Coconut source)
-    "injectVerifier",  #661 (line in Coconut source)
-    "paramEncode",  #662 (line in Coconut source)
-    "genSign",  #663 (line in Coconut source)
-    "addAuthBody",  #664 (line in Coconut source)
-    "checkOAuth",  #665 (line in Coconut source)
-    "addScope",  #666 (line in Coconut source)
-    "addMaybeProxy",  #667 (line in Coconut source)
-    "getTemporaryCredential_",  #668 (line in Coconut source)
-    "getTemporaryCredential",  #669 (line in Coconut source)
-    "getTemporaryCredentialWithScope",  #670 (line in Coconut source)
-    "getTemporaryCredentialProxy",  #671 (line in Coconut source)
-    "authorizeUrl_",  #672 (line in Coconut source)
-    "authorizeUrl",  #673 (line in Coconut source)
-    "AccessTokenRequest",  #674 (line in Coconut source)
-    "defaultAccessTokenRequest",  #675 (line in Coconut source)
-    "getAccessTokenWith",  #676 (line in Coconut source)
-    "getAccessToken_",  #677 (line in Coconut source)
-    "getAccessToken",  #678 (line in Coconut source)
-    "getAccessTokenProxy",  #679 (line in Coconut source)
-    "getTokenCredential",  #680 (line in Coconut source)
-    "getTokenCredentialProxy"]  #681 (line in Coconut source)
+__all__ = [  #647 (line in Coconut source)
+    "signOAuth",  #648 (line in Coconut source)
+    "SignMethod",  #649 (line in Coconut source)
+    "OAuthVersion",  #650 (line in Coconut source)
+    "OAuth",  #651 (line in Coconut source)
+    "newOAuth",  #652 (line in Coconut source)
+    "OAuthException",  #653 (line in Coconut source)
+    "Credential",  #654 (line in Coconut source)
+    "emptyCredential",  #655 (line in Coconut source)
+    "newCredential",  #656 (line in Coconut source)
+    "insert",  #657 (line in Coconut source)
+    "inserts",  #658 (line in Coconut source)
+    "delete",  #659 (line in Coconut source)
+    "injectVerifier",  #660 (line in Coconut source)
+    "paramEncode",  #661 (line in Coconut source)
+    "genSign",  #662 (line in Coconut source)
+    "addAuthBody",  #663 (line in Coconut source)
+    "checkOAuth",  #664 (line in Coconut source)
+    "addScope",  #665 (line in Coconut source)
+    "addMaybeProxy",  #666 (line in Coconut source)
+    "getTemporaryCredential_",  #667 (line in Coconut source)
+    "getTemporaryCredential",  #668 (line in Coconut source)
+    "getTemporaryCredentialWithScope",  #669 (line in Coconut source)
+    "getTemporaryCredentialProxy",  #670 (line in Coconut source)
+    "authorizeUrl_",  #671 (line in Coconut source)
+    "authorizeUrl",  #672 (line in Coconut source)
+    "AccessTokenRequest",  #673 (line in Coconut source)
+    "defaultAccessTokenRequest",  #674 (line in Coconut source)
+    "getAccessTokenWith",  #675 (line in Coconut source)
+    "getAccessToken_",  #676 (line in Coconut source)
+    "getAccessToken",  #677 (line in Coconut source)
+    "getAccessTokenProxy",  #678 (line in Coconut source)
+    "getTokenCredential",  #679 (line in Coconut source)
+    "getTokenCredentialProxy"]  #680 (line in Coconut source)

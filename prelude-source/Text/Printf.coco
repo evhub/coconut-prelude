@@ -146,24 +146,22 @@ data FieldFormat(
     """
 
     @property
-    def fmtAdjust(self) -> Maybe[FormatAdjustment] =
-        (
-            Just(LeftAdjust())
-            if "-" in self.fmtFlags
-            else Just(ZeroPad())
-            if "0" in self.fmtFlags
-            else nothing
-        )
+    def fmtAdjust(self) -> Maybe[FormatAdjustment] = (
+        Just(LeftAdjust())
+        if "-" in self.fmtFlags
+        else Just(ZeroPad())
+        if "0" in self.fmtFlags
+        else nothing
+    )
 
     @property
-    def fmtSign(self) -> Maybe[FormatSign] =
-        (
-            Just(SignPlus())
-            if "+" in self.fmtFlags
-            else Just(SignSpace())
-            if " " in self.fmtFlags
-            else nothing
-        )
+    def fmtSign(self) -> Maybe[FormatSign] = (
+        Just(SignPlus())
+        if "+" in self.fmtFlags
+        else Just(SignSpace())
+        if " " in self.fmtFlags
+        else nothing
+    )
 
     @property
     def fmtAlternate(self) -> bool = "#" in self.fmtFlags

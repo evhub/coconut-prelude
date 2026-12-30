@@ -115,11 +115,10 @@ def openState(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[RunState] =
     ))
 
 
-def _with_threads(opts: ShakeOptions) -> IO[ShakeOptions] =
-    (
-        \pure(opts) if opts.shakeThreads
-        else getNumProcessors |> fmap$(threads => opts._replace(shakeThreads=threads))
-    )
+def _with_threads(opts: ShakeOptions) -> IO[ShakeOptions] = (
+    \pure(opts) if opts.shakeThreads
+    else getNumProcessors |> fmap$(threads => opts._replace(shakeThreads=threads))
+)
 
 
 def _open_database(opts: ShakeOptions, rules: SRules) -> IO[Database] =
@@ -288,12 +287,11 @@ def _locked_output(opts: ShakeOptions) -> IO[_Output] =
     ))
 
 
-def _diagnostic(opts: ShakeOptions, output: _Output, msg: () -> str) -> IO[Unit] =
-    (
-        output(Diagnostic(), f"% {msg()}")
-        if opts.shakeVerbosity >= Diagnostic()
-        else \pure(())
-    )
+def _diagnostic(opts: ShakeOptions, output: _Output, msg: () -> str) -> IO[Unit] = (
+    output(Diagnostic(), f"% {msg()}")
+    if opts.shakeVerbosity >= Diagnostic()
+    else \pure(())
+)
 
 
 def runState(
@@ -395,25 +393,23 @@ case def when_at:
     case(io, (level, opts)) = when(opts.shakeVerbosity >= level, io)
 
 
-def _timing[A](opts: ShakeOptions, output: _Output, what: str, io: IO[A]) -> IO[A] =
-    (
-        offsetTime `bind` (time => io `bind` (
-            x => time `bind` (
-                seconds => output(
-                    Info(), f"{what} took {showDuration(seconds)}"
-                ) |> fmap$(_ => x)
-            )
-        )) if opts.shakeTimings and opts.shakeVerbosity >= Info()
-        else io
-    )
+def _timing[A](opts: ShakeOptions, output: _Output, what: str, io: IO[A]) -> IO[A] = (
+    offsetTime `bind` (time => io `bind` (
+        x => time `bind` (
+            seconds => output(
+                Info(), f"{what} took {showDuration(seconds)}"
+            ) |> fmap$(_ => x)
+        )
+    )) if opts.shakeTimings and opts.shakeVerbosity >= Info()
+    else io
+)
 
 
-def _in_directory(state: RunState, when_: str) -> IO[Unit] =
-    (
-        lintCurrentDirectory(state.directory, when_)
-        if state.opts.shakeLint `isinstance` Just
-        else \pure(())
-    )
+def _in_directory(state: RunState, when_: str) -> IO[Unit] = (
+    lintCurrentDirectory(state.directory, when_)
+    if state.opts.shakeLint `isinstance` Just
+    else \pure(())
+)
 
 
 def _after_rule(state: RunState, watch: str -> IO[Unit], key: T.Any) -> Action[Unit] =
@@ -440,13 +436,12 @@ def _start_all(
     ))), roots) if roots else \pure(())
 
 
-def _fail(opts: ShakeOptions, failure: IORef[T.Any], exc: ShakeException) -> IO[Unit] =
-    (
-        atomicModifyIORef(failure, first => (first if first `isinstance` Just else Just((
-            shakeAbbreviationsApply(opts, exc.shakeExceptionTarget), exc
-        )), ())) if opts.shakeStaunch
-        else throwIO(exc)
-    )
+def _fail(opts: ShakeOptions, failure: IORef[T.Any], exc: ShakeException) -> IO[Unit] = (
+    atomicModifyIORef(failure, first => (first if first `isinstance` Just else Just((
+        shakeAbbreviationsApply(opts, exc.shakeExceptionTarget), exc
+    )), ())) if opts.shakeStaunch
+    else throwIO(exc)
+)
 
 
 def _check_finished(state: RunState) -> IO[Unit] =
@@ -465,17 +460,16 @@ def _file_times(patterns: str[]) -> T.Dict[str, int] =
     }
 
 
-def _watch(patterns: str[]) -> IO[str -> IO[Unit]] =
-    (
-        IO(() => _file_times(patterns)) |> fmap$(before => key => IO(() => _file_times(patterns)) `bind` (
-            now => \pure(()) if now == before else throwIO(errorStructured(
-                "Lint checking error - watched files have changed",
-                [("When", Just(key)), *_file_changes(before, now)],
-                "",
-            ))
-        )) if patterns
-        else \pure(_ => \pure(()))
-    )
+def _watch(patterns: str[]) -> IO[str -> IO[Unit]] = (
+    IO(() => _file_times(patterns)) |> fmap$(before => key => IO(() => _file_times(patterns)) `bind` (
+        now => \pure(()) if now == before else throwIO(errorStructured(
+            "Lint checking error - watched files have changed",
+            [("When", Just(key)), *_file_changes(before, now)],
+            "",
+        ))
+    )) if patterns
+    else \pure(_ => \pure(()))
+)
 
 
 def _file_changes(

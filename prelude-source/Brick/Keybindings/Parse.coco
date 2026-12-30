@@ -117,12 +117,11 @@ def parseBinding(text: str) -> Either[str, Binding]:
     )
 
 
-def _parse_modifier(name: str) -> Either[str, Modifier] =
-    (
-        Right(_MODIFIERS[name])
-        if name in _MODIFIERS
-        else Left(f'Unknown modifier prefix: "{name}"')
-    )
+def _parse_modifier(name: str) -> Either[str, Modifier] = (
+    Right(_MODIFIERS[name])
+    if name in _MODIFIERS
+    else Left(f'Unknown modifier prefix: "{name}"')
+)
 
 
 def _parse_key(whole: str, name: str) -> Either[str, Key] =

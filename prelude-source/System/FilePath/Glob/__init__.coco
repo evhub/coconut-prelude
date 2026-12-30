@@ -366,14 +366,13 @@ def _optimize(tokens: Token[]) -> Pattern:
     return Pattern(tuple(map(_joined_literals, groups)))
 
 
-def _joined_literals(tokens: Token[]) -> Token =
-    (
-        tokens[0]
-        if len(tokens) == 1
-        else Literal(
-            "".join(token.text for token in tokens if token `isinstance` Literal)
-        )
+def _joined_literals(tokens: Token[]) -> Token = (
+    tokens[0]
+    if len(tokens) == 1
+    else Literal(
+        "".join(token.text for token in tokens if token `isinstance` Literal)
     )
+)
 
 
 case def _optimized:
@@ -413,7 +412,11 @@ def _optimized_range(included: bool, ranges: CharOrRange[], at_start: bool) -> T
             else [(low, high)]
         )
     ]
-    match [r for r in simple if not included or not isPathSeparator(r[0]) and not (at_start and r == ".")]:
+    match [
+        r
+        for r in simple
+        if not included or not isPathSeparator(r[0]) and not (at_start and r == ".")
+    ]:
         case []:
             return Unmatchable() if included else NonPathSeparator()
         case [c] if included and c `isinstance` str:
@@ -808,12 +811,11 @@ def _together(found: _Found$[]) -> _Found = (
 
 case def _glob_name:
     type(opts: GlobOptions, parts: _Part[], name: str, path: str) -> _Found
-    case(opts, [_Any(pattern)], name, path) =
-        (
-            ([path], [])
-            if matchWith(opts.matchOptions, pattern, name)
-            else _not_matched(opts, name, path)
-        )
+    case(opts, [_Any(pattern)], name, path) = (
+        ([path], [])
+        if matchWith(opts.matchOptions, pattern, name)
+        else _not_matched(opts, name, path)
+    )
     case(opts, [_Dir(slashes, pattern), *rest], name, path) = (
         _glob_in(opts, rest, path + _sep * (slashes if rest else slashes - 1))
         if _is_real_directory(path) and matchWith(opts.matchOptions, pattern, name)

@@ -150,7 +150,12 @@ case def _argument:
 
 
 def _params(name: str, results: T.Any, args: T.Tuple[T.Any, ...]) -> _Params:
-    opts, command_line = partitionEithers(flatten(map(_argument, args)))
+    opts, command_line = (
+        args
+        |> map$(_argument)
+        |> flatten
+        |> partitionEithers
+    )
     if not command_line:
         raise error("Error, no executable or arguments given to Development.Shake.cmd")
     return _Params(name, _as_results(results), tuple(opts), list(command_line))
@@ -160,12 +165,11 @@ def _as_results(results: T.Any) -> T.Tuple[CmdResult[T.Any], ...] =
     (results,) if results `isinstance` CmdResult else tuple(results)
 
 
-def _results_of(results: T.Any, finished: _Finished) -> T.Any =
-    (
-        results.get(finished)
-        if results `isinstance` CmdResult
-        else tuple(result.get(finished) for result in results)
-    )
+def _results_of(results: T.Any, finished: _Finished) -> T.Any = (
+    results.get(finished)
+    if results `isinstance` CmdResult
+    else tuple(result.get(finished) for result in results)
+)
 
 
 def _shown_command(args: T.List[str]) -> str =

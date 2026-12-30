@@ -585,12 +585,11 @@ async def _text_after(before: T.Any) -> ConduitT[Event, T.Any, Maybe[str]]:
             return pure(_joined(before))
 
 
-def _joined(linked: T.Any) -> Maybe[str] =
-    (
-        Just("".join(list(unfold(cell => cell or None, linked))[::-1]))
-        if linked
-        else nothing
-    )
+def _joined(linked: T.Any) -> Maybe[str] = (
+    Just("".join(list(unfold(cell => cell or None, linked))[::-1]))
+    if linked
+    else nothing
+)
 
 
 #: contentMaybe :: MonadThrow m => ConduitT Event o m (Maybe Text)

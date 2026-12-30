@@ -128,7 +128,10 @@ def test_random_patterns() -> None:
         (_random_pattern(gen, 3), "".join(gen.choices("ab", k=gen.randrange(7))))
         for _ in range(500)
     ]
-    assert [(p, s) for p, s in cases if (_places(p, s)[:1] or [None])[0] != _expected(p, s)] == []
+    assert (
+        [(p, s) for p, s in cases if (_places(p, s)[:1] or [None])[0] != _expected(p, s)]
+        == []
+    )
 
 
 def test_hard_patterns() -> None:

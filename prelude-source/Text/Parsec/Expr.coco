@@ -60,65 +60,64 @@ def buildExpressionParser(table: Operator$[]$[], term: T.Any) -> Parsec =
     reduce(_make_level, table, asParsec(term))
 
 
-def _make_level(term: Parsec, ops: Operator$[]) -> Parsec =
-    (
-        termP `_bind` (x => rassocP(x) `_alt` lassocP(x) `_alt` nassocP(x) `_alt` ret(x))
-        |> label$(?, "operator")
-    ) where:
-        ops_list = list(ops)
-        rassoc = [
-            op.op
-            for op in ops_list
-            if op `isinstance` Infix and op.assoc `isinstance` AssocRight
-        ]
-        lassoc = [
-            op.op
-            for op in ops_list
-            if op `isinstance` Infix and op.assoc `isinstance` AssocLeft
-        ]
-        nassoc = [
-            op.op
-            for op in ops_list
-            if op `isinstance` Infix and op.assoc `isinstance` AssocNone
-        ]
-        prefix = [op.op for op in ops_list if op `isinstance` Prefix]
-        postfix = [op.op for op in ops_list if op `isinstance` Postfix]
-        rassocOp = choice(rassoc)
-        lassocOp = choice(lassoc)
-        nassocOp = choice(nassoc)
-        prefixOp = label(choice(prefix), "")
-        postfixOp = label(choice(postfix), "")
-        ret = pure ..> asParsec
-        ambiguousRight = _ambiguous("right", rassocOp)
-        ambiguousLeft = _ambiguous("left", lassocOp)
-        ambiguousNon = _ambiguous("non", nassocOp)
-        prefixP = prefixOp `_alt` ret(ident)
-        postfixP = postfixOp `_alt` ret(ident)
-        termP = prefixP `_bind` (
-            pre => term `_bind` (x => postfixP `_bind` (post => ret(post(pre(x)))))
-        )
-        rassocP = (
-            x => (
-                rassocOp
-                `_bind` (f => termP `_bind` rassocP1 `_bind` (y => ret(f(x, y))))
-            ) `_alt` ambiguousLeft `_alt` ambiguousNon
-        )
-        rassocP1 = (x => rassocP(x) `_alt` ret(x))
-        lassocP = (
-            x => (
-                lassocOp `_bind` (f => termP `_bind` (y => lassocP1(f(x, y))))
-            ) `_alt` ambiguousRight `_alt` ambiguousNon
-        )
-        lassocP1 = (x => lassocP(x) `_alt` ret(x))
-        nassocP = (
-            x => nassocOp `_bind` (
-                f => termP `_bind` (
-                    y => ambiguousRight `_alt` ambiguousLeft `_alt` ambiguousNon `_alt` ret(
-                        f(x, y)
-                    )
+def _make_level(term: Parsec, ops: Operator$[]) -> Parsec = (
+    termP `_bind` (x => rassocP(x) `_alt` lassocP(x) `_alt` nassocP(x) `_alt` ret(x))
+    |> label$(?, "operator")
+) where:
+    ops_list = list(ops)
+    rassoc = [
+        op.op
+        for op in ops_list
+        if op `isinstance` Infix and op.assoc `isinstance` AssocRight
+    ]
+    lassoc = [
+        op.op
+        for op in ops_list
+        if op `isinstance` Infix and op.assoc `isinstance` AssocLeft
+    ]
+    nassoc = [
+        op.op
+        for op in ops_list
+        if op `isinstance` Infix and op.assoc `isinstance` AssocNone
+    ]
+    prefix = [op.op for op in ops_list if op `isinstance` Prefix]
+    postfix = [op.op for op in ops_list if op `isinstance` Postfix]
+    rassocOp = choice(rassoc)
+    lassocOp = choice(lassoc)
+    nassocOp = choice(nassoc)
+    prefixOp = label(choice(prefix), "")
+    postfixOp = label(choice(postfix), "")
+    ret = pure ..> asParsec
+    ambiguousRight = _ambiguous("right", rassocOp)
+    ambiguousLeft = _ambiguous("left", lassocOp)
+    ambiguousNon = _ambiguous("non", nassocOp)
+    prefixP = prefixOp `_alt` ret(ident)
+    postfixP = postfixOp `_alt` ret(ident)
+    termP = prefixP `_bind` (
+        pre => term `_bind` (x => postfixP `_bind` (post => ret(post(pre(x)))))
+    )
+    rassocP = (
+        x => (
+            rassocOp
+            `_bind` (f => termP `_bind` rassocP1 `_bind` (y => ret(f(x, y))))
+        ) `_alt` ambiguousLeft `_alt` ambiguousNon
+    )
+    rassocP1 = (x => rassocP(x) `_alt` ret(x))
+    lassocP = (
+        x => (
+            lassocOp `_bind` (f => termP `_bind` (y => lassocP1(f(x, y))))
+        ) `_alt` ambiguousRight `_alt` ambiguousNon
+    )
+    lassocP1 = (x => lassocP(x) `_alt` ret(x))
+    nassocP = (
+        x => nassocOp `_bind` (
+            f => termP `_bind` (
+                y => ambiguousRight `_alt` ambiguousLeft `_alt` ambiguousNon `_alt` ret(
+                    f(x, y)
                 )
             )
         )
+    )
 
 
 def _bind(p: T.Any, func: T.Any -> T.Any) -> Parsec =

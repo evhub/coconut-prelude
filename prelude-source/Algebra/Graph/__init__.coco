@@ -560,7 +560,12 @@ def sparsifyKL(n: int, g: Graph[int]) -> _KL.Graph:
     """
     parts = _between(g, (n + 1, n + 2), n + 3)
 
-    def found(node: Graph[int], s: int, t: int, i: int) -> T.List[(int; int)] = match node:
+    def found(
+        node: Graph[int],
+        s: int,
+        t: int,
+        i: int,
+    ) -> T.List[(int; int)] = match node:
         case Vertex(x) = [(s, x), (x, t)]
         case Connect(_, _) = [(s, i), (i, t)]
         case _ = []

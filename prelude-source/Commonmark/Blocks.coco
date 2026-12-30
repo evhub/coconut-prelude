@@ -935,7 +935,14 @@ def _render_heading(node: BlockNode) -> BlockParser[T.Any] =
 def _without_closing_hashes(toks: T.List[Tok]) -> T.List[Tok]:
     """What a heading says, without the "#"s that can be at its end."""
     stripped = _strip_spaces(toks)
-    before = list(reversed(list(dropwhile(isSymbol$("#"), reversed(stripped)))))
+    before = (
+        stripped
+        |> reversed
+        |> dropwhile$(isSymbol$("#"))
+        |> list
+        |> reversed
+        |> list
+    )
     return (
         [] if not before
         else before if len(before) == len(stripped)
@@ -1346,7 +1353,12 @@ def _indented_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode] 
         blockLines=node.rootLabel.blockLines[blanks:],
         blockStartPos=node.rootLabel.blockStartPos[blanks:],
     ), parent) where:
-        blanks = len(list(takewhile(_is_blank, node.rootLabel.blockLines)))
+        blanks = (
+            node.rootLabel.blockLines
+            |> takewhile$(_is_blank)
+            |> list
+            |> len
+        )
 
 
 #: indentedCodeSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl

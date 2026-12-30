@@ -328,26 +328,25 @@ def _bindings(c: T.Mapping[str, str], e: Expr) -> Doc:
     )
 
 
-def _binding(c: T.Mapping[str, str], name: str, tp: Expr?, x: Expr) -> Doc =
-    (
-        _cat(
-            "let ",
-            _lines(
-                [
-                    prettyLabel(name),
-                    _cat(": ", _expression(c, tp)),
-                    _cat("= ", _expression(c, x)),
-                ]
-            ),
-        )
-        if tp is not None
-        else _either(
-            _cat(
-                "let ", _lines([f"{prettyLabel(name)} =", _cat("  ", _expression(c, x))])
-            ),
-            _cat("let ", prettyLabel(name), " = ", _expression(c, x)),
-        )
+def _binding(c: T.Mapping[str, str], name: str, tp: Expr?, x: Expr) -> Doc = (
+    _cat(
+        "let ",
+        _lines(
+            [
+                prettyLabel(name),
+                _cat(": ", _expression(c, tp)),
+                _cat("= ", _expression(c, x)),
+            ]
+        ),
     )
+    if tp is not None
+    else _either(
+        _cat(
+            "let ", _lines([f"{prettyLabel(name)} =", _cat("  ", _expression(c, x))])
+        ),
+        _cat("let ", prettyLabel(name), " = ", _expression(c, x)),
+    )
+)
 
 
 def _annotated(c: T.Mapping[str, str], keyword: str, args: Expr[], tp: Expr) -> Doc =
@@ -401,20 +400,19 @@ def _application(c: T.Mapping[str, str], e: Expr, args: T.Tuple[Expr, ...]) -> D
         case other = _applied(c, _import_level(c, other), args)
 
 
-def _applied(c: T.Mapping[str, str], f: Doc, args: T.Tuple[Expr, ...]) -> Doc =
-    (
-        _listed(
-            "",
-            " ",
-            "",
-            [
-                _twice(f),
-                *((doc, indent(2, doc)) for doc in map(_import_level$(c), args)),
-            ],
-        )
-        if args
-        else f
+def _applied(c: T.Mapping[str, str], f: Doc, args: T.Tuple[Expr, ...]) -> Doc = (
+    _listed(
+        "",
+        " ",
+        "",
+        [
+            _twice(f),
+            *((doc, indent(2, doc)) for doc in map(_import_level$(c), args)),
+        ],
     )
+    if args
+    else f
+)
 
 
 def _import_level(c: T.Mapping[str, str], e: Expr) -> Doc = match _bare(e):
@@ -493,12 +491,11 @@ def _primitive(c: T.Mapping[str, str], e: Expr) -> Doc:
             )
 
 
-def _list(c: T.Mapping[str, str], items: Expr[]) -> Doc =
-    (
-        _enclosed("[ ", ", ", " ]", "]", [_twice(_expression(c, x)) for x in items])
-        if items
-        else _cat("[]")
-    )
+def _list(c: T.Mapping[str, str], items: Expr[]) -> Doc = (
+    _enclosed("[ ", ", ", " ]", "]", [_twice(_expression(c, x)) for x in items])
+    if items
+    else _cat("[]")
+)
 
 
 # Dates and times:
@@ -573,12 +570,11 @@ def _consolidated(path: T.Tuple[str, ...], x: Expr) -> (T.Tuple[str, ...]; Expr)
             return (path, x)
 
 
-def _entry(c: T.Mapping[str, str], path: T.Tuple[str, ...], x: Expr) -> Pair =
-    (
-        _twice(_cat(_any_label_or_some(path[0])))
-        if len(path) == 1 and _bare(x) == Var(path[0])
-        else _key_value(c, "=", path, x, _expression$(c))
-    )
+def _entry(c: T.Mapping[str, str], path: T.Tuple[str, ...], x: Expr) -> Pair = (
+    _twice(_cat(_any_label_or_some(path[0])))
+    if len(path) == 1 and _bare(x) == Var(path[0])
+    else _key_value(c, "=", path, x, _expression$(c))
+)
 
 
 def _key_value(
@@ -599,7 +595,11 @@ def _key_value(
     ))
 
 
-def _long_value(c: T.Mapping[str, str], x: Expr, value_doc: Expr -> Doc) -> Doc = match _bare(x):
+def _long_value(
+    c: T.Mapping[str, str],
+    x: Expr,
+    value_doc: Expr -> Doc,
+) -> Doc = match _bare(x):
     case Some(inner) = _cat(" Some", _long_argument(c, inner, True))
     case ToMap(inner, None) = _cat(" toMap", _long_argument(c, inner, False))
     case ShowConstructor(inner) = _cat(
@@ -611,7 +611,11 @@ def _long_value(c: T.Mapping[str, str], x: Expr, value_doc: Expr -> Doc) -> Doc 
     case _ = group(_cat(flatAlt(_cat(hardline, "    "), " "), value_doc(x)))
 
 
-def _long_argument(c: T.Mapping[str, str], x: Expr, brackets: bool) -> Doc = match _bare(x):
+def _long_argument(
+    c: T.Mapping[str, str],
+    x: Expr,
+    brackets: bool,
+) -> Doc = match _bare(x):
     case Op("::", schema, inner) = _cat(" ", _completion(c, 2, schema, inner))
     case other = _cat(
         hardline,

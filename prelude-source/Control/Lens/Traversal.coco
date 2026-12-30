@@ -173,12 +173,11 @@ data _Unfocused(name: str, val: T.Any) from Polymorphic:
 
     def __fmap__(self, func: T.Any) -> T.Any = _Unfocused(self.name, func(self.val))
 
-    def __ap__(self, other: T.Any) -> T.Any =
-        (
-            ap(self `asTypeOf` other, other)
-            if not other `isinstance` Polymorphic
-            else other |> fmap$(self.val)
-        )
+    def __ap__(self, other: T.Any) -> T.Any = (
+        ap(self `asTypeOf` other, other)
+        if not other `isinstance` Polymorphic
+        else other |> fmap$(self.val)
+    )
 
 
 def _one_focus(name: str, n: int, l: Traversal) -> Lens =

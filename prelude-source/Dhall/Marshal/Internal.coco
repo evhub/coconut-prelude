@@ -1000,16 +1000,15 @@ case def _by_type:
     case(above, origin, args if origin in (Maybe, Just, Nothing)) =
         (maybe_(decoder), _encoded_maybe(encoder)) where:
             decoder, encoder = _both(above, args[0] if args else T.Any)
-    case(above, ==T.Union, args if type(None) in args) =
-        (
-            maybe_(decoder).__fmap__(maybe$(None, ident)),
-            _encoded_maybe(encoder).__contramap__(
-                x => nothing if x is None else Just(x)
-            ),
-        ) where:
-            decoder, encoder = _both(
-                above, T.Union[tuple(arg for arg in args if arg is not type(None))]
-            )
+    case(above, ==T.Union, args if type(None) in args) = (
+        maybe_(decoder).__fmap__(maybe$(None, ident)),
+        _encoded_maybe(encoder).__contramap__(
+            x => nothing if x is None else Just(x)
+        ),
+    ) where:
+        decoder, encoder = _both(
+            above, T.Union[tuple(arg for arg in args if arg is not type(None))]
+        )
     case(above, origin, args if origin in _abstract) =
         (_abstract[origin](decoder), _encoded_list(encoder)) where:
             decoder, encoder = _both(above, args[0] if args else T.Any)

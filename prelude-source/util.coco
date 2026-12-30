@@ -90,12 +90,11 @@ def or_builtin[F](builtin: F) -> T.Any -> F:
         arity = len(_inspect.signature(func).parameters)
 
         @_functools.wraps(func)
-        def dispatch(*args: T.Any, **kwargs: T.Any) -> T.Any =
-            (
-                func(*args)
-                if len(args) == arity and not kwargs
-                else T.cast(T.Any, builtin)(*args, **kwargs)
-            )
+        def dispatch(*args: T.Any, **kwargs: T.Any) -> T.Any = (
+            func(*args)
+            if len(args) == arity and not kwargs
+            else T.cast(T.Any, builtin)(*args, **kwargs)
+        )
 
         return dispatch
 

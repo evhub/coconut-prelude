@@ -630,14 +630,13 @@ async def _report(
     return pure(finish)
 
 
-def _printer(hiding: bool, tricks: bool) -> (TestOutput, StatusMap) -> IO[T.Any] =
-    (
-        _console_output
-        if not hiding
-        else _output_hiding_successes
-        if tricks
-        else _stream_hiding_successes
-    )
+def _printer(hiding: bool, tricks: bool) -> (TestOutput, StatusMap) -> IO[T.Any] = (
+    _console_output
+    if not hiding
+    else _output_hiding_successes
+    if tricks
+    else _stream_hiding_successes
+)
 
 
 def _with_pattern(

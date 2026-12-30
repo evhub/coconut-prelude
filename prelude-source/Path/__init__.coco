@@ -136,12 +136,11 @@ def _fromJSON(base: T.Any, kind: T.Any, text: str) -> T.Any:
 def _has_parent(path: str) -> bool = ".." in path.split(F.pathSeparator)
 
 
-def _single_lead(path: str) -> str =
-    (
-        F.pathSeparator + path.lstrip(F.pathSeparator)
-        if path.startswith(F.pathSeparator)
-        else path
-    )
+def _single_lead(path: str) -> str = (
+    F.pathSeparator + path.lstrip(F.pathSeparator)
+    if path.startswith(F.pathSeparator)
+    else path
+)
 
 
 def _file(path: str) -> str = _single_lead(F.normalise(path))

@@ -134,12 +134,11 @@ data FontSize(size: Recommend_[float]):
     newtype FontSize n = FontSize (Recommend (Last n))
     """
 
-    def __mappend__(self, other: FontSize) -> FontSize =
-        (
-            self
-            if self.size `isinstance` Commit and other.size `isinstance` Recommend
-            else other
-        )
+    def __mappend__(self, other: FontSize) -> FontSize = (
+        self
+        if self.size `isinstance` Commit and other.size `isinstance` Recommend
+        else other
+    )
 
 
 #: _FontSize :: Iso' (FontSize n) (Recommend n)

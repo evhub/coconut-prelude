@@ -24,11 +24,10 @@ data CauchyDistribution(
         (x - self.cauchyDistribMedian) / self.cauchyDistribScale
     )
 
-    def __cumulative__(self, x: float) -> float =
-        (
-            _math.atan(-1 / y) / _math.pi if y < -1 else 0.5 + _math.atan(y) / _math.pi
-        ) where:
-            y = self._standardized(x)
+    def __cumulative__(self, x: float) -> float = (
+        _math.atan(-1 / y) / _math.pi if y < -1 else 0.5 + _math.atan(y) / _math.pi
+    ) where:
+        y = self._standardized(x)
 
     def __complCumulative__(self, x: float) -> float =
         _math.atan(1 / y) / _math.pi if y > 1 else 0.5 - _math.atan(y) / _math.pi where:
@@ -38,15 +37,14 @@ data CauchyDistribution(
         1 / _math.pi / (self.cauchyDistribScale * (1 + y * y)) where:
             y = self._standardized(x)
 
-    def __quantile__(self, p: float) -> float =
-        (
-            -_math.inf if p == 0
-            else _math.inf if p == 1
-            else m if p == 0.5
-            else m - s / _math.tan(_math.pi * p) if p < 0.5
-            else m + s / _math.tan(_math.pi * (1 - p))
-        ) where:
-            m, s = self.cauchyDistribMedian, self.cauchyDistribScale
+    def __quantile__(self, p: float) -> float = (
+        -_math.inf if p == 0
+        else _math.inf if p == 1
+        else m if p == 0.5
+        else m - s / _math.tan(_math.pi * p) if p < 0.5
+        else m + s / _math.tan(_math.pi * (1 - p))
+    ) where:
+        m, s = self.cauchyDistribMedian, self.cauchyDistribScale
 
     def __complQuantile__(self, p: float) -> float =
         2 * self.cauchyDistribMedian - self.__quantile__(p)

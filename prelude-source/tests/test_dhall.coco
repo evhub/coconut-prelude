@@ -365,11 +365,10 @@ def test_freeze() -> None:
     two = hashExpression(NaturalLit(2)).hex()
     url = "https://example.com/lib/two.dhall"
 
-    def frozen(text: str, scope: T.Any, intent: T.Any) -> str =
-        (
-            \pretty(unIO(freezeExpression(parsed(text), scope, intent, web()))).split()
-            |> " ".join
-        )
+    def frozen(text: str, scope: T.Any, intent: T.Any) -> str = (
+        \pretty(unIO(freezeExpression(parsed(text), scope, intent, web()))).split()
+        |> " ".join
+    )
 
     secure = f"{url} sha256:{two}"
     cached = f"missing sha256:{two} ? {url}"

@@ -52,15 +52,14 @@ case def _describe:
         f"MATCH ({'CERR' if consumed else 'EERR'}): {matched}\nERROR:\n{parseErrorPretty(err)[:-1]}"
 
 
-def _show_stream(toks: T.Any) -> str =
-    (
-        "<EMPTY>"
-        if not len(toks)
-        else shown
-        if len(shown) <= 40
-        else shown[:40] + " <…>"
-    ) where:
-        shown = showTokens(toks)
+def _show_stream(toks: T.Any) -> str = (
+    "<EMPTY>"
+    if not len(toks)
+    else shown
+    if len(shown) <= 40
+    else shown[:40] + " <…>"
+) where:
+    shown = showTokens(toks)
 
 
 __all__ = [

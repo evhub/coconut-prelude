@@ -410,7 +410,9 @@ def _inserted_many[R](conn: SqlBackend, records: T.List[R]) -> IO[T.List[Key[R]]
     entity: type[R] = type(records[0])
     definition = entityDef(entity)
     fields = definition.entityFields
-    match conn.connInsertSql(definition, _insert_sql(conn, definition, fields, len(records))):
+    match conn.connInsertSql(
+        definition, _insert_sql(conn, definition, fields, len(records))
+    ):
         case ISRSingle(sql) if (
             fields
             and not definition.entityPrimary

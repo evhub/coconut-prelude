@@ -25,12 +25,11 @@ def getTypeInfo(conn: Connection, oid: Oid) -> IO[TypeInfo] =
     IO(() => _type_info(conn, oid))
 
 
-def _type_info(conn: Connection, oid: Oid) -> TypeInfo =
-    (
-        maybe(None, ident, staticTypeInfo(oid))
-        ?? conn.connectionObjects.get(oid)
-        ?? _looked_up(conn, oid)
-    )
+def _type_info(conn: Connection, oid: Oid) -> TypeInfo = (
+    maybe(None, ident, staticTypeInfo(oid))
+    ?? conn.connectionObjects.get(oid)
+    ?? _looked_up(conn, oid)
+)
 
 
 def _rows(conn: Connection, sql: str) -> T.List[T.List[str]]:

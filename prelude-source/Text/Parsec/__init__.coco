@@ -71,11 +71,10 @@ data SourcePos(sourceName: str, sourceLine: int, sourceColumn: int):
     -- a line and column (both from 1) in a named source
     """
 
-    def __str__(self) -> str =
-        (
-            (f'"{self.sourceName}" ' if self.sourceName else "")
-            + f"(line {self.sourceLine}, column {self.sourceColumn})"
-        )
+    def __str__(self) -> str = (
+        (f'"{self.sourceName}" ' if self.sourceName else "")
+        + f"(line {self.sourceLine}, column {self.sourceColumn})"
+    )
 
 
 SourceName = str
@@ -662,20 +661,19 @@ def satisfy(pred: str -> bool) -> Parsec[str] =
     _Prim(_satisfy$(pred))
 
 
-def _satisfy(pred: str -> bool, st: _State, idx: int) -> _Reply =
-    (
-        _Ok(st.inp[at], idx + 1, st, _unknown(idx + 1, st))
-        if at < len(st.inp) and pred(st.inp[at])
-        else _Error(
-            _Err(
-                idx,
-                (SysUnExpect(_show_token(st.inp[at]) if at < len(st.inp) else ""),),
-                st,
-            ),
-            False,
-        )
-    ) where:
-        at = idx - st.base
+def _satisfy(pred: str -> bool, st: _State, idx: int) -> _Reply = (
+    _Ok(st.inp[at], idx + 1, st, _unknown(idx + 1, st))
+    if at < len(st.inp) and pred(st.inp[at])
+    else _Error(
+        _Err(
+            idx,
+            (SysUnExpect(_show_token(st.inp[at]) if at < len(st.inp) else ""),),
+            st,
+        ),
+        False,
+    )
+) where:
+    at = idx - st.base
 
 
 def string(s: str) -> Parsec[str] =

@@ -157,14 +157,13 @@ def _save(directory: str, link: bool, kept: Kept) -> (;):
     return ()
 
 
-def _restore(directory: str, link: bool, kept: Kept) -> (;) =
-    (
-        consume(
-            _copy(_os.path.join(directory, name), path, link)
-            for path, name in kept.files
-        )
-        |> _ => ()
+def _restore(directory: str, link: bool, kept: Kept) -> (;) = (
+    consume(
+        _copy(_os.path.join(directory, name), path, link)
+        for path, name in kept.files
     )
+    |> _ => ()
+)
 
 
 # In a rule:
@@ -252,27 +251,26 @@ def _identity(env: Env, key: T.Any, result: Result) -> Maybe[bytes] =
     ruleFor(env.shared.rules, key).identity(key, result.value)
 
 
-def _identities(env: Env, local: Local) -> Maybe[_Groups] =
-    (
-        nothing
-        if any(found `isinstance` Nothing for group in groups for _, found in group)
-        else Just(
-            tuple(
-                tuple((key, T.cast(T.Any, found).x) for key, found in group)
-                for group in groups
-            )
+def _identities(env: Env, local: Local) -> Maybe[_Groups] = (
+    nothing
+    if any(found `isinstance` Nothing for group in groups for _, found in group)
+    else Just(
+        tuple(
+            tuple((key, T.cast(T.Any, found).x) for key, found in group)
+            for group in groups
         )
-    ) where:
-        groups = [
-            [
-                (
-                    _put_key(env, entry.key),
-                    _identity(env, entry.key, T.cast(T.Any, statusOf(entry)).result),
-                )
-                for entry in group
-            ]
-            for group in flattenDepends(local.depends)
+    )
+) where:
+    groups = [
+        [
+            (
+                _put_key(env, entry.key),
+                _identity(env, entry.key, T.cast(T.Any, statusOf(entry)).result),
+            )
+            for entry in group
         ]
+        for group in flattenDepends(local.depends)
+    ]
 
 
 def historyLoad(version: int) -> Action[Maybe[bytes]] =
@@ -320,28 +318,26 @@ case def _restored:
         ))) `seqM` \pure(Just(kept.result))
 
 
-def _entries_of(env: Env, kept: Kept) -> Maybe[T.List[T.Tuple[Entry, ...]]] =
-    (
-        nothing if any(key `isinstance` Nothing for group in keys for key in group)
-        else Just(
-            [
-                tuple(
-                    entryOf(env.shared.database, T.cast(T.Any, key).x) for key in group
-                )
-                for group in keys
-            ]
-        )
-    ) where:
-        keys = [[_get_key(env, key) for key, _ in group] for group in kept.depends]
-
-
-def _first_same(env: Env, found: T.Iterator[Kept]) -> Action[Maybe[Kept]] =
-    (
-        \pure(nothing) if (kept := next(found, None)) is None
-        else maybe(\pure(False), groups => _all_same(env, zip(groups, kept.depends)), _entries_of(env, kept)) `bind` (
-            same => \pure(Just(kept)) if same else _first_same(env, found)
-        )
+def _entries_of(env: Env, kept: Kept) -> Maybe[T.List[T.Tuple[Entry, ...]]] = (
+    nothing if any(key `isinstance` Nothing for group in keys for key in group)
+    else Just(
+        [
+            tuple(
+                entryOf(env.shared.database, T.cast(T.Any, key).x) for key in group
+            )
+            for group in keys
+        ]
     )
+) where:
+    keys = [[_get_key(env, key) for key, _ in group] for group in kept.depends]
+
+
+def _first_same(env: Env, found: T.Iterator[Kept]) -> Action[Maybe[Kept]] = (
+    \pure(nothing) if (kept := next(found, None)) is None
+    else maybe(\pure(False), groups => _all_same(env, zip(groups, kept.depends)), _entries_of(env, kept)) `bind` (
+        same => \pure(Just(kept)) if same else _first_same(env, found)
+    )
+)
 
 
 def _all_same(
@@ -395,15 +391,14 @@ def _listed(env: Env, details: Kept -> (str -> str[])) -> Action[Unit] =
     ]) `bind` mapM_$(putStrLn))
 
 
-def _checked(directory: str, name: str) -> str =
-    (
-        "Error: cache file does not exist" if not _os.path.isfile(path)
-        else "Error: cache file hash does not match stored hash" if _hash_file(
-            path
-        ) != name
-        else "OK"
-    ) where:
-        path = _os.path.join(directory, name)
+def _checked(directory: str, name: str) -> str = (
+    "Error: cache file does not exist" if not _os.path.isfile(path)
+    else "Error: cache file hash does not match stored hash" if _hash_file(
+        path
+    ) != name
+    else "OK"
+) where:
+    path = _os.path.join(directory, name)
 
 
 #: actionShareList :: Action ()

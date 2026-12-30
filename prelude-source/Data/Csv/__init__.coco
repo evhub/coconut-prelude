@@ -239,12 +239,11 @@ def _variants(origin: T.Any) -> T.List[T.Any] =
     list(_union_variants(origin)) or ([origin] if origin `hasattr` "_fields" else [])
 
 
-def _is_enumeration(origin: T.Any) -> bool =
-    (
-        origin `isinstance` type
-        and bool(_variants(origin))
-        and all(not tp._fields for tp in _variants(origin))
-    )
+def _is_enumeration(origin: T.Any) -> bool = (
+    origin `isinstance` type
+    and bool(_variants(origin))
+    and all(not tp._fields for tp in _variants(origin))
+)
 
 
 def _first_that_fits(tps: T.List[T.Any], s: str) -> Either =
@@ -314,13 +313,12 @@ case def _parse_record:
         raise TypeError(f"no FromRecord instance for {_type_name(origin)}")
 
 
-def _parse_exactly(name: str, tps: T.List[T.Any], rec: Record) -> Either =
-    (
-        _parse_fields(tps, rec) if len(tps) == len(rec)
-        else Left(
-            f"cannot unpack {len(rec)} fields into {name} (which has {len(tps)}): {list(rec)!r}"
-        )
+def _parse_exactly(name: str, tps: T.List[T.Any], rec: Record) -> Either = (
+    _parse_fields(tps, rec) if len(tps) == len(rec)
+    else Left(
+        f"cannot unpack {len(rec)} fields into {name} (which has {len(tps)}): {list(rec)!r}"
     )
+)
 
 
 def _parse_fields(tps: T.List[T.Any], rec: Record) -> Either =
@@ -660,15 +658,14 @@ case def _with_header:
 # Encoding:
 
 
-def _quoted(opts: EncodeOptions, s: str) -> str =
-    (
-        '"' + s.replace('"', '""') + '"'
-        if opts.encQuoting `isinstance` QuoteAll
-        or opts.encQuoting `isinstance` QuoteMinimal and any(
-            c in s for c in ('"', "\n", "\r", opts.encDelimiter)
-        )
-        else s
+def _quoted(opts: EncodeOptions, s: str) -> str = (
+    '"' + s.replace('"', '""') + '"'
+    if opts.encQuoting `isinstance` QuoteAll
+    or opts.encQuoting `isinstance` QuoteMinimal and any(
+        c in s for c in ('"', "\n", "\r", opts.encDelimiter)
     )
+    else s
+)
 
 
 def _line(opts: EncodeOptions, rec: Record) -> str =

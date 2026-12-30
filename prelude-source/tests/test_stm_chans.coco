@@ -28,12 +28,11 @@ CLOSABLE = [TMQueue, TMChan, TBMQueue, TBMChan]
 BOUNDED = [TBMQueue, TBMChan, TBChan]
 
 
-def new(module: T.Any, capacity: int = 10) -> T.Any =
-    (
-        unIO(of(module, "new_IO")(capacity))
-        if module in BOUNDED
-        else unIO(of(module, "new_IO"))
-    )
+def new(module: T.Any, capacity: int = 10) -> T.Any = (
+    unIO(of(module, "new_IO")(capacity))
+    if module in BOUNDED
+    else unIO(of(module, "new_IO"))
+)
 
 
 @pytest.mark.parametrize("module", CLOSABLE)

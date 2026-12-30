@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4aa999fd
+# __coconut_hash__ = 0x855a8122
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Test/SmallCheck/Drivers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -56,8 +56,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -151,144 +151,152 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(smallCheck)  #19 (line in Cocon
 
 
 def _count(quality: TestQuality, counts: (_coconut.typing.Tuple[int, int])) -> (_coconut.typing.Tuple[int, int]):  #37 (line in Coconut source)
-    return (  #38 (line in Coconut source)
-        (counts[0] + 1, counts[1])  #39 (line in Coconut source)
-        if (isinstance)(quality, GoodTest)  #40 (line in Coconut source)
-        else (counts[0], counts[1] + 1))  #41 (line in Coconut source)
+    return ((counts[0] + 1, counts[1])  #38 (line in Coconut source)
+        if (isinstance)(quality, GoodTest)  #39 (line in Coconut source)
+        else (counts[0], counts[1] + 1))  #40 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_count)  #37 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #45 (line in Coconut source)
-    def _report(tests: int, bad: int, failure: Maybe[PropertyFailure]) -> str:  #45 (line in Coconut source)
+if TYPE_CHECKING:  #44 (line in Coconut source)
+    def _report(tests: int, bad: int, failure: Maybe[PropertyFailure]) -> str:  #44 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #45 (line in Coconut source)
-            if _coconut.isinstance(failure, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(failure, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #45 (line in Coconut source)
-                pass  #45 (line in Coconut source)
-            else:  #45 (line in Coconut source)
-                _coconut.match_must_be_total(failure)  #45 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #47 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #48 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #49 (line in Coconut source)
-        if _coconut.isinstance(failure, Just):  #47 (line in Coconut source)
-            _coconut_case_failure_0 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(failure))[0]  #47 (line in Coconut source)
-            return f"Failed test no. {tests}.\n{ppFailure(_coconut_case_failure_0)}"  #47 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #48 (line in Coconut source)
-        if bad == 0 and _coconut.is_instance(failure, _coconut_case_instance_0):  #48 (line in Coconut source)
-            return f"Completed {tests} tests without failure."  #48 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #49 (line in Coconut source)
-        if _coconut.is_instance(failure, _coconut_case_instance_1):  #49 (line in Coconut source)
-            return f"Completed {tests} tests without failure.\nBut {bad} did not meet ==> condition."  #50 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #44 (line in Coconut source)
+            if _coconut.isinstance(failure, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(failure, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #44 (line in Coconut source)
+                pass  #44 (line in Coconut source)
+            else:  #44 (line in Coconut source)
+                _coconut.match_must_be_total(failure)  #44 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #46 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #47 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #48 (line in Coconut source)
+        if _coconut.isinstance(failure, Just):  #46 (line in Coconut source)
+            _coconut_case_failure_0 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(failure))[0]  #46 (line in Coconut source)
+            return f"Failed test no. {tests}.\n{ppFailure(_coconut_case_failure_0)}"  #46 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #47 (line in Coconut source)
+        if bad == 0 and _coconut.is_instance(failure, _coconut_case_instance_0):  #47 (line in Coconut source)
+            return f"Completed {tests} tests without failure."  #47 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #48 (line in Coconut source)
+        if _coconut.is_instance(failure, _coconut_case_instance_1):  #48 (line in Coconut source)
+            return f"Completed {tests} tests without failure.\nBut {bad} did not meet ==> condition."  #49 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #45 (line in Coconut source)
-else:  #45 (line in Coconut source)
-    @_coconut_match_params('3 tests, bad, failure', {"tests": 'int', "bad": 'int', "failure": 'Maybe[PropertyFailure]', "return": 'str'})  #45 (line in Coconut source)
-    def _report(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #45 (line in Coconut source)
+        raise _coconut.NotImplementedError  #44 (line in Coconut source)
+else:  #44 (line in Coconut source)
+    @_coconut_match_params('3 tests, bad, failure', {"tests": 'int', "bad": 'int', "failure": 'Maybe[PropertyFailure]', "return": 'str'})  #44 (line in Coconut source)
+    def _report(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #44 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #45 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #45 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #44 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #44 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #45 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #44 (line in Coconut source)
+        if not _coconut_match_check_0:  #46 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("tests" not in _coconut_match_kwargs):  #46 (line in Coconut source)
+                _coconut_match_set_name_tests = _coconut_match_args[0]  #46 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[2]  #46 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Just):  #46 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #46 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #46 (line in Coconut source)
+                        _coconut_match_set_name_failure = _coconut_match_temp_1[0]  #46 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #46 (line in Coconut source)
+                            _coconut_match_check_0 = True  #46 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_1 is None:  #46 (line in Coconut source)
+                        _coconut_match_check_0 = None  #46 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_0, Just, 'Just', 1, ())  #46 (line in Coconut source)
+            if _coconut_match_check_0:  #46 (line in Coconut source)
+                tests = _coconut_match_set_name_tests  #46 (line in Coconut source)
+                failure = _coconut_match_set_name_failure  #46 (line in Coconut source)
+
+                return f"Failed test no. {tests}.\n{ppFailure(failure)}"  #46 (line in Coconut source)
+
         if not _coconut_match_check_0:  #47 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("tests" not in _coconut_match_kwargs):  #47 (line in Coconut source)
-                _coconut_match_set_name_tests = _coconut_match_args[0]  #47 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[2]  #47 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Just):  #47 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #47 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #47 (line in Coconut source)
-                        _coconut_match_set_name_failure = _coconut_match_temp_1[0]  #47 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #47 (line in Coconut source)
-                            _coconut_match_check_0 = True  #47 (line in Coconut source)
+                if _coconut_match_args[1] == 0:  #47 (line in Coconut source)
+                    _coconut_match_set_name_tests = _coconut_match_args[0]  #47 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[2]  #47 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #47 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #47 (line in Coconut source)
+                        if _coconut_match_temp_3 is not None:  #47 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #47 (line in Coconut source)
+                                _coconut_match_check_0 = True  #47 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #47 (line in Coconut source)
+                            _coconut_match_check_0 = None  #47 (line in Coconut source)
+                            _coconut_match_left_out_0 = (_coconut_match_temp_2, Nothing, 'Nothing', 0, ())  #47 (line in Coconut source)
             if _coconut_match_check_0:  #47 (line in Coconut source)
                 tests = _coconut_match_set_name_tests  #47 (line in Coconut source)
-                failure = _coconut_match_set_name_failure  #47 (line in Coconut source)
 
-                return f"Failed test no. {tests}.\n{ppFailure(failure)}"  #47 (line in Coconut source)
+                return f"Completed {tests} tests without failure."  #47 (line in Coconut source)
 
         if not _coconut_match_check_0:  #48 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("tests" not in _coconut_match_kwargs):  #48 (line in Coconut source)
-                if _coconut_match_args[1] == 0:  #48 (line in Coconut source)
-                    _coconut_match_set_name_tests = _coconut_match_args[0]  #48 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[2]  #48 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #48 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #48 (line in Coconut source)
-                        if _coconut_match_temp_3 is not None:  #48 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #48 (line in Coconut source)
-                                _coconut_match_check_0 = True  #48 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("tests" not in _coconut_match_kwargs) and ("bad" not in _coconut_match_kwargs):  #48 (line in Coconut source)
+                _coconut_match_set_name_tests = _coconut_match_args[0]  #48 (line in Coconut source)
+                _coconut_match_set_name_bad = _coconut_match_args[1]  #48 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[2]  #48 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, Nothing):  #48 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #48 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #48 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #48 (line in Coconut source)
+                            _coconut_match_check_0 = True  #48 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  #48 (line in Coconut source)
+                        _coconut_match_check_0 = None  #48 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_4, Nothing, 'Nothing', 0, ())  #48 (line in Coconut source)
             if _coconut_match_check_0:  #48 (line in Coconut source)
                 tests = _coconut_match_set_name_tests  #48 (line in Coconut source)
+                bad = _coconut_match_set_name_bad  #48 (line in Coconut source)
 
-                return f"Completed {tests} tests without failure."  #48 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #49 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("tests" not in _coconut_match_kwargs) and ("bad" not in _coconut_match_kwargs):  #49 (line in Coconut source)
-                _coconut_match_set_name_tests = _coconut_match_args[0]  #49 (line in Coconut source)
-                _coconut_match_set_name_bad = _coconut_match_args[1]  #49 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[2]  #49 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, Nothing):  #49 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #49 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #49 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #49 (line in Coconut source)
-                            _coconut_match_check_0 = True  #49 (line in Coconut source)
-            if _coconut_match_check_0:  #49 (line in Coconut source)
-                tests = _coconut_match_set_name_tests  #49 (line in Coconut source)
-                bad = _coconut_match_set_name_bad  #49 (line in Coconut source)
-
-                return f"Completed {tests} tests without failure.\nBut {bad} did not meet ==> condition."  #50 (line in Coconut source)
+                return f"Completed {tests} tests without failure.\nBut {bad} did not meet ==> condition."  #49 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #45 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _report', _coconut_match_args, _coconut_match_kwargs)  #45 (line in Coconut source)
+        if not _coconut_match_check_0:  #44 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _report', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #44 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #53 (line in Coconut source)
-def smallCheckM(depth: Depth, prop: T.Any) -> T.Any:  #53 (line in Coconut source)
+@_coconut_tco  #52 (line in Coconut source)
+def smallCheckM(depth: Depth, prop: T.Any) -> T.Any:  #52 (line in Coconut source)
     """
     smallCheckM :: Testable m a => Depth -> a -> m (Maybe PropertyFailure)
     -- the first counterexample
-    """  #57 (line in Coconut source)
-    return _coconut_tail_call_of(runProperty)(depth, None, test(prop))  #58 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return _coconut_tail_call_of(runProperty)(depth, None, test(prop))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(smallCheckM)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(smallCheckM)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def smallCheckWithHook(depth: Depth, hook: _coconut.typing.Callable[[TestQuality], T.Any], prop: T.Any) -> T.Any:  #61 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def smallCheckWithHook(depth: Depth, hook: _coconut.typing.Callable[[TestQuality], T.Any], prop: T.Any) -> T.Any:  #60 (line in Coconut source)
     """
     smallCheckWithHook :: Testable m a => Depth -> (TestQuality -> m ()) -> a -> m (Maybe PropertyFailure)
     -- smallCheckM, which also tells the hook about each test
-    """  #65 (line in Coconut source)
-    return _coconut_tail_call_of(runProperty)(depth, hook, test(prop))  #66 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of(runProperty)(depth, hook, test(prop))  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(smallCheckWithHook)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(smallCheckWithHook)  #60 (line in Coconut source)
 
 
-__all__ = [  #69 (line in Coconut source)
-    "smallCheck",  #70 (line in Coconut source)
-    "smallCheckM",  #71 (line in Coconut source)
-    "smallCheckWithHook",  #72 (line in Coconut source)
-    "assertProperty",  #73 (line in Coconut source)
-    "test",  #74 (line in Coconut source)
-    "ppFailure",  #75 (line in Coconut source)
-    "PropertyFailure",  #76 (line in Coconut source)
-    "NotExist",  #77 (line in Coconut source)
-    "AtLeastTwo",  #78 (line in Coconut source)
-    "CounterExample",  #79 (line in Coconut source)
-    "PropertyFalse",  #80 (line in Coconut source)
-    "PropertySuccess",  #81 (line in Coconut source)
-    "Exist",  #82 (line in Coconut source)
-    "ExistUnique",  #83 (line in Coconut source)
-    "PropertyTrue",  #84 (line in Coconut source)
-    "Vacuously",  #85 (line in Coconut source)
-    "Argument",  #86 (line in Coconut source)
-    "Reason",  #87 (line in Coconut source)
-    "TestQuality",  #88 (line in Coconut source)
-    "GoodTest",  #89 (line in Coconut source)
-    "BadTest"]  #90 (line in Coconut source)
+__all__ = [  #68 (line in Coconut source)
+    "smallCheck",  #69 (line in Coconut source)
+    "smallCheckM",  #70 (line in Coconut source)
+    "smallCheckWithHook",  #71 (line in Coconut source)
+    "assertProperty",  #72 (line in Coconut source)
+    "test",  #73 (line in Coconut source)
+    "ppFailure",  #74 (line in Coconut source)
+    "PropertyFailure",  #75 (line in Coconut source)
+    "NotExist",  #76 (line in Coconut source)
+    "AtLeastTwo",  #77 (line in Coconut source)
+    "CounterExample",  #78 (line in Coconut source)
+    "PropertyFalse",  #79 (line in Coconut source)
+    "PropertySuccess",  #80 (line in Coconut source)
+    "Exist",  #81 (line in Coconut source)
+    "ExistUnique",  #82 (line in Coconut source)
+    "PropertyTrue",  #83 (line in Coconut source)
+    "Vacuously",  #84 (line in Coconut source)
+    "Argument",  #85 (line in Coconut source)
+    "Reason",  #86 (line in Coconut source)
+    "TestQuality",  #87 (line in Coconut source)
+    "GoodTest",  #88 (line in Coconut source)
+    "BadTest"]  #89 (line in Coconut source)

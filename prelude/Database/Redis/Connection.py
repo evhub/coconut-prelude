@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x79d6fc3
+# __coconut_hash__ = 0xeda6d66f
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Database/Redis/Connection.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -58,10 +58,10 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 if TYPE_CHECKING:
-    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -218,7 +218,7 @@ class ClusteredConnection(_coconut_union_Connection, _coconut.NamedTuple("Cluste
 
 
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    Connection = NonClusteredConnection | ClusteredConnection  #36 (line in Coconut source)
+    Connection: _coconut.typing.TypeAlias = NonClusteredConnection | ClusteredConnection  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     _coconut_union_Connection.__union_variants__ = (NonClusteredConnection, ClusteredConnection)  #36 (line in Coconut source)
     _coconut_union_Connection.__union__ = _coconut_union_Connection  #36 (line in Coconut source)
@@ -467,9 +467,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_refreshed)  #194 (line in Coco
 def _first_answer(info: ConnInfo, nodes: _coconut.typing.Sequence[_Cluster.Node]) -> _Cluster.ShardMap:  #202 (line in Coconut source)
     _coconut_where_ask_0 = lambda address: (fmap)(_coconut_partial(_shard_map, address[0]), _ask(  #204 (line in Coconut source)
         info._replace(connectAddr=ConnectAddrHostPort(*address)), clusterSlots))  #205 (line in Coconut source)
-    _coconut_where_answers_0 = reiterable(map(  #207 (line in Coconut source)
-        lambda address: safe_call(unIO, _coconut_where_ask_0(address)),  #208 (line in Coconut source)
-        dict.fromkeys((node.address for node in nodes))))  #209 (line in Coconut source)
+    _coconut_where_answers_0 = (  #207 (line in Coconut source)
+        (reiterable)(  #210 (line in Coconut source)
+        (map)(lambda address: safe_call(unIO, _coconut_where_ask_0(address)),  #209 (line in Coconut source)
+        dict.fromkeys((node.address for node in nodes)))))  #208 (line in Coconut source)
 
 
     return _coconut_tail_call_of(((_coconut_where_answers_0[0] if (__coconut_none_coalesce_0__ := next(filter(bool, _coconut_where_answers_0), None)) is None else __coconut_none_coalesce_0__)).unwrap)()  #203 (line in Coconut source)
@@ -477,442 +478,442 @@ def _first_answer(info: ConnInfo, nodes: _coconut.typing.Sequence[_Cluster.Node]
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_answer)  #202 (line in Coconut source)
 
 
-def _open_node(info: ConnInfo, host: str, port: int) -> _PP.Connection:  #213 (line in Coconut source)
-    """A connection to a cluster's node, which only has one database."""  #214 (line in Coconut source)
-    try:  #215 (line in Coconut source)
-        return unIO(createConnection(info._replace(  #216 (line in Coconut source)
-            connectAddr=ConnectAddrHostPort(host, port), connectDatabase=0)))  #217 (line in Coconut source)
-    except ConnectAuthError as error:  #219 (line in Coconut source)
-        raise _Cluster.ClusterAuthError(host, port, error.args[0]) from None  #220 (line in Coconut source)
+def _open_node(info: ConnInfo, host: str, port: int) -> _PP.Connection:  #214 (line in Coconut source)
+    """A connection to a cluster's node, which only has one database."""  #215 (line in Coconut source)
+    try:  #216 (line in Coconut source)
+        return unIO(createConnection(info._replace(  #217 (line in Coconut source)
+            connectAddr=ConnectAddrHostPort(host, port), connectDatabase=0)))  #218 (line in Coconut source)
+    except ConnectAuthError as error:  #220 (line in Coconut source)
+        raise _Cluster.ClusterAuthError(host, port, error.args[0]) from None  #221 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_open_node)  #213 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_open_node)  #214 (line in Coconut source)
 
 
-@do  #223 (line in Coconut source)
-async def connectCluster(info: ConnInfo) -> IO[Connection]:  #224 (line in Coconut source)
+@do  #224 (line in Coconut source)
+async def connectCluster(info: ConnInfo) -> IO[Connection]:  #225 (line in Coconut source)
     """
     connectCluster :: ConnectInfo -> IO Connection
     -- connects to the cluster that a server is part of. SELECT, MOVE, SCAN,
     --  and CONFIG aren't for a whole cluster, but just for one of its nodes
-    """  #229 (line in Coconut source)
-    slots = await _ask(info, clusterSlots)  #230 (line in Coconut source)
-    infos = await _ask(info, command)  #231 (line in Coconut source)
-    shardMap = await newIORef(_shard_map(_host(info), slots))  #232 (line in Coconut source)
-    return (fmap)(lambda pool: ClusteredConnection(pool, _refreshed(info, shardMap)), _pool_for(  #233 (line in Coconut source)
-        info,  #234 (line in Coconut source)
-        _Cluster.connect(infos, shardMap, _coconut_partial(_open_node, info), info.connectHooks),  #235 (line in Coconut source)
-        _Cluster.disconnect))  #236 (line in Coconut source)
+    """  #230 (line in Coconut source)
+    slots = await _ask(info, clusterSlots)  #231 (line in Coconut source)
+    infos = await _ask(info, command)  #232 (line in Coconut source)
+    shardMap = await newIORef(_shard_map(_host(info), slots))  #233 (line in Coconut source)
+    return (fmap)(lambda pool: ClusteredConnection(pool, _refreshed(info, shardMap)), _pool_for(  #234 (line in Coconut source)
+        info,  #235 (line in Coconut source)
+        _Cluster.connect(infos, shardMap, _coconut_partial(_open_node, info), info.connectHooks),  #236 (line in Coconut source)
+        _Cluster.disconnect))  #237 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connectCluster)  #223 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connectCluster)  #224 (line in Coconut source)
 
 
-@_coconut_tco  #240 (line in Coconut source)
-def checkedConnectCluster(info: ConnInfo) -> IO[Connection]:  #240 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
+def checkedConnectCluster(info: ConnInfo) -> IO[Connection]:  #241 (line in Coconut source)
     """
     checkedConnectCluster :: ConnectInfo -> IO Connection
     -- connectCluster, throwing an exception if part of the cluster is down
-    """  #244 (line in Coconut source)
-    return _coconut_tail_call_of(bracketOnError)(connectCluster(info), disconnect, _checked)  #245 (line in Coconut source)
+    """  #245 (line in Coconut source)
+    return _coconut_tail_call_of(bracketOnError)(connectCluster(info), disconnect, _checked)  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkedConnectCluster)  #240 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkedConnectCluster)  #241 (line in Coconut source)
 
 
-@do  #248 (line in Coconut source)
-async def _checked(conn: Connection) -> IO[Connection]:  #249 (line in Coconut source)
-    _coconut_case_match_to_1 = await runRedis(conn, clusterInfo)  #250 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #251 (line in Coconut source)
-    if TYPE_CHECKING:  #251 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #251 (line in Coconut source)
-        _coconut_match_set_name_info = _coconut_sentinel  #251 (line in Coconut source)
-        info = _coconut_sentinel  #251 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Right):  #251 (line in Coconut source)
-        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #251 (line in Coconut source)
-        if _coconut_match_temp_2 is not None:  #251 (line in Coconut source)
-            _coconut_match_set_name_info = _coconut_match_temp_2[0]  #251 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #251 (line in Coconut source)
-    if _coconut_case_match_check_1:  #251 (line in Coconut source)
-        info = _coconut_match_set_name_info  #251 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #251 (line in Coconut source)
-        return pure(conn) if info.clusterInfoResponseState == OK() else (  #252 (line in Coconut source)
-            throwIO(ClusterDownError(info)))  #253 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #255 (line in Coconut source)
-        if TYPE_CHECKING:  #255 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #255 (line in Coconut source)
-            _coconut_match_set_name_reply = _coconut_sentinel  #255 (line in Coconut source)
-            reply = _coconut_sentinel  #255 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, Left):  #255 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #255 (line in Coconut source)
-            if _coconut_match_temp_3 is not None:  #255 (line in Coconut source)
-                _coconut_match_set_name_reply = _coconut_match_temp_3[0]  #255 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #255 (line in Coconut source)
-        if _coconut_case_match_check_1:  #255 (line in Coconut source)
-            reply = _coconut_match_set_name_reply  #255 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #255 (line in Coconut source)
-            return throwIO(ClusterConnectError(reply))  #256 (line in Coconut source)
+@do  #249 (line in Coconut source)
+async def _checked(conn: Connection) -> IO[Connection]:  #250 (line in Coconut source)
+    _coconut_case_match_to_1 = await runRedis(conn, clusterInfo)  #251 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #252 (line in Coconut source)
+    if TYPE_CHECKING:  #252 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #252 (line in Coconut source)
+        _coconut_match_set_name_info = _coconut_sentinel  #252 (line in Coconut source)
+        info = _coconut_sentinel  #252 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Right):  #252 (line in Coconut source)
+        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut_matched_fields  #252 (line in Coconut source)
+        if _coconut_match_temp_2 is not None:  #252 (line in Coconut source)
+            _coconut_match_set_name_info = _coconut_match_temp_2[0]  #252 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #252 (line in Coconut source)
+    if _coconut_case_match_check_1:  #252 (line in Coconut source)
+        info = _coconut_match_set_name_info  #252 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #252 (line in Coconut source)
+        return pure(conn) if info.clusterInfoResponseState == OK() else (  #253 (line in Coconut source)
+            throwIO(ClusterDownError(info)))  #254 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #256 (line in Coconut source)
+        if TYPE_CHECKING:  #256 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #256 (line in Coconut source)
+            _coconut_match_set_name_reply = _coconut_sentinel  #256 (line in Coconut source)
+            reply = _coconut_sentinel  #256 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Left):  #256 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut_matched_fields  #256 (line in Coconut source)
+            if _coconut_match_temp_3 is not None:  #256 (line in Coconut source)
+                _coconut_match_set_name_reply = _coconut_match_temp_3[0]  #256 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #256 (line in Coconut source)
+        if _coconut_case_match_check_1:  #256 (line in Coconut source)
+            reply = _coconut_match_set_name_reply  #256 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #256 (line in Coconut source)
+            return throwIO(ClusterConnectError(reply))  #257 (line in Coconut source)
 
 
-    if _coconut_case_match_check_1 is False:  #250 (line in Coconut source)
-        if TYPE_CHECKING:  #250 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #250 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #250 (line in Coconut source)
-                _coconut.match_already_handled()  #250 (line in Coconut source)
-            else:  #250 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_1)  #250 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_1)  #250 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #251 (line in Coconut source)
+        if TYPE_CHECKING:  #251 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #251 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #251 (line in Coconut source)
+                _coconut.match_already_handled()  #251 (line in Coconut source)
+            else:  #251 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_1)  #251 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_1)  #251 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #248 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #249 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #259 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #260 (line in Coconut source)
 
-@_coconut_tco  #260 (line in Coconut source)
-def _pool_for(info: ConnInfo, create: IO[_coconut_typevar_A_1], free: _coconut.typing.Callable[[_coconut_typevar_A_1], IO[T.Any]]) -> IO[Pool[_coconut_typevar_A_1]]:  #259 (line in Coconut source)
-    return _coconut_tail_call_of(((_coconut_base_compose(_coconut_partial(setNumStripes, info.connectNumStripes),  #261 (line in Coconut source)
-        (_coconut_partial(setPoolLabel, info.connectPoolLabel), 0, False),  #262 (line in Coconut source)
-        (newPool, 0, False)))))(  #263 (line in Coconut source)
-        defaultPoolConfig(create, free, info.connectMaxIdleTime, info.connectMaxConnections))  #260 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pool_for)  #259 (line in Coconut source)
+@_coconut_tco  #261 (line in Coconut source)
+def _pool_for(info: ConnInfo, create: IO[_coconut_typevar_A_1], free: _coconut.typing.Callable[[_coconut_typevar_A_1], IO[T.Any]]) -> IO[Pool[_coconut_typevar_A_1]]:  #260 (line in Coconut source)
+    return _coconut_tail_call_of(((_coconut_base_compose(_coconut_partial(setNumStripes, info.connectNumStripes),  #262 (line in Coconut source)
+        (_coconut_partial(setPoolLabel, info.connectPoolLabel), 0, False),  #263 (line in Coconut source)
+        (newPool, 0, False)))))(  #264 (line in Coconut source)
+        defaultPoolConfig(create, free, info.connectMaxIdleTime, info.connectMaxConnections))  #261 (line in Coconut source)
 
 
-@_coconut_tco  #267 (line in Coconut source)
-def connect(info: ConnInfo) -> IO[Connection]:  #267 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pool_for)  #260 (line in Coconut source)
+
+
+@_coconut_tco  #268 (line in Coconut source)
+def connect(info: ConnInfo) -> IO[Connection]:  #268 (line in Coconut source)
     """
     connect :: ConnectInfo -> IO Connection
     -- a pool of connections to a server, which the first command connects to
-    """  #271 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(  #272 (line in Coconut source)
-        NonClusteredConnection,  #273 (line in Coconut source)
-        _pool_for(info, createConnection(info), _PP.disconnect))  #272 (line in Coconut source)
+    """  #272 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #273 (line in Coconut source)
+        NonClusteredConnection,  #274 (line in Coconut source)
+        _pool_for(info, createConnection(info), _PP.disconnect))  #273 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connect)  #267 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connect)  #268 (line in Coconut source)
 
 
-@_coconut_tco  #277 (line in Coconut source)
-def checkedConnect(info: ConnInfo) -> IO[Connection]:  #277 (line in Coconut source)
+@_coconut_tco  #278 (line in Coconut source)
+def checkedConnect(info: ConnInfo) -> IO[Connection]:  #278 (line in Coconut source)
     """
     checkedConnect :: ConnectInfo -> IO Connection
     -- connect, throwing an exception if the server can't be reached
-    """  #281 (line in Coconut source)
-    return _coconut_tail_call_of(bracketOnError)(  #282 (line in Coconut source)
-        connect(info), disconnect, lambda conn: (fmap)(const(conn), runRedis(conn, ping)))  #283 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    return _coconut_tail_call_of(bracketOnError)(  #283 (line in Coconut source)
+        connect(info), disconnect, lambda conn: (fmap)(const(conn), runRedis(conn, ping)))  #284 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkedConnect)  #277 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkedConnect)  #278 (line in Coconut source)
 
 
-@_coconut_tco  #287 (line in Coconut source)
-def disconnect(conn: Connection) -> IO[Unit]:  #287 (line in Coconut source)
+@_coconut_tco  #288 (line in Coconut source)
+def disconnect(conn: Connection) -> IO[Unit]:  #288 (line in Coconut source)
     """
     disconnect :: Connection -> IO ()
     -- closes all of the connections that aren't being used
-    """  #291 (line in Coconut source)
-    return _coconut_tail_call_of(destroyAllResources)(conn.pool)  #292 (line in Coconut source)
+    """  #292 (line in Coconut source)
+    return _coconut_tail_call_of(destroyAllResources)(conn.pool)  #293 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(disconnect)  #287 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(disconnect)  #288 (line in Coconut source)
 
 
-@_coconut_tco  #295 (line in Coconut source)
-def withConnect(info: ConnInfo, action: _coconut.typing.Callable[[Connection], T.Any]) -> T.Any:  #295 (line in Coconut source)
+@_coconut_tco  #296 (line in Coconut source)
+def withConnect(info: ConnInfo, action: _coconut.typing.Callable[[Connection], T.Any]) -> T.Any:  #296 (line in Coconut source)
     """
     withConnect :: (MonadMask m, MonadIO m) => ConnectInfo -> (Connection -> m c) -> m c
-    """  #298 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(liftIO(connect(info)), _coconut_base_compose(disconnect, (liftIO, 0, False)), action)  #299 (line in Coconut source)
+    """  #299 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(liftIO(connect(info)), _coconut_base_compose(disconnect, (liftIO, 0, False)), action)  #300 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withConnect)  #295 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withConnect)  #296 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #302 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #303 (line in Coconut source)
 
-@_coconut_tco  #305 (line in Coconut source)
-def withCheckedConnect(info: ConnInfo, action: _coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_2]]) -> IO[_coconut_typevar_A_2]:  #302 (line in Coconut source)
+@_coconut_tco  #306 (line in Coconut source)
+def withCheckedConnect(info: ConnInfo, action: _coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_2]]) -> IO[_coconut_typevar_A_2]:  #303 (line in Coconut source)
     """
     withCheckedConnect :: ConnectInfo -> (Connection -> IO c) -> IO c
-    """  #305 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(checkedConnect(info), disconnect, action)  #306 (line in Coconut source)
+    """  #306 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(checkedConnect(info), disconnect, action)  #307 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withCheckedConnect)  #302 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withCheckedConnect)  #303 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #309 (line in Coconut source)
-    _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #309 (line in Coconut source)
-    @_coconut_tco  #309 (line in Coconut source)
-    def runRedis(conn: Connection, redis: Redis[_coconut_typevar_A_3]) -> IO[_coconut_typevar_A_3]:  #309 (line in Coconut source)
+if TYPE_CHECKING:  #310 (line in Coconut source)
+    _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #310 (line in Coconut source)
+    @_coconut_tco  #310 (line in Coconut source)
+    def runRedis(conn: Connection, redis: Redis[_coconut_typevar_A_3]) -> IO[_coconut_typevar_A_3]:  #310 (line in Coconut source)
         """
     runRedis :: Connection -> Redis a -> IO a
     -- runs a computation with one of the pool's connections, waiting for one
     --  if they're all being used
-    """  #309 (line in Coconut source)
+    """  #310 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #309 (line in Coconut source)
-            if _coconut.isinstance(conn, NonClusteredConnection) or _coconut.isinstance(conn, ClusteredConnection):  #309 (line in Coconut source)
-                pass  #309 (line in Coconut source)
-            else:  #309 (line in Coconut source)
-                _coconut.match_must_be_total(conn)  #309 (line in Coconut source)
-        if _coconut.isinstance(conn, NonClusteredConnection):  #316 (line in Coconut source)
-            _coconut_case_pool_0 = conn.pool  #316 (line in Coconut source)
-            return withResource(  #316 (line in Coconut source)
-                _coconut_case_pool_0, _coconut_complex_partial(runRedisInternal, {1: redis}, 2, ()))  #317 (line in Coconut source)
-        if _coconut.isinstance(conn, ClusteredConnection):  #319 (line in Coconut source)
-            _coconut_case_pool_1 = conn.pool  #319 (line in Coconut source)
-            refresh = conn.refreshShardMap  #319 (line in Coconut source)
-            return withResource(  #319 (line in Coconut source)
-                _coconut_case_pool_1, _coconut_complex_partial(runRedisClusteredInternal, {1: refresh, 2: redis}, 3, ()))  #320 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #310 (line in Coconut source)
+            if _coconut.isinstance(conn, NonClusteredConnection) or _coconut.isinstance(conn, ClusteredConnection):  #310 (line in Coconut source)
+                pass  #310 (line in Coconut source)
+            else:  #310 (line in Coconut source)
+                _coconut.match_must_be_total(conn)  #310 (line in Coconut source)
+        if _coconut.isinstance(conn, NonClusteredConnection):  #317 (line in Coconut source)
+            _coconut_case_pool_0 = conn.pool  #317 (line in Coconut source)
+            return withResource(  #317 (line in Coconut source)
+                _coconut_case_pool_0, _coconut_complex_partial(runRedisInternal, {1: redis}, 2, ()))  #318 (line in Coconut source)
+        if _coconut.isinstance(conn, ClusteredConnection):  #320 (line in Coconut source)
+            _coconut_case_pool_1 = conn.pool  #320 (line in Coconut source)
+            refresh = conn.refreshShardMap  #320 (line in Coconut source)
+            return withResource(  #320 (line in Coconut source)
+                _coconut_case_pool_1, _coconut_complex_partial(runRedisClusteredInternal, {1: refresh, 2: redis}, 3, ()))  #321 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #309 (line in Coconut source)
-else:  #309 (line in Coconut source)
-    @_coconut_tco  #309 (line in Coconut source)
-    @_coconut_match_params('1 conn, redis', {"conn": 'Connection'})  #309 (line in Coconut source)
-    def runRedis(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #309 (line in Coconut source)
+        raise _coconut.NotImplementedError  #310 (line in Coconut source)
+else:  #310 (line in Coconut source)
+    @_coconut_tco  #310 (line in Coconut source)
+    @_coconut_match_params('1 conn, redis', {"conn": 'Connection'})  #310 (line in Coconut source)
+    def runRedis(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #310 (line in Coconut source)
         """
     runRedis :: Connection -> Redis a -> IO a
     -- runs a computation with one of the pool's connections, waiting for one
     --  if they're all being used
-    """  #309 (line in Coconut source)
+    """  #310 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #309 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #309 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #310 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #310 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #309 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #309 (line in Coconut source)
-        if not _coconut_match_check_0:  #316 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #316 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("redis" in _coconut_match_kwargs)):  #316 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #316 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("redis")  #316 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, NonClusteredConnection):  #316 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is NonClusteredConnection and _coconut.len(_coconut_match_temp_4) == 1 else _coconut_match_data_fields(_coconut_match_temp_4, NonClusteredConnection, 'NonClusteredConnection', 1)  #316 (line in Coconut source)
-                    _coconut_match_set_name_redis = _coconut_match_temp_5  #316 (line in Coconut source)
-                    if _coconut_match_temp_6 is not None:  #316 (line in Coconut source)
-                        _coconut_match_set_name_pool = _coconut_match_temp_6[0]  #316 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #316 (line in Coconut source)
-                            _coconut_match_check_0 = True  #316 (line in Coconut source)
-            if _coconut_match_check_0:  #316 (line in Coconut source)
-                pool = _coconut_match_set_name_pool  #316 (line in Coconut source)
-                redis = _coconut_match_set_name_redis  #316 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #310 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #310 (line in Coconut source)
+        if not _coconut_match_check_0:  #317 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #317 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("redis" in _coconut_match_kwargs)):  #317 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #317 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("redis")  #317 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, NonClusteredConnection):  #317 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is NonClusteredConnection and _coconut.len(_coconut_match_temp_4) == 1 else _coconut_match_data_fields(_coconut_match_temp_4, NonClusteredConnection, 'NonClusteredConnection', 1)  #317 (line in Coconut source)
+                    _coconut_match_set_name_redis = _coconut_match_temp_5  #317 (line in Coconut source)
+                    if _coconut_match_temp_6 is not None:  #317 (line in Coconut source)
+                        _coconut_match_set_name_pool = _coconut_match_temp_6[0]  #317 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #317 (line in Coconut source)
+                            _coconut_match_check_0 = True  #317 (line in Coconut source)
+            if _coconut_match_check_0:  #317 (line in Coconut source)
+                pool = _coconut_match_set_name_pool  #317 (line in Coconut source)
+                redis = _coconut_match_set_name_redis  #317 (line in Coconut source)
 
-                return _coconut_tail_call_of(withResource)(  #316 (line in Coconut source)
-                    pool, _coconut_complex_partial(runRedisInternal, {1: redis}, 2, ()))  #317 (line in Coconut source)
+                return _coconut_tail_call_of(withResource)(  #317 (line in Coconut source)
+                    pool, _coconut_complex_partial(runRedisInternal, {1: redis}, 2, ()))  #318 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #319 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #319 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("redis" in _coconut_match_kwargs)):  #319 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0]  #319 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("redis")  #319 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_7, ClusteredConnection):  #319 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_temp_7 if _coconut_type(_coconut_match_temp_7) is ClusteredConnection and _coconut.len(_coconut_match_temp_7) == 2 else _coconut_match_data_fields(_coconut_match_temp_7, ClusteredConnection, 'ClusteredConnection', 2)  #319 (line in Coconut source)
-                    _coconut_match_set_name_redis = _coconut_match_temp_8  #319 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #319 (line in Coconut source)
-                        _coconut_match_set_name_pool = _coconut_match_temp_9[0]  #319 (line in Coconut source)
-                        _coconut_match_set_name_refresh = _coconut_match_temp_9[1]  #319 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #319 (line in Coconut source)
-                            _coconut_match_check_0 = True  #319 (line in Coconut source)
-            if _coconut_match_check_0:  #319 (line in Coconut source)
-                pool = _coconut_match_set_name_pool  #319 (line in Coconut source)
-                refresh = _coconut_match_set_name_refresh  #319 (line in Coconut source)
-                redis = _coconut_match_set_name_redis  #319 (line in Coconut source)
+        if not _coconut_match_check_0:  #320 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #320 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("redis" in _coconut_match_kwargs)):  #320 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0]  #320 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("redis")  #320 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_7, ClusteredConnection):  #320 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_temp_7 if _coconut_type(_coconut_match_temp_7) is ClusteredConnection and _coconut.len(_coconut_match_temp_7) == 2 else _coconut_match_data_fields(_coconut_match_temp_7, ClusteredConnection, 'ClusteredConnection', 2)  #320 (line in Coconut source)
+                    _coconut_match_set_name_redis = _coconut_match_temp_8  #320 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #320 (line in Coconut source)
+                        _coconut_match_set_name_pool = _coconut_match_temp_9[0]  #320 (line in Coconut source)
+                        _coconut_match_set_name_refresh = _coconut_match_temp_9[1]  #320 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #320 (line in Coconut source)
+                            _coconut_match_check_0 = True  #320 (line in Coconut source)
+            if _coconut_match_check_0:  #320 (line in Coconut source)
+                pool = _coconut_match_set_name_pool  #320 (line in Coconut source)
+                refresh = _coconut_match_set_name_refresh  #320 (line in Coconut source)
+                redis = _coconut_match_set_name_redis  #320 (line in Coconut source)
 
-                return _coconut_tail_call_of(withResource)(  #319 (line in Coconut source)
-                    pool, _coconut_complex_partial(runRedisClusteredInternal, {1: refresh, 2: redis}, 3, ()))  #320 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #309 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def runRedis[A]', _coconut_match_args, _coconut_match_kwargs)  #309 (line in Coconut source)
+                return _coconut_tail_call_of(withResource)(  #320 (line in Coconut source)
+                    pool, _coconut_complex_partial(runRedisClusteredInternal, {1: refresh, 2: redis}, 3, ()))  #321 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #310 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def runRedis[A]', _coconut_match_args, _coconut_match_kwargs)  #310 (line in Coconut source)
 
-if TYPE_CHECKING:  #324 (line in Coconut source)
-    _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #324 (line in Coconut source)
-    @_coconut_tco  #324 (line in Coconut source)
-    def runRedisNonBlocking(conn: Connection, redis: Redis[_coconut_typevar_A_4]) -> IO[Maybe[_coconut_typevar_A_4]]:  #324 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #325 (line in Coconut source)
+    _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #325 (line in Coconut source)
+    @_coconut_tco  #325 (line in Coconut source)
+    def runRedisNonBlocking(conn: Connection, redis: Redis[_coconut_typevar_A_4]) -> IO[Maybe[_coconut_typevar_A_4]]:  #325 (line in Coconut source)
         """
     runRedisNonBlocking :: Connection -> Redis a -> IO (Maybe a)
     -- runRedis, or Nothing if all of the connections are being used
-    """  #324 (line in Coconut source)
+    """  #325 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #324 (line in Coconut source)
-            if _coconut.isinstance(conn, NonClusteredConnection) or _coconut.isinstance(conn, ClusteredConnection):  #324 (line in Coconut source)
-                pass  #324 (line in Coconut source)
-            else:  #324 (line in Coconut source)
-                _coconut.match_must_be_total(conn)  #324 (line in Coconut source)
-        if _coconut.isinstance(conn, NonClusteredConnection):  #330 (line in Coconut source)
-            _coconut_case_pool_2 = conn.pool  #330 (line in Coconut source)
-            return tryWithResource(  #330 (line in Coconut source)
-                _coconut_case_pool_2, _coconut_complex_partial(runRedisInternal, {1: redis}, 2, ()))  #331 (line in Coconut source)
-        if _coconut.isinstance(conn, ClusteredConnection):  #333 (line in Coconut source)
-            _coconut_case_pool_3 = conn.pool  #333 (line in Coconut source)
-            refresh = conn.refreshShardMap  #333 (line in Coconut source)
-            return tryWithResource(  #333 (line in Coconut source)
-                _coconut_case_pool_3, _coconut_complex_partial(runRedisClusteredInternal, {1: refresh, 2: redis}, 3, ()))  #334 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #325 (line in Coconut source)
+            if _coconut.isinstance(conn, NonClusteredConnection) or _coconut.isinstance(conn, ClusteredConnection):  #325 (line in Coconut source)
+                pass  #325 (line in Coconut source)
+            else:  #325 (line in Coconut source)
+                _coconut.match_must_be_total(conn)  #325 (line in Coconut source)
+        if _coconut.isinstance(conn, NonClusteredConnection):  #331 (line in Coconut source)
+            _coconut_case_pool_2 = conn.pool  #331 (line in Coconut source)
+            return tryWithResource(  #331 (line in Coconut source)
+                _coconut_case_pool_2, _coconut_complex_partial(runRedisInternal, {1: redis}, 2, ()))  #332 (line in Coconut source)
+        if _coconut.isinstance(conn, ClusteredConnection):  #334 (line in Coconut source)
+            _coconut_case_pool_3 = conn.pool  #334 (line in Coconut source)
+            refresh = conn.refreshShardMap  #334 (line in Coconut source)
+            return tryWithResource(  #334 (line in Coconut source)
+                _coconut_case_pool_3, _coconut_complex_partial(runRedisClusteredInternal, {1: refresh, 2: redis}, 3, ()))  #335 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #324 (line in Coconut source)
-else:  #324 (line in Coconut source)
-    @_coconut_tco  #324 (line in Coconut source)
-    @_coconut_match_params('1 conn, redis', {"conn": 'Connection'})  #324 (line in Coconut source)
-    def runRedisNonBlocking(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #324 (line in Coconut source)
+        raise _coconut.NotImplementedError  #325 (line in Coconut source)
+else:  #325 (line in Coconut source)
+    @_coconut_tco  #325 (line in Coconut source)
+    @_coconut_match_params('1 conn, redis', {"conn": 'Connection'})  #325 (line in Coconut source)
+    def runRedisNonBlocking(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #325 (line in Coconut source)
         """
     runRedisNonBlocking :: Connection -> Redis a -> IO (Maybe a)
     -- runRedis, or Nothing if all of the connections are being used
-    """  #324 (line in Coconut source)
+    """  #325 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #324 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #324 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #325 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #325 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #324 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #324 (line in Coconut source)
-        if not _coconut_match_check_1:  #330 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #330 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("redis" in _coconut_match_kwargs)):  #330 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0]  #330 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("redis")  #330 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, NonClusteredConnection):  #330 (line in Coconut source)
-                    _coconut_match_temp_12 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is NonClusteredConnection and _coconut.len(_coconut_match_temp_10) == 1 else _coconut_match_data_fields(_coconut_match_temp_10, NonClusteredConnection, 'NonClusteredConnection', 1)  #330 (line in Coconut source)
-                    _coconut_match_set_name_redis = _coconut_match_temp_11  #330 (line in Coconut source)
-                    if _coconut_match_temp_12 is not None:  #330 (line in Coconut source)
-                        _coconut_match_set_name_pool = _coconut_match_temp_12[0]  #330 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #330 (line in Coconut source)
-                            _coconut_match_check_1 = True  #330 (line in Coconut source)
-            if _coconut_match_check_1:  #330 (line in Coconut source)
-                pool = _coconut_match_set_name_pool  #330 (line in Coconut source)
-                redis = _coconut_match_set_name_redis  #330 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #325 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #325 (line in Coconut source)
+        if not _coconut_match_check_1:  #331 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #331 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("redis" in _coconut_match_kwargs)):  #331 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0]  #331 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("redis")  #331 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, NonClusteredConnection):  #331 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is NonClusteredConnection and _coconut.len(_coconut_match_temp_10) == 1 else _coconut_match_data_fields(_coconut_match_temp_10, NonClusteredConnection, 'NonClusteredConnection', 1)  #331 (line in Coconut source)
+                    _coconut_match_set_name_redis = _coconut_match_temp_11  #331 (line in Coconut source)
+                    if _coconut_match_temp_12 is not None:  #331 (line in Coconut source)
+                        _coconut_match_set_name_pool = _coconut_match_temp_12[0]  #331 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #331 (line in Coconut source)
+                            _coconut_match_check_1 = True  #331 (line in Coconut source)
+            if _coconut_match_check_1:  #331 (line in Coconut source)
+                pool = _coconut_match_set_name_pool  #331 (line in Coconut source)
+                redis = _coconut_match_set_name_redis  #331 (line in Coconut source)
 
-                return _coconut_tail_call_of(tryWithResource)(  #330 (line in Coconut source)
-                    pool, _coconut_complex_partial(runRedisInternal, {1: redis}, 2, ()))  #331 (line in Coconut source)
+                return _coconut_tail_call_of(tryWithResource)(  #331 (line in Coconut source)
+                    pool, _coconut_complex_partial(runRedisInternal, {1: redis}, 2, ()))  #332 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #333 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #333 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("redis" in _coconut_match_kwargs)):  #333 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[0]  #333 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("redis")  #333 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_13, ClusteredConnection):  #333 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is ClusteredConnection and _coconut.len(_coconut_match_temp_13) == 2 else _coconut_match_data_fields(_coconut_match_temp_13, ClusteredConnection, 'ClusteredConnection', 2)  #333 (line in Coconut source)
-                    _coconut_match_set_name_redis = _coconut_match_temp_14  #333 (line in Coconut source)
-                    if _coconut_match_temp_15 is not None:  #333 (line in Coconut source)
-                        _coconut_match_set_name_pool = _coconut_match_temp_15[0]  #333 (line in Coconut source)
-                        _coconut_match_set_name_refresh = _coconut_match_temp_15[1]  #333 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #333 (line in Coconut source)
-                            _coconut_match_check_1 = True  #333 (line in Coconut source)
-            if _coconut_match_check_1:  #333 (line in Coconut source)
-                pool = _coconut_match_set_name_pool  #333 (line in Coconut source)
-                refresh = _coconut_match_set_name_refresh  #333 (line in Coconut source)
-                redis = _coconut_match_set_name_redis  #333 (line in Coconut source)
+        if not _coconut_match_check_1:  #334 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #334 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("redis" in _coconut_match_kwargs)):  #334 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[0]  #334 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("redis")  #334 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_13, ClusteredConnection):  #334 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is ClusteredConnection and _coconut.len(_coconut_match_temp_13) == 2 else _coconut_match_data_fields(_coconut_match_temp_13, ClusteredConnection, 'ClusteredConnection', 2)  #334 (line in Coconut source)
+                    _coconut_match_set_name_redis = _coconut_match_temp_14  #334 (line in Coconut source)
+                    if _coconut_match_temp_15 is not None:  #334 (line in Coconut source)
+                        _coconut_match_set_name_pool = _coconut_match_temp_15[0]  #334 (line in Coconut source)
+                        _coconut_match_set_name_refresh = _coconut_match_temp_15[1]  #334 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #334 (line in Coconut source)
+                            _coconut_match_check_1 = True  #334 (line in Coconut source)
+            if _coconut_match_check_1:  #334 (line in Coconut source)
+                pool = _coconut_match_set_name_pool  #334 (line in Coconut source)
+                refresh = _coconut_match_set_name_refresh  #334 (line in Coconut source)
+                redis = _coconut_match_set_name_redis  #334 (line in Coconut source)
 
-                return _coconut_tail_call_of(tryWithResource)(  #333 (line in Coconut source)
-                    pool, _coconut_complex_partial(runRedisClusteredInternal, {1: refresh, 2: redis}, 3, ()))  #334 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #324 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def runRedisNonBlocking[A]', _coconut_match_args, _coconut_match_kwargs)  #324 (line in Coconut source)
+                return _coconut_tail_call_of(tryWithResource)(  #334 (line in Coconut source)
+                    pool, _coconut_complex_partial(runRedisClusteredInternal, {1: refresh, 2: redis}, 3, ()))  #335 (line in Coconut source)
 
 
 
-
-if TYPE_CHECKING:  #338 (line in Coconut source)
-    _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #338 (line in Coconut source)
-    @_coconut_tco  #338 (line in Coconut source)
-    def withRawConnection(conn: Connection, func: _coconut.typing.Callable[[_PP.Connection], IO[_coconut_typevar_A_5]]) -> IO[_coconut_typevar_A_5]:  #338 (line in Coconut source)
-        """Use a connection to a server, or to one of a cluster's nodes, for something else."""  #338 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #338 (line in Coconut source)
-            if _coconut.isinstance(conn, NonClusteredConnection) or _coconut.isinstance(conn, ClusteredConnection):  #338 (line in Coconut source)
-                pass  #338 (line in Coconut source)
-            else:  #338 (line in Coconut source)
-                _coconut.match_must_be_total(conn)  #338 (line in Coconut source)
-        if _coconut.isinstance(conn, NonClusteredConnection):  #341 (line in Coconut source)
-            _coconut_case_pool_4 = conn.pool  #341 (line in Coconut source)
-            return withResource(_coconut_case_pool_4, func)  #341 (line in Coconut source)
-        if _coconut.isinstance(conn, ClusteredConnection):  #342 (line in Coconut source)
-            _coconut_case_pool_5 = conn.pool  #342 (line in Coconut source)
-            return withResource(  #342 (line in Coconut source)
-                _coconut_case_pool_5, lambda cluster: func(cluster.at(cluster.masters()[0])))  #343 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #325 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def runRedisNonBlocking[A]', _coconut_match_args, _coconut_match_kwargs)  #325 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #338 (line in Coconut source)
-else:  #338 (line in Coconut source)
-    @_coconut_tco  #338 (line in Coconut source)
-    @_coconut_match_params('1 conn, func', {"conn": 'Connection'})  #338 (line in Coconut source)
-    def withRawConnection(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #338 (line in Coconut source)
-        """Use a connection to a server, or to one of a cluster's nodes, for something else."""  #338 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #338 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #338 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #338 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #338 (line in Coconut source)
-        if not _coconut_match_check_2:  #341 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #341 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #341 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[0]  #341 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #341 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_16, NonClusteredConnection):  #341 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_match_temp_16 if _coconut_type(_coconut_match_temp_16) is NonClusteredConnection and _coconut.len(_coconut_match_temp_16) == 1 else _coconut_match_data_fields(_coconut_match_temp_16, NonClusteredConnection, 'NonClusteredConnection', 1)  #341 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_17  #341 (line in Coconut source)
-                    if _coconut_match_temp_18 is not None:  #341 (line in Coconut source)
-                        _coconut_match_set_name_pool = _coconut_match_temp_18[0]  #341 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #341 (line in Coconut source)
-                            _coconut_match_check_2 = True  #341 (line in Coconut source)
-            if _coconut_match_check_2:  #341 (line in Coconut source)
-                pool = _coconut_match_set_name_pool  #341 (line in Coconut source)
-                func = _coconut_match_set_name_func  #341 (line in Coconut source)
+if TYPE_CHECKING:  #339 (line in Coconut source)
+    _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #339 (line in Coconut source)
+    @_coconut_tco  #339 (line in Coconut source)
+    def withRawConnection(conn: Connection, func: _coconut.typing.Callable[[_PP.Connection], IO[_coconut_typevar_A_5]]) -> IO[_coconut_typevar_A_5]:  #339 (line in Coconut source)
+        """Use a connection to a server, or to one of a cluster's nodes, for something else."""  #339 (line in Coconut source)
 
-                return _coconut_tail_call_of(withResource)(pool, func)  #341 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #339 (line in Coconut source)
+            if _coconut.isinstance(conn, NonClusteredConnection) or _coconut.isinstance(conn, ClusteredConnection):  #339 (line in Coconut source)
+                pass  #339 (line in Coconut source)
+            else:  #339 (line in Coconut source)
+                _coconut.match_must_be_total(conn)  #339 (line in Coconut source)
+        if _coconut.isinstance(conn, NonClusteredConnection):  #342 (line in Coconut source)
+            _coconut_case_pool_4 = conn.pool  #342 (line in Coconut source)
+            return withResource(_coconut_case_pool_4, func)  #342 (line in Coconut source)
+        if _coconut.isinstance(conn, ClusteredConnection):  #343 (line in Coconut source)
+            _coconut_case_pool_5 = conn.pool  #343 (line in Coconut source)
+            return withResource(  #343 (line in Coconut source)
+                _coconut_case_pool_5, lambda cluster: func(cluster.at(cluster.masters()[0])))  #344 (line in Coconut source)
 
+
+        raise _coconut.NotImplementedError  #339 (line in Coconut source)
+else:  #339 (line in Coconut source)
+    @_coconut_tco  #339 (line in Coconut source)
+    @_coconut_match_params('1 conn, func', {"conn": 'Connection'})  #339 (line in Coconut source)
+    def withRawConnection(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #339 (line in Coconut source)
+        """Use a connection to a server, or to one of a cluster's nodes, for something else."""  #339 (line in Coconut source)
+
+        _coconut_match_check_2 = False  # type: _coconut.bool  #339 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #339 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #339 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #339 (line in Coconut source)
         if not _coconut_match_check_2:  #342 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #342 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #342 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #342 (line in Coconut source)
-                _coconut_match_temp_19 = _coconut_match_args[0]  #342 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #342 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_19, ClusteredConnection):  #342 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_temp_19 if _coconut_type(_coconut_match_temp_19) is ClusteredConnection and _coconut.len(_coconut_match_temp_19) == 2 else _coconut_match_data_fields(_coconut_match_temp_19, ClusteredConnection, 'ClusteredConnection', 2)  #342 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_20  #342 (line in Coconut source)
-                    if _coconut_match_temp_21 is not None:  #342 (line in Coconut source)
-                        _coconut_match_set_name_pool = _coconut_match_temp_21[0]  #342 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[0]  #342 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #342 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_16, NonClusteredConnection):  #342 (line in Coconut source)
+                    _coconut_match_temp_18 = _coconut_match_temp_16 if _coconut_type(_coconut_match_temp_16) is NonClusteredConnection and _coconut.len(_coconut_match_temp_16) == 1 else _coconut_match_data_fields(_coconut_match_temp_16, NonClusteredConnection, 'NonClusteredConnection', 1)  #342 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_17  #342 (line in Coconut source)
+                    if _coconut_match_temp_18 is not None:  #342 (line in Coconut source)
+                        _coconut_match_set_name_pool = _coconut_match_temp_18[0]  #342 (line in Coconut source)
                         if not _coconut_match_kwargs:  #342 (line in Coconut source)
                             _coconut_match_check_2 = True  #342 (line in Coconut source)
             if _coconut_match_check_2:  #342 (line in Coconut source)
                 pool = _coconut_match_set_name_pool  #342 (line in Coconut source)
                 func = _coconut_match_set_name_func  #342 (line in Coconut source)
 
-                return _coconut_tail_call_of(withResource)(  #342 (line in Coconut source)
-                    pool, lambda cluster: func(cluster.at(cluster.masters()[0])))  #343 (line in Coconut source)
+                return _coconut_tail_call_of(withResource)(pool, func)  #342 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #343 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #343 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)):  #343 (line in Coconut source)
+                _coconut_match_temp_19 = _coconut_match_args[0]  #343 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #343 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_19, ClusteredConnection):  #343 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_temp_19 if _coconut_type(_coconut_match_temp_19) is ClusteredConnection and _coconut.len(_coconut_match_temp_19) == 2 else _coconut_match_data_fields(_coconut_match_temp_19, ClusteredConnection, 'ClusteredConnection', 2)  #343 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_20  #343 (line in Coconut source)
+                    if _coconut_match_temp_21 is not None:  #343 (line in Coconut source)
+                        _coconut_match_set_name_pool = _coconut_match_temp_21[0]  #343 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #343 (line in Coconut source)
+                            _coconut_match_check_2 = True  #343 (line in Coconut source)
+            if _coconut_match_check_2:  #343 (line in Coconut source)
+                pool = _coconut_match_set_name_pool  #343 (line in Coconut source)
+                func = _coconut_match_set_name_func  #343 (line in Coconut source)
+
+                return _coconut_tail_call_of(withResource)(  #343 (line in Coconut source)
+                    pool, lambda cluster: func(cluster.at(cluster.masters()[0])))  #344 (line in Coconut source)
 
 
 
-        if _coconut_match_check_2 is False:  #338 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def withRawConnection[A]', _coconut_match_args, _coconut_match_kwargs)  #338 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #339 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def withRawConnection[A]', _coconut_match_args, _coconut_match_kwargs)  #339 (line in Coconut source)
 
 
 
 
-__all__ = [  #347 (line in Coconut source)
-    "Connection",  #348 (line in Coconut source)
-    "NonClusteredConnection",  #349 (line in Coconut source)
-    "ConnectInfo",  #350 (line in Coconut source)
-    "ConnInfo",  #351 (line in Coconut source)
-    "defaultConnectInfo",  #352 (line in Coconut source)
-    "ConnectError",  #353 (line in Coconut source)
-    "ConnectAuthError",  #354 (line in Coconut source)
-    "ConnectSelectError",  #355 (line in Coconut source)
-    "createConnection",  #356 (line in Coconut source)
-    "connect",  #357 (line in Coconut source)
-    "checkedConnect", "disconnect", "withConnect", "withCheckedConnect", "runRedis",  #358 (line in Coconut source)
-    "runRedisNonBlocking",  #359 (line in Coconut source)
-    "ClusteredConnection",  #360 (line in Coconut source)
-    "connectCluster",  #361 (line in Coconut source)
-    "checkedConnectCluster",  #362 (line in Coconut source)
-    "ClusterConnectError", "ClusterDownError", "withRawConnection"]  #363 (line in Coconut source)
+__all__ = [  #348 (line in Coconut source)
+    "Connection",  #349 (line in Coconut source)
+    "NonClusteredConnection",  #350 (line in Coconut source)
+    "ConnectInfo",  #351 (line in Coconut source)
+    "ConnInfo",  #352 (line in Coconut source)
+    "defaultConnectInfo",  #353 (line in Coconut source)
+    "ConnectError",  #354 (line in Coconut source)
+    "ConnectAuthError",  #355 (line in Coconut source)
+    "ConnectSelectError",  #356 (line in Coconut source)
+    "createConnection",  #357 (line in Coconut source)
+    "connect",  #358 (line in Coconut source)
+    "checkedConnect", "disconnect", "withConnect", "withCheckedConnect", "runRedis",  #359 (line in Coconut source)
+    "runRedisNonBlocking",  #360 (line in Coconut source)
+    "ClusteredConnection",  #361 (line in Coconut source)
+    "connectCluster",  #362 (line in Coconut source)
+    "checkedConnectCluster",  #363 (line in Coconut source)
+    "ClusterConnectError", "ClusterDownError", "withRawConnection"]  #364 (line in Coconut source)

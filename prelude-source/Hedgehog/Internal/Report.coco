@@ -387,12 +387,11 @@ def _failure_note(paint: Paint, span: Span?, lines: T.List[str]) -> _Note? =
     _note(span, True, () => ["│ " + line for line in lines])
 
 
-def _by_declaration(notes: T.List[_Note]) -> (Declaration; T.List[_Note])$[] =
-    (
-        collectby(note => (note.found.file, note.found.line), notes)
-        |> .values()
-        |> map$(same => (same[0].found, same))
-    )
+def _by_declaration(notes: T.List[_Note]) -> (Declaration; T.List[_Note])$[] = (
+    collectby(note => (note.found.file, note.found.line), notes)
+    |> .values()
+    |> map$(same => (same[0].found, same))
+)
 
 
 def _declaration_lines(

@@ -57,19 +57,18 @@ defaults: Options = Options()
 # Preparing requests:
 
 
-def _add_query(params: (str; str)[], req: Request) -> Request =
-    (
-        req._replace(
-            queryString=b"&".join(
-                part for part in (req.queryString, added) if part.strip(b"?")
-            )
+def _add_query(params: (str; str)[], req: Request) -> Request = (
+    req._replace(
+        queryString=b"&".join(
+            part for part in (req.queryString, added) if part.strip(b"?")
         )
-        if params
-        else req
-    ) where:
-        added = renderSimpleQuery(
-            False, [(name.encode(), value.encode()) for name, value in params]
-        )
+    )
+    if params
+    else req
+) where:
+    added = renderSimpleQuery(
+        False, [(name.encode(), value.encode()) for name, value in params]
+    )
 
 
 _hSecurityToken: HeaderName = mk(b"X-Amz-Security-Token")

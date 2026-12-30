@@ -587,12 +587,11 @@ def maximumBy(cmp: T.Any, v: Vector[A]) -> A =
     )
 
 
-def minimumBy(cmp: T.Any, v: Vector[A]) -> A =
-    (
-        reduce((best, x) => x if cmp(best, x) == gt else best, v)
-        if v
-        else _empty_error("minimumBy")
-    )
+def minimumBy(cmp: T.Any, v: Vector[A]) -> A = (
+    reduce((best, x) => x if cmp(best, x) == gt else best, v)
+    if v
+    else _empty_error("minimumBy")
+)
 
 
 def maxIndex(v: Vector[T.Any]) -> int = (
@@ -645,20 +644,18 @@ def iscanl(func: (int, B, A) -> B, init: B, v: Vector[A]) -> Vector[B] =
     scan((acc, ix) => func(ix[0], acc, ix[1]), enumerate(v), init) |> tuple
 
 
-def scanr(func: (A, B) -> B, init: B, v: Vector[A]) -> Vector[B] =
-    (
-        scan((acc, x) => func(x, acc), v[::-1], init)
-        |> tuple
-        |> .[::-1]
-    )
+def scanr(func: (A, B) -> B, init: B, v: Vector[A]) -> Vector[B] = (
+    scan((acc, x) => func(x, acc), v[::-1], init)
+    |> tuple
+    |> .[::-1]
+)
 
 
-def scanr1(func: (A, A) -> A, v: Vector[A]) -> Vector[A] =
-    (
-        scan((acc, x) => func(x, acc), v[::-1])
-        |> tuple
-        |> .[::-1]
-    )
+def scanr1(func: (A, A) -> A, v: Vector[A]) -> Vector[A] = (
+    scan((acc, x) => func(x, acc), v[::-1])
+    |> tuple
+    |> .[::-1]
+)
 
 
 # Conversions:

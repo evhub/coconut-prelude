@@ -129,7 +129,14 @@ def _receive_all(
             case Left(_):
                 return IO.__pure__(())
             case Right((message, peer)):
-                match await try_(mask(_ => _answer(settings, conns, port, peer, own => server(own, message))), OSError):
+                match await try_(
+                    mask(
+                        _ => _answer(
+                            settings, conns, port, peer, own => server(own, message)
+                        )
+                    ),
+                    OSError,
+                ):
                     case Left(err):
                         await _report(settings, Just(peer), err)
                     case Right(_):

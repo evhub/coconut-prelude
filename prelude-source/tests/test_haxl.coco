@@ -143,7 +143,12 @@ async def batching2() -> GenHaxl[T.Any, T.Any, int]:
     a = await id1
     b = await id2
     fs = await mapM(FriendsOf, [a, b])
-    return pure(sum(map(len, fs)))
+    return (
+        fs
+        |> map$(len)
+        |> sum
+        |> pure
+    )
 
 
 batching3 = fmap(len, (id1 `bind` FriendsOf) .++ (id2 `bind` FriendsOf))

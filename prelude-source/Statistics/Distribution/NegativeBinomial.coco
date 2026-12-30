@@ -35,42 +35,38 @@ data NegativeBinomialDistribution(
     data NegativeBinomialDistribution = NBD {nbdSuccesses :: Double, nbdProbability :: Double}
     """
 
-    def __probability__(self, k: int) -> float =
-        (
-            0.0 if k < 0
-            else _choose(
-                k + r - 1, k
-            ) * pk * pr if k + r < 1000 and pk >= m_tiny and pr >= m_tiny
-            else _math.exp(self.__logProbability__(k))
-        ) where:
-            r, p = self.nbdSuccesses, self.nbdProbability
-            pk, pr = (1 - p) ** max(0, k), p**r
+    def __probability__(self, k: int) -> float = (
+        0.0 if k < 0
+        else _choose(
+            k + r - 1, k
+        ) * pk * pr if k + r < 1000 and pk >= m_tiny and pr >= m_tiny
+        else _math.exp(self.__logProbability__(k))
+    ) where:
+        r, p = self.nbdSuccesses, self.nbdProbability
+        pk, pr = (1 - p) ** max(0, k), p**r
 
-    def __logProbability__(self, k: int) -> float =
-        (
-            -_math.inf if k < 0 or p == 1 and k > 0
-            else r * _math.log(p) if k == 0
-            else logChooseFast(k + r - 1, k) + log1p(-p) * k + _math.log(p) * r
-        ) where:
-            r, p = self.nbdSuccesses, self.nbdProbability
+    def __logProbability__(self, k: int) -> float = (
+        -_math.inf if k < 0 or p == 1 and k > 0
+        else r * _math.log(p) if k == 0
+        else logChooseFast(k + r - 1, k) + log1p(-p) * k + _math.log(p) * r
+    ) where:
+        r, p = self.nbdSuccesses, self.nbdProbability
 
-    def __cumulative__(self, x: float) -> float =
-        (
-            0.0 if x < 0
-            else 1.0 if x == _math.inf
-            else incompleteBeta(
-                self.nbdSuccesses, _math.floor(x) + 1, self.nbdProbability
-            )
+    def __cumulative__(self, x: float) -> float = (
+        0.0 if x < 0
+        else 1.0 if x == _math.inf
+        else incompleteBeta(
+            self.nbdSuccesses, _math.floor(x) + 1, self.nbdProbability
         )
+    )
 
-    def __complCumulative__(self, x: float) -> float =
-        (
-            1.0 if x < 0
-            else 0.0 if x == _math.inf
-            else incompleteBeta(
-                _math.floor(x) + 1, self.nbdSuccesses, 1 - self.nbdProbability
-            )
+    def __complCumulative__(self, x: float) -> float = (
+        1.0 if x < 0
+        else 0.0 if x == _math.inf
+        else incompleteBeta(
+            _math.floor(x) + 1, self.nbdSuccesses, 1 - self.nbdProbability
         )
+    )
 
     def __genDiscreteVar__(self, gen: T.Any) -> T.Any =
         # (a Poisson distribution, whose mean has a gamma distribution)

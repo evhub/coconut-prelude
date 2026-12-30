@@ -38,14 +38,13 @@ def _ascii(char: str) -> str:
     )
 
 
-def _in_identifier(only_ascii: bool, char: str) -> str =
-    (
-        "-" if char == "-" or char.isspace()
-        else (_ascii(char) if only_ascii else char) if char.isalnum() or _unicodedata.category(char) in (
-            "Mn", "Mc", "Me", "Pc"
-        )
-        else ""
+def _in_identifier(only_ascii: bool, char: str) -> str = (
+    "-" if char == "-" or char.isspace()
+    else (_ascii(char) if only_ascii else char) if char.isalnum() or _unicodedata.category(char) in (
+        "Mn", "Mc", "Me", "Pc"
     )
+    else ""
+)
 
 
 def makeIdentifier(only_ascii: bool, text: str) -> str =

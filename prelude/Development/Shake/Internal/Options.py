@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4cb0876a
+# __coconut_hash__ = 0x469047b3
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Options.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -57,8 +57,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -255,7 +255,7 @@ class Diagnostic(_coconut_union_Verbosity, _coconut.collections.namedtuple("Diag
 
 
 if TYPE_CHECKING:  #17 (line in Coconut source)
-    Verbosity = Silent | Error | Warn | Info | Verbose | Diagnostic  #17 (line in Coconut source)
+    Verbosity: _coconut.typing.TypeAlias = Silent | Error | Warn | Info | Verbose | Diagnostic  #17 (line in Coconut source)
 else:  #17 (line in Coconut source)
     _coconut_union_Verbosity.__union_variants__ = (Silent, Error, Warn, Info, Verbose, Diagnostic)  #17 (line in Coconut source)
     _coconut_union_Verbosity.__union__ = _coconut_union_Verbosity  #17 (line in Coconut source)
@@ -337,7 +337,7 @@ class RebuildLater(_coconut_union_Rebuild, _coconut.collections.namedtuple("Rebu
 
 
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    Rebuild = RebuildNow | RebuildNormal | RebuildLater  #36 (line in Coconut source)
+    Rebuild: _coconut.typing.TypeAlias = RebuildNow | RebuildNormal | RebuildLater  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     _coconut_union_Rebuild.__union_variants__ = (RebuildNow, RebuildNormal, RebuildLater)  #36 (line in Coconut source)
     _coconut_union_Rebuild.__union__ = _coconut_union_Rebuild  #36 (line in Coconut source)
@@ -381,7 +381,7 @@ class LintBasic(_coconut_union_Lint, _coconut.collections.namedtuple("LintBasic"
 
 
 if TYPE_CHECKING:  #47 (line in Coconut source)
-    Lint = LintBasic  #47 (line in Coconut source)
+    Lint: _coconut.typing.TypeAlias = LintBasic  #47 (line in Coconut source)
 else:  #47 (line in Coconut source)
     _coconut_union_Lint.__union_variants__ = (LintBasic,)  #47 (line in Coconut source)
     _coconut_union_Lint.__union__ = _coconut_union_Lint  #47 (line in Coconut source)
@@ -507,7 +507,7 @@ class ChangeModtimeOrDigest(_coconut_union_Change, _coconut.collections.namedtup
 
 
 if TYPE_CHECKING:  #58 (line in Coconut source)
-    Change = ChangeModtime | ChangeDigest | ChangeModtimeAndDigest | ChangeModtimeAndDigestInput | ChangeModtimeOrDigest  #58 (line in Coconut source)
+    Change: _coconut.typing.TypeAlias = ChangeModtime | ChangeDigest | ChangeModtimeAndDigest | ChangeModtimeAndDigestInput | ChangeModtimeOrDigest  #58 (line in Coconut source)
 else:  #58 (line in Coconut source)
     _coconut_union_Change.__union_variants__ = (ChangeModtime, ChangeDigest, ChangeModtimeAndDigest, ChangeModtimeAndDigestInput, ChangeModtimeOrDigest)  #58 (line in Coconut source)
     _coconut_union_Change.__union__ = _coconut_union_Change  #58 (line in Coconut source)
@@ -771,41 +771,41 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeAbbreviationsApply)  #199 
 
 @_coconut_tco  #208 (line in Coconut source)
 def _abbreviate(abbreviations: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])], msg: str) -> str:  #208 (line in Coconut source)
-    _coconut_where_short_0 = dict(abbreviations)  #218 (line in Coconut source)
+    _coconut_where_short_0 = dict(abbreviations)  #217 (line in Coconut source)
 
 
-    if _coconut_where_short_0:  #210 (line in Coconut source)
-        return _coconut_tail_call_of(_re.sub)(  #210 (line in Coconut source)
-                "|".join((_re.escape(long) for long, _ in abbreviations)),  #211 (line in Coconut source)
-                (lambda found: _coconut_where_short_0[found[0]]),  #212 (line in Coconut source)
-                msg)  #213 (line in Coconut source)
-    return msg  #210 (line in Coconut source)
+    if _coconut_where_short_0:  #209 (line in Coconut source)
+        return _coconut_tail_call_of(_re.sub)(  #209 (line in Coconut source)
+                "|".join((_re.escape(long) for long, _ in abbreviations)),  #210 (line in Coconut source)
+                (lambda found: _coconut_where_short_0[found[0]]),  #211 (line in Coconut source)
+                msg)  #212 (line in Coconut source)
+    return msg  #209 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_abbreviate)  #208 (line in Coconut source)
 
 
-__all__ = [  #221 (line in Coconut source)
-    "Verbosity",  #222 (line in Coconut source)
-    "Rebuild",  #223 (line in Coconut source)
-    "Lint",  #224 (line in Coconut source)
-    "Change",  #225 (line in Coconut source)
-    "Progress",  #226 (line in Coconut source)
-    "ShakeOptions",  #227 (line in Coconut source)
-    "shakeOptions",  #228 (line in Coconut source)
-    "shakeRebuildApply",  #229 (line in Coconut source)
-    "shakeAbbreviationsApply",  #230 (line in Coconut source)
-    "Silent",  #231 (line in Coconut source)
-    "Error",  #232 (line in Coconut source)
-    "Warn",  #233 (line in Coconut source)
-    "Info",  #234 (line in Coconut source)
-    "Verbose",  #235 (line in Coconut source)
-    "Diagnostic",  #236 (line in Coconut source)
-    "RebuildNow",  #237 (line in Coconut source)
-    "RebuildNormal",  #238 (line in Coconut source)
-    "RebuildLater",  #239 (line in Coconut source)
-    "LintBasic",  #240 (line in Coconut source)
-    "ChangeModtime",  #241 (line in Coconut source)
-    "ChangeDigest",  #242 (line in Coconut source)
-    "ChangeModtimeAndDigest",  #243 (line in Coconut source)
-    "ChangeModtimeAndDigestInput",  #244 (line in Coconut source)
-    "ChangeModtimeOrDigest"]  #245 (line in Coconut source)
+__all__ = [  #220 (line in Coconut source)
+    "Verbosity",  #221 (line in Coconut source)
+    "Rebuild",  #222 (line in Coconut source)
+    "Lint",  #223 (line in Coconut source)
+    "Change",  #224 (line in Coconut source)
+    "Progress",  #225 (line in Coconut source)
+    "ShakeOptions",  #226 (line in Coconut source)
+    "shakeOptions",  #227 (line in Coconut source)
+    "shakeRebuildApply",  #228 (line in Coconut source)
+    "shakeAbbreviationsApply",  #229 (line in Coconut source)
+    "Silent",  #230 (line in Coconut source)
+    "Error",  #231 (line in Coconut source)
+    "Warn",  #232 (line in Coconut source)
+    "Info",  #233 (line in Coconut source)
+    "Verbose",  #234 (line in Coconut source)
+    "Diagnostic",  #235 (line in Coconut source)
+    "RebuildNow",  #236 (line in Coconut source)
+    "RebuildNormal",  #237 (line in Coconut source)
+    "RebuildLater",  #238 (line in Coconut source)
+    "LintBasic",  #239 (line in Coconut source)
+    "ChangeModtime",  #240 (line in Coconut source)
+    "ChangeDigest",  #241 (line in Coconut source)
+    "ChangeModtimeAndDigest",  #242 (line in Coconut source)
+    "ChangeModtimeAndDigestInput",  #243 (line in Coconut source)
+    "ChangeModtimeOrDigest"]  #244 (line in Coconut source)

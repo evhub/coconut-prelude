@@ -324,12 +324,11 @@ def omitField(x: T.Any) -> bool =
     x is None or x `isinstance` Nothing
 
 
-def _sorted_if_possible(xs: T.Any$[]) -> T.List[T.Any] =
-    (
-        sorted(xs)
-        if all(x `isinstance` (int, float, str, Scientific) for x in xs)
-        else list(xs)
-    )
+def _sorted_if_possible(xs: T.Any$[]) -> T.List[T.Any] = (
+    sorted(xs)
+    if all(x `isinstance` (int, float, str, Scientific) for x in xs)
+    else list(xs)
+)
 
 
 def genericToJSON(opts: Options, x: T.Any) -> Value =
@@ -583,13 +582,12 @@ def _path_sep(msg: str) -> str =
     msg if msg.startswith((".", "[")) else ": " + msg
 
 
-def _is_optional(tp: T.Any) -> bool =
-    (
-        origin is Maybe
-        or origin is Just
-        or (origin is T.Union and type(None) in T.get_args(tp))
-    ) where:
-        origin = type_parts(tp)[0]
+def _is_optional(tp: T.Any) -> bool = (
+    origin is Maybe
+    or origin is Just
+    or (origin is T.Union and type(None) in T.get_args(tp))
+) where:
+    origin = type_parts(tp)[0]
 
 
 def _is_value_type(origin: T.Any) -> bool =
@@ -739,12 +737,11 @@ case def _bounded:
     case(n) = Right(n)
 
 
-def _parse_integral(n: T.Any) -> Either =
-    (
-        Right(int(n))
-        if isInteger(n)
-        else Left(f"parsing Int failed, unexpected floating number {n}")
-    )
+def _parse_integral(n: T.Any) -> Either = (
+    Right(int(n))
+    if isInteger(n)
+    else Left(f"parsing Int failed, unexpected floating number {n}")
+)
 
 
 case def _exact:
@@ -1639,18 +1636,17 @@ def _parse_these(a: T.Any, b: T.Any, obj: T.Mapping[str, Value]) -> Either =
         case _ = Left("parsing These failed, expected 'This' or 'That' or both")
 
 
-def _parse_version(text: str) -> Maybe[Version] =
-    (
-        next(
-            (
-                Just(version)
-                for version, rest in readP_to_S(parseVersion, text)
-                if not rest
-            ),
-            None,
-        )
-        ?? nothing
+def _parse_version(text: str) -> Maybe[Version] = (
+    next(
+        (
+            Just(version)
+            for version, rest in readP_to_S(parseVersion, text)
+            if not rest
+        ),
+        None,
     )
+    ?? nothing
+)
 
 
 @instance(Version)

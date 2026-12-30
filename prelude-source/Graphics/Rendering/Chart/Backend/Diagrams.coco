@@ -202,14 +202,13 @@ case def _segments:
     case(_, _) = []
 
 
-def _arc(radius: float, start: float, sweep: float) -> Segment$[] =
-    (
-        scale(
-            radius, arcT(direction(r2((math.cos(start), math.sin(start)))), Angle(sweep))
-        ).segments
-        if radius > 0
-        else []
-    )
+def _arc(radius: float, start: float, sweep: float) -> Segment$[] = (
+    scale(
+        radius, arcT(direction(r2((math.cos(start), math.sin(start)))), Angle(sweep))
+    ).segments
+    if radius > 0
+    else []
+)
 
 
 case def _with_a_start:

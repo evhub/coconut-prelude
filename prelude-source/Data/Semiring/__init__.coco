@@ -268,7 +268,12 @@ def foldMapP(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
     foldMapP :: (Foldable t, Semiring s) => (a -> s) -> t a -> s
     -- the sum of func(x) for each x
     """
-    \sum(map(func, toList(xs)))
+    (
+        xs
+        |> toList
+        |> map$(func)
+        |> \sum
+    )
 
 
 def foldMapT(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
@@ -276,7 +281,12 @@ def foldMapT(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
     foldMapT :: (Foldable t, Semiring s) => (a -> s) -> t a -> s
     -- the product of func(x) for each x
     """
-    \product(map(func, toList(xs)))
+    (
+        xs
+        |> toList
+        |> map$(func)
+        |> \product
+    )
 
 
 def isZero(x: T.Any) -> bool =

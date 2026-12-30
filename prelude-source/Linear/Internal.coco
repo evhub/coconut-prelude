@@ -115,12 +115,11 @@ class Vector[A](Monadic[A], FloatingNumber):
 
     def __mappend__(self, other: T.Any) -> T.Any = self._zip(mappend, other)
 
-    def __indexRep__(self, position: T.Any) -> T.Any =
-        (
-            view(position.el, self)
-            if position `isinstance` E
-            else self._elements()[self._positions().index(position)]
-        )
+    def __indexRep__(self, position: T.Any) -> T.Any = (
+        view(position.el, self)
+        if position `isinstance` E
+        else self._elements()[self._positions().index(position)]
+    )
 
     @classmethod
     def __tabulate__(cls, func: str -> T.Any) -> T.Any = cls._of(

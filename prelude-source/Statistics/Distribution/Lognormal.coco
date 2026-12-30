@@ -66,13 +66,12 @@ data LognormalDistribution(logarithm: NormalDistribution) from ContDistr:
     def __entropy__(self) -> float = entropy(self.logarithm) + mean(self.logarithm)
 
     @staticmethod
-    def __fromSample__(xs: float[]) -> Maybe[LognormalDistribution] =
-        (
-            nothing if any(x <= 0 for x in xs)
-            else NormalDistribution.__fromSample__(list(map(_math.log, xs))) |> fmap$(
-                LognormalDistribution
-            )
+    def __fromSample__(xs: float[]) -> Maybe[LognormalDistribution] = (
+        nothing if any(x <= 0 for x in xs)
+        else NormalDistribution.__fromSample__(list(map(_math.log, xs))) |> fmap$(
+            LognormalDistribution
         )
+    )
 
     def __showsPrec__(self, d: int) -> ShowS = shown("lognormalDistr", *self.logarithm)(
         d

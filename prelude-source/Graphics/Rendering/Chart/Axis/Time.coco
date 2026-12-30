@@ -183,7 +183,7 @@ def _covering(times: TimeSeq, lo: UTCTime, hi: UTCTime) -> UTCTime[]:
     --  are times of the sequence
     """
     before, after = times(lo)
-    inside = list(takewhile(t => t <= hi, after))
+    inside = list(takewhile((.<=hi), after))
     return [
         *(before$[:1] if not inside or inside[0] != lo else ()),
         *inside,

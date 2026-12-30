@@ -39,7 +39,10 @@ def genFromTable(table: CondensedTable[T.Any], gen: T.Any) -> T.Any =
     """
     genFromTable :: (StatefulGen g m, Vector v a) => CondensedTable v a -> g -> m a
     """
-    modifyGen(gen, genWord32 ..> def ((w, g)) => (table.outcomes[_bisect_right(table.limits, w)], g))
+    modifyGen(
+        gen,
+        genWord32 ..> def ((w, g)) => (table.outcomes[_bisect_right(table.limits, w)], g)
+    )
 
 
 def tableFromProbabilities[A](xs: (A; float)$[]) -> CondensedTable[A] =

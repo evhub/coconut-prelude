@@ -424,11 +424,10 @@ case def _part_done:
     case(_, Left(_) as failure, done, parts) = (
         parts._replace(failed=True), done(failure)
     )
-    case(i, Right(x), done, _Parts(left, results, _)) =
-        (
-            _Parts(left - 1, now, False), done(Right(now)) if left == 1 else \pure(())
-        ) where:
-            now = results | {i: x}
+    case(i, Right(x), done, _Parts(left, results, _)) = (
+        _Parts(left - 1, now, False), done(Right(now)) if left == 1 else \pure(())
+    ) where:
+        now = results | {i: x}
 
 
 def forP[A, B](xs: A$[], func: A -> Action[B]) -> Action[T.List[B]] =

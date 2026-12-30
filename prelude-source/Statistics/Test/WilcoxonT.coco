@@ -30,7 +30,12 @@ def wilcoxonMatchedPairSignedRank(xys: (T.Any; T.Any)[]) -> (int; float; float) 
         -sum((r for d, r in zip(differences, ranks) if d < 0), 0.0),
     ) where:
         differences = [x - y for x, y in xys if x != y]
-        ranks = rankUnsorted(list(map(abs, differences)))
+        ranks = (
+            differences
+            |> map$(abs)
+            |> list
+            |> rankUnsorted
+        )
 
 
 def _subsets(n: int) -> T.List[int] =

@@ -187,7 +187,12 @@ def test_throwTo_a_finishing_thread_is_dropped() -> None:
 
 
 def test_throwTo_self_and_catching_BaseExceptions() -> None:
-    caught = unIO(catch(myThreadId `bind` throwTo$(?, ThreadKilled()), def (e: ThreadKilled) => IO(() => "caught")))
+    caught = unIO(
+        catch(
+            myThreadId `bind` throwTo$(?, ThreadKilled()),
+            def (e: ThreadKilled) => IO(() => "caught")
+        )
+    )
     assert caught == "caught"
     result = unIO(try_(throwIO(KeyboardInterrupt()), KeyboardInterrupt))
     assert result `isinstance` Left and result.x `isinstance` KeyboardInterrupt
@@ -358,7 +363,8 @@ def test_a_caught_exception_does_not_come_back() -> None:
 
     def body(unmask: T.Any) -> T.Any:
         wait_once = catch(
-            unmask(threadDelay(10_000_000)), def (e: ThreadKilled) => IO(() => caught.append(type(e).__name__))
+            unmask(threadDelay(10_000_000)),
+            def (e: ThreadKilled) => IO(() => caught.append(type(e).__name__))
         )
         return replicateM_(20, wait_once `seqM` allowInterrupt) `seqM` unmask(threadDelay(20_000)) `seqM` IO(
             () => caught.append("done")

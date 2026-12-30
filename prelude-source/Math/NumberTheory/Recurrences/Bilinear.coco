@@ -78,12 +78,11 @@ stirling2: int[]$[] = iterate(_next_row$((k, x, y) => x + k * y, 0), [1])
 lah: int[]$[] = map(n => _lah(n), count(1))
 
 
-def _lah(n: int) -> int[] =
-    (
-        range(1, n)
-        |> scan$((x, k) => x * (n - k) // (k * (k + 1)), ?, factorial$[n])
-        |> list
-    )
+def _lah(n: int) -> int[] = (
+    range(1, n)
+    |> scan$((x, k) => x * (n - k) // (k * (k + 1)), ?, factorial$[n])
+    |> list
+)
 
 
 #: eulerian1 :: (Num a, Enum a) => Infinite [a]

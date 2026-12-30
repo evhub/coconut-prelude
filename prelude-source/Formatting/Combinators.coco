@@ -243,12 +243,11 @@ def ctruncated(start: int, end: int, fmt: Format) -> Format =
     -- keeps that many characters at the start and at the end, with ... between
     """
     alteredWith(shorten, fmt) where:
-        def shorten(t: str) -> str =
-            (
-                t
-                if len(t) <= start + end + 3
-                else Text.take(start, t) + "..." + Text.takeEnd(end, t)
-            )
+        def shorten(t: str) -> str = (
+            t
+            if len(t) <= start + end + 3
+            else Text.take(start, t) + "..." + Text.takeEnd(end, t)
+        )
 
 
 def lpadded(width: int, pad: str, fmt: Format) -> Format =

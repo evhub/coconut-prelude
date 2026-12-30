@@ -312,15 +312,14 @@ def _starts(p: PlotBars) -> T.Any[] =
     ]
 
 
-def _points(p: PlotBars) -> (T.Any[]; T.Any[]) =
-    (
-        [k for k, _ in p.values],
-        [barsReference(_starts(p))] + [
-            v
-            for _, vs in _groups(p)
-            for v in (_stack(vs) if p.style == BarsStacked() else [v for v, _ in vs])
-        ],
-    )
+def _points(p: PlotBars) -> (T.Any[]; T.Any[]) = (
+    [k for k, _ in p.values],
+    [barsReference(_starts(p))] + [
+        v
+        for _, vs in _groups(p)
+        for v in (_stack(vs) if p.style == BarsStacked() else [v for v, _ in vs])
+    ],
+)
 
 
 data _Bar(start: T.Any, end: T.Any, offset: float, label: str, style: ItemStyle):

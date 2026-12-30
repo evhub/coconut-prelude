@@ -216,13 +216,12 @@ def _lower_series(a: float, x: float) -> float =
         )
 
 
-def _alternating_series(a: float, x: float) -> float =
-    (
-        sumPowerSeries(
-            -x, scanSequence((/), 1.0, enumSequenceFrom(1)) / enumSequenceFrom(a)
-        )
-        * _pow(x, a) / _exp(logGamma(a))
+def _alternating_series(a: float, x: float) -> float = (
+    sumPowerSeries(
+        -x, scanSequence((/), 1.0, enumSequenceFrom(1)) / enumSequenceFrom(a)
     )
+    * _pow(x, a) / _exp(logGamma(a))
+)
 
 
 def _uniform_expansion(a: float, mu: float) -> float:

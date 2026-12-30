@@ -171,12 +171,11 @@ class Font:
         index = self._characters(ord(char))
         return index if index < self._count else 0
 
-    def _advance(self, index: int) -> (int; int) =
-        (
-            self._metrics[index]
-            if index < len(self._metrics)
-            else (self._metrics[-1][0], int(self._glyph(index).box[0]))
-        )
+    def _advance(self, index: int) -> (int; int) = (
+        self._metrics[index]
+        if index < len(self._metrics)
+        else (self._metrics[-1][0], int(self._glyph(index).box[0]))
+    )
 
     @_cached_property
     def _glyph(self) -> int -> _Glyph = memoize()(index => _read_glyph(self, index))
@@ -658,14 +657,13 @@ def _dirs_in(conf: str) -> T.List[str]:
         ]
 
 
-def _font_files() -> str$[] =
-    (
-        os.path.join(folder, name)
-        for top in dict.fromkeys(_font_folders())
-        for folder, _, names in os.walk(top)
-        for name in sorted(names)
-        if name.lower().endswith((".ttf", ".ttc"))
-    )
+def _font_files() -> str$[] = (
+    os.path.join(folder, name)
+    for top in dict.fromkeys(_font_folders())
+    for folder, _, names in os.walk(top)
+    for name in sorted(names)
+    if name.lower().endswith((".ttf", ".ttc"))
+)
 
 
 def _described(path: str) -> (FontDescriptor; str) | None:

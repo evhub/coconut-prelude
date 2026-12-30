@@ -375,12 +375,11 @@ def _search_arg(env: Env, p: Parser, arg: str) -> _Found =
         )
 
 
-def _command_names(o: Option) -> T.Tuple[str, ...] =
-    (
-        tuple(name for name, _ in o.optMain.commands)
-        if o.optMain `isinstance` CmdReader
-        else ()
-    )
+def _command_names(o: Option) -> T.Tuple[str, ...] = (
+    tuple(name for name, _ in o.optMain.commands)
+    if o.optMain `isinstance` CmdReader
+    else ()
+)
 
 
 case def _take:
@@ -409,12 +408,11 @@ case def _take:
         _,
         (val, rest),
     ) = _read(env, reader, name, val, put, rest)
-    case(env, OptionReader(_, _, completer, no_arg_error), _, (name, _), _, ()) =
-        (
-            Left(CompletesArg(completer))
-            if env.completing
-            else _fail(env, no_arg_error(name))
-        )
+    case(env, OptionReader(_, _, completer, no_arg_error), _, (name, _), _, ()) = (
+        Left(CompletesArg(completer))
+        if env.completing
+        else _fail(env, no_arg_error(name))
+    )
     # the rest of a bundle of short flags (-abc) is the next argument
     case(
         env,
@@ -522,13 +520,12 @@ def commandContext(parser_info: ParserInfo, name: str) -> T.Tuple[Context, ...] 
     _search_arg(env, parser_info.infoParser, name) |> maybe$((), found) where:
         env = Env(ParserPrefs(), parser_info.infoPolicy)
 
-        def found(match_: T.Any) -> T.Tuple[Context, ...] =
-            (
-                (Context(name, dict(reader.commands)[name]),)
-                if reader `isinstance` CmdReader
-                else ()
-            ) where:
-                reader = match_[0].optMain
+        def found(match_: T.Any) -> T.Tuple[Context, ...] = (
+            (Context(name, dict(reader.commands)[name]),)
+            if reader `isinstance` CmdReader
+            else ()
+        ) where:
+            reader = match_[0].optMain
 
 
 __all__ = [

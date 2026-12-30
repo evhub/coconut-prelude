@@ -238,12 +238,11 @@ data FillTexture(texture: Recommend_[Texture]):
     newtype FillTexture n = FillTexture (Recommend (Last (Texture n)))
     """
 
-    def __mappend__(self, other: FillTexture) -> FillTexture =
-        (
-            self
-            if self.texture `isinstance` Commit and other.texture `isinstance` Recommend
-            else other
-        )
+    def __mappend__(self, other: FillTexture) -> FillTexture = (
+        self
+        if self.texture `isinstance` Commit and other.texture `isinstance` Recommend
+        else other
+    )
 
     case def __transform__:
         type(self, t: Transformation) -> FillTexture

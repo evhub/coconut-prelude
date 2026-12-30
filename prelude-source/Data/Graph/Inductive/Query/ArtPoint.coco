@@ -26,12 +26,11 @@ def ap(g: Gr[T.Any, T.Any]) -> T.List[int]:
         Node((v, min([number[v], *above, *(t.rootLabel[1] for t in ts)])), ts) where:
             above = [number[w] for w in pre(g, v) if w in number and w != parent.get(v)]
 
-    def cuts(t: Node[(int; int)]) -> bool =
-        (
-            any(child.rootLabel[1] >= number[v] for child in t.subForest) if v in parent
-            else len(t.subForest) > 1
-        ) where:
-            v = t.rootLabel[0]
+    def cuts(t: Node[(int; int)]) -> bool = (
+        any(child.rootLabel[1] >= number[v] for child in t.subForest) if v in parent
+        else len(t.subForest) > 1
+    ) where:
+        v = t.rootLabel[0]
 
     return [t.rootLabel[0] for t in preorder(foldTree(low, tree)) if cuts(t)]
 

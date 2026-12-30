@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcea1ec08
+# __coconut_hash__ = 0x5f114e96
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Network/Socket/Cmsg.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -60,8 +60,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -562,124 +562,124 @@ class IPv6PktInfo(_coconut.NamedTuple("IPv6PktInfo", [("interface", 'int'), ("ho
     @staticmethod  #206 (line in Coconut source)
     @_coconut_tco  #207 (line in Coconut source)
     def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv6PktInfo]:  #207 (line in Coconut source)
-        if len(bs) >= 20:  #210 (line in Coconut source)
-            return _coconut_tail_call_of((Just))(IPv6PktInfo(*unpack_from("i", bs, 16), unpack_from(">4I", bs)))  #209 (line in Coconut source)
-        return nothing  #211 (line in Coconut source)
+        if len(bs) >= 20:  #209 (line in Coconut source)
+            return _coconut_tail_call_of((Just))(IPv6PktInfo(*unpack_from("i", bs, 16), unpack_from(">4I", bs)))  #208 (line in Coconut source)
+        return nothing  #210 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('interface', 'host'))  #208 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('interface', 'host'))  #207 (line in Coconut source)
 
-def _tuple(xs: _coconut.typing.Sequence[int]) -> str:  #215 (line in Coconut source)
-    return "(" + ",".join(map(str, xs)) + ")"  #215 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tuple)  #215 (line in Coconut source)
+def _tuple(xs: _coconut.typing.Sequence[int]) -> str:  #214 (line in Coconut source)
+    return "(" + ",".join(map(str, xs)) + ")"  #214 (line in Coconut source)
 
 
-class Fds(_coconut.NamedTuple("Fds", [("fds", '_coconut.typing.Sequence[int]')])):  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tuple)  #214 (line in Coconut source)
+
+
+class Fds(_coconut.NamedTuple("Fds", [("fds", '_coconut.typing.Sequence[int]')])):  #217 (line in Coconut source)
     """
     -- file descriptors ([Fd] in Haskell)
-    """  #221 (line in Coconut source)
-    __slots__ = ()  #218 (line in Coconut source)
-    _coconut_is_data = True  #218 (line in Coconut source)
-    __match_args__ = ('fds',)  #218 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #218 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #218 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #218 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #218 (line in Coconut source)
-    def __eq__(self, other):  #218 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #218 (line in Coconut source)
-    def __hash__(self):  #218 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #218 (line in Coconut source)
-    if not TYPE_CHECKING:  #218 (line in Coconut source)
-        fds: _coconut.typing.Sequence[int]  #218 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #218 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #218 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #218 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #218 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #218 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (fds,) = _coconut.data_field_getters(1)  #218 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #218 (line in Coconut source)
+    """  #220 (line in Coconut source)
+    __slots__ = ()  #217 (line in Coconut source)
+    _coconut_is_data = True  #217 (line in Coconut source)
+    __match_args__ = ('fds',)  #217 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #217 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #217 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #217 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #217 (line in Coconut source)
+    def __eq__(self, other):  #217 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #217 (line in Coconut source)
+    def __hash__(self):  #217 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #217 (line in Coconut source)
+    if not TYPE_CHECKING:  #217 (line in Coconut source)
+        fds: _coconut.typing.Sequence[int]  #217 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #217 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #217 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #217 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #217 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #217 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (fds,) = _coconut.data_field_getters(1)  #217 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #217 (line in Coconut source)
 
-    @staticmethod  #222 (line in Coconut source)
-    def __controlMessageId__() -> CmsgId:  #223 (line in Coconut source)
-        return CmsgIdFds  #223 (line in Coconut source)
-
-
-    @_coconut_tco  #225 (line in Coconut source)
-    def __encodeCmsg__(self) -> bytes:  #225 (line in Coconut source)
-        return _coconut_tail_call_of(array("i", self.fds).tobytes)()  #225 (line in Coconut source)
+    @staticmethod  #221 (line in Coconut source)
+    def __controlMessageId__() -> CmsgId:  #222 (line in Coconut source)
+        return CmsgIdFds  #222 (line in Coconut source)
 
 
-    @staticmethod  #227 (line in Coconut source)
-    @_coconut_tco  #228 (line in Coconut source)
-    def __decodeCmsg__(bs: bytes, /) -> Maybe[Fds]:  #228 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(Fds(list(array("i", bs[:len(bs) - len(bs) % array("i").itemsize]))))  #229 (line in Coconut source)
+    @_coconut_tco  #224 (line in Coconut source)
+    def __encodeCmsg__(self) -> bytes:  #224 (line in Coconut source)
+        return _coconut_tail_call_of(array("i", self.fds).tobytes)()  #224 (line in Coconut source)
+
+
+    @staticmethod  #226 (line in Coconut source)
+    @_coconut_tco  #227 (line in Coconut source)
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[Fds]:  #227 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(Fds(list(array("i", bs[:len(bs) - len(bs) % array("i").itemsize]))))  #228 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('fds',))  #229 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('fds',))  #228 (line in Coconut source)
 
-@_coconut_tco  #232 (line in Coconut source)
-def controlMessageId(tp: type[ControlMessage]) -> CmsgId:  #232 (line in Coconut source)
+@_coconut_tco  #231 (line in Coconut source)
+def controlMessageId(tp: type[ControlMessage]) -> CmsgId:  #231 (line in Coconut source)
     """
     controlMessageId :: ControlMessage a => CmsgId
     -- the kind of a type of control messages
-    """  #236 (line in Coconut source)
-    return _coconut_tail_call_of(tp.__controlMessageId__)()  #237 (line in Coconut source)
+    """  #235 (line in Coconut source)
+    return _coconut_tail_call_of(tp.__controlMessageId__)()  #236 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(controlMessageId)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(controlMessageId)  #231 (line in Coconut source)
 
 
-def encodeCmsg(message: ControlMessage) -> Cmsg:  #240 (line in Coconut source)
+def encodeCmsg(message: ControlMessage) -> Cmsg:  #239 (line in Coconut source)
     """
     encodeCmsg :: ControlMessage a => a -> Cmsg
-    """  #243 (line in Coconut source)
-    return Cmsg(message.__controlMessageId__(), message.__encodeCmsg__())  #244 (line in Coconut source)
+    """  #242 (line in Coconut source)
+    return Cmsg(message.__controlMessageId__(), message.__encodeCmsg__())  #243 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeCmsg)  #240 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeCmsg)  #239 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", bound='ControlMessage', infer_variance=True)  #247 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", bound='ControlMessage', infer_variance=True)  #246 (line in Coconut source)
 
-@_coconut_tco  #251 (line in Coconut source)
-def decodeCmsg(tp: type[_coconut_typevar_A_0], message: Cmsg) -> Maybe[_coconut_typevar_A_0]:  #247 (line in Coconut source)
+@_coconut_tco  #250 (line in Coconut source)
+def decodeCmsg(tp: type[_coconut_typevar_A_0], message: Cmsg) -> Maybe[_coconut_typevar_A_0]:  #246 (line in Coconut source)
     """
     decodeCmsg :: ControlMessage a => Cmsg -> Maybe a
     -- a message as that type, unless it's of another
-    """  #251 (line in Coconut source)
-    if message.cmsgId == tp.__controlMessageId__():  #254 (line in Coconut source)
-        return _coconut_tail_call_of(tp.__decodeCmsg__)(message.cmsgData)  #253 (line in Coconut source)
-    return nothing  #255 (line in Coconut source)
+    """  #250 (line in Coconut source)
+    if message.cmsgId == tp.__controlMessageId__():  #253 (line in Coconut source)
+        return _coconut_tail_call_of(tp.__decodeCmsg__)(message.cmsgData)  #252 (line in Coconut source)
+    return nothing  #254 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeCmsg)  #247 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeCmsg)  #246 (line in Coconut source)
 
 
-__all__ = [  #259 (line in Coconut source)
-    "CmsgId",  #260 (line in Coconut source)
-    "UnsupportedCmsgId",  #261 (line in Coconut source)
-    "CmsgIdIPv4TTL",  #262 (line in Coconut source)
-    "CmsgIdIPv6HopLimit",  #263 (line in Coconut source)
-    "CmsgIdIPv4TOS",  #264 (line in Coconut source)
-    "CmsgIdIPv6TClass",  #265 (line in Coconut source)
-    "CmsgIdIPv4PktInfo",  #266 (line in Coconut source)
-    "CmsgIdIPv6PktInfo",  #267 (line in Coconut source)
-    "CmsgIdFds",  #268 (line in Coconut source)
-    "Cmsg",  #269 (line in Coconut source)
-    "lookupCmsg",  #270 (line in Coconut source)
-    "filterCmsg",  #271 (line in Coconut source)
-    "ControlMessage",  #272 (line in Coconut source)
-    "IPv4TTL",  #273 (line in Coconut source)
-    "IPv6HopLimit",  #274 (line in Coconut source)
-    "IPv4TOS",  #275 (line in Coconut source)
-    "IPv6TClass",  #276 (line in Coconut source)
-    "IPv4PktInfo",  #277 (line in Coconut source)
-    "IPv6PktInfo",  #278 (line in Coconut source)
-    "Fds",  #279 (line in Coconut source)
-    "controlMessageId",  #280 (line in Coconut source)
-    "encodeCmsg",  #281 (line in Coconut source)
-    "decodeCmsg"]  #282 (line in Coconut source)
+__all__ = [  #258 (line in Coconut source)
+    "CmsgId",  #259 (line in Coconut source)
+    "UnsupportedCmsgId",  #260 (line in Coconut source)
+    "CmsgIdIPv4TTL",  #261 (line in Coconut source)
+    "CmsgIdIPv6HopLimit",  #262 (line in Coconut source)
+    "CmsgIdIPv4TOS",  #263 (line in Coconut source)
+    "CmsgIdIPv6TClass",  #264 (line in Coconut source)
+    "CmsgIdIPv4PktInfo",  #265 (line in Coconut source)
+    "CmsgIdIPv6PktInfo",  #266 (line in Coconut source)
+    "CmsgIdFds",  #267 (line in Coconut source)
+    "Cmsg",  #268 (line in Coconut source)
+    "lookupCmsg",  #269 (line in Coconut source)
+    "filterCmsg",  #270 (line in Coconut source)
+    "ControlMessage",  #271 (line in Coconut source)
+    "IPv4TTL",  #272 (line in Coconut source)
+    "IPv6HopLimit",  #273 (line in Coconut source)
+    "IPv4TOS",  #274 (line in Coconut source)
+    "IPv6TClass",  #275 (line in Coconut source)
+    "IPv4PktInfo",  #276 (line in Coconut source)
+    "IPv6PktInfo",  #277 (line in Coconut source)
+    "Fds",  #278 (line in Coconut source)
+    "controlMessageId",  #279 (line in Coconut source)
+    "encodeCmsg",  #280 (line in Coconut source)
+    "decodeCmsg"]  #281 (line in Coconut source)

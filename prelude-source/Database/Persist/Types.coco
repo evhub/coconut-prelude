@@ -583,7 +583,11 @@ def unique[R](entity: type[R], **values: T.Any) -> Unique[R]:
     unique -- (not in Haskell, where each unique key has a constructor)
     -- the unique key with these fields: unique(Person, name="ann")
     """
-    match [found for found in entityDef(entity).entityUniques if {name for name, _ in found.uniqueFields} == set(values)]:
+    match [
+        found
+        for found in entityDef(entity).entityUniques
+        if {name for name, _ in found.uniqueFields} == set(values)
+    ]:
         case [found] + _:
             return Unique(
                 entity,

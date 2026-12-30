@@ -66,16 +66,15 @@ _names: T.Dict[T.Any, str] = {
 }
 
 
-def _con_name(tycon: T.Any) -> str =
-    (
-        _names[tycon] if tycon in _names
-        else tycon.__name__.removeprefix("_coconut_typevar_").rstrip(
-            "_0123456789"
-        ).lower() if tycon `isinstance` T.TypeVar
-        else "Map" if tycon `isinstance` type and tycon `issubclass` _Mapping
-        else "Set" if tycon `isinstance` type and tycon `issubclass` _Set
-        else getattr(tycon, "__name__", repr(tycon))
-    )
+def _con_name(tycon: T.Any) -> str = (
+    _names[tycon] if tycon in _names
+    else tycon.__name__.removeprefix("_coconut_typevar_").rstrip(
+        "_0123456789"
+    ).lower() if tycon `isinstance` T.TypeVar
+    else "Map" if tycon `isinstance` type and tycon `issubclass` _Mapping
+    else "Set" if tycon `isinstance` type and tycon `issubclass` _Set
+    else getattr(tycon, "__name__", repr(tycon))
+)
 
 
 case def _show_rep:

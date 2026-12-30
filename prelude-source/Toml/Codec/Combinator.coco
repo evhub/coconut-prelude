@@ -377,12 +377,11 @@ case def _in:
     case(_, e) = e
 
 
-def _add_tables(k: Key, tables: T.Tuple[TOML, ...], toml: TOML) -> TOML =
-    (
-        insertTableArrays(k, (*toml.tomlTableArrays.get(k, ()), *tables), toml)
-        if tables
-        else toml
-    )
+def _add_tables(k: Key, tables: T.Tuple[TOML, ...], toml: TOML) -> TOML = (
+    insertTableArrays(k, (*toml.tomlTableArrays.get(k, ()), *tables), toml)
+    if tables
+    else toml
+)
 
 
 def nonEmpty[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[NonEmpty[A]] =

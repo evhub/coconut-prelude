@@ -94,7 +94,13 @@ def geometricMean(xs: Sample) -> float =
     """
     geometricMean :: Vector v Double => v Double -> Double
     """
-    _math.exp(mean(list(map(_math.log, xs))))
+    (
+        xs
+        |> map$(_math.log)
+        |> list
+        |> mean
+        |> _math.exp
+    )
 
 
 def centralMoment(k: int, xs: Sample) -> float:

@@ -591,12 +591,11 @@ def dropM(n: int, f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
     FoldM(
         step, f.begin |> fmap$(acc => (n, acc)), (def ((_, acc)) => f.done(acc))
     ) where:
-        def step((left, acc), x) =
-            (
-                pure((left - 1, acc))
-                if left > 0
-                else f.step(acc, x) |> fmap$(new => (0, new))
-            )
+        def step((left, acc), x) = (
+            pure((left - 1, acc))
+            if left > 0
+            else f.step(acc, x) |> fmap$(new => (0, new))
+        )
 
 
 def either(

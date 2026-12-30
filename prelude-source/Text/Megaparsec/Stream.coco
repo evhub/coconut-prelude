@@ -161,12 +161,11 @@ case def _text:
     case(_) = nothing
 
 
-def _advance(tab_width: int, column: int, c: str) -> int =
-    (
-        column + tab_width - (column - 1) % tab_width
-        if c == "\t"
-        else column + charLength(c)
-    )
+def _advance(tab_width: int, column: int, c: str) -> int = (
+    column + tab_width - (column - 1) % tab_width
+    if c == "\t"
+    else column + charLength(c)
+)
 
 
 def _move_to(offset: int, src: _Source) -> _Source:

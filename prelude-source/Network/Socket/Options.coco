@@ -57,7 +57,7 @@ def _number(name: str) -> int = getattr(_socket, name, _LINUX.get(name, -1))
 
 def _option(level: str, *names: str) -> SocketOption:
     """The first of the options that there is."""
-    number = next(filter((n) => n >= 0, map(_number, names)), -1)
+    number = next(filter((.>=0), map(_number, names)), -1)
     return SocketOption(_number(level) if number >= 0 else -1, number)
 
 

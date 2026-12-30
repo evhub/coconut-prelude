@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2475fa74
+# __coconut_hash__ = 0x4d7ea6d0
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/AutoIdentifiers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -57,8 +57,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -133,86 +133,86 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ascii)  #29 (line in Coconut s
 
 @_coconut_tco  #41 (line in Coconut source)
 def _in_identifier(only_ascii: bool, char: str) -> str:  #41 (line in Coconut source)
-    if char == "-" or char.isspace():  #43 (line in Coconut source)
-        return "-"  #43 (line in Coconut source)
-    if char.isalnum() or _unicodedata.category(char) in (  #44 (line in Coconut source)
-            "Mn", "Mc", "Me", "Pc"):  #45 (line in Coconut source)
-        if only_ascii:  #44 (line in Coconut source)
-            return _coconut_tail_call_of(_ascii)(char)  #44 (line in Coconut source)
-        return char  #44 (line in Coconut source)
-    return ""  #47 (line in Coconut source)
+    if char == "-" or char.isspace():  #42 (line in Coconut source)
+        return "-"  #42 (line in Coconut source)
+    if char.isalnum() or _unicodedata.category(char) in (  #43 (line in Coconut source)
+            "Mn", "Mc", "Me", "Pc"):  #44 (line in Coconut source)
+        if only_ascii:  #43 (line in Coconut source)
+            return _coconut_tail_call_of(_ascii)(char)  #43 (line in Coconut source)
+        return char  #43 (line in Coconut source)
+    return ""  #46 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_identifier)  #41 (line in Coconut source)
 
 
-def makeIdentifier(only_ascii: bool, text: str) -> str:  #51 (line in Coconut source)
+def makeIdentifier(only_ascii: bool, text: str) -> str:  #50 (line in Coconut source)
     """
     makeIdentifier :: Bool -> Text -> Text
     -- with only ASCII's characters, or any letters (Haskell's module doesn't
     --  export this)
-    """  #56 (line in Coconut source)
-    return "".join(map(_coconut_partial(_in_identifier, only_ascii), text.lower()))  #57 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return "".join(map(_coconut_partial(_in_identifier, only_ascii), text.lower()))  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeIdentifier)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeIdentifier)  #50 (line in Coconut source)
 
 
-@do  #60 (line in Coconut source)
-async def _with_id(only_ascii: bool, node: BlockNode) -> BlockParser[BlockNode]:  #61 (line in Coconut source)
-    """node, if it's a heading, with an identifier that no other has."""  #62 (line in Coconut source)
-    attributes = node.rootLabel.blockAttributes  #63 (line in Coconut source)
-    if bspec(node).blockType not in ("ATXHeading", "SetextHeading") or "id" in dict(  #64 (line in Coconut source)
-        attributes):  #65 (line in Coconut source)
-        return pure(node)  #67 (line in Coconut source)
-    contents = await runInlineParser(removeIndent(getBlockText(node)))  #68 (line in Coconut source)
-    name = makeIdentifier(  #69 (line in Coconut source)
-        only_ascii, replaceEmojis(lambda _, aliases: aliases[0], toPlainText(contents)))  #70 (line in Coconut source)
-    st = await getState  #72 (line in Coconut source)
-    key = "identifier:" + name  #73 (line in Coconut source)
-    n = st.counters[key] + 1 if key in st.counters else 0  #74 (line in Coconut source)
-    await _modify(counters=st.counters | {key: n})  #75 (line in Coconut source)
-    return pure(  #76 (line in Coconut source)
-        _with_data(  #77 (line in Coconut source)
-            node, blockAttributes=(("id", f"{name}-{n}" if n else name), *attributes)))  #78 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_id)  #60 (line in Coconut source)
-
-
-@do  #83 (line in Coconut source)
-async def _with_ids(only_ascii: bool, node: BlockNode) -> BlockParser[BlockNode]:  #84 (line in Coconut source)
-    new = await _with_id(only_ascii, node)  #85 (line in Coconut source)
-    children = [await _with_ids(only_ascii, child) for child in node.subForest]  #86 (line in Coconut source)
-    return pure(_with_children(new, children))  #87 (line in Coconut source)
+@do  #59 (line in Coconut source)
+async def _with_id(only_ascii: bool, node: BlockNode) -> BlockParser[BlockNode]:  #60 (line in Coconut source)
+    """node, if it's a heading, with an identifier that no other has."""  #61 (line in Coconut source)
+    attributes = node.rootLabel.blockAttributes  #62 (line in Coconut source)
+    if bspec(node).blockType not in ("ATXHeading", "SetextHeading") or "id" in dict(  #63 (line in Coconut source)
+        attributes):  #64 (line in Coconut source)
+        return pure(node)  #66 (line in Coconut source)
+    contents = await runInlineParser(removeIndent(getBlockText(node)))  #67 (line in Coconut source)
+    name = makeIdentifier(  #68 (line in Coconut source)
+        only_ascii, replaceEmojis(lambda _, aliases: aliases[0], toPlainText(contents)))  #69 (line in Coconut source)
+    st = await getState  #71 (line in Coconut source)
+    key = "identifier:" + name  #72 (line in Coconut source)
+    n = st.counters[key] + 1 if key in st.counters else 0  #73 (line in Coconut source)
+    await _modify(counters=st.counters | {key: n})  #74 (line in Coconut source)
+    return pure(  #75 (line in Coconut source)
+        _with_data(  #76 (line in Coconut source)
+            node, blockAttributes=(("id", f"{name}-{n}" if n else name), *attributes)))  #77 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_ids)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_id)  #59 (line in Coconut source)
 
 
-@do  #90 (line in Coconut source)
-async def _add_identifiers(only_ascii: bool) -> BlockParser[T.Any]:  #91 (line in Coconut source)
-    st = await getState  #92 (line in Coconut source)
-    nodes = [await _with_ids(only_ascii, node) for node in st.nodeStack]  #93 (line in Coconut source)
-    await _modify(nodeStack=nodes)  #94 (line in Coconut source)
-    return getBlockOutput.__fmap__(noContent)  #95 (line in Coconut source)
+@do  #82 (line in Coconut source)
+async def _with_ids(only_ascii: bool, node: BlockNode) -> BlockParser[BlockNode]:  #83 (line in Coconut source)
+    new = await _with_id(only_ascii, node)  #84 (line in Coconut source)
+    children = [await _with_ids(only_ascii, child) for child in node.subForest]  #85 (line in Coconut source)
+    return pure(_with_children(new, children))  #86 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_ids)  #82 (line in Coconut source)
+
+
+@do  #89 (line in Coconut source)
+async def _add_identifiers(only_ascii: bool) -> BlockParser[T.Any]:  #90 (line in Coconut source)
+    st = await getState  #91 (line in Coconut source)
+    nodes = [await _with_ids(only_ascii, node) for node in st.nodeStack]  #92 (line in Coconut source)
+    await _modify(nodeStack=nodes)  #93 (line in Coconut source)
+    return getBlockOutput.__fmap__(noContent)  #94 (line in Coconut source)
 
 
 #: autoIdentifiersSpec :: (Monad m, IsBlock il bl, IsInline il, ToPlainText il) => SyntaxSpec m il bl
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_identifiers)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_identifiers)  #89 (line in Coconut source)
 
 
-autoIdentifiersSpec = SyntaxSpec(syntaxFinalParsers=[_add_identifiers(False),])  #99 (line in Coconut source)
+autoIdentifiersSpec = SyntaxSpec(syntaxFinalParsers=[_add_identifiers(False),])  #98 (line in Coconut source)
 
 #: autoIdentifiersAsciiSpec :: (Monad m, IsBlock il bl, IsInline il, ToPlainText il) => SyntaxSpec m il bl
 #: -- with only ASCII's characters
-autoIdentifiersAsciiSpec = SyntaxSpec(syntaxFinalParsers=[_add_identifiers(True),])  #103 (line in Coconut source)
+autoIdentifiersAsciiSpec = SyntaxSpec(syntaxFinalParsers=[_add_identifiers(True),])  #102 (line in Coconut source)
 
 
-__all__ = [  #106 (line in Coconut source)
-    "makeIdentifier",  #107 (line in Coconut source)
-    "autoIdentifiersSpec",  #108 (line in Coconut source)
-    "autoIdentifiersAsciiSpec"]  #109 (line in Coconut source)
+__all__ = [  #105 (line in Coconut source)
+    "makeIdentifier",  #106 (line in Coconut source)
+    "autoIdentifiersSpec",  #107 (line in Coconut source)
+    "autoIdentifiersAsciiSpec"]  #108 (line in Coconut source)

@@ -1074,7 +1074,9 @@ def _follow(
     modified = unIO(manager.settings.managerModifyRequest(req))
     _sent, raw = _with_cookies(manager, modified)
     res = unIO(manager.settings.managerModifyResponse(raw))
-    match _redirected(original, modified, res) if original.redirectCount > 0 else nothing:
+    match (
+        _redirected(original, modified, res) if original.redirectCount > 0 else nothing
+    ):
         case Nothing():
             return (modified, res, history)
         case Just(next_req):

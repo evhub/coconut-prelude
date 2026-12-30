@@ -1350,7 +1350,10 @@ def mapAccumS(
             _await_with(on_input) where:
                 case def on_input:
                     type(x: Maybe[T.Any]) -> _C
-                    case(Just(x)) = _run(connectResume(rest, func(x, s)), def ((rest2, s2)) => go(rest2, s2))
+                    case(Just(x)) = _run(
+                        connectResume(rest, func(x, s)),
+                        def ((rest2, s2)) => go(rest2, s2)
+                    )
                     case(_) = _Return(s)
 
 

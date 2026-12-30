@@ -142,20 +142,19 @@ def test_locks_and_barriers() -> None:
     assert "already" in str(raised(() => unIO(C.signalBarrier(barrier, 6))))
 
 
-def _touch(root: str, names: T.List[str]) -> None =
-    (
-        consume(
-            map(
-                name => unIO(
-                    D.createDirectoryIfMissing(True, dirname(root </> name))
-                    `seqM` I.writeFile(root </> name, "")
-                ),
-                names,
-            )
+def _touch(root: str, names: T.List[str]) -> None = (
+    consume(
+        map(
+            name => unIO(
+                D.createDirectoryIfMissing(True, dirname(root </> name))
+                `seqM` I.writeFile(root </> name, "")
+            ),
+            names,
         )
-        |> const(None)
-    ) where:
-        def dirname(path) = path.rpartition("/")[0]
+    )
+    |> const(None)
+) where:
+    def dirname(path) = path.rpartition("/")[0]
 
 
 def test_files() -> None:

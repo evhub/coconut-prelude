@@ -186,12 +186,11 @@ def encodeRLENewStyleHDR(img: Image[PixelRGBF]) -> bytes:
         return encodeRawHDR(img)
     pixels = _packed(img)
 
-    def squeezed(run: T.Match[bytes]) -> bytes =
-        (
-            bytes([128 | len(run[0]), run[0][0]])
-            if run[1] is not None
-            else bytes([len(run[0])]) + run[0]
-        )
+    def squeezed(run: T.Match[bytes]) -> bytes = (
+        bytes([128 | len(run[0]), run[0][0]])
+        if run[1] is not None
+        else bytes([len(run[0])]) + run[0]
+    )
 
     def line(y: int) -> bytes:
         inside = pixels[y * width * 4 : (y + 1) * width * 4]

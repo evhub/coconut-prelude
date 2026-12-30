@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xafe602e8
+# __coconut_hash__ = 0xdfe4c77c
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Brick/Widgets/Menu.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -67,8 +67,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -251,7 +251,7 @@ class MenuItemAt(_coconut_union_MenuRegion, _coconut.NamedTuple("MenuItemAt", [(
 
 
 if TYPE_CHECKING:  #66 (line in Coconut source)
-    MenuRegion = MenuTitle | MenuBody | MenuItemAt  #66 (line in Coconut source)
+    MenuRegion: _coconut.typing.TypeAlias = MenuTitle | MenuBody | MenuItemAt  #66 (line in Coconut source)
 else:  #66 (line in Coconut source)
     _coconut_union_MenuRegion.__union_variants__ = (MenuTitle, MenuBody, MenuItemAt)  #66 (line in Coconut source)
     _coconut_union_MenuRegion.__union__ = _coconut_union_MenuRegion  #66 (line in Coconut source)
@@ -309,7 +309,7 @@ class RightToLeft(_coconut_union_MenuOrientation, _coconut.collections.namedtupl
 
 
 if TYPE_CHECKING:  #73 (line in Coconut source)
-    MenuOrientation = LeftToRight | RightToLeft  #73 (line in Coconut source)
+    MenuOrientation: _coconut.typing.TypeAlias = LeftToRight | RightToLeft  #73 (line in Coconut source)
 else:  #73 (line in Coconut source)
     _coconut_union_MenuOrientation.__union_variants__ = (LeftToRight, RightToLeft)  #73 (line in Coconut source)
     _coconut_union_MenuOrientation.__union__ = _coconut_union_MenuOrientation  #73 (line in Coconut source)
@@ -447,7 +447,7 @@ class _Submenu(_coconut_union_MenuItem, _coconut.NamedTuple("_Submenu", [("menu"
 
 
 if TYPE_CHECKING:  #91 (line in Coconut source)
-    MenuItem = _Separator | _Gap | _Entry | _Submenu  #91 (line in Coconut source)
+    MenuItem: _coconut.typing.TypeAlias = _Separator | _Gap | _Entry | _Submenu  #91 (line in Coconut source)
 else:  #91 (line in Coconut source)
     _coconut_union_MenuItem.__union_variants__ = (_Separator, _Gap, _Entry, _Submenu)  #91 (line in Coconut source)
     _coconut_union_MenuItem.__union__ = _coconut_union_MenuItem  #91 (line in Coconut source)
@@ -710,8 +710,7 @@ def _change_entry(func: _coconut.typing.Callable[[MenuEntry], MenuEntry], item: 
     if _coconut_case_match_check_1 is True:  #182 (line in Coconut source)
         return _Entry(func(entry))  #182 (line in Coconut source)
     if TYPE_CHECKING:  #183 (line in Coconut source)
-        try: assert not _coconut.isinstance(item, _Entry)  #183 (line in Coconut source)
-        finally: pass  #183 (line in Coconut source)
+        assert not _coconut.isinstance(item, _Entry)  #183 (line in Coconut source)
     return item  #183 (line in Coconut source)
 
 
@@ -921,7 +920,7 @@ class TriggerAction(_coconut_union_EntryTrigger[_coconut_typevar_K_8], _coconut_
 
 
 if TYPE_CHECKING:  #250 (line in Coconut source)
-    EntryTrigger = _coconut.typing.Union[TriggerEvent[_coconut_typevar_K_8], TriggerAction[_coconut_typevar_K_8]]  #250 (line in Coconut source)
+    EntryTrigger: _coconut.typing.TypeAlias = _coconut.typing.Union[TriggerEvent[_coconut_typevar_K_8], TriggerAction[_coconut_typevar_K_8]]  #250 (line in Coconut source)
 else:  #250 (line in Coconut source)
     _coconut_union_EntryTrigger.__union_variants__ = (TriggerEvent, TriggerAction)  #250 (line in Coconut source)
     _coconut_union_EntryTrigger.__union__ = _coconut_union_EntryTrigger  #250 (line in Coconut source)
@@ -1117,8 +1116,7 @@ def entryWithKeybinding(  #292 (line in Coconut source)
         fixed = _coconut_match_set_name_fixed  #303 (line in Coconut source)
     if _coconut_case_match_check_4 is True:  #303 (line in Coconut source)
         if TYPE_CHECKING:  #303 (line in Coconut source)
-            try: assert _coconut.isinstance(trigger, TriggerEvent)  #303 (line in Coconut source)
-            finally: pass  #303 (line in Coconut source)
+            assert _coconut.isinstance(trigger, TriggerEvent)  #303 (line in Coconut source)
         key = Just(fixed)  #303 (line in Coconut source)
     else:  #304 (line in Coconut source)
         if TYPE_CHECKING:  #304 (line in Coconut source)
@@ -1138,8 +1136,7 @@ def entryWithKeybinding(  #292 (line in Coconut source)
             event = _coconut_match_set_name_event  #304 (line in Coconut source)
         if _coconut_case_match_check_4 is True:  #304 (line in Coconut source)
             if TYPE_CHECKING:  #304 (line in Coconut source)
-                try: assert _coconut.isinstance(trigger, TriggerEvent)  #304 (line in Coconut source)
-                finally: pass  #304 (line in Coconut source)
+                assert _coconut.isinstance(trigger, TriggerEvent)  #304 (line in Coconut source)
             key = listToMaybe(  #304 (line in Coconut source)
                 bindingsForEvent(dispatcher, event))  #305 (line in Coconut source)
         else:  #307 (line in Coconut source)
@@ -1151,8 +1148,7 @@ def entryWithKeybinding(  #292 (line in Coconut source)
                     _coconut_case_match_check_4 = True  #307 (line in Coconut source)
             if _coconut_case_match_check_4 is True:  #307 (line in Coconut source)
                 if TYPE_CHECKING:  #307 (line in Coconut source)
-                    try: assert _coconut.isinstance(trigger, TriggerAction)  #307 (line in Coconut source)
-                    finally: pass  #307 (line in Coconut source)
+                    assert _coconut.isinstance(trigger, TriggerAction)  #307 (line in Coconut source)
                 key = nothing  #307 (line in Coconut source)
             else:  #302 (line in Coconut source)
                 if TYPE_CHECKING:  #302 (line in Coconut source)
@@ -1336,8 +1332,7 @@ def _render_item(  #399 (line in Coconut source)
     if _coconut_case_match_check_5 is False:  #423 (line in Coconut source)
         if TYPE_CHECKING:  #423 (line in Coconut source)
             _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #423 (line in Coconut source)
-            try: assert not _coconut.isinstance(item, (_Separator, _Gap))  #423 (line in Coconut source)
-            finally: pass  #423 (line in Coconut source)
+            assert not _coconut.isinstance(item, (_Separator, _Gap))  #423 (line in Coconut source)
             _coconut_match_set_name_entry = _coconut_sentinel  #423 (line in Coconut source)
             entry = _coconut_sentinel  #423 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_5, _Entry):  #423 (line in Coconut source)
@@ -1349,8 +1344,7 @@ def _render_item(  #399 (line in Coconut source)
             entry = _coconut_match_set_name_entry  #423 (line in Coconut source)
         if _coconut_case_match_check_5 is True:  #423 (line in Coconut source)
             if TYPE_CHECKING:  #423 (line in Coconut source)
-                try: assert _coconut.isinstance(item, _Entry)  #423 (line in Coconut source)
-                finally: pass  #423 (line in Coconut source)
+                assert _coconut.isinstance(item, _Entry)  #423 (line in Coconut source)
             draw = fromMaybe(m.menuEntryDefaultRenderer, entry.menuEntryRenderer)  #424 (line in Coconut source)
             shown = line(  #425 (line in Coconut source)
                 padded(  #426 (line in Coconut source)
@@ -1359,6 +1353,7 @@ def _render_item(  #399 (line in Coconut source)
             _coconut_case_match_check_6 = False  # type: _coconut.bool  #431 (line in Coconut source)
             if TYPE_CHECKING:  #431 (line in Coconut source)
                 _coconut_case_match_to_6_orig = _coconut_case_match_to_6  #431 (line in Coconut source)
+                _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_6,)))  #431 (line in Coconut source)
             if ((_coconut.isinstance(_coconut_case_match_to_6, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_6, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_6) == 2) and (_coconut_case_match_to_6[0] is True) and (_coconut_case_match_to_6[1] is True):  #431 (line in Coconut source)
                 _coconut_case_match_check_6 = True  #431 (line in Coconut source)
             if _coconut_case_match_check_6 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_6, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_6, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_6, _coconut.str_like_types)):  #431 (line in Coconut source)
@@ -1371,6 +1366,9 @@ def _render_item(  #399 (line in Coconut source)
                 if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #433 (line in Coconut source)
                     if TYPE_CHECKING:  #433 (line in Coconut source)
                         _coconut_case_match_to_6 = _coconut_case_match_to_6_orig  #433 (line in Coconut source)
+                        assert _coconut_case_match_to_6[1] is not True  #433 (line in Coconut source)
+                        _coconut_case_match_to_6 = (_coconut_case_match_to_6[0], _coconut_case_match_to_6[1])  #433 (line in Coconut source)
+                        _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_6,)))  #433 (line in Coconut source)
                     if ((_coconut.isinstance(_coconut_case_match_to_6, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_6, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_6) == 2) and (_coconut_case_match_to_6[0] is True):  #433 (line in Coconut source)
                         _coconut_case_match_check_6 = True  #433 (line in Coconut source)
                     if _coconut_case_match_check_6 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_6, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_6, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_6, _coconut.str_like_types)):  #433 (line in Coconut source)
@@ -1381,6 +1379,9 @@ def _render_item(  #399 (line in Coconut source)
                 if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #435 (line in Coconut source)
                     if TYPE_CHECKING:  #435 (line in Coconut source)
                         _coconut_case_match_to_6 = _coconut_case_match_to_6_orig  #435 (line in Coconut source)
+                        assert _coconut_case_match_to_6[0] is not True and _coconut_case_match_to_6[0] is not True  #435 (line in Coconut source)
+                        _coconut_case_match_to_6 = (_coconut_case_match_to_6[0], _coconut_case_match_to_6[1])  #435 (line in Coconut source)
+                        _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_6,)))  #435 (line in Coconut source)
                     if ((_coconut.isinstance(_coconut_case_match_to_6, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_6, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_6) == 2) and (_coconut_case_match_to_6[1] is True):  #435 (line in Coconut source)
                         _coconut_case_match_check_6 = True  #435 (line in Coconut source)
                     if _coconut_case_match_check_6 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_6, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_6, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_6, _coconut.str_like_types)):  #435 (line in Coconut source)
@@ -1425,8 +1426,7 @@ def _render_item(  #399 (line in Coconut source)
                     else:  #418 (line in Coconut source)
                         _coconut.match_must_be_total(_coconut_case_match_to_5)  #418 (line in Coconut source)
                         _coconut.match_unhandled(_coconut_case_match_to_5)  #418 (line in Coconut source)
-                    try: assert not _coconut.isinstance(item, (_Entry, _Submenu))  #418 (line in Coconut source)
-                    finally: pass  #418 (line in Coconut source)
+                    assert not _coconut.isinstance(item, (_Entry, _Submenu))  #418 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_item)  #399 (line in Coconut source)
 
@@ -1540,8 +1540,7 @@ async def handleMenuEvent(which: Traversal, event: BrickEvent[T.Any, T.Any]) -> 
         return pure(False)  #503 (line in Coconut source)
     if _coconut_case_match_check_9 is False:  #504 (line in Coconut source)
         if TYPE_CHECKING:  #504 (line in Coconut source)
-            try: assert not _coconut.isinstance(whole, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing)  #504 (line in Coconut source)
-            finally: pass  #504 (line in Coconut source)
+            assert not _coconut.isinstance(whole, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing)  #504 (line in Coconut source)
         path = _innermost(whole.x)  #505 (line in Coconut source)
         handled = await _handle_menu(which, path, whole.x, event)  #506 (line in Coconut source)
         return pure(True) if handled else _handle_fallback(which, path, event)  #507 (line in Coconut source)
@@ -1561,6 +1560,7 @@ async def _handle_fallback(  #511 (line in Coconut source)
     _coconut_case_match_to_10 = (m, event)  #517 (line in Coconut source)
     _coconut_case_match_check_10 = False  # type: _coconut.bool  #518 (line in Coconut source)
     if TYPE_CHECKING:  #518 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_10,)))  #518 (line in Coconut source)
         _coconut_match_set_name_found = _coconut_sentinel  #518 (line in Coconut source)
         _coconut_match_set_name_key = _coconut_sentinel  #518 (line in Coconut source)
         _coconut_match_set_name_modifiers = _coconut_sentinel  #518 (line in Coconut source)
@@ -1910,6 +1910,7 @@ async def _activate(which: Traversal, path: T.List[int], index: int) -> _Handled
     _coconut_case_match_check_14 = False  # type: _coconut.bool  #626 (line in Coconut source)
     if TYPE_CHECKING:  #626 (line in Coconut source)
         _coconut_case_match_to_14_orig = _coconut_case_match_to_14  #626 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_14,)))  #626 (line in Coconut source)
         _coconut_match_set_name_entry = _coconut_sentinel  #626 (line in Coconut source)
         entry = _coconut_sentinel  #626 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_14, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_14, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_14, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_14) == 1):  #626 (line in Coconut source)
@@ -1931,6 +1932,7 @@ async def _activate(which: Traversal, path: T.List[int], index: int) -> _Handled
     if _coconut_case_match_check_14 is False:  #631 (line in Coconut source)
         if TYPE_CHECKING:  #631 (line in Coconut source)
             _coconut_case_match_to_14 = _coconut_case_match_to_14_orig  #631 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_14,)))  #631 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_case_match_to_14, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_14, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_14, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_14) == 1):  #631 (line in Coconut source)
             _coconut_match_temp_76 = _coconut_case_match_to_14[0]  #631 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_76, _Submenu):  #631 (line in Coconut source)

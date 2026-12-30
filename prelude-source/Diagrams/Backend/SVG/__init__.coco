@@ -626,7 +626,12 @@ def renderSVG(path: str, size: SizeSpec, d: QDiagram) -> IO[Unit] =
     renderSVG_(path, SVGOptions(size, idPrefix=_prefix(path)), d)
 
 
-def _prefix(path: str) -> str = "".join(filter(str.isalpha, takeBaseName(path)))
+def _prefix(path: str) -> str = (
+    path
+    |> takeBaseName
+    |> filter$(str.isalpha)
+    |> "".join
+)
 
 
 def renderSVG_(path: str, options: SVGOptions, d: QDiagram) -> IO[Unit] =

@@ -238,7 +238,12 @@ def composeAligned(
     items = list(ds)
     if not items:
         return compose([])
-    composed = compose(list(map(aligned, items)))
+    composed = (
+        items
+        |> map$(aligned)
+        |> list
+        |> compose
+    )
     # an empty name is put on the first origin, which others inside can't be mistaken for
     match lookupName((), aligned(named((), () .>> items[0]))):
         case Just(sub):

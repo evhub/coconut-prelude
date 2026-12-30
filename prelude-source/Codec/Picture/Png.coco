@@ -407,13 +407,12 @@ def decodePngWithPaletteAndMetadata(
     decoding(_decode, contents)
 
 
-def _chunk(name: bytes, inside: bytes) -> bytes =
-    (
-        len(inside).to_bytes(4, "big")
-        + name
-        + inside
-        + crc32(name + inside).to_bytes(4, "big")
-    )
+def _chunk(name: bytes, inside: bytes) -> bytes = (
+    len(inside).to_bytes(4, "big")
+    + name
+    + inside
+    + crc32(name + inside).to_bytes(4, "big")
+)
 
 
 def _encode(img: Image[T.Any], kind: int, depth: int, chunks: T.List[bytes]) -> bytes:

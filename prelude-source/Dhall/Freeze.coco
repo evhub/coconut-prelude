@@ -120,16 +120,15 @@ case def _secured:
             left, right = freeze(first), freeze(import_)
 
 
-def _cached(freeze: Freezer, first: Import?, import_: Import) -> Expr =
-    (
-        Embed(import_) if frozen.hash is None or import_.type == Missing()
-        else Op(
-            "?",
-            Embed(frozen._replace(type=Missing())),
-            Embed(import_._replace(hash=None)),
-        )
-    ) where:
-        frozen = freeze(import_ if first is None else import_._replace(hash=first.hash))
+def _cached(freeze: Freezer, first: Import?, import_: Import) -> Expr = (
+    Embed(import_) if frozen.hash is None or import_.type == Missing()
+    else Op(
+        "?",
+        Embed(frozen._replace(type=Missing())),
+        Embed(import_._replace(hash=None)),
+    )
+) where:
+    frozen = freeze(import_ if first is None else import_._replace(hash=first.hash))
 
 
 __all__ = [

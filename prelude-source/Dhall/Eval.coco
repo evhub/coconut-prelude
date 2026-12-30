@@ -339,28 +339,26 @@ def vText_(chunks: (str; Val)$[], end: str) -> Val:
 # Operators:
 
 
-def _and(x: Val, y: Val) -> Val =
-    (
-        y
-        if x == vTrue
-        else vFalse
-        if x == vFalse or y == vFalse
-        else x
-        if y == vTrue or conv(x, y)
-        else Op("&&", x, y)
-    )
+def _and(x: Val, y: Val) -> Val = (
+    y
+    if x == vTrue
+    else vFalse
+    if x == vFalse or y == vFalse
+    else x
+    if y == vTrue or conv(x, y)
+    else Op("&&", x, y)
+)
 
 
-def _or(x: Val, y: Val) -> Val =
-    (
-        y
-        if x == vFalse
-        else vTrue
-        if x == vTrue or y == vTrue
-        else x
-        if y == vFalse or conv(x, y)
-        else Op("||", x, y)
-    )
+def _or(x: Val, y: Val) -> Val = (
+    y
+    if x == vFalse
+    else vTrue
+    if x == vTrue or y == vTrue
+    else x
+    if y == vFalse or conv(x, y)
+    else Op("||", x, y)
+)
 
 
 def _equal(x: Val, y: Val) -> Val =
@@ -516,12 +514,11 @@ def _list_build(a: Val, f: Val) -> Val =
     ], f)
 
 
-def _list_fold(_: Val, xs: Val, _list: Val, cons: Val, nil: Val) -> Val? =
-    (
-        reduce((acc, x) => vApp(vApp(cons, x), acc), reversed(xs.items), nil)
-        if xs `isinstance` ListLit
-        else None
-    )
+def _list_fold(_: Val, xs: Val, _list: Val, cons: Val, nil: Val) -> Val? = (
+    reduce((acc, x) => vApp(vApp(cons, x), acc), reversed(xs.items), nil)
+    if xs `isinstance` ListLit
+    else None
+)
 
 
 def _of_list(func: (Val, T.Tuple[Val, ...]) -> Val) -> ((Val, Val) -> Val?) =
@@ -575,11 +572,10 @@ def showTime(t: TimeLiteral) -> str =
     f"{t.hour:02}:{t.minute:02}:{t.second:02}" + ("." + t.fraction if t.fraction else "")
 
 
-def showTimeZone(z: TimeZoneLiteral) -> str =
-    (
-        ("-" if z.minutes < 0 else "+")
-        + f"{\abs(z.minutes) // 60:02}:{\abs(z.minutes) % 60:02}"
-    )
+def showTimeZone(z: TimeZoneLiteral) -> str = (
+    ("-" if z.minutes < 0 else "+")
+    + f"{\abs(z.minutes) // 60:02}:{\abs(z.minutes) % 60:02}"
+)
 
 
 def _to_double(n: int) -> float:

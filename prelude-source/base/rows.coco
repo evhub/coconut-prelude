@@ -33,12 +33,11 @@ def _variants(origin: T.Any) -> T.List[T.Any] =
     list(_union_variants(origin)) or ([origin] if origin `hasattr` "_fields" else [])
 
 
-def _is_enumeration(origin: T.Any) -> bool =
-    (
-        origin `isinstance` type
-        and bool(_variants(origin))
-        and all(tp._fields == () for tp in _variants(origin))
-    )
+def _is_enumeration(origin: T.Any) -> bool = (
+    origin `isinstance` type
+    and bool(_variants(origin))
+    and all(tp._fields == () for tp in _variants(origin))
+)
 
 
 # Parsers:

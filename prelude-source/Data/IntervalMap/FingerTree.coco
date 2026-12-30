@@ -107,13 +107,12 @@ data IntervalMap[V, A](entries: T.Any):
             F.unsafeFmap(entry => _Entry(entry.key, func(entry.value)), self.entries)
         )
 
-    def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
-        (
-            F.unsafeTraverse(
-                entry => fmap(_Entry$(entry.key), func(entry.value)), self.entries
-            )
-            |> fmap$(IntervalMap)
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = (
+        F.unsafeTraverse(
+            entry => fmap(_Entry$(entry.key), func(entry.value)), self.entries
         )
+        |> fmap$(IntervalMap)
+    )
 
 
 def toList[V, A](m: IntervalMap[V, A]) -> T.List[(Interval[V]; A)] =

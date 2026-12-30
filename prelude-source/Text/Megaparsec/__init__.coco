@@ -149,13 +149,12 @@ union Parsec[A] from Monadic[A], Liftable:
         def __bind__[B](self, func: A -> Parsec[B]) -> Parsec[B] =
             _Bind(self, func)
 
-        def __alt__[B](self, other: Parsec[B]) -> Parsec[A | B] =
-            (
-                _Alt(self, T.cast(T.Any, p))
-                if p `isinstance` Liftable
-                else T.cast(T.Any, _A.alt(self.generalize(), p))
-            ) where:
-                p = _parser(other)
+        def __alt__[B](self, other: Parsec[B]) -> Parsec[A | B] = (
+            _Alt(self, T.cast(T.Any, p))
+            if p `isinstance` Liftable
+            else T.cast(T.Any, _A.alt(self.generalize(), p))
+        ) where:
+            p = _parser(other)
 
         def __many__(self) -> Parsec = _Many(self)
 
@@ -536,20 +535,18 @@ def _to_hints(err: ParseError, offset: int) -> _Hints =
     err.expected if err `isinstance` TrivialError and err.offset == offset else _no_hints
 
 
-def _with_hints(hints: _Hints, err: ParseError) -> ParseError =
-    (
-        err._replace(expected=err.expected | hints)
-        if hints and err `isinstance` TrivialError
-        else err
-    )
+def _with_hints(hints: _Hints, err: ParseError) -> ParseError = (
+    err._replace(expected=err.expected | hints)
+    if hints and err `isinstance` TrivialError
+    else err
+)
 
 
-def _relabel(name: str, err: ParseError) -> ParseError =
-    (
-        err._replace(expected=fs{Label(name)} if name else _no_hints)
-        if err `isinstance` TrivialError
-        else err
-    )
+def _relabel(name: str, err: ParseError) -> ParseError = (
+    err._replace(expected=fs{Label(name)} if name else _no_hints)
+    if err `isinstance` TrivialError
+    else err
+)
 
 
 def _combine(start: int, e1: ParseError, e2: ParseError) -> ParseError:
@@ -916,19 +913,18 @@ def \tokens(same: (T.Any, T.Any) -> bool, toks: T.Any) -> Parsec[T.Any] =
     _Prim(_tokens$(same, toks))
 
 
-def _tokens(same: (T.Any, T.Any) -> bool, toks: T.Any, st: _St, idx: int) -> _Reply =
-    (
-        _Ok(found, end, st, _no_hints, end > idx)
-        if len(found) == len(toks) and same(toks, found)
-        else _failed(
-            st,
-            idx,
-            Just(Tokens(_chunk(st.inp, idx, end)) if len(found) else EndOfInput()),
-            fs{Tokens(_chunk(toks, 0, len(toks)))},
-        )
-    ) where:
-        end = idx + len(toks)
-        found = st.inp[idx:end]
+def _tokens(same: (T.Any, T.Any) -> bool, toks: T.Any, st: _St, idx: int) -> _Reply = (
+    _Ok(found, end, st, _no_hints, end > idx)
+    if len(found) == len(toks) and same(toks, found)
+    else _failed(
+        st,
+        idx,
+        Just(Tokens(_chunk(st.inp, idx, end)) if len(found) else EndOfInput()),
+        fs{Tokens(_chunk(toks, 0, len(toks)))},
+    )
+) where:
+    end = idx + len(toks)
+    found = st.inp[idx:end]
 
 
 def chunk(toks: T.Any) -> Parsec[T.Any] =

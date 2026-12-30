@@ -157,13 +157,12 @@ union EqualCost:
     data NotEqual()
 
 
-def _same_contents(a: FileA, b: FileA) -> bool =
-    (
-        a.size == b.size
-        and a.digest is not None
-        and b.digest is not None
-        and a.digest() == b.digest()
-    )
+def _same_contents(a: FileA, b: FileA) -> bool = (
+    a.size == b.size
+    and a.digest is not None
+    and b.digest is not None
+    and a.digest() == b.digest()
+)
 
 
 def fileEqualValue(opts: ShakeOptions, a: FileA, b: FileA) -> EqualCost =
@@ -249,14 +248,13 @@ def contentsOf(file: FileA) -> bytes:
     return _struct.pack("<q", file.size) + file.digest()
 
 
-def _lint(opts: ShakeOptions, key: FileQ, value: FileR) -> IO[Maybe[str]] =
-    (
-        fileStoredValue(opts, key) |> fmap$(
-            maybe$(Just("<missing>"), _lint_changed$(opts, value.answer))
-        )
-        if value.useLint
-        else \pure(nothing)
+def _lint(opts: ShakeOptions, key: FileQ, value: FileR) -> IO[Maybe[str]] = (
+    fileStoredValue(opts, key) |> fmap$(
+        maybe$(Just("<missing>"), _lint_changed$(opts, value.answer))
     )
+    if value.useLint
+    else \pure(nothing)
+)
 
 
 case def _lint_changed:

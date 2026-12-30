@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6b9a64c3
+# __coconut_hash__ = 0x4ae7bb5d
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Image.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -66,8 +66,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -212,7 +212,7 @@ class ImageNative(_coconut_union_ImageData, _coconut.NamedTuple("ImageNative", [
 
 
 if TYPE_CHECKING:  #35 (line in Coconut source)
-    ImageData = ImageRaster | ImageRef | ImageNative  #35 (line in Coconut source)
+    ImageData: _coconut.typing.TypeAlias = ImageRaster | ImageRef | ImageNative  #35 (line in Coconut source)
 else:  #35 (line in Coconut source)
     _coconut_union_ImageData.__union_variants__ = (ImageRaster, ImageRef, ImageNative)  #35 (line in Coconut source)
     _coconut_union_ImageData.__union__ = _coconut_union_ImageData  #35 (line in Coconut source)
@@ -313,7 +313,7 @@ def _jpeg_size(contents: bytes, at: int) -> (_coconut.typing.Tuple[int, int]):  
             _coconut_tre_check_0 = _jpeg_size is _coconut_recursive_func_0  #96 (line in Coconut source)
         except _coconut.NameError:  #96 (line in Coconut source)
             _coconut_tre_check_0 = False  #96 (line in Coconut source)
-        if _coconut_tre_check_0:  #96 (line in Coconut source)
+        if not TYPE_CHECKING and _coconut_tre_check_0:  #96 (line in Coconut source)
             (contents, at,) = (contents, at + 1 if marker == 0xFFFF else at + 2 + length,)  #96 (line in Coconut source)
             continue  #96 (line in Coconut source)
         else:  #96 (line in Coconut source)
@@ -413,7 +413,7 @@ def loadImageEmbBS(contents: bytes) -> Either[str, DImage]:  #113 (line in Cocon
         w = _coconut_sentinel  #118 (line in Coconut source)
         h = _coconut_sentinel  #118 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #118 (line in Coconut source)
-        _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 0, ('result', 'error'))  #118 (line in Coconut source)
+        _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 0, ('result', 'error'))  # type: _coconut_matched_fields  #118 (line in Coconut source)
         if _coconut_match_temp_3 is not None:  #118 (line in Coconut source)
             _coconut_match_temp_4 = _coconut.getattr(_coconut_case_match_to_0, 'result', _coconut_sentinel)  #118 (line in Coconut source)
             _coconut_match_temp_5 = _coconut.getattr(_coconut_case_match_to_0, 'error', _coconut_sentinel)  #118 (line in Coconut source)
@@ -437,7 +437,7 @@ def loadImageEmbBS(contents: bytes) -> Either[str, DImage]:  #113 (line in Cocon
             _coconut_match_set_name_error = _coconut_sentinel  #121 (line in Coconut source)
             error = _coconut_sentinel  #121 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #121 (line in Coconut source)
-            _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 0, ('error',))  #121 (line in Coconut source)
+            _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 0, ('error',))  # type: _coconut_matched_fields  #121 (line in Coconut source)
             if _coconut_match_temp_6 is not None:  #121 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut.getattr(_coconut_case_match_to_0, 'error', _coconut_sentinel)  #121 (line in Coconut source)
                 if _coconut_match_temp_7 is not _coconut_sentinel:  #121 (line in Coconut source)
@@ -453,7 +453,22 @@ def loadImageEmbBS(contents: bytes) -> Either[str, DImage]:  #113 (line in Cocon
         if TYPE_CHECKING:  #117 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #117 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Expected, 2)[0] or Expected):  #117 (line in Coconut source)
-                _coconut.match_already_handled()  #117 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.data_fields_tuple(_coconut.fields_of(Expected)(_coconut_case_match_to_0))[1]  #117 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = _coconut.data_fields_tuple(_coconut.fields_of(Expected)(_coconut_case_match_to_0))[0]  #117 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.BaseException):  #117 (line in Coconut source)
+                    _coconut.match_already_handled()  #117 (line in Coconut source)
+                elif _coconut_exhaustiveness_field_0 is None:  #117 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #117 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_1) == 3 or _coconut_exhaustiveness_field_1 is None:  #117 (line in Coconut source)
+                        _coconut.match_already_handled()  #117 (line in Coconut source)
+                    else:  #117 (line in Coconut source)
+                        if _coconut.MYPY:  #117 (line in Coconut source)
+                            assert _coconut_exhaustiveness_field_1 is not None  #117 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_1, _coconut_exhaustiveness_field_1 if not _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #117 (line in Coconut source)
+                        _coconut.match_unhandled(_coconut_exhaustiveness_field_1)  #117 (line in Coconut source)
+                else:  #117 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #117 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #117 (line in Coconut source)
             else:  #117 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #117 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #117 (line in Coconut source)
@@ -529,37 +544,36 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(raster)  #156 (line in Coconut 
 
 
 def _chunk(kind: bytes, data_: bytes) -> bytes:  #175 (line in Coconut source)
-    return (  #176 (line in Coconut source)
-        _struct.pack(">I", len(data_))  #177 (line in Coconut source)
-        + kind  #178 (line in Coconut source)
-        + data_  #179 (line in Coconut source)
-        + _struct.pack(">I", _zlib.crc32(kind + data_)))  #180 (line in Coconut source)
+    return (_struct.pack(">I", len(data_))  #176 (line in Coconut source)
+        + kind  #177 (line in Coconut source)
+        + data_  #178 (line in Coconut source)
+        + _struct.pack(">I", _zlib.crc32(kind + data_)))  #179 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunk)  #175 (line in Coconut source)
 
 
-@_coconut_tco  #184 (line in Coconut source)
-def rasterDia(func: _coconut.typing.Callable[[int, int], _coconut.typing.Union[AlphaColour, Colour]], w: int, h: int) -> QDiagram:  #184 (line in Coconut source)
+@_coconut_tco  #183 (line in Coconut source)
+def rasterDia(func: _coconut.typing.Callable[[int, int], _coconut.typing.Union[AlphaColour, Colour]], w: int, h: int) -> QDiagram:  #183 (line in Coconut source)
     """
     rasterDia :: (Int -> Int -> AlphaColour Double) -> Int -> Int -> QDiagram b V2 n Any
-    """  #187 (line in Coconut source)
-    return _coconut_tail_call_of(image)(raster(func, w, h))  #188 (line in Coconut source)
+    """  #186 (line in Coconut source)
+    return _coconut_tail_call_of(image)(raster(func, w, h))  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rasterDia)  #184 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rasterDia)  #183 (line in Coconut source)
 
 
-__all__ = [  #191 (line in Coconut source)
-    "DImage",  #192 (line in Coconut source)
-    "ImageData",  #193 (line in Coconut source)
-    "ImageRaster",  #194 (line in Coconut source)
-    "ImageRef",  #195 (line in Coconut source)
-    "ImageNative",  #196 (line in Coconut source)
-    "image",  #197 (line in Coconut source)
-    "loadImageEmb",  #198 (line in Coconut source)
-    "loadImageEmbBS",  #199 (line in Coconut source)
-    "loadImageExt",  #200 (line in Coconut source)
-    "uncheckedImageRef",  #201 (line in Coconut source)
-    "raster",  #202 (line in Coconut source)
-    "rasterDia"]  #203 (line in Coconut source)
+__all__ = [  #190 (line in Coconut source)
+    "DImage",  #191 (line in Coconut source)
+    "ImageData",  #192 (line in Coconut source)
+    "ImageRaster",  #193 (line in Coconut source)
+    "ImageRef",  #194 (line in Coconut source)
+    "ImageNative",  #195 (line in Coconut source)
+    "image",  #196 (line in Coconut source)
+    "loadImageEmb",  #197 (line in Coconut source)
+    "loadImageEmbBS",  #198 (line in Coconut source)
+    "loadImageExt",  #199 (line in Coconut source)
+    "uncheckedImageRef",  #200 (line in Coconut source)
+    "raster",  #201 (line in Coconut source)
+    "rasterDia"]  #202 (line in Coconut source)

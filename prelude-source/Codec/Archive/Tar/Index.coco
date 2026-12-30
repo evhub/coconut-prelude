@@ -236,12 +236,11 @@ def _words(ns: int$[]) -> bytes:
     return _struct.pack(f">{len(numbers)}I", *numbers)
 
 
-def _all_names(names: T.Any) -> bytes$[] =
-    (
-        ()
-        if names `isinstance` int
-        else flatten([name] :: _all_names(found) for name, found in names.items())
-    )
+def _all_names(names: T.Any) -> bytes$[] = (
+    ()
+    if names `isinstance` int
+    else flatten([name] :: _all_names(found) for name, found in names.items())
+)
 
 
 #: the bit that a directory's name has, in the numbers of the trie

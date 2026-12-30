@@ -217,14 +217,24 @@ def \any(pred: int -> bool, b: ByteArrayAccess) -> bool =
     """
     any :: ByteArrayAccess ba => (Word8 -> Bool) -> ba -> Bool
     """
-    _builtins.any(map(pred, convert(b)))
+    (
+        b
+        |> convert
+        |> map$(pred)
+        |> _builtins.any
+    )
 
 
 def \all(pred: int -> bool, b: ByteArrayAccess) -> bool =
     """
     all :: ByteArrayAccess ba => (Word8 -> Bool) -> ba -> Bool
     """
-    _builtins.all(map(pred, convert(b)))
+    (
+        b
+        |> convert
+        |> map$(pred)
+        |> _builtins.all
+    )
 
 
 __all__ = [

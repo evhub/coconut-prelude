@@ -274,7 +274,12 @@ def showPath(path: Path) -> str =
     showPath :: Path -> String
     -- its steps, starting with the outermost, separated by colons
     """
-    ":".join(map(_show_node, reversed(path)))
+    (
+        path
+        |> reversed
+        |> map$(_show_node)
+        |> ":".join
+    )
 
 
 case def _show_node:

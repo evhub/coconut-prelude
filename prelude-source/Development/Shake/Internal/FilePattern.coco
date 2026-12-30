@@ -189,11 +189,10 @@ case def _substitute:
     type(state: (T.List[str]; T.List[str]), pat: _Pat) -> (T.List[str]; T.List[str])
     case((left, parts), Lit(name)) = (left, parts + [name])
     case(([part] + left, parts), Star()) = (left, parts + [part])
-    case((names, parts), Stars(before, between, after) if len(names) > len(between)) =
-        (
-            names[len(between) + 1 :],
-            parts + [before + "".join(map((+), names, (*between, after)))],
-        )
+    case((names, parts), Stars(before, between, after) if len(names) > len(between)) = (
+        names[len(between) + 1 :],
+        parts + [before + "".join(map((+), names, (*between, after)))],
+    )
     case(([names] + left, parts), Skip()) = (left, parts + names.split("/")[:-1])
     case(([names] + left, parts), Skip1()) = (left, parts + names.split("/")[:-1])
     case(_, _) = error(
@@ -293,11 +292,10 @@ def _walk(pats: T.Tuple[T.Tuple[_Pat, ...], ...]) -> Walk =
             _literal(pat) for pat, _ in following
         )
 
-        def under(name: str) -> T.Tuple[T.Tuple[_Pat, ...], ...] =
-            (
-                dict.fromkeys(pats for pat, pats in following if _matches_one(pat, name))
-                |> tuple
-            )
+        def under(name: str) -> T.Tuple[T.Tuple[_Pat, ...], ...] = (
+            dict.fromkeys(pats for pat, pats in following if _matches_one(pat, name))
+            |> tuple
+        )
 
         def matching(present: T.List[str]) -> (T.List[str]; T.List[(str; Walk)]) = (
             [name for name in present if any(_matches_one(pat, name) for pat in last)],

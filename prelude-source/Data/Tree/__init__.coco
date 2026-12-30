@@ -107,14 +107,13 @@ def _push[A](trees: Node[A]$[], stack: T.Any) -> T.Any =
     reduce((rest, t) => (t, rest), trees, stack)
 
 
-def _walk[A](tree: Node[A], children_order: T.Any) -> T.Iterator[Node[A]] =
-    (
-        iterate(
-            (def ((t, rest)) => _push(children_order(t.subForest), rest)), (tree, ())
-        )
-        |> takewhile$(bool)
-        |> map$(.[0])
+def _walk[A](tree: Node[A], children_order: T.Any) -> T.Iterator[Node[A]] = (
+    iterate(
+        (def ((t, rest)) => _push(children_order(t.subForest), rest)), (tree, ())
     )
+    |> takewhile$(bool)
+    |> map$(.[0])
+)
 
 
 def preorder[A](tree: Node[A]) -> T.Iterator[Node[A]] =

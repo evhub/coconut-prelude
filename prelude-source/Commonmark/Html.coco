@@ -188,11 +188,10 @@ _enumerators: T.Dict[T.Any, Attributes] = {
 case def _list_tag:
     type(listType: ListType) -> (str; Attributes)
     case(BulletList(_)) = ("ul", ())
-    case(OrderedList(start, enumerator, _)) =
-        (
-            "ol",
-            ((("start", str(start)),) if start != 1 else ()) + _enumerators[enumerator],
-        )
+    case(OrderedList(start, enumerator, _)) = (
+        "ol",
+        ((("start", str(start)),) if start != 1 else ()) + _enumerators[enumerator],
+    )
 
 
 def _title(title: str) -> Attributes = (("title", title),) if title else ()
@@ -257,12 +256,11 @@ def _attribute_name(name: str) -> str =
     name if name in _attributes or name.startswith("data-") else "data-" + name
 
 
-def _with_attribute(name: str, value: str, attributes: Attributes) -> Attributes =
-    (
-        (name, new), *(attribute for attribute in attributes if attribute[0] != name)
-    ) where:
-        old = dict(attributes).get(name)
-        new = value if old is None else f"{value} {old}" if name == "class" else old
+def _with_attribute(name: str, value: str, attributes: Attributes) -> Attributes = (
+    (name, new), *(attribute for attribute in attributes if attribute[0] != name)
+) where:
+    old = dict(attributes).get(name)
+    new = value if old is None else f"{value} {old}" if name == "class" else old
 
 
 # Rendering, with a stack of what's still to come instead of Python's:

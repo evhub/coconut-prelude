@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x70663ccd
+# __coconut_hash__ = 0x2af0a59d
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../../prelude-source/Codec/Picture/Jpg/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -59,8 +59,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -264,6 +264,7 @@ if TYPE_CHECKING:  #103 (line in Coconut source)
     def _step(state: _State, mark: _Mark) -> _State:  #103 (line in Coconut source)
         """What's known after a mark."""  #103 (line in Coconut source)
 
+        _coconut.must_not_be_text(_coconut.matched_text((mark,)))  #106 (line in Coconut source)
         _coconut_case_item_0 = mark  #106 (line in Coconut source)
         if _coconut.bool():  #106 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #106 (line in Coconut source)
@@ -272,6 +273,7 @@ if TYPE_CHECKING:  #103 (line in Coconut source)
             _coconut_case_inside_0 = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #106 (line in Coconut source)
             return _coconut_update(state, (("tables",),  #106 (line in Coconut source)
                 "=", {**state.tables, **_quantization_tables(_coconut_case_inside_0)}), _coconut_check=((lambda _coconut_upd_obj, _coconut_upd_0: (_coconut_update_target(_coconut_upd_obj.tables)(_coconut_upd_0[2]),)) if TYPE_CHECKING else None))  #107 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((mark,)))  #109 (line in Coconut source)
         _coconut_case_item_2 = mark  #109 (line in Coconut source)
         if _coconut.bool():  #109 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_2, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_2, (_coconut.str, _coconut.bytes))  #109 (line in Coconut source)
@@ -280,6 +282,7 @@ if TYPE_CHECKING:  #103 (line in Coconut source)
             _coconut_case_inside_1 = _coconut_case_item_2[1]  # pyright: ignore[reportGeneralTypeIssues]  #109 (line in Coconut source)
             return _coconut_update(state, (("codes",),  #109 (line in Coconut source)
                 "=", {**state.codes, **_code_tables(_coconut_case_inside_1)}), _coconut_check=((lambda _coconut_upd_obj, _coconut_upd_0: (_coconut_update_target(_coconut_upd_obj.codes)(_coconut_upd_0[2]),)) if TYPE_CHECKING else None))  #110 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((mark,)))  #112 (line in Coconut source)
         _coconut_case_item_4 = mark  #112 (line in Coconut source)
         if _coconut.bool():  #112 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_4, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_4, (_coconut.str, _coconut.bytes))  #112 (line in Coconut source)
@@ -287,6 +290,7 @@ if TYPE_CHECKING:  #103 (line in Coconut source)
             _coconut_case_item_5 = _coconut_case_item_4[0]  # pyright: ignore[reportGeneralTypeIssues]  #112 (line in Coconut source)
             _coconut_case_inside_2 = _coconut_case_item_4[1]  # pyright: ignore[reportGeneralTypeIssues]  #112 (line in Coconut source)
             return _coconut_update(state, (("restart",), "=", unpack_from(">H", _coconut_case_inside_2)[0]), _coconut_check=((lambda _coconut_upd_obj, _coconut_upd_0: (_coconut_update_target(_coconut_upd_obj.restart)(_coconut_upd_0[2]),)) if TYPE_CHECKING else None))  #112 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((mark,)))  #113 (line in Coconut source)
         _coconut_case_item_6 = mark  #113 (line in Coconut source)
         if _coconut.bool():  #113 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_6, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_6, (_coconut.str, _coconut.bytes))  #113 (line in Coconut source)
@@ -294,6 +298,7 @@ if TYPE_CHECKING:  #103 (line in Coconut source)
             _coconut_case_item_7 = _coconut_case_item_6[0]  # pyright: ignore[reportGeneralTypeIssues]  #113 (line in Coconut source)
             _coconut_case_inside_3 = _coconut_case_item_6[1]  # pyright: ignore[reportGeneralTypeIssues]  #113 (line in Coconut source)
             return _coconut_update(state, (("frame",), "=", _frame(_coconut_case_inside_3)), _coconut_check=((lambda _coconut_upd_obj, _coconut_upd_0: (_coconut_update_target(_coconut_upd_obj.frame)(_coconut_upd_0[2]),)) if TYPE_CHECKING else None))  #113 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((mark,)))  #114 (line in Coconut source)
         _coconut_case_item_8 = mark  #114 (line in Coconut source)
         if _coconut.bool():  #114 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_8, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_8, (_coconut.str, _coconut.bytes))  #114 (line in Coconut source)
@@ -301,6 +306,7 @@ if TYPE_CHECKING:  #103 (line in Coconut source)
             kind = _coconut_case_item_8[0]  # pyright: ignore[reportGeneralTypeIssues]  #114 (line in Coconut source)
             if 0xC3 <= kind <= 0xCF:  #114 (line in Coconut source)
                 raise ImageError("Unknown JPG kind")  #115 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((mark,)))  #116 (line in Coconut source)
         _coconut_case_item_9 = mark  #116 (line in Coconut source)
         if _coconut.bool():  #116 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_9, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_9, (_coconut.str, _coconut.bytes))  #116 (line in Coconut source)
@@ -310,6 +316,7 @@ if TYPE_CHECKING:  #103 (line in Coconut source)
             contents = _coconut_case_item_9[2]  # pyright: ignore[reportGeneralTypeIssues]  #116 (line in Coconut source)
             _scan(state, _coconut_case_inside_4, contents)  #117 (line in Coconut source)
             return state  #118 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((mark,)))  #119 (line in Coconut source)
         _coconut_case_item_11 = mark  #119 (line in Coconut source)
         if _coconut.bool():  #119 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_11, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_11, (_coconut.str, _coconut.bytes))  #119 (line in Coconut source)
@@ -319,6 +326,7 @@ if TYPE_CHECKING:  #103 (line in Coconut source)
             if _coconut_case_inside_5[:5] == b"JFIF\0" and len(_coconut_case_inside_5) >= 12:  #119 (line in Coconut source)
                 return _coconut_update(state, (("metas",),  #120 (line in Coconut source)
                     "=", mappend(state.metas, _resolution(*unpack_from(">BHH", _coconut_case_inside_5, 7)))), _coconut_check=((lambda _coconut_upd_obj, _coconut_upd_0: (_coconut_update_target(_coconut_upd_obj.metas)(_coconut_upd_0[2]),)) if TYPE_CHECKING else None))  #121 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((mark,)))  #123 (line in Coconut source)
         _coconut_case_item_13 = mark  #123 (line in Coconut source)
         if _coconut.bool():  #123 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_13, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_13, (_coconut.str, _coconut.bytes))  #123 (line in Coconut source)
@@ -327,6 +335,7 @@ if TYPE_CHECKING:  #103 (line in Coconut source)
             _coconut_case_inside_6 = _coconut_case_item_13[1]  # pyright: ignore[reportGeneralTypeIssues]  #123 (line in Coconut source)
             if _coconut_case_inside_6[:6] == b"Exif\0\0":  #123 (line in Coconut source)
                 return _coconut_update(state, (("metas",), "=", mappend(state.metas, _exif(_coconut_case_inside_6[6:]))), _coconut_check=((lambda _coconut_upd_obj, _coconut_upd_0: (_coconut_update_target(_coconut_upd_obj.metas)(_coconut_upd_0[2]),)) if TYPE_CHECKING else None))  #124 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((mark,)))  #125 (line in Coconut source)
         _coconut_case_item_15 = mark  #125 (line in Coconut source)
         if _coconut.bool():  #125 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_15, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_15, (_coconut.str, _coconut.bytes))  #125 (line in Coconut source)
@@ -727,8 +736,10 @@ if TYPE_CHECKING:  #267 (line in Coconut source)
     def _colored(names: T.Tuple[int, ...], adobe: _coconut.typing.Optional[int], width: int, height: int, planes: T.List[bytes]) -> Image[T.Any]:  #267 (line in Coconut source)
         """An image from its planes, by the names of its components and what Adobe's programs say."""  #267 (line in Coconut source)
 
+        _coconut.must_not_be_text(_coconut.matched_text((names,)))  #276 (line in Coconut source)
         if _coconut.isinstance(names, _coconut.abc.Sequence) and _coconut.len(names) == 1:  #276 (line in Coconut source)
             return Image(width, height, planes[0], Pixel8)  #276 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((names,)))  #277 (line in Coconut source)
         if _coconut.isinstance(names, _coconut.abc.Sequence) and _coconut.len(names) == 2:  #277 (line in Coconut source)
             return Image(  #277 (line in Coconut source)
                 width, height, interleaved(planes), PixelYA8)  #278 (line in Coconut source)
@@ -739,6 +750,7 @@ if TYPE_CHECKING:  #267 (line in Coconut source)
                 height,  #283 (line in Coconut source)
                 interleaved(planes),  #284 (line in Coconut source)
                 PixelRGB8 if adobe == 0 or bytes(_coconut_case_names_0) == b"RGB" else PixelYCbCr8)  #285 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((planes,)))  #287 (line in Coconut source)
         _coconut_case_item_17 = planes  #287 (line in Coconut source)
         if adobe == 2 and _coconut.bool():  #287 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_17, _coconut.abc.Sequence)  #287 (line in Coconut source)

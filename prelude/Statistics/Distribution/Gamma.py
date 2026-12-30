@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe6174477
+# __coconut_hash__ = 0x90458671
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Gamma.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -57,8 +57,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -157,115 +157,114 @@ class GammaDistribution(_coconut.NamedTuple("GammaDistribution", [("gdShape", 'f
 
 
     def __logDensity__(self, x: float) -> float:  #36 (line in Coconut source)
-        _coconut_where_k_0, _coconut_where_scale_0 = self.gdShape, self.gdScale  #42 (line in Coconut source)
+        _coconut_where_k_0, _coconut_where_scale_0 = self.gdShape, self.gdScale  #41 (line in Coconut source)
 
-        return (  #37 (line in Coconut source)
-            _math.nan if _coconut_where_scale_0 <= 0  #38 (line in Coconut source)
-            else -_math.inf if x <= 0  #39 (line in Coconut source)
-            else _math.log(x) * (_coconut_where_k_0 - 1) - x / _coconut_where_scale_0 - logGamma(_coconut_where_k_0) - _math.log(_coconut_where_scale_0) * _coconut_where_k_0)  #40 (line in Coconut source)
-
-
-    def __quantile__(self, p: float) -> float:  #44 (line in Coconut source)
-        return self.gdScale * invIncompleteGamma(  #44 (line in Coconut source)
-            self.gdShape, p)  #45 (line in Coconut source)
+        return (_math.nan if _coconut_where_scale_0 <= 0  #37 (line in Coconut source)
+            else -_math.inf if x <= 0  #38 (line in Coconut source)
+            else _math.log(x) * (_coconut_where_k_0 - 1) - x / _coconut_where_scale_0 - logGamma(_coconut_where_k_0) - _math.log(_coconut_where_scale_0) * _coconut_where_k_0)  #39 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #48 (line in Coconut source)
-        return self.gdShape * self.gdScale  #48 (line in Coconut source)
+    def __quantile__(self, p: float) -> float:  #43 (line in Coconut source)
+        return self.gdScale * invIncompleteGamma(  #43 (line in Coconut source)
+            self.gdShape, p)  #44 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #50 (line in Coconut source)
-        return self.gdShape * self.gdScale**2  #50 (line in Coconut source)
+    def __mean__(self) -> float:  #47 (line in Coconut source)
+        return self.gdShape * self.gdScale  #47 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
-    def __entropy__(self) -> float:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(required)(  #52 (line in Coconut source)
-            "entropy: an improper distribution", self.__maybeEntropy__())  #53 (line in Coconut source)
+    def __variance__(self) -> float:  #49 (line in Coconut source)
+        return self.gdShape * self.gdScale**2  #49 (line in Coconut source)
 
 
-    @_coconut_tco  #56 (line in Coconut source)
-    def __maybeEntropy__(self) -> Maybe[float]:  #56 (line in Coconut source)
-        _coconut_where_k_1, _coconut_where_scale_1 = self.gdShape, self.gdScale  #62 (line in Coconut source)
-
-        if _coconut_where_k_1 > 0 and _coconut_where_scale_1 > 0:  #58 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(_coconut_where_k_1 + _math.log(_coconut_where_scale_1) + logGamma(_coconut_where_k_1) + (1 - _coconut_where_k_1) * digamma(_coconut_where_k_1))  #58 (line in Coconut source)
-        return nothing  #60 (line in Coconut source)
+    @_coconut_tco  #51 (line in Coconut source)
+    def __entropy__(self) -> float:  #51 (line in Coconut source)
+        return _coconut_tail_call_of(required)(  #51 (line in Coconut source)
+            "entropy: an improper distribution", self.__maybeEntropy__())  #52 (line in Coconut source)
 
 
-    @_coconut_tco  #64 (line in Coconut source)
-    def __genContVar__(self, gen: T.Any) -> T.Any:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(_gamma)(  #64 (line in Coconut source)
-            self.gdShape, self.gdScale, gen)  #65 (line in Coconut source)
+    @_coconut_tco  #55 (line in Coconut source)
+    def __maybeEntropy__(self) -> Maybe[float]:  #55 (line in Coconut source)
+        _coconut_where_k_1, _coconut_where_scale_1 = self.gdShape, self.gdScale  #60 (line in Coconut source)
+
+        if _coconut_where_k_1 > 0 and _coconut_where_scale_1 > 0:  #56 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(_coconut_where_k_1 + _math.log(_coconut_where_scale_1) + logGamma(_coconut_where_k_1) + (1 - _coconut_where_k_1) * digamma(_coconut_where_k_1))  #56 (line in Coconut source)
+        return nothing  #58 (line in Coconut source)
 
 
-    @_coconut_tco  #68 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #68 (line in Coconut source)
-        return _coconut_tail_call_of(shown("improperGammaDistr", *self))(d)  #68 (line in Coconut source)
+    @_coconut_tco  #62 (line in Coconut source)
+    def __genContVar__(self, gen: T.Any) -> T.Any:  #62 (line in Coconut source)
+        return _coconut_tail_call_of(_gamma)(  #62 (line in Coconut source)
+            self.gdShape, self.gdScale, gen)  #63 (line in Coconut source)
+
+
+    @_coconut_tco  #66 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #66 (line in Coconut source)
+        return _coconut_tail_call_of(shown("improperGammaDistr", *self))(d)  #66 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('gdShape', 'gdScale'))  #68 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('gdShape', 'gdScale'))  #66 (line in Coconut source)
 
-@_coconut_tco  #71 (line in Coconut source)
-def gammaDistr(k: float, scale: float) -> GammaDistribution:  #71 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def gammaDistr(k: float, scale: float) -> GammaDistribution:  #69 (line in Coconut source)
     """
     gammaDistr :: Double -> Double -> GammaDistribution
     -- its shape and scale
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(required)(  #76 (line in Coconut source)
-        f"gammaDistr: k={k} theta={scale} but must be positive", gammaDistrE(k, scale))  #77 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    return _coconut_tail_call_of(required)(  #74 (line in Coconut source)
+        f"gammaDistr: k={k} theta={scale} but must be positive", gammaDistrE(k, scale))  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gammaDistr)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gammaDistr)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def gammaDistrE(k: float, scale: float) -> Maybe[GammaDistribution]:  #81 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def gammaDistrE(k: float, scale: float) -> Maybe[GammaDistribution]:  #79 (line in Coconut source)
     """
     gammaDistrE :: Double -> Double -> Maybe GammaDistribution
-    """  #84 (line in Coconut source)
-    if k > 0 and scale > 0:  #85 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(GammaDistribution(float(k), float(scale)))  #85 (line in Coconut source)
-    return nothing  #85 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    if k > 0 and scale > 0:  #83 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(GammaDistribution(float(k), float(scale)))  #83 (line in Coconut source)
+    return nothing  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gammaDistrE)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gammaDistrE)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def improperGammaDistr(k: float, scale: float) -> GammaDistribution:  #88 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def improperGammaDistr(k: float, scale: float) -> GammaDistribution:  #86 (line in Coconut source)
     """
     improperGammaDistr :: Double -> Double -> GammaDistribution
     -- the parameters can also be 0
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(required)(  #93 (line in Coconut source)
-        f"gammaDistr: k={k} theta={scale} but must be non-negative",  #94 (line in Coconut source)
-        improperGammaDistrE(k, scale))  #95 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _coconut_tail_call_of(required)(  #91 (line in Coconut source)
+        f"gammaDistr: k={k} theta={scale} but must be non-negative",  #92 (line in Coconut source)
+        improperGammaDistrE(k, scale))  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(improperGammaDistr)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(improperGammaDistr)  #86 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def improperGammaDistrE(k: float, scale: float) -> Maybe[GammaDistribution]:  #99 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def improperGammaDistrE(k: float, scale: float) -> Maybe[GammaDistribution]:  #97 (line in Coconut source)
     """
     improperGammaDistrE :: Double -> Double -> Maybe GammaDistribution
-    """  #102 (line in Coconut source)
-    if k >= 0 and scale >= 0:  #103 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(GammaDistribution(float(k), float(scale)))  #103 (line in Coconut source)
-    return nothing  #103 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    if k >= 0 and scale >= 0:  #101 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(GammaDistribution(float(k), float(scale)))  #101 (line in Coconut source)
+    return nothing  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(improperGammaDistrE)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(improperGammaDistrE)  #97 (line in Coconut source)
 
 
-readable_function(improperGammaDistr, 2)  #106 (line in Coconut source)
+readable_function(improperGammaDistr, 2)  #104 (line in Coconut source)
 
 
-__all__ = [  #109 (line in Coconut source)
-    "GammaDistribution",  #110 (line in Coconut source)
-    "gammaDistr",  #111 (line in Coconut source)
-    "gammaDistrE",  #112 (line in Coconut source)
-    "improperGammaDistr",  #113 (line in Coconut source)
-    "improperGammaDistrE"]  #114 (line in Coconut source)
+__all__ = [  #107 (line in Coconut source)
+    "GammaDistribution",  #108 (line in Coconut source)
+    "gammaDistr",  #109 (line in Coconut source)
+    "gammaDistrE",  #110 (line in Coconut source)
+    "improperGammaDistr",  #111 (line in Coconut source)
+    "improperGammaDistrE"]  #112 (line in Coconut source)

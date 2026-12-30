@@ -138,23 +138,22 @@ def test_every_mode_agrees_with_differences(
 ) -> None:
     h = 1e-5
 
-    def right(x: float) -> bool =
-        (
-            close(forward, slope, 1e-7) and close(backward, slope, 1e-7) and close(
-                dy, slope, 1e-7
-            )
-            and close(nested, curve, 1e-4) and close(mixed, curve, 1e-4) and close(
-                ddy, nested
-            )
-            and value == func(x) and y == func(x)
-        ) where:
-            slope = (func(x + h) - func(x - h)) / (2 * h)
-            curve = (func(x + h) - 2 * func(x) + func(x - h)) / (h * h)
-            value, forward = diff_(func, x)
-            y, dy, ddy = diffs0(func, x)$[:3]
-            backward = grad((def ([z]) => func(z)), [x])[0]
-            nested = diff(diff$(func), x)
-            mixed = hessian((def ([z]) => func(z)), [x])[0][0]
+    def right(x: float) -> bool = (
+        close(forward, slope, 1e-7) and close(backward, slope, 1e-7) and close(
+            dy, slope, 1e-7
+        )
+        and close(nested, curve, 1e-4) and close(mixed, curve, 1e-4) and close(
+            ddy, nested
+        )
+        and value == func(x) and y == func(x)
+    ) where:
+        slope = (func(x + h) - func(x - h)) / (2 * h)
+        curve = (func(x + h) - 2 * func(x) + func(x - h)) / (h * h)
+        value, forward = diff_(func, x)
+        y, dy, ddy = diffs0(func, x)$[:3]
+        backward = grad((def ([z]) => func(z)), [x])[0]
+        nested = diff(diff$(func), x)
+        mixed = hessian((def ([z]) => func(z)), [x])[0][0]
 
     assert [x for x in places if not right(x)] == []
 

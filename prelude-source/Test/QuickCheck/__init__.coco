@@ -159,13 +159,12 @@ def listOf1[A](g: Gen[A]) -> Gen[T.List[A]] =
     Gen((n, r) => vectorOf(r.randint(1, max(1, n)), g).run(n, r))
 
 
-def _such_that(g: Gen, pred: T.Any -> bool, n: int, r: _random.Random) -> T.Any =
-    (
-        iterate(k => k + 1, n)
-        |> fmap$(k => asGen(g).run(k, r))
-        |> filter$(pred)
-        |> next
-    )
+def _such_that(g: Gen, pred: T.Any -> bool, n: int, r: _random.Random) -> T.Any = (
+    iterate(k => k + 1, n)
+    |> fmap$(k => asGen(g).run(k, r))
+    |> filter$(pred)
+    |> next
+)
 
 
 def suchThat[A](g: Gen[A], pred: A -> bool) -> Gen[A] =
@@ -554,12 +553,11 @@ data NonNegative[A](getNonNegative: A):
     def __arbitrary__(cls, tp: T.Any = int) -> Gen =
         arbitrary(tp) |> fmap$(abs ..> NonNegative)
 
-    def __shrink__(self, tp: T.Any = int) -> NonNegative$[] =
-        (
-            NonNegative(y)
-            for y in shrink(tp, T.cast(T.Any, self.getNonNegative))
-            if y >= 0
-        )
+    def __shrink__(self, tp: T.Any = int) -> NonNegative$[] = (
+        NonNegative(y)
+        for y in shrink(tp, T.cast(T.Any, self.getNonNegative))
+        if y >= 0
+    )
 
 
 data NonZero[A](getNonZero: A):
@@ -954,7 +952,7 @@ def _first_failing_child(rose: T.Any) -> T.Any =
 def _shrink_failure(rose: _Rose, max_shrinks: int) -> (_Rose; int) =
     (steps[-1], len(steps) - 1) where:
         steps = (
-            (iterate(_first_failing_child, rose) |> takewhile$(x => x is not None))$[
+            (iterate(_first_failing_child, rose) |> takewhile$(. is not None))$[
                 : max_shrinks + 1
             ]
             |> list
@@ -1201,17 +1199,16 @@ def _after_test(rose: _Rose, seed: int, size: int, run: _Run) -> _Run:
         case _ = run.finish(_failure(run, rose, seed, size))
 
 
-def _check(args: Args, prop: T.Any) -> Result =
-    (
-        iterate(
-            _test_once$(_random.Random(args.seed), property(prop)),
-            _Run(options=args._asdict()),
-        )
-        |> dropwhile$(run => run.result is None)
-        |> .$[0]
-        |> .result
-        |> T.cast$(Result)
+def _check(args: Args, prop: T.Any) -> Result = (
+    iterate(
+        _test_once$(_random.Random(args.seed), property(prop)),
+        _Run(options=args._asdict()),
     )
+    |> dropwhile$(run => run.result is None)
+    |> .$[0]
+    |> .result
+    |> T.cast$(Result)
+)
 
 
 def _report(args: Args, result: Result) -> Result =
@@ -1591,12 +1588,11 @@ data NonPositive[A](getNonPositive: A):
     def __arbitrary__(cls, tp: T.Any = int) -> Gen =
         arbitrary(tp) |> fmap$(x => NonPositive(-abs(x)))
 
-    def __shrink__(self, tp: T.Any = int) -> NonPositive$[] =
-        (
-            NonPositive(y)
-            for y in shrink(tp, T.cast(T.Any, self.getNonPositive))
-            if y <= 0
-        )
+    def __shrink__(self, tp: T.Any = int) -> NonPositive$[] = (
+        NonPositive(y)
+        for y in shrink(tp, T.cast(T.Any, self.getNonPositive))
+        if y <= 0
+    )
 
 
 data Blind[A](getBlind: A):
@@ -1635,12 +1631,11 @@ data OrderedList[A](getOrdered: T.List[A]):
         OrderedList
     )
 
-    def __shrink__(self, tp: T.Any = int) -> OrderedList$[] =
-        (
-            OrderedList(ys)
-            for ys in shrinkList(shrink$(tp), self.getOrdered)
-            if ys == sorted(ys)
-        )
+    def __shrink__(self, tp: T.Any = int) -> OrderedList$[] = (
+        OrderedList(ys)
+        for ys in shrinkList(shrink$(tp), self.getOrdered)
+        if ys == sorted(ys)
+    )
 
 
 SortedList = OrderedList
@@ -2094,7 +2089,7 @@ def _labelled_examples(args: Args, prop: Property) -> T.List[str] =
 def _smallest_with(name: str, rose: _Rose, max_shrinks: int) -> _Rose =
     """rose, shrunk as far as it goes while it still passes and has the label name."""
     (
-        (iterate(step, rose) |> takewhile$(x => x is not None))$[: max_shrinks + 1]
+        (iterate(step, rose) |> takewhile$(. is not None))$[: max_shrinks + 1]
         |> list
         |> .[-1]
     ) where:

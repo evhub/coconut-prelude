@@ -170,11 +170,10 @@ data _Read(rows: T.List[_Row], seen: T.Dict[str, int]):
     """All of the rows so far, and which one was for the last of each character."""
 
 
-def _unrestricted_rows(a: str, b: str) -> _Row$[] =
-    (
-        scan((so_far, x) => _unrestricted_row(so_far, x, b), a, _Read([_start(b)], {}))
-        |> map$(.rows[-1])
-    )
+def _unrestricted_rows(a: str, b: str) -> _Row$[] = (
+    scan((so_far, x) => _unrestricted_row(so_far, x, b), a, _Read([_start(b)], {}))
+    |> map$(.rows[-1])
+)
 
 
 def _unrestricted_row(so_far: _Read, x: str, b: str) -> _Read:

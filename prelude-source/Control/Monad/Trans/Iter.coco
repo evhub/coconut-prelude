@@ -158,12 +158,11 @@ def _go(steps: T.List[T.Any]) -> FreeT = iterT(
 )
 
 
-def _interleaved(steps: T.Any$[]) -> Either[T.Any, T.Any] =
-    (
-        Left([x for Left(x) in results]) if all(s `isinstance` Left for s in results)
-        else Right(_later(_go)(results))
-    ) where:
-        results = list(steps)
+def _interleaved(steps: T.Any$[]) -> Either[T.Any, T.Any] = (
+    Left([x for Left(x) in results]) if all(s `isinstance` Left for s in results)
+    else Right(_later(_go)(results))
+) where:
+    results = list(steps)
 
 
 def interleave_(ms: T.Any$[]) -> FreeT =

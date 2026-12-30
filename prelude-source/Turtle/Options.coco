@@ -83,12 +83,11 @@ def _reader[A](parse: str -> Maybe[A]) -> ReadM[A] =
     readerAsk.__bind__(text => _maybe_read(parse(text)))
 
 
-def _maybe_read[A](found: Maybe[A]) -> ReadM[A] =
-    (
-        ReadM.__pure__(found.x)
-        if found `isinstance` Just
-        else readerAbort(ShowHelpText(nothing))
-    )
+def _maybe_read[A](found: Maybe[A]) -> ReadM[A] = (
+    ReadM.__pure__(found.x)
+    if found `isinstance` Just
+    else readerAbort(ShowHelpText(nothing))
+)
 
 
 def _described(message: HelpMessage?, *mods: Mod) -> Mod =

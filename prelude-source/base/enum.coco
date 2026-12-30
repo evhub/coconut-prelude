@@ -134,12 +134,11 @@ def _to_enum_like(x: T.Any) -> int -> T.Any =
     toEnum$(?, type(x))
 
 
-def _is_number(x: T.Any) -> bool =
-    (
-        x `isinstance` (int, float, _Fraction)
-        and not x `isinstance` bool
-        and not x `defines` "__fromEnum__"
-    )
+def _is_number(x: T.Any) -> bool = (
+    x `isinstance` (int, float, _Fraction)
+    and not x `isinstance` bool
+    and not x `defines` "__fromEnum__"
+)
 
 
 case def succ[A]:

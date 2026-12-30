@@ -160,13 +160,12 @@ case def _json:
                 e, _arbitrary(x)
             )
             case _ = Left(CompileError(e, "A function isn't a value"))
-    case(e) =
-        (
-            Right(String(text))
-            if text is not None
-            else Left(CompileError(e, "Not a value"))
-        ) where:
-            text = temporalToText(e)
+    case(e) = (
+        Right(String(text))
+        if text is not None
+        else Left(CompileError(e, "Not a value"))
+    ) where:
+        text = temporalToText(e)
 
 
 def _each(items: Expr$[]) -> Either[CompileError, T.List[Value]] =
@@ -213,12 +212,11 @@ case def _alternative:
     case(_) = (None, None)
 
 
-def _is_nesting(ways: T.Mapping[str, Expr?]) -> bool =
-    (
-        ways.keys() == {"Inline", "Nested"}
-        and ways["Nested"] == D.Text
-        and ways["Inline"] in (None, Record({}))
-    )
+def _is_nesting(ways: T.Mapping[str, Expr?]) -> bool = (
+    ways.keys() == {"Inline", "Nested"}
+    and ways["Nested"] == D.Text
+    and ways["Inline"] in (None, Record({}))
+)
 
 
 case def _is_inline:

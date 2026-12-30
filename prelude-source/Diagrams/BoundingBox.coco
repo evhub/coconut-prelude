@@ -59,12 +59,11 @@ data BoundingBox(corners: ((Point; Point))?):
             for hits in FLinear(p, q).__getTrace__().hits
         ))
 
-    def __repr__(self) -> str =
-        (
-            "emptyBox"
-            if self.corners is None
-            else f"fromCorners({self.corners[0]!r}, {self.corners[1]!r})"
-        )
+    def __repr__(self) -> str = (
+        "emptyBox"
+        if self.corners is None
+        else f"fromCorners({self.corners[0]!r}, {self.corners[1]!r})"
+    )
 
 
 #: emptyBox :: BoundingBox v n

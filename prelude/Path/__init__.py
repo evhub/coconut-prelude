@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf005859b
+# __coconut_hash__ = 0xf4ca3e9a
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../prelude-source/Path/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -65,8 +65,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -310,173 +310,172 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_has_parent)  #136 (line in Coc
 
 
 def _single_lead(path: str) -> str:  #139 (line in Coconut source)
-    return (  #140 (line in Coconut source)
-        F.pathSeparator + path.lstrip(F.pathSeparator)  #141 (line in Coconut source)
-        if path.startswith(F.pathSeparator)  #142 (line in Coconut source)
-        else path)  #143 (line in Coconut source)
+    return (F.pathSeparator + path.lstrip(F.pathSeparator)  #140 (line in Coconut source)
+        if path.startswith(F.pathSeparator)  #141 (line in Coconut source)
+        else path)  #142 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_single_lead)  #139 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def _file(path: str) -> str:  #147 (line in Coconut source)
-    return _coconut_tail_call_of(_single_lead)(F.normalise(path))  #147 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
+def _file(path: str) -> str:  #146 (line in Coconut source)
+    return _coconut_tail_call_of(_single_lead)(F.normalise(path))  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file)  #146 (line in Coconut source)
 
 
-def _directory(path: str) -> str:  #150 (line in Coconut source)
-    _coconut_where_ended_0 = F.addTrailingPathSeparator(_file(path))  #152 (line in Coconut source)
+def _directory(path: str) -> str:  #149 (line in Coconut source)
+    _coconut_where_ended_0 = F.addTrailingPathSeparator(_file(path))  #151 (line in Coconut source)
 
 
-    return "" if _coconut_where_ended_0 == _REL_ROOT else _coconut_where_ended_0  #151 (line in Coconut source)
+    return "" if _coconut_where_ended_0 == _REL_ROOT else _coconut_where_ended_0  #150 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directory)  #150 (line in Coconut source)
-
-
-@_coconut_tco  #155 (line in Coconut source)
-def _abs_dir(path: str) -> _Result[Path[Abs, Dir]]:  #155 (line in Coconut source)
-    if (F.isAbsolute(path) and not _has_parent(path) and F.isValid(path)):  #157 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(Path(_directory(path)))  #156 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(InvalidAbsDir(path))  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directory)  #149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_abs_dir)  #155 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
+def _abs_dir(path: str) -> _Result[Path[Abs, Dir]]:  #154 (line in Coconut source)
+    if (F.isAbsolute(path) and not _has_parent(path) and F.isValid(path)):  #156 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(Path(_directory(path)))  #155 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(InvalidAbsDir(path))  #157 (line in Coconut source)
 
 
-@_coconut_tco  #161 (line in Coconut source)
-def _rel_dir(path: str) -> _Result[Path[Rel, Dir]]:  #161 (line in Coconut source)
-    if (path and not F.isAbsolute(path) and not _has_parent(path) and F.isValid(path)):  #163 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(Path(_directory(path)))  #162 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(InvalidRelDir(path))  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_abs_dir)  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rel_dir)  #161 (line in Coconut source)
+@_coconut_tco  #160 (line in Coconut source)
+def _rel_dir(path: str) -> _Result[Path[Rel, Dir]]:  #160 (line in Coconut source)
+    if (path and not F.isAbsolute(path) and not _has_parent(path) and F.isValid(path)):  #162 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(Path(_directory(path)))  #161 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(InvalidRelDir(path))  #163 (line in Coconut source)
 
 
-@_coconut_tco  #167 (line in Coconut source)
-def _is_file(path: str) -> bool:  #167 (line in Coconut source)
-    if not (path not in ("", ".")):  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rel_dir)  #160 (line in Coconut source)
+
+
+@_coconut_tco  #166 (line in Coconut source)
+def _is_file(path: str) -> bool:  #166 (line in Coconut source)
+    if not (path not in ("", ".")):  #167 (line in Coconut source)
+        return False  #167 (line in Coconut source)
+    if F.hasTrailingPathSeparator(path):  #168 (line in Coconut source)
         return False  #168 (line in Coconut source)
-    if F.hasTrailingPathSeparator(path):  #169 (line in Coconut source)
+    if _has_parent(path):  #169 (line in Coconut source)
         return False  #169 (line in Coconut source)
-    if _has_parent(path):  #170 (line in Coconut source)
-        return False  #170 (line in Coconut source)
-    return _coconut_tail_call_of(F.isValid)(path)  #171 (line in Coconut source)
+    return _coconut_tail_call_of(F.isValid)(path)  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_file)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_file)  #166 (line in Coconut source)
 
 
-@_coconut_tco  #175 (line in Coconut source)
-def _abs_file(path: str) -> _Result[Path[Abs, File]]:  #175 (line in Coconut source)
-    if F.isAbsolute(path) and _is_file(path) and _is_file(_file(path)):  #176 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(Path(_file(path)))  #176 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(  #176 (line in Coconut source)
-        InvalidAbsFile(path))  #177 (line in Coconut source)
+@_coconut_tco  #174 (line in Coconut source)
+def _abs_file(path: str) -> _Result[Path[Abs, File]]:  #174 (line in Coconut source)
+    if F.isAbsolute(path) and _is_file(path) and _is_file(_file(path)):  #175 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(Path(_file(path)))  #175 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(  #175 (line in Coconut source)
+        InvalidAbsFile(path))  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_abs_file)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_abs_file)  #174 (line in Coconut source)
 
 
-@_coconut_tco  #181 (line in Coconut source)
-def _rel_file(path: str) -> _Result[Path[Rel, File]]:  #181 (line in Coconut source)
-    if not F.isAbsolute(path) and _is_file(path) and _is_file(_file(path)):  #182 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(Path(_file(path)))  #182 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(  #182 (line in Coconut source)
-        InvalidRelFile(path))  #183 (line in Coconut source)
+@_coconut_tco  #180 (line in Coconut source)
+def _rel_file(path: str) -> _Result[Path[Rel, File]]:  #180 (line in Coconut source)
+    if not F.isAbsolute(path) and _is_file(path) and _is_file(_file(path)):  #181 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(Path(_file(path)))  #181 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(  #181 (line in Coconut source)
+        InvalidRelFile(path))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rel_file)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rel_file)  #180 (line in Coconut source)
 
 
-@_coconut_tco  #187 (line in Coconut source)
-def _throwing(result: _Result[T.Any]) -> T.Any:  #187 (line in Coconut source)
-    return _coconut_tail_call_of(either)(throwM, pure, result)  #187 (line in Coconut source)
+@_coconut_tco  #186 (line in Coconut source)
+def _throwing(result: _Result[T.Any]) -> T.Any:  #186 (line in Coconut source)
+    return _coconut_tail_call_of(either)(throwM, pure, result)  #186 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throwing)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throwing)  #186 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def parseAbsDir(path: str) -> T.Any:  #190 (line in Coconut source)
-    """parseAbsDir :: MonadThrow m => FilePath -> m (Path Abs Dir)"""  #191 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(_abs_dir(path))  #192 (line in Coconut source)
+@_coconut_tco  #189 (line in Coconut source)
+def parseAbsDir(path: str) -> T.Any:  #189 (line in Coconut source)
+    """parseAbsDir :: MonadThrow m => FilePath -> m (Path Abs Dir)"""  #190 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(_abs_dir(path))  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseAbsDir)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseAbsDir)  #189 (line in Coconut source)
 
 
-@_coconut_tco  #195 (line in Coconut source)
-def parseRelDir(path: str) -> T.Any:  #195 (line in Coconut source)
-    """parseRelDir :: MonadThrow m => FilePath -> m (Path Rel Dir)"""  #196 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(_rel_dir(path))  #197 (line in Coconut source)
+@_coconut_tco  #194 (line in Coconut source)
+def parseRelDir(path: str) -> T.Any:  #194 (line in Coconut source)
+    """parseRelDir :: MonadThrow m => FilePath -> m (Path Rel Dir)"""  #195 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(_rel_dir(path))  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseRelDir)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseRelDir)  #194 (line in Coconut source)
 
 
-@_coconut_tco  #200 (line in Coconut source)
-def parseAbsFile(path: str) -> T.Any:  #200 (line in Coconut source)
-    """parseAbsFile :: MonadThrow m => FilePath -> m (Path Abs File)"""  #201 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(_abs_file(path))  #202 (line in Coconut source)
+@_coconut_tco  #199 (line in Coconut source)
+def parseAbsFile(path: str) -> T.Any:  #199 (line in Coconut source)
+    """parseAbsFile :: MonadThrow m => FilePath -> m (Path Abs File)"""  #200 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(_abs_file(path))  #201 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseAbsFile)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseAbsFile)  #199 (line in Coconut source)
 
 
-@_coconut_tco  #205 (line in Coconut source)
-def parseRelFile(path: str) -> T.Any:  #205 (line in Coconut source)
-    """parseRelFile :: MonadThrow m => FilePath -> m (Path Rel File)"""  #206 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(_rel_file(path))  #207 (line in Coconut source)
+@_coconut_tco  #204 (line in Coconut source)
+def parseRelFile(path: str) -> T.Any:  #204 (line in Coconut source)
+    """parseRelFile :: MonadThrow m => FilePath -> m (Path Rel File)"""  #205 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(_rel_file(path))  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseRelFile)  #205 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseRelFile)  #204 (line in Coconut source)
 
 
-@_coconut_tco  #210 (line in Coconut source)
-def absdir(path: str) -> Path[Abs, Dir]:  #210 (line in Coconut source)
-    """[absdir|/home/ann|] :: Path Abs Dir -- a path that's known to be right, or else a PathException"""  #211 (line in Coconut source)
-    return _coconut_tail_call_of(either)(throw, ident, _abs_dir(path))  #212 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
+def absdir(path: str) -> Path[Abs, Dir]:  #209 (line in Coconut source)
+    """[absdir|/home/ann|] :: Path Abs Dir -- a path that's known to be right, or else a PathException"""  #210 (line in Coconut source)
+    return _coconut_tail_call_of(either)(throw, ident, _abs_dir(path))  #211 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(absdir)  #210 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(absdir)  #209 (line in Coconut source)
 
 
-@_coconut_tco  #215 (line in Coconut source)
-def reldir(path: str) -> Path[Rel, Dir]:  #215 (line in Coconut source)
-    """[reldir|src/lib|] :: Path Rel Dir"""  #216 (line in Coconut source)
-    return _coconut_tail_call_of(either)(throw, ident, _rel_dir(path))  #217 (line in Coconut source)
+@_coconut_tco  #214 (line in Coconut source)
+def reldir(path: str) -> Path[Rel, Dir]:  #214 (line in Coconut source)
+    """[reldir|src/lib|] :: Path Rel Dir"""  #215 (line in Coconut source)
+    return _coconut_tail_call_of(either)(throw, ident, _rel_dir(path))  #216 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reldir)  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reldir)  #214 (line in Coconut source)
 
 
-@_coconut_tco  #220 (line in Coconut source)
-def absfile(path: str) -> Path[Abs, File]:  #220 (line in Coconut source)
-    """[absfile|/etc/hosts|] :: Path Abs File"""  #221 (line in Coconut source)
-    return _coconut_tail_call_of(either)(throw, ident, _abs_file(path))  #222 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
+def absfile(path: str) -> Path[Abs, File]:  #219 (line in Coconut source)
+    """[absfile|/etc/hosts|] :: Path Abs File"""  #220 (line in Coconut source)
+    return _coconut_tail_call_of(either)(throw, ident, _abs_file(path))  #221 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(absfile)  #220 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(absfile)  #219 (line in Coconut source)
 
 
-@_coconut_tco  #225 (line in Coconut source)
-def relfile(path: str) -> Path[Rel, File]:  #225 (line in Coconut source)
-    """[relfile|notes.md|] :: Path Rel File"""  #226 (line in Coconut source)
-    return _coconut_tail_call_of(either)(throw, ident, _rel_file(path))  #227 (line in Coconut source)
+@_coconut_tco  #224 (line in Coconut source)
+def relfile(path: str) -> Path[Rel, File]:  #224 (line in Coconut source)
+    """[relfile|notes.md|] :: Path Rel File"""  #225 (line in Coconut source)
+    return _coconut_tail_call_of(either)(throw, ident, _rel_file(path))  #226 (line in Coconut source)
 
 
 #: mkAbsDir, mkRelDir, mkAbsFile, mkRelFile :: FilePath -> Q Exp
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(relfile)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(relfile)  #224 (line in Coconut source)
 
 
-mkAbsDir = absdir  #231 (line in Coconut source)
-mkRelDir = reldir  #232 (line in Coconut source)
-mkAbsFile = absfile  #233 (line in Coconut source)
-mkRelFile = relfile  #234 (line in Coconut source)
+mkAbsDir = absdir  #230 (line in Coconut source)
+mkRelDir = reldir  #231 (line in Coconut source)
+mkAbsFile = absfile  #232 (line in Coconut source)
+mkRelFile = relfile  #233 (line in Coconut source)
 
 
 # Using them:
@@ -484,320 +483,353 @@ mkRelFile = relfile  #234 (line in Coconut source)
 
 
 
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #243 (line in Coconut source)
-_coconut_typevar_T__1 = _coconut.typing.TypeVar("_coconut_typevar_T__1", infer_variance=True)  #243 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #242 (line in Coconut source)
+_coconut_typevar_T__1 = _coconut.typing.TypeVar("_coconut_typevar_T__1", infer_variance=True)  #242 (line in Coconut source)
 
-@_coconut_tco  #244 (line in Coconut source)
-def _coconut_op_U3c_U2f_U3e(directory: Path[_coconut_typevar_B_1, Dir], path: Path[Rel, _coconut_typevar_T__1]) -> Path[_coconut_typevar_B_1, _coconut_typevar_T__1]:  #243 (line in Coconut source)
-    """(</>) :: Path b Dir -> Path Rel t -> Path b t"""  #244 (line in Coconut source)
-    return _coconut_tail_call_of(Path)(directory.path + path.path)  #245 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2f_U3e)  #243 (line in Coconut source)
+@_coconut_tco  #243 (line in Coconut source)
+def _coconut_op_U3c_U2f_U3e(directory: Path[_coconut_typevar_B_1, Dir], path: Path[Rel, _coconut_typevar_T__1]) -> Path[_coconut_typevar_B_1, _coconut_typevar_T__1]:  #242 (line in Coconut source)
+    """(</>) :: Path b Dir -> Path Rel t -> Path b t"""  #243 (line in Coconut source)
+    return _coconut_tail_call_of(Path)(directory.path + path.path)  #244 (line in Coconut source)
 
 
-def toFilePath(path: Path[T.Any, T.Any]) -> str:  #248 (line in Coconut source)
-    """toFilePath :: Path b t -> FilePath"""  #249 (line in Coconut source)
-    return str(path)  #250 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2f_U3e)  #242 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toFilePath)  #248 (line in Coconut source)
+def toFilePath(path: Path[T.Any, T.Any]) -> str:  #247 (line in Coconut source)
+    """toFilePath :: Path b t -> FilePath"""  #248 (line in Coconut source)
+    return str(path)  #249 (line in Coconut source)
 
 
-def fromAbsDir(path: Path[Abs, Dir]) -> str:  #253 (line in Coconut source)
-    """fromAbsDir :: Path Abs Dir -> FilePath"""  #254 (line in Coconut source)
-    return str(path)  #255 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toFilePath)  #247 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAbsDir)  #253 (line in Coconut source)
+def fromAbsDir(path: Path[Abs, Dir]) -> str:  #252 (line in Coconut source)
+    """fromAbsDir :: Path Abs Dir -> FilePath"""  #253 (line in Coconut source)
+    return str(path)  #254 (line in Coconut source)
 
 
-def fromRelDir(path: Path[Rel, Dir]) -> str:  #258 (line in Coconut source)
-    """fromRelDir :: Path Rel Dir -> FilePath"""  #259 (line in Coconut source)
-    return str(path)  #260 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAbsDir)  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRelDir)  #258 (line in Coconut source)
+def fromRelDir(path: Path[Rel, Dir]) -> str:  #257 (line in Coconut source)
+    """fromRelDir :: Path Rel Dir -> FilePath"""  #258 (line in Coconut source)
+    return str(path)  #259 (line in Coconut source)
 
 
-def fromAbsFile(path: Path[Abs, File]) -> str:  #263 (line in Coconut source)
-    """fromAbsFile :: Path Abs File -> FilePath"""  #264 (line in Coconut source)
-    return str(path)  #265 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRelDir)  #257 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAbsFile)  #263 (line in Coconut source)
+def fromAbsFile(path: Path[Abs, File]) -> str:  #262 (line in Coconut source)
+    """fromAbsFile :: Path Abs File -> FilePath"""  #263 (line in Coconut source)
+    return str(path)  #264 (line in Coconut source)
 
 
-def fromRelFile(path: Path[Rel, File]) -> str:  #268 (line in Coconut source)
-    """fromRelFile :: Path Rel File -> FilePath"""  #269 (line in Coconut source)
-    return str(path)  #270 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAbsFile)  #262 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRelFile)  #268 (line in Coconut source)
+def fromRelFile(path: Path[Rel, File]) -> str:  #267 (line in Coconut source)
+    """fromRelFile :: Path Rel File -> FilePath"""  #268 (line in Coconut source)
+    return str(path)  #269 (line in Coconut source)
 
 
-_coconut_typevar_T__2 = _coconut.typing.TypeVar("_coconut_typevar_T__2", infer_variance=True)  #273 (line in Coconut source)
-
-@_coconut_tco  #277 (line in Coconut source)
-def _strip_prefix(  #273 (line in Coconut source)
-    directory: Path[T.Any, Dir],  #274 (line in Coconut source)
-    path: Path[T.Any, _coconut_typevar_T__2]  #275 (line in Coconut source)
-    ) -> _Result[Path[Rel, _coconut_typevar_T__2]]:  #276 (line in Coconut source)
-    if (path.path.startswith(directory.path) and path.path != directory.path):  #278 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(Path(path.path[len(directory.path):]))  #277 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(NotAProperPrefix(directory.path, path.path))  #279 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRelFile)  #267 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_strip_prefix)  #273 (line in Coconut source)
+_coconut_typevar_T__2 = _coconut.typing.TypeVar("_coconut_typevar_T__2", infer_variance=True)  #272 (line in Coconut source)
+
+@_coconut_tco  #276 (line in Coconut source)
+def _strip_prefix(  #272 (line in Coconut source)
+    directory: Path[T.Any, Dir],  #273 (line in Coconut source)
+    path: Path[T.Any, _coconut_typevar_T__2]  #274 (line in Coconut source)
+    ) -> _Result[Path[Rel, _coconut_typevar_T__2]]:  #275 (line in Coconut source)
+    if (path.path.startswith(directory.path) and path.path != directory.path):  #277 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(Path(path.path[len(directory.path):]))  #276 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(NotAProperPrefix(directory.path, path.path))  #278 (line in Coconut source)
 
 
-@_coconut_tco  #282 (line in Coconut source)
-def stripProperPrefix(directory: Path[T.Any, Dir], path: Path[T.Any, T.Any]) -> T.Any:  #282 (line in Coconut source)
-    """stripProperPrefix :: MonadThrow m => Path b Dir -> Path b t -> m (Path Rel t) -- the path from a directory"""  #283 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(_strip_prefix(directory, path))  #284 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_strip_prefix)  #272 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripProperPrefix)  #282 (line in Coconut source)
+@_coconut_tco  #281 (line in Coconut source)
+def stripProperPrefix(directory: Path[T.Any, Dir], path: Path[T.Any, T.Any]) -> T.Any:  #281 (line in Coconut source)
+    """stripProperPrefix :: MonadThrow m => Path b Dir -> Path b t -> m (Path Rel t) -- the path from a directory"""  #282 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(_strip_prefix(directory, path))  #283 (line in Coconut source)
 
 
-def isProperPrefixOf(directory: Path[T.Any, Dir], path: Path[T.Any, T.Any]) -> bool:  #287 (line in Coconut source)
-    """isProperPrefixOf :: Path b Dir -> Path b t -> Bool"""  #288 (line in Coconut source)
-    return (isinstance)(_strip_prefix(directory, path), Right)  #289 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripProperPrefix)  #281 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperPrefixOf)  #287 (line in Coconut source)
+def isProperPrefixOf(directory: Path[T.Any, Dir], path: Path[T.Any, T.Any]) -> bool:  #286 (line in Coconut source)
+    """isProperPrefixOf :: Path b Dir -> Path b t -> Bool"""  #287 (line in Coconut source)
+    return (isinstance)(_strip_prefix(directory, path), Right)  #288 (line in Coconut source)
 
 
-@_coconut_tco  #292 (line in Coconut source)
-def replaceProperPrefix(  #292 (line in Coconut source)
-    source: Path[T.Any, Dir],  #293 (line in Coconut source)
-    target: Path[T.Any, Dir],  #294 (line in Coconut source)
-    path: Path[T.Any, T.Any]  #295 (line in Coconut source)
-    ) -> T.Any:  #296 (line in Coconut source)
-    """replaceProperPrefix :: MonadThrow m => Path b Dir -> Path b' Dir -> Path b t -> m (Path b' t)"""  #297 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(_strip_prefix(source, path).__fmap__(lambda rest: (_coconut_op_U3c_U2f_U3e)(target, rest)))  #298 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperPrefixOf)  #286 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replaceProperPrefix)  #292 (line in Coconut source)
+@_coconut_tco  #291 (line in Coconut source)
+def replaceProperPrefix(  #291 (line in Coconut source)
+    source: Path[T.Any, Dir],  #292 (line in Coconut source)
+    target: Path[T.Any, Dir],  #293 (line in Coconut source)
+    path: Path[T.Any, T.Any]  #294 (line in Coconut source)
+    ) -> T.Any:  #295 (line in Coconut source)
+    """replaceProperPrefix :: MonadThrow m => Path b Dir -> Path b' Dir -> Path b t -> m (Path b' t)"""  #296 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(_strip_prefix(source, path).__fmap__(lambda rest: (_coconut_op_U3c_U2f_U3e)(target, rest)))  #297 (line in Coconut source)
 
 
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #301 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replaceProperPrefix)  #291 (line in Coconut source)
 
-@_coconut_tco  #302 (line in Coconut source)
-def parent(path: Path[_coconut_typevar_B_2, T.Any]) -> Path[_coconut_typevar_B_2, Dir]:  #301 (line in Coconut source)
-    """parent :: Path b t -> Path b Dir -- of the root, itself"""  #302 (line in Coconut source)
-    _coconut_case_match_to_0 = path.path  #303 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #304 (line in Coconut source)
+
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #300 (line in Coconut source)
+
+@_coconut_tco  #301 (line in Coconut source)
+def parent(path: Path[_coconut_typevar_B_2, T.Any]) -> Path[_coconut_typevar_B_2, Dir]:  #300 (line in Coconut source)
+    """parent :: Path b t -> Path b Dir -- of the root, itself"""  #301 (line in Coconut source)
+    _coconut_case_match_to_0 = path.path  #302 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #303 (line in Coconut source)
+    if TYPE_CHECKING:  #303 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #303 (line in Coconut source)
+        _coconut_match_set_name_p = _coconut_sentinel  #303 (line in Coconut source)
+        p = _coconut_sentinel  #303 (line in Coconut source)
+    _coconut_match_set_name_p = _coconut_case_match_to_0  #303 (line in Coconut source)
+    _coconut_case_match_check_0 = True  #303 (line in Coconut source)
+    if _coconut_case_match_check_0:  #303 (line in Coconut source)
+        p = _coconut_match_set_name_p  #303 (line in Coconut source)
+    if _coconut_case_match_check_0 and not (not p or F.isDrive(p)):  #303 (line in Coconut source)
+        _coconut_case_match_check_0 = False  #303 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #303 (line in Coconut source)
+        if TYPE_CHECKING:  #303 (line in Coconut source)
+            assert not p or F.isDrive(p)  #303 (line in Coconut source)
+        return _coconut_tail_call_of(Path)(p)  #303 (line in Coconut source)
     if TYPE_CHECKING:  #304 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #304 (line in Coconut source)
-        _coconut_match_set_name_p = _coconut_sentinel  #304 (line in Coconut source)
-        p = _coconut_sentinel  #304 (line in Coconut source)
-    _coconut_match_set_name_p = _coconut_case_match_to_0  #304 (line in Coconut source)
-    _coconut_case_match_check_0 = True  #304 (line in Coconut source)
-    if _coconut_case_match_check_0:  #304 (line in Coconut source)
-        p = _coconut_match_set_name_p  #304 (line in Coconut source)
-    if _coconut_case_match_check_0 and not (not p or F.isDrive(p)):  #304 (line in Coconut source)
-        _coconut_case_match_check_0 = False  #304 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #304 (line in Coconut source)
-        if TYPE_CHECKING:  #304 (line in Coconut source)
-            assert not p or F.isDrive(p)  #304 (line in Coconut source)
-        return _coconut_tail_call_of(Path)(p)  #304 (line in Coconut source)
-    if TYPE_CHECKING:  #305 (line in Coconut source)
-        _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #305 (line in Coconut source)
-    p = _coconut_case_match_to_0  #305 (line in Coconut source)
-    return _coconut_tail_call_of(Path)(_directory(F.takeDirectory(F.dropTrailingPathSeparator(p))))  #305 (line in Coconut source)
+        _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #304 (line in Coconut source)
+    p = _coconut_case_match_to_0  #304 (line in Coconut source)
+    return _coconut_tail_call_of(Path)(_directory(F.takeDirectory(F.dropTrailingPathSeparator(p))))  #304 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parent)  #301 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parent)  #300 (line in Coconut source)
 
 
-_coconut_typevar_T__3 = _coconut.typing.TypeVar("_coconut_typevar_T__3", infer_variance=True)  #308 (line in Coconut source)
+_coconut_typevar_T__3 = _coconut.typing.TypeVar("_coconut_typevar_T__3", infer_variance=True)  #307 (line in Coconut source)
 
-def splitDrive(path: Path[Abs, _coconut_typevar_T__3]) -> (_coconut.typing.Tuple[Path[Abs, Dir], Maybe[Path[Rel, _coconut_typevar_T__3]]]):  #308 (line in Coconut source)
-    """splitDrive :: Path Abs t -> (Path Abs Dir, Maybe (Path Rel t))"""  #309 (line in Coconut source)
-    _coconut_where_drive_0, _coconut_where_rest_0 = F.splitDrive(path.path)  #311 (line in Coconut source)
-
-
-    return (Path(_coconut_where_drive_0), Just(Path(_coconut_where_rest_0)) if _coconut_where_rest_0 else nothing)  #310 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitDrive)  #308 (line in Coconut source)
+def splitDrive(path: Path[Abs, _coconut_typevar_T__3]) -> (_coconut.typing.Tuple[Path[Abs, Dir], Maybe[Path[Rel, _coconut_typevar_T__3]]]):  #307 (line in Coconut source)
+    """splitDrive :: Path Abs t -> (Path Abs Dir, Maybe (Path Rel t))"""  #308 (line in Coconut source)
+    _coconut_where_drive_0, _coconut_where_rest_0 = F.splitDrive(path.path)  #310 (line in Coconut source)
 
 
-def takeDrive(path: Path[Abs, T.Any]) -> Path[Abs, Dir]:  #314 (line in Coconut source)
-    """takeDrive :: Path Abs t -> Path Abs Dir"""  #315 (line in Coconut source)
-    return splitDrive(path)[0]  #316 (line in Coconut source)
+    return (Path(_coconut_where_drive_0), Just(Path(_coconut_where_rest_0)) if _coconut_where_rest_0 else nothing)  #309 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitDrive)  #307 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeDrive)  #314 (line in Coconut source)
+def takeDrive(path: Path[Abs, T.Any]) -> Path[Abs, Dir]:  #313 (line in Coconut source)
+    """takeDrive :: Path Abs t -> Path Abs Dir"""  #314 (line in Coconut source)
+    return splitDrive(path)[0]  #315 (line in Coconut source)
 
 
-_coconut_typevar_T__4 = _coconut.typing.TypeVar("_coconut_typevar_T__4", infer_variance=True)  #319 (line in Coconut source)
-
-def dropDrive(path: Path[Abs, _coconut_typevar_T__4]) -> Maybe[Path[Rel, _coconut_typevar_T__4]]:  #319 (line in Coconut source)
-    """dropDrive :: Path Abs t -> Maybe (Path Rel t)"""  #320 (line in Coconut source)
-    return splitDrive(path)[1]  #321 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeDrive)  #313 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropDrive)  #319 (line in Coconut source)
+_coconut_typevar_T__4 = _coconut.typing.TypeVar("_coconut_typevar_T__4", infer_variance=True)  #318 (line in Coconut source)
+
+def dropDrive(path: Path[Abs, _coconut_typevar_T__4]) -> Maybe[Path[Rel, _coconut_typevar_T__4]]:  #318 (line in Coconut source)
+    """dropDrive :: Path Abs t -> Maybe (Path Rel t)"""  #319 (line in Coconut source)
+    return splitDrive(path)[1]  #320 (line in Coconut source)
 
 
-@_coconut_tco  #324 (line in Coconut source)
-def isDrive(path: Path[Abs, Dir]) -> bool:  #324 (line in Coconut source)
-    """isDrive :: Path Abs Dir -> Bool"""  #325 (line in Coconut source)
-    return _coconut_tail_call_of(F.isDrive)(path.path)  #326 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropDrive)  #318 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isDrive)  #324 (line in Coconut source)
+@_coconut_tco  #323 (line in Coconut source)
+def isDrive(path: Path[Abs, Dir]) -> bool:  #323 (line in Coconut source)
+    """isDrive :: Path Abs Dir -> Bool"""  #324 (line in Coconut source)
+    return _coconut_tail_call_of(F.isDrive)(path.path)  #325 (line in Coconut source)
 
 
-@_coconut_tco  #329 (line in Coconut source)
-def filename(path: Path[T.Any, File]) -> Path[Rel, File]:  #329 (line in Coconut source)
-    """filename :: Path b File -> Path Rel File"""  #330 (line in Coconut source)
-    return _coconut_tail_call_of(Path)(F.takeFileName(path.path))  #331 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isDrive)  #323 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filename)  #329 (line in Coconut source)
+@_coconut_tco  #328 (line in Coconut source)
+def filename(path: Path[T.Any, File]) -> Path[Rel, File]:  #328 (line in Coconut source)
+    """filename :: Path b File -> Path Rel File"""  #329 (line in Coconut source)
+    return _coconut_tail_call_of(Path)(F.takeFileName(path.path))  #330 (line in Coconut source)
 
 
-@_coconut_tco  #334 (line in Coconut source)
-def dirname(path: Path[T.Any, Dir]) -> Path[Rel, Dir]:  #334 (line in Coconut source)
-    """dirname :: Path b Dir -> Path Rel Dir -- its last part"""  #335 (line in Coconut source)
-    return _coconut_tail_call_of(Path)("" if not path.path or F.isDrive(path.path) else F.splitPath(path.path)[-1])  #336 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filename)  #328 (line in Coconut source)
+
+
+@_coconut_tco  #333 (line in Coconut source)
+def dirname(path: Path[T.Any, Dir]) -> Path[Rel, Dir]:  #333 (line in Coconut source)
+    """dirname :: Path b Dir -> Path Rel Dir -- its last part"""  #334 (line in Coconut source)
+    return _coconut_tail_call_of(Path)("" if not path.path or F.isDrive(path.path) else F.splitPath(path.path)[-1])  #335 (line in Coconut source)
 
 
 # Extensions:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dirname)  #334 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dirname)  #333 (line in Coconut source)
 
 
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #342 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #341 (line in Coconut source)
 
-@_coconut_tco  # (dots at the end of a name belong to its extension, and ones at the start don't count)  #343 (line in Coconut source)
-def _split_extension(path: Path[_coconut_typevar_B_3, File]) -> _Result[(_coconut.typing.Tuple[Path[_coconut_typevar_B_3, File], str])]:  #342 (line in Coconut source)
+@_coconut_tco  # (dots at the end of a name belong to its extension, and ones at the start don't count)  #342 (line in Coconut source)
+def _split_extension(path: Path[_coconut_typevar_B_3, File]) -> _Result[(_coconut.typing.Tuple[Path[_coconut_typevar_B_3, File], str])]:  #341 (line in Coconut source)
 
-    directory, name = F.splitFileName(path.path)  #344 (line in Coconut source)
-    core = name.rstrip(".")  #345 (line in Coconut source)
-    stem, dot, extension = core.rpartition(".")  #346 (line in Coconut source)
-    if not dot or not extension or stem in ("", ".", ".."):  #347 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(HasNoExtension(path.path))  #348 (line in Coconut source)
-    return _coconut_tail_call_of(Right)((  #349 (line in Coconut source)
-            Path((directory if directory != _REL_ROOT else "") + stem),  #351 (line in Coconut source)
-            "." + extension + name[len(core):]))  #352 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_extension)  #342 (line in Coconut source)
+    directory, name = F.splitFileName(path.path)  #343 (line in Coconut source)
+    core = name.rstrip(".")  #344 (line in Coconut source)
+    stem, dot, extension = core.rpartition(".")  #345 (line in Coconut source)
+    if not dot or not extension or stem in ("", ".", ".."):  #346 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(HasNoExtension(path.path))  #347 (line in Coconut source)
+    return _coconut_tail_call_of(Right)((  #348 (line in Coconut source)
+            Path((directory if directory != _REL_ROOT else "") + stem),  #350 (line in Coconut source)
+            "." + extension + name[len(core):]))  #351 (line in Coconut source)
 
 
-@_coconut_tco  #357 (line in Coconut source)
-def splitExtension(path: Path[T.Any, File]) -> T.Any:  #357 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_extension)  #341 (line in Coconut source)
+
+
+@_coconut_tco  #356 (line in Coconut source)
+def splitExtension(path: Path[T.Any, File]) -> T.Any:  #356 (line in Coconut source)
     """
     splitExtension :: MonadThrow m => Path b File -> m (Path b File, String)
     -- the last extension, with its dot; it's always addExtension's inverse
-    """  #361 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(_split_extension(path))  #362 (line in Coconut source)
+    """  #360 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(_split_extension(path))  #361 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitExtension)  #357 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitExtension)  #356 (line in Coconut source)
 
 
-@_coconut_tco  #365 (line in Coconut source)
-def fileExtension(path: Path[T.Any, File]) -> T.Any:  #365 (line in Coconut source)
-    """fileExtension :: MonadThrow m => Path b File -> m String"""  #366 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(_split_extension(path).__fmap__(_coconut.operator.itemgetter((1))))  #367 (line in Coconut source)
+@_coconut_tco  #364 (line in Coconut source)
+def fileExtension(path: Path[T.Any, File]) -> T.Any:  #364 (line in Coconut source)
+    """fileExtension :: MonadThrow m => Path b File -> m String"""  #365 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(_split_extension(path).__fmap__(_coconut.operator.itemgetter((1))))  #366 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fileExtension)  #365 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fileExtension)  #364 (line in Coconut source)
 
 
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #370 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #369 (line in Coconut source)
 
-@_coconut_tco  #371 (line in Coconut source)
-def _with_extension(extension: str, path: Path[_coconut_typevar_B_4, File]) -> _Result[Path[_coconut_typevar_B_4, File]]:  #370 (line in Coconut source)
-    core = extension[1:].rstrip(".")  #371 (line in Coconut source)
-    valid = (  #372 (line in Coconut source)
-        extension.startswith(".")  #373 (line in Coconut source)
-        and core  #374 (line in Coconut source)
-        and "." not in core  #375 (line in Coconut source)
-        and not any(map(F.isPathSeparator, extension))  #376 (line in Coconut source)
-        and (isinstance)(_rel_file(extension), Right))  #377 (line in Coconut source)
-    if valid:  #381 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(Path(path.path + extension))  #380 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(InvalidExtension(extension))  #382 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_extension)  #370 (line in Coconut source)
+@_coconut_tco  #370 (line in Coconut source)
+def _with_extension(extension: str, path: Path[_coconut_typevar_B_4, File]) -> _Result[Path[_coconut_typevar_B_4, File]]:  #369 (line in Coconut source)
+    core = extension[1:].rstrip(".")  #370 (line in Coconut source)
+    valid = (  #371 (line in Coconut source)
+        extension.startswith(".")  #372 (line in Coconut source)
+        and core  #373 (line in Coconut source)
+        and "." not in core  #374 (line in Coconut source)
+        and not any(map(F.isPathSeparator, extension))  #375 (line in Coconut source)
+        and (isinstance)(_rel_file(extension), Right))  #376 (line in Coconut source)
+    if valid:  #380 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(Path(path.path + extension))  #379 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(InvalidExtension(extension))  #381 (line in Coconut source)
 
 
-@_coconut_tco  #386 (line in Coconut source)
-def addExtension(extension: str, path: Path[T.Any, File]) -> T.Any:  #386 (line in Coconut source)
-    """addExtension :: MonadThrow m => String -> Path b File -> m (Path b File) -- addExtension(".gz", path)"""  #387 (line in Coconut source)
-    return _coconut_tail_call_of(_throwing)(_with_extension(extension, path))  #388 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_extension)  #369 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addExtension)  #386 (line in Coconut source)
+@_coconut_tco  #385 (line in Coconut source)
+def addExtension(extension: str, path: Path[T.Any, File]) -> T.Any:  #385 (line in Coconut source)
+    """addExtension :: MonadThrow m => String -> Path b File -> m (Path b File) -- addExtension(".gz", path)"""  #386 (line in Coconut source)
+    return _coconut_tail_call_of(_throwing)(_with_extension(extension, path))  #387 (line in Coconut source)
 
 
-@_coconut_tco  #391 (line in Coconut source)
-def replaceExtension(extension: str, path: Path[T.Any, File]) -> T.Any:  #391 (line in Coconut source)
-    """replaceExtension :: MonadThrow m => String -> Path b File -> m (Path b File) -- or adds one if there isn't any"""  #392 (line in Coconut source)
-    return _coconut_tail_call_of(addExtension)(extension, either(const(path), _coconut.operator.itemgetter((0)), _split_extension(path)))  #393 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addExtension)  #385 (line in Coconut source)
+
+
+@_coconut_tco  #390 (line in Coconut source)
+def replaceExtension(extension: str, path: Path[T.Any, File]) -> T.Any:  #390 (line in Coconut source)
+    """replaceExtension :: MonadThrow m => String -> Path b File -> m (Path b File) -- or adds one if there isn't any"""  #391 (line in Coconut source)
+    return _coconut_tail_call_of(addExtension)(extension, either(const(path), _coconut.operator.itemgetter((0)), _split_extension(path)))  #392 (line in Coconut source)
 
 
 # Either kind:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replaceExtension)  #391 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replaceExtension)  #390 (line in Coconut source)
 
 
-_coconut_typevar_T__5 = _coconut.typing.TypeVar("_coconut_typevar_T__5", infer_variance=True)  #399 (line in Coconut source)
-if TYPE_CHECKING: _coconut_union_type_SomeBase: 'SomeBase[_coconut.typing.Any]'  #399 (line in Coconut source)
-class _coconut_union_SomeBase(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_T__5]):  #399 (line in Coconut source)
-    """data SomeBase t = Abs (Path Abs t) | Rel (Path Rel t) -- SomeAbs and SomeRel here"""  #400 (line in Coconut source)
-    __slots__ = ()  #399 (line in Coconut source)
-    if TYPE_CHECKING:  #399 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_SomeBase[_coconut.typing.Any]], ...]]'  #399 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_SomeBase[_coconut.typing.Any]]]'  #399 (line in Coconut source)
-    else:  #399 (line in Coconut source)
-        _coconut_union_variants = ('SomeAbs', 'SomeRel')  #399 (line in Coconut source)
+_coconut_typevar_T__5 = _coconut.typing.TypeVar("_coconut_typevar_T__5", infer_variance=True)  #398 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_SomeBase: 'SomeBase[_coconut.typing.Any]'  #398 (line in Coconut source)
+class _coconut_union_SomeBase(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_T__5]):  #398 (line in Coconut source)
+    """data SomeBase t = Abs (Path Abs t) | Rel (Path Rel t) -- SomeAbs and SomeRel here"""  #399 (line in Coconut source)
+    __slots__ = ()  #398 (line in Coconut source)
+    if TYPE_CHECKING:  #398 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_SomeBase[_coconut.typing.Any]], ...]]'  #398 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_SomeBase[_coconut.typing.Any]]]'  #398 (line in Coconut source)
+    else:  #398 (line in Coconut source)
+        _coconut_union_variants = ('SomeAbs', 'SomeRel')  #398 (line in Coconut source)
 
-    def __fspath__(self: _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #404 (line in Coconut source)
-        return str(self.path)  #404 (line in Coconut source)
-
-
-    def __str__(self: _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #406 (line in Coconut source)
-        return str(self.path)  #406 (line in Coconut source)
+    def __fspath__(self: _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #403 (line in Coconut source)
+        return str(self.path)  #403 (line in Coconut source)
 
 
-    @_coconut_tco  #408 (line in Coconut source)
-    def __show__(self: _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #408 (line in Coconut source)
-        return _coconut_tail_call_of(show)(self.path)  #408 (line in Coconut source)
+    def __str__(self: _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #405 (line in Coconut source)
+        return str(self.path)  #405 (line in Coconut source)
 
 
-    def __toJSONKey__(self: _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #410 (line in Coconut source)
-        return str(self)  #410 (line in Coconut source)
+    @_coconut_tco  #407 (line in Coconut source)
+    def __show__(self: _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #407 (line in Coconut source)
+        return _coconut_tail_call_of(show)(self.path)  #407 (line in Coconut source)
 
 
-    @_coconut_tco  #412 (line in Coconut source)
-    def __toJSON__(self: _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #412 (line in Coconut source)
-        return _coconut_tail_call_of(self.path.__toJSON__)()  #412 (line in Coconut source)
+    def __toJSONKey__(self: _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #409 (line in Coconut source)
+        return str(self)  #409 (line in Coconut source)
+
+
+    @_coconut_tco  #411 (line in Coconut source)
+    def __toJSON__(self: _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #411 (line in Coconut source)
+        return _coconut_tail_call_of(self.path.__toJSON__)()  #411 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #399 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_union_SomeBase = _coconut.class_named(_coconut_py_str('SomeBase'))(_coconut_union_SomeBase)  #399 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #398 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_SomeBase = _coconut.class_named(_coconut_py_str('SomeBase'))(_coconut_union_SomeBase)  #398 (line in Coconut source)
+if TYPE_CHECKING:  #400 (line in Coconut source)
+    class _coconut_data_fields_SomeAbs(_coconut.typing.Tuple['Path[Abs, _coconut_typevar_T__5]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_T__5]):  #400 (line in Coconut source)
+        __match_args__ = ('path',)  #400 (line in Coconut source)
+        def __new__(cls, path: 'Path[Abs, _coconut_typevar_T__5]'):  #400 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #400 (line in Coconut source)
+        @_coconut.property  #400 (line in Coconut source)
+        def path(self) -> 'Path[Abs, _coconut_typevar_T__5]':  #400 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #400 (line in Coconut source)
+else:  #400 (line in Coconut source)
+    class _coconut_data_fields_SomeAbs(_coconut.NamedTuple("SomeAbs", [("path", 'Path[Abs, _coconut_typevar_T__5]')]), _coconut.typing.Generic[_coconut_typevar_T__5]):  #400 (line in Coconut source)
+        __slots__ = ()  #400 (line in Coconut source)
+class SomeAbs(_coconut_union_SomeBase[_coconut_typevar_T__5], _coconut_data_fields_SomeAbs[_coconut_typevar_T__5], _coconut.union_variant):  #400 (line in Coconut source)
+    __slots__ = ()  #400 (line in Coconut source)
+    _coconut_is_data = True  #400 (line in Coconut source)
+    __match_args__ = ('path',)  #400 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #400 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #400 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #400 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #400 (line in Coconut source)
+    def __eq__(self, other):  #400 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #400 (line in Coconut source)
+    def __hash__(self):  #400 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #400 (line in Coconut source)
+    if not TYPE_CHECKING:  #400 (line in Coconut source)
+        path: Path[Abs, _coconut_typevar_T__5]  #400 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #400 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #400 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #400 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #400 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #400 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #400 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #400 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path',))  #400 (line in Coconut source)
 if TYPE_CHECKING:  #401 (line in Coconut source)
-    class _coconut_data_fields_SomeAbs(_coconut.typing.Tuple['Path[Abs, _coconut_typevar_T__5]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_T__5]):  #401 (line in Coconut source)
+    class _coconut_data_fields_SomeRel(_coconut.typing.Tuple['Path[Rel, _coconut_typevar_T__5]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_T__5]):  #401 (line in Coconut source)
         __match_args__ = ('path',)  #401 (line in Coconut source)
-        def __new__(cls, path: 'Path[Abs, _coconut_typevar_T__5]'):  #401 (line in Coconut source)
+        def __new__(cls, path: 'Path[Rel, _coconut_typevar_T__5]'):  #401 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #401 (line in Coconut source)
         @_coconut.property  #401 (line in Coconut source)
-        def path(self) -> 'Path[Abs, _coconut_typevar_T__5]':  #401 (line in Coconut source)
+        def path(self) -> 'Path[Rel, _coconut_typevar_T__5]':  #401 (line in Coconut source)
             raise _coconut.NotImplementedError()  #401 (line in Coconut source)
 else:  #401 (line in Coconut source)
-    class _coconut_data_fields_SomeAbs(_coconut.NamedTuple("SomeAbs", [("path", 'Path[Abs, _coconut_typevar_T__5]')]), _coconut.typing.Generic[_coconut_typevar_T__5]):  #401 (line in Coconut source)
+    class _coconut_data_fields_SomeRel(_coconut.NamedTuple("SomeRel", [("path", 'Path[Rel, _coconut_typevar_T__5]')]), _coconut.typing.Generic[_coconut_typevar_T__5]):  #401 (line in Coconut source)
         __slots__ = ()  #401 (line in Coconut source)
-class SomeAbs(_coconut_union_SomeBase[_coconut_typevar_T__5], _coconut_data_fields_SomeAbs[_coconut_typevar_T__5], _coconut.union_variant):  #401 (line in Coconut source)
+class SomeRel(_coconut_union_SomeBase[_coconut_typevar_T__5], _coconut_data_fields_SomeRel[_coconut_typevar_T__5], _coconut.union_variant):  #401 (line in Coconut source)
     __slots__ = ()  #401 (line in Coconut source)
     _coconut_is_data = True  #401 (line in Coconut source)
     __match_args__ = ('path',)  #401 (line in Coconut source)
@@ -810,7 +842,7 @@ class SomeAbs(_coconut_union_SomeBase[_coconut_typevar_T__5], _coconut_data_fiel
     def __hash__(self):  #401 (line in Coconut source)
         return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #401 (line in Coconut source)
     if not TYPE_CHECKING:  #401 (line in Coconut source)
-        path: Path[Abs, _coconut_typevar_T__5]  #401 (line in Coconut source)
+        path: Path[Rel, _coconut_typevar_T__5]  #401 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #401 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #401 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #401 (line in Coconut source)
@@ -819,243 +851,214 @@ class SomeAbs(_coconut_union_SomeBase[_coconut_typevar_T__5], _coconut_data_fiel
         if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #401 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #401 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path',))  #401 (line in Coconut source)
-if TYPE_CHECKING:  #402 (line in Coconut source)
-    class _coconut_data_fields_SomeRel(_coconut.typing.Tuple['Path[Rel, _coconut_typevar_T__5]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_T__5]):  #402 (line in Coconut source)
-        __match_args__ = ('path',)  #402 (line in Coconut source)
-        def __new__(cls, path: 'Path[Rel, _coconut_typevar_T__5]'):  #402 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #402 (line in Coconut source)
-        @_coconut.property  #402 (line in Coconut source)
-        def path(self) -> 'Path[Rel, _coconut_typevar_T__5]':  #402 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #402 (line in Coconut source)
-else:  #402 (line in Coconut source)
-    class _coconut_data_fields_SomeRel(_coconut.NamedTuple("SomeRel", [("path", 'Path[Rel, _coconut_typevar_T__5]')]), _coconut.typing.Generic[_coconut_typevar_T__5]):  #402 (line in Coconut source)
-        __slots__ = ()  #402 (line in Coconut source)
-class SomeRel(_coconut_union_SomeBase[_coconut_typevar_T__5], _coconut_data_fields_SomeRel[_coconut_typevar_T__5], _coconut.union_variant):  #402 (line in Coconut source)
-    __slots__ = ()  #402 (line in Coconut source)
-    _coconut_is_data = True  #402 (line in Coconut source)
-    __match_args__ = ('path',)  #402 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #402 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #402 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #402 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #402 (line in Coconut source)
-    def __eq__(self, other):  #402 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #402 (line in Coconut source)
-    def __hash__(self):  #402 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #402 (line in Coconut source)
-    if not TYPE_CHECKING:  #402 (line in Coconut source)
-        path: Path[Rel, _coconut_typevar_T__5]  #402 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #402 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #402 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #402 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #402 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #402 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (path,) = _coconut.data_field_getters(1)  #402 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #402 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('path',))  #402 (line in Coconut source)
-if TYPE_CHECKING:  #399 (line in Coconut source)
-    SomeBase = _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]  #399 (line in Coconut source)
-else:  #399 (line in Coconut source)
-    _coconut_union_SomeBase.__union_variants__ = (SomeAbs, SomeRel)  #399 (line in Coconut source)
-    _coconut_union_SomeBase.__union__ = _coconut_union_SomeBase  #399 (line in Coconut source)
-    SomeBase = _coconut_union_SomeBase  #399 (line in Coconut source)
+if TYPE_CHECKING:  #398 (line in Coconut source)
+    SomeBase: _coconut.typing.TypeAlias = _coconut.typing.Union[SomeAbs[_coconut_typevar_T__5], SomeRel[_coconut_typevar_T__5]]  #398 (line in Coconut source)
+else:  #398 (line in Coconut source)
+    _coconut_union_SomeBase.__union_variants__ = (SomeAbs, SomeRel)  #398 (line in Coconut source)
+    _coconut_union_SomeBase.__union__ = _coconut_union_SomeBase  #398 (line in Coconut source)
+    SomeBase = _coconut_union_SomeBase  #398 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #415 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #414 (line in Coconut source)
 
-@_coconut_tco  #416 (line in Coconut source)
-def prjSomeBase(func: _coconut.typing.Callable[[Path[T.Any, T.Any]], _coconut_typevar_A_1], path: SomeBase[T.Any]) -> _coconut_typevar_A_1:  #415 (line in Coconut source)
-    """prjSomeBase :: (forall b. Path b t -> a) -> SomeBase t -> a"""  #416 (line in Coconut source)
-    return _coconut_tail_call_of(func)(path.path)  #417 (line in Coconut source)
+@_coconut_tco  #415 (line in Coconut source)
+def prjSomeBase(func: _coconut.typing.Callable[[Path[T.Any, T.Any]], _coconut_typevar_A_1], path: SomeBase[T.Any]) -> _coconut_typevar_A_1:  #414 (line in Coconut source)
+    """prjSomeBase :: (forall b. Path b t -> a) -> SomeBase t -> a"""  #415 (line in Coconut source)
+    return _coconut_tail_call_of(func)(path.path)  #416 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prjSomeBase)  #415 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prjSomeBase)  #414 (line in Coconut source)
 
 
-def mapSomeBase(  #420 (line in Coconut source)
-    func: _coconut.typing.Callable[[Path[T.Any, T.Any]], Path[T.Any, T.Any]],  #421 (line in Coconut source)
-    path: SomeBase[T.Any]  #422 (line in Coconut source)
-    ) -> SomeBase[T.Any]:  #423 (line in Coconut source)
-    """mapSomeBase :: (forall b. Path b t -> Path b t') -> SomeBase t -> SomeBase t'"""  #424 (line in Coconut source)
-    _coconut_case_match_to_1 = path  #425 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #426 (line in Coconut source)
-    if TYPE_CHECKING:  #426 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #426 (line in Coconut source)
-        _coconut_match_set_name_p = _coconut_sentinel  #426 (line in Coconut source)
-        p = _coconut_sentinel  #426 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, SomeAbs):  #426 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is SomeAbs and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, SomeAbs, 'SomeAbs', 1)  #426 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #426 (line in Coconut source)
-            _coconut_match_set_name_p = _coconut_match_temp_0[0]  #426 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #426 (line in Coconut source)
-    if _coconut_case_match_check_1:  #426 (line in Coconut source)
-        p = _coconut_match_set_name_p  #426 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #426 (line in Coconut source)
-        return SomeAbs(func(p))  #426 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #427 (line in Coconut source)
-        if TYPE_CHECKING:  #427 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #427 (line in Coconut source)
-            _coconut_match_set_name_p = _coconut_sentinel  #427 (line in Coconut source)
-            p = _coconut_sentinel  #427 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, SomeRel):  #427 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is SomeRel and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, SomeRel, 'SomeRel', 1)  #427 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #427 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_1[0]  #427 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #427 (line in Coconut source)
-        if _coconut_case_match_check_1:  #427 (line in Coconut source)
-            p = _coconut_match_set_name_p  #427 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #427 (line in Coconut source)
-            return SomeRel(func(p))  #427 (line in Coconut source)
+def mapSomeBase(  #419 (line in Coconut source)
+    func: _coconut.typing.Callable[[Path[T.Any, T.Any]], Path[T.Any, T.Any]],  #420 (line in Coconut source)
+    path: SomeBase[T.Any]  #421 (line in Coconut source)
+    ) -> SomeBase[T.Any]:  #422 (line in Coconut source)
+    """mapSomeBase :: (forall b. Path b t -> Path b t') -> SomeBase t -> SomeBase t'"""  #423 (line in Coconut source)
+    _coconut_case_match_to_1 = path  #424 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #425 (line in Coconut source)
+    if TYPE_CHECKING:  #425 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #425 (line in Coconut source)
+        _coconut_match_set_name_p = _coconut_sentinel  #425 (line in Coconut source)
+        p = _coconut_sentinel  #425 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, SomeAbs):  #425 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is SomeAbs and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, SomeAbs, 'SomeAbs', 1)  #425 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #425 (line in Coconut source)
+            _coconut_match_set_name_p = _coconut_match_temp_0[0]  #425 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #425 (line in Coconut source)
+    if _coconut_case_match_check_1:  #425 (line in Coconut source)
+        p = _coconut_match_set_name_p  #425 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #425 (line in Coconut source)
+        return SomeAbs(func(p))  #425 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #426 (line in Coconut source)
+        if TYPE_CHECKING:  #426 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #426 (line in Coconut source)
+            _coconut_match_set_name_p = _coconut_sentinel  #426 (line in Coconut source)
+            p = _coconut_sentinel  #426 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, SomeRel):  #426 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is SomeRel and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, SomeRel, 'SomeRel', 1)  #426 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #426 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_1[0]  #426 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #426 (line in Coconut source)
+        if _coconut_case_match_check_1:  #426 (line in Coconut source)
+            p = _coconut_match_set_name_p  #426 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #426 (line in Coconut source)
+            return SomeRel(func(p))  #426 (line in Coconut source)
 
 
-    if _coconut_case_match_check_1 is False:  #425 (line in Coconut source)
-        if TYPE_CHECKING:  #425 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #425 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, SomeAbs) or _coconut.isinstance(_coconut_case_match_to_1, SomeRel):  #425 (line in Coconut source)
-                _coconut.match_already_handled()  #425 (line in Coconut source)
-            else:  #425 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_1)  #425 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_1)  #425 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #424 (line in Coconut source)
+        if TYPE_CHECKING:  #424 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #424 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, SomeAbs) or _coconut.isinstance(_coconut_case_match_to_1, SomeRel):  #424 (line in Coconut source)
+                _coconut.match_already_handled()  #424 (line in Coconut source)
+            else:  #424 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_1)  #424 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_1)  #424 (line in Coconut source)
 
-    raise _coconut_MatchError('match path:', _coconut_case_match_to_1)  #425 (line in Coconut source)
+    raise _coconut_MatchError('match path:', _coconut_case_match_to_1)  #424 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapSomeBase)  #420 (line in Coconut source)
-
-
-@_coconut_tco  #430 (line in Coconut source)
-def _either_base(  #430 (line in Coconut source)
-    absolute: _Result[T.Any],  #431 (line in Coconut source)
-    relative: _Result[T.Any],  #432 (line in Coconut source)
-    problem: PathException  #433 (line in Coconut source)
-    ) -> T.Any:  #434 (line in Coconut source)
-    _coconut_case_match_to_2 = (absolute, relative)  #435 (line in Coconut source)
-    _coconut_case_match_check_2 = False  # type: _coconut.bool  #436 (line in Coconut source)
-    if TYPE_CHECKING:  #436 (line in Coconut source)
-        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #436 (line in Coconut source)
-        _coconut_match_set_name_path = _coconut_sentinel  #436 (line in Coconut source)
-        path = _coconut_sentinel  #436 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #436 (line in Coconut source)
-        _coconut_match_temp_2 = _coconut_case_match_to_2[0]  #436 (line in Coconut source)
-        if _coconut.isinstance(_coconut_match_temp_2, Right):  #436 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #436 (line in Coconut source)
-            if _coconut_match_temp_3 is not None:  #436 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_match_temp_3[0]  #436 (line in Coconut source)
-                _coconut_case_match_check_2 = True  #436 (line in Coconut source)
-    if _coconut_case_match_check_2:  #436 (line in Coconut source)
-        path = _coconut_match_set_name_path  #436 (line in Coconut source)
-    if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_2, _coconut.str_like_types)):  #436 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Right(path), _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #436 (line in Coconut source)
-    if _coconut_case_match_check_2 is True:  #436 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(SomeAbs(path))  #436 (line in Coconut source)
-    if _coconut_case_match_check_2 is False:  #437 (line in Coconut source)
-        if TYPE_CHECKING:  #437 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #437 (line in Coconut source)
-            _coconut_match_set_name_path = _coconut_sentinel  #437 (line in Coconut source)
-            path = _coconut_sentinel  #437 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #437 (line in Coconut source)
-            _coconut_match_temp_4 = _coconut_case_match_to_2[1]  #437 (line in Coconut source)
-            if _coconut.isinstance(_coconut_match_temp_4, Right):  #437 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Right, 'Right', 1)  # type: _coconut_matched_fields  #437 (line in Coconut source)
-                if _coconut_match_temp_5 is not None:  #437 (line in Coconut source)
-                    _coconut_match_set_name_path = _coconut_match_temp_5[0]  #437 (line in Coconut source)
-                    _coconut_case_match_check_2 = True  #437 (line in Coconut source)
-        if _coconut_case_match_check_2:  #437 (line in Coconut source)
-            path = _coconut_match_set_name_path  #437 (line in Coconut source)
-        if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_2, _coconut.str_like_types)):  #437 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, Right(path))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #437 (line in Coconut source)
-        if _coconut_case_match_check_2 is True:  #437 (line in Coconut source)
-            return _coconut_tail_call_of(pure)(SomeRel(path))  #437 (line in Coconut source)
-    return _coconut_tail_call_of(throwM)(problem)  #438 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapSomeBase)  #419 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_either_base)  #430 (line in Coconut source)
+@_coconut_tco  #429 (line in Coconut source)
+def _either_base(  #429 (line in Coconut source)
+    absolute: _Result[T.Any],  #430 (line in Coconut source)
+    relative: _Result[T.Any],  #431 (line in Coconut source)
+    problem: PathException  #432 (line in Coconut source)
+    ) -> T.Any:  #433 (line in Coconut source)
+    _coconut_case_match_to_2 = (absolute, relative)  #434 (line in Coconut source)
+    _coconut_case_match_check_2 = False  # type: _coconut.bool  #435 (line in Coconut source)
+    if TYPE_CHECKING:  #435 (line in Coconut source)
+        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #435 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_2,)))  #435 (line in Coconut source)
+        _coconut_match_set_name_path = _coconut_sentinel  #435 (line in Coconut source)
+        path = _coconut_sentinel  #435 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #435 (line in Coconut source)
+        _coconut_match_temp_2 = _coconut_case_match_to_2[0]  #435 (line in Coconut source)
+        if _coconut.isinstance(_coconut_match_temp_2, Right):  #435 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #435 (line in Coconut source)
+            if _coconut_match_temp_3 is not None:  #435 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut_match_temp_3[0]  #435 (line in Coconut source)
+                _coconut_case_match_check_2 = True  #435 (line in Coconut source)
+    if _coconut_case_match_check_2:  #435 (line in Coconut source)
+        path = _coconut_match_set_name_path  #435 (line in Coconut source)
+    if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_2, _coconut.str_like_types)):  #435 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Right(path), _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #435 (line in Coconut source)
+    if _coconut_case_match_check_2 is True:  #435 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(SomeAbs(path))  #435 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #436 (line in Coconut source)
+        if TYPE_CHECKING:  #436 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #436 (line in Coconut source)
+            assert not _coconut.isinstance(_coconut_case_match_to_2[0], _coconut.unhandled_data_type(Right, 1)[0] or Right)  #436 (line in Coconut source)
+            _coconut_case_match_to_2 = (_coconut_case_match_to_2[0], _coconut_case_match_to_2[1])  #436 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_2,)))  #436 (line in Coconut source)
+            _coconut_match_set_name_path = _coconut_sentinel  #436 (line in Coconut source)
+            path = _coconut_sentinel  #436 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_2) == 2):  #436 (line in Coconut source)
+            _coconut_match_temp_4 = _coconut_case_match_to_2[1]  #436 (line in Coconut source)
+            if _coconut.isinstance(_coconut_match_temp_4, Right):  #436 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Right, 'Right', 1)  # type: _coconut_matched_fields  #436 (line in Coconut source)
+                if _coconut_match_temp_5 is not None:  #436 (line in Coconut source)
+                    _coconut_match_set_name_path = _coconut_match_temp_5[0]  #436 (line in Coconut source)
+                    _coconut_case_match_check_2 = True  #436 (line in Coconut source)
+        if _coconut_case_match_check_2:  #436 (line in Coconut source)
+            path = _coconut_match_set_name_path  #436 (line in Coconut source)
+        if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_2, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_2, _coconut.str_like_types)):  #436 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (_, Right(path))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #436 (line in Coconut source)
+        if _coconut_case_match_check_2 is True:  #436 (line in Coconut source)
+            return _coconut_tail_call_of(pure)(SomeRel(path))  #436 (line in Coconut source)
+    return _coconut_tail_call_of(throwM)(problem)  #437 (line in Coconut source)
 
 
-@_coconut_tco  #441 (line in Coconut source)
-def parseSomeDir(path: str) -> T.Any:  #441 (line in Coconut source)
-    """parseSomeDir :: MonadThrow m => FilePath -> m (SomeBase Dir)"""  #442 (line in Coconut source)
-    return _coconut_tail_call_of(_either_base)(_abs_dir(path), _rel_dir(path), InvalidDir(path))  #443 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_either_base)  #429 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseSomeDir)  #441 (line in Coconut source)
+@_coconut_tco  #440 (line in Coconut source)
+def parseSomeDir(path: str) -> T.Any:  #440 (line in Coconut source)
+    """parseSomeDir :: MonadThrow m => FilePath -> m (SomeBase Dir)"""  #441 (line in Coconut source)
+    return _coconut_tail_call_of(_either_base)(_abs_dir(path), _rel_dir(path), InvalidDir(path))  #442 (line in Coconut source)
 
 
-@_coconut_tco  #446 (line in Coconut source)
-def parseSomeFile(path: str) -> T.Any:  #446 (line in Coconut source)
-    """parseSomeFile :: MonadThrow m => FilePath -> m (SomeBase File)"""  #447 (line in Coconut source)
-    return _coconut_tail_call_of(_either_base)(_abs_file(path), _rel_file(path), InvalidFile(path))  #448 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseSomeDir)  #440 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseSomeFile)  #446 (line in Coconut source)
+@_coconut_tco  #445 (line in Coconut source)
+def parseSomeFile(path: str) -> T.Any:  #445 (line in Coconut source)
+    """parseSomeFile :: MonadThrow m => FilePath -> m (SomeBase File)"""  #446 (line in Coconut source)
+    return _coconut_tail_call_of(_either_base)(_abs_file(path), _rel_file(path), InvalidFile(path))  #447 (line in Coconut source)
 
 
-def fromSomeDir(path: SomeBase[Dir]) -> str:  #451 (line in Coconut source)
-    """fromSomeDir :: SomeBase Dir -> FilePath"""  #452 (line in Coconut source)
-    return str(path)  #453 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseSomeFile)  #445 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSomeDir)  #451 (line in Coconut source)
+def fromSomeDir(path: SomeBase[Dir]) -> str:  #450 (line in Coconut source)
+    """fromSomeDir :: SomeBase Dir -> FilePath"""  #451 (line in Coconut source)
+    return str(path)  #452 (line in Coconut source)
 
 
-def fromSomeFile(path: SomeBase[File]) -> str:  #456 (line in Coconut source)
-    """fromSomeFile :: SomeBase File -> FilePath"""  #457 (line in Coconut source)
-    return str(path)  #458 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSomeDir)  #450 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSomeFile)  #456 (line in Coconut source)
+def fromSomeFile(path: SomeBase[File]) -> str:  #455 (line in Coconut source)
+    """fromSomeFile :: SomeBase File -> FilePath"""  #456 (line in Coconut source)
+    return str(path)  #457 (line in Coconut source)
 
 
-__all__ = [  #461 (line in Coconut source)
-    "Path",  #462 (line in Coconut source)
-    "Abs",  #463 (line in Coconut source)
-    "Rel",  #464 (line in Coconut source)
-    "File",  #465 (line in Coconut source)
-    "Dir",  #466 (line in Coconut source)
-    "PathException",  #467 (line in Coconut source)
-    "InvalidAbsDir",  #468 (line in Coconut source)
-    "InvalidRelDir",  #469 (line in Coconut source)
-    "InvalidAbsFile",  #470 (line in Coconut source)
-    "InvalidRelFile",  #471 (line in Coconut source)
-    "InvalidFile",  #472 (line in Coconut source)
-    "InvalidDir",  #473 (line in Coconut source)
-    "NotAProperPrefix",  #474 (line in Coconut source)
-    "HasNoExtension",  #475 (line in Coconut source)
-    "InvalidExtension",  #476 (line in Coconut source)
-    "parseAbsDir",  #477 (line in Coconut source)
-    "parseRelDir",  #478 (line in Coconut source)
-    "parseAbsFile",  #479 (line in Coconut source)
-    "parseRelFile",  #480 (line in Coconut source)
-    "absdir",  #481 (line in Coconut source)
-    "reldir",  #482 (line in Coconut source)
-    "absfile",  #483 (line in Coconut source)
-    "relfile",  #484 (line in Coconut source)
-    "mkAbsDir",  #485 (line in Coconut source)
-    "mkRelDir",  #486 (line in Coconut source)
-    "mkAbsFile",  #487 (line in Coconut source)
-    "mkRelFile",  #488 (line in Coconut source)
-    "toFilePath",  #489 (line in Coconut source)
-    "fromAbsDir",  #490 (line in Coconut source)
-    "fromRelDir",  #491 (line in Coconut source)
-    "fromAbsFile",  #492 (line in Coconut source)
-    "fromRelFile",  #493 (line in Coconut source)
-    "stripProperPrefix",  #494 (line in Coconut source)
-    "isProperPrefixOf",  #495 (line in Coconut source)
-    "replaceProperPrefix",  #496 (line in Coconut source)
-    "parent",  #497 (line in Coconut source)
-    "splitDrive",  #498 (line in Coconut source)
-    "takeDrive",  #499 (line in Coconut source)
-    "dropDrive",  #500 (line in Coconut source)
-    "isDrive",  #501 (line in Coconut source)
-    "filename",  #502 (line in Coconut source)
-    "dirname",  #503 (line in Coconut source)
-    "splitExtension",  #504 (line in Coconut source)
-    "fileExtension",  #505 (line in Coconut source)
-    "addExtension",  #506 (line in Coconut source)
-    "replaceExtension",  #507 (line in Coconut source)
-    "SomeBase",  #508 (line in Coconut source)
-    "prjSomeBase",  #509 (line in Coconut source)
-    "mapSomeBase",  #510 (line in Coconut source)
-    "parseSomeDir",  #511 (line in Coconut source)
-    "parseSomeFile",  #512 (line in Coconut source)
-    "fromSomeDir",  #513 (line in Coconut source)
-    "fromSomeFile",  #514 (line in Coconut source)
-    "SomeAbs",  #515 (line in Coconut source)
-    "SomeRel", "_coconut_op_U3c_U2f_U3e"]  #516 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSomeFile)  #455 (line in Coconut source)
+
+
+__all__ = [  #460 (line in Coconut source)
+    "Path",  #461 (line in Coconut source)
+    "Abs",  #462 (line in Coconut source)
+    "Rel",  #463 (line in Coconut source)
+    "File",  #464 (line in Coconut source)
+    "Dir",  #465 (line in Coconut source)
+    "PathException",  #466 (line in Coconut source)
+    "InvalidAbsDir",  #467 (line in Coconut source)
+    "InvalidRelDir",  #468 (line in Coconut source)
+    "InvalidAbsFile",  #469 (line in Coconut source)
+    "InvalidRelFile",  #470 (line in Coconut source)
+    "InvalidFile",  #471 (line in Coconut source)
+    "InvalidDir",  #472 (line in Coconut source)
+    "NotAProperPrefix",  #473 (line in Coconut source)
+    "HasNoExtension",  #474 (line in Coconut source)
+    "InvalidExtension",  #475 (line in Coconut source)
+    "parseAbsDir",  #476 (line in Coconut source)
+    "parseRelDir",  #477 (line in Coconut source)
+    "parseAbsFile",  #478 (line in Coconut source)
+    "parseRelFile",  #479 (line in Coconut source)
+    "absdir",  #480 (line in Coconut source)
+    "reldir",  #481 (line in Coconut source)
+    "absfile",  #482 (line in Coconut source)
+    "relfile",  #483 (line in Coconut source)
+    "mkAbsDir",  #484 (line in Coconut source)
+    "mkRelDir",  #485 (line in Coconut source)
+    "mkAbsFile",  #486 (line in Coconut source)
+    "mkRelFile",  #487 (line in Coconut source)
+    "toFilePath",  #488 (line in Coconut source)
+    "fromAbsDir",  #489 (line in Coconut source)
+    "fromRelDir",  #490 (line in Coconut source)
+    "fromAbsFile",  #491 (line in Coconut source)
+    "fromRelFile",  #492 (line in Coconut source)
+    "stripProperPrefix",  #493 (line in Coconut source)
+    "isProperPrefixOf",  #494 (line in Coconut source)
+    "replaceProperPrefix",  #495 (line in Coconut source)
+    "parent",  #496 (line in Coconut source)
+    "splitDrive",  #497 (line in Coconut source)
+    "takeDrive",  #498 (line in Coconut source)
+    "dropDrive",  #499 (line in Coconut source)
+    "isDrive",  #500 (line in Coconut source)
+    "filename",  #501 (line in Coconut source)
+    "dirname",  #502 (line in Coconut source)
+    "splitExtension",  #503 (line in Coconut source)
+    "fileExtension",  #504 (line in Coconut source)
+    "addExtension",  #505 (line in Coconut source)
+    "replaceExtension",  #506 (line in Coconut source)
+    "SomeBase",  #507 (line in Coconut source)
+    "prjSomeBase",  #508 (line in Coconut source)
+    "mapSomeBase",  #509 (line in Coconut source)
+    "parseSomeDir",  #510 (line in Coconut source)
+    "parseSomeFile",  #511 (line in Coconut source)
+    "fromSomeDir",  #512 (line in Coconut source)
+    "fromSomeFile",  #513 (line in Coconut source)
+    "SomeAbs",  #514 (line in Coconut source)
+    "SomeRel", "_coconut_op_U3c_U2f_U3e"]  #515 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2f7e191d
+# __coconut_hash__ = 0xfd4173a7
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../prelude-source/tests/test_ordered_containers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,10 +55,10 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 if TYPE_CHECKING:
-    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -317,18 +317,17 @@ def test_sorted_lists_can_go_on_forever():  #215 (line in Coconut source)
 
 def test_sorted_list_laws():  #227 (line in Coconut source)
     def sorts(xs: T.List[int], ys: T.List[int], x: int) -> bool:  #228 (line in Coconut source)
-        _coconut_where_sorted_xs_0 = SL.toSortedList(xs)  #235 (line in Coconut source)
+        _coconut_where_sorted_xs_0 = SL.toSortedList(xs)  #234 (line in Coconut source)
 
-        return (  #229 (line in Coconut source)
-            toList((_coconut_op_U3c_U3e)(_coconut_where_sorted_xs_0, SL.toSortedList(ys))) == sorted([*xs, *ys])  #230 (line in Coconut source)
-            and toList(SL.insert(x, _coconut_where_sorted_xs_0)) == sorted([*xs, x])  #231 (line in Coconut source)
-            and SL.delete(x, SL.insert(x, _coconut_where_sorted_xs_0)) ==  #232 (line in Coconut source)
-            _coconut_where_sorted_xs_0 and SL.elemOrd(x, _coconut_where_sorted_xs_0) == (x in xs))  #233 (line in Coconut source)
+        return (toList((_coconut_op_U3c_U3e)(_coconut_where_sorted_xs_0, SL.toSortedList(ys))) == sorted([*xs, *ys])  #229 (line in Coconut source)
+            and toList(SL.insert(x, _coconut_where_sorted_xs_0)) == sorted([*xs, x])  #230 (line in Coconut source)
+            and SL.delete(x, SL.insert(x, _coconut_where_sorted_xs_0)) ==  #231 (line in Coconut source)
+            _coconut_where_sorted_xs_0 and SL.elemOrd(x, _coconut_where_sorted_xs_0) == (x in xs))  #232 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(sorts, None, lambda: {"T": lambda: T, "int": lambda: int, "bool": lambda: bool})  #228 (line in Coconut source)
 
 
-    assert isSuccess(unIO(quickCheckResult(sorts)))  #237 (line in Coconut source)
+    assert isSuccess(unIO(quickCheckResult(sorts)))  #236 (line in Coconut source)
 
 
 # Text.EditDistance:
@@ -336,138 +335,138 @@ def test_sorted_list_laws():  #227 (line in Coconut source)
 
 #: like the default, but not known to be, so that the other algorithm is used
 
-all_ones = EditCosts(VariableCost(const(1)))  #244 (line in Coconut source)
+all_ones = EditCosts(VariableCost(const(1)))  #243 (line in Coconut source)
 
 
-def test_edit_distance():  #247 (line in Coconut source)
-    assert levenshteinDistance(defaultEditCosts, "witch", "kitsch") == 2  #248 (line in Coconut source)
-    assert levenshteinDistance(defaultEditCosts, "teh", "the") == 2  #249 (line in Coconut source)
-    assert restrictedDamerauLevenshteinDistance(defaultEditCosts, "teh", "the") == 1  #250 (line in Coconut source)
-    def _coconut_lambda_0(c: str):  #251 (line in Coconut source)
-        return 1 if c in "aeiou" else 5  #251 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"str": lambda: str})  #251 (line in Coconut source)
-
-
-
-    vowels = VariableCost(_coconut_lambda_0)  #251 (line in Coconut source)
-    assert levenshteinDistance(  #252 (line in Coconut source)
-        defaultEditCosts._replace(deletionCosts=vowels), "queue", "q"  #253 (line in Coconut source)
-        ) == 4  #254 (line in Coconut source)
-    if TYPE_CHECKING:  #255 (line in Coconut source)
-        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(9) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #255 (line in Coconut source)
-    else:  #255 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #255 (line in Coconut source)
-        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #255 (line in Coconut source)
-            if TYPE_CHECKING:  #255 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #255 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_sentinel  #255 (line in Coconut source)
-                x = _coconut_sentinel  #255 (line in Coconut source)
-                y = _coconut_sentinel  #255 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #255 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #255 (line in Coconut source)
-            if not (_coconut_match_args_len == 1):  #255 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #255 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_args[0]  #255 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #255 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #255 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_match_temp_0[0]  #255 (line in Coconut source)
-            _coconut_match_set_name_y = _coconut_match_temp_0[1]  #255 (line in Coconut source)
-            if _coconut_match_kwargs:  #255 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #255 (line in Coconut source)
-            x = _coconut_match_set_name_x  #255 (line in Coconut source)
-            y = _coconut_match_set_name_y  #255 (line in Coconut source)
-            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #255 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #255 (line in Coconut source)
-            return 9  #255 (line in Coconut source)
-
-    dear = defaultEditCosts._replace(substitutionCosts=VariableCost(((lambda _coconut_lambda_arg_0: ([(9) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)))  #255 (line in Coconut source)
-    assert levenshteinDistance(dear, "abc", "axc") == 2  #256 (line in Coconut source)
+def test_edit_distance():  #246 (line in Coconut source)
+    assert levenshteinDistance(defaultEditCosts, "witch", "kitsch") == 2  #247 (line in Coconut source)
+    assert levenshteinDistance(defaultEditCosts, "teh", "the") == 2  #248 (line in Coconut source)
+    assert restrictedDamerauLevenshteinDistance(defaultEditCosts, "teh", "the") == 1  #249 (line in Coconut source)
+    def _coconut_lambda_0(c: str):  #250 (line in Coconut source)
+        return 1 if c in "aeiou" else 5  #250 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"str": lambda: str})  #250 (line in Coconut source)
 
 
 
-def test_both_algorithms_agree():  #259 (line in Coconut source)
-    strs = ["".join(cs) for n in range(5) for cs in itertools.product("abc", repeat=n)][  #260 (line in Coconut source)
-        ::3]  #261 (line in Coconut source)
-    pairs = [*itertools.product(strs, repeat=2),]  #263 (line in Coconut source)
-    plain = [levenshtein(a, b) for a, b in pairs]  #264 (line in Coconut source)
-    swapping = [damerauLevenshtein(a, b) for a, b in pairs]  #265 (line in Coconut source)
-    assert [levenshteinDistance(defaultEditCosts, a, b) for a, b in pairs] == plain  #266 (line in Coconut source)
-    assert [levenshteinDistance(all_ones, a, b) for a, b in pairs] == plain  #267 (line in Coconut source)
-    assert (  #268 (line in Coconut source)
-        [restrictedDamerauLevenshteinDistance(defaultEditCosts, a, b) for a, b in pairs]  #269 (line in Coconut source)
-        == swapping)  #270 (line in Coconut source)
-    assert (  #272 (line in Coconut source)
-        [restrictedDamerauLevenshteinDistance(all_ones, a, b) for a, b in pairs]  #273 (line in Coconut source)
-        == swapping)  #274 (line in Coconut source)
+    vowels = VariableCost(_coconut_lambda_0)  #250 (line in Coconut source)
+    assert levenshteinDistance(  #251 (line in Coconut source)
+        defaultEditCosts._replace(deletionCosts=vowels), "queue", "q"  #252 (line in Coconut source)
+        ) == 4  #253 (line in Coconut source)
+    if TYPE_CHECKING:  #254 (line in Coconut source)
+        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(9) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #254 (line in Coconut source)
+    else:  #254 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #254 (line in Coconut source)
+        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #254 (line in Coconut source)
+            if TYPE_CHECKING:  #254 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #254 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_sentinel  #254 (line in Coconut source)
+                x = _coconut_sentinel  #254 (line in Coconut source)
+                y = _coconut_sentinel  #254 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #254 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #254 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #254 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #254 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #254 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #254 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #254 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_match_temp_0[0]  #254 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_match_temp_0[1]  #254 (line in Coconut source)
+            if _coconut_match_kwargs:  #254 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, y))', _coconut_match_args, _coconut_match_kwargs)  #254 (line in Coconut source)
+            x = _coconut_match_set_name_x  #254 (line in Coconut source)
+            y = _coconut_match_set_name_y  #254 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #254 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #254 (line in Coconut source)
+            return 9  #254 (line in Coconut source)
+
+    dear = defaultEditCosts._replace(substitutionCosts=VariableCost(((lambda _coconut_lambda_arg_0: ([(9) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)))  #254 (line in Coconut source)
+    assert levenshteinDistance(dear, "abc", "axc") == 2  #255 (line in Coconut source)
+
+
+
+def test_both_algorithms_agree():  #258 (line in Coconut source)
+    strs = ["".join(cs) for n in range(5) for cs in itertools.product("abc", repeat=n)][  #259 (line in Coconut source)
+        ::3]  #260 (line in Coconut source)
+    pairs = [*itertools.product(strs, repeat=2),]  #262 (line in Coconut source)
+    plain = [levenshtein(a, b) for a, b in pairs]  #263 (line in Coconut source)
+    swapping = [damerauLevenshtein(a, b) for a, b in pairs]  #264 (line in Coconut source)
+    assert [levenshteinDistance(defaultEditCosts, a, b) for a, b in pairs] == plain  #265 (line in Coconut source)
+    assert [levenshteinDistance(all_ones, a, b) for a, b in pairs] == plain  #266 (line in Coconut source)
+    assert (  #267 (line in Coconut source)
+        [restrictedDamerauLevenshteinDistance(defaultEditCosts, a, b) for a, b in pairs]  #268 (line in Coconut source)
+        == swapping)  #269 (line in Coconut source)
+    assert (  #271 (line in Coconut source)
+        [restrictedDamerauLevenshteinDistance(all_ones, a, b) for a, b in pairs]  #272 (line in Coconut source)
+        == swapping)  #273 (line in Coconut source)
 
 
 # Data.BloomFilter:
 
 
 
-def test_lookup3():  #281 (line in Coconut source)
+def test_lookup3():  #280 (line in Coconut source)
     # (from running Bob Jenkins's own C, and his examples)
-    seventy = b"Four score and seven years ago"  #283 (line in Coconut source)
-    assert hashSalt32(0, seventy) == 0x17770551  #284 (line in Coconut source)
-    assert hashSalt32(1, seventy) == 0xCD628161  #285 (line in Coconut source)
-    assert hashSalt64(0, b"") == 0xDEADBEEFDEADBEEF  #286 (line in Coconut source)
-    assert hashSalt64(0xDEADBEEF << 32, b"") == 0xDEADBEEF << 32 | 0xBD5B7DDE  #287 (line in Coconut source)
-    assert hashSalt64(0, seventy) & 0xFFFFFFFF == 0x17770551  #288 (line in Coconut source)
+    seventy = b"Four score and seven years ago"  #282 (line in Coconut source)
+    assert hashSalt32(0, seventy) == 0x17770551  #283 (line in Coconut source)
+    assert hashSalt32(1, seventy) == 0xCD628161  #284 (line in Coconut source)
+    assert hashSalt64(0, b"") == 0xDEADBEEFDEADBEEF  #285 (line in Coconut source)
+    assert hashSalt64(0xDEADBEEF << 32, b"") == 0xDEADBEEF << 32 | 0xBD5B7DDE  #286 (line in Coconut source)
+    assert hashSalt64(0, seventy) & 0xFFFFFFFF == 0x17770551  #287 (line in Coconut source)
 
 
 
-def test_what_is_hashed():  #291 (line in Coconut source)
-    assert hash64(5) == hash64(struct.pack("<q", 5))  #292 (line in Coconut source)
-    assert hash64("hé") == hash64("hé".encode("utf-32-le"))  #293 (line in Coconut source)
-    assert hash64([1, 2]) == hash64(struct.pack("<2q", 1, 2))  #294 (line in Coconut source)
-    assert hash32(1.5) == hash32(struct.pack("<d", 1.5))  #295 (line in Coconut source)
-    assert hash32(Just("a")) == hash32("a") == hash32(Left("a"))  #296 (line in Coconut source)
-    assert hash32(Right("a")) != hash32("a")  #297 (line in Coconut source)
-    assert (  #298 (line in Coconut source)
-        len({hash64(x) for x in [(), (1, 2), (1, 2, 3), 2**70, -2**70, True, [(),]]}) == 6)  #299 (line in Coconut source)
-    assert len(set(hashes(5, "a"))) == len(set(cheapHashes(5, "a"))) == 5  #301 (line in Coconut source)
+def test_what_is_hashed():  #290 (line in Coconut source)
+    assert hash64(5) == hash64(struct.pack("<q", 5))  #291 (line in Coconut source)
+    assert hash64("hé") == hash64("hé".encode("utf-32-le"))  #292 (line in Coconut source)
+    assert hash64([1, 2]) == hash64(struct.pack("<2q", 1, 2))  #293 (line in Coconut source)
+    assert hash32(1.5) == hash32(struct.pack("<d", 1.5))  #294 (line in Coconut source)
+    assert hash32(Just("a")) == hash32("a") == hash32(Left("a"))  #295 (line in Coconut source)
+    assert hash32(Right("a")) != hash32("a")  #296 (line in Coconut source)
+    assert (  #297 (line in Coconut source)
+        len({hash64(x) for x in [(), (1, 2), (1, 2, 3), 2**70, -2**70, True, [(),]]}) == 6)  #298 (line in Coconut source)
+    assert len(set(hashes(5, "a"))) == len(set(cheapHashes(5, "a"))) == 5  #300 (line in Coconut source)
 
 
 
-def test_bloom_filters():  #304 (line in Coconut source)
-    ants = easyList(0.01, ["ant", "bee", "cat"])  #305 (line in Coconut source)
-    assert all((word in ants for word in ["ant", "bee", "cat"]))  #306 (line in Coconut source)
-    assert "dog" not in ants, TYPE_CHECKING or _coconut_assert_msg('"dog" not in ants', 'ants', ants)  #307 (line in Coconut source)
-    assert show(ants) == "Bloom { 64 bits } "  #308 (line in Coconut source)
-    numbers = easyList(0.01, range(2000))  #309 (line in Coconut source)
-    assert all((n in numbers for n in range(2000)))  #310 (line in Coconut source)
-    assert sum((n in numbers for n in range(2000, 12000))) < 200  #311 (line in Coconut source)
-    assert Bloom.length(Bloom.empty(_coconut_partial(cheapHashes, 2), 100)) == 128  #312 (line in Coconut source)
-    down = Bloom.unfold(_coconut_partial(cheapHashes, 2), 512, lambda n: Just((n, n - 1)) if n else nothing, 5)  #313 (line in Coconut source)
-    assert [n for n in range(10) if n in down] == [1, 2, 3, 4, 5]  #314 (line in Coconut source)
-    assert Bloom.insert(5, Bloom.fromList(_coconut_partial(cheapHashes, 2), 512, [1, 2, 3, 4])) == down  #315 (line in Coconut source)
-    assert Bloom.notElem(9, down)  #316 (line in Coconut source)
+def test_bloom_filters():  #303 (line in Coconut source)
+    ants = easyList(0.01, ["ant", "bee", "cat"])  #304 (line in Coconut source)
+    assert all((word in ants for word in ["ant", "bee", "cat"]))  #305 (line in Coconut source)
+    assert "dog" not in ants, TYPE_CHECKING or _coconut_assert_msg('"dog" not in ants', 'ants', ants)  #306 (line in Coconut source)
+    assert show(ants) == "Bloom { 64 bits } "  #307 (line in Coconut source)
+    numbers = easyList(0.01, range(2000))  #308 (line in Coconut source)
+    assert all((n in numbers for n in range(2000)))  #309 (line in Coconut source)
+    assert sum((n in numbers for n in range(2000, 12000))) < 200  #310 (line in Coconut source)
+    assert Bloom.length(Bloom.empty(_coconut_partial(cheapHashes, 2), 100)) == 128  #311 (line in Coconut source)
+    down = Bloom.unfold(_coconut_partial(cheapHashes, 2), 512, lambda n: Just((n, n - 1)) if n else nothing, 5)  #312 (line in Coconut source)
+    assert [n for n in range(10) if n in down] == [1, 2, 3, 4, 5]  #313 (line in Coconut source)
+    assert Bloom.insert(5, Bloom.fromList(_coconut_partial(cheapHashes, 2), 512, [1, 2, 3, 4])) == down  #314 (line in Coconut source)
+    assert Bloom.notElem(9, down)  #315 (line in Coconut source)
 
 
 
-def test_bloom_sizes():  #319 (line in Coconut source)
-    assert suggestSizing(1000, 0.01) == (16384, 7)  #320 (line in Coconut source)
-    assert safeSuggestSizing(0, 0.1) == Left("invalid capacity")  #321 (line in Coconut source)
-    assert safeSuggestSizing(10, 1.5) == Left("invalid error rate")  #322 (line in Coconut source)
-    assert safeSuggestSizing(10**9, 0.001) == Left("capacity too large to represent")  #323 (line in Coconut source)
+def test_bloom_sizes():  #318 (line in Coconut source)
+    assert suggestSizing(1000, 0.01) == (16384, 7)  #319 (line in Coconut source)
+    assert safeSuggestSizing(0, 0.1) == Left("invalid capacity")  #320 (line in Coconut source)
+    assert safeSuggestSizing(10, 1.5) == Left("invalid error rate")  #321 (line in Coconut source)
+    assert safeSuggestSizing(10**9, 0.001) == Left("capacity too large to represent")  #322 (line in Coconut source)
 
 
 
-def test_mutable_bloom_filters():  #326 (line in Coconut source)
-    @do  #327 (line in Coconut source)
-    async def repeated(xs: str):  #328 (line in Coconut source)
-        seen = await MBloom.new(_coconut_partial(cheapHashes, 4), 1024)  #329 (line in Coconut source)
-        first = await MBloom.elem(xs[0], seen)  #330 (line in Coconut source)
-        await MBloom.insert(seen, xs[0])  #331 (line in Coconut source)
-        again = await MBloom.elem(xs[0], seen)  #332 (line in Coconut source)
-        frozen = await Bloom.freeze(seen)  #333 (line in Coconut source)
-        copied = await Bloom.thaw(frozen)  #334 (line in Coconut source)
-        await MBloom.insert(copied, xs[1])  #335 (line in Coconut source)
-        return pure((first, again, xs[1] in frozen, MBloom.length(copied)))  #336 (line in Coconut source)
+def test_mutable_bloom_filters():  #325 (line in Coconut source)
+    @do  #326 (line in Coconut source)
+    async def repeated(xs: str):  #327 (line in Coconut source)
+        seen = await MBloom.new(_coconut_partial(cheapHashes, 4), 1024)  #328 (line in Coconut source)
+        first = await MBloom.elem(xs[0], seen)  #329 (line in Coconut source)
+        await MBloom.insert(seen, xs[0])  #330 (line in Coconut source)
+        again = await MBloom.elem(xs[0], seen)  #331 (line in Coconut source)
+        frozen = await Bloom.freeze(seen)  #332 (line in Coconut source)
+        copied = await Bloom.thaw(frozen)  #333 (line in Coconut source)
+        await MBloom.insert(copied, xs[1])  #334 (line in Coconut source)
+        return pure((first, again, xs[1] in frozen, MBloom.length(copied)))  #335 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(repeated, None, lambda: {"str": lambda: str})  #327 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(repeated, None, lambda: {"str": lambda: str})  #326 (line in Coconut source)
 
 
-    assert runST(repeated("ab")) == (False, True, False, 1024)  #338 (line in Coconut source)
+    assert runST(repeated("ab")) == (False, True, False, 1024)  #337 (line in Coconut source)

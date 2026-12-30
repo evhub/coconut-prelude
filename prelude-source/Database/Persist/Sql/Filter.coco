@@ -70,11 +70,10 @@ def _column(
         case _ = conn.connEscape(name)
 
 
-def _joined(sep: str, clauses: T.List[Clause]) -> Clause =
-    (
-        sep.join(f"({sql})" for sql, _ in clauses),
-        [x for _, values in clauses for x in values],
-    )
+def _joined(sep: str, clauses: T.List[Clause]) -> Clause = (
+    sep.join(f"({sql})" for sql, _ in clauses),
+    [x for _, values in clauses for x in values],
+)
 
 
 def filterClause(

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4bbabe43
+# __coconut_hash__ = 0x3f652dde
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../prelude-source/Formatting/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -59,8 +59,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -174,6 +174,9 @@ def maybed(default: str, fmt: Format) -> Format:  #26 (line in Coconut source)
                         if _coconut_match_temp_1 is not None:  #33 (line in Coconut source)
                             if not _coconut_match_kwargs:  #33 (line in Coconut source)
                                 _coconut_match_check_0 = True  #33 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_1 is None:  #33 (line in Coconut source)
+                            _coconut_match_check_0 = None  #33 (line in Coconut source)
+                            _coconut_match_left_out_0 = (_coconut_match_temp_0, Nothing, 'Nothing', 0, ())  #33 (line in Coconut source)
                 if _coconut_match_check_0:  #33 (line in Coconut source)
 
                     return default  #33 (line in Coconut source)
@@ -187,14 +190,17 @@ def maybed(default: str, fmt: Format) -> Format:  #26 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_3[0]  #34 (line in Coconut source)
                             if not _coconut_match_kwargs:  #34 (line in Coconut source)
                                 _coconut_match_check_0 = True  #34 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #34 (line in Coconut source)
+                            _coconut_match_check_0 = None  #34 (line in Coconut source)
+                            _coconut_match_left_out_0 = (_coconut_match_temp_2, Just, 'Just', 1, ())  #34 (line in Coconut source)
                 if _coconut_match_check_0:  #34 (line in Coconut source)
                     x = _coconut_match_set_name_x  #34 (line in Coconut source)
 
                     return _coconut_tail_call_of(format)(fmt, x)  #34 (line in Coconut source)
 
 
-            if _coconut_match_check_0 is False:  #31 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def written', _coconut_match_args, _coconut_match_kwargs)  #31 (line in Coconut source)
+            if not _coconut_match_check_0:  #31 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def written', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #31 (line in Coconut source)
 
 
 
@@ -260,6 +266,9 @@ def eithered(left: Format, right: Format) -> Format:  #47 (line in Coconut sourc
                             _coconut_match_set_name_x = _coconut_match_temp_5[0]  #54 (line in Coconut source)
                             if not _coconut_match_kwargs:  #54 (line in Coconut source)
                                 _coconut_match_check_1 = True  #54 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  #54 (line in Coconut source)
+                            _coconut_match_check_1 = None  #54 (line in Coconut source)
+                            _coconut_match_left_out_1 = (_coconut_match_temp_4, Left, 'Left', 1, ())  #54 (line in Coconut source)
                 if _coconut_match_check_1:  #54 (line in Coconut source)
                     x = _coconut_match_set_name_x  #54 (line in Coconut source)
 
@@ -274,14 +283,17 @@ def eithered(left: Format, right: Format) -> Format:  #47 (line in Coconut sourc
                             _coconut_match_set_name_x = _coconut_match_temp_7[0]  #55 (line in Coconut source)
                             if not _coconut_match_kwargs:  #55 (line in Coconut source)
                                 _coconut_match_check_1 = True  #55 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_7 is None:  #55 (line in Coconut source)
+                            _coconut_match_check_1 = None  #55 (line in Coconut source)
+                            _coconut_match_left_out_1 = (_coconut_match_temp_6, Right, 'Right', 1, ())  #55 (line in Coconut source)
                 if _coconut_match_check_1:  #55 (line in Coconut source)
                     x = _coconut_match_set_name_x  #55 (line in Coconut source)
 
                     return _coconut_tail_call_of(format)(right, x)  #55 (line in Coconut source)
 
 
-            if _coconut_match_check_1 is False:  #52 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def written', _coconut_match_args, _coconut_match_kwargs)  #52 (line in Coconut source)
+            if not _coconut_match_check_1:  #52 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def written', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_1 is None and _coconut_match_left_out_1)  #52 (line in Coconut source)
 
 
 
@@ -592,11 +604,10 @@ def ctruncated(start: int, end: int, fmt: Format) -> Format:  #240 (line in Coco
     ctruncated :: Int64 -> Int64 -> Format r a -> Format r a
     -- keeps that many characters at the start and at the end, with ... between
     """  #244 (line in Coconut source)
-    def _coconut_where_shorten_0(t: str) -> str:  #246 (line in Coconut source)
-        return (  #247 (line in Coconut source)
-            t  #248 (line in Coconut source)
-            if len(t) <= start + end + 3  #249 (line in Coconut source)
-            else Text.take(start, t) + "..." + Text.takeEnd(end, t))  #250 (line in Coconut source)
+    def _coconut_where_shorten_0(t: str) -> str:  #245 (line in Coconut source)
+        return (t  #247 (line in Coconut source)
+            if len(t) <= start + end + 3  #248 (line in Coconut source)
+            else Text.take(start, t) + "..." + Text.takeEnd(end, t))  #249 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_shorten_0, None, lambda: {"str": lambda: str})  #246 (line in Coconut source)
@@ -607,306 +618,306 @@ def ctruncated(start: int, end: int, fmt: Format) -> Format:  #240 (line in Coco
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ctruncated)  #240 (line in Coconut source)
 
 
-@_coconut_tco  #254 (line in Coconut source)
-def lpadded(width: int, pad: str, fmt: Format) -> Format:  #254 (line in Coconut source)
+@_coconut_tco  #253 (line in Coconut source)
+def lpadded(width: int, pad: str, fmt: Format) -> Format:  #253 (line in Coconut source)
     """
     lpadded :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)
     -- padded at its left
-    """  #258 (line in Coconut source)
-    return _coconut_tail_call_of(alteredWith)(_coconut_partial(Text.justifyRight, width, pad), fmt)  #259 (line in Coconut source)
+    """  #257 (line in Coconut source)
+    return _coconut_tail_call_of(alteredWith)(_coconut_partial(Text.justifyRight, width, pad), fmt)  #258 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpadded)  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpadded)  #253 (line in Coconut source)
 
 
-@_coconut_tco  #262 (line in Coconut source)
-def rpadded(width: int, pad: str, fmt: Format) -> Format:  #262 (line in Coconut source)
+@_coconut_tco  #261 (line in Coconut source)
+def rpadded(width: int, pad: str, fmt: Format) -> Format:  #261 (line in Coconut source)
     """
     rpadded :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)
     -- padded at its right
-    """  #266 (line in Coconut source)
-    return _coconut_tail_call_of(alteredWith)(_coconut_partial(Text.justifyLeft, width, pad), fmt)  #267 (line in Coconut source)
+    """  #265 (line in Coconut source)
+    return _coconut_tail_call_of(alteredWith)(_coconut_partial(Text.justifyLeft, width, pad), fmt)  #266 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rpadded)  #262 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rpadded)  #261 (line in Coconut source)
 
 
-@_coconut_tco  #270 (line in Coconut source)
-def cpadded(width: int, pad: str, fmt: Format) -> Format:  #270 (line in Coconut source)
-    """cpadded :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)"""  #271 (line in Coconut source)
-    return _coconut_tail_call_of(alteredWith)(_coconut_partial(Text.center, width, pad), fmt)  #272 (line in Coconut source)
+@_coconut_tco  #269 (line in Coconut source)
+def cpadded(width: int, pad: str, fmt: Format) -> Format:  #269 (line in Coconut source)
+    """cpadded :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)"""  #270 (line in Coconut source)
+    return _coconut_tail_call_of(alteredWith)(_coconut_partial(Text.center, width, pad), fmt)  #271 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cpadded)  #270 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cpadded)  #269 (line in Coconut source)
 
 
-@_coconut_tco  #275 (line in Coconut source)
-def lfixed(width: int, pad: str, fmt: Format) -> Format:  #275 (line in Coconut source)
+@_coconut_tco  #274 (line in Coconut source)
+def lfixed(width: int, pad: str, fmt: Format) -> Format:  #274 (line in Coconut source)
     """
     lfixed :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)
     -- always the same width, at its left
-    """  #279 (line in Coconut source)
-    return _coconut_tail_call_of(ltruncated)(width, rpadded(width, pad, fmt))  #280 (line in Coconut source)
+    """  #278 (line in Coconut source)
+    return _coconut_tail_call_of(ltruncated)(width, rpadded(width, pad, fmt))  #279 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lfixed)  #275 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lfixed)  #274 (line in Coconut source)
 
 
-@_coconut_tco  #283 (line in Coconut source)
-def rfixed(width: int, pad: str, fmt: Format) -> Format:  #283 (line in Coconut source)
-    """rfixed :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)"""  #284 (line in Coconut source)
-    return _coconut_tail_call_of(rtruncated)(width, lpadded(width, pad, fmt))  #285 (line in Coconut source)
+@_coconut_tco  #282 (line in Coconut source)
+def rfixed(width: int, pad: str, fmt: Format) -> Format:  #282 (line in Coconut source)
+    """rfixed :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)"""  #283 (line in Coconut source)
+    return _coconut_tail_call_of(rtruncated)(width, lpadded(width, pad, fmt))  #284 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rfixed)  #283 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rfixed)  #282 (line in Coconut source)
 
 
-@_coconut_tco  #288 (line in Coconut source)
-def cfixed(start: int, end: int, pad: str, fmt: Format) -> Format:  #288 (line in Coconut source)
-    """cfixed :: Int64 -> Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)"""  #289 (line in Coconut source)
-    return _coconut_tail_call_of(ctruncated)(start, end, cpadded(start + end + 3, pad, fmt))  #290 (line in Coconut source)
+@_coconut_tco  #287 (line in Coconut source)
+def cfixed(start: int, end: int, pad: str, fmt: Format) -> Format:  #287 (line in Coconut source)
+    """cfixed :: Int64 -> Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)"""  #288 (line in Coconut source)
+    return _coconut_tail_call_of(ctruncated)(start, end, cpadded(start + end + 3, pad, fmt))  #289 (line in Coconut source)
 
 
 # Around what a format writes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cfixed)  #288 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cfixed)  #287 (line in Coconut source)
 
 
-def prefixed(before: str, fmt: AsFormat) -> Format:  #296 (line in Coconut source)
-    """prefixed :: Builder -> Format r a -> Format r a"""  #297 (line in Coconut source)
-    return now(before) % fmt  #298 (line in Coconut source)
+def prefixed(before: str, fmt: AsFormat) -> Format:  #295 (line in Coconut source)
+    """prefixed :: Builder -> Format r a -> Format r a"""  #296 (line in Coconut source)
+    return now(before) % fmt  #297 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prefixed)  #296 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prefixed)  #295 (line in Coconut source)
 
 
-@_coconut_tco  #301 (line in Coconut source)
-def suffixed(after: str, fmt: AsFormat) -> Format:  #301 (line in Coconut source)
-    """suffixed :: Builder -> Format r a -> Format r a"""  #302 (line in Coconut source)
-    return _coconut_tail_call_of(enclosed)("", after, fmt)  #303 (line in Coconut source)
+@_coconut_tco  #300 (line in Coconut source)
+def suffixed(after: str, fmt: AsFormat) -> Format:  #300 (line in Coconut source)
+    """suffixed :: Builder -> Format r a -> Format r a"""  #301 (line in Coconut source)
+    return _coconut_tail_call_of(enclosed)("", after, fmt)  #302 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(suffixed)  #301 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(suffixed)  #300 (line in Coconut source)
 
 
-@_coconut_tco  #306 (line in Coconut source)
-def surrounded(around: str, fmt: AsFormat) -> Format:  #306 (line in Coconut source)
-    """surrounded :: Builder -> Format r a -> Format r a"""  #307 (line in Coconut source)
-    return _coconut_tail_call_of(enclosed)(around, around, fmt)  #308 (line in Coconut source)
+@_coconut_tco  #305 (line in Coconut source)
+def surrounded(around: str, fmt: AsFormat) -> Format:  #305 (line in Coconut source)
+    """surrounded :: Builder -> Format r a -> Format r a"""  #306 (line in Coconut source)
+    return _coconut_tail_call_of(enclosed)(around, around, fmt)  #307 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(surrounded)  #306 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(surrounded)  #305 (line in Coconut source)
 
 
-def enclosed(before: str, after: str, fmt: AsFormat) -> Format:  #311 (line in Coconut source)
-    """enclosed :: Builder -> Builder -> Format r a -> Format r a"""  #312 (line in Coconut source)
-    return now(before) % fmt % after  #313 (line in Coconut source)
+def enclosed(before: str, after: str, fmt: AsFormat) -> Format:  #310 (line in Coconut source)
+    """enclosed :: Builder -> Builder -> Format r a -> Format r a"""  #311 (line in Coconut source)
+    return now(before) % fmt % after  #312 (line in Coconut source)
 
 
 #: squoted :: Format r a -> Format r a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(enclosed)  #311 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enclosed)  #310 (line in Coconut source)
 
 
-squoted = _coconut_partial(surrounded, "'")  #317 (line in Coconut source)
+squoted = _coconut_partial(surrounded, "'")  #316 (line in Coconut source)
 
 #: dquoted :: Format r a -> Format r a
-dquoted = _coconut_partial(surrounded, '"')  #320 (line in Coconut source)
+dquoted = _coconut_partial(surrounded, '"')  #319 (line in Coconut source)
 
 #: parenthesised :: Format r a -> Format r a
-parenthesised = _coconut_partial(enclosed, "(", ")")  #323 (line in Coconut source)
+parenthesised = _coconut_partial(enclosed, "(", ")")  #322 (line in Coconut source)
 
 #: squared :: Format r a -> Format r a
-squared = _coconut_partial(enclosed, "[", "]")  #326 (line in Coconut source)
+squared = _coconut_partial(enclosed, "[", "]")  #325 (line in Coconut source)
 
 #: braced :: Format r a -> Format r a
-braced = _coconut_partial(enclosed, "{", "}")  #329 (line in Coconut source)
+braced = _coconut_partial(enclosed, "{", "}")  #328 (line in Coconut source)
 
 #: angled :: Format r a -> Format r a
-angled = _coconut_partial(enclosed, "<", ">")  #332 (line in Coconut source)
+angled = _coconut_partial(enclosed, "<", ">")  #331 (line in Coconut source)
 
 #: backticked :: Format r a -> Format r a
-backticked = _coconut_partial(surrounded, "`")  #335 (line in Coconut source)
+backticked = _coconut_partial(surrounded, "`")  #334 (line in Coconut source)
 
 
-@_coconut_tco  #338 (line in Coconut source)
-def indented(n: int, fmt: AsFormat) -> Format:  #338 (line in Coconut source)
-    """indented :: Int -> Format r a -> Format r a"""  #339 (line in Coconut source)
-    return _coconut_tail_call_of(prefixed)(" " * n, fmt)  #340 (line in Coconut source)
+@_coconut_tco  #337 (line in Coconut source)
+def indented(n: int, fmt: AsFormat) -> Format:  #337 (line in Coconut source)
+    """indented :: Int -> Format r a -> Format r a"""  #338 (line in Coconut source)
+    return _coconut_tail_call_of(prefixed)(" " * n, fmt)  #339 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(indented)  #338 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(indented)  #337 (line in Coconut source)
 
 
-@_coconut_tco  #343 (line in Coconut source)
-def indentedLines(n: int, fmt: Format) -> Format:  #343 (line in Coconut source)
-    """indentedLines :: Foldable t => Int -> Format Builder (a -> Builder) -> Format r (t a -> r)"""  #344 (line in Coconut source)
-    return _coconut_tail_call_of(unlined)(indented(n, fmt))  #345 (line in Coconut source)
+@_coconut_tco  #342 (line in Coconut source)
+def indentedLines(n: int, fmt: Format) -> Format:  #342 (line in Coconut source)
+    """indentedLines :: Foldable t => Int -> Format Builder (a -> Builder) -> Format r (t a -> r)"""  #343 (line in Coconut source)
+    return _coconut_tail_call_of(unlined)(indented(n, fmt))  #344 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(indentedLines)  #343 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(indentedLines)  #342 (line in Coconut source)
 
 
-@_coconut_tco  #348 (line in Coconut source)
-def reindented(n: int, fmt: Format) -> Format:  #348 (line in Coconut source)
+@_coconut_tco  #347 (line in Coconut source)
+def reindented(n: int, fmt: Format) -> Format:  #347 (line in Coconut source)
     """
     reindented :: Int -> Format r a -> Format r a
     -- every line that a format writes
-    """  #352 (line in Coconut source)
-    return _coconut_tail_call_of(lined)(_coconut_partial(indentedLines, n), fmt)  #353 (line in Coconut source)
+    """  #351 (line in Coconut source)
+    return _coconut_tail_call_of(lined)(_coconut_partial(indentedLines, n), fmt)  #352 (line in Coconut source)
 
 
 # Changing the argument:
 
 
 #: roundedTo :: (Integral i, RealFrac d, Functor f) => f (i -> r) -> f (d -> r)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reindented)  #348 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reindented)  #347 (line in Coconut source)
 
 
-roundedTo = _coconut_partial(mapf, round)  #360 (line in Coconut source)
+roundedTo = _coconut_partial(mapf, round)  #359 (line in Coconut source)
 
 #: truncatedTo :: (Integral i, RealFrac d, Functor f) => f (i -> r) -> f (d -> r)
-truncatedTo = _coconut_partial(mapf, truncate)  #363 (line in Coconut source)
+truncatedTo = _coconut_partial(mapf, truncate)  #362 (line in Coconut source)
 
 #: ceilingedTo :: (Integral i, RealFrac d, Functor f) => f (i -> r) -> f (d -> r)
-ceilingedTo = _coconut_partial(mapf, ceiling)  #366 (line in Coconut source)
+ceilingedTo = _coconut_partial(mapf, ceiling)  #365 (line in Coconut source)
 
 #: flooredTo :: (Integral i, RealFrac d, Functor f) => f (i -> r) -> f (d -> r)
-flooredTo = _coconut_partial(mapf, floor)  #369 (line in Coconut source)
+flooredTo = _coconut_partial(mapf, floor)  #368 (line in Coconut source)
 
 
-@_coconut_tco  #372 (line in Coconut source)
-def viewed(optic: T.Any, fmt: Format) -> Format:  #372 (line in Coconut source)
+@_coconut_tco  #371 (line in Coconut source)
+def viewed(optic: T.Any, fmt: Format) -> Format:  #371 (line in Coconut source)
     """
     viewed :: ((a -> Const a b) -> s -> Const a t) -> Format r (a -> r) -> Format r (s -> r)
     -- what a lens finds in the argument
-    """  #376 (line in Coconut source)
-    return _coconut_tail_call_of(mapf)(_coconut_partial(view, optic), fmt)  #377 (line in Coconut source)
+    """  #375 (line in Coconut source)
+    return _coconut_tail_call_of(mapf)(_coconut_partial(view, optic), fmt)  #376 (line in Coconut source)
 
 
 #: accessed :: (s -> a) -> Format r (a -> r) -> Format r (s -> r)
 #: -- what a function makes of the argument, such as one of its fields:
 #: --  accessed(.name, text)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(viewed)  #372 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(viewed)  #371 (line in Coconut source)
 
 
-accessed = mapf  #383 (line in Coconut source)
+accessed = mapf  #382 (line in Coconut source)
 
 
-@_coconut_tco  #386 (line in Coconut source)
-def binPrefix(n: int) -> Format:  #386 (line in Coconut source)
-    """binPrefix :: Integral a => Int64 -> Format r (a -> r)"""  #387 (line in Coconut source)
-    return _coconut_tail_call_of(prefixed)("0b", lpadded(n, "0", bin))  #388 (line in Coconut source)
+@_coconut_tco  #385 (line in Coconut source)
+def binPrefix(n: int) -> Format:  #385 (line in Coconut source)
+    """binPrefix :: Integral a => Int64 -> Format r (a -> r)"""  #386 (line in Coconut source)
+    return _coconut_tail_call_of(prefixed)("0b", lpadded(n, "0", bin))  #387 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(binPrefix)  #386 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(binPrefix)  #385 (line in Coconut source)
 
 
-@_coconut_tco  #391 (line in Coconut source)
-def octPrefix(n: int) -> Format:  #391 (line in Coconut source)
-    """octPrefix :: Integral a => Int64 -> Format r (a -> r)"""  #392 (line in Coconut source)
-    return _coconut_tail_call_of(prefixed)("0o", lpadded(n, "0", oct))  #393 (line in Coconut source)
+@_coconut_tco  #390 (line in Coconut source)
+def octPrefix(n: int) -> Format:  #390 (line in Coconut source)
+    """octPrefix :: Integral a => Int64 -> Format r (a -> r)"""  #391 (line in Coconut source)
+    return _coconut_tail_call_of(prefixed)("0o", lpadded(n, "0", oct))  #392 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(octPrefix)  #391 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(octPrefix)  #390 (line in Coconut source)
 
 
-@_coconut_tco  #396 (line in Coconut source)
-def hexPrefix(n: int) -> Format:  #396 (line in Coconut source)
-    """hexPrefix :: Integral a => Int64 -> Format r (a -> r)"""  #397 (line in Coconut source)
-    return _coconut_tail_call_of(prefixed)("0x", lpadded(n, "0", hex))  #398 (line in Coconut source)
+@_coconut_tco  #395 (line in Coconut source)
+def hexPrefix(n: int) -> Format:  #395 (line in Coconut source)
+    """hexPrefix :: Integral a => Int64 -> Format r (a -> r)"""  #396 (line in Coconut source)
+    return _coconut_tail_call_of(prefixed)("0x", lpadded(n, "0", hex))  #397 (line in Coconut source)
 
 
 # (named last, since the module needs Python's list too)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hexPrefix)  #396 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hexPrefix)  #395 (line in Coconut source)
 
 
-@_coconut_tco  #404 (line in Coconut source)
-def list(fmt: Format) -> Format:  #404 (line in Coconut source)
+@_coconut_tco  #403 (line in Coconut source)
+def list(fmt: Format) -> Format:  #403 (line in Coconut source)
     """
     list :: Foldable t => Format Builder (a -> Builder) -> Format r (t a -> r)
     -- like [one, two, three]
-    """  #408 (line in Coconut source)
-    return _coconut_tail_call_of(squared)(commaSpaceSep(fmt))  #409 (line in Coconut source)
+    """  #407 (line in Coconut source)
+    return _coconut_tail_call_of(squared)(commaSpaceSep(fmt))  #408 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(list)  #404 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(list)  #403 (line in Coconut source)
 
 
-@_coconut_tco  #412 (line in Coconut source)
-def qlist(fmt: Format) -> Format:  #412 (line in Coconut source)
+@_coconut_tco  #411 (line in Coconut source)
+def qlist(fmt: Format) -> Format:  #411 (line in Coconut source)
     """
     qlist :: Foldable t => Format Builder (a -> Builder) -> Format r (t a -> r)
     -- like ["one", "two", "three"]
-    """  #416 (line in Coconut source)
-    return _coconut_tail_call_of(squared)(commaSpaceSep(dquoted(fmt)))  #417 (line in Coconut source)
+    """  #415 (line in Coconut source)
+    return _coconut_tail_call_of(squared)(commaSpaceSep(dquoted(fmt)))  #416 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(qlist)  #412 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(qlist)  #411 (line in Coconut source)
 
 
-__all__ = [  #420 (line in Coconut source)
-    "maybed",  #421 (line in Coconut source)
-    "optioned",  #422 (line in Coconut source)
-    "eithered",  #423 (line in Coconut source)
-    "lefted",  #424 (line in Coconut source)
-    "righted",  #425 (line in Coconut source)
-    "concatenated",  #426 (line in Coconut source)
-    "joinedWith",  #427 (line in Coconut source)
-    "intercalated",  #428 (line in Coconut source)
-    "unworded",  #429 (line in Coconut source)
-    "unlined",  #430 (line in Coconut source)
-    "spaced",  #431 (line in Coconut source)
-    "commaSep",  #432 (line in Coconut source)
-    "commaSpaceSep",  #433 (line in Coconut source)
-    "took",  #434 (line in Coconut source)
-    "dropped",  #435 (line in Coconut source)
-    "splatWith",  #436 (line in Coconut source)
-    "splat",  #437 (line in Coconut source)
-    "splatOn",  #438 (line in Coconut source)
-    "worded",  #439 (line in Coconut source)
-    "lined",  #440 (line in Coconut source)
-    "alteredWith",  #441 (line in Coconut source)
-    "charsKeptIf",  #442 (line in Coconut source)
-    "charsRemovedIf",  #443 (line in Coconut source)
-    "replaced",  #444 (line in Coconut source)
-    "uppercased",  #445 (line in Coconut source)
-    "lowercased",  #446 (line in Coconut source)
-    "titlecased",  #447 (line in Coconut source)
-    "ltruncated",  #448 (line in Coconut source)
-    "rtruncated",  #449 (line in Coconut source)
-    "ctruncated",  #450 (line in Coconut source)
-    "lpadded",  #451 (line in Coconut source)
-    "rpadded",  #452 (line in Coconut source)
-    "cpadded",  #453 (line in Coconut source)
-    "lfixed",  #454 (line in Coconut source)
-    "rfixed",  #455 (line in Coconut source)
-    "cfixed",  #456 (line in Coconut source)
-    "prefixed",  #457 (line in Coconut source)
-    "suffixed",  #458 (line in Coconut source)
-    "surrounded",  #459 (line in Coconut source)
-    "enclosed",  #460 (line in Coconut source)
-    "squoted",  #461 (line in Coconut source)
-    "dquoted",  #462 (line in Coconut source)
-    "parenthesised",  #463 (line in Coconut source)
-    "squared",  #464 (line in Coconut source)
-    "braced",  #465 (line in Coconut source)
-    "angled",  #466 (line in Coconut source)
-    "backticked",  #467 (line in Coconut source)
-    "indented",  #468 (line in Coconut source)
-    "indentedLines",  #469 (line in Coconut source)
-    "reindented",  #470 (line in Coconut source)
-    "roundedTo",  #471 (line in Coconut source)
-    "truncatedTo",  #472 (line in Coconut source)
-    "ceilingedTo",  #473 (line in Coconut source)
-    "flooredTo",  #474 (line in Coconut source)
-    "viewed",  #475 (line in Coconut source)
-    "accessed",  #476 (line in Coconut source)
-    "binPrefix",  #477 (line in Coconut source)
-    "octPrefix",  #478 (line in Coconut source)
-    "hexPrefix",  #479 (line in Coconut source)
-    "list",  #480 (line in Coconut source)
-    "qlist",  #481 (line in Coconut source)
-    "ListFormat"]  #482 (line in Coconut source)
+__all__ = [  #419 (line in Coconut source)
+    "maybed",  #420 (line in Coconut source)
+    "optioned",  #421 (line in Coconut source)
+    "eithered",  #422 (line in Coconut source)
+    "lefted",  #423 (line in Coconut source)
+    "righted",  #424 (line in Coconut source)
+    "concatenated",  #425 (line in Coconut source)
+    "joinedWith",  #426 (line in Coconut source)
+    "intercalated",  #427 (line in Coconut source)
+    "unworded",  #428 (line in Coconut source)
+    "unlined",  #429 (line in Coconut source)
+    "spaced",  #430 (line in Coconut source)
+    "commaSep",  #431 (line in Coconut source)
+    "commaSpaceSep",  #432 (line in Coconut source)
+    "took",  #433 (line in Coconut source)
+    "dropped",  #434 (line in Coconut source)
+    "splatWith",  #435 (line in Coconut source)
+    "splat",  #436 (line in Coconut source)
+    "splatOn",  #437 (line in Coconut source)
+    "worded",  #438 (line in Coconut source)
+    "lined",  #439 (line in Coconut source)
+    "alteredWith",  #440 (line in Coconut source)
+    "charsKeptIf",  #441 (line in Coconut source)
+    "charsRemovedIf",  #442 (line in Coconut source)
+    "replaced",  #443 (line in Coconut source)
+    "uppercased",  #444 (line in Coconut source)
+    "lowercased",  #445 (line in Coconut source)
+    "titlecased",  #446 (line in Coconut source)
+    "ltruncated",  #447 (line in Coconut source)
+    "rtruncated",  #448 (line in Coconut source)
+    "ctruncated",  #449 (line in Coconut source)
+    "lpadded",  #450 (line in Coconut source)
+    "rpadded",  #451 (line in Coconut source)
+    "cpadded",  #452 (line in Coconut source)
+    "lfixed",  #453 (line in Coconut source)
+    "rfixed",  #454 (line in Coconut source)
+    "cfixed",  #455 (line in Coconut source)
+    "prefixed",  #456 (line in Coconut source)
+    "suffixed",  #457 (line in Coconut source)
+    "surrounded",  #458 (line in Coconut source)
+    "enclosed",  #459 (line in Coconut source)
+    "squoted",  #460 (line in Coconut source)
+    "dquoted",  #461 (line in Coconut source)
+    "parenthesised",  #462 (line in Coconut source)
+    "squared",  #463 (line in Coconut source)
+    "braced",  #464 (line in Coconut source)
+    "angled",  #465 (line in Coconut source)
+    "backticked",  #466 (line in Coconut source)
+    "indented",  #467 (line in Coconut source)
+    "indentedLines",  #468 (line in Coconut source)
+    "reindented",  #469 (line in Coconut source)
+    "roundedTo",  #470 (line in Coconut source)
+    "truncatedTo",  #471 (line in Coconut source)
+    "ceilingedTo",  #472 (line in Coconut source)
+    "flooredTo",  #473 (line in Coconut source)
+    "viewed",  #474 (line in Coconut source)
+    "accessed",  #475 (line in Coconut source)
+    "binPrefix",  #476 (line in Coconut source)
+    "octPrefix",  #477 (line in Coconut source)
+    "hexPrefix",  #478 (line in Coconut source)
+    "list",  #479 (line in Coconut source)
+    "qlist",  #480 (line in Coconut source)
+    "ListFormat"]  #481 (line in Coconut source)

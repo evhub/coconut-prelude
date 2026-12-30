@@ -120,11 +120,10 @@ class _IdentityWithIndex:
 
 @instance(Array)
 class _ArrayWithIndex:
-    def __itraverse__(self: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
-        (
-            traverse((def ((i, x)) => func(i, x) |> fmap$(y => (i, y))), assocs(self))
-            |> fmap$(array$(self.arrBounds))
-        )
+    def __itraverse__(self: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any = (
+        traverse((def ((i, x)) => func(i, x) |> fmap$(y => (i, y))), assocs(self))
+        |> fmap$(array$(self.arrBounds))
+    )
 
 
 def _tree_from(

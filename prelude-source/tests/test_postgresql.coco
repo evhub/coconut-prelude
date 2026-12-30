@@ -739,12 +739,11 @@ def test_copy(conn: PG.Connection) -> None:
     unIO(everything())
     ran(conn, "CREATE TEMPORARY TABLE copy_keyed (x int PRIMARY KEY, y text)")
 
-    def copied(text: str) -> IO[int] =
-        (
-            copy_(conn, "COPY copy_keyed FROM STDIN (FORMAT CSV)")
-            `seqM` putCopyData(conn, text)
-            `seqM` putCopyEnd(conn)
-        )
+    def copied(text: str) -> IO[int] = (
+        copy_(conn, "COPY copy_keyed FROM STDIN (FORMAT CSV)")
+        `seqM` putCopyData(conn, text)
+        `seqM` putCopyEnd(conn)
+    )
 
     assert (
         state(copied("1,foo\n2,bar\n1,baz\n")) == "23505"

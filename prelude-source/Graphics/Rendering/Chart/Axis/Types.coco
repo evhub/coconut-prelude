@@ -434,7 +434,12 @@ async def _draw_row(
     step = next(filter(n => not _any_overlap(rects[::n]), range(1, len(rects) + 1)), 1)
     await mapM_((def ((p, text)) => drawTextA(hta, vta, p, text)), placed[::step])
     thickness = _by_edge(axis.edge, r => r.end.y - r.start.y, r => r.end.x - r.start.x)
-    return pure(max(map(thickness, rects), default=0))
+    return (
+        rects
+        |> map$(thickness)
+        |> max$(default=0)
+        |> pure
+    )
 
 
 def _any_overlap(rects: Rect[]) -> bool =

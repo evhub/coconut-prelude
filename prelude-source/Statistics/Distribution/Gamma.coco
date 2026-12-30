@@ -33,13 +33,12 @@ data GammaDistribution(gdShape: float, gdScale: float) from ContDistr:
     def __complCumulative__(self, x: float) -> float =
         1.0 if x <= 0 else complIncompleteGamma(self.gdShape, x / self.gdScale)
 
-    def __logDensity__(self, x: float) -> float =
-        (
-            _math.nan if scale <= 0
-            else -_math.inf if x <= 0
-            else _math.log(x) * (k - 1) - x / scale - logGamma(k) - _math.log(scale) * k
-        ) where:
-            k, scale = self.gdShape, self.gdScale
+    def __logDensity__(self, x: float) -> float = (
+        _math.nan if scale <= 0
+        else -_math.inf if x <= 0
+        else _math.log(x) * (k - 1) - x / scale - logGamma(k) - _math.log(scale) * k
+    ) where:
+        k, scale = self.gdShape, self.gdScale
 
     def __quantile__(self, p: float) -> float = self.gdScale * invIncompleteGamma(
         self.gdShape, p
@@ -53,13 +52,12 @@ data GammaDistribution(gdShape: float, gdScale: float) from ContDistr:
         "entropy: an improper distribution", self.__maybeEntropy__()
     )
 
-    def __maybeEntropy__(self) -> Maybe[float] =
-        (
-            Just(k + _math.log(scale) + logGamma(k) + (1 - k) * digamma(k))
-            if k > 0 and scale > 0
-            else nothing
-        ) where:
-            k, scale = self.gdShape, self.gdScale
+    def __maybeEntropy__(self) -> Maybe[float] = (
+        Just(k + _math.log(scale) + logGamma(k) + (1 - k) * digamma(k))
+        if k > 0 and scale > 0
+        else nothing
+    ) where:
+        k, scale = self.gdShape, self.gdScale
 
     def __genContVar__(self, gen: T.Any) -> T.Any = _gamma(
         self.gdShape, self.gdScale, gen

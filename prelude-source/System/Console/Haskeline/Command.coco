@@ -740,7 +740,12 @@ def _more(lines: str[], height: int) -> CmdM[None]:
     })])
 
 
-def _width(text: str) -> int = sum(map(graphemeWidth, stringToGraphemes(text)))
+def _width(text: str) -> int = (
+    text
+    |> stringToGraphemes
+    |> map$(graphemeWidth)
+    |> sum
+)
 
 
 def _columns(words: str[], width: int) -> T.List[str]:

@@ -142,20 +142,19 @@ def _base_url(url: str) -> Maybe[BaseUrl] =
     ))
 
 
-def _with_port(uri: T.Any, auth: T.Any, port: str) -> Maybe[BaseUrl] =
-    (
-        Just(
-            BaseUrl(
-                scheme, auth.uriRegName, int(port or default), uri.uriPath.rstrip("/")
-            )
+def _with_port(uri: T.Any, auth: T.Any, port: str) -> Maybe[BaseUrl] = (
+    Just(
+        BaseUrl(
+            scheme, auth.uriRegName, int(port or default), uri.uriPath.rstrip("/")
         )
-        if fits
-        else nothing
-    ) where:
-        scheme, default = (Https(), 443) if uri.uriScheme == "https:" else (Http(), 80)
-        fits = auth.uriRegName and not (
-            uri.uriQuery or uri.uriFragment or auth.uriUserInfo
-        )
+    )
+    if fits
+    else nothing
+) where:
+    scheme, default = (Https(), 443) if uri.uriScheme == "https:" else (Http(), 80)
+    fits = auth.uriRegName and not (
+        uri.uriQuery or uri.uriFragment or auth.uriUserInfo
+    )
 
 
 def parseBaseUrl(url: str) -> T.Any =

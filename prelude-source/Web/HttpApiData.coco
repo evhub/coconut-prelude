@@ -194,12 +194,11 @@ case def _parse:
     case(==Quarter, _, s) = _parse_quarter(s)
     case(origin, _, s if origin in _iso_formats) =
         maybe(defaultParseError(s), Right, asTypeOf(iso8601ParseM(origin, s), nothing))
-    case(origin, args, s if origin is Maybe or origin is Just) =
-        (
-            Right(nothing)
-            if s[:7].lower() == "nothing"
-            else \fmap(Just, parseUrlPieceWithPrefix(_arg(args), "Just ", s))
-        )
+    case(origin, args, s if origin is Maybe or origin is Just) = (
+        Right(nothing)
+        if s[:7].lower() == "nothing"
+        else \fmap(Just, parseUrlPieceWithPrefix(_arg(args), "Just ", s))
+    )
     case(==T.Union, args, s) = _first_that_fits(
         [parseUrlPiece(tp, s) for tp in args if tp is not type(None)]
     )
@@ -269,13 +268,12 @@ def _parse_month(s: str) -> Either[str, Month] =
         m = _re.fullmatch("(-?[0-9]{4,})-([0-9]{2})", s, _re.ASCII)
 
 
-def _parse_quarter(s: str) -> Either[str, Quarter] =
-    (
-        Right(fromYearQuarter(int(m[1]), _quarters[int(m[2]) - 1]))
-        if m
-        else defaultParseError(s)
-    ) where:
-        m = _re.fullmatch("(-?[0-9]{4,})-[qQ]([1-4])", s, _re.ASCII)
+def _parse_quarter(s: str) -> Either[str, Quarter] = (
+    Right(fromYearQuarter(int(m[1]), _quarters[int(m[2]) - 1]))
+    if m
+    else defaultParseError(s)
+) where:
+    m = _re.fullmatch("(-?[0-9]{4,})-[qQ]([1-4])", s, _re.ASCII)
 
 
 def parseQueryParam[A](tp: TypeForm[A], s: str) -> Either[str, A] =

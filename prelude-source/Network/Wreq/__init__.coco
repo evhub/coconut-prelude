@@ -333,13 +333,12 @@ def withManager[A](use: Options -> IO[A]) -> IO[A] =
 # JSON:
 
 
-def _is_json(content_type: bytes) -> bool =
-    (
-        kind == b"application/json"
-        or kind.startswith(b"application/")
-        and kind.endswith(b"+json")
-    ) where:
-        kind = content_type.split(b";")[0].strip().lower()
+def _is_json(content_type: bytes) -> bool = (
+    kind == b"application/json"
+    or kind.startswith(b"application/")
+    and kind.endswith(b"+json")
+) where:
+    kind = content_type.split(b";")[0].strip().lower()
 
 
 def asJSON(tp: T.Any, res: Response[bytes]) -> T.Any =

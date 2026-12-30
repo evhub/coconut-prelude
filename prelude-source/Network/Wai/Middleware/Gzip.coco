@@ -132,27 +132,25 @@ def _vary(res: Response) -> Response = mapResponseHeaders(headers => (
 ), res)
 
 
-def _accepts_gzip(req: Request) -> bool =
-    (
-        any(
-            name in (b"gzip", b"x-gzip") and quality != Just(0)
-            for name, quality in parseQValueList(accepted)
-        )
-        and not is_old
-    ) where:
-        accepted = maybe(b"", ident, lookup(hAcceptEncoding, req.requestHeaders))
-        is_old = b"MSIE 6" in maybe(b"", ident, lookup(hUserAgent, req.requestHeaders))
+def _accepts_gzip(req: Request) -> bool = (
+    any(
+        name in (b"gzip", b"x-gzip") and quality != Just(0)
+        for name, quality in parseQValueList(accepted)
+    )
+    and not is_old
+) where:
+    accepted = maybe(b"", ident, lookup(hAcceptEncoding, req.requestHeaders))
+    is_old = b"MSIE 6" in maybe(b"", ident, lookup(hUserAgent, req.requestHeaders))
 
 
-def _should_compress(settings: GzipSettings, res: Response) -> bool =
-    (
-        responseStatus(res).statusCode not in (204, 206, 304)
-        and lookup(hContentEncoding, headers) `isinstance` Nothing
-        and maybe(False, settings.gzipCheckMime, lookup(hContentType, headers))
-        and maybe(True, (settings.gzipSizeThreshold<=.), contentLength(headers))
-        and _is_worth_it(settings, res)
-    ) where:
-        headers = responseHeaders(res)
+def _should_compress(settings: GzipSettings, res: Response) -> bool = (
+    responseStatus(res).statusCode not in (204, 206, 304)
+    and lookup(hContentEncoding, headers) `isinstance` Nothing
+    and maybe(False, settings.gzipCheckMime, lookup(hContentType, headers))
+    and maybe(True, (settings.gzipSizeThreshold<=.), contentLength(headers))
+    and _is_worth_it(settings, res)
+) where:
+    headers = responseHeaders(res)
 
 
 case def _is_worth_it:
@@ -199,12 +197,11 @@ case def _compressed_file:
     case(GzipIgnore(), _, res) = res
     case(GzipCompress(), _, res) = _compressed_stream(res)
     case(GzipCacheFolder(folder), path, res) = _another_file(res, _cached(folder, path))
-    case(GzipPreCompressed(others), path, res) =
-        (
-            _another_file(res, path + ".gz")
-            if _os.path.isfile(path + ".gz")
-            else _compressed_file(others, path, res)
-        )
+    case(GzipPreCompressed(others), path, res) = (
+        _another_file(res, path + ".gz")
+        if _os.path.isfile(path + ".gz")
+        else _compressed_file(others, path, res)
+    )
 
 
 def _another_file(res: Response, path: str) -> Response = responseFile(

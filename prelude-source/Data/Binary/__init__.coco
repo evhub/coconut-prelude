@@ -323,12 +323,11 @@ case def _get_as:
     case(fmt, origin, _) = noInstance(fmt.name, origin)
 
 
-def _get_bool(n: int) -> Get[bool] =
-    (
-        Get.__pure__(n == 1)
-        if n in (0, 1)
-        else Get.__fail__(f"Could not map value {n} to Bool")
-    )
+def _get_bool(n: int) -> Get[bool] = (
+    Get.__pure__(n == 1)
+    if n in (0, 1)
+    else Get.__fail__(f"Could not map value {n} to Bool")
+)
 
 
 case def _get_nonempty:

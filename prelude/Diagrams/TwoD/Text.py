@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbcdbd0a2
+# __coconut_hash__ = 0x299a0943
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -63,8 +63,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -187,7 +187,7 @@ class BoxAlignedText(_coconut_union_TextAlignment, _coconut.NamedTuple("BoxAlign
 
 
 if TYPE_CHECKING:  #33 (line in Coconut source)
-    TextAlignment = BaselineText | BoxAlignedText  #33 (line in Coconut source)
+    TextAlignment: _coconut.typing.TypeAlias = BaselineText | BoxAlignedText  #33 (line in Coconut source)
 else:  #33 (line in Coconut source)
     _coconut_union_TextAlignment.__union_variants__ = (BaselineText, BoxAlignedText)  #33 (line in Coconut source)
     _coconut_union_TextAlignment.__union__ = _coconut_union_TextAlignment  #33 (line in Coconut source)
@@ -385,149 +385,169 @@ class FontSize(_coconut.NamedTuple("FontSize", [("size", 'Recommend_[float]')]))
         __reduce__ = _coconut_data_reduce  #132 (line in Coconut source)
 
     def __mappend__(self, other: FontSize) -> FontSize:  #137 (line in Coconut source)
-        return (self  #139 (line in Coconut source)
-            if (isinstance)(self.size, Commit) and (isinstance)(other.size, Recommend)  #140 (line in Coconut source)
-            else other)  #141 (line in Coconut source)
+        return (self  #138 (line in Coconut source)
+            if (isinstance)(self.size, Commit) and (isinstance)(other.size, Recommend)  #139 (line in Coconut source)
+            else other)  #140 (line in Coconut source)
 
 
     #: _FontSize :: Iso' (FontSize n) (Recommend n)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('size',))  #138 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('size',))  #137 (line in Coconut source)
 
-_FontSize = iso(((lambda _coconut_obj: _coconut_obj.size) if TYPE_CHECKING else _coconut.operator.attrgetter("size")), FontSize)  #146 (line in Coconut source)
+_FontSize = iso(((lambda _coconut_obj: _coconut_obj.size) if TYPE_CHECKING else _coconut.operator.attrgetter("size")), FontSize)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #149 (line in Coconut source)
-def getFontSize(size: FontSize) -> float:  #149 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
+def getFontSize(size: FontSize) -> float:  #148 (line in Coconut source)
     """
     getFontSize :: FontSize n -> n
-    """  #152 (line in Coconut source)
-    return _coconut_tail_call_of(getRecommend)(size.size)  #153 (line in Coconut source)
+    """  #151 (line in Coconut source)
+    return _coconut_tail_call_of(getRecommend)(size.size)  #152 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getFontSize)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getFontSize)  #148 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #156 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #155 (line in Coconut source)
 
-@_coconut_tco  #159 (line in Coconut source)
-def fontSize(size: Measure, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #156 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def fontSize(size: Measure, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #155 (line in Coconut source)
     """
     fontSize :: HasStyle a => Measure n -> a -> a
-    """  #159 (line in Coconut source)
-    return _coconut_tail_call_of(applyMAttr)(FontSize, size.__fmap__(lambda n: FontSize(Commit(n))), x)  #160 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    return _coconut_tail_call_of(applyMAttr)(FontSize, size.__fmap__(lambda n: FontSize(Commit(n))), x)  #159 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSize)  #156 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSize)  #155 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #163 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #162 (line in Coconut source)
 
-@_coconut_tco  #167 (line in Coconut source)
-def recommendFontSize(size: Measure, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #163 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def recommendFontSize(size: Measure, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #162 (line in Coconut source)
     """
     recommendFontSize :: HasStyle a => Measure n -> a -> a
     -- which any other size takes the place of
-    """  #167 (line in Coconut source)
-    return _coconut_tail_call_of(applyMAttr)(FontSize, size.__fmap__(lambda n: FontSize(Recommend(n))), x)  #168 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    return _coconut_tail_call_of(applyMAttr)(FontSize, size.__fmap__(lambda n: FontSize(Recommend(n))), x)  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(recommendFontSize)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(recommendFontSize)  #162 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #171 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #170 (line in Coconut source)
 
-@_coconut_tco  #174 (line in Coconut source)
-def fontSizeG(size: float, x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #171 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def fontSizeG(size: float, x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #170 (line in Coconut source)
     """
     fontSizeG :: HasStyle a => n -> a -> a
-    """  #174 (line in Coconut source)
-    return _coconut_tail_call_of(fontSize)(globalM(size), x)  #175 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return _coconut_tail_call_of(fontSize)(globalM(size), x)  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSizeG)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSizeG)  #170 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #178 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #177 (line in Coconut source)
 
-@_coconut_tco  #181 (line in Coconut source)
-def fontSizeN(size: float, x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #178 (line in Coconut source)
+@_coconut_tco  #180 (line in Coconut source)
+def fontSizeN(size: float, x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #177 (line in Coconut source)
     """
     fontSizeN :: HasStyle a => n -> a -> a
-    """  #181 (line in Coconut source)
-    return _coconut_tail_call_of(fontSize)(normalized(size), x)  #182 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    return _coconut_tail_call_of(fontSize)(normalized(size), x)  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSizeN)  #178 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSizeN)  #177 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #185 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #184 (line in Coconut source)
 
-@_coconut_tco  #188 (line in Coconut source)
-def fontSizeO(size: float, x: _coconut_typevar_A_5) -> _coconut_typevar_A_5:  #185 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def fontSizeO(size: float, x: _coconut_typevar_A_5) -> _coconut_typevar_A_5:  #184 (line in Coconut source)
     """
     fontSizeO :: HasStyle a => n -> a -> a
-    """  #188 (line in Coconut source)
-    return _coconut_tail_call_of(fontSize)(output(size), x)  #189 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return _coconut_tail_call_of(fontSize)(output(size), x)  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSizeO)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSizeO)  #184 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #192 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #191 (line in Coconut source)
 
-@_coconut_tco  #195 (line in Coconut source)
-def fontSizeL(size: float, x: _coconut_typevar_A_6) -> _coconut_typevar_A_6:  #192 (line in Coconut source)
+@_coconut_tco  #194 (line in Coconut source)
+def fontSizeL(size: float, x: _coconut_typevar_A_6) -> _coconut_typevar_A_6:  #191 (line in Coconut source)
     """
     fontSizeL :: HasStyle a => n -> a -> a
-    """  #195 (line in Coconut source)
-    return _coconut_tail_call_of(fontSize)(local(size), x)  #196 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(fontSize)(local(size), x)  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSizeL)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSizeL)  #191 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #199 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #198 (line in Coconut source)
 
-@_coconut_tco  #202 (line in Coconut source)
-def fontSizeM(size: Measured[FontSize], x: _coconut_typevar_A_7) -> _coconut_typevar_A_7:  #199 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
+def fontSizeM(size: Measured[FontSize], x: _coconut_typevar_A_7) -> _coconut_typevar_A_7:  #198 (line in Coconut source)
     """
     fontSizeM :: HasStyle a => FontSizeM n -> a -> a
-    """  #202 (line in Coconut source)
-    return _coconut_tail_call_of(applyMAttr)(FontSize, size, x)  #203 (line in Coconut source)
+    """  #201 (line in Coconut source)
+    return _coconut_tail_call_of(applyMAttr)(FontSize, size, x)  #202 (line in Coconut source)
 
 
 #: _fontSizeR :: Lens' (Style v n) (Measured n (Recommend n))
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSizeM)  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSizeM)  #198 (line in Coconut source)
 
 
-_fontSizeR = (  #207 (line in Coconut source)
-    _coconut_forward_compose(anon(local(1).__fmap__(Recommend), lambda _: False),  #210 (line in Coconut source)
-    mapping(mapping(_FontSize)),  #209 (line in Coconut source)
-    atMAttr(FontSize)))  #208 (line in Coconut source)
+_fontSizeR = (  #206 (line in Coconut source)
+    _coconut_forward_compose(anon(local(1).__fmap__(Recommend), lambda _: False),  #209 (line in Coconut source)
+    mapping(mapping(_FontSize)),  #208 (line in Coconut source)
+    atMAttr(FontSize)))  #207 (line in Coconut source)
 
 #: _fontSize :: Lens' (Style v n) (Measure n)
-_fontSize = _coconut_forward_compose(mapping(iso(getRecommend, Commit)), _fontSizeR)  #214 (line in Coconut source)
+_fontSize = _coconut_forward_compose(mapping(iso(getRecommend, Commit)), _fontSizeR)  #213 (line in Coconut source)
 
 #: _fontSizeU :: Lens' (Style v n) (Maybe n)
-_fontSizeU = _coconut_forward_compose(mapping(iso(getRecommend, Commit)), mapping(_FontSize), atAttr(FontSize))  #217 (line in Coconut source)
+_fontSizeU = _coconut_forward_compose(mapping(iso(getRecommend, Commit)), mapping(_FontSize), atAttr(FontSize))  #216 (line in Coconut source)
 
 
 # slants and weights:
 
 
-class _coconut_union_FontSlant(_coconut.union_base):  #223 (line in Coconut source)
+class _coconut_union_FontSlant(_coconut.union_base):  #222 (line in Coconut source)
     """
     data FontSlant
-    """  #226 (line in Coconut source)
-    __slots__ = ()  #223 (line in Coconut source)
-    if TYPE_CHECKING:  #223 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[FontSlantNormal], _coconut.typing.Type[FontSlantItalic], _coconut.typing.Type[FontSlantOblique]], ...]]'  #223 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_FontSlant]]'  #223 (line in Coconut source)
-    else:  #223 (line in Coconut source)
-        _coconut_union_variants = ('FontSlantNormal', 'FontSlantItalic', 'FontSlantOblique')  #223 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_union_FontSlant = _coconut.class_named(_coconut_py_str('FontSlant'))(_coconut_union_FontSlant)  #223 (line in Coconut source)
-class FontSlantNormal(_coconut_union_FontSlant, _coconut.collections.namedtuple("FontSlantNormal", ()), _coconut.union_variant):  #227 (line in Coconut source)
+    """  #225 (line in Coconut source)
+    __slots__ = ()  #222 (line in Coconut source)
+    if TYPE_CHECKING:  #222 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[FontSlantNormal], _coconut.typing.Type[FontSlantItalic], _coconut.typing.Type[FontSlantOblique]], ...]]'  #222 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_FontSlant]]'  #222 (line in Coconut source)
+    else:  #222 (line in Coconut source)
+        _coconut_union_variants = ('FontSlantNormal', 'FontSlantItalic', 'FontSlantOblique')  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_FontSlant = _coconut.class_named(_coconut_py_str('FontSlant'))(_coconut_union_FontSlant)  #222 (line in Coconut source)
+class FontSlantNormal(_coconut_union_FontSlant, _coconut.collections.namedtuple("FontSlantNormal", ()), _coconut.union_variant):  #226 (line in Coconut source)
+    __slots__ = ()  #226 (line in Coconut source)
+    _coconut_is_data = True  #226 (line in Coconut source)
+    __match_args__ = ()  #226 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #226 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #226 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #226 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #226 (line in Coconut source)
+    def __eq__(self, other):  #226 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #226 (line in Coconut source)
+    def __hash__(self):  #226 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #226 (line in Coconut source)
+    if not TYPE_CHECKING:  #226 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #226 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #226 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #226 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #226 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #226 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #226 (line in Coconut source)
+
+class FontSlantItalic(_coconut_union_FontSlant, _coconut.collections.namedtuple("FontSlantItalic", ()), _coconut.union_variant):  #227 (line in Coconut source)
     __slots__ = ()  #227 (line in Coconut source)
     _coconut_is_data = True  #227 (line in Coconut source)
     __match_args__ = ()  #227 (line in Coconut source)
@@ -547,7 +567,7 @@ class FontSlantNormal(_coconut_union_FontSlant, _coconut.collections.namedtuple(
         __replace__ = _coconut.data_copy_replace  #227 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #227 (line in Coconut source)
 
-class FontSlantItalic(_coconut_union_FontSlant, _coconut.collections.namedtuple("FontSlantItalic", ()), _coconut.union_variant):  #228 (line in Coconut source)
+class FontSlantOblique(_coconut_union_FontSlant, _coconut.collections.namedtuple("FontSlantOblique", ()), _coconut.union_variant):  #228 (line in Coconut source)
     __slots__ = ()  #228 (line in Coconut source)
     _coconut_is_data = True  #228 (line in Coconut source)
     __match_args__ = ()  #228 (line in Coconut source)
@@ -567,114 +587,114 @@ class FontSlantItalic(_coconut_union_FontSlant, _coconut.collections.namedtuple(
         __replace__ = _coconut.data_copy_replace  #228 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #228 (line in Coconut source)
 
-class FontSlantOblique(_coconut_union_FontSlant, _coconut.collections.namedtuple("FontSlantOblique", ()), _coconut.union_variant):  #229 (line in Coconut source)
-    __slots__ = ()  #229 (line in Coconut source)
-    _coconut_is_data = True  #229 (line in Coconut source)
-    __match_args__ = ()  #229 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #229 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #229 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #229 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #229 (line in Coconut source)
-    def __eq__(self, other):  #229 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #229 (line in Coconut source)
-    def __hash__(self):  #229 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #229 (line in Coconut source)
-    if not TYPE_CHECKING:  #229 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #229 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #229 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #229 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #229 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #229 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #229 (line in Coconut source)
 
 
+if TYPE_CHECKING:  #222 (line in Coconut source)
+    FontSlant: _coconut.typing.TypeAlias = FontSlantNormal | FontSlantItalic | FontSlantOblique  #222 (line in Coconut source)
+else:  #222 (line in Coconut source)
+    _coconut_union_FontSlant.__union_variants__ = (FontSlantNormal, FontSlantItalic, FontSlantOblique)  #222 (line in Coconut source)
+    _coconut_union_FontSlant.__union__ = _coconut_union_FontSlant  #222 (line in Coconut source)
+    FontSlant = _coconut_union_FontSlant  #222 (line in Coconut source)
 
-if TYPE_CHECKING:  #223 (line in Coconut source)
-    FontSlant = FontSlantNormal | FontSlantItalic | FontSlantOblique  #223 (line in Coconut source)
-else:  #223 (line in Coconut source)
-    _coconut_union_FontSlant.__union_variants__ = (FontSlantNormal, FontSlantItalic, FontSlantOblique)  #223 (line in Coconut source)
-    _coconut_union_FontSlant.__union__ = _coconut_union_FontSlant  #223 (line in Coconut source)
-    FontSlant = _coconut_union_FontSlant  #223 (line in Coconut source)
-
-class _Slant(_coconut.NamedTuple("_Slant", [("slant", 'FontSlant')]), Innermost):  #232 (line in Coconut source)
-    __slots__ = ()  #232 (line in Coconut source)
-    _coconut_is_data = True  #232 (line in Coconut source)
-    __match_args__ = ('slant',)  #232 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #232 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #232 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #232 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #232 (line in Coconut source)
-    def __eq__(self, other):  #232 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #232 (line in Coconut source)
-    def __hash__(self):  #232 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #232 (line in Coconut source)
-    if not TYPE_CHECKING:  #232 (line in Coconut source)
-        slant: FontSlant  #232 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #232 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #232 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #232 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #232 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #232 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (slant,) = _coconut.data_field_getters(1)  #232 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #232 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('slant',))  #232 (line in Coconut source)
+class _Slant(_coconut.NamedTuple("_Slant", [("slant", 'FontSlant')]), Innermost):  #231 (line in Coconut source)
+    __slots__ = ()  #231 (line in Coconut source)
+    _coconut_is_data = True  #231 (line in Coconut source)
+    __match_args__ = ('slant',)  #231 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #231 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #231 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #231 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #231 (line in Coconut source)
+    def __eq__(self, other):  #231 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #231 (line in Coconut source)
+    def __hash__(self):  #231 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #231 (line in Coconut source)
+    if not TYPE_CHECKING:  #231 (line in Coconut source)
+        slant: FontSlant  #231 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #231 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #231 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #231 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #231 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #231 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (slant,) = _coconut.data_field_getters(1)  #231 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #231 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('slant',))  #231 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #235 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #234 (line in Coconut source)
 
-@_coconut_tco  #238 (line in Coconut source)
-def fontSlant(slant: FontSlant, x: _coconut_typevar_A_8) -> _coconut_typevar_A_8:  #235 (line in Coconut source)
+@_coconut_tco  #237 (line in Coconut source)
+def fontSlant(slant: FontSlant, x: _coconut_typevar_A_8) -> _coconut_typevar_A_8:  #234 (line in Coconut source)
     """
     fontSlant :: HasStyle a => FontSlant -> a -> a
-    """  #238 (line in Coconut source)
-    return _coconut_tail_call_of(applyAttr)(_Slant(slant), x)  #239 (line in Coconut source)
+    """  #237 (line in Coconut source)
+    return _coconut_tail_call_of(applyAttr)(_Slant(slant), x)  #238 (line in Coconut source)
 
 
 #: _fontSlant :: Lens' (Style v n) FontSlant
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSlant)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontSlant)  #234 (line in Coconut source)
 
 
-_fontSlant = _coconut_forward_compose(non(FontSlantNormal()), mapping(iso(((lambda _coconut_obj: _coconut_obj.slant) if TYPE_CHECKING else _coconut.operator.attrgetter("slant")), _Slant)), atAttr(_Slant))  #243 (line in Coconut source)
+_fontSlant = _coconut_forward_compose(non(FontSlantNormal()), mapping(iso(((lambda _coconut_obj: _coconut_obj.slant) if TYPE_CHECKING else _coconut.operator.attrgetter("slant")), _Slant)), atAttr(_Slant))  #242 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #246 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #245 (line in Coconut source)
 
-@_coconut_tco  #249 (line in Coconut source)
-def italic(x: _coconut_typevar_A_9) -> _coconut_typevar_A_9:  #246 (line in Coconut source)
+@_coconut_tco  #248 (line in Coconut source)
+def italic(x: _coconut_typevar_A_9) -> _coconut_typevar_A_9:  #245 (line in Coconut source)
     """
     italic :: HasStyle a => a -> a
-    """  #249 (line in Coconut source)
-    return _coconut_tail_call_of(fontSlant)(FontSlantItalic(), x)  #250 (line in Coconut source)
+    """  #248 (line in Coconut source)
+    return _coconut_tail_call_of(fontSlant)(FontSlantItalic(), x)  #249 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(italic)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(italic)  #245 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #253 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #252 (line in Coconut source)
 
-@_coconut_tco  #256 (line in Coconut source)
-def oblique(x: _coconut_typevar_A_10) -> _coconut_typevar_A_10:  #253 (line in Coconut source)
+@_coconut_tco  #255 (line in Coconut source)
+def oblique(x: _coconut_typevar_A_10) -> _coconut_typevar_A_10:  #252 (line in Coconut source)
     """
     oblique :: HasStyle a => a -> a
-    """  #256 (line in Coconut source)
-    return _coconut_tail_call_of(fontSlant)(FontSlantOblique(), x)  #257 (line in Coconut source)
+    """  #255 (line in Coconut source)
+    return _coconut_tail_call_of(fontSlant)(FontSlantOblique(), x)  #256 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(oblique)  #253 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(oblique)  #252 (line in Coconut source)
 
 
-class _coconut_union_FontWeight(_coconut.union_base):  #260 (line in Coconut source)
+class _coconut_union_FontWeight(_coconut.union_base):  #259 (line in Coconut source)
     """
     data FontWeight
-    """  #263 (line in Coconut source)
-    __slots__ = ()  #260 (line in Coconut source)
-    if TYPE_CHECKING:  #260 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[FontWeightNormal], _coconut.typing.Type[FontWeightBold], _coconut.typing.Type[FontWeightBolder], _coconut.typing.Type[FontWeightLighter], _coconut.typing.Type[FontWeightThin], _coconut.typing.Type[FontWeightUltraLight], _coconut.typing.Type[FontWeightLight], _coconut.typing.Type[FontWeightMedium], _coconut.typing.Type[FontWeightSemiBold], _coconut.typing.Type[FontWeightUltraBold], _coconut.typing.Type[FontWeightHeavy]], ...]]'  #260 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_FontWeight]]'  #260 (line in Coconut source)
-    else:  #260 (line in Coconut source)
-        _coconut_union_variants = ('FontWeightNormal', 'FontWeightBold', 'FontWeightBolder', 'FontWeightLighter', 'FontWeightThin', 'FontWeightUltraLight', 'FontWeightLight', 'FontWeightMedium', 'FontWeightSemiBold', 'FontWeightUltraBold', 'FontWeightHeavy')  #260 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_union_FontWeight = _coconut.class_named(_coconut_py_str('FontWeight'))(_coconut_union_FontWeight)  #260 (line in Coconut source)
-class FontWeightNormal(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightNormal", ()), _coconut.union_variant):  #264 (line in Coconut source)
+    """  #262 (line in Coconut source)
+    __slots__ = ()  #259 (line in Coconut source)
+    if TYPE_CHECKING:  #259 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[FontWeightNormal], _coconut.typing.Type[FontWeightBold], _coconut.typing.Type[FontWeightBolder], _coconut.typing.Type[FontWeightLighter], _coconut.typing.Type[FontWeightThin], _coconut.typing.Type[FontWeightUltraLight], _coconut.typing.Type[FontWeightLight], _coconut.typing.Type[FontWeightMedium], _coconut.typing.Type[FontWeightSemiBold], _coconut.typing.Type[FontWeightUltraBold], _coconut.typing.Type[FontWeightHeavy]], ...]]'  #259 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_FontWeight]]'  #259 (line in Coconut source)
+    else:  #259 (line in Coconut source)
+        _coconut_union_variants = ('FontWeightNormal', 'FontWeightBold', 'FontWeightBolder', 'FontWeightLighter', 'FontWeightThin', 'FontWeightUltraLight', 'FontWeightLight', 'FontWeightMedium', 'FontWeightSemiBold', 'FontWeightUltraBold', 'FontWeightHeavy')  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_FontWeight = _coconut.class_named(_coconut_py_str('FontWeight'))(_coconut_union_FontWeight)  #259 (line in Coconut source)
+class FontWeightNormal(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightNormal", ()), _coconut.union_variant):  #263 (line in Coconut source)
+    __slots__ = ()  #263 (line in Coconut source)
+    _coconut_is_data = True  #263 (line in Coconut source)
+    __match_args__ = ()  #263 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #263 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #263 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #263 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #263 (line in Coconut source)
+    def __eq__(self, other):  #263 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #263 (line in Coconut source)
+    def __hash__(self):  #263 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #263 (line in Coconut source)
+    if not TYPE_CHECKING:  #263 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #263 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #263 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #263 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #263 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #263 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #263 (line in Coconut source)
+
+class FontWeightBold(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightBold", ()), _coconut.union_variant):  #264 (line in Coconut source)
     __slots__ = ()  #264 (line in Coconut source)
     _coconut_is_data = True  #264 (line in Coconut source)
     __match_args__ = ()  #264 (line in Coconut source)
@@ -694,7 +714,7 @@ class FontWeightNormal(_coconut_union_FontWeight, _coconut.collections.namedtupl
         __replace__ = _coconut.data_copy_replace  #264 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #264 (line in Coconut source)
 
-class FontWeightBold(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightBold", ()), _coconut.union_variant):  #265 (line in Coconut source)
+class FontWeightBolder(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightBolder", ()), _coconut.union_variant):  #265 (line in Coconut source)
     __slots__ = ()  #265 (line in Coconut source)
     _coconut_is_data = True  #265 (line in Coconut source)
     __match_args__ = ()  #265 (line in Coconut source)
@@ -714,7 +734,7 @@ class FontWeightBold(_coconut_union_FontWeight, _coconut.collections.namedtuple(
         __replace__ = _coconut.data_copy_replace  #265 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #265 (line in Coconut source)
 
-class FontWeightBolder(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightBolder", ()), _coconut.union_variant):  #266 (line in Coconut source)
+class FontWeightLighter(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightLighter", ()), _coconut.union_variant):  #266 (line in Coconut source)
     __slots__ = ()  #266 (line in Coconut source)
     _coconut_is_data = True  #266 (line in Coconut source)
     __match_args__ = ()  #266 (line in Coconut source)
@@ -734,7 +754,7 @@ class FontWeightBolder(_coconut_union_FontWeight, _coconut.collections.namedtupl
         __replace__ = _coconut.data_copy_replace  #266 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #266 (line in Coconut source)
 
-class FontWeightLighter(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightLighter", ()), _coconut.union_variant):  #267 (line in Coconut source)
+class FontWeightThin(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightThin", ()), _coconut.union_variant):  #267 (line in Coconut source)
     __slots__ = ()  #267 (line in Coconut source)
     _coconut_is_data = True  #267 (line in Coconut source)
     __match_args__ = ()  #267 (line in Coconut source)
@@ -754,7 +774,7 @@ class FontWeightLighter(_coconut_union_FontWeight, _coconut.collections.namedtup
         __replace__ = _coconut.data_copy_replace  #267 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #267 (line in Coconut source)
 
-class FontWeightThin(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightThin", ()), _coconut.union_variant):  #268 (line in Coconut source)
+class FontWeightUltraLight(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightUltraLight", ()), _coconut.union_variant):  #268 (line in Coconut source)
     __slots__ = ()  #268 (line in Coconut source)
     _coconut_is_data = True  #268 (line in Coconut source)
     __match_args__ = ()  #268 (line in Coconut source)
@@ -774,7 +794,7 @@ class FontWeightThin(_coconut_union_FontWeight, _coconut.collections.namedtuple(
         __replace__ = _coconut.data_copy_replace  #268 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #268 (line in Coconut source)
 
-class FontWeightUltraLight(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightUltraLight", ()), _coconut.union_variant):  #269 (line in Coconut source)
+class FontWeightLight(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightLight", ()), _coconut.union_variant):  #269 (line in Coconut source)
     __slots__ = ()  #269 (line in Coconut source)
     _coconut_is_data = True  #269 (line in Coconut source)
     __match_args__ = ()  #269 (line in Coconut source)
@@ -794,7 +814,7 @@ class FontWeightUltraLight(_coconut_union_FontWeight, _coconut.collections.named
         __replace__ = _coconut.data_copy_replace  #269 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #269 (line in Coconut source)
 
-class FontWeightLight(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightLight", ()), _coconut.union_variant):  #270 (line in Coconut source)
+class FontWeightMedium(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightMedium", ()), _coconut.union_variant):  #270 (line in Coconut source)
     __slots__ = ()  #270 (line in Coconut source)
     _coconut_is_data = True  #270 (line in Coconut source)
     __match_args__ = ()  #270 (line in Coconut source)
@@ -814,7 +834,7 @@ class FontWeightLight(_coconut_union_FontWeight, _coconut.collections.namedtuple
         __replace__ = _coconut.data_copy_replace  #270 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #270 (line in Coconut source)
 
-class FontWeightMedium(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightMedium", ()), _coconut.union_variant):  #271 (line in Coconut source)
+class FontWeightSemiBold(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightSemiBold", ()), _coconut.union_variant):  #271 (line in Coconut source)
     __slots__ = ()  #271 (line in Coconut source)
     _coconut_is_data = True  #271 (line in Coconut source)
     __match_args__ = ()  #271 (line in Coconut source)
@@ -834,7 +854,7 @@ class FontWeightMedium(_coconut_union_FontWeight, _coconut.collections.namedtupl
         __replace__ = _coconut.data_copy_replace  #271 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #271 (line in Coconut source)
 
-class FontWeightSemiBold(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightSemiBold", ()), _coconut.union_variant):  #272 (line in Coconut source)
+class FontWeightUltraBold(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightUltraBold", ()), _coconut.union_variant):  #272 (line in Coconut source)
     __slots__ = ()  #272 (line in Coconut source)
     _coconut_is_data = True  #272 (line in Coconut source)
     __match_args__ = ()  #272 (line in Coconut source)
@@ -854,7 +874,7 @@ class FontWeightSemiBold(_coconut_union_FontWeight, _coconut.collections.namedtu
         __replace__ = _coconut.data_copy_replace  #272 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #272 (line in Coconut source)
 
-class FontWeightUltraBold(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightUltraBold", ()), _coconut.union_variant):  #273 (line in Coconut source)
+class FontWeightHeavy(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightHeavy", ()), _coconut.union_variant):  #273 (line in Coconut source)
     __slots__ = ()  #273 (line in Coconut source)
     _coconut_is_data = True  #273 (line in Coconut source)
     __match_args__ = ()  #273 (line in Coconut source)
@@ -874,264 +894,244 @@ class FontWeightUltraBold(_coconut_union_FontWeight, _coconut.collections.namedt
         __replace__ = _coconut.data_copy_replace  #273 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #273 (line in Coconut source)
 
-class FontWeightHeavy(_coconut_union_FontWeight, _coconut.collections.namedtuple("FontWeightHeavy", ()), _coconut.union_variant):  #274 (line in Coconut source)
-    __slots__ = ()  #274 (line in Coconut source)
-    _coconut_is_data = True  #274 (line in Coconut source)
-    __match_args__ = ()  #274 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #274 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #274 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #274 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #274 (line in Coconut source)
-    def __eq__(self, other):  #274 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #274 (line in Coconut source)
-    def __hash__(self):  #274 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #274 (line in Coconut source)
-    if not TYPE_CHECKING:  #274 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #274 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #274 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #274 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #274 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #274 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #274 (line in Coconut source)
 
 
+if TYPE_CHECKING:  #259 (line in Coconut source)
+    FontWeight: _coconut.typing.TypeAlias = FontWeightNormal | FontWeightBold | FontWeightBolder | FontWeightLighter | FontWeightThin | FontWeightUltraLight | FontWeightLight | FontWeightMedium | FontWeightSemiBold | FontWeightUltraBold | FontWeightHeavy  #259 (line in Coconut source)
+else:  #259 (line in Coconut source)
+    _coconut_union_FontWeight.__union_variants__ = (FontWeightNormal, FontWeightBold, FontWeightBolder, FontWeightLighter, FontWeightThin, FontWeightUltraLight, FontWeightLight, FontWeightMedium, FontWeightSemiBold, FontWeightUltraBold, FontWeightHeavy)  #259 (line in Coconut source)
+    _coconut_union_FontWeight.__union__ = _coconut_union_FontWeight  #259 (line in Coconut source)
+    FontWeight = _coconut_union_FontWeight  #259 (line in Coconut source)
 
-if TYPE_CHECKING:  #260 (line in Coconut source)
-    FontWeight = FontWeightNormal | FontWeightBold | FontWeightBolder | FontWeightLighter | FontWeightThin | FontWeightUltraLight | FontWeightLight | FontWeightMedium | FontWeightSemiBold | FontWeightUltraBold | FontWeightHeavy  #260 (line in Coconut source)
-else:  #260 (line in Coconut source)
-    _coconut_union_FontWeight.__union_variants__ = (FontWeightNormal, FontWeightBold, FontWeightBolder, FontWeightLighter, FontWeightThin, FontWeightUltraLight, FontWeightLight, FontWeightMedium, FontWeightSemiBold, FontWeightUltraBold, FontWeightHeavy)  #260 (line in Coconut source)
-    _coconut_union_FontWeight.__union__ = _coconut_union_FontWeight  #260 (line in Coconut source)
-    FontWeight = _coconut_union_FontWeight  #260 (line in Coconut source)
-
-class _Weight(_coconut.NamedTuple("_Weight", [("weight", 'FontWeight')]), Innermost):  #277 (line in Coconut source)
-    __slots__ = ()  #277 (line in Coconut source)
-    _coconut_is_data = True  #277 (line in Coconut source)
-    __match_args__ = ('weight',)  #277 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #277 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #277 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #277 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #277 (line in Coconut source)
-    def __eq__(self, other):  #277 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #277 (line in Coconut source)
-    def __hash__(self):  #277 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #277 (line in Coconut source)
-    if not TYPE_CHECKING:  #277 (line in Coconut source)
-        weight: FontWeight  #277 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #277 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #277 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #277 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #277 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #277 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (weight,) = _coconut.data_field_getters(1)  #277 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #277 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('weight',))  #277 (line in Coconut source)
+class _Weight(_coconut.NamedTuple("_Weight", [("weight", 'FontWeight')]), Innermost):  #276 (line in Coconut source)
+    __slots__ = ()  #276 (line in Coconut source)
+    _coconut_is_data = True  #276 (line in Coconut source)
+    __match_args__ = ('weight',)  #276 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #276 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #276 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #276 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #276 (line in Coconut source)
+    def __eq__(self, other):  #276 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #276 (line in Coconut source)
+    def __hash__(self):  #276 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #276 (line in Coconut source)
+    if not TYPE_CHECKING:  #276 (line in Coconut source)
+        weight: FontWeight  #276 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #276 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #276 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #276 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #276 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #276 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (weight,) = _coconut.data_field_getters(1)  #276 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #276 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('weight',))  #276 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #280 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #279 (line in Coconut source)
 
-@_coconut_tco  #283 (line in Coconut source)
-def fontWeight(weight: FontWeight, x: _coconut_typevar_A_11) -> _coconut_typevar_A_11:  #280 (line in Coconut source)
+@_coconut_tco  #282 (line in Coconut source)
+def fontWeight(weight: FontWeight, x: _coconut_typevar_A_11) -> _coconut_typevar_A_11:  #279 (line in Coconut source)
     """
     fontWeight :: HasStyle a => FontWeight -> a -> a
-    """  #283 (line in Coconut source)
-    return _coconut_tail_call_of(applyAttr)(_Weight(weight), x)  #284 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    return _coconut_tail_call_of(applyAttr)(_Weight(weight), x)  #283 (line in Coconut source)
 
 
 #: _fontWeight :: Lens' (Style v n) FontWeight
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontWeight)  #280 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontWeight)  #279 (line in Coconut source)
 
 
-_fontWeight = (  #288 (line in Coconut source)
-    _coconut_forward_compose(non(FontWeightNormal()), mapping(iso(((lambda _coconut_obj: _coconut_obj.weight) if TYPE_CHECKING else _coconut.operator.attrgetter("weight")), _Weight)), atAttr(_Weight)))  #289 (line in Coconut source)
+_fontWeight = (  #287 (line in Coconut source)
+    _coconut_forward_compose(non(FontWeightNormal()), mapping(iso(((lambda _coconut_obj: _coconut_obj.weight) if TYPE_CHECKING else _coconut.operator.attrgetter("weight")), _Weight)), atAttr(_Weight)))  #288 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #293 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #292 (line in Coconut source)
 
-@_coconut_tco  #296 (line in Coconut source)
-def bold(x: _coconut_typevar_A_12) -> _coconut_typevar_A_12:  #293 (line in Coconut source)
+@_coconut_tco  #295 (line in Coconut source)
+def bold(x: _coconut_typevar_A_12) -> _coconut_typevar_A_12:  #292 (line in Coconut source)
     """
     bold :: HasStyle a => a -> a
-    """  #296 (line in Coconut source)
-    return _coconut_tail_call_of(fontWeight)(FontWeightBold(), x)  #297 (line in Coconut source)
+    """  #295 (line in Coconut source)
+    return _coconut_tail_call_of(fontWeight)(FontWeightBold(), x)  #296 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bold)  #293 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bold)  #292 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #300 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #299 (line in Coconut source)
 
-@_coconut_tco  #303 (line in Coconut source)
-def bolder(x: _coconut_typevar_A_13) -> _coconut_typevar_A_13:  #300 (line in Coconut source)
+@_coconut_tco  #302 (line in Coconut source)
+def bolder(x: _coconut_typevar_A_13) -> _coconut_typevar_A_13:  #299 (line in Coconut source)
     """
     bolder :: HasStyle a => a -> a
-    """  #303 (line in Coconut source)
-    return _coconut_tail_call_of(fontWeight)(FontWeightBolder(), x)  #304 (line in Coconut source)
+    """  #302 (line in Coconut source)
+    return _coconut_tail_call_of(fontWeight)(FontWeightBolder(), x)  #303 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bolder)  #300 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bolder)  #299 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #307 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #306 (line in Coconut source)
 
-@_coconut_tco  #310 (line in Coconut source)
-def lighter(x: _coconut_typevar_A_14) -> _coconut_typevar_A_14:  #307 (line in Coconut source)
+@_coconut_tco  #309 (line in Coconut source)
+def lighter(x: _coconut_typevar_A_14) -> _coconut_typevar_A_14:  #306 (line in Coconut source)
     """
     lighter :: HasStyle a => a -> a
-    """  #310 (line in Coconut source)
-    return _coconut_tail_call_of(fontWeight)(FontWeightLighter(), x)  #311 (line in Coconut source)
+    """  #309 (line in Coconut source)
+    return _coconut_tail_call_of(fontWeight)(FontWeightLighter(), x)  #310 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lighter)  #307 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lighter)  #306 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #314 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #313 (line in Coconut source)
 
-@_coconut_tco  #317 (line in Coconut source)
-def thinWeight(x: _coconut_typevar_A_15) -> _coconut_typevar_A_15:  #314 (line in Coconut source)
+@_coconut_tco  #316 (line in Coconut source)
+def thinWeight(x: _coconut_typevar_A_15) -> _coconut_typevar_A_15:  #313 (line in Coconut source)
     """
     thinWeight :: HasStyle a => a -> a
-    """  #317 (line in Coconut source)
-    return _coconut_tail_call_of(fontWeight)(FontWeightThin(), x)  #318 (line in Coconut source)
+    """  #316 (line in Coconut source)
+    return _coconut_tail_call_of(fontWeight)(FontWeightThin(), x)  #317 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(thinWeight)  #314 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(thinWeight)  #313 (line in Coconut source)
 
 
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #321 (line in Coconut source)
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #320 (line in Coconut source)
 
-@_coconut_tco  #324 (line in Coconut source)
-def ultraLight(x: _coconut_typevar_A_16) -> _coconut_typevar_A_16:  #321 (line in Coconut source)
+@_coconut_tco  #323 (line in Coconut source)
+def ultraLight(x: _coconut_typevar_A_16) -> _coconut_typevar_A_16:  #320 (line in Coconut source)
     """
     ultraLight :: HasStyle a => a -> a
-    """  #324 (line in Coconut source)
-    return _coconut_tail_call_of(fontWeight)(FontWeightUltraLight(), x)  #325 (line in Coconut source)
+    """  #323 (line in Coconut source)
+    return _coconut_tail_call_of(fontWeight)(FontWeightUltraLight(), x)  #324 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ultraLight)  #321 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ultraLight)  #320 (line in Coconut source)
 
 
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #328 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #327 (line in Coconut source)
 
-@_coconut_tco  #331 (line in Coconut source)
-def light(x: _coconut_typevar_A_17) -> _coconut_typevar_A_17:  #328 (line in Coconut source)
+@_coconut_tco  #330 (line in Coconut source)
+def light(x: _coconut_typevar_A_17) -> _coconut_typevar_A_17:  #327 (line in Coconut source)
     """
     light :: HasStyle a => a -> a
-    """  #331 (line in Coconut source)
-    return _coconut_tail_call_of(fontWeight)(FontWeightLight(), x)  #332 (line in Coconut source)
+    """  #330 (line in Coconut source)
+    return _coconut_tail_call_of(fontWeight)(FontWeightLight(), x)  #331 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(light)  #328 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(light)  #327 (line in Coconut source)
 
 
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #335 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #334 (line in Coconut source)
 
-@_coconut_tco  #338 (line in Coconut source)
-def mediumWeight(x: _coconut_typevar_A_18) -> _coconut_typevar_A_18:  #335 (line in Coconut source)
+@_coconut_tco  #337 (line in Coconut source)
+def mediumWeight(x: _coconut_typevar_A_18) -> _coconut_typevar_A_18:  #334 (line in Coconut source)
     """
     mediumWeight :: HasStyle a => a -> a
-    """  #338 (line in Coconut source)
-    return _coconut_tail_call_of(fontWeight)(FontWeightMedium(), x)  #339 (line in Coconut source)
+    """  #337 (line in Coconut source)
+    return _coconut_tail_call_of(fontWeight)(FontWeightMedium(), x)  #338 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mediumWeight)  #335 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mediumWeight)  #334 (line in Coconut source)
 
 
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #342 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #341 (line in Coconut source)
 
-@_coconut_tco  #345 (line in Coconut source)
-def semiBold(x: _coconut_typevar_A_19) -> _coconut_typevar_A_19:  #342 (line in Coconut source)
+@_coconut_tco  #344 (line in Coconut source)
+def semiBold(x: _coconut_typevar_A_19) -> _coconut_typevar_A_19:  #341 (line in Coconut source)
     """
     semiBold :: HasStyle a => a -> a
-    """  #345 (line in Coconut source)
-    return _coconut_tail_call_of(fontWeight)(FontWeightSemiBold(), x)  #346 (line in Coconut source)
+    """  #344 (line in Coconut source)
+    return _coconut_tail_call_of(fontWeight)(FontWeightSemiBold(), x)  #345 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(semiBold)  #342 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(semiBold)  #341 (line in Coconut source)
 
 
-_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #349 (line in Coconut source)
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #348 (line in Coconut source)
 
-@_coconut_tco  #352 (line in Coconut source)
-def ultraBold(x: _coconut_typevar_A_20) -> _coconut_typevar_A_20:  #349 (line in Coconut source)
+@_coconut_tco  #351 (line in Coconut source)
+def ultraBold(x: _coconut_typevar_A_20) -> _coconut_typevar_A_20:  #348 (line in Coconut source)
     """
     ultraBold :: HasStyle a => a -> a
-    """  #352 (line in Coconut source)
-    return _coconut_tail_call_of(fontWeight)(FontWeightUltraBold(), x)  #353 (line in Coconut source)
+    """  #351 (line in Coconut source)
+    return _coconut_tail_call_of(fontWeight)(FontWeightUltraBold(), x)  #352 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ultraBold)  #349 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ultraBold)  #348 (line in Coconut source)
 
 
-_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #356 (line in Coconut source)
+_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #355 (line in Coconut source)
 
-@_coconut_tco  #359 (line in Coconut source)
-def heavy(x: _coconut_typevar_A_21) -> _coconut_typevar_A_21:  #356 (line in Coconut source)
+@_coconut_tco  #358 (line in Coconut source)
+def heavy(x: _coconut_typevar_A_21) -> _coconut_typevar_A_21:  #355 (line in Coconut source)
     """
     heavy :: HasStyle a => a -> a
-    """  #359 (line in Coconut source)
-    return _coconut_tail_call_of(fontWeight)(FontWeightHeavy(), x)  #360 (line in Coconut source)
+    """  #358 (line in Coconut source)
+    return _coconut_tail_call_of(fontWeight)(FontWeightHeavy(), x)  #359 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(heavy)  #356 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(heavy)  #355 (line in Coconut source)
 
 
-__all__ = [  #363 (line in Coconut source)
-    "Text",  #364 (line in Coconut source)
-    "TextAlignment",  #365 (line in Coconut source)
-    "BaselineText",  #366 (line in Coconut source)
-    "BoxAlignedText",  #367 (line in Coconut source)
-    "text",  #368 (line in Coconut source)
-    "topLeftText",  #369 (line in Coconut source)
-    "alignedText",  #370 (line in Coconut source)
-    "baselineText",  #371 (line in Coconut source)
-    "mkText",  #372 (line in Coconut source)
-    "mkText_",  #373 (line in Coconut source)
-    "Font",  #374 (line in Coconut source)
-    "_Font",  #375 (line in Coconut source)
-    "font",  #376 (line in Coconut source)
-    "_font",  #377 (line in Coconut source)
-    "FontSize",  #378 (line in Coconut source)
-    "_FontSize",  #379 (line in Coconut source)
-    "getFontSize",  #380 (line in Coconut source)
-    "fontSize",  #381 (line in Coconut source)
-    "recommendFontSize",  #382 (line in Coconut source)
-    "fontSizeG",  #383 (line in Coconut source)
-    "fontSizeN",  #384 (line in Coconut source)
-    "fontSizeO",  #385 (line in Coconut source)
-    "fontSizeL",  #386 (line in Coconut source)
-    "fontSizeM",  #387 (line in Coconut source)
-    "_fontSizeR",  #388 (line in Coconut source)
-    "_fontSize",  #389 (line in Coconut source)
-    "_fontSizeU",  #390 (line in Coconut source)
-    "FontSlant",  #391 (line in Coconut source)
-    "FontSlantNormal",  #392 (line in Coconut source)
-    "FontSlantItalic",  #393 (line in Coconut source)
-    "FontSlantOblique",  #394 (line in Coconut source)
-    "fontSlant",  #395 (line in Coconut source)
-    "_fontSlant",  #396 (line in Coconut source)
-    "italic",  #397 (line in Coconut source)
-    "oblique",  #398 (line in Coconut source)
-    "FontWeight",  #399 (line in Coconut source)
-    "FontWeightNormal",  #400 (line in Coconut source)
-    "FontWeightBold",  #401 (line in Coconut source)
-    "FontWeightBolder",  #402 (line in Coconut source)
-    "FontWeightLighter",  #403 (line in Coconut source)
-    "FontWeightThin",  #404 (line in Coconut source)
-    "FontWeightUltraLight",  #405 (line in Coconut source)
-    "FontWeightLight",  #406 (line in Coconut source)
-    "FontWeightMedium",  #407 (line in Coconut source)
-    "FontWeightSemiBold",  #408 (line in Coconut source)
-    "FontWeightUltraBold",  #409 (line in Coconut source)
-    "FontWeightHeavy",  #410 (line in Coconut source)
-    "fontWeight",  #411 (line in Coconut source)
-    "_fontWeight",  #412 (line in Coconut source)
-    "bold",  #413 (line in Coconut source)
-    "bolder",  #414 (line in Coconut source)
-    "lighter",  #415 (line in Coconut source)
-    "thinWeight",  #416 (line in Coconut source)
-    "ultraLight",  #417 (line in Coconut source)
-    "light",  #418 (line in Coconut source)
-    "mediumWeight",  #419 (line in Coconut source)
-    "semiBold",  #420 (line in Coconut source)
-    "ultraBold",  #421 (line in Coconut source)
-    "heavy"]  #422 (line in Coconut source)
+__all__ = [  #362 (line in Coconut source)
+    "Text",  #363 (line in Coconut source)
+    "TextAlignment",  #364 (line in Coconut source)
+    "BaselineText",  #365 (line in Coconut source)
+    "BoxAlignedText",  #366 (line in Coconut source)
+    "text",  #367 (line in Coconut source)
+    "topLeftText",  #368 (line in Coconut source)
+    "alignedText",  #369 (line in Coconut source)
+    "baselineText",  #370 (line in Coconut source)
+    "mkText",  #371 (line in Coconut source)
+    "mkText_",  #372 (line in Coconut source)
+    "Font",  #373 (line in Coconut source)
+    "_Font",  #374 (line in Coconut source)
+    "font",  #375 (line in Coconut source)
+    "_font",  #376 (line in Coconut source)
+    "FontSize",  #377 (line in Coconut source)
+    "_FontSize",  #378 (line in Coconut source)
+    "getFontSize",  #379 (line in Coconut source)
+    "fontSize",  #380 (line in Coconut source)
+    "recommendFontSize",  #381 (line in Coconut source)
+    "fontSizeG",  #382 (line in Coconut source)
+    "fontSizeN",  #383 (line in Coconut source)
+    "fontSizeO",  #384 (line in Coconut source)
+    "fontSizeL",  #385 (line in Coconut source)
+    "fontSizeM",  #386 (line in Coconut source)
+    "_fontSizeR",  #387 (line in Coconut source)
+    "_fontSize",  #388 (line in Coconut source)
+    "_fontSizeU",  #389 (line in Coconut source)
+    "FontSlant",  #390 (line in Coconut source)
+    "FontSlantNormal",  #391 (line in Coconut source)
+    "FontSlantItalic",  #392 (line in Coconut source)
+    "FontSlantOblique",  #393 (line in Coconut source)
+    "fontSlant",  #394 (line in Coconut source)
+    "_fontSlant",  #395 (line in Coconut source)
+    "italic",  #396 (line in Coconut source)
+    "oblique",  #397 (line in Coconut source)
+    "FontWeight",  #398 (line in Coconut source)
+    "FontWeightNormal",  #399 (line in Coconut source)
+    "FontWeightBold",  #400 (line in Coconut source)
+    "FontWeightBolder",  #401 (line in Coconut source)
+    "FontWeightLighter",  #402 (line in Coconut source)
+    "FontWeightThin",  #403 (line in Coconut source)
+    "FontWeightUltraLight",  #404 (line in Coconut source)
+    "FontWeightLight",  #405 (line in Coconut source)
+    "FontWeightMedium",  #406 (line in Coconut source)
+    "FontWeightSemiBold",  #407 (line in Coconut source)
+    "FontWeightUltraBold",  #408 (line in Coconut source)
+    "FontWeightHeavy",  #409 (line in Coconut source)
+    "fontWeight",  #410 (line in Coconut source)
+    "_fontWeight",  #411 (line in Coconut source)
+    "bold",  #412 (line in Coconut source)
+    "bolder",  #413 (line in Coconut source)
+    "lighter",  #414 (line in Coconut source)
+    "thinWeight",  #415 (line in Coconut source)
+    "ultraLight",  #416 (line in Coconut source)
+    "light",  #417 (line in Coconut source)
+    "mediumWeight",  #418 (line in Coconut source)
+    "semiBold",  #419 (line in Coconut source)
+    "ultraBold",  #420 (line in Coconut source)
+    "heavy"]  #421 (line in Coconut source)

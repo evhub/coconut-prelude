@@ -21,39 +21,35 @@ data BinomialDistribution(bdTrials: int, bdProbability: float) from DiscreteDist
     data BinomialDistribution = BD {bdTrials :: Int, bdProbability :: Double}
     """
 
-    def __probability__(self, k: int) -> float =
-        (
-            0.0 if not 0 <= k <= n
-            else choose(n, k) * pk * pnk if n < 1000 and pk >= m_tiny and pnk >= m_tiny
-            else _math.exp(self.__logProbability__(k))
-        ) where:
-            n, p = self.bdTrials, self.bdProbability
-            pk, pnk = p ** max(k, 0), (1 - p) ** max(n - k, 0)
+    def __probability__(self, k: int) -> float = (
+        0.0 if not 0 <= k <= n
+        else choose(n, k) * pk * pnk if n < 1000 and pk >= m_tiny and pnk >= m_tiny
+        else _math.exp(self.__logProbability__(k))
+    ) where:
+        n, p = self.bdTrials, self.bdProbability
+        pk, pnk = p ** max(k, 0), (1 - p) ** max(n - k, 0)
 
-    def __logProbability__(self, k: int) -> float =
-        (
-            -_math.inf if not 0 <= k <= n
-            else 0.0 if k == n * p and p in (0, 1)
-            else -_math.inf if p in (0, 1)
-            else logChoose(n, k) + _math.log(p) * k + log1p(-p) * (n - k)
-        ) where:
-            n, p = self.bdTrials, self.bdProbability
+    def __logProbability__(self, k: int) -> float = (
+        -_math.inf if not 0 <= k <= n
+        else 0.0 if k == n * p and p in (0, 1)
+        else -_math.inf if p in (0, 1)
+        else logChoose(n, k) + _math.log(p) * k + log1p(-p) * (n - k)
+    ) where:
+        n, p = self.bdTrials, self.bdProbability
 
-    def __cumulative__(self, x: float) -> float =
-        (
-            0.0 if x < 0
-            else 1.0 if x >= n
-            else incompleteBeta(n - _math.floor(x), _math.floor(x) + 1, 1 - p)
-        ) where:
-            n, p = self.bdTrials, self.bdProbability
+    def __cumulative__(self, x: float) -> float = (
+        0.0 if x < 0
+        else 1.0 if x >= n
+        else incompleteBeta(n - _math.floor(x), _math.floor(x) + 1, 1 - p)
+    ) where:
+        n, p = self.bdTrials, self.bdProbability
 
-    def __complCumulative__(self, x: float) -> float =
-        (
-            1.0 if x < 0
-            else 0.0 if x >= n
-            else incompleteBeta(_math.floor(x) + 1, n - _math.floor(x), p)
-        ) where:
-            n, p = self.bdTrials, self.bdProbability
+    def __complCumulative__(self, x: float) -> float = (
+        1.0 if x < 0
+        else 0.0 if x >= n
+        else incompleteBeta(_math.floor(x) + 1, n - _math.floor(x), p)
+    ) where:
+        n, p = self.bdTrials, self.bdProbability
 
     def __mean__(self) -> float = self.bdTrials * self.bdProbability
 

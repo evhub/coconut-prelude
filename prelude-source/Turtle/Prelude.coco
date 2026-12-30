@@ -371,12 +371,11 @@ def _copy_all(
     return sh(found.__fmap__(each))
 
 
-def _copy_or_link(old: str, new: str) -> object =
-    (
-        _os.symlink(_os.readlink(old), new)
-        if _os.path.islink(old)
-        else _shutil.copy(old, new)
-    )
+def _copy_or_link(old: str, new: str) -> object = (
+    _os.symlink(_os.readlink(old), new)
+    if _os.path.islink(old)
+    else _shutil.copy(old, new)
+)
 
 
 def cptree(source: str, target: str) -> IO[Unit] =

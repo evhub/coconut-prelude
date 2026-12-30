@@ -93,14 +93,13 @@ data Style(attributes: T.Mapping[type, Attribute_] = frozendict()):
     @staticmethod
     def __mempty__() -> Style = Style()
 
-    def __transform__(self, t: Transformation) -> Style =
-        (
-            Style(
-                frozendict({k: x.__transform__(t) for k, x in self.attributes.items()})
-            )
-            if self.attributes
-            else self
+    def __transform__(self, t: Transformation) -> Style = (
+        Style(
+            frozendict({k: x.__transform__(t) for k, x in self.attributes.items()})
         )
+        if self.attributes
+        else self
+    )
 
     def __applyStyle__(self, style: Style) -> Style = style.__mappend__(self)
 

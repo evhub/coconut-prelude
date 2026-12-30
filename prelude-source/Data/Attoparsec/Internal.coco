@@ -404,24 +404,22 @@ def satisfyElem(pred: T.Any -> bool) -> Parser[T.Any] =
     _reader(_take_if$(pred, "satisfyElem", ident))
 
 
-def _peek(convert: T.Any -> T.Any, buf: T.Any, start: int, done: bool) -> T.Any =
-    (
-        Right((Just(convert(buf[start])), start)) if start < len(buf)
-        else Right((nothing, start)) if done
-        else _peek$(convert)
-    )
+def _peek(convert: T.Any -> T.Any, buf: T.Any, start: int, done: bool) -> T.Any = (
+    Right((Just(convert(buf[start])), start)) if start < len(buf)
+    else Right((nothing, start)) if done
+    else _peek$(convert)
+)
 
 
 def _peek_now(convert: T.Any -> T.Any, buf: T.Any, start: int, done: bool) -> T.Any =
     Right((convert(buf[start]), start)) if start < len(buf) else _peek_now$(convert)
 
 
-def _take_step(n: int, buf: T.Any, start: int, done: bool) -> T.Any =
-    (
-        Right((buf[start : start + n], start + n))
-        if start + n <= len(buf)
-        else _Wait(n, _take_step$(n))
-    )
+def _take_step(n: int, buf: T.Any, start: int, done: bool) -> T.Any = (
+    Right((buf[start : start + n], start + n))
+    if start + n <= len(buf)
+    else _Wait(n, _take_step$(n))
+)
 
 
 def \take(n: int) -> Parser[T.Any] =
@@ -533,14 +531,13 @@ def _rest(buf: T.Any, start: int, done: bool) -> T.Any = (
 )
 
 
-def _chunk(buf: T.Any, start: int, done: bool) -> T.Any =
-    (
-        Right((Just(buf[start:]), start))
-        if start < len(buf)
-        else Right((nothing, start))
-        if done
-        else _chunk
-    )
+def _chunk(buf: T.Any, start: int, done: bool) -> T.Any = (
+    Right((Just(buf[start:]), start))
+    if start < len(buf)
+    else Right((nothing, start))
+    if done
+    else _chunk
+)
 
 
 def _end(buf: T.Any, start: int, done: bool) -> T.Any =

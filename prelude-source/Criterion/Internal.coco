@@ -208,12 +208,11 @@ case def _for_each:
         prefix: str,
         benchmark: Benchmark,
     ) -> Criterion[T.Any]
-    case(select, step, so_far, prefix, Bench(name, run)) =
-        (
-            step(so_far, addPrefix(prefix, name), run)
-            if select(addPrefix(prefix, name))
-            else pure(so_far)
-        )
+    case(select, step, so_far, prefix, Bench(name, run)) = (
+        step(so_far, addPrefix(prefix, name), run)
+        if select(addPrefix(prefix, name))
+        else pure(so_far)
+    )
     case(select, step, so_far, prefix, BenchGroup(name, benchmarks)) =
         foldM(
             (done, b) => _for_each(select, step, done, addPrefix(prefix, name), b),

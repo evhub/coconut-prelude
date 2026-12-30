@@ -90,12 +90,11 @@ case def _send_event:
         flush: IO[Unit],
     ) -> IO[Unit]
     case(None, _, _, _) = IO.__pure__(())
-    case(data, source, write, flush) =
-        (
-            write(data)
-            `bind` ((_) => flush)
-            `bind` ((_) => _send_events(source, write, flush))
-        )
+    case(data, source, write, flush) = (
+        write(data)
+        `bind` ((_) => flush)
+        `bind` ((_) => _send_events(source, write, flush))
+    )
 
 
 def eventSourceAppChan(chan: Chan[ServerEvent]) -> Application =

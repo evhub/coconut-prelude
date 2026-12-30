@@ -204,12 +204,11 @@ data IPv6PktInfo(interface: int, host: HostAddress6):
     )
 
     @staticmethod
-    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv6PktInfo] =
-        (
-            IPv6PktInfo(*unpack_from("i", bs, 16), unpack_from(">4I", bs)) |> Just
-            if len(bs) >= 20
-            else nothing
-        )
+    def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv6PktInfo] = (
+        IPv6PktInfo(*unpack_from("i", bs, 16), unpack_from(">4I", bs)) |> Just
+        if len(bs) >= 20
+        else nothing
+    )
 
 
 def _tuple(xs: int[]) -> str = "(" + ",".join(map(str, xs)) + ")"

@@ -738,12 +738,11 @@ def readProcess_(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[(bytes; byt
     )
 
 
-def _reading_both(pc: T.Any) -> ProcessConfig[T.Any, STM[bytes], STM[bytes]] =
-    (
-        pc
-        |> setStdout$(byteStringOutput)
-        |> setStderr$(byteStringOutput)
-    )
+def _reading_both(pc: T.Any) -> ProcessConfig[T.Any, STM[bytes], STM[bytes]] = (
+    pc
+    |> setStdout$(byteStringOutput)
+    |> setStderr$(byteStringOutput)
+)
 
 
 def readProcessStdout(

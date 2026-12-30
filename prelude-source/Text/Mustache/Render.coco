@@ -88,12 +88,11 @@ def checkedSubstituteValue(
     _separated(_render(template.ast, Context([], value), template.partials))
 
 
-def _separated(pieces: _Pieces) -> (T.List[SubstitutionError]; str) =
-    (
-        [x for x in everything if not x `isinstance` str],
-        "".join(x for x in everything if x `isinstance` str),
-    ) where:
-        everything = list(pieces)
+def _separated(pieces: _Pieces) -> (T.List[SubstitutionError]; str) = (
+    [x for x in everything if not x `isinstance` str],
+    "".join(x for x in everything if x `isinstance` str),
+) where:
+    everything = list(pieces)
 
 
 def _render(nodes: STree, ctx: Context, partials: TemplateCache) -> _Pieces =
@@ -183,11 +182,10 @@ case def _variable:
         partials: TemplateCache,
     ) -> _Pieces
     case(keys, _, Nothing(), _, _) = [VariableNotFound(keys)]
-    case(_, True, Just(value), ctx, partials) =
-        (
-            x.translate(_escapes) if x `isinstance` str else x
-            for x in _text_of(value, ctx, partials)
-        )
+    case(_, True, Just(value), ctx, partials) = (
+        x.translate(_escapes) if x `isinstance` str else x
+        for x in _text_of(value, ctx, partials)
+    )
     case(_, _, Just(value), ctx, partials) = _text_of(value, ctx, partials)
 
 

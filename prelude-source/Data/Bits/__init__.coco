@@ -17,12 +17,11 @@ from prelude.base.newtype import Newtype
 INT_BITS: int = 64
 
 
-def _size(x: int, size: int?) -> int =
-    (
-        size if size is not None
-        else method(T.cast(T.Any, x), "__bitSize__")() if x `defines` "__bitSize__"
-        else INT_BITS
-    )
+def _size(x: int, size: int?) -> int = (
+    size if size is not None
+    else method(T.cast(T.Any, x), "__bitSize__")() if x `defines` "__bitSize__"
+    else INT_BITS
+)
 
 
 operator .&.

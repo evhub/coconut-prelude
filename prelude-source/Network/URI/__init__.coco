@@ -467,19 +467,18 @@ case def _path_from:
     case(p, base) = _name_from(_split_last(p), _split_last(base))
 
 
-def _name_from((folder, name), (base_folder, base_name)) =
-    (
-        up + name
-        if up
-        else ""
-        if name == base_name
-        else "./" + name
-        if not name or ":" in name
-        else name
-    ) where:
-        ours, theirs = _segments(folder), _segments(base_folder)
-        shared = len([*takewhile((def ((a, b)) => a == b), zip(ours, theirs))])
-        up = "../" * (len(theirs) - shared) + "".join(ours[shared:])
+def _name_from((folder, name), (base_folder, base_name)) = (
+    up + name
+    if up
+    else ""
+    if name == base_name
+    else "./" + name
+    if not name or ":" in name
+    else name
+) where:
+    ours, theirs = _segments(folder), _segments(base_folder)
+    shared = len([*takewhile((def ((a, b)) => a == b), zip(ours, theirs))])
+    up = "../" * (len(theirs) - shared) + "".join(ours[shared:])
 
 
 def pathSegments(uri: URI) -> str[] =

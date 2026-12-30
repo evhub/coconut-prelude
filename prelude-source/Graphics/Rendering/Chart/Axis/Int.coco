@@ -46,7 +46,7 @@ def _sizes(most: int) -> int$[] =
     (
         (1, 2, 5) :: (d * 10**p for p in count(1) for d in (1, 2, 2.5, 5))
         |> map$(int)
-        |> takewhile$((size) => size < most)
+        |> takewhile$(.<most)
     )
 
 

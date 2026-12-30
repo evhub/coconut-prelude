@@ -135,11 +135,10 @@ case def renderSimplyDecoratedA:
     case(text, inside, STAnn(ann, tree)) = inside(
         ann, renderSimplyDecoratedA(text, inside, tree)
     )
-    case(text, inside, STConcat(trees)) =
-        (
-            sequenceA([renderSimplyDecoratedA(text, inside, tree) for tree in trees])
-            |> fmap$(mconcat)
-        )
+    case(text, inside, STConcat(trees)) = (
+        sequenceA([renderSimplyDecoratedA(text, inside, tree) for tree in trees])
+        |> fmap$(mconcat)
+    )
     case(text, inside, tree) = renderSimplyDecorated(text, inside, tree)
 
 

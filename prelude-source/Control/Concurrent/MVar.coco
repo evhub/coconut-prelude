@@ -75,11 +75,10 @@ class MVar[A]:
             self._value = value  # NOQA (MVar is mutable by design)
             self._full = True  # NOQA (MVar is mutable by design)
             # as in GHC, everyone who's reading gets the value before anyone can take it
-            consume(
-                map(
-                    (def ((cond, cell)) => cell.append(value) or cond.notify()),
-                    self._readers,
-                )
+            (
+                self._readers
+                |> map$(def ((cond, cell)) => cell.append(value) or cond.notify())
+                |> consume
             )
             self._readers.clear()  # NOQA (MVar is mutable by design)
             _wake(self._takers)

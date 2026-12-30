@@ -80,7 +80,9 @@ def _parsed[A](result: Either[str, A], row: Row) -> IO[A] =
 
 def _parsed_rows[A](parser: Row -> Either[str, A], rows: T.List[Row]) -> IO[T.List[A]] =
     results = list(map(parser, rows))
-    match next(((err.x, row) for err, row in zip(results, rows) if err `isinstance` Left), None):
+    match next(
+        ((err.x, row) for err, row in zip(results, rows) if err `isinstance` Left), None
+    ):
         case None = IO.__pure__([T.cast(T.Any, result).x for result in results])
         case (err, row) = _parsed(Left(err), row)
 

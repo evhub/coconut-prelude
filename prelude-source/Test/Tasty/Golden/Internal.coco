@@ -159,11 +159,10 @@ async def runGolden[A](test: Golden[A], options: OptionSet) -> IO[Result]:
     """
     delete: DeleteOutputFile = lookupOption(DeleteOutputFile, options)
 
-    def deleted_if(passed: bool, result: Result) -> IO[Result] =
-        (
-            when(delete == Always() or (passed and delete == OnPass()), test.delete)
-            |> fmap$(const(result))
-        )
+    def deleted_if(passed: bool, result: Result) -> IO[Result] = (
+        when(delete == Always() or (passed and delete == OnPass()), test.delete)
+        |> fmap$(const(result))
+    )
 
     def updated(new: A, message: str) -> IO[Result] =
         test.update(new) `bind` (_ => deleted_if(True, testPassed(message)))

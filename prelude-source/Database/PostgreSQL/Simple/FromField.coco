@@ -363,12 +363,11 @@ def _nullable(
     )
 
 
-def _null(f: Field, value: Maybe[bytes]) -> Conversion[Null] =
-    (
-        Ok(Null())
-        if value `isinstance` Nothing
-        else returnError(ConversionFailed, f, "data is not null", Null)
-    )
+def _null(f: Field, value: Maybe[bytes]) -> Conversion[Null] = (
+    Ok(Null())
+    if value `isinstance` Nothing
+    else returnError(ConversionFailed, f, "data is not null", Null)
+)
 
 
 def _void(f: Field, _: Maybe[bytes]) -> Conversion[T.Any] =

@@ -100,21 +100,19 @@ def _all_stored(opts: ShakeOptions, key: FilesQ) -> IO[Maybe[FilesA]] =
     IO(() => [storedValue(opts, one) for one in key.keys]) |> fmap$(_all_files)
 
 
-def _all_files(found: T.List[Maybe[FileA]]) -> Maybe[FilesA] =
-    (
-        Just(FilesA(tuple(map(.x, T.cast(T.List[Just[FileA]], found)))))
-        if all(map(isJust, found))
-        else nothing
-    )
+def _all_files(found: T.List[Maybe[FileA]]) -> Maybe[FilesA] = (
+    Just(FilesA(tuple(map(.x, T.cast(T.List[Just[FileA]], found)))))
+    if all(map(isJust, found))
+    else nothing
+)
 
 
-def _files_equal(opts: ShakeOptions, a: FilesA, b: FilesA) -> EqualCost =
-    (
-        NotEqual() if len(a.files) != len(b.files) or NotEqual() in costs
-        else EqualExpensive() if EqualExpensive() in costs
-        else EqualCheap()
-    ) where:
-        costs = list(map(fileEqualValue$(opts), a.files, b.files))
+def _files_equal(opts: ShakeOptions, a: FilesA, b: FilesA) -> EqualCost = (
+    NotEqual() if len(a.files) != len(b.files) or NotEqual() in costs
+    else EqualExpensive() if EqualExpensive() in costs
+    else EqualCheap()
+) where:
+    costs = list(map(fileEqualValue$(opts), a.files, b.files))
 
 
 def _put_files(
@@ -125,20 +123,18 @@ def _put_files(
 )
 
 
-def _get_files(data: bytes) -> (int; FilesA) =
-    (
-        _struct.unpack_from("<i", data)[0],
-        FilesA(tuple(unfold((rest => getFileA(rest) if rest else None), data[4:]))),
-    )
+def _get_files(data: bytes) -> (int; FilesA) = (
+    _struct.unpack_from("<i", data)[0],
+    FilesA(tuple(unfold((rest => getFileA(rest) if rest else None), data[4:]))),
+)
 
 
-def _lint(opts: ShakeOptions, key: FilesQ, value: FilesA) -> IO[Maybe[str]] =
-    (
-        _all_stored(opts, key) |> fmap$(maybe$(Just("<missing>"), now => (
-            nothing if _files_equal(opts, value, now) == EqualCheap() else Just(str(now))
-        ))) if value.files
-        else \pure(nothing)
-    )
+def _lint(opts: ShakeOptions, key: FilesQ, value: FilesA) -> IO[Maybe[str]] = (
+    _all_stored(opts, key) |> fmap$(maybe$(Just("<missing>"), now => (
+        nothing if _files_equal(opts, value, now) == EqualCheap() else Just(str(now))
+    ))) if value.files
+    else \pure(nothing)
+)
 
 
 def _identity(opts: ShakeOptions, key: FilesQ, value: FilesA) -> Maybe[bytes]:
@@ -316,16 +312,15 @@ def _one_of(paths: T.Tuple[str, ...], i: int) -> Action[Maybe[FileA]] =
     )
 
 
-def _checked(patterns: T.Tuple[str, ...]) -> T.Tuple[str, ...] =
-    (
-        patterns if compatible(patterns) else error("\n".join([
-            "All patterns to &%> must have the same number and position of ** and * wildcards",
-            *(
-                f"* {p}{'' if compatible([p, patterns[0]]) else ' (incompatible)'}"
-                for p in patterns
-            ),
-        ]))
-    )
+def _checked(patterns: T.Tuple[str, ...]) -> T.Tuple[str, ...] = (
+    patterns if compatible(patterns) else error("\n".join([
+        "All patterns to &%> must have the same number and position of ** and * wildcards",
+        *(
+            f"* {p}{'' if compatible([p, patterns[0]]) else ' (incompatible)'}"
+            for p in patterns
+        ),
+    ]))
+)
 
 
 case def _files_rule:
@@ -335,22 +330,21 @@ case def _files_rule:
         name: str,
     ) -> Rules[Unit]
     case((pattern,), act, _) = pattern %> (path => act([path]))
-    case(patterns, act, name) =
-        (
-            mapM_(
-                (
-                    def ((i, pattern)) => _simple_first(
-                        [pattern], fileForward(name, _forward$(patterns, i))
-                    )
-                ),
-                enumerate(patterns),
-            )
-            `seqM` _simple_first(patterns, mapM_(addTarget, patterns) `seqM` addUserRule(
-                FilesRule(name, paths => Just(_make(paths, act)) if len(paths) == len(patterns) and all(
-                    pattern ?== path for pattern, path in zip(patterns, paths)
-                ) else nothing)
-            ))
+    case(patterns, act, name) = (
+        mapM_(
+            (
+                def ((i, pattern)) => _simple_first(
+                    [pattern], fileForward(name, _forward$(patterns, i))
+                )
+            ),
+            enumerate(patterns),
         )
+        `seqM` _simple_first(patterns, mapM_(addTarget, patterns) `seqM` addUserRule(
+            FilesRule(name, paths => Just(_make(paths, act)) if len(paths) == len(patterns) and all(
+                pattern ?== path for pattern, path in zip(patterns, paths)
+            ) else nothing)
+        ))
+    )
 
 
 def _forward(

@@ -447,12 +447,11 @@ def addMaybeProxy(proxy: Maybe[Proxy], req: Request) -> Request =
     req._replace(proxy=proxy)
 
 
-def _credential_from(res: Response[bytes]) -> Either[Response[bytes], Credential] =
-    (
-        Right(Credential(parseSimpleQuery(res.responseBody)))
-        if res.responseStatus == status200
-        else Left(res)
-    )
+def _credential_from(res: Response[bytes]) -> Either[Response[bytes], Credential] = (
+    Right(Credential(parseSimpleQuery(res.responseBody)))
+    if res.responseStatus == status200
+    else Left(res)
+)
 
 
 def _or_throw(what: str, result: Either[Response[bytes], Credential]) -> IO[Credential] =

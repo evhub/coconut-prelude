@@ -131,22 +131,20 @@ def _nullable(
     f => Ok(null) if f.result `isinstance` SQLNull else parser(f) |> fmap$(just)
 
 
-def _bool(f: Field) -> Result[T.Any] =
-    (
-        Ok(value == 1) if f.result `isinstance` SQLInteger and value in (0, 1)
-        else returnError(
-            ConversionFailed, f, f"bool must be 0 or 1, got {value!r}", bool
-        )
-    ) where:
-        value = fromSQLData(f.result)
-
-
-def _null(f: Field) -> Result[T.Any] =
-    (
-        Ok(Null())
-        if f.result `isinstance` SQLNull
-        else returnError(ConversionFailed, f, "data is not null", Null)
+def _bool(f: Field) -> Result[T.Any] = (
+    Ok(value == 1) if f.result `isinstance` SQLInteger and value in (0, 1)
+    else returnError(
+        ConversionFailed, f, f"bool must be 0 or 1, got {value!r}", bool
     )
+) where:
+    value = fromSQLData(f.result)
+
+
+def _null(f: Field) -> Result[T.Any] = (
+    Ok(Null())
+    if f.result `isinstance` SQLNull
+    else returnError(ConversionFailed, f, "data is not null", Null)
+)
 
 
 case def _field_parser:

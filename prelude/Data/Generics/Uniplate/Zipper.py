@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6795f57
+# __coconut_hash__ = 0x72ae25ee
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../../prelude-source/Data/Generics/Uniplate/Zipper.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -68,8 +68,8 @@ if not TYPE_CHECKING:
                             if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
-from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -215,326 +215,329 @@ class Zipper(_coconut_data_fields_Zipper[_coconut_typevar_S_1, _coconut_typevar_
 
 
     def __eq__(self, other: object) -> bool:  #38 (line in Coconut source)
-        return (  #39 (line in Coconut source)
-            (isinstance)(other, Zipper)  #40 (line in Coconut source)
-            and _path(self) == _path(other)  #41 (line in Coconut source)
-            and fromZipper(self) == fromZipper(other))  #42 (line in Coconut source)
+        return ((isinstance)(other, Zipper)  #39 (line in Coconut source)
+            and _path(self) == _path(other)  #40 (line in Coconut source)
+            and fromZipper(self) == fromZipper(other))  #41 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #45 (line in Coconut source)
-        return hash(_path(self))  #45 (line in Coconut source)
+    def __hash__(self) -> int:  #44 (line in Coconut source)
+        return hash(_path(self))  #44 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('levels',))  #45 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('levels',))  #44 (line in Coconut source)
 
-def _path(z: Zipper[T.Any, T.Any]) -> T.List[int]:  #48 (line in Coconut source)
-    return [len(level.before) for level in z.levels]  #49 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_path)  #48 (line in Coconut source)
+def _path(z: Zipper[T.Any, T.Any]) -> T.List[int]:  #47 (line in Coconut source)
+    return [len(level.before) for level in z.levels]  #48 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #53 (line in Coconut source)
-    _coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #53 (line in Coconut source)
-    _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #53 (line in Coconut source)
-    @_coconut_tco  #53 (line in Coconut source)
-    def _enter(xs: _coconut.typing.Sequence[_coconut_typevar_A_2], rebuild: _coconut.typing.Callable[[_coconut.typing.Sequence[_coconut_typevar_A_2]], _coconut_typevar_S_2]) -> Maybe[_Level[_coconut_typevar_S_2, _coconut_typevar_A_2]]:  #53 (line in Coconut source)
-        """The first of some values."""  #53 (line in Coconut source)
-
-        if _coconut.isinstance(xs, _coconut.abc.Sequence) and not _coconut.isinstance(xs, (_coconut.str, _coconut.bytes)) and _coconut.len(xs) == 0:  #56 (line in Coconut source)
-            return nothing  #56 (line in Coconut source)
-        if _coconut.isinstance(xs, _coconut.abc.Sequence) and not _coconut.isinstance(xs, (_coconut.str, _coconut.bytes)) and _coconut.len(xs) >= 1:  #57 (line in Coconut source)
-            x = xs[0]  # pyright: ignore[reportGeneralTypeIssues]  #57 (line in Coconut source)
-            _coconut_case_xs_0 = _coconut.list(xs)[1:]  #57 (line in Coconut source)
-            return Just(_Level([], x, _coconut_case_xs_0, rebuild))  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_path)  #47 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #53 (line in Coconut source)
-else:  #53 (line in Coconut source)
-    @_coconut_tco  #53 (line in Coconut source)
-    @_coconut_match_params('1 xs, rebuild')  #53 (line in Coconut source)
-    def _enter(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #53 (line in Coconut source)
-        """The first of some values."""  #53 (line in Coconut source)
+if TYPE_CHECKING:  #52 (line in Coconut source)
+    _coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #52 (line in Coconut source)
+    _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #52 (line in Coconut source)
+    @_coconut_tco  #52 (line in Coconut source)
+    def _enter(xs: _coconut.typing.Sequence[_coconut_typevar_A_2], rebuild: _coconut.typing.Callable[[_coconut.typing.Sequence[_coconut_typevar_A_2]], _coconut_typevar_S_2]) -> Maybe[_Level[_coconut_typevar_S_2, _coconut_typevar_A_2]]:  #52 (line in Coconut source)
+        """The first of some values."""  #52 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #53 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #53 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((xs,)))  #55 (line in Coconut source)
+        if _coconut.isinstance(xs, _coconut.abc.Sequence) and not _coconut.isinstance(xs, (_coconut.str, _coconut.bytes)) and _coconut.len(xs) == 0:  #55 (line in Coconut source)
+            return nothing  #55 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((xs,)))  #56 (line in Coconut source)
+        if _coconut.isinstance(xs, _coconut.abc.Sequence) and not _coconut.isinstance(xs, (_coconut.str, _coconut.bytes)) and _coconut.len(xs) >= 1:  #56 (line in Coconut source)
+            x = xs[0]  # pyright: ignore[reportGeneralTypeIssues]  #56 (line in Coconut source)
+            _coconut_case_xs_0 = _coconut.list(xs)[1:]  #56 (line in Coconut source)
+            return Just(_Level([], x, _coconut_case_xs_0, rebuild))  #56 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #53 (line in Coconut source)
+
+        raise _coconut.NotImplementedError  #52 (line in Coconut source)
+else:  #52 (line in Coconut source)
+    @_coconut_tco  #52 (line in Coconut source)
+    @_coconut_match_params('1 xs, rebuild')  #52 (line in Coconut source)
+    def _enter(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #52 (line in Coconut source)
+        """The first of some values."""  #52 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #52 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #52 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #52 (line in Coconut source)
+        if not _coconut_match_check_0:  #55 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #55 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #55 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 0):  #55 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #55 (line in Coconut source)
+                        _coconut_match_check_0 = True  #55 (line in Coconut source)
+            if _coconut_match_check_0:  #55 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #55 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([], _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #55 (line in Coconut source)
+
+                return nothing  #55 (line in Coconut source)
+
         if not _coconut_match_check_0:  #56 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #56 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #56 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 0):  #56 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("rebuild" in _coconut_match_kwargs)):  #56 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #56 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("rebuild")  #56 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) >= 1):  #56 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_1[0]  #56 (line in Coconut source)
+                    _coconut_match_set_name_rebuild = _coconut_match_temp_2  #56 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut.list(_coconut_match_temp_1)[1:]  #56 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_3  #56 (line in Coconut source)
                     if not _coconut_match_kwargs:  #56 (line in Coconut source)
                         _coconut_match_check_0 = True  #56 (line in Coconut source)
             if _coconut_match_check_0:  #56 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #56 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([], _)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #56 (line in Coconut source)
+                x = _coconut_match_set_name_x  #56 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #56 (line in Coconut source)
+                rebuild = _coconut_match_set_name_rebuild  #56 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #56 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([x] + xs, rebuild)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #56 (line in Coconut source)
 
-                return nothing  #56 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #57 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("rebuild" in _coconut_match_kwargs)):  #57 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0]  #57 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("rebuild")  #57 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) >= 1):  #57 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_1[0]  #57 (line in Coconut source)
-                    _coconut_match_set_name_rebuild = _coconut_match_temp_2  #57 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut.list(_coconut_match_temp_1)[1:]  #57 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_3  #57 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #57 (line in Coconut source)
-                        _coconut_match_check_0 = True  #57 (line in Coconut source)
-            if _coconut_match_check_0:  #57 (line in Coconut source)
-                x = _coconut_match_set_name_x  #57 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #57 (line in Coconut source)
-                rebuild = _coconut_match_set_name_rebuild  #57 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #57 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([x] + xs, rebuild)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #57 (line in Coconut source)
-
-                return _coconut_tail_call_of(Just)(_Level([], x, xs, rebuild))  #57 (line in Coconut source)
+                return _coconut_tail_call_of(Just)(_Level([], x, xs, rebuild))  #56 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #53 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _enter[S, A]', _coconut_match_args, _coconut_match_kwargs)  #53 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #52 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _enter[S, A]', _coconut_match_args, _coconut_match_kwargs)  #52 (line in Coconut source)
 
 
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #60 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #59 (line in Coconut source)
 
-def zipper(x: _coconut_typevar_A_3) -> Zipper[_coconut_typevar_A_3, _coconut_typevar_A_3]:  #60 (line in Coconut source)
+def zipper(x: _coconut_typevar_A_3) -> Zipper[_coconut_typevar_A_3, _coconut_typevar_A_3]:  #59 (line in Coconut source)
     """
     zipper :: Uniplate to => to -> Zipper to to
     -- at the whole value
-    """  #64 (line in Coconut source)
-    return Zipper((_Level([], x, [], _coconut.operator.itemgetter((0))),))  #65 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return Zipper((_Level([], x, [], _coconut.operator.itemgetter((0))),))  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipper)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipper)  #59 (line in Coconut source)
 
 
-_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #68 (line in Coconut source)
+_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #67 (line in Coconut source)
 
-@_coconut_tco  #73 (line in Coconut source)
-def zipperBi(tp: T.Any, x: _coconut_typevar_S_3) -> Maybe[Zipper[_coconut_typevar_S_3, T.Any]]:  #68 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def zipperBi(tp: T.Any, x: _coconut_typevar_S_3) -> Maybe[Zipper[_coconut_typevar_S_3, T.Any]]:  #67 (line in Coconut source)
     """
     zipperBi :: Biplate from to => from -> Maybe (Zipper from to)
     -- at the first of the outermost values of a type (which is given first),
     --  if there is one
-    """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(_enter(*biplate(tp, x)).__fmap__)(lambda level: Zipper((level,)))  #74 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(_enter(*biplate(tp, x)).__fmap__)(lambda level: Zipper((level,)))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipperBi)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipperBi)  #67 (line in Coconut source)
 
 
-_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #77 (line in Coconut source)
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #76 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #76 (line in Coconut source)
 
-@_coconut_tco  #81 (line in Coconut source)
-def _on_level(  #77 (line in Coconut source)
-    func: _coconut.typing.Callable[[_Level[T.Any, _coconut_typevar_A_4]], Maybe[_Level[T.Any, _coconut_typevar_A_4]]],  #78 (line in Coconut source)
-    z: Zipper[_coconut_typevar_S_4, _coconut_typevar_A_4]  #79 (line in Coconut source)
-    ) -> Maybe[Zipper[_coconut_typevar_S_4, _coconut_typevar_A_4]]:  #80 (line in Coconut source)
-    """Changes the innermost level."""  #81 (line in Coconut source)
-    return _coconut_tail_call_of(func(z.levels[-1]).__fmap__)(lambda level: Zipper((*z.levels[:-1], level)))  #82 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_level)  #77 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def _on_level(  #76 (line in Coconut source)
+    func: _coconut.typing.Callable[[_Level[T.Any, _coconut_typevar_A_4]], Maybe[_Level[T.Any, _coconut_typevar_A_4]]],  #77 (line in Coconut source)
+    z: Zipper[_coconut_typevar_S_4, _coconut_typevar_A_4]  #78 (line in Coconut source)
+    ) -> Maybe[Zipper[_coconut_typevar_S_4, _coconut_typevar_A_4]]:  #79 (line in Coconut source)
+    """Changes the innermost level."""  #80 (line in Coconut source)
+    return _coconut_tail_call_of(func(z.levels[-1]).__fmap__)(lambda level: Zipper((*z.levels[:-1], level)))  #81 (line in Coconut source)
 
 
-_coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #85 (line in Coconut source)
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_level)  #76 (line in Coconut source)
 
-@_coconut_tco  #88 (line in Coconut source)
-def left(z: Zipper[_coconut_typevar_S_5, _coconut_typevar_A_5]) -> Maybe[Zipper[_coconut_typevar_S_5, _coconut_typevar_A_5]]:  #85 (line in Coconut source)
+
+_coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #84 (line in Coconut source)
+
+@_coconut_tco  #87 (line in Coconut source)
+def left(z: Zipper[_coconut_typevar_S_5, _coconut_typevar_A_5]) -> Maybe[Zipper[_coconut_typevar_S_5, _coconut_typevar_A_5]]:  #84 (line in Coconut source)
     """
     left :: Zipper from to -> Maybe (Zipper from to)
-    """  #88 (line in Coconut source)
-    @_coconut_tco  #89 (line in Coconut source)
-    def _coconut_where_previous_0(level: _Level[T.Any, _coconut_typevar_A_5]) -> Maybe[_Level[T.Any, _coconut_typevar_A_5]]:  #90 (line in Coconut source)
-        _coconut_case_match_to_0 = level.before  #91 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #92 (line in Coconut source)
-        if TYPE_CHECKING:  #92 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #92 (line in Coconut source)
-            _coconut_match_set_name_init = _coconut_sentinel  #92 (line in Coconut source)
-            x = _coconut_sentinel  #92 (line in Coconut source)
-            init = _coconut_sentinel  #92 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) >= 1):  #92 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_case_match_to_0[-1]  #92 (line in Coconut source)
-            _coconut_match_temp_4 = _coconut.list(_coconut_case_match_to_0)[:-1]  #92 (line in Coconut source)
-            _coconut_match_set_name_init = _coconut_match_temp_4  #92 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #92 (line in Coconut source)
-        if _coconut_case_match_check_0:  #92 (line in Coconut source)
-            x = _coconut_match_set_name_x  #92 (line in Coconut source)
-            init = _coconut_match_set_name_init  #92 (line in Coconut source)
-        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #92 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case init + [x]\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #92 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #92 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(  #92 (line in Coconut source)
-                _Level(init, x, [level.focus, *level.after], level.rebuild))  #93 (line in Coconut source)
-        return nothing  #95 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    @_coconut_tco  #88 (line in Coconut source)
+    def _coconut_where_previous_0(level: _Level[T.Any, _coconut_typevar_A_5]) -> Maybe[_Level[T.Any, _coconut_typevar_A_5]]:  #89 (line in Coconut source)
+        _coconut_case_match_to_0 = level.before  #90 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #91 (line in Coconut source)
+        if TYPE_CHECKING:  #91 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #91 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #91 (line in Coconut source)
+            _coconut_match_set_name_init = _coconut_sentinel  #91 (line in Coconut source)
+            x = _coconut_sentinel  #91 (line in Coconut source)
+            init = _coconut_sentinel  #91 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) >= 1):  #91 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_case_match_to_0[-1]  #91 (line in Coconut source)
+            _coconut_match_temp_4 = _coconut.list(_coconut_case_match_to_0)[:-1]  #91 (line in Coconut source)
+            _coconut_match_set_name_init = _coconut_match_temp_4  #91 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #91 (line in Coconut source)
+        if _coconut_case_match_check_0:  #91 (line in Coconut source)
+            x = _coconut_match_set_name_x  #91 (line in Coconut source)
+            init = _coconut_match_set_name_init  #91 (line in Coconut source)
+        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #91 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case init + [x]\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #91 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #91 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(  #91 (line in Coconut source)
+                _Level(init, x, [level.focus, *level.after], level.rebuild))  #92 (line in Coconut source)
+        return nothing  #94 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_previous_0, None, lambda: {"_Level": lambda: _Level, "T": lambda: T, "_coconut_typevar_A_5": lambda: _coconut_typevar_A_5, "Maybe": lambda: Maybe})  #90 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_previous_0, None, lambda: {"_Level": lambda: _Level, "T": lambda: T, "_coconut_typevar_A_5": lambda: _coconut_typevar_A_5, "Maybe": lambda: Maybe})  #89 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_on_level)(_coconut_where_previous_0, z)  #89 (line in Coconut source)
+    return _coconut_tail_call_of(_on_level)(_coconut_where_previous_0, z)  #88 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(left)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(left)  #84 (line in Coconut source)
 
 
-_coconut_typevar_S_6 = _coconut.typing.TypeVar("_coconut_typevar_S_6", infer_variance=True)  #98 (line in Coconut source)
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #98 (line in Coconut source)
+_coconut_typevar_S_6 = _coconut.typing.TypeVar("_coconut_typevar_S_6", infer_variance=True)  #97 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #97 (line in Coconut source)
 
-@_coconut_tco  #101 (line in Coconut source)
-def right(z: Zipper[_coconut_typevar_S_6, _coconut_typevar_A_6]) -> Maybe[Zipper[_coconut_typevar_S_6, _coconut_typevar_A_6]]:  #98 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
+def right(z: Zipper[_coconut_typevar_S_6, _coconut_typevar_A_6]) -> Maybe[Zipper[_coconut_typevar_S_6, _coconut_typevar_A_6]]:  #97 (line in Coconut source)
     """
     right :: Zipper from to -> Maybe (Zipper from to)
-    """  #101 (line in Coconut source)
-    @_coconut_tco  #102 (line in Coconut source)
-    def _coconut_where_following_0(level: _Level[T.Any, _coconut_typevar_A_6]) -> Maybe[_Level[T.Any, _coconut_typevar_A_6]]:  #103 (line in Coconut source)
-        _coconut_case_match_to_1 = level.after  #104 (line in Coconut source)
-        _coconut_case_match_check_1 = False  # type: _coconut.bool  #105 (line in Coconut source)
-        if TYPE_CHECKING:  #105 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #105 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #105 (line in Coconut source)
-            x = _coconut_sentinel  #105 (line in Coconut source)
-            rest = _coconut_sentinel  #105 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) >= 1):  #105 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_case_match_to_1[0]  #105 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut.list(_coconut_case_match_to_1)[1:]  #105 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_match_temp_5  #105 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #105 (line in Coconut source)
-        if _coconut_case_match_check_1:  #105 (line in Coconut source)
-            x = _coconut_match_set_name_x  #105 (line in Coconut source)
-            rest = _coconut_match_set_name_rest  #105 (line in Coconut source)
-        if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types)):  #105 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [x] + rest\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #105 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #105 (line in Coconut source)
-            return _coconut_tail_call_of(Just)(  #105 (line in Coconut source)
-                _Level([*level.before, level.focus], x, rest, level.rebuild))  #106 (line in Coconut source)
-        return nothing  #108 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    @_coconut_tco  #101 (line in Coconut source)
+    def _coconut_where_following_0(level: _Level[T.Any, _coconut_typevar_A_6]) -> Maybe[_Level[T.Any, _coconut_typevar_A_6]]:  #102 (line in Coconut source)
+        _coconut_case_match_to_1 = level.after  #103 (line in Coconut source)
+        _coconut_case_match_check_1 = False  # type: _coconut.bool  #104 (line in Coconut source)
+        if TYPE_CHECKING:  #104 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_1,)))  #104 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #104 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_sentinel  #104 (line in Coconut source)
+            x = _coconut_sentinel  #104 (line in Coconut source)
+            rest = _coconut_sentinel  #104 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) >= 1):  #104 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_case_match_to_1[0]  #104 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut.list(_coconut_case_match_to_1)[1:]  #104 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_match_temp_5  #104 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #104 (line in Coconut source)
+        if _coconut_case_match_check_1:  #104 (line in Coconut source)
+            x = _coconut_match_set_name_x  #104 (line in Coconut source)
+            rest = _coconut_match_set_name_rest  #104 (line in Coconut source)
+        if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types)):  #104 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [x] + rest\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #104 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #104 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(  #104 (line in Coconut source)
+                _Level([*level.before, level.focus], x, rest, level.rebuild))  #105 (line in Coconut source)
+        return nothing  #107 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_following_0, None, lambda: {"_Level": lambda: _Level, "T": lambda: T, "_coconut_typevar_A_6": lambda: _coconut_typevar_A_6, "Maybe": lambda: Maybe})  #103 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_following_0, None, lambda: {"_Level": lambda: _Level, "T": lambda: T, "_coconut_typevar_A_6": lambda: _coconut_typevar_A_6, "Maybe": lambda: Maybe})  #102 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_on_level)(_coconut_where_following_0, z)  #102 (line in Coconut source)
+    return _coconut_tail_call_of(_on_level)(_coconut_where_following_0, z)  #101 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(right)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(right)  #97 (line in Coconut source)
 
 
-_coconut_typevar_S_7 = _coconut.typing.TypeVar("_coconut_typevar_S_7", infer_variance=True)  #111 (line in Coconut source)
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #111 (line in Coconut source)
+_coconut_typevar_S_7 = _coconut.typing.TypeVar("_coconut_typevar_S_7", infer_variance=True)  #110 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #110 (line in Coconut source)
 
-@_coconut_tco  #115 (line in Coconut source)
-def down(z: Zipper[_coconut_typevar_S_7, _coconut_typevar_A_7]) -> Maybe[Zipper[_coconut_typevar_S_7, _coconut_typevar_A_7]]:  #111 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
+def down(z: Zipper[_coconut_typevar_S_7, _coconut_typevar_A_7]) -> Maybe[Zipper[_coconut_typevar_S_7, _coconut_typevar_A_7]]:  #110 (line in Coconut source)
     """
     down :: Uniplate to => Zipper from to -> Maybe (Zipper from to)
     -- to the first child
-    """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(_enter(*uniplate(hole(z))).__fmap__)(lambda level: Zipper((*z.levels, level)))  #116 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(_enter(*uniplate(hole(z))).__fmap__)(lambda level: Zipper((*z.levels, level)))  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(down)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(down)  #110 (line in Coconut source)
 
 
-_coconut_typevar_S_8 = _coconut.typing.TypeVar("_coconut_typevar_S_8", infer_variance=True)  #119 (line in Coconut source)
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #119 (line in Coconut source)
+_coconut_typevar_S_8 = _coconut.typing.TypeVar("_coconut_typevar_S_8", infer_variance=True)  #118 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #118 (line in Coconut source)
 
-@_coconut_tco  #123 (line in Coconut source)
-def up(z: Zipper[_coconut_typevar_S_8, _coconut_typevar_A_8]) -> Maybe[Zipper[_coconut_typevar_S_8, _coconut_typevar_A_8]]:  #119 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def up(z: Zipper[_coconut_typevar_S_8, _coconut_typevar_A_8]) -> Maybe[Zipper[_coconut_typevar_S_8, _coconut_typevar_A_8]]:  #118 (line in Coconut source)
     """
     up :: Zipper from to -> Maybe (Zipper from to)
     -- to the value that this one is a child of
-    """  #123 (line in Coconut source)
-    if len(z.levels) > 1:  #124 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_up(z))  #124 (line in Coconut source)
-    return nothing  #124 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    if len(z.levels) > 1:  #123 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_up(z))  #123 (line in Coconut source)
+    return nothing  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(up)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(up)  #118 (line in Coconut source)
 
 
-_coconut_typevar_S_9 = _coconut.typing.TypeVar("_coconut_typevar_S_9", infer_variance=True)  #127 (line in Coconut source)
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #127 (line in Coconut source)
+_coconut_typevar_S_9 = _coconut.typing.TypeVar("_coconut_typevar_S_9", infer_variance=True)  #126 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #126 (line in Coconut source)
 
-def _up(z: Zipper[_coconut_typevar_S_9, _coconut_typevar_A_9]) -> Zipper[_coconut_typevar_S_9, _coconut_typevar_A_9]:  #127 (line in Coconut source)
-    *_coconut_where_outer_0, _coconut_where_level_0, _coconut_where_inner_0 = z.levels  #130 (line in Coconut source)
-
-
-    return Zipper(  #127 (line in Coconut source)
-        (*_coconut_where_outer_0, _coconut_where_level_0._replace(focus=_coconut_where_inner_0.close())))  #128 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_up)  #127 (line in Coconut source)
+def _up(z: Zipper[_coconut_typevar_S_9, _coconut_typevar_A_9]) -> Zipper[_coconut_typevar_S_9, _coconut_typevar_A_9]:  #126 (line in Coconut source)
+    *_coconut_where_outer_0, _coconut_where_level_0, _coconut_where_inner_0 = z.levels  #129 (line in Coconut source)
 
 
-_coconut_typevar_S_10 = _coconut.typing.TypeVar("_coconut_typevar_S_10", infer_variance=True)  #133 (line in Coconut source)
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #133 (line in Coconut source)
+    return Zipper(  #126 (line in Coconut source)
+        (*_coconut_where_outer_0, _coconut_where_level_0._replace(focus=_coconut_where_inner_0.close())))  #127 (line in Coconut source)
 
-def hole(z: Zipper[_coconut_typevar_S_10, _coconut_typevar_A_10]) -> _coconut_typevar_A_10:  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_up)  #126 (line in Coconut source)
+
+
+_coconut_typevar_S_10 = _coconut.typing.TypeVar("_coconut_typevar_S_10", infer_variance=True)  #132 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #132 (line in Coconut source)
+
+def hole(z: Zipper[_coconut_typevar_S_10, _coconut_typevar_A_10]) -> _coconut_typevar_A_10:  #132 (line in Coconut source)
     """
     hole :: Zipper from to -> to
     -- the value at this place
-    """  #137 (line in Coconut source)
-    return z.levels[-1].focus  #138 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return z.levels[-1].focus  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hole)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hole)  #132 (line in Coconut source)
 
 
-_coconut_typevar_S_11 = _coconut.typing.TypeVar("_coconut_typevar_S_11", infer_variance=True)  #141 (line in Coconut source)
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #141 (line in Coconut source)
+_coconut_typevar_S_11 = _coconut.typing.TypeVar("_coconut_typevar_S_11", infer_variance=True)  #140 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #140 (line in Coconut source)
 
-def replaceHole(x: _coconut_typevar_A_11, z: Zipper[_coconut_typevar_S_11, _coconut_typevar_A_11]) -> Zipper[_coconut_typevar_S_11, _coconut_typevar_A_11]:  #141 (line in Coconut source)
+def replaceHole(x: _coconut_typevar_A_11, z: Zipper[_coconut_typevar_S_11, _coconut_typevar_A_11]) -> Zipper[_coconut_typevar_S_11, _coconut_typevar_A_11]:  #140 (line in Coconut source)
     """
     replaceHole :: to -> Zipper from to -> Zipper from to
-    """  #144 (line in Coconut source)
-    return Zipper((*z.levels[:-1], z.levels[-1]._replace(focus=x)))  #145 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return Zipper((*z.levels[:-1], z.levels[-1]._replace(focus=x)))  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replaceHole)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replaceHole)  #140 (line in Coconut source)
 
 
-_coconut_typevar_S_12 = _coconut.typing.TypeVar("_coconut_typevar_S_12", infer_variance=True)  #148 (line in Coconut source)
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #148 (line in Coconut source)
+_coconut_typevar_S_12 = _coconut.typing.TypeVar("_coconut_typevar_S_12", infer_variance=True)  #147 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #147 (line in Coconut source)
 
-@_coconut_tco  #152 (line in Coconut source)
-def fromZipper(z: Zipper[_coconut_typevar_S_12, _coconut_typevar_A_12]) -> _coconut_typevar_S_12:  #148 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def fromZipper(z: Zipper[_coconut_typevar_S_12, _coconut_typevar_A_12]) -> _coconut_typevar_S_12:  #147 (line in Coconut source)
     """
     fromZipper :: Zipper from to -> from
     -- the whole value, with the changes that have been made to it
-    """  #152 (line in Coconut source)
-    while True:  #148 (line in Coconut source)
-        if len(z.levels) == 1:  #153 (line in Coconut source)
-            return _coconut_tail_call_of(z.levels[0].close)()  #153 (line in Coconut source)
-        try:  #153 (line in Coconut source)
-            _coconut_tre_check_0 = fromZipper is _coconut_recursive_func_0  #153 (line in Coconut source)
-        except _coconut.NameError:  #153 (line in Coconut source)
-            _coconut_tre_check_0 = False  #153 (line in Coconut source)
-        if _coconut_tre_check_0:  #153 (line in Coconut source)
-            (z,) = (_up(z),)  #153 (line in Coconut source)
-            continue  #153 (line in Coconut source)
-        else:  #153 (line in Coconut source)
-            return _coconut_tail_call_of(fromZipper)(_up(z))  #153 (line in Coconut source)
-        return None  #148 (line in Coconut source)
+    """  #151 (line in Coconut source)
+    while True:  #147 (line in Coconut source)
+        if len(z.levels) == 1:  #152 (line in Coconut source)
+            return _coconut_tail_call_of(z.levels[0].close)()  #152 (line in Coconut source)
+        try:  #152 (line in Coconut source)
+            _coconut_tre_check_0 = fromZipper is _coconut_recursive_func_0  #152 (line in Coconut source)
+        except _coconut.NameError:  #152 (line in Coconut source)
+            _coconut_tre_check_0 = False  #152 (line in Coconut source)
+        if not TYPE_CHECKING and _coconut_tre_check_0:  #152 (line in Coconut source)
+            (z,) = (_up(z),)  #152 (line in Coconut source)
+            continue  #152 (line in Coconut source)
+        else:  #152 (line in Coconut source)
+            return _coconut_tail_call_of(fromZipper)(_up(z))  #152 (line in Coconut source)
+        return None  #147 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = fromZipper  #148 (line in Coconut source)
+_coconut_recursive_func_0 = fromZipper  #147 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromZipper)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromZipper)  #147 (line in Coconut source)
 
 
-__all__ = [  #156 (line in Coconut source)
-    "Zipper",  #157 (line in Coconut source)
-    "zipper",  #158 (line in Coconut source)
-    "zipperBi",  #159 (line in Coconut source)
-    "left",  #160 (line in Coconut source)
-    "right",  #161 (line in Coconut source)
-    "down",  #162 (line in Coconut source)
-    "up",  #163 (line in Coconut source)
-    "hole",  #164 (line in Coconut source)
-    "replaceHole",  #165 (line in Coconut source)
-    "fromZipper"]  #166 (line in Coconut source)
+__all__ = [  #155 (line in Coconut source)
+    "Zipper",  #156 (line in Coconut source)
+    "zipper",  #157 (line in Coconut source)
+    "zipperBi",  #158 (line in Coconut source)
+    "left",  #159 (line in Coconut source)
+    "right",  #160 (line in Coconut source)
+    "down",  #161 (line in Coconut source)
+    "up",  #162 (line in Coconut source)
+    "hole",  #163 (line in Coconut source)
+    "replaceHole",  #164 (line in Coconut source)
+    "fromZipper"]  #165 (line in Coconut source)

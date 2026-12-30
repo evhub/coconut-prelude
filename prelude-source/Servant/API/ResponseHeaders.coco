@@ -53,12 +53,11 @@ def WithHeaders[A](
     T.cast(T.Any, HeadersOf(headers, tp))
 
 
-def _with_header(header: ResponseHeader, x: T.Any) -> Headers[T.Any] =
-    (
-        Headers(x.getResponse, (header, *x.getHeadersHList))
-        if x `isinstance` Headers
-        else Headers(x, (header,))
-    )
+def _with_header(header: ResponseHeader, x: T.Any) -> Headers[T.Any] = (
+    Headers(x.getResponse, (header, *x.getHeadersHList))
+    if x `isinstance` Headers
+    else Headers(x, (header,))
+)
 
 
 @T.overload
@@ -101,16 +100,15 @@ case def splitHeaders:
     the body, and its type.
     """
     type(tp: T.Any, x: T.Any) -> (T.List[_Header.Header]; T.Any; T.Any)
-    case(HeadersOf(headers, tp), Headers(x, values) if len(headers) == len(values)) =
-        (
-            [
-                sent
-                for header, value in zip(headers, values)
-                for sent in _render_header(header.headerName, value)
-            ],
-            x,
-            tp,
-        )
+    case(HeadersOf(headers, tp), Headers(x, values) if len(headers) == len(values)) = (
+        [
+            sent
+            for header, value in zip(headers, values)
+            for sent in _render_header(header.headerName, value)
+        ],
+        x,
+        tp,
+    )
     case(HeadersOf(headers, _), x):
         raise TypeError(
             f"the API has {[header.headerName for header in headers]} for the headers of this result, unlike {x}"

@@ -24,13 +24,12 @@ def _split(n: int, xs: T.Any) -> Maybe[(T.Any; T.Any)] =
         items = xs if xs `isinstance` _Sequence else list(xs)
 
 
-def _zipped(func: (...) -> T.Any, *xss: T.Any$[]) -> Maybe[T.List[T.Any]] =
-    (
-        Just([func(*row) for row in zip(*items)])
-        if all_equal(map(len, items))
-        else nothing
-    ) where:
-        items = [list(xs) for xs in xss]
+def _zipped(func: (...) -> T.Any, *xss: T.Any$[]) -> Maybe[T.List[T.Any]] = (
+    Just([func(*row) for row in zip(*items)])
+    if all_equal(map(len, items))
+    else nothing
+) where:
+    items = [list(xs) for xs in xss]
 
 
 def takeExactMay(n: int, xs: T.Any) -> Maybe[T.Any] =

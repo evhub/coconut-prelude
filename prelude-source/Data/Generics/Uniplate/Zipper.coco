@@ -35,12 +35,11 @@ data Zipper[S, A](levels: T.Tuple[_Level[T.Any, A], ...]):
 
     def __show__(self) -> str = "Zipper"
 
-    def __eq__(self, other: object) -> bool =
-        (
-            other `isinstance` Zipper
-            and _path(self) == _path(other)
-            and fromZipper(self) == fromZipper(other)
-        )
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` Zipper
+        and _path(self) == _path(other)
+        and fromZipper(self) == fromZipper(other)
+    )
 
     def __hash__(self) -> int = hash(_path(self))
 

@@ -30,14 +30,13 @@ data LaplaceDistribution(ldLocation: float, ldScale: float) from ContDistr:
     def __logDensity__(self, x: float) -> float =
         -abs(x - self.ldLocation) / self.ldScale - _math.log(2 * self.ldScale)
 
-    def __quantile__(self, p: float) -> float =
-        (
-            -_math.inf if p == 0
-            else _math.inf if p == 1
-            else m + s * _math.log(2 * p) if p <= 0.5
-            else m - s * _math.log(2 - 2 * p)
-        ) where:
-            m, s = self.ldLocation, self.ldScale
+    def __quantile__(self, p: float) -> float = (
+        -_math.inf if p == 0
+        else _math.inf if p == 1
+        else m + s * _math.log(2 * p) if p <= 0.5
+        else m - s * _math.log(2 - 2 * p)
+    ) where:
+        m, s = self.ldLocation, self.ldScale
 
     def __complQuantile__(self, p: float) -> float = (
         2 * self.ldLocation - self.__quantile__(p)

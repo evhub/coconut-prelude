@@ -346,11 +346,10 @@ class _TimeOfDayArbitrary:
         DiffTime ..> timeToTimeOfDay
     )
 
-    def __shrink__(self) -> TimeOfDay$[] =
-        (
-            _shrink_picoseconds(timeOfDayToTime(T.cast(TimeOfDay, self)).picoseconds)
-            |> map$(DiffTime ..> timeToTimeOfDay)
-        )
+    def __shrink__(self) -> TimeOfDay$[] = (
+        _shrink_picoseconds(timeOfDayToTime(T.cast(TimeOfDay, self)).picoseconds)
+        |> map$(DiffTime ..> timeToTimeOfDay)
+    )
 
 
 @instance(TimeZone)

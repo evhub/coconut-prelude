@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4a51669
+# __coconut_hash__ = 0x49d5aa2e
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Toml/Codec/Combinator.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -65,10 +65,10 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 if TYPE_CHECKING:
-    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, fmap, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, fmap, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -283,6 +283,9 @@ else:  #106 (line in Coconut source)
                         _coconut_match_set_name_v = _coconut_match_temp_1[0]  #108 (line in Coconut source)
                         if not _coconut_match_kwargs:  #108 (line in Coconut source)
                             _coconut_match_check_0 = True  #108 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_1 is None:  #108 (line in Coconut source)
+                        _coconut_match_check_0 = None  #108 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_0, Right, 'Right', 1, ())  #108 (line in Coconut source)
             if _coconut_match_check_0:  #108 (line in Coconut source)
                 x = _coconut_match_set_name_x  #108 (line in Coconut source)
                 k = _coconut_match_set_name_k  #108 (line in Coconut source)
@@ -298,14 +301,17 @@ else:  #106 (line in Coconut source)
                     if _coconut_match_temp_3 is not None:  #109 (line in Coconut source)
                         if not _coconut_match_kwargs:  #109 (line in Coconut source)
                             _coconut_match_check_0 = True  #109 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #109 (line in Coconut source)
+                        _coconut_match_check_0 = None  #109 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Left, 'Left', 1, ())  #109 (line in Coconut source)
             if _coconut_match_check_0:  #109 (line in Coconut source)
 
                 return _coconut_tail_call_of(TomlState.__empty__)()  #109 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #106 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _writing[A]', _coconut_match_args, _coconut_match_kwargs)  #106 (line in Coconut source)
+        if not _coconut_match_check_0:  #106 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _writing[A]', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #106 (line in Coconut source)
 
 
 
@@ -357,6 +363,9 @@ else:  #112 (line in Coconut source)
                         _coconut_match_set_name_e = _coconut_match_temp_5[0]  #121 (line in Coconut source)
                         if not _coconut_match_kwargs:  #121 (line in Coconut source)
                             _coconut_match_check_1 = True  #121 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  #121 (line in Coconut source)
+                        _coconut_match_check_1 = None  #121 (line in Coconut source)
+                        _coconut_match_left_out_1 = (_coconut_match_temp_4, Left, 'Left', 1, ())  #121 (line in Coconut source)
             if _coconut_match_check_1:  #121 (line in Coconut source)
                 name = _coconut_match_set_name_name  #121 (line in Coconut source)
                 e = _coconut_match_set_name_e  #121 (line in Coconut source)
@@ -374,6 +383,9 @@ else:  #112 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_8[0]  #122 (line in Coconut source)
                         if not _coconut_match_kwargs:  #122 (line in Coconut source)
                             _coconut_match_check_1 = True  #122 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_8 is None:  #122 (line in Coconut source)
+                        _coconut_match_check_1 = None  #122 (line in Coconut source)
+                        _coconut_match_left_out_1 = (_coconut_match_temp_6, Right, 'Right', 1, ())  #122 (line in Coconut source)
             if _coconut_match_check_1:  #122 (line in Coconut source)
                 x = _coconut_match_set_name_x  #122 (line in Coconut source)
                 func = _coconut_match_set_name_func  #122 (line in Coconut source)
@@ -382,8 +394,8 @@ else:  #112 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #112 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def whenLeftBiMapError[A, B]', _coconut_match_args, _coconut_match_kwargs)  #112 (line in Coconut source)
+        if not _coconut_match_check_1:  #112 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def whenLeftBiMapError[A, B]', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_1 is None and _coconut_match_left_out_1)  #112 (line in Coconut source)
 
 
 
@@ -807,6 +819,9 @@ else:  #372 (line in Coconut source)
                         _coconut_match_set_name_k = _coconut_match_temp_10[0]  #374 (line in Coconut source)
                         if not _coconut_match_kwargs:  #374 (line in Coconut source)
                             _coconut_match_check_2 = True  #374 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_10 is None:  #374 (line in Coconut source)
+                        _coconut_match_check_2 = None  #374 (line in Coconut source)
+                        _coconut_match_left_out_2 = (_coconut_match_temp_9, KeyNotFound, 'KeyNotFound', 1, ())  #374 (line in Coconut source)
             if _coconut_match_check_2:  #374 (line in Coconut source)
                 name = _coconut_match_set_name_name  #374 (line in Coconut source)
                 k = _coconut_match_set_name_k  #374 (line in Coconut source)
@@ -823,6 +838,9 @@ else:  #372 (line in Coconut source)
                         _coconut_match_set_name_k = _coconut_match_temp_12[0]  #375 (line in Coconut source)
                         if not _coconut_match_kwargs:  #375 (line in Coconut source)
                             _coconut_match_check_2 = True  #375 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_12 is None:  #375 (line in Coconut source)
+                        _coconut_match_check_2 = None  #375 (line in Coconut source)
+                        _coconut_match_left_out_2 = (_coconut_match_temp_11, TableNotFound, 'TableNotFound', 1, ())  #375 (line in Coconut source)
             if _coconut_match_check_2:  #375 (line in Coconut source)
                 name = _coconut_match_set_name_name  #375 (line in Coconut source)
                 k = _coconut_match_set_name_k  #375 (line in Coconut source)
@@ -839,6 +857,9 @@ else:  #372 (line in Coconut source)
                         _coconut_match_set_name_k = _coconut_match_temp_14[0]  #376 (line in Coconut source)
                         if not _coconut_match_kwargs:  #376 (line in Coconut source)
                             _coconut_match_check_2 = True  #376 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_14 is None:  #376 (line in Coconut source)
+                        _coconut_match_check_2 = None  #376 (line in Coconut source)
+                        _coconut_match_left_out_2 = (_coconut_match_temp_13, TableArrayNotFound, 'TableArrayNotFound', 1, ())  #376 (line in Coconut source)
             if _coconut_match_check_2:  #376 (line in Coconut source)
                 name = _coconut_match_set_name_name  #376 (line in Coconut source)
                 k = _coconut_match_set_name_k  #376 (line in Coconut source)
@@ -858,400 +879,400 @@ else:  #372 (line in Coconut source)
 
 
 
-        if _coconut_match_check_2 is False:  #372 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _in', _coconut_match_args, _coconut_match_kwargs)  #372 (line in Coconut source)
+        if not _coconut_match_check_2:  #372 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _in', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_2 is None and _coconut_match_left_out_2)  #372 (line in Coconut source)
 
 
 
 
 @_coconut_tco  #380 (line in Coconut source)
 def _add_tables(k: Key, tables: T.Tuple[TOML, ...], toml: TOML) -> TOML:  #380 (line in Coconut source)
-    if tables:  #383 (line in Coconut source)
-        return _coconut_tail_call_of(insertTableArrays)(k, (*toml.tomlTableArrays.get(k, ()), *tables), toml)  #382 (line in Coconut source)
-    return toml  #383 (line in Coconut source)
+    if tables:  #382 (line in Coconut source)
+        return _coconut_tail_call_of(insertTableArrays)(k, (*toml.tomlTableArrays.get(k, ()), *tables), toml)  #381 (line in Coconut source)
+    return toml  #382 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_tables)  #380 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #388 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #387 (line in Coconut source)
 
-@_coconut_tco  #392 (line in Coconut source)
-def nonEmpty(codec: TomlCodec[_coconut_typevar_A_13], name: _Name) -> TomlCodec[NonEmpty[_coconut_typevar_A_13]]:  #388 (line in Coconut source)
+@_coconut_tco  #391 (line in Coconut source)
+def nonEmpty(codec: TomlCodec[_coconut_typevar_A_13], name: _Name) -> TomlCodec[NonEmpty[_coconut_typevar_A_13]]:  #387 (line in Coconut source)
     """
     nonEmpty :: TomlCodec a -> Key -> TomlCodec (NonEmpty a)
     -- an array of tables
-    """  #392 (line in Coconut source)
-    _coconut_where_k_2 = key_(name)  #406 (line in Coconut source)
+    """  #391 (line in Coconut source)
+    _coconut_where_k_2 = key_(name)  #405 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Codec)(  #393 (line in Coconut source)
-        lambda toml: (  #394 (line in Coconut source)
-            _tables(codec, _coconut_where_k_2, toml).__fmap__(lambda xs: NonEmpty(xs[0], xs[1:]))  #395 (line in Coconut source)
-            if _at(((lambda _coconut_obj: _coconut_obj.tomlTableArrays) if TYPE_CHECKING else _coconut.operator.attrgetter("tomlTableArrays")), _coconut_where_k_2, toml) != nothing  #396 (line in Coconut source)
-            else Failure([TableArrayNotFound(_coconut_where_k_2),])),  #397 (line in Coconut source)
-        lambda xs: TomlState(  #399 (line in Coconut source)
-            lambda toml: (  #400 (line in Coconut source)
-                Just(xs),  #401 (line in Coconut source)
-                _add_tables(_coconut_where_k_2, tuple((execTomlCodec(codec, x) for x in toList(xs))), toml))))  #402 (line in Coconut source)
+    return _coconut_tail_call_of(Codec)(  #392 (line in Coconut source)
+        lambda toml: (  #393 (line in Coconut source)
+            _tables(codec, _coconut_where_k_2, toml).__fmap__(lambda xs: NonEmpty(xs[0], xs[1:]))  #394 (line in Coconut source)
+            if _at(((lambda _coconut_obj: _coconut_obj.tomlTableArrays) if TYPE_CHECKING else _coconut.operator.attrgetter("tomlTableArrays")), _coconut_where_k_2, toml) != nothing  #395 (line in Coconut source)
+            else Failure([TableArrayNotFound(_coconut_where_k_2),])),  #396 (line in Coconut source)
+        lambda xs: TomlState(  #398 (line in Coconut source)
+            lambda toml: (  #399 (line in Coconut source)
+                Just(xs),  #400 (line in Coconut source)
+                _add_tables(_coconut_where_k_2, tuple((execTomlCodec(codec, x) for x in toList(xs))), toml))))  #401 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonEmpty)  #388 (line in Coconut source)
-
-
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #409 (line in Coconut source)
-
-@_coconut_tco  #414 (line in Coconut source)
-def _tables(  #409 (line in Coconut source)
-    codec: TomlCodec[_coconut_typevar_A_14],  #410 (line in Coconut source)
-    k: Key,  #411 (line in Coconut source)
-    toml: TOML  #412 (line in Coconut source)
-    ) -> Validation[T.List[TomlDecodeError], T.List[_coconut_typevar_A_14]]:  #413 (line in Coconut source)
-    return _coconut_tail_call_of(asTypeOf)(  #414 (line in Coconut source)
-        traverse(  #415 (line in Coconut source)
-            _coconut_partial(handleTableErrors, codec, k),  #416 (line in Coconut source)
-            [*maybe((), ident, _at(((lambda _coconut_obj: _coconut_obj.tomlTableArrays) if TYPE_CHECKING else _coconut.operator.attrgetter("tomlTableArrays")), k, toml)),]),  #417 (line in Coconut source)
-        Success([]))  #419 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonEmpty)  #387 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tables)  #409 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #408 (line in Coconut source)
+
+@_coconut_tco  #413 (line in Coconut source)
+def _tables(  #408 (line in Coconut source)
+    codec: TomlCodec[_coconut_typevar_A_14],  #409 (line in Coconut source)
+    k: Key,  #410 (line in Coconut source)
+    toml: TOML  #411 (line in Coconut source)
+    ) -> Validation[T.List[TomlDecodeError], T.List[_coconut_typevar_A_14]]:  #412 (line in Coconut source)
+    return _coconut_tail_call_of(asTypeOf)(  #413 (line in Coconut source)
+        traverse(  #414 (line in Coconut source)
+            _coconut_partial(handleTableErrors, codec, k),  #415 (line in Coconut source)
+            [*maybe((), ident, _at(((lambda _coconut_obj: _coconut_obj.tomlTableArrays) if TYPE_CHECKING else _coconut.operator.attrgetter("tomlTableArrays")), k, toml)),]),  #416 (line in Coconut source)
+        Success([]))  #418 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #423 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tables)  #408 (line in Coconut source)
 
-@_coconut_tco  #427 (line in Coconut source)
-def list(codec: TomlCodec[_coconut_typevar_A_15], name: _Name) -> TomlCodec[T.List[_coconut_typevar_A_15]]:  #423 (line in Coconut source)
+
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #422 (line in Coconut source)
+
+@_coconut_tco  #426 (line in Coconut source)
+def list(codec: TomlCodec[_coconut_typevar_A_15], name: _Name) -> TomlCodec[T.List[_coconut_typevar_A_15]]:  #422 (line in Coconut source)
     """
     list :: TomlCodec a -> Key -> TomlCodec [a]
     -- an array of tables, which isn't there if the list is empty
-    """  #427 (line in Coconut source)
-    _coconut_where_k_3 = key_(name)  #437 (line in Coconut source)
+    """  #426 (line in Coconut source)
+    _coconut_where_k_3 = key_(name)  #436 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Codec)(  #428 (line in Coconut source)
-        lambda toml: _tables(codec, _coconut_where_k_3, toml),  #429 (line in Coconut source)
-        lambda xs: TomlState(  #430 (line in Coconut source)
-            lambda toml: (  #431 (line in Coconut source)
-                Just(xs),  #432 (line in Coconut source)
-                _add_tables(_coconut_where_k_3, tuple((execTomlCodec(codec, x) for x in toList(xs))), toml))))  #433 (line in Coconut source)
+    return _coconut_tail_call_of(Codec)(  #427 (line in Coconut source)
+        lambda toml: _tables(codec, _coconut_where_k_3, toml),  #428 (line in Coconut source)
+        lambda xs: TomlState(  #429 (line in Coconut source)
+            lambda toml: (  #430 (line in Coconut source)
+                Just(xs),  #431 (line in Coconut source)
+                _add_tables(_coconut_where_k_3, tuple((execTomlCodec(codec, x) for x in toList(xs))), toml))))  #432 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(list)  #423 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(list)  #422 (line in Coconut source)
 
 
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #440 (line in Coconut source)
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #439 (line in Coconut source)
 
-@_coconut_tco  #443 (line in Coconut source)
-def set(codec: TomlCodec[_coconut_typevar_A_16], name: _Name) -> TomlCodec[frozenset[_coconut_typevar_A_16]]:  #440 (line in Coconut source)
+@_coconut_tco  #442 (line in Coconut source)
+def set(codec: TomlCodec[_coconut_typevar_A_16], name: _Name) -> TomlCodec[frozenset[_coconut_typevar_A_16]]:  #439 (line in Coconut source)
     """
     set :: Ord a => TomlCodec a -> Key -> TomlCodec (Set a)
-    """  #443 (line in Coconut source)
-    return _coconut_tail_call_of(dimap)(lambda xs: sorted(T.cast(T.Any, xs)), frozenset, list(codec, name))  #444 (line in Coconut source)
+    """  #442 (line in Coconut source)
+    return _coconut_tail_call_of(dimap)(lambda xs: sorted(T.cast(T.Any, xs)), frozenset, list(codec, name))  #443 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(set)  #440 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(set)  #439 (line in Coconut source)
 
 
-hashSet = intSet = set  #447 (line in Coconut source)
+hashSet = intSet = set  #446 (line in Coconut source)
 
 
-_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #450 (line in Coconut source)
-_coconut_typevar_V_0 = _coconut.typing.TypeVar("_coconut_typevar_V_0", infer_variance=True)  #450 (line in Coconut source)
+_coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #449 (line in Coconut source)
+_coconut_typevar_V_0 = _coconut.typing.TypeVar("_coconut_typevar_V_0", infer_variance=True)  #449 (line in Coconut source)
 
-@_coconut_tco  #458 (line in Coconut source)
-def map(  #450 (line in Coconut source)
-    keyCodec: TomlCodec[_coconut_typevar_K_0],  #451 (line in Coconut source)
-    valCodec: TomlCodec[_coconut_typevar_V_0],  #452 (line in Coconut source)
-    name: _Name  #453 (line in Coconut source)
-    ) -> TomlCodec[T.Mapping[_coconut_typevar_K_0, _coconut_typevar_V_0]]:  #454 (line in Coconut source)
+@_coconut_tco  #457 (line in Coconut source)
+def map(  #449 (line in Coconut source)
+    keyCodec: TomlCodec[_coconut_typevar_K_0],  #450 (line in Coconut source)
+    valCodec: TomlCodec[_coconut_typevar_V_0],  #451 (line in Coconut source)
+    name: _Name  #452 (line in Coconut source)
+    ) -> TomlCodec[T.Mapping[_coconut_typevar_K_0, _coconut_typevar_V_0]]:  #453 (line in Coconut source)
     """
     map :: Ord k => TomlCodec k -> TomlCodec v -> Key -> TomlCodec (Map k v)
     -- an array of tables, each with a key and a value in it
-    """  #458 (line in Coconut source)
-    return _coconut_tail_call_of(dimap)(lambda m: [*m.items(),], frozendict, list(pair(keyCodec, valCodec), name))  #459 (line in Coconut source)
+    """  #457 (line in Coconut source)
+    return _coconut_tail_call_of(dimap)(lambda m: [*m.items(),], frozendict, list(pair(keyCodec, valCodec), name))  #458 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #450 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #449 (line in Coconut source)
 
 
-hashMap = intMap = map  #462 (line in Coconut source)
+hashMap = intMap = map  #461 (line in Coconut source)
 
 
-_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #465 (line in Coconut source)
-_coconut_typevar_V_1 = _coconut.typing.TypeVar("_coconut_typevar_V_1", infer_variance=True)  #465 (line in Coconut source)
+_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #464 (line in Coconut source)
+_coconut_typevar_V_1 = _coconut.typing.TypeVar("_coconut_typevar_V_1", infer_variance=True)  #464 (line in Coconut source)
 
-@_coconut_tco  #473 (line in Coconut source)
-def tableMap(  #465 (line in Coconut source)
-    keys: TomlBiMap[Key, _coconut_typevar_K_1],  #466 (line in Coconut source)
-    valCodec: _coconut.typing.Callable[[Key], TomlCodec[_coconut_typevar_V_1]],  #467 (line in Coconut source)
-    name: _Name  #468 (line in Coconut source)
-    ) -> TomlCodec[T.Mapping[_coconut_typevar_K_1, _coconut_typevar_V_1]]:  #469 (line in Coconut source)
+@_coconut_tco  #472 (line in Coconut source)
+def tableMap(  #464 (line in Coconut source)
+    keys: TomlBiMap[Key, _coconut_typevar_K_1],  #465 (line in Coconut source)
+    valCodec: _coconut.typing.Callable[[Key], TomlCodec[_coconut_typevar_V_1]],  #466 (line in Coconut source)
+    name: _Name  #467 (line in Coconut source)
+    ) -> TomlCodec[T.Mapping[_coconut_typevar_K_1, _coconut_typevar_V_1]]:  #468 (line in Coconut source)
     """
     tableMap :: Ord k => TomlBiMap Key k -> (Key -> TomlCodec v) -> Key -> TomlCodec (Map k v)
     -- a table whose names are the keys: tableMap(_KeyText, text, "colors")
-    """  #473 (line in Coconut source)
-    _coconut_where_k_4 = key_(name)  #487 (line in Coconut source)
+    """  #472 (line in Coconut source)
+    _coconut_where_k_4 = key_(name)  #486 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Codec)(  #474 (line in Coconut source)
-        lambda toml: maybe(  #475 (line in Coconut source)
-            T.cast(T.Any, Success(frozendict())),  #476 (line in Coconut source)
-            _coconut_partial(_table_map, keys, valCodec),  #477 (line in Coconut source)
-            _outer(_coconut_where_k_4.unKey, toml)),  #478 (line in Coconut source)
-        lambda m: _in_table(  #480 (line in Coconut source)
-            _coconut_where_k_4,  #481 (line in Coconut source)
-            TomlState(  #482 (line in Coconut source)
-                lambda toml: reduce(_coconut_partial(_map_entry, keys, valCodec), m.items(), (Just(m), toml)))))  #483 (line in Coconut source)
+    return _coconut_tail_call_of(Codec)(  #473 (line in Coconut source)
+        lambda toml: maybe(  #474 (line in Coconut source)
+            T.cast(T.Any, Success(frozendict())),  #475 (line in Coconut source)
+            _coconut_partial(_table_map, keys, valCodec),  #476 (line in Coconut source)
+            _outer(_coconut_where_k_4.unKey, toml)),  #477 (line in Coconut source)
+        lambda m: _in_table(  #479 (line in Coconut source)
+            _coconut_where_k_4,  #480 (line in Coconut source)
+            TomlState(  #481 (line in Coconut source)
+                lambda toml: reduce(_coconut_partial(_map_entry, keys, valCodec), m.items(), (Just(m), toml)))))  #482 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tableMap)  #465 (line in Coconut source)
-
-
-tableHashMap = tableIntMap = tableMap  #490 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tableMap)  #464 (line in Coconut source)
 
 
-_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #493 (line in Coconut source)
-_coconut_typevar_V_2 = _coconut.typing.TypeVar("_coconut_typevar_V_2", infer_variance=True)  #493 (line in Coconut source)
-
-@_coconut_tco  #498 (line in Coconut source)
-def _table_map(  #493 (line in Coconut source)
-    keys: TomlBiMap[Key, _coconut_typevar_K_2],  #494 (line in Coconut source)
-    valCodec: _coconut.typing.Callable[[Key], TomlCodec[_coconut_typevar_V_2]],  #495 (line in Coconut source)
-    toml: TOML  #496 (line in Coconut source)
-    ) -> Validation[T.List[TomlDecodeError], T.Mapping[_coconut_typevar_K_2, _coconut_typevar_V_2]]:  #497 (line in Coconut source)
-    return _coconut_tail_call_of(asTypeOf(  #498 (line in Coconut source)
-        traverse(  #499 (line in Coconut source)
-            lambda k: whenLeftBiMapError(  #500 (line in Coconut source)
-                k, keys.forward(k), lambda x: _read(valCodec(k), toml).__fmap__(lambda y: (x, y))), [  #501 (line in Coconut source)
-                *toml.tomlPairs,  #504 (line in Coconut source)
-                *(Key((piece,)) for piece in toml.tomlTables),  #505 (line in Coconut source)
-                *toml.tomlTableArrays]),  #506 (line in Coconut source)
-        Success([])  #509 (line in Coconut source)
-        ).__fmap__)(frozendict)  #510 (line in Coconut source)
+tableHashMap = tableIntMap = tableMap  #489 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_table_map)  #493 (line in Coconut source)
+_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #492 (line in Coconut source)
+_coconut_typevar_V_2 = _coconut.typing.TypeVar("_coconut_typevar_V_2", infer_variance=True)  #492 (line in Coconut source)
+
+@_coconut_tco  #497 (line in Coconut source)
+def _table_map(  #492 (line in Coconut source)
+    keys: TomlBiMap[Key, _coconut_typevar_K_2],  #493 (line in Coconut source)
+    valCodec: _coconut.typing.Callable[[Key], TomlCodec[_coconut_typevar_V_2]],  #494 (line in Coconut source)
+    toml: TOML  #495 (line in Coconut source)
+    ) -> Validation[T.List[TomlDecodeError], T.Mapping[_coconut_typevar_K_2, _coconut_typevar_V_2]]:  #496 (line in Coconut source)
+    return _coconut_tail_call_of(asTypeOf(  #497 (line in Coconut source)
+        traverse(  #498 (line in Coconut source)
+            lambda k: whenLeftBiMapError(  #499 (line in Coconut source)
+                k, keys.forward(k), lambda x: _read(valCodec(k), toml).__fmap__(lambda y: (x, y))), [  #500 (line in Coconut source)
+                *toml.tomlPairs,  #503 (line in Coconut source)
+                *(Key((piece,)) for piece in toml.tomlTables),  #504 (line in Coconut source)
+                *toml.tomlTableArrays]),  #505 (line in Coconut source)
+        Success([])  #508 (line in Coconut source)
+        ).__fmap__)(frozendict)  #509 (line in Coconut source)
 
 
-def _map_entry(  #513 (line in Coconut source)
-    keys: TomlBiMap[Key, T.Any],  #514 (line in Coconut source)
-    valCodec: _coconut.typing.Callable[[Key], TomlCodec[T.Any]],  #515 (line in Coconut source)
-    done: (_coconut.typing.Tuple[T.Any, TOML]),  #516 (line in Coconut source)
-    entry: (_coconut.typing.Tuple[T.Any, T.Any])) -> (  #517 (line in Coconut source)
-    _coconut.typing.Tuple[T.Any, TOML]):  #518 (line in Coconut source)
-    _coconut_case_match_to_0 = keys.backward(entry[0])  #519 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #520 (line in Coconut source)
-    if TYPE_CHECKING:  #520 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #520 (line in Coconut source)
-        _coconut_match_set_name_k = _coconut_sentinel  #520 (line in Coconut source)
-        k = _coconut_sentinel  #520 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Right):  #520 (line in Coconut source)
-        _coconut_match_temp_16 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #520 (line in Coconut source)
-        if _coconut_match_temp_16 is not None:  #520 (line in Coconut source)
-            _coconut_match_set_name_k = _coconut_match_temp_16[0]  #520 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #520 (line in Coconut source)
-    if _coconut_case_match_check_0:  #520 (line in Coconut source)
-        k = _coconut_match_set_name_k  #520 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #520 (line in Coconut source)
-        return (done[0], _written(valCodec(k), entry[1]).unTomlState(done[1])[1])  #521 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #523 (line in Coconut source)
-        if TYPE_CHECKING:  #523 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #523 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Left):  #523 (line in Coconut source)
-            _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #523 (line in Coconut source)
-            if _coconut_match_temp_17 is not None:  #523 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #523 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #523 (line in Coconut source)
-            return (nothing, done[1])  #523 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_table_map)  #492 (line in Coconut source)
+
+
+def _map_entry(  #512 (line in Coconut source)
+    keys: TomlBiMap[Key, T.Any],  #513 (line in Coconut source)
+    valCodec: _coconut.typing.Callable[[Key], TomlCodec[T.Any]],  #514 (line in Coconut source)
+    done: (_coconut.typing.Tuple[T.Any, TOML]),  #515 (line in Coconut source)
+    entry: (_coconut.typing.Tuple[T.Any, T.Any])) -> (  #516 (line in Coconut source)
+    _coconut.typing.Tuple[T.Any, TOML]):  #517 (line in Coconut source)
+    _coconut_case_match_to_0 = keys.backward(entry[0])  #518 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #519 (line in Coconut source)
+    if TYPE_CHECKING:  #519 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #519 (line in Coconut source)
+        _coconut_match_set_name_k = _coconut_sentinel  #519 (line in Coconut source)
+        k = _coconut_sentinel  #519 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Right):  #519 (line in Coconut source)
+        _coconut_match_temp_16 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #519 (line in Coconut source)
+        if _coconut_match_temp_16 is not None:  #519 (line in Coconut source)
+            _coconut_match_set_name_k = _coconut_match_temp_16[0]  #519 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #519 (line in Coconut source)
+    if _coconut_case_match_check_0:  #519 (line in Coconut source)
+        k = _coconut_match_set_name_k  #519 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #519 (line in Coconut source)
+        return (done[0], _written(valCodec(k), entry[1]).unTomlState(done[1])[1])  #520 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #522 (line in Coconut source)
+        if TYPE_CHECKING:  #522 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #522 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Left):  #522 (line in Coconut source)
+            _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #522 (line in Coconut source)
+            if _coconut_match_temp_17 is not None:  #522 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #522 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #522 (line in Coconut source)
+            return (nothing, done[1])  #522 (line in Coconut source)
 
 
     # Tuples:
 
 
-    if _coconut_case_match_check_0 is False:  #519 (line in Coconut source)
-        if TYPE_CHECKING:  #519 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #519 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #519 (line in Coconut source)
-                _coconut.match_already_handled()  #519 (line in Coconut source)
-            else:  #519 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #519 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #519 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #518 (line in Coconut source)
+        if TYPE_CHECKING:  #518 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #518 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #518 (line in Coconut source)
+                _coconut.match_already_handled()  #518 (line in Coconut source)
+            else:  #518 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #518 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #518 (line in Coconut source)
 
-    raise _coconut_MatchError('match keys.backward(entry[0]):', _coconut_case_match_to_0)  #519 (line in Coconut source)
+    raise _coconut_MatchError('match keys.backward(entry[0]):', _coconut_case_match_to_0)  #518 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_map_entry)  #513 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_map_entry)  #512 (line in Coconut source)
 
 
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #529 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #529 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #528 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #528 (line in Coconut source)
 
-@_coconut_tco  #532 (line in Coconut source)
-def pair(codec1: TomlCodec[_coconut_typevar_A_17], codec2: TomlCodec[_coconut_typevar_B_1]) -> TomlCodec[(_coconut.typing.Tuple[_coconut_typevar_A_17, _coconut_typevar_B_1])]:  #529 (line in Coconut source)
+@_coconut_tco  #531 (line in Coconut source)
+def pair(codec1: TomlCodec[_coconut_typevar_A_17], codec2: TomlCodec[_coconut_typevar_B_1]) -> TomlCodec[(_coconut.typing.Tuple[_coconut_typevar_A_17, _coconut_typevar_B_1])]:  #528 (line in Coconut source)
     """
     pair :: TomlCodec a -> TomlCodec b -> TomlCodec (a, b)
-    """  #532 (line in Coconut source)
-    return _coconut_tail_call_of(_each)((codec1, codec2))  #533 (line in Coconut source)
+    """  #531 (line in Coconut source)
+    return _coconut_tail_call_of(_each)((codec1, codec2))  #532 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair)  #529 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pair)  #528 (line in Coconut source)
 
 
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #536 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #536 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #536 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #535 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #535 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #535 (line in Coconut source)
 
-@_coconut_tco  #543 (line in Coconut source)
-def triple(  #536 (line in Coconut source)
-    codec1: TomlCodec[_coconut_typevar_A_18],  #537 (line in Coconut source)
-    codec2: TomlCodec[_coconut_typevar_B_2],  #538 (line in Coconut source)
-    codec3: TomlCodec[_coconut_typevar_C_0]  #539 (line in Coconut source)
-    ) -> TomlCodec[(_coconut.typing.Tuple[_coconut_typevar_A_18, _coconut_typevar_B_2, _coconut_typevar_C_0])]:  #540 (line in Coconut source)
+@_coconut_tco  #542 (line in Coconut source)
+def triple(  #535 (line in Coconut source)
+    codec1: TomlCodec[_coconut_typevar_A_18],  #536 (line in Coconut source)
+    codec2: TomlCodec[_coconut_typevar_B_2],  #537 (line in Coconut source)
+    codec3: TomlCodec[_coconut_typevar_C_0]  #538 (line in Coconut source)
+    ) -> TomlCodec[(_coconut.typing.Tuple[_coconut_typevar_A_18, _coconut_typevar_B_2, _coconut_typevar_C_0])]:  #539 (line in Coconut source)
     """
     triple :: TomlCodec a -> TomlCodec b -> TomlCodec c -> TomlCodec (a, b, c)
-    """  #543 (line in Coconut source)
-    return _coconut_tail_call_of(_each)((codec1, codec2, codec3))  #544 (line in Coconut source)
+    """  #542 (line in Coconut source)
+    return _coconut_tail_call_of(_each)((codec1, codec2, codec3))  #543 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(triple)  #536 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(triple)  #535 (line in Coconut source)
 
 
-@_coconut_tco  #547 (line in Coconut source)
-def _each(codecs: _coconut.typing.Sequence[T.Any]) -> TomlCodec[T.Any]:  #547 (line in Coconut source)
-    """A tuple, each of whose elements has its own codec."""  #548 (line in Coconut source)
-    return _coconut_tail_call_of(Codec)(  #549 (line in Coconut source)
-        lambda toml: asTypeOf(traverse(lambda c: _read(c, toml), [*codecs,]), Success([])).__fmap__(  #550 (line in Coconut source)
-            tuple),  #551 (line in Coconut source)
-        lambda xs: TomlState(lambda toml: (  #553 (line in Coconut source)
-            Just(xs),  #554 (line in Coconut source)
-            reduce(  #555 (line in Coconut source)
-                lambda t, item: _written(item[0], item[1]).unTomlState(t)[1],  #556 (line in Coconut source)
-                zip(codecs, xs),  #557 (line in Coconut source)
-                toml))))  #558 (line in Coconut source)
+@_coconut_tco  #546 (line in Coconut source)
+def _each(codecs: _coconut.typing.Sequence[T.Any]) -> TomlCodec[T.Any]:  #546 (line in Coconut source)
+    """A tuple, each of whose elements has its own codec."""  #547 (line in Coconut source)
+    return _coconut_tail_call_of(Codec)(  #548 (line in Coconut source)
+        lambda toml: asTypeOf(traverse(lambda c: _read(c, toml), [*codecs,]), Success([])).__fmap__(  #549 (line in Coconut source)
+            tuple),  #550 (line in Coconut source)
+        lambda xs: TomlState(lambda toml: (  #552 (line in Coconut source)
+            Just(xs),  #553 (line in Coconut source)
+            reduce(  #554 (line in Coconut source)
+                lambda t, item: _written(item[0], item[1]).unTomlState(t)[1],  #555 (line in Coconut source)
+                zip(codecs, xs),  #556 (line in Coconut source)
+                toml))))  #557 (line in Coconut source)
 
 
 # Monoids, which are mempty if they aren't there:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_each)  #547 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_each)  #546 (line in Coconut source)
 
 
-@_coconut_tco  #567 (line in Coconut source)
-def _monoid(tp: T.Any, codec: TomlCodec[T.Any]) -> TomlCodec[T.Any]:  #567 (line in Coconut source)
-    return _coconut_tail_call_of(dimap)(lambda x: Just(x.unwrap()), _coconut_partial(maybe, tp.__mempty__(), tp), dioptional(codec))  #568 (line in Coconut source)
+@_coconut_tco  #566 (line in Coconut source)
+def _monoid(tp: T.Any, codec: TomlCodec[T.Any]) -> TomlCodec[T.Any]:  #566 (line in Coconut source)
+    return _coconut_tail_call_of(dimap)(lambda x: Just(x.unwrap()), _coconut_partial(maybe, tp.__mempty__(), tp), dioptional(codec))  #567 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_monoid)  #567 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_monoid)  #566 (line in Coconut source)
 
 
-@_coconut_tco  #571 (line in Coconut source)
-def all(name: _Name) -> TomlCodec[All]:  #571 (line in Coconut source)
+@_coconut_tco  #570 (line in Coconut source)
+def all(name: _Name) -> TomlCodec[All]:  #570 (line in Coconut source)
     """
     all :: Key -> TomlCodec All
-    """  #574 (line in Coconut source)
-    return _coconut_tail_call_of(_monoid)(All, bool(name))  #575 (line in Coconut source)
+    """  #573 (line in Coconut source)
+    return _coconut_tail_call_of(_monoid)(All, bool(name))  #574 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #571 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #570 (line in Coconut source)
 
 
-@_coconut_tco  #578 (line in Coconut source)
-def any(name: _Name) -> TomlCodec[Any]:  #578 (line in Coconut source)
+@_coconut_tco  #577 (line in Coconut source)
+def any(name: _Name) -> TomlCodec[Any]:  #577 (line in Coconut source)
     """
     any :: Key -> TomlCodec Any
-    """  #581 (line in Coconut source)
-    return _coconut_tail_call_of(_monoid)(Any, bool(name))  #582 (line in Coconut source)
+    """  #580 (line in Coconut source)
+    return _coconut_tail_call_of(_monoid)(Any, bool(name))  #581 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #578 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #577 (line in Coconut source)
 
 
-@_coconut_tco  #585 (line in Coconut source)
-def sum(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Sum]:  #585 (line in Coconut source)
+@_coconut_tco  #584 (line in Coconut source)
+def sum(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Sum]:  #584 (line in Coconut source)
     """
     sum :: Num a => (Key -> TomlCodec a) -> Key -> TomlCodec (Sum a)
-    """  #588 (line in Coconut source)
-    return _coconut_tail_call_of(_monoid)(Sum, codec(name))  #589 (line in Coconut source)
+    """  #587 (line in Coconut source)
+    return _coconut_tail_call_of(_monoid)(Sum, codec(name))  #588 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #585 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #584 (line in Coconut source)
 
 
-@_coconut_tco  #592 (line in Coconut source)
-def product(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Product]:  #592 (line in Coconut source)
+@_coconut_tco  #591 (line in Coconut source)
+def product(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Product]:  #591 (line in Coconut source)
     """
     product :: Num a => (Key -> TomlCodec a) -> Key -> TomlCodec (Product a)
-    """  #595 (line in Coconut source)
-    return _coconut_tail_call_of(_monoid)(Product, codec(name))  #596 (line in Coconut source)
+    """  #594 (line in Coconut source)
+    return _coconut_tail_call_of(_monoid)(Product, codec(name))  #595 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(product)  #592 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(product)  #591 (line in Coconut source)
 
 
-@_coconut_tco  #599 (line in Coconut source)
-def first(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[First]:  #599 (line in Coconut source)
+@_coconut_tco  #598 (line in Coconut source)
+def first(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[First]:  #598 (line in Coconut source)
     """
     first :: (Key -> TomlCodec a) -> Key -> TomlCodec (First a)
-    """  #602 (line in Coconut source)
-    return _coconut_tail_call_of(diwrap)(First, dioptional(codec(name)))  #603 (line in Coconut source)
+    """  #601 (line in Coconut source)
+    return _coconut_tail_call_of(diwrap)(First, dioptional(codec(name)))  #602 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(first)  #599 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(first)  #598 (line in Coconut source)
 
 
-@_coconut_tco  #606 (line in Coconut source)
-def last(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Last]:  #606 (line in Coconut source)
+@_coconut_tco  #605 (line in Coconut source)
+def last(codec: _coconut.typing.Callable[[_Name], TomlCodec[T.Any]], name: _Name) -> TomlCodec[Last]:  #605 (line in Coconut source)
     """
     last :: (Key -> TomlCodec a) -> Key -> TomlCodec (Last a)
-    """  #609 (line in Coconut source)
-    return _coconut_tail_call_of(diwrap)(Last, dioptional(codec(name)))  #610 (line in Coconut source)
+    """  #608 (line in Coconut source)
+    return _coconut_tail_call_of(diwrap)(Last, dioptional(codec(name)))  #609 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(last)  #606 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(last)  #605 (line in Coconut source)
 
 
-__all__ = [  #613 (line in Coconut source)
-    "match_",  #614 (line in Coconut source)
-    "whenLeftBiMapError",  #615 (line in Coconut source)
-    "bool",  #616 (line in Coconut source)
-    "integer",  #617 (line in Coconut source)
-    "int",  #618 (line in Coconut source)
-    "natural",  #619 (line in Coconut source)
-    "word",  #620 (line in Coconut source)
-    "word8",  #621 (line in Coconut source)
-    "double",  #622 (line in Coconut source)
-    "text",  #623 (line in Coconut source)
-    "float",  #624 (line in Coconut source)
-    "string",  #625 (line in Coconut source)
-    "byteString",  #626 (line in Coconut source)
-    "byteStringArray",  #627 (line in Coconut source)
-    "zonedTime",  #628 (line in Coconut source)
-    "localTime",  #629 (line in Coconut source)
-    "day",  #630 (line in Coconut source)
-    "timeOfDay",  #631 (line in Coconut source)
-    "textBy",  #632 (line in Coconut source)
-    "read",  #633 (line in Coconut source)
-    "enumBounded",  #634 (line in Coconut source)
-    "hardcoded",  #635 (line in Coconut source)
-    "validate",  #636 (line in Coconut source)
-    "validateIf",  #637 (line in Coconut source)
-    "arrayOf",  #638 (line in Coconut source)
-    "arrayNonEmptyOf",  #639 (line in Coconut source)
-    "arraySetOf",  #640 (line in Coconut source)
-    "arrayHashSetOf",  #641 (line in Coconut source)
-    "arrayIntSet",  #642 (line in Coconut source)
-    "table",  #643 (line in Coconut source)
-    "handleTableErrors",  #644 (line in Coconut source)
-    "mapTableErrors",  #645 (line in Coconut source)
-    "nonEmpty",  #646 (line in Coconut source)
-    "list",  #647 (line in Coconut source)
-    "set",  #648 (line in Coconut source)
-    "hashSet",  #649 (line in Coconut source)
-    "map",  #650 (line in Coconut source)
-    "hashMap",  #651 (line in Coconut source)
-    "tableMap",  #652 (line in Coconut source)
-    "tableHashMap",  #653 (line in Coconut source)
-    "pair",  #654 (line in Coconut source)
-    "triple",  #655 (line in Coconut source)
-    "all",  #656 (line in Coconut source)
-    "any",  #657 (line in Coconut source)
-    "sum",  #658 (line in Coconut source)
-    "product",  #659 (line in Coconut source)
-    "first",  #660 (line in Coconut source)
-    "last"]  #661 (line in Coconut source)
+__all__ = [  #612 (line in Coconut source)
+    "match_",  #613 (line in Coconut source)
+    "whenLeftBiMapError",  #614 (line in Coconut source)
+    "bool",  #615 (line in Coconut source)
+    "integer",  #616 (line in Coconut source)
+    "int",  #617 (line in Coconut source)
+    "natural",  #618 (line in Coconut source)
+    "word",  #619 (line in Coconut source)
+    "word8",  #620 (line in Coconut source)
+    "double",  #621 (line in Coconut source)
+    "text",  #622 (line in Coconut source)
+    "float",  #623 (line in Coconut source)
+    "string",  #624 (line in Coconut source)
+    "byteString",  #625 (line in Coconut source)
+    "byteStringArray",  #626 (line in Coconut source)
+    "zonedTime",  #627 (line in Coconut source)
+    "localTime",  #628 (line in Coconut source)
+    "day",  #629 (line in Coconut source)
+    "timeOfDay",  #630 (line in Coconut source)
+    "textBy",  #631 (line in Coconut source)
+    "read",  #632 (line in Coconut source)
+    "enumBounded",  #633 (line in Coconut source)
+    "hardcoded",  #634 (line in Coconut source)
+    "validate",  #635 (line in Coconut source)
+    "validateIf",  #636 (line in Coconut source)
+    "arrayOf",  #637 (line in Coconut source)
+    "arrayNonEmptyOf",  #638 (line in Coconut source)
+    "arraySetOf",  #639 (line in Coconut source)
+    "arrayHashSetOf",  #640 (line in Coconut source)
+    "arrayIntSet",  #641 (line in Coconut source)
+    "table",  #642 (line in Coconut source)
+    "handleTableErrors",  #643 (line in Coconut source)
+    "mapTableErrors",  #644 (line in Coconut source)
+    "nonEmpty",  #645 (line in Coconut source)
+    "list",  #646 (line in Coconut source)
+    "set",  #647 (line in Coconut source)
+    "hashSet",  #648 (line in Coconut source)
+    "map",  #649 (line in Coconut source)
+    "hashMap",  #650 (line in Coconut source)
+    "tableMap",  #651 (line in Coconut source)
+    "tableHashMap",  #652 (line in Coconut source)
+    "pair",  #653 (line in Coconut source)
+    "triple",  #654 (line in Coconut source)
+    "all",  #655 (line in Coconut source)
+    "any",  #656 (line in Coconut source)
+    "sum",  #657 (line in Coconut source)
+    "product",  #658 (line in Coconut source)
+    "first",  #659 (line in Coconut source)
+    "last"]  #660 (line in Coconut source)

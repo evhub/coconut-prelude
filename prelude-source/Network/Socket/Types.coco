@@ -283,7 +283,12 @@ union SockAddr:
         def __repr__(self) -> str = self.__show__()
 
 
-def _dotted(host: HostAddress) -> str = ".".join(map(str, hostAddressToTuple(host)))
+def _dotted(host: HostAddress) -> str = (
+    host
+    |> hostAddressToTuple
+    |> map$(str)
+    |> ".".join
+)
 
 
 def _with_colons(host: HostAddress6) -> str = str(IPv6Address(pack(">4I", *host)))

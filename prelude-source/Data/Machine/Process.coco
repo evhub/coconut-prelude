@@ -215,13 +215,12 @@ def buffered(n: int) -> MachineT[Is[T.Any], T.List[T.Any]] =
     _asking(x => _buffering(n, (x,)))
 
 
-def _buffering(n: int, got: T.Tuple[T.Any, ...]) -> _P =
-    (
-        Yield([*got], Later(() => buffered(n))) if len(got) >= n
-        else _asking(
-            (x => _buffering(n, (*got, x))), Later(() => Yield([*got], stopped))
-        )
+def _buffering(n: int, got: T.Tuple[T.Any, ...]) -> _P = (
+    Yield([*got], Later(() => buffered(n))) if len(got) >= n
+    else _asking(
+        (x => _buffering(n, (*got, x))), Later(() => Yield([*got], stopped))
     )
+)
 
 
 def prepended(xs: T.Any) -> MachineT[Is[T.Any], T.Any] =

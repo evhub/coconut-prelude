@@ -73,7 +73,12 @@ def schemaGen(
 
 def _generate(definitions: Definitions[Schema], schema: Schema) -> Gen[Value]:
     if schema.enum_ is not None:
-        return elements(list(map(toJSON, schema.enum_)))
+        return (
+            schema.enum_
+            |> map$(toJSON)
+            |> list
+            |> elements
+        )
     variants = schema.oneOf ?? schema.anyOf
     if variants is not None:
         # (what's inside of itself has to end)

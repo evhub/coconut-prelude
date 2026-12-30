@@ -45,7 +45,7 @@ def towardsFloat(destination: float, x: float) -> float$[] =
     """
     [] if destination == x else (
         iterate((./2), x - destination)
-        |> map$(d => x - d)
+        |> map$(x-.)
         |> takewhile$(y => y != x and _math.isfinite(y))
     )
 

@@ -104,20 +104,18 @@ def _exact_digits(base: int, x: _Fraction) -> (list[int]; int):
     return (_frac_digits(base, scaled, 64), e)
 
 
-def _base_exponent(base: int, x: _Fraction, e: int) -> int =
-    (
-        _base_exponent(base, x, e + 1) if x >= _Fraction(base) ** e
-        else _base_exponent(base, x, e - 1) if x < _Fraction(base) ** (e - 1)
-        else e
-    )
+def _base_exponent(base: int, x: _Fraction, e: int) -> int = (
+    _base_exponent(base, x, e + 1) if x >= _Fraction(base) ** e
+    else _base_exponent(base, x, e - 1) if x < _Fraction(base) ** (e - 1)
+    else e
+)
 
 
-def _frac_digits(base: int, x: _Fraction, limit: int) -> list[int] =
-    (
-        []
-        if x == 0 or limit == 0
-        else [int(x * base)] + _frac_digits(base, x * base - int(x * base), limit - 1)
-    )
+def _frac_digits(base: int, x: _Fraction, limit: int) -> list[int] = (
+    []
+    if x == 0 or limit == 0
+    else [int(x * base)] + _frac_digits(base, x * base - int(x * base), limit - 1)
+)
 
 
 case def _round_digits:

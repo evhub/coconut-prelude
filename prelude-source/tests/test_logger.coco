@@ -157,7 +157,8 @@ def test_in_other_transformers() -> None:
 
 def test_exceptions_and_threads() -> None:
     caught = catch(
-        logInfoN("trying") `seqM` liftIO(throwIO(KeyError("k"))), def (exc: KeyError) => logErrorNS("err", str(exc))
+        logInfoN("trying") `seqM` liftIO(throwIO(KeyError("k"))),
+        def (exc: KeyError) => logErrorNS("err", str(exc))
     )
     assert logged(caught) == [(LevelInfo(), "", "trying"), (LevelError(), "err", "'k'")]
     assert logged(bracket_(logInfoN("a"), logInfoN("c"), logInfoN("b"))) == [

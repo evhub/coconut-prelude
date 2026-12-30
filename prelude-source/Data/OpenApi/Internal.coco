@@ -767,12 +767,11 @@ data OpenApi(
         OpenApiObject(), description="An OpenAPI document", additionalProperties=True
     ))
 
-    def _combined(self, name: str, x: T.Any, y: T.Any) -> T.Any =
-        (
-            max(x, y, key=_version)
-            if name == "openapi"
-            else Part._combined(self, name, x, y)
-        )
+    def _combined(self, name: str, x: T.Any, y: T.Any) -> T.Any = (
+        max(x, y, key=_version)
+        if name == "openapi"
+        else Part._combined(self, name, x, y)
+    )
 
 
 def _version(s: str) -> T.List[int] = [int(n) for n in s.split(".")]

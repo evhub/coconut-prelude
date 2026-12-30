@@ -48,7 +48,14 @@ def spearmanMatByRow(m: Matrix) -> Matrix =
     """
     spearmanMatByRow :: Matrix -> Matrix
     """
-    pearsonMatByRow(fromRows(list(map(rankUnsorted, toRows(m)))))
+    (
+        m
+        |> toRows
+        |> map$(rankUnsorted)
+        |> list
+        |> fromRows
+        |> pearsonMatByRow
+    )
 
 
 __all__ = [

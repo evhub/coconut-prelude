@@ -158,12 +158,11 @@ case def _split_at_quote:
     case(Just(e), quotes, line, found="" if line[1:2] == e and line[0] in quotes + e) =
         _split_at_quote(Just(e), quotes, line[2:], found + line[0])
     case(_, _, "", found="") = Nothing()
-    case(esc, quotes, line, found="") =
-        (
-            Just((found, line[1:]))
-            if line[0] in quotes
-            else _split_at_quote(esc, quotes, line[1:], found + line[0])
-        )
+    case(esc, quotes, line, found="") = (
+        Just((found, line[1:]))
+        if line[0] in quotes
+        else _split_at_quote(esc, quotes, line[1:], found + line[0])
+    )
 
 
 def _is_unquoted(esc: Maybe[str], quotes: str, line: str) -> bool =

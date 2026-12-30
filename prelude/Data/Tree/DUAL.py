@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55621737
+# __coconut_hash__ = 0x7bcccc7e
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../prelude-source/Data/Tree/DUAL.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -66,10 +66,10 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 if TYPE_CHECKING:
-    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, fmap, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, fmap, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -565,7 +565,7 @@ class _Annot(_coconut_union_DUALTree[_coconut_typevar_D_0, _coconut_typevar_U_0,
         __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('up', 'annotation', 'tree'))  #32 (line in Coconut source)
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    DUALTree = _coconut.typing.Union[_Empty[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0], _LeafU[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0], _Leaf[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0], _Concat[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0], _Act[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0], _Annot[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0]]  #21 (line in Coconut source)
+    DUALTree: _coconut.typing.TypeAlias = _coconut.typing.Union[_Empty[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0], _LeafU[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0], _Leaf[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0], _Concat[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0], _Act[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0], _Annot[_coconut_typevar_D_0, _coconut_typevar_U_0, _coconut_typevar_A_0, _coconut_typevar_L_0]]  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     _coconut_union_DUALTree.__union_variants__ = (_Empty, _LeafU, _Leaf, _Concat, _Act, _Annot)  #21 (line in Coconut source)
     _coconut_union_DUALTree.__union__ = _coconut_union_DUALTree  #21 (line in Coconut source)
@@ -1128,17 +1128,21 @@ def _folded(  #184 (line in Coconut source)
                         _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #197 (line in Coconut source)
                 else:  #197 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut.tuple_leftover(place, place if not _coconut.isinstance(place, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #197 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((place,)))  #199 (line in Coconut source)
             if _coconut.isinstance(place, _coconut.abc.Sequence) and not _coconut.isinstance(place, (_coconut.str, _coconut.bytes)) and _coconut.len(place) == 2 and _coconut.bool():  #199 (line in Coconut source)
                 _coconut_case_item_0 = place[1]  # pyright: ignore[reportGeneralTypeIssues]  #199 (line in Coconut source)
                 assert _coconut.isinstance(_coconut_case_item_0, _LeafU)  #199 (line in Coconut source)
                 return (leaf_u, done)  #199 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((place,)))  #200 (line in Coconut source)
             if _coconut.isinstance(place, _coconut.abc.Sequence) and not _coconut.isinstance(place, (_coconut.str, _coconut.bytes)) and _coconut.len(place) == 2 and _coconut.bool():  #200 (line in Coconut source)
                 _coconut_case_item_1 = place[1]  # pyright: ignore[reportGeneralTypeIssues]  #200 (line in Coconut source)
                 assert _coconut.isinstance(_coconut_case_item_1, _Leaf)  #200 (line in Coconut source)
                 _coconut_case_above_0 = place[0]  # pyright: ignore[reportGeneralTypeIssues]  #200 (line in Coconut source)
                 _coconut_case_x_4 = _coconut_case_item_1.value  #200 (line in Coconut source)
                 return (leaf_func(_coconut_case_above_0, _coconut_case_x_4), done)  #200 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((done,)))  #201 (line in Coconut source)
             _coconut_case_item_2 = done  #201 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((place,)))  #201 (line in Coconut source)
             _coconut_case_item_3 = place  #201 (line in Coconut source)
             if _coconut.bool():  #201 (line in Coconut source)
                 assert _coconut.isinstance(_coconut_case_item_2, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_2, (_coconut.str, _coconut.bytes))  #201 (line in Coconut source)
@@ -1152,7 +1156,9 @@ def _folded(  #184 (line in Coconut source)
                 _coconut_case_above_1 = _coconut_case_item_3[0]  # pyright: ignore[reportGeneralTypeIssues]  #201 (line in Coconut source)
                 d = _coconut_case_item_4.down  #201 (line in Coconut source)
                 return (down(_coconut_case_above_1, d, _coconut_case_r_0), _coconut_case_done_0)  #201 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((done,)))  #202 (line in Coconut source)
             _coconut_case_item_5 = done  #202 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((place,)))  #202 (line in Coconut source)
             _coconut_case_item_6 = place  #202 (line in Coconut source)
             if _coconut.bool():  #202 (line in Coconut source)
                 assert _coconut.isinstance(_coconut_case_item_5, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_5, (_coconut.str, _coconut.bytes))  #202 (line in Coconut source)
@@ -1166,6 +1172,7 @@ def _folded(  #184 (line in Coconut source)
                 _coconut_case_above_2 = _coconut_case_item_6[0]  # pyright: ignore[reportGeneralTypeIssues]  #202 (line in Coconut source)
                 _coconut_case_x_5 = _coconut_case_item_7.annotation  #202 (line in Coconut source)
                 return (ann(_coconut_case_above_2, _coconut_case_x_5, _coconut_case_r_1), _coconut_case_done_1)  #202 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((place,)))  #203 (line in Coconut source)
             if _coconut.isinstance(place, _coconut.abc.Sequence) and not _coconut.isinstance(place, (_coconut.str, _coconut.bytes)) and _coconut.len(place) == 2 and _coconut.bool():  #203 (line in Coconut source)
                 _coconut_case_item_8 = place[1]  # pyright: ignore[reportGeneralTypeIssues]  #203 (line in Coconut source)
                 assert _coconut.isinstance(_coconut_case_item_8, _Concat)  #203 (line in Coconut source)
@@ -1326,8 +1333,10 @@ if TYPE_CHECKING:  #215 (line in Coconut source)
                 pass  #215 (line in Coconut source)
             else:  #215 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut.tuple_leftover(stack, stack if not _coconut.isinstance(stack, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #215 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((stack,)))  #217 (line in Coconut source)
         if _coconut.isinstance(stack, _coconut.abc.Sequence) and not _coconut.isinstance(stack, (_coconut.str, _coconut.bytes)) and _coconut.len(stack) == 0:  #217 (line in Coconut source)
             return None  #217 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((stack,)))  #218 (line in Coconut source)
         if _coconut.isinstance(stack, _coconut.abc.Sequence) and not _coconut.isinstance(stack, (_coconut.str, _coconut.bytes)) and _coconut.len(stack) == 2:  #218 (line in Coconut source)
             place = stack[0]  # pyright: ignore[reportGeneralTypeIssues]  #218 (line in Coconut source)
             rest = stack[1]  # pyright: ignore[reportGeneralTypeIssues]  #218 (line in Coconut source)

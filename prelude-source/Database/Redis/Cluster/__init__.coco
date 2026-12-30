@@ -273,7 +273,7 @@ def disconnect(conn: Connection) -> IO[Unit] =
     """
     disconnect :: Connection -> IO ()
     """
-    IO(() => (consume(map(node => node.ctx.close(), conn.nodes.values())), ())[1])
+    IO(() => (consume(map(.ctx.close(), conn.nodes.values())), ())[1])
 
 
 def requestPipelined(

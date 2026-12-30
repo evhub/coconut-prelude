@@ -121,29 +121,27 @@ case def _fold:
         reduce((<</>>), map(_fold$(prefs) ..> _wrap$(_MAYBE), trees), noChunk),
         _NEVER if len(trees) == 1 else _MAYBE,
     )
-    case(prefs, AltNode(optional, trees)) =
-        (
-            fmap(
-                groupOrNestLine,
-                fmap(brackets, desc[0]) if optional else _wrap(_MAYBE, desc),
-            ),
-            _NEVER,
-        ) where:
-            desc = _alternatives(
-                [d for d in map(_fold$(prefs), trees) if not isEmpty(d[0])]
-            )
+    case(prefs, AltNode(optional, trees)) = (
+        fmap(
+            groupOrNestLine,
+            fmap(brackets, desc[0]) if optional else _wrap(_MAYBE, desc),
+        ),
+        _NEVER,
+    ) where:
+        desc = _alternatives(
+            [d for d in map(_fold$(prefs), trees) if not isEmpty(d[0])]
+        )
     case(prefs, BindNode(tree)) =
         (rendered `bind` (r => Chunk(Just(r + prefs.prefMultiSuffix))), _NEVER) where:
             rendered = _wrap(_NEVER, _fold(prefs, tree))
 
 
-def _usage(prefs: ParserPrefs, p: Parser, among: OptTree -> OptTree) -> Chunk[Doc] =
-    (
-        treeMapParser((_, o) => _describe(prefs, "|", False, False, o), p)
-        |> among
-        |> _fold$(prefs)
-        |> _wrap$(_MAYBE)
-    )
+def _usage(prefs: ParserPrefs, p: Parser, among: OptTree -> OptTree) -> Chunk[Doc] = (
+    treeMapParser((_, o) => _describe(prefs, "|", False, False, o), p)
+    |> among
+    |> _fold$(prefs)
+    |> _wrap$(_MAYBE)
+)
 
 
 def briefDesc(prefs: ParserPrefs, p: Parser) -> Chunk[Doc] =

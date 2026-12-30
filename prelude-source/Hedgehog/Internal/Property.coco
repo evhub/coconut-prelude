@@ -123,12 +123,11 @@ data PropertyT[M, A](program: _P.Program) from Monadic[A], Liftable:
     )
 
     @staticmethod
-    def __resultT__(state: T.Any) -> Maybe[T.Any] =
-        (
-            Just(state.value)
-            if state `isinstance` Node and not state.value `isinstance` _P.Halted
-            else nothing
-        )
+    def __resultT__(state: T.Any) -> Maybe[T.Any] = (
+        Just(state.value)
+        if state `isinstance` Node and not state.value `isinstance` _P.Halted
+        else nothing
+    )
 
     def __hoist__(self, nat: T.Any -> T.Any) -> PropertyT = PropertyT(
         _hoisted(nat, self.program)
@@ -387,12 +386,11 @@ def evalExceptT(m: T.Any) -> T.Any =
     runExceptT(m) `bind` (x => _right(site, x))
 
 
-def _present(site: Span?, x: Maybe[T.Any]) -> PropertyT[T.Any, T.Any] =
-    (
-        PropertyT.__pure__(x.x)
-        if x `isinstance` Just
-        else _fail_at(site, "the value was Nothing")
-    )
+def _present(site: Span?, x: Maybe[T.Any]) -> PropertyT[T.Any, T.Any] = (
+    PropertyT.__pure__(x.x)
+    if x `isinstance` Just
+    else _fail_at(site, "the value was Nothing")
+)
 
 
 def evalMaybe[A](x: Maybe[A]) -> PropertyT[T.Any, A] =

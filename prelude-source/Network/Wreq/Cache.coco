@@ -140,11 +140,10 @@ def parseDate(s: bytes) -> Maybe[UTCTime] =
     -- in any of the ways that HTTP allows
     """
     next(filter(isJust, map(parsed, _FORMATS)), nothing) where:
-        def parsed(fmt: str) -> Maybe[UTCTime] =
-            (
-                parseTimeM(UTCTime, True, defaultTimeLocale, fmt, s.decode("latin-1"))
-                |> asTypeOf$(?, nothing)
-            )
+        def parsed(fmt: str) -> Maybe[UTCTime] = (
+            parseTimeM(UTCTime, True, defaultTimeLocale, fmt, s.decode("latin-1"))
+            |> asTypeOf$(?, nothing)
+        )
 
 
 _CACHEABLE_STATUSES = frozenset({200, 203, 300, 301, 410})

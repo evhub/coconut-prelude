@@ -523,12 +523,11 @@ case def _in_path:
     case(_) = []
 
 
-def _method_of(end: Api[T.Any, T.Any]) -> bytes =
-    (
-        renderStdMethod(end.method)
-        if end `isinstance` (_A.Verb, _A.NoContentVerb, _A.UVerb, _A.StreamOf)
-        else b"GET"
-    )
+def _method_of(end: Api[T.Any, T.Any]) -> bytes = (
+    renderStdMethod(end.method)
+    if end `isinstance` (_A.Verb, _A.NoContentVerb, _A.UVerb, _A.StreamOf)
+    else b"GET"
+)
 
 
 def docsFor(
@@ -932,15 +931,14 @@ case def _format_body_of:
 def _shown_media(media: MediaType) -> str = renderHeader(media).decode()
 
 
-def _format_types(types: MediaType[]) -> str[] =
-    (
-        _section(
-            "- Supported content types are:",
-            [f"    - `{_shown_media(media)}`" for media in types],
-        )
-        if types
-        else []
+def _format_types(types: MediaType[]) -> str[] = (
+    _section(
+        "- Supported content types are:",
+        [f"    - `{_shown_media(media)}`" for media in types],
     )
+    if types
+    else []
+)
 
 
 def _format_bodies(shown: ShowContentTypes, bodies: _Body[]) -> str[] =

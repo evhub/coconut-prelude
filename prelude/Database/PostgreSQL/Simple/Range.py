@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75316cc1
+# __coconut_hash__ = 0x5e7a203b
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../../../prelude-source/Database/PostgreSQL/Simple/Range.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -58,10 +58,10 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 if TYPE_CHECKING:
-    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -359,7 +359,7 @@ class PosInfinity(_coconut_union_RangeBound[_coconut_typevar_A_0], _coconut.coll
 
 
 if TYPE_CHECKING:  #32 (line in Coconut source)
-    RangeBound = _coconut.typing.Union[NegInfinity[_coconut_typevar_A_0], Inclusive[_coconut_typevar_A_0], Exclusive[_coconut_typevar_A_0], PosInfinity[_coconut_typevar_A_0]]  #32 (line in Coconut source)
+    RangeBound: _coconut.typing.TypeAlias = _coconut.typing.Union[NegInfinity[_coconut_typevar_A_0], Inclusive[_coconut_typevar_A_0], Exclusive[_coconut_typevar_A_0], PosInfinity[_coconut_typevar_A_0]]  #32 (line in Coconut source)
 else:  #32 (line in Coconut source)
     _coconut_union_RangeBound.__union_variants__ = (NegInfinity, Inclusive, Exclusive, PosInfinity)  #32 (line in Coconut source)
     _coconut_union_RangeBound.__union__ = _coconut_union_RangeBound  #32 (line in Coconut source)
@@ -910,6 +910,9 @@ else:  #140 (line in Coconut source)
                         _coconut_match_set_name_sql = _coconut_match_temp_55[0]  #143 (line in Coconut source)
                         if not _coconut_match_kwargs:  #143 (line in Coconut source)
                             _coconut_match_check_4 = True  #143 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_55 is None:  #143 (line in Coconut source)
+                        _coconut_match_check_4 = None  #143 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_54, Plain, 'Plain', 1, ())  #143 (line in Coconut source)
             if _coconut_match_check_4:  #143 (line in Coconut source)
                 sql = _coconut_match_set_name_sql  #143 (line in Coconut source)
 
@@ -924,6 +927,9 @@ else:  #140 (line in Coconut source)
                         _coconut_match_set_name_text = _coconut_match_temp_57[0]  #144 (line in Coconut source)
                         if not _coconut_match_kwargs:  #144 (line in Coconut source)
                             _coconut_match_check_4 = True  #144 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_57 is None:  #144 (line in Coconut source)
+                        _coconut_match_check_4 = None  #144 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_56, Escape, 'Escape', 1, ())  #144 (line in Coconut source)
             if _coconut_match_check_4:  #144 (line in Coconut source)
                 text = _coconut_match_set_name_text  #144 (line in Coconut source)
 
@@ -942,8 +948,8 @@ else:  #140 (line in Coconut source)
 
 
 
-        if _coconut_match_check_4 is False:  #140 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _text_of', _coconut_match_args, _coconut_match_kwargs)  #140 (line in Coconut source)
+        if not _coconut_match_check_4:  #140 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _text_of', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_4 is None and _coconut_match_left_out_0)  #140 (line in Coconut source)
 
 
 
@@ -1106,130 +1112,132 @@ _ESCAPED = _re.compile(br'\\(.)|"(")', _re.DOTALL)  #181 (line in Coconut source
 
 @_coconut_tco  #184 (line in Coconut source)
 def _unescaped(quoted: _coconut.typing.Optional[bytes], plain: _coconut.typing.Optional[bytes]) -> bytes:  #184 (line in Coconut source)
-    if quoted is None:  #187 (line in Coconut source)
-        return (b""  #186 (line in Coconut source)
-            if plain is None  #187 (line in Coconut source)
-            else plain)  #188 (line in Coconut source)
-    return _coconut_tail_call_of(_ESCAPED.sub)(lambda found: (found[2] if (__coconut_none_coalesce_0__ := found[1])  #188 (line in Coconut source)
-        is None  #187 (line in Coconut source)
-        else __coconut_none_coalesce_0__), quoted)  #188 (line in Coconut source)
+    if quoted is None:  #186 (line in Coconut source)
+        return (b""  #185 (line in Coconut source)
+            if plain is None  #186 (line in Coconut source)
+            else plain)  #187 (line in Coconut source)
+    return _coconut_tail_call_of(_ESCAPED.sub)(lambda found: (found[2] if (__coconut_none_coalesce_0__ := found[1])  #187 (line in Coconut source)
+        is None  #186 (line in Coconut source)
+        else __coconut_none_coalesce_0__), quoted)  #187 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unescaped)  #184 (line in Coconut source)
 
 
-@_coconut_tco  #192 (line in Coconut source)
-def _bound(  #192 (line in Coconut source)
-    parser: FieldParser[T.Any],  #193 (line in Coconut source)
-    f: Field,  #194 (line in Coconut source)
-    end: bytes,  #195 (line in Coconut source)
-    is_exclusive: bool,  #196 (line in Coconut source)
-    infinite: RangeBound[T.Any]  #197 (line in Coconut source)
-    ) -> Conversion[RangeBound[T.Any]]:  #198 (line in Coconut source)
-    if end == b"":  #201 (line in Coconut source)
-        return _coconut_tail_call_of(Ok)(infinite)  #200 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(Exclusive if is_exclusive else Inclusive, parser(f, Just(end)))  #202 (line in Coconut source)
+@_coconut_tco  #191 (line in Coconut source)
+def _bound(  #191 (line in Coconut source)
+    parser: FieldParser[T.Any],  #192 (line in Coconut source)
+    f: Field,  #193 (line in Coconut source)
+    end: bytes,  #194 (line in Coconut source)
+    is_exclusive: bool,  #195 (line in Coconut source)
+    infinite: RangeBound[T.Any]  #196 (line in Coconut source)
+    ) -> Conversion[RangeBound[T.Any]]:  #197 (line in Coconut source)
+    if end == b"":  #200 (line in Coconut source)
+        return _coconut_tail_call_of(Ok)(infinite)  #199 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(Exclusive if is_exclusive else Inclusive, parser(f, Just(end)))  #201 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bound)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bound)  #191 (line in Coconut source)
 
 
-@_coconut_tco  #206 (line in Coconut source)
-def _parsed(  #206 (line in Coconut source)
-    parser: FieldParser[T.Any],  #207 (line in Coconut source)
-    f: Field,  #208 (line in Coconut source)
-    subtype: TypeInfo,  #209 (line in Coconut source)
-    text: bytes  #210 (line in Coconut source)
-    ) -> Conversion[PGRange[T.Any]]:  #211 (line in Coconut source)
-    if text == b"empty":  #212 (line in Coconut source)
-        return _coconut_tail_call_of(Ok)(empty)  #213 (line in Coconut source)
-    found = _RANGE.fullmatch(text)  #214 (line in Coconut source)
-    if found is None:  #215 (line in Coconut source)
-        return _coconut_tail_call_of(returnError)(ConversionFailed, f, f"not a range: {text!r}", PGRange)  #216 (line in Coconut source)
-    of_end = f._replace(typeOid=subtype.typoid)  #217 (line in Coconut source)
-    lower = _bound(  #218 (line in Coconut source)
-        parser, of_end, _unescaped(found[2], found[3]), found[1] == b"(", NegInfinity())  #219 (line in Coconut source)
-    upper = _bound(  #221 (line in Coconut source)
-        parser, of_end, _unescaped(found[4], found[5]), found[6] == b")", PosInfinity())  #222 (line in Coconut source)
-    return _coconut_tail_call_of(liftA2)(PGRange, lower, upper)  #224 (line in Coconut source)
+@_coconut_tco  #205 (line in Coconut source)
+def _parsed(  #205 (line in Coconut source)
+    parser: FieldParser[T.Any],  #206 (line in Coconut source)
+    f: Field,  #207 (line in Coconut source)
+    subtype: TypeInfo,  #208 (line in Coconut source)
+    text: bytes  #209 (line in Coconut source)
+    ) -> Conversion[PGRange[T.Any]]:  #210 (line in Coconut source)
+    if text == b"empty":  #211 (line in Coconut source)
+        return _coconut_tail_call_of(Ok)(empty)  #212 (line in Coconut source)
+    found = _RANGE.fullmatch(text)  #213 (line in Coconut source)
+    if found is None:  #214 (line in Coconut source)
+        return _coconut_tail_call_of(returnError)(ConversionFailed, f, f"not a range: {text!r}", PGRange)  #215 (line in Coconut source)
+    of_end = f._replace(typeOid=subtype.typoid)  #216 (line in Coconut source)
+    lower = _bound(  #217 (line in Coconut source)
+        parser, of_end, _unescaped(found[2], found[3]), found[1] == b"(", NegInfinity())  #218 (line in Coconut source)
+    upper = _bound(  #220 (line in Coconut source)
+        parser, of_end, _unescaped(found[4], found[5]), found[6] == b")", PosInfinity())  #221 (line in Coconut source)
+    return _coconut_tail_call_of(liftA2)(PGRange, lower, upper)  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parsed)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parsed)  #205 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #227 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #226 (line in Coconut source)
 
-def fromFieldRange(parser: FieldParser[_coconut_typevar_A_5]) -> FieldParser[PGRange[_coconut_typevar_A_5]]:  #227 (line in Coconut source)
+def fromFieldRange(parser: FieldParser[_coconut_typevar_A_5]) -> FieldParser[PGRange[_coconut_typevar_A_5]]:  #226 (line in Coconut source)
     """
     fromFieldRange :: Typeable a => FieldParser a -> FieldParser (PGRange a)
     -- a range whose ends are converted with parser
-    """  #231 (line in Coconut source)
+    """  #230 (line in Coconut source)
 
-    @_coconut_tco  #233 (line in Coconut source)
-    def parse(f: Field, value: Maybe[bytes]) -> Conversion[PGRange[_coconut_typevar_A_5]]:  #233 (line in Coconut source)
-        _coconut_case_match_to_0 = (typeInfo(f), value)  #234 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #235 (line in Coconut source)
-        if TYPE_CHECKING:  #235 (line in Coconut source)
-            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #235 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #235 (line in Coconut source)
-            _coconut_match_temp_67 = _coconut_case_match_to_0[0]  #235 (line in Coconut source)
-            _coconut_match_temp_68 = _coconut_case_match_to_0[1]  #235 (line in Coconut source)
-            if (_coconut.isinstance(_coconut_match_temp_67, Range)) and (_coconut.isinstance(_coconut_match_temp_68, Nothing)):  #235 (line in Coconut source)
-                _coconut_match_temp_69 = _coconut_match_fields(_coconut_match_temp_67, Range, 'Range', 5)  # type: _coconut_matched_fields  #235 (line in Coconut source)
-                _coconut_match_temp_70 = _coconut_match_fields(_coconut_match_temp_68, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #235 (line in Coconut source)
-                if (_coconut_match_temp_69 is not None) and (_coconut_match_temp_70 is not None):  #235 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #235 (line in Coconut source)
-        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #235 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Range(_, _, _, _, _), Nothing())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #235 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #235 (line in Coconut source)
-            return _coconut_tail_call_of(returnError)(UnexpectedNull, f, "", PGRange)  #236 (line in Coconut source)
-        if _coconut_case_match_check_0 is False:  #237 (line in Coconut source)
-            if TYPE_CHECKING:  #237 (line in Coconut source)
-                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #237 (line in Coconut source)
-                _coconut_match_set_name_subtype = _coconut_sentinel  #237 (line in Coconut source)
-                _coconut_match_set_name_text = _coconut_sentinel  #237 (line in Coconut source)
-                subtype = _coconut_sentinel  #237 (line in Coconut source)
-                text = _coconut_sentinel  #237 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #237 (line in Coconut source)
-                _coconut_match_temp_71 = _coconut_case_match_to_0[0]  #237 (line in Coconut source)
-                _coconut_match_temp_72 = _coconut_case_match_to_0[1]  #237 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_71, Range)) and (_coconut.isinstance(_coconut_match_temp_72, Just)):  #237 (line in Coconut source)
-                    _coconut_match_temp_73 = _coconut_match_fields(_coconut_match_temp_71, Range, 'Range', 5)  # type: _coconut_matched_fields  #237 (line in Coconut source)
-                    _coconut_match_temp_74 = _coconut_match_fields(_coconut_match_temp_72, Just, 'Just', 1)  # type: _coconut_matched_fields  #237 (line in Coconut source)
-                    if (_coconut_match_temp_73 is not None) and (_coconut_match_temp_74 is not None):  #237 (line in Coconut source)
-                        _coconut_match_set_name_subtype = _coconut_match_temp_73[4]  #237 (line in Coconut source)
-                        _coconut_match_set_name_text = _coconut_match_temp_74[0]  #237 (line in Coconut source)
-                        _coconut_case_match_check_0 = True  #237 (line in Coconut source)
-            if _coconut_case_match_check_0:  #237 (line in Coconut source)
-                subtype = _coconut_match_set_name_subtype  #237 (line in Coconut source)
-                text = _coconut_match_set_name_text  #237 (line in Coconut source)
-            if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #237 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Range(_, _, _, _, subtype), Just(text))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #237 (line in Coconut source)
-            if _coconut_case_match_check_0 is True:  #237 (line in Coconut source)
-                return _coconut_tail_call_of(_parsed)(parser, f, subtype, text)  #238 (line in Coconut source)
-        if _coconut_case_match_check_0 is False:  #239 (line in Coconut source)
-            return _coconut_tail_call_of(returnError)(Incompatible, f, "not a range", PGRange)  #240 (line in Coconut source)
+    @_coconut_tco  #232 (line in Coconut source)
+    def parse(f: Field, value: Maybe[bytes]) -> Conversion[PGRange[_coconut_typevar_A_5]]:  #232 (line in Coconut source)
+        _coconut_case_match_to_0 = (typeInfo(f), value)  #233 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #234 (line in Coconut source)
+        if TYPE_CHECKING:  #234 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #234 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #234 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #234 (line in Coconut source)
+            _coconut_match_temp_67 = _coconut_case_match_to_0[0]  #234 (line in Coconut source)
+            _coconut_match_temp_68 = _coconut_case_match_to_0[1]  #234 (line in Coconut source)
+            if (_coconut.isinstance(_coconut_match_temp_67, Range)) and (_coconut.isinstance(_coconut_match_temp_68, Nothing)):  #234 (line in Coconut source)
+                _coconut_match_temp_69 = _coconut_match_fields(_coconut_match_temp_67, Range, 'Range', 5)  # type: _coconut_matched_fields  #234 (line in Coconut source)
+                _coconut_match_temp_70 = _coconut_match_fields(_coconut_match_temp_68, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #234 (line in Coconut source)
+                if (_coconut_match_temp_69 is not None) and (_coconut_match_temp_70 is not None):  #234 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #234 (line in Coconut source)
+        if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #234 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Range(_, _, _, _, _), Nothing())\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #234 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #234 (line in Coconut source)
+            return _coconut_tail_call_of(returnError)(UnexpectedNull, f, "", PGRange)  #235 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #236 (line in Coconut source)
+            if TYPE_CHECKING:  #236 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #236 (line in Coconut source)
+                _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #236 (line in Coconut source)
+                _coconut_match_set_name_subtype = _coconut_sentinel  #236 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_sentinel  #236 (line in Coconut source)
+                subtype = _coconut_sentinel  #236 (line in Coconut source)
+                text = _coconut_sentinel  #236 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #236 (line in Coconut source)
+                _coconut_match_temp_71 = _coconut_case_match_to_0[0]  #236 (line in Coconut source)
+                _coconut_match_temp_72 = _coconut_case_match_to_0[1]  #236 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_71, Range)) and (_coconut.isinstance(_coconut_match_temp_72, Just)):  #236 (line in Coconut source)
+                    _coconut_match_temp_73 = _coconut_match_fields(_coconut_match_temp_71, Range, 'Range', 5)  # type: _coconut_matched_fields  #236 (line in Coconut source)
+                    _coconut_match_temp_74 = _coconut_match_fields(_coconut_match_temp_72, Just, 'Just', 1)  # type: _coconut_matched_fields  #236 (line in Coconut source)
+                    if (_coconut_match_temp_73 is not None) and (_coconut_match_temp_74 is not None):  #236 (line in Coconut source)
+                        _coconut_match_set_name_subtype = _coconut_match_temp_73[4]  #236 (line in Coconut source)
+                        _coconut_match_set_name_text = _coconut_match_temp_74[0]  #236 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #236 (line in Coconut source)
+            if _coconut_case_match_check_0:  #236 (line in Coconut source)
+                subtype = _coconut_match_set_name_subtype  #236 (line in Coconut source)
+                text = _coconut_match_set_name_text  #236 (line in Coconut source)
+            if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #236 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (Range(_, _, _, _, subtype), Just(text))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #236 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #236 (line in Coconut source)
+                return _coconut_tail_call_of(_parsed)(parser, f, subtype, text)  #237 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #238 (line in Coconut source)
+            return _coconut_tail_call_of(returnError)(Incompatible, f, "not a range", PGRange)  #239 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parse, None, lambda: {"Field": lambda: Field, "Maybe": lambda: Maybe, "bytes": lambda: bytes, "Conversion": lambda: Conversion, "PGRange": lambda: PGRange, "_coconut_typevar_A_5": lambda: _coconut_typevar_A_5})  #233 (line in Coconut source)
-
-
-    return parse  #242 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromFieldRange)  #227 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(parse, None, lambda: {"Field": lambda: Field, "Maybe": lambda: Maybe, "bytes": lambda: bytes, "Conversion": lambda: Conversion, "PGRange": lambda: PGRange, "_coconut_typevar_A_5": lambda: _coconut_typevar_A_5})  #232 (line in Coconut source)
 
 
-__all__ = [  #245 (line in Coconut source)
-    "RangeBound",  #246 (line in Coconut source)
-    "NegInfinity",  #247 (line in Coconut source)
-    "Inclusive",  #248 (line in Coconut source)
-    "Exclusive",  #249 (line in Coconut source)
-    "PosInfinity",  #250 (line in Coconut source)
-    "PGRange",  #251 (line in Coconut source)
-    "empty",  #252 (line in Coconut source)
-    "isEmptyBy",  #253 (line in Coconut source)
-    "isEmpty",  #254 (line in Coconut source)
-    "containsBy",  #255 (line in Coconut source)
-    "contains",  #256 (line in Coconut source)
-    "rangeToBuilder",  #257 (line in Coconut source)
-    "fromFieldRange"]  #258 (line in Coconut source)
+    return parse  #241 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromFieldRange)  #226 (line in Coconut source)
+
+
+__all__ = [  #244 (line in Coconut source)
+    "RangeBound",  #245 (line in Coconut source)
+    "NegInfinity",  #246 (line in Coconut source)
+    "Inclusive",  #247 (line in Coconut source)
+    "Exclusive",  #248 (line in Coconut source)
+    "PosInfinity",  #249 (line in Coconut source)
+    "PGRange",  #250 (line in Coconut source)
+    "empty",  #251 (line in Coconut source)
+    "isEmptyBy",  #252 (line in Coconut source)
+    "isEmpty",  #253 (line in Coconut source)
+    "containsBy",  #254 (line in Coconut source)
+    "contains",  #255 (line in Coconut source)
+    "rangeToBuilder",  #256 (line in Coconut source)
+    "fromFieldRange"]  #257 (line in Coconut source)

@@ -203,8 +203,12 @@ data DirichletCharacter(modulus: int, factors: _Factor[]):
 
     def __pred__(self) -> DirichletCharacter = self._number(characterNumber(self) - 1)
 
-    def __enumFrom__(self) -> DirichletCharacter$[] =
-        map(self._number, count(characterNumber(self)))
+    def __enumFrom__(self) -> DirichletCharacter$[] = (
+        self
+        |> characterNumber
+        |> count
+        |> map$(self._number)
+    )
 
     def __enumFromThen__(self, second: DirichletCharacter) -> DirichletCharacter$[] =
         start = characterNumber(self)

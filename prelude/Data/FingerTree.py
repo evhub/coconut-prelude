@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaa057b56
+# __coconut_hash__ = 0x8c6ae99a
 
-# Compiled with Coconut version 3.4.0-post_dev75
+# Compiled with Coconut version 3.4.0-post_dev113
 # This file was compiled from ../../prelude-source/Data/FingerTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev75', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev113', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -77,10 +77,10 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 if TYPE_CHECKING:
-    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType]
+    from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_StdlibProtocol, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -271,7 +271,7 @@ class _Deep(_coconut_union__Tree, _coconut.NamedTuple("_Deep", [("total", 'T.Any
 
 
 if TYPE_CHECKING:  #59 (line in Coconut source)
-    _Tree = _Empty | _Single | _Deep  #59 (line in Coconut source)
+    _Tree: _coconut.typing.TypeAlias = _Empty | _Single | _Deep  #59 (line in Coconut source)
 else:  #59 (line in Coconut source)
     _coconut_union__Tree.__union_variants__ = (_Empty, _Single, _Deep)  #59 (line in Coconut source)
     _coconut_union__Tree.__union__ = _coconut_union__Tree  #59 (line in Coconut source)
@@ -387,8 +387,10 @@ if TYPE_CHECKING:  #90 (line in Coconut source)
     def _build(xs: T.Tuple[T.Any, ...]) -> _Tree:  #90 (line in Coconut source)
         """The tree of any number of elements, a layer at a time."""  #90 (line in Coconut source)
 
+        _coconut.must_not_be_text(_coconut.matched_text((xs,)))  #93 (line in Coconut source)
         if _coconut.isinstance(xs, _coconut.abc.Sequence) and _coconut.len(xs) == 0:  #93 (line in Coconut source)
             return _empty  #93 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((xs,)))  #94 (line in Coconut source)
         if _coconut.isinstance(xs, _coconut.abc.Sequence) and _coconut.len(xs) == 1:  #94 (line in Coconut source)
             x = xs[0]  # pyright: ignore[reportGeneralTypeIssues]  #94 (line in Coconut source)
             return _Single(x)  #94 (line in Coconut source)
@@ -848,11 +850,13 @@ if TYPE_CHECKING:  #134 (line in Coconut source)
     def _deep_front(front: _Digit, middle: _Tree, back: _Digit) -> _Tree:  #134 (line in Coconut source)
         """_deep, for a front that might have nothing in it."""  #134 (line in Coconut source)
 
+        _coconut.must_not_be_text(_coconut.matched_text((front,)))  #137 (line in Coconut source)
         _coconut_case_item_0 = front  #137 (line in Coconut source)
         if _coconut.isinstance(middle, _Empty) and _coconut.bool():  #137 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #137 (line in Coconut source)
             assert _coconut.len(_coconut_case_item_0) == 0  #137 (line in Coconut source)
             return _build(back)  #137 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((front,)))  #138 (line in Coconut source)
         if _coconut.isinstance(front, _coconut.abc.Sequence) and not _coconut.isinstance(front, (_coconut.str, _coconut.bytes)) and _coconut.len(front) == 0:  #138 (line in Coconut source)
             _coconut_case_middle_4 = _coconut_sentinel  #138 (line in Coconut source)
             _coconut_where_node_0, _coconut_where_rest_0 = _uncons(_coconut_case_middle_4)  #139 (line in Coconut source)
@@ -943,11 +947,13 @@ if TYPE_CHECKING:  #143 (line in Coconut source)
     def _deep_back(front: _Digit, middle: _Tree, back: _Digit) -> _Tree:  #143 (line in Coconut source)
         """_deep, for a back that might have nothing in it."""  #143 (line in Coconut source)
 
+        _coconut.must_not_be_text(_coconut.matched_text((back,)))  #146 (line in Coconut source)
         _coconut_case_item_1 = back  #146 (line in Coconut source)
         if _coconut.isinstance(middle, _Empty) and _coconut.bool():  #146 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_1, (_coconut.str, _coconut.bytes))  #146 (line in Coconut source)
             assert _coconut.len(_coconut_case_item_1) == 0  #146 (line in Coconut source)
             return _build(front)  #146 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((back,)))  #147 (line in Coconut source)
         if _coconut.isinstance(back, _coconut.abc.Sequence) and not _coconut.isinstance(back, (_coconut.str, _coconut.bytes)) and _coconut.len(back) == 0:  #147 (line in Coconut source)
             _coconut_case_middle_5 = _coconut_sentinel  #147 (line in Coconut source)
             _coconut_where_rest_1, _coconut_where_node_1 = _unsnoc(_coconut_case_middle_5)  #148 (line in Coconut source)
@@ -1383,6 +1389,7 @@ if TYPE_CHECKING:  #193 (line in Coconut source)
 
         if len(xs) <= 3:  #196 (line in Coconut source)
             return (_node(*xs),)  #196 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((xs,)))  #197 (line in Coconut source)
         if _coconut.isinstance(xs, _coconut.abc.Sequence) and not _coconut.isinstance(xs, (_coconut.str, _coconut.bytes)) and _coconut.len(xs) == 4:  #197 (line in Coconut source)
             a = xs[0]  # pyright: ignore[reportGeneralTypeIssues]  #197 (line in Coconut source)
             b = xs[1]  # pyright: ignore[reportGeneralTypeIssues]  #197 (line in Coconut source)
@@ -1970,7 +1977,7 @@ class ConsL(_coconut_union_ViewL[_coconut_typevar_S_0, _coconut_typevar_A_1], _c
         __reduce__ = _coconut_data_reduce  #324 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('head', 'tail'))  #324 (line in Coconut source)
 if TYPE_CHECKING:  #318 (line in Coconut source)
-    ViewL = _coconut.typing.Union[EmptyL[_coconut_typevar_S_0, _coconut_typevar_A_1], ConsL[_coconut_typevar_S_0, _coconut_typevar_A_1]]  #318 (line in Coconut source)
+    ViewL: _coconut.typing.TypeAlias = _coconut.typing.Union[EmptyL[_coconut_typevar_S_0, _coconut_typevar_A_1], ConsL[_coconut_typevar_S_0, _coconut_typevar_A_1]]  #318 (line in Coconut source)
 else:  #318 (line in Coconut source)
     _coconut_union_ViewL.__union_variants__ = (EmptyL, ConsL)  #318 (line in Coconut source)
     _coconut_union_ViewL.__union__ = _coconut_union_ViewL  #318 (line in Coconut source)
@@ -2121,7 +2128,7 @@ class SnocR(_coconut_union_ViewR[_coconut_typevar_S_1, _coconut_typevar_A_2], _c
         __reduce__ = _coconut_data_reduce  #338 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('init', 'last'))  #338 (line in Coconut source)
 if TYPE_CHECKING:  #332 (line in Coconut source)
-    ViewR = _coconut.typing.Union[EmptyR[_coconut_typevar_S_1, _coconut_typevar_A_2], SnocR[_coconut_typevar_S_1, _coconut_typevar_A_2]]  #332 (line in Coconut source)
+    ViewR: _coconut.typing.TypeAlias = _coconut.typing.Union[EmptyR[_coconut_typevar_S_1, _coconut_typevar_A_2], SnocR[_coconut_typevar_S_1, _coconut_typevar_A_2]]  #332 (line in Coconut source)
 else:  #332 (line in Coconut source)
     _coconut_union_ViewR.__union_variants__ = (EmptyR, SnocR)  #332 (line in Coconut source)
     _coconut_union_ViewR.__union__ = _coconut_union_ViewR  #332 (line in Coconut source)
@@ -2471,7 +2478,7 @@ class Nowhere(_coconut_union_SearchResult[_coconut_typevar_V_6, _coconut_typevar
 
 
 if TYPE_CHECKING:  #420 (line in Coconut source)
-    SearchResult = _coconut.typing.Union[Position[_coconut_typevar_V_6, _coconut_typevar_A_10], OnLeft[_coconut_typevar_V_6, _coconut_typevar_A_10], OnRight[_coconut_typevar_V_6, _coconut_typevar_A_10], Nowhere[_coconut_typevar_V_6, _coconut_typevar_A_10]]  #420 (line in Coconut source)
+    SearchResult: _coconut.typing.TypeAlias = _coconut.typing.Union[Position[_coconut_typevar_V_6, _coconut_typevar_A_10], OnLeft[_coconut_typevar_V_6, _coconut_typevar_A_10], OnRight[_coconut_typevar_V_6, _coconut_typevar_A_10], Nowhere[_coconut_typevar_V_6, _coconut_typevar_A_10]]  #420 (line in Coconut source)
 else:  #420 (line in Coconut source)
     _coconut_union_SearchResult.__union_variants__ = (Position, OnLeft, OnRight, Nowhere)  #420 (line in Coconut source)
     _coconut_union_SearchResult.__union__ = _coconut_union_SearchResult  #420 (line in Coconut source)
@@ -2502,6 +2509,7 @@ def search(p: _coconut.typing.Callable[[_coconut_typevar_V_7, _coconut_typevar_V
     _coconut_case_match_check_0 = False  # type: _coconut.bool  #447 (line in Coconut source)
     if TYPE_CHECKING:  #447 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #447 (line in Coconut source)
+        _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #447 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] is True) and (_coconut_case_match_to_0[1] is True):  #447 (line in Coconut source)
         _coconut_case_match_check_0 = True  #447 (line in Coconut source)
     if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #447 (line in Coconut source)
@@ -2514,6 +2522,7 @@ def search(p: _coconut.typing.Callable[[_coconut_typevar_V_7, _coconut_typevar_V
         if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #449 (line in Coconut source)
             if TYPE_CHECKING:  #449 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #449 (line in Coconut source)
+                _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #449 (line in Coconut source)
             if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] is False) and (_coconut_case_match_to_0[1] is False):  #449 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #449 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #449 (line in Coconut source)
@@ -2524,6 +2533,7 @@ def search(p: _coconut.typing.Callable[[_coconut_typevar_V_7, _coconut_typevar_V
         if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #451 (line in Coconut source)
             if TYPE_CHECKING:  #451 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #451 (line in Coconut source)
+                _coconut.must_not_be_text(_coconut.matched_text((_coconut_case_match_to_0,)))  #451 (line in Coconut source)
             if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2) and (_coconut_case_match_to_0[0] is True) and (_coconut_case_match_to_0[1] is False):  #451 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #451 (line in Coconut source)
             if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #451 (line in Coconut source)
@@ -2659,195 +2669,199 @@ def fmapWithPos(  #522 (line in Coconut source)
     fmapWithPos :: (Measured v1 a1, Measured v2 a2) => (v1 -> a1 -> a2) -> FingerTree v1 a1 -> FingerTree v2 a2
     -- func also gets the measure of everything before the element
     """  #529 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(starmap(func, _with_pos(t)))  #530 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(  #530 (line in Coconut source)
+        (starmap)(func,  #533 (line in Coconut source)
+        (_with_pos)(t)))  #532 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapWithPos)  #522 (line in Coconut source)
 
 
-_coconut_typevar_V_15 = _coconut.typing.TypeVar("_coconut_typevar_V_15", infer_variance=True)  #533 (line in Coconut source)
-_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #533 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #533 (line in Coconut source)
+_coconut_typevar_V_15 = _coconut.typing.TypeVar("_coconut_typevar_V_15", infer_variance=True)  #538 (line in Coconut source)
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #538 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #538 (line in Coconut source)
 
-@_coconut_tco  #540 (line in Coconut source)
-def fmapWithContext(  #533 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_V_15, _coconut_typevar_A_20, _coconut_typevar_V_15], _coconut_typevar_B_6],  #534 (line in Coconut source)
-    t: FingerTree[_coconut_typevar_V_15, _coconut_typevar_A_20]  #535 (line in Coconut source)
-    ) -> FingerTree[T.Any, _coconut_typevar_B_6]:  #536 (line in Coconut source)
+@_coconut_tco  #545 (line in Coconut source)
+def fmapWithContext(  #538 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_V_15, _coconut_typevar_A_20, _coconut_typevar_V_15], _coconut_typevar_B_6],  #539 (line in Coconut source)
+    t: FingerTree[_coconut_typevar_V_15, _coconut_typevar_A_20]  #540 (line in Coconut source)
+    ) -> FingerTree[T.Any, _coconut_typevar_B_6]:  #541 (line in Coconut source)
     """
     fmapWithContext :: (Measured v1 a1, Measured v2 a2) => (v1 -> a1 -> v1 -> a2) -> FingerTree v1 a1 -> FingerTree v2 a2
     -- func also gets the measures of everything before and after the element
-    """  #540 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(starmap(func, _with_context(t)))  #541 (line in Coconut source)
+    """  #545 (line in Coconut source)
+    return _coconut_tail_call_of((fromList))(  #546 (line in Coconut source)
+        (starmap)(func,  #549 (line in Coconut source)
+        (_with_context)(t)))  #548 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapWithContext)  #533 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapWithContext)  #538 (line in Coconut source)
 
 
-_coconut_typevar_V_16 = _coconut.typing.TypeVar("_coconut_typevar_V_16", infer_variance=True)  #544 (line in Coconut source)
-_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #544 (line in Coconut source)
-_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #544 (line in Coconut source)
+_coconut_typevar_V_16 = _coconut.typing.TypeVar("_coconut_typevar_V_16", infer_variance=True)  #554 (line in Coconut source)
+_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #554 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #554 (line in Coconut source)
 
-@_coconut_tco  #548 (line in Coconut source)
-def unsafeFmap(func: _coconut.typing.Callable[[_coconut_typevar_A_21], _coconut_typevar_B_7], t: FingerTree[_coconut_typevar_V_16, _coconut_typevar_A_21]) -> FingerTree[_coconut_typevar_V_16, _coconut_typevar_B_7]:  #544 (line in Coconut source)
+@_coconut_tco  #558 (line in Coconut source)
+def unsafeFmap(func: _coconut.typing.Callable[[_coconut_typevar_A_21], _coconut_typevar_B_7], t: FingerTree[_coconut_typevar_V_16, _coconut_typevar_A_21]) -> FingerTree[_coconut_typevar_V_16, _coconut_typevar_B_7]:  #554 (line in Coconut source)
     """
     unsafeFmap :: (a -> b) -> FingerTree v a -> FingerTree v b
     -- like fmap_, for a function that doesn't change the measures
-    """  #548 (line in Coconut source)
-    return _coconut_tail_call_of(FingerTree)(_map_tree(func, t.tree))  #549 (line in Coconut source)
+    """  #558 (line in Coconut source)
+    return _coconut_tail_call_of(FingerTree)(_map_tree(func, t.tree))  #559 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeFmap)  #544 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeFmap)  #554 (line in Coconut source)
 
 
-_coconut_typevar_V_17 = _coconut.typing.TypeVar("_coconut_typevar_V_17", infer_variance=True)  #552 (line in Coconut source)
-_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #552 (line in Coconut source)
-_coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #552 (line in Coconut source)
+_coconut_typevar_V_17 = _coconut.typing.TypeVar("_coconut_typevar_V_17", infer_variance=True)  #562 (line in Coconut source)
+_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #562 (line in Coconut source)
+_coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #562 (line in Coconut source)
 
-def foldlWithPos(func: _coconut.typing.Callable[[_coconut_typevar_B_8, _coconut_typevar_V_17, _coconut_typevar_A_22], _coconut_typevar_B_8], z: _coconut_typevar_B_8, t: FingerTree[_coconut_typevar_V_17, _coconut_typevar_A_22]) -> _coconut_typevar_B_8:  #552 (line in Coconut source)
+def foldlWithPos(func: _coconut.typing.Callable[[_coconut_typevar_B_8, _coconut_typevar_V_17, _coconut_typevar_A_22], _coconut_typevar_B_8], z: _coconut_typevar_B_8, t: FingerTree[_coconut_typevar_V_17, _coconut_typevar_A_22]) -> _coconut_typevar_B_8:  #562 (line in Coconut source)
     """
     foldlWithPos :: Measured v a => (b -> v -> a -> b) -> b -> FingerTree v a -> b
-    """  #555 (line in Coconut source)
-    return reduce(lambda acc, item: func(acc, *item), _with_pos(t), z)  #556 (line in Coconut source)
+    """  #565 (line in Coconut source)
+    return reduce(lambda acc, item: func(acc, *item), _with_pos(t), z)  #566 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlWithPos)  #552 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlWithPos)  #562 (line in Coconut source)
 
 
-_coconut_typevar_V_18 = _coconut.typing.TypeVar("_coconut_typevar_V_18", infer_variance=True)  #559 (line in Coconut source)
-_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #559 (line in Coconut source)
-_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #559 (line in Coconut source)
+_coconut_typevar_V_18 = _coconut.typing.TypeVar("_coconut_typevar_V_18", infer_variance=True)  #569 (line in Coconut source)
+_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #569 (line in Coconut source)
+_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #569 (line in Coconut source)
 
-@_coconut_tco  #562 (line in Coconut source)
-def foldrWithPos(func: _coconut.typing.Callable[[_coconut_typevar_V_18, _coconut_typevar_A_23, _coconut_typevar_B_9], _coconut_typevar_B_9], z: _coconut_typevar_B_9, t: FingerTree[_coconut_typevar_V_18, _coconut_typevar_A_23]) -> _coconut_typevar_B_9:  #559 (line in Coconut source)
+@_coconut_tco  #572 (line in Coconut source)
+def foldrWithPos(func: _coconut.typing.Callable[[_coconut_typevar_V_18, _coconut_typevar_A_23, _coconut_typevar_B_9], _coconut_typevar_B_9], z: _coconut_typevar_B_9, t: FingerTree[_coconut_typevar_V_18, _coconut_typevar_A_23]) -> _coconut_typevar_B_9:  #569 (line in Coconut source)
     """
     foldrWithPos :: Measured v a => (v -> a -> b -> b) -> b -> FingerTree v a -> b
-    """  #562 (line in Coconut source)
-    return _coconut_tail_call_of(foldr)(lambda item, acc: func(*item, acc), z, [*_with_pos(t),])  #563 (line in Coconut source)
+    """  #572 (line in Coconut source)
+    return _coconut_tail_call_of(foldr)(lambda item, acc: func(*item, acc), z, [*_with_pos(t),])  #573 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrWithPos)  #559 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrWithPos)  #569 (line in Coconut source)
 
 
-_coconut_typevar_V_19 = _coconut.typing.TypeVar("_coconut_typevar_V_19", infer_variance=True)  #566 (line in Coconut source)
-_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #566 (line in Coconut source)
-_coconut_typevar_B_10 = _coconut.typing.TypeVar("_coconut_typevar_B_10", infer_variance=True)  #566 (line in Coconut source)
+_coconut_typevar_V_19 = _coconut.typing.TypeVar("_coconut_typevar_V_19", infer_variance=True)  #576 (line in Coconut source)
+_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #576 (line in Coconut source)
+_coconut_typevar_B_10 = _coconut.typing.TypeVar("_coconut_typevar_B_10", infer_variance=True)  #576 (line in Coconut source)
 
-def foldlWithContext(func: _coconut.typing.Callable[[_coconut_typevar_B_10, _coconut_typevar_V_19, _coconut_typevar_A_24, _coconut_typevar_V_19], _coconut_typevar_B_10], z: _coconut_typevar_B_10, t: FingerTree[_coconut_typevar_V_19, _coconut_typevar_A_24]) -> _coconut_typevar_B_10:  #566 (line in Coconut source)
+def foldlWithContext(func: _coconut.typing.Callable[[_coconut_typevar_B_10, _coconut_typevar_V_19, _coconut_typevar_A_24, _coconut_typevar_V_19], _coconut_typevar_B_10], z: _coconut_typevar_B_10, t: FingerTree[_coconut_typevar_V_19, _coconut_typevar_A_24]) -> _coconut_typevar_B_10:  #576 (line in Coconut source)
     """
     foldlWithContext :: Measured v a => (b -> v -> a -> v -> b) -> b -> FingerTree v a -> b
-    """  #569 (line in Coconut source)
-    return reduce(lambda acc, item: func(acc, *item), _with_context(t), z)  #570 (line in Coconut source)
+    """  #579 (line in Coconut source)
+    return reduce(lambda acc, item: func(acc, *item), _with_context(t), z)  #580 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlWithContext)  #566 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlWithContext)  #576 (line in Coconut source)
 
 
-_coconut_typevar_V_20 = _coconut.typing.TypeVar("_coconut_typevar_V_20", infer_variance=True)  #573 (line in Coconut source)
-_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #573 (line in Coconut source)
-_coconut_typevar_B_11 = _coconut.typing.TypeVar("_coconut_typevar_B_11", infer_variance=True)  #573 (line in Coconut source)
+_coconut_typevar_V_20 = _coconut.typing.TypeVar("_coconut_typevar_V_20", infer_variance=True)  #583 (line in Coconut source)
+_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #583 (line in Coconut source)
+_coconut_typevar_B_11 = _coconut.typing.TypeVar("_coconut_typevar_B_11", infer_variance=True)  #583 (line in Coconut source)
 
-@_coconut_tco  #576 (line in Coconut source)
-def foldrWithContext(func: _coconut.typing.Callable[[_coconut_typevar_V_20, _coconut_typevar_A_25, _coconut_typevar_V_20, _coconut_typevar_B_11], _coconut_typevar_B_11], z: _coconut_typevar_B_11, t: FingerTree[_coconut_typevar_V_20, _coconut_typevar_A_25]) -> _coconut_typevar_B_11:  #573 (line in Coconut source)
+@_coconut_tco  #586 (line in Coconut source)
+def foldrWithContext(func: _coconut.typing.Callable[[_coconut_typevar_V_20, _coconut_typevar_A_25, _coconut_typevar_V_20, _coconut_typevar_B_11], _coconut_typevar_B_11], z: _coconut_typevar_B_11, t: FingerTree[_coconut_typevar_V_20, _coconut_typevar_A_25]) -> _coconut_typevar_B_11:  #583 (line in Coconut source)
     """
     foldrWithContext :: Measured v a => (v -> a -> v -> b -> b) -> b -> FingerTree v a -> b
-    """  #576 (line in Coconut source)
-    return _coconut_tail_call_of(foldr)(lambda item, acc: func(*item, acc), z, [*_with_context(t),])  #577 (line in Coconut source)
+    """  #586 (line in Coconut source)
+    return _coconut_tail_call_of(foldr)(lambda item, acc: func(*item, acc), z, [*_with_context(t),])  #587 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrWithContext)  #573 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrWithContext)  #583 (line in Coconut source)
 
 
-@_coconut_tco  #580 (line in Coconut source)
-def traverse_(func: _coconut.typing.Callable[[T.Any], T.Any], t: FingerTree[T.Any, T.Any]) -> T.Any:  #580 (line in Coconut source)
+@_coconut_tco  #590 (line in Coconut source)
+def traverse_(func: _coconut.typing.Callable[[T.Any], T.Any], t: FingerTree[T.Any, T.Any]) -> T.Any:  #590 (line in Coconut source)
     """
     traverse' :: (Measured v1 a1, Measured v2 a2, Applicative f) => (a1 -> f a2) -> FingerTree v1 a1 -> f (FingerTree v2 a2)
-    """  #583 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(fromList, traverse(func, toList(t)))  #584 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverse_)  #580 (line in Coconut source)
-
-
-@_coconut_tco  #587 (line in Coconut source)
-def traverseWithPos(  #587 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #588 (line in Coconut source)
-    t: FingerTree[T.Any, T.Any]  #589 (line in Coconut source)
-    ) -> T.Any:  #590 (line in Coconut source)
-    """
-    traverseWithPos :: (Measured v1 a1, Measured v2 a2, Applicative f) => (v1 -> a1 -> f a2) -> FingerTree v1 a1 -> f (FingerTree v2 a2)
     """  #593 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(fromList, traverse(lambda item: func(*item), [*_with_pos(t),]))  #594 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(fromList, traverse(func, toList(t)))  #594 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseWithPos)  #587 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverse_)  #590 (line in Coconut source)
 
 
 @_coconut_tco  #597 (line in Coconut source)
-def traverseWithContext(  #597 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any],  #598 (line in Coconut source)
+def traverseWithPos(  #597 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #598 (line in Coconut source)
     t: FingerTree[T.Any, T.Any]  #599 (line in Coconut source)
     ) -> T.Any:  #600 (line in Coconut source)
     """
-    traverseWithContext :: (Measured v1 a1, Measured v2 a2, Applicative f) => (v1 -> a1 -> v1 -> f a2) -> FingerTree v1 a1 -> f (FingerTree v2 a2)
+    traverseWithPos :: (Measured v1 a1, Measured v2 a2, Applicative f) => (v1 -> a1 -> f a2) -> FingerTree v1 a1 -> f (FingerTree v2 a2)
     """  #603 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(fromList, traverse(lambda item: func(*item), [*_with_context(t),]))  #604 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(fromList, traverse(lambda item: func(*item), [*_with_pos(t),]))  #604 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseWithContext)  #597 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseWithPos)  #597 (line in Coconut source)
 
 
 @_coconut_tco  #607 (line in Coconut source)
-def unsafeTraverse(func: _coconut.typing.Callable[[T.Any], T.Any], t: FingerTree[T.Any, T.Any]) -> T.Any:  #607 (line in Coconut source)
+def traverseWithContext(  #607 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any],  #608 (line in Coconut source)
+    t: FingerTree[T.Any, T.Any]  #609 (line in Coconut source)
+    ) -> T.Any:  #610 (line in Coconut source)
+    """
+    traverseWithContext :: (Measured v1 a1, Measured v2 a2, Applicative f) => (v1 -> a1 -> v1 -> f a2) -> FingerTree v1 a1 -> f (FingerTree v2 a2)
+    """  #613 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(fromList, traverse(lambda item: func(*item), [*_with_context(t),]))  #614 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseWithContext)  #607 (line in Coconut source)
+
+
+@_coconut_tco  #617 (line in Coconut source)
+def unsafeTraverse(func: _coconut.typing.Callable[[T.Any], T.Any], t: FingerTree[T.Any, T.Any]) -> T.Any:  #617 (line in Coconut source)
     """
     unsafeTraverse :: Applicative f => (a -> f b) -> FingerTree v a -> f (FingerTree v b)
     -- like traverse_, for a function that doesn't change the measures
-    """  #611 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(  #612 (line in Coconut source)
-        lambda ys: ((lambda new: unsafeFmap(lambda _: next(new), t)))(iter(ys)),  #613 (line in Coconut source)
-        traverse(func, toList(t)))  #614 (line in Coconut source)
+    """  #621 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(  #622 (line in Coconut source)
+        lambda ys: ((lambda new: unsafeFmap(lambda _: next(new), t)))(iter(ys)),  #623 (line in Coconut source)
+        traverse(func, toList(t)))  #624 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeTraverse)  #607 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeTraverse)  #617 (line in Coconut source)
 
 
-__all__ = [  #618 (line in Coconut source)
-    "viewl",  #619 (line in Coconut source)
-    "split",  #620 (line in Coconut source)
-    "measure",  #621 (line in Coconut source)
-    "FingerTree",  #622 (line in Coconut source)
-    "ViewL",  #623 (line in Coconut source)
-    "EmptyL",  #624 (line in Coconut source)
-    "ConsL",  #625 (line in Coconut source)
-    "ViewR",  #626 (line in Coconut source)
-    "EmptyR",  #627 (line in Coconut source)
-    "SnocR",  #628 (line in Coconut source)
-    "empty",  #629 (line in Coconut source)
-    "singleton",  #630 (line in Coconut source)
-    "fromList",  #631 (line in Coconut source)
-    "cons",  #632 (line in Coconut source)
-    "snoc",  #633 (line in Coconut source)
-    "append", "_coconut_op_U3e_U3c",  #634 (line in Coconut source)
-    "null",  #636 (line in Coconut source)
-    "viewr",  #637 (line in Coconut source)
-    "SearchResult",  #638 (line in Coconut source)
-    "Position",  #639 (line in Coconut source)
-    "OnLeft",  #640 (line in Coconut source)
-    "OnRight",  #641 (line in Coconut source)
-    "Nowhere",  #642 (line in Coconut source)
-    "search",  #643 (line in Coconut source)
-    "takeUntil",  #644 (line in Coconut source)
-    "dropUntil",  #645 (line in Coconut source)
-    "reverse",  #646 (line in Coconut source)
-    "fmap_",  #647 (line in Coconut source)
-    "fmapWithPos",  #648 (line in Coconut source)
-    "fmapWithContext",  #649 (line in Coconut source)
-    "unsafeFmap",  #650 (line in Coconut source)
-    "foldlWithPos",  #651 (line in Coconut source)
-    "foldrWithPos",  #652 (line in Coconut source)
-    "foldlWithContext",  #653 (line in Coconut source)
-    "foldrWithContext",  #654 (line in Coconut source)
-    "traverse_",  #655 (line in Coconut source)
-    "traverseWithPos",  #656 (line in Coconut source)
-    "traverseWithContext",  #657 (line in Coconut source)
-    "unsafeTraverse"]  #658 (line in Coconut source)
+__all__ = [  #628 (line in Coconut source)
+    "viewl",  #629 (line in Coconut source)
+    "split",  #630 (line in Coconut source)
+    "measure",  #631 (line in Coconut source)
+    "FingerTree",  #632 (line in Coconut source)
+    "ViewL",  #633 (line in Coconut source)
+    "EmptyL",  #634 (line in Coconut source)
+    "ConsL",  #635 (line in Coconut source)
+    "ViewR",  #636 (line in Coconut source)
+    "EmptyR",  #637 (line in Coconut source)
+    "SnocR",  #638 (line in Coconut source)
+    "empty",  #639 (line in Coconut source)
+    "singleton",  #640 (line in Coconut source)
+    "fromList",  #641 (line in Coconut source)
+    "cons",  #642 (line in Coconut source)
+    "snoc",  #643 (line in Coconut source)
+    "append", "_coconut_op_U3e_U3c",  #644 (line in Coconut source)
+    "null",  #646 (line in Coconut source)
+    "viewr",  #647 (line in Coconut source)
+    "SearchResult",  #648 (line in Coconut source)
+    "Position",  #649 (line in Coconut source)
+    "OnLeft",  #650 (line in Coconut source)
+    "OnRight",  #651 (line in Coconut source)
+    "Nowhere",  #652 (line in Coconut source)
+    "search",  #653 (line in Coconut source)
+    "takeUntil",  #654 (line in Coconut source)
+    "dropUntil",  #655 (line in Coconut source)
+    "reverse",  #656 (line in Coconut source)
+    "fmap_",  #657 (line in Coconut source)
+    "fmapWithPos",  #658 (line in Coconut source)
+    "fmapWithContext",  #659 (line in Coconut source)
+    "unsafeFmap",  #660 (line in Coconut source)
+    "foldlWithPos",  #661 (line in Coconut source)
+    "foldrWithPos",  #662 (line in Coconut source)
+    "foldlWithContext",  #663 (line in Coconut source)
+    "foldrWithContext",  #664 (line in Coconut source)
+    "traverse_",  #665 (line in Coconut source)
+    "traverseWithPos",  #666 (line in Coconut source)
+    "traverseWithContext",  #667 (line in Coconut source)
+    "unsafeTraverse"]  #668 (line in Coconut source)

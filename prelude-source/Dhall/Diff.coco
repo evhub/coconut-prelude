@@ -144,7 +144,10 @@ def _changed(
         case (None, None):
             return _SAME
         case (x, y) if x is not None and y is not None:
-            return _around([_diff(x, y)], def ([inner]) => _cat(prettyLabel(name), f" {sign} ", inner))
+            return _around(
+                [_diff(x, y)],
+                def ([inner]) => _cat(prettyLabel(name), f" {sign} ", inner)
+            )
         case (x, y):
             return _both(_field(name, sign, x), _field(name, sign, y))
 

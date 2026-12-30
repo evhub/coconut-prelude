@@ -107,13 +107,12 @@ case def _shown_operation:
         [f"{_shown_range(numbers)}d{line}"] + _shown_lines("<", contents)
     case(Addition(LineRange(numbers, contents), line)) =
         [f"{line}a{_shown_range(numbers)}"] + _shown_lines(">", contents)
-    case(Change(LineRange(olds, old), LineRange(news, new))) =
-        (
-            [f"{_shown_range(olds)}c{_shown_range(news)}"]
-            + _shown_lines("<", old)
-            + ["---"]
-            + _shown_lines(">", new)
-        )
+    case(Change(LineRange(olds, old), LineRange(news, new))) = (
+        [f"{_shown_range(olds)}c{_shown_range(news)}"]
+        + _shown_lines("<", old)
+        + ["---"]
+        + _shown_lines(">", new)
+    )
 
 
 def prettyDiffs(ops: DiffOperation[LineRange]$[]) -> str =

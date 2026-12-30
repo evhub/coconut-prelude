@@ -131,11 +131,10 @@ def _durbin(size: int, h: float) -> Matrix =
             return (1.0 - taken) / _math.factorial(i - j + 1)
 
 
-def _multiply(m1: _Scaled, m2: _Scaled) -> _Scaled =
-    (
-        (e + 140, _map((.*1e-140), product)) if center(product) > 1e140 else (e, product)
-    ) where:
-        e, product = m1[0] + m2[0], m1[1] @ m2[1]
+def _multiply(m1: _Scaled, m2: _Scaled) -> _Scaled = (
+    (e + 140, _map((.*1e-140), product)) if center(product) > 1e140 else (e, product)
+) where:
+    e, product = m1[0] + m2[0], m1[1] @ m2[1]
 
 
 def _power(m: _Scaled, n: int) -> _Scaled:

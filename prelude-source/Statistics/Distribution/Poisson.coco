@@ -38,31 +38,28 @@ data PoissonDistribution(poissonLambda: float) from DiscreteDistr:
         ) where:
             rate = self.poissonLambda
 
-    def __logProbability__(self, n: int) -> float =
-        (
-            -_math.inf if n < 0 or rate == 0 and n > 0
-            else -rate if n == 0
-            else _math.log(rate) * n - logFactorial(n) - rate
-        ) where:
-            rate = self.poissonLambda
+    def __logProbability__(self, n: int) -> float = (
+        -_math.inf if n < 0 or rate == 0 and n > 0
+        else -rate if n == 0
+        else _math.log(rate) * n - logFactorial(n) - rate
+    ) where:
+        rate = self.poissonLambda
 
-    def __cumulative__(self, x: float) -> float =
-        (
-            0.0
-            if x < 0
-            else 1.0
-            if x == _math.inf
-            else complIncompleteGamma(_math.floor(x) + 1, self.poissonLambda)
-        )
+    def __cumulative__(self, x: float) -> float = (
+        0.0
+        if x < 0
+        else 1.0
+        if x == _math.inf
+        else complIncompleteGamma(_math.floor(x) + 1, self.poissonLambda)
+    )
 
-    def __complCumulative__(self, x: float) -> float =
-        (
-            1.0
-            if x < 0
-            else 0.0
-            if x == _math.inf
-            else incompleteGamma(_math.floor(x) + 1, self.poissonLambda)
-        )
+    def __complCumulative__(self, x: float) -> float = (
+        1.0
+        if x < 0
+        else 0.0
+        if x == _math.inf
+        else incompleteGamma(_math.floor(x) + 1, self.poissonLambda)
+    )
 
     def __genDiscreteVar__(self, gen: T.Any) -> T.Any = _poisson(self.poissonLambda, gen)
 

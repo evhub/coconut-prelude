@@ -44,12 +44,11 @@ def withLens(
     func(view$(l), (s, b) => \set(l, b, s))
 
 
-def _replaced(s: T.Any, **changes: T.Any) -> T.Any =
-    (
-        T.cast(T.Any, _dataclasses.replace)(s, **changes)
-        if _dataclasses.is_dataclass(s)
-        else s._replace(**changes)
-    )
+def _replaced(s: T.Any, **changes: T.Any) -> T.Any = (
+    T.cast(T.Any, _dataclasses.replace)(s, **changes)
+    if _dataclasses.is_dataclass(s)
+    else s._replace(**changes)
+)
 
 
 def field(name: str) -> Lens =

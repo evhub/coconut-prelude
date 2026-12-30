@@ -61,12 +61,11 @@ data Quaternion[A](e: A, v: V3[A]) from Vector[A]:
         self.e if name == "w" else self.v._component(name)
     )
 
-    def _with_component(self, name: str, x: T.Any) -> Quaternion[T.Any] =
-        (
-            Quaternion(x, self.v)
-            if name == "w"
-            else Quaternion(self.e, self.v._with_component(name, x))
-        )
+    def _with_component(self, name: str, x: T.Any) -> Quaternion[T.Any] = (
+        Quaternion(x, self.v)
+        if name == "w"
+        else Quaternion(self.e, self.v._with_component(name, x))
+    )
 
     def __fmap__[B](self, func: A -> B) -> Quaternion[B] = Quaternion(
         func(self.e), self.v.__fmap__(func)
@@ -76,19 +75,17 @@ data Quaternion[A](e: A, v: V3[A]) from Vector[A]:
 
     def __rmul__(self, other: T.Any) -> T.Any = self._times(other, other, self)  # type: ignore[override]
 
-    def _times(self, other: T.Any, x: T.Any, y: T.Any) -> T.Any =
-        (
-            _product(x, y) if other `isinstance` Quaternion
-            else NotImplemented if other `hasattr` "__iter__"
-            else self._over((*)$(other))
-        )
+    def _times(self, other: T.Any, x: T.Any, y: T.Any) -> T.Any = (
+        _product(x, y) if other `isinstance` Quaternion
+        else NotImplemented if other `hasattr` "__iter__"
+        else self._over((*)$(other))
+    )
 
-    def __truediv__(self, other: T.Any) -> T.Any =
-        (
-            _product(self, other._reciprocal()) if other `isinstance` Quaternion
-            else NotImplemented if other `hasattr` "__iter__"
-            else self._over(x => x / other)
-        )
+    def __truediv__(self, other: T.Any) -> T.Any = (
+        _product(self, other._reciprocal()) if other `isinstance` Quaternion
+        else NotImplemented if other `hasattr` "__iter__"
+        else self._over(x => x / other)
+    )
 
     def __rtruediv__(self, other: T.Any) -> T.Any = self._reciprocal().__mul__(other)
 

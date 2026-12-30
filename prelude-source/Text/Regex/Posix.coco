@@ -44,15 +44,14 @@ execBlank = 0
 defaultExecOpt = execBlank
 
 
-def _options(comp: CompOption) -> (_TDFA.CompOption; _TDFA.ExecOption) =
-    (
-        _TDFA.CompOption(
-            not comp & compIgnoreCase,
-            bool(comp & compNewline),
-            bool(comp & compExtended),
-        ),
-        _TDFA.ExecOption(not comp & compNoSub),
-    )
+def _options(comp: CompOption) -> (_TDFA.CompOption; _TDFA.ExecOption) = (
+    _TDFA.CompOption(
+        not comp & compIgnoreCase,
+        bool(comp & compNewline),
+        bool(comp & compExtended),
+    ),
+    _TDFA.ExecOption(not comp & compNoSub),
+)
 
 
 def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: str | bytes) -> Regex =

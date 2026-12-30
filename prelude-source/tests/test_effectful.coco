@@ -341,13 +341,12 @@ def test_error() -> None:
 
 
 def test_error_types() -> None:
-    def nested(problem: T.Any) -> T.Any =
-        (
-            throwError(problem)
-            |> runErrorNoCallStack$(?, str)
-            |> runErrorNoCallStack$(?, int)
-            |> runPureEff
-        )
+    def nested(problem: T.Any) -> T.Any = (
+        throwError(problem)
+        |> runErrorNoCallStack$(?, str)
+        |> runErrorNoCallStack$(?, int)
+        |> runPureEff
+    )
 
     assert nested("a") == Right(Left("a"))
     assert nested(1) == Left(1)

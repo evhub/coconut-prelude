@@ -171,19 +171,17 @@ def roundedRect_(w: float, h: float, opts: RoundedRectOpts) -> QDiagram:
     diagonal = _math.hypot(w, h)
     top_left, top_right, bottom_left, bottom_right = opts
 
-    def beside(length: float, other: float, r: float) -> float =
-        (
-            _sign(r) * max(length / 2, min(length - abs(other), abs(r)))
-            if abs(r) > length / 2
-            else r
-        )
+    def beside(length: float, other: float, r: float) -> float = (
+        _sign(r) * max(length / 2, min(length - abs(other), abs(r)))
+        if abs(r) > length / 2
+        else r
+    )
 
-    def opposite(other: float, r: float) -> float =
-        (
-            _sign(r) * max(diagonal / 2, min(abs(r), diagonal + other))
-            if r < 0 > other and abs(r) > diagonal / 2
-            else r
-        )
+    def opposite(other: float, r: float) -> float = (
+        _sign(r) * max(diagonal / 2, min(abs(r), diagonal + other))
+        if r < 0 > other and abs(r) > diagonal / 2
+        else r
+    )
 
     def clamped(horizontal: float, vertical: float, across: float, r: float) -> float =
         opposite(across, beside(h, vertical, beside(w, horizontal, r)))

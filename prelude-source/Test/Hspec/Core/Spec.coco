@@ -174,13 +174,12 @@ case def _outcome:
     case(_, _, x `isinstance` bool) = IO.__pure__(
         _success if x else Result("", Failure(nothing, NoReason()))
     )
-    case(params, _, prop `isinstance` _QC.Property) =
-        (
-            _QC.quickCheckWithResult(
-                params.paramsQuickCheckArgs._replace(chatty=False), prop
-            )
-            |> fmap$(_quickcheck_status)
+    case(params, _, prop `isinstance` _QC.Property) = (
+        _QC.quickCheckWithResult(
+            params.paramsQuickCheckArgs._replace(chatty=False), prop
         )
+        |> fmap$(_quickcheck_status)
+    )
     case(params, arg, io `isinstance` IO) = io `bind` _outcome$(params, arg)
     # (another monad says how to run its actions)
     case(
