@@ -518,6 +518,10 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.54.1
+
+- Fixed: `Network.Socket` took a Unix socket whose path is two or four characters long for an IP address, and raised an error.
+
 ## Changes in 0.54.0
 
 - New: `Polysemy` (**polysemy**), another way to write programs with effects, which their interpreters give a meaning. An effect is a class and its operations are `data` types, as in `Effectful`, but here an interpreter is a function of a whole program, so the order that they're in decides how effects combine: `m |> runError |> runState$(0)` keeps the state after an error, and `m |> runState$(0) |> runError` loses it. With `State`, `Reader`, `Writer`, `Error`, `Input`, `Output`, `Trace`, `Resource`, `Async`, `NonDet`, `Fail`, and more; `interpretH` for operations with actions inside them; `Final`'s interpreters into IO; and `Scoped` effects, which each part of a program can have its own interpreter for. Two effects of the same kind have names (`tag("total", State, m)`), since nothing at runtime has Haskell's types to tell them apart by.

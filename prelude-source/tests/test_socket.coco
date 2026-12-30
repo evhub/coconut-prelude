@@ -279,6 +279,22 @@ def test_refused(tmp_path) -> None:
     unIO(close(d))
 
 
+def test_short_unix_paths(tmp_path, monkeypatch) -> None:
+    # (as long as the tuples that are IP addresses)
+    monkeypatch.chdir(tmp_path)
+
+    @do
+    async def name_of(path: str) -> IO[SockAddr]:
+        server = await socket(AF_UNIX, Stream, defaultProtocol)
+        await bind(server, SockAddrUnix(path))
+        name = await getSocketName(server)
+        await close(server)
+        return pure(name)
+
+    paths = ["a", "ab", "abc", "abcd"]
+    assert [unIO(name_of(path)) for path in paths] == [*map(SockAddrUnix, paths)]
+
+
 def test_unix_sockets(tmp_path) -> None:
     path = str(tmp_path / "s")
 

@@ -318,6 +318,8 @@ case def _to_python:
 case def _from_python:
     """An address of Python's."""
     type(address: T.Any) -> SockAddr
+    # (first, since a sequence pattern can match a string too)
+    case(str() as path) = SockAddrUnix(path)
     case((str() as host, port)) = SockAddrInet(
         port, tupleToHostAddress(unpack("4B", IPv4Address(host).packed))
     )
@@ -326,7 +328,6 @@ case def _from_python:
         SockAddrInet6(
             port, flow, unpack(">4I", IPv6Address(host.partition("%")[0]).packed), scope
         )
-    case(str() as path) = SockAddrUnix(path)
     case(bytes() as path) = SockAddrUnix(path.decode("latin-1"))
     case(other):
         raise ValueError(f"not an address that prelude.Network.Socket knows: {other!r}")
