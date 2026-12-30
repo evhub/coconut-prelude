@@ -1,0 +1,954 @@
+"""Tests for System.Console.CmdArgs, many of which are Haskell's."""
+
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+import prelude.System.Console.CmdArgs as C
+from prelude.base.io import putStrLn, unIO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, maybe, nothing
+from prelude.Data.Default import def_
+from prelude.System.Console.CmdArgs.Explicit import (
+    CompleteDir,
+    CompleteFile,
+    CompleteValue,
+    Complete,
+    HelpFormatAll,
+    Wrap,
+    checkMode,
+    complete,
+    expandArgsAt,
+    flagArg,
+    flagBool,
+    flagHelpSimple,
+    flagNone,
+    flagOpt,
+    flagReq,
+    helpText,
+    joinArgs,
+    mode as explicitMode,
+    modes as explicitModes,
+    process,
+    processArgs,
+    splitArgs,
+)
+from prelude.System.Console.CmdArgs.Explicit.Type import Mode
+from prelude.System.Console.CmdArgs.GetOpt import (
+    NoArg,
+    OptArg,
+    Option,
+    Permute,
+    ReqArg,
+    getOpt,
+    usageInfo,
+)
+from prelude.System.Console.CmdArgs.Text import HTML, showText
+from prelude.System.Environment import withArgs
+from prelude.tests.helpers import raised
+
+
+# System.Console.CmdArgs.Explicit
+
+
+def _put(before: str, s: str, found: str[]) -> Either[str, str[]] =
+    Right([*found, before + s])
+
+
+def _add(name: str, found: str[]) -> str[] = [*found, name]
+
+
+_unnamed_only: Mode[str[]] = explicitMode("", [], "", flagArg(_put$(""), ""), [])
+
+_flags: Mode[str[]] = explicitMode("", [], "", flagArg(_put$(""), ""), [
+    flagNone(["test", "t"], _add$("test"), ""),
+    flagNone(["more", "m"], _add$("more"), ""),
+    flagReq(["color", "colour", "bobby"], _put$("color"), "", ""),
+    flagOpt("", ["bob", "z"], _put$("bob"), "", ""),
+    flagBool(["x", "xxx"], (on, found) => [*found, f"xxx{on}"], ""),
+])
+
+_modes: Mode[str[]] = explicitModes("", [], "", [
+    explicitMode("test", ["test"], "", flagArg(_put$(""), ""), [
+        flagNone(["bob"], _add$("bob"), ""),
+    ])._replace(modeArgs=([], nothing)),
+    explicitMode("dist", ["dist"], "", flagArg(_put$(""), ""), [
+        flagNone(["bob"], _add$("bob"), ""),
+        flagReq(["bill"], _put$("bill"), "", ""),
+    ]),
+])
+
+
+def _failed(result: Either[str, T.Any]) -> bool = result `isinstance` Left
+
+
+def test_unnamed():
+    assert all(_failed(process(_unnamed_only, [arg])) for arg in ("-f", "--test"))
+    assert process(_unnamed_only, ["fred", "bob"]) == Right(["fred", "bob"])
+    assert process(_unnamed_only, ["--", "--test"]) == Right(["--test"])
+    assert process(_unnamed_only, []) == Right([])
+
+
+def test_flags():
+    bad = ["-q", "-t=", "--test=value", "--bo"]
+    good = {
+        "--test": ["test"],
+        "-t": ["test"],
+        "--bobb=r": ["colorr"],
+        "--bob": ["bob"],
+        "--bob=foo": ["bobfoo"],
+        "--bob foo": ["bob", "foo"],
+        "-zfoo": ["bobfoo"],
+        "-z=foo": ["bobfoo"],
+        "-z foo": ["bob", "foo"],
+        "--mo": ["more"],
+        "-tm": ["test", "more"],
+        "--col=red": ["colorred"],
+        "--col red -t": ["colorred", "test"],
+        "-xt": ["xxxTrue", "test"],
+        "-x=off": ["xxxFalse"],
+    }
+    assert [arg for arg in bad if not _failed(process(_flags, [arg]))] == []
+    assert [process(_flags, line.split()) for line in good] == [
+        Right(found) for found in good.values()
+    ]
+
+
+def test_modes():
+    good = {
+        "": [],
+        "test --b": ["test", "bob"],
+        "t --bo": ["test", "bob"],
+        "dist --bob": ["dist", "bob"],
+        "dist --bill foo": ["dist", "billfoo"],
+    }
+    bad = ["--bob", "tess", "test arg", "dist --bill"]
+    assert [process(_modes, line.split()) for line in good] == [
+        Right(found) for found in good.values()
+    ]
+    assert [line for line in bad if not _failed(process(_modes, line.split()))] == []
+
+
+def test_errors():
+    cases = {
+        "--bo": "Ambiguous flag '--bo', could be any of: bobby bob",
+        "--nope": "Unknown flag: --nope",
+        "-q": "Unknown flag: -q",
+        "--test=1": "Unhandled argument to flag, none expected: --test=1",
+        "-t=1": "Unhandled argument to flag, none expected: -t",
+        "--color": "Flag requires argument: --color",
+        "--xxx=maybe": "expected boolean value (true/false)",
+    }
+    assert [process(_flags, [arg]) for arg in cases] == [*map(Left, cases.values())]
+    assert process(_modes, ["tess"]) == Left("Missing mode, wanted any of: test dist")
+    assert process(_modes, ["test", "arg"]) == Left(
+        "Unhandled argument, none expected: arg"
+    )
+    needed = _unnamed_only._replace(
+        modeArgs=([flagArg(_put$(""), "FROM")._replace(argRequire=True)] * 2, nothing)
+    )
+    assert process(needed, ["a"]) == Left(
+        "Expected exactly 2 unnamed arguments, but got only 1"
+    )
+    assert process(needed, ["a", "b"]) == Right(["a", "b"])
+    assert process(needed, ["a", "b", "c"]) == Left(
+        "Unhandled argument, at most 2 expected: c"
+    )
+
+
+def _values(line: str) -> Complete[] = [*map(CompleteValue, line.split())]
+
+
+def test_completion():
+    unnamed: (str[]; Complete[])[] = [
+        ([], []), (["--"], []), (["bob"], []), (["-"], _values("-"))
+    ]
+    assert [complete(_unnamed_only, args, (0, 0)) for args, _ in unnamed] == [
+        found for _, found in unnamed
+    ]
+    cases = {
+        "--tes": "--test",
+        "--color --tes": "",
+        "--more --tes": "--test",
+        "--moo --tes": "--test",
+        "--col": "--color",
+        "--bob": "--bobby --bob",
+        "-": "--test --more --color --bob -x -",
+        "--": "--test --more --color --bob --xxx",
+    }
+    assert [
+        complete(_flags, args, (len(args) - 1, 0)) for args in map(.split(), cases)
+    ] == [*map(_values, cases.values())]
+    assert show(CompleteFile("--x=", "a.txt")) == "FILE --x= a.txt"
+
+
+def test_split_and_join():
+    cases = {
+        "": [],
+        " ": [],
+        "c": ["c"],
+        "\\": ["\\"],
+        "'//": ["'//"],
+        '"b/"d a\'b\'b': ["b/d", "a'b'b"],
+        'd\'c a"/\\': ["d'c", "a/\\"],
+        '"\\ac': ["\\ac"],
+        "\\'\"abbb\"c/''' \\ c": ["\\'abbbc/'''", "\\", "c"],
+        'b" d"': ["b d"],
+        '///"b\\c/b"cd//c\'"': ["///b\\c/bcd//c'"],
+        "\\\"d\\\\' /d\\\\/bb'a /\\d": ["\"d\\\\'", "/d\\\\/bb'a", "/\\d"],
+        'b"\'dd\'c /b/c"bbd ""\\ad\'"c\\"': ["b'dd'c /b/cbbd", "\\ad'c\""],
+        "\"'\\\"/\"\"b\\b  \"'\"\"ccd'a\"/c /da ": ["'\"/\"b\\b", "'\"ccd'a/c /da "],
+        "/d/ a   dc'\\ \"": ["/d/", "a", "dc'\\", ""],
+        ' "dc//b\\cd/ \\ac"b"b"d"""dd"" \' a\\\'/ "/\'/\\a/abd\\ddd': [
+            'dc//b\\cd/ \\acbbd"dd', "'", "a\\'/", "/'/\\a/abd\\ddd"
+        ],
+        "\\\\d'ad ' ''\"cd/a \"\"\\'\\\"'dc\\": ["\\\\d'ad", "'", "''cd/a \"\\'\"'dc\\"],
+        ' ""/"bcaa""a\' \\/bb "a\\"\'"': ["/bcaa\"a'", "\\/bb", "a\"'"],
+    }
+    assert [splitArgs(line) for line in cases] == [*cases.values()]
+    joined = [joinArgs(args) for args in cases.values()]
+    assert [joinArgs(splitArgs(line)) for line in joined] == joined
+    args = ["a b", "", 'say "hi"', "c:\\dir\\", "with space\\"]
+    assert joinArgs(args) == '"a b" "" "say \\"hi\\"" c:\\dir\\ "with space\\\\"'
+    assert splitArgs(joinArgs(args)[:-1] + '"') == args
+
+
+def test_help():
+    greeter = explicitMode("explicit", [], "Explicit sample program",
+        flagArg(_put$("file"), "FILE"), [
+            flagOpt("world", ["hello", "h"], _put$("world"), "WHO", "World argument"),
+            flagReq(["greeting", "g"], _put$("greeting"), "MSG", "Greeting to give"),
+            flagHelpSimple(_add$("help")),
+        ])
+    assert show(greeter) == """explicit [OPTIONS] FILE
+  Explicit sample program
+
+  -h --hello[=WHO]   World argument
+  -g --greeting=MSG  Greeting to give
+  -? --help          Display help message
+"""
+    assert process(greeter, ["-?"]) == Right(["help"])
+    assert checkMode(greeter) == nothing
+    assert checkMode(_flags._replace(
+        modeGroupFlags=_flags.modeGroupFlags.__mappend__(_flags.modeGroupFlags)
+    )) != nothing
+    assert showText(Wrap(30), helpText(["Hi"], HelpFormatAll(), greeter)) == """Hi
+
+explicit [OPTIONS] FILE
+  Explicit sample program
+
+  -h --hello[=WHO]   World
+                     argument
+  -g --greeting=MSG
+                     Greeting
+                     to give
+  -? --help        
+                     Display
+                     help
+                     message
+"""
+    html = showText(HTML(), helpText([], HelpFormatAll(), greeter)).splitlines()
+    assert html[:2] == [
+        "<table class='cmdargs'>",
+        "<tr><td colspan='3'>explicit [OPTIONS] FILE</td></tr>",
+    ]
+    assert html[4] == (
+        "<tr><td style='padding-left:2ex; white-space:nowrap;'>-h</td>"
+        + "<td style='padding-left:1ex; white-space:nowrap;'>--hello[=WHO]</td>"
+        + "<td style='padding-left:2ex;'>World argument</td></tr>"
+    )
+
+
+def test_expand_args_at(tmp_path: T.Any):
+    (tmp_path / "all").write_text("--one\n@more\n")
+    (tmp_path / "more").write_text("two three\n")
+    (tmp_path / "loop").write_text("@loop\n")
+    assert unIO(expandArgsAt(["a", f"@{tmp_path}/all", "--", "@b"])) == [
+        "a", "--one", "two three", "--", "@b"
+    ]
+    assert "recursion in @" in str(
+        raised(() => unIO(expandArgsAt([f"@{tmp_path}/loop"])))
+    )
+
+
+# System.Console.CmdArgs.GetOpt
+
+
+def test_getopt():
+    options = [
+        Option("v", ["verbose"], NoArg("Verbose"), "verbosely list files"),
+        Option("V?", ["version", "release"], NoArg("Version"), "show version info"),
+        Option("o", ["output"], OptArg(
+            (def (name: Maybe[str]) => maybe("Output stdout", ("Output "+.), name)),
+            "FILE",
+        ), "use FILE for dump"),
+        Option("n", ["name"], ReqArg(("Name "+.), "USER"), "only dump USER's files"),
+    ]
+    run = (line) => getOpt(Permute(), options, line.split())
+    assert run("foo -v") == (["Verbose"], ["foo"], [])
+    assert run("foo -- -v") == ([], ["foo", "-v"], [])
+    assert run("-?o --name bar --na=baz") == (
+        ["Version", "Output stdout", "Name bar", "Name baz"], [], []
+    )
+    assert run("--ver foo") == (
+        [], [], ["Ambiguous flag '--ver', could be any of: verbose version"]
+    )
+    assert usageInfo("Usage: foobar", options).splitlines()[:3] == [
+        "Usage: foobar",
+        "  -v    --verbose            verbosely list files",
+        "  -V -? --version --release  show version info",
+    ]
+
+
+# System.Console.CmdArgs
+
+
+class _Tester:
+    """Haskell's Tester."""
+
+    def __init__(self, sample: T.Any):
+        self.mode = C.cmdArgsMode(sample)  # NOQA (initialization)
+
+    def run(self, line: str) -> T.Any =
+        either(error => f"error: {error}", ident, process(self.mode, line.split()))
+
+    def values(self, *lines: str) -> T.Any[] =
+        [
+            found if found `isinstance` str else found.cmdArgsValue
+            for found in map(self.run, lines)
+        ]
+
+    def fails(self, *lines: str) -> bool =
+        all(self.run(line) `isinstance` str for line in lines)
+
+    def help(self, line: str) -> str[] = self.run(line).cmdArgsHelp.x.splitlines()
+
+    def version(self, line: str) -> str = self.run(line).cmdArgsVersion.x
+
+    def verbosity(self, line: str) -> T.Any =
+        self.run(line).cmdArgsVerbosity |> (found => found.x if found else C.Normal())
+
+
+def _invalid(sample: () -> T.Any) -> bool = (
+    raised(() => C.cmdArgsMode(sample())) is not None
+)
+
+
+data T1(
+    maybeInt: Maybe[int],
+    listDouble: float[],
+    maybeStr: Maybe[str],
+    number: float,
+    truth: bool,
+    maybeBool: Maybe[bool],
+    listBool: bool[],
+)
+
+
+def test_types():
+    empty = def_(T1)
+    t = _Tester(empty._replace(number=C.default & C.args))
+    cases = {
+        "": empty,
+        "--maybeint=12": empty._replace(maybeInt=Just(12)),
+        "--maybeint=12 --maybeint=14": empty._replace(maybeInt=Just(14)),
+        "--listdouble=1 --listdouble=3 --listdouble=2": empty._replace(
+            listDouble=[1.0, 3.0, 2.0]
+        ),
+        "--maybestr=": empty._replace(maybeStr=Just("")),
+        "--maybestr=test": empty._replace(maybeStr=Just("test")),
+        "12.5": empty._replace(number=12.5),
+        "12.5 18": empty._replace(number=18.0),
+        "--truth": empty._replace(truth=True),
+        "--maybebool": empty._replace(maybeBool=Just(True)),
+        "--maybebool=off": empty._replace(maybeBool=Just(False)),
+        "--listbool --listbool=true --listbool=false": empty._replace(
+            listBool=[True, True, False]
+        ),
+    }
+    assert t.values(*cases) == [*cases.values()]
+    assert t.fails("--maybeint", "--maybeint=test", "--maybestr", "--listbool=fred")
+    assert _invalid(() => empty._replace(listBool=C.default & C.opt("yes")))
+    assert t.run("--maybeint=x") == 'error: Could not read as type int, "x"'
+
+
+union T2:
+    data Cmd1(bs: str[])
+    data Cmd2(bar: int)
+
+
+def test_modes_of_a_union():
+    t = _Tester(C.modes([Cmd1([]), Cmd2(42)]))
+    assert t.fails("")
+    assert t.values("cmd1 -btest", "cmd2 -b14", "cmd2") == [
+        Cmd1(["test"]),
+        Cmd2(14),
+        Cmd2(42),
+    ]
+
+
+data T3(pos1_1: int[], pos1_2: str[], pos1_rest: str[])
+
+
+def test_positions():
+    t = _Tester(T3(
+        [] & C.argPos(1),
+        [] & C.argPos(2) & C.opt("foo"),
+        [] & C.args,
+    ))
+    assert t.fails("", "a")
+    assert t.values("a 1", "a 1 c", "a 1 c d") == [
+        T3([1], ["foo"], ["a"]), T3([1], ["c"], ["a"]), T3([1], ["c"], ["a", "d"])
+    ]
+    assert _invalid(() => T3([], [], [] & C.help("help") & C.args))
+
+
+data Strs(strs: str[])
+
+
+def test_optional_args():
+    t = _Tester(Strs([] & C.opt("hello") & C.args))
+    assert t.values("", "a", "a b") == [Strs(["hello"]), Strs(["a"]), Strs(["a", "b"])]
+    many = [str(i) for i in range(1000)]
+    assert _Tester(Strs([] & C.args)).values(" ".join(many)) == [Strs(many)]
+
+
+union ABC:
+    data Abacus()
+    data Arbitrary()
+    data B()
+    data C_()
+
+
+data T5(choice: ABC)
+
+
+def test_choices():
+    t = _Tester(T5(B()))
+    assert t.fails("--choice=A")
+    assert t.values(
+        "", "--choice=c", "--choice=C_", "--choice=Aba", "--choice=abacus",
+        "--choice=c --choice=B",
+    ) == [T5(B()), T5(C_()), T5(C_()), T5(Abacus()), T5(Abacus()), T5(B())]
+    assert t.run("--choice=a") == (
+        'error: Ambiguous read for "a", could be any of: abacus arbitrary'
+    )
+    assert t.run("--choice=z") == (
+        'error: Could not read "z", expected one of: abacus arbitrary b c_'
+    )
+
+
+data T6(val1: (int; bool), val2: (int; (str; float))[])
+
+
+def test_tuples():
+    empty = T6((0, False), [])
+    t = _Tester(empty)
+    assert t.values(
+        "", "--val1=1,True", "--val1=84,off", "--val2=1,2,3 --val2=5,6,7"
+    ) == [
+        empty,
+        empty._replace(val1=(1, True)),
+        empty._replace(val1=(84, False)),
+        empty._replace(val2=[(1, ("2", 3.0)), (5, ("6", 7.0))]),
+    ]
+    assert t.fails("--val1=84", "--val1=84,off,1")
+
+
+union T7:
+    data T71(number: int)
+    data T72(unique: int, number: int)
+    data T73(unique: int, number: int)
+
+
+def test_shared_fields():
+    t = _Tester(C.modes([
+        T71(C.default & C.name("rename")),
+        T72(0, C.shared),
+        T73(C.shared, C.shared),
+    ]))
+    assert t.fails("")
+    assert t.values(
+        "t71 --rename=2",
+        "t72 --rename=2",
+        "t72 --unique=2",
+        "t73 --rename=2",
+        "t73 --unique=2",
+    ) == [T71(2), T72(0, 2), T72(2, 0), T73(0, 2), T73(2, 0)]
+    assert _invalid(() => C.modes([T71(C.shared)]))
+
+
+union T8:
+    data T8_(t8a: int, t8b: int, t8c: int)
+    data T81()
+    data T82()
+
+
+def test_groups():
+    t = _Tester(C.modes([
+        T8_(1, 2 & C.groupname("More flags"), 3) & C.groupname("Mode1"),
+        T81(),
+        T82() & C.groupname("Mode2"),
+    ]))
+    shown = t.help("-?")
+    start = shown.index("Flags:")
+    assert [" ".join(line.split()) for line in shown[start : start + 4]] == [
+        "Flags:", "--t8a=INT", "More flags:", "--t8b=INT"
+    ]
+    assert t.fails("")
+    assert t.values("t8 --t8a=18") == [T8_(18, 2, 3)]
+
+
+union XYZ:
+    data X()
+    data Y()
+    data Z()
+
+
+union T9:
+    data T91(foo: XYZ)
+    data T92(foo: XYZ)
+
+
+def test_enum():
+    t = _Tester(C.modes([
+        T91(C.enum([X() & C.help("pick X (default)"), Y() & C.help("pick Y")])) & C.auto,
+        T92(C.shared),
+    ]))
+    assert t.values(
+        "", "t91 -x", "t91 -y", "t92 -x", "t92 -y", "t92"
+    ) == [T91(X()), T91(X()), T91(Y()), T92(X()), T92(Y()), T92(X())]
+    assert t.fails("t91 -z")
+    assert _invalid(() => C.modes([T91(C.enum([X() & C.help("pick X")]) & C.opt("X"))]))
+
+
+union T12:
+    data T12A()
+    data T12B()
+
+
+def test_mode_names():
+    t = _Tester(C.modes([T12A() & C.name("check"), T12B()]))
+    assert t.values("t12a", "check", "t12b") == [T12A(), T12A(), T12B()]
+    assert t.fails("", "t")
+    explicit = _Tester(C.modes([T12A() & C.name("check") & C.explicit, T12B()]))
+    assert explicit.values("check", "t12b", "t") == [T12A(), T12B(), T12B()]
+    assert explicit.fails("", "t12a", "--t12b")
+
+
+union T13:
+    data T13A(foo13: int, bar13: Either[int, int])
+    data T13B(foo13: int)
+    data T13C(foo13: int)
+
+
+def test_ignore():
+    t = _Tester(
+        C.modes([
+            T13A(1, Left(1) & C.ignore), T13B(1) & C.ignore, T13C(C.shared)
+        ])
+        & C.versionArg([C.summary("Version text here")])
+        & C.summary("Help text here")
+    )
+    assert t.fails("t13b", "t13a --bar13=1", "--numeric-version")
+    assert t.values("t13a --foo13=13", "t13c --foo13=13") == [
+        T13A(13, Left(1)), T13C(13)
+    ]
+    assert t.help("--help")[0] == "Help text here"
+    assert t.version("--version") == "Version text here\n"
+
+
+data T15(t15a: bool)
+
+
+def test_builtin_flags():
+    t = _Tester(
+        T15(False & C.name("help"))
+        & C.helpArg([
+            C.groupname("GROUP"),
+            C.name("h"),
+            C.name("nohelp"),
+            C.explicit,
+            C.help("whatever\nstuff"),
+        ])
+        & C.versionArg([C.ignore])
+        & C.verbosityArgs([C.ignore], [C.explicit, C.name("silent")])
+    )
+    assert _invalid(() => T15(False & C.name("help")))
+    assert t.values("--help", "-t") == [T15(True)] * 2
+    assert t.fails("-?", "--version", "--numeric-version", "--verbose", "--quiet")
+    shown = t.help("--nohelp")
+    assert shown[shown.index("GROUP:") + 1].split() == ["-h", "--nohelp", "whatever"]
+    assert t.verbosity("--help --silent") == C.Quiet()
+
+
+data MyInt(value: int)
+data T16(t16a: MyInt, t16b: MyInt[])
+
+
+def test_newtypes():
+    t = _Tester(
+        T16(MyInt(12), [])
+        & C.summary("The Glorious Glasgow Haskell Compilation System, version 7.6.3")
+    )
+    assert t.values("", "--t16a=5", "--t16b=5 --t16b=82") == [
+        T16(MyInt(12), []), T16(MyInt(5), []), T16(MyInt(12), [MyInt(5), MyInt(82)])
+    ]
+    assert t.version("--numeric-version") == "7.6.3\n"
+    assert t.fails("--t16a")
+
+
+data Names(names: str[])
+data T21(t21A: Names, t21B: str[], t21C: int[])
+data T20(names: Names)
+
+
+def test_newtypes_of_lists():
+    assert _Tester(T20(Names([]) & C.args)).values("a b c") == [
+        T20(Names(["a", "b", "c"]))
+    ]
+    sample = T21(Names(["a", "b", "c"]), ["A", "B", "C"], [1, 2, 3])
+    assert _Tester(sample).values("") == [sample]
+
+
+def test_no_at_expand():
+    t = _Tester(
+        Strs([] & C.args) & C.noAtExpand & C.summary("bzip2 3.5-windows version")
+    )
+    assert t.values("", "test of this", "test -- @foo") == [
+        Strs([]), Strs(["test", "of", "this"]), Strs(["test", "@foo"])
+    ]
+    assert t.version("--numeric-version") == "3.5-windows\n"
+    assert not t.mode.modeExpandAt
+
+
+union Debuggable:
+    data This()
+    data That()
+
+
+data T18(t18: Debuggable[])
+
+
+def test_enum_of_lists():
+    empty: Debuggable[] = []
+    this: Debuggable[] = [This()]
+    that: Debuggable[] = [That()]
+    t = _Tester(T18(C.enum([
+        empty & C.ignore, this & C.name("debug-this"), that & C.name("debug-that")
+    ])))
+    assert t.values("", "--debug-this --debug-that --debug-this") == [
+        T18([]), T18([This(), That(), This()])
+    ]
+
+
+data T22(port: int, runtime: Maybe[str])
+
+
+def test_elm_server():
+    sample = T22(
+        port=8000 & C.help("set the port of the server"),
+        runtime=C.default
+        & C.typFile
+        & C.help("Specify a custom location for Elm's runtime system."),
+    )
+    t = _Tester(
+        sample
+        & C.help("Quickly reload Elm projects in your browser.")
+        & C.helpArg([C.explicit, C.name("help"), C.name("h")])
+        & C.versionArg([
+            C.explicit, C.name("version"), C.name("v"), C.summary("0.12.0.1")
+        ])
+        & C.summary("Elm Server 0.11.0.1, (c) Evan Czaplicki 2011-2014")
+    )
+    assert t.values("", "--port=20", "--runtime=20") == [
+        T22(8000, nothing), T22(20, nothing), T22(8000, Just("20"))
+    ]
+    assert {t.version(flag) for flag in ("-v", "--version", "--numeric-version")} == {
+        "0.12.0.1\n"
+    }
+    assert t.help("--h")[0] == "Elm Server 0.11.0.1, (c) Evan Czaplicki 2011-2014"
+    assert t.fails("-?", "bob")
+
+
+data T23(ratio: Fraction)
+
+
+def test_ratio():
+    assert _Tester(T23(Fraction(4, 7))).values("", "--ratio=1,6") == [
+        T23(Fraction(4, 7)), T23(Fraction(1, 6))
+    ]
+
+
+data HLint(
+    report: str[],
+    hint: str[],
+    color: bool,
+    ignore_: str[],
+    language: str[],
+    test_: bool,
+    cpp_define: str[],
+    files: str[],
+)
+
+
+def test_hlint():
+    empty = def_(HLint)
+    t = _Tester(
+        HLint(
+            report=[] & C.opt("report.html") & C.typFile & C.help(
+                "Generate a report in HTML"
+            ),
+            hint=[] & C.typFile & C.help("Hint/ignore file to use"),
+            color=False & C.name("c") & C.name("colour") & C.help("Color the output"),
+            ignore_=[] & C.typ("MESSAGE") & C.help("Ignore a particular hint"),
+            language=[] & C.name("X") & C.typ("LANG") & C.help("Language extension"),
+            test_=False & C.help("Run in test mode"),
+            cpp_define=[] & C.typ("NAME[=VALUE]") & C.help("CPP #define"),
+            files=[] & C.args & C.typ("FILE/DIR"),
+        )
+        & C.verbosity
+        & C.help("Suggest improvements to Haskell source code")
+        & C.summary("HLint v0.0.0, (C) Neil Mitchell")
+        & C.details(["To check all Haskell files in 'src':", "  hlint src --report"])
+    )
+    cases = {
+        "": empty,
+        "--colo": empty._replace(color=True),
+        "--colour --colour=false": empty,
+        "--colour=true": empty._replace(color=True),
+        "-c=off": empty,
+        "-ct": empty._replace(color=True, test_=True),
+        "-thfoo": empty._replace(test_=True, hint=["foo"]),
+        "-cr": empty._replace(color=True, report=["report.html"]),
+        "--cpp-define=val x": empty._replace(cpp_define=["val"], files=["x"]),
+        "--cpp-define val x y": empty._replace(cpp_define=["val"], files=["x", "y"]),
+    }
+    assert t.values(*cases) == [*cases.values()]
+    assert t.fails("-ch", "--cpp-define")
+    assert [
+        t.verbosity(line)
+        for line in ("--color --quiet", "--color --verbose", "--quiet --verbose", "")
+    ] == [C.Quiet(), C.Loud(), C.Loud(), C.Normal()]
+    assert t.version("-V") == "HLint v0.0.0, (C) Neil Mitchell\n"
+    assert t.version("--numeric-version") == "0.0.0\n"
+    assert complete(t.mode, ["T"], (0, 1)) == [
+        CompleteFile("", "T"),
+        CompleteDir("", "T"),
+    ]
+    assert t.help("--help") == """HLint v0.0.0, (C) Neil Mitchell
+
+hlint [OPTIONS] [FILE/DIR]
+  Suggest improvements to Haskell source code
+
+Common flags:
+  -r --report[=FILE]            Generate a report in HTML
+  -h --hint=FILE                Hint/ignore file to use
+  -c --colour --color           Color the output
+  -i --ignore=MESSAGE           Ignore a particular hint
+  -X --language=LANG            Language extension
+  -t --test                     Run in test mode
+     --cpp-define=NAME[=VALUE]  CPP #define
+  -? --help                     Display help message
+  -V --version                  Print version information
+     --numeric-version          Print just the version number
+  -v --verbose                  Loud verbosity
+  -q --quiet                    Quiet verbosity
+
+To check all Haskell files in 'src':
+  hlint src --report""".splitlines()
+
+
+union Method:
+    data Debug()
+    data Release()
+    data Profile()
+
+
+union Maker:
+    data Wipe()
+    data Check(threads: int, extra: str[])
+    data Build(threads: int, method: Method, files: str[])
+
+
+def test_maker():
+    threads = 0 & C.help("Number of threads to use") & C.name("j") & C.typ("NUM")
+    t = _Tester(
+        C.modes([
+            Build(
+                threads,
+                C.enum([
+                    Release() & C.help("Release build"),
+                    Debug() & C.help("Debug build"),
+                    Profile() & C.help("Profile build"),
+                ]),
+                [] & C.args,
+            ) & C.help("Build the project") & C.auto,
+            Wipe() & C.help("Clean all build objects"),
+            Check(threads, [] & C.typ("ANY") & C.args) & C.help("Run the test suite"),
+        ])
+        & C.help("Build helper program")
+        & C.program("maker")
+        & C.summary("Maker v1.0\nMake it")
+    )
+    build = Build(0, Release(), [])
+    rest = ["foo", "-baz", "-j3", "--what=1"]
+    cases = {
+        "": build,
+        "build foo --profile": build._replace(files=["foo"], method=Profile()),
+        "foo --profile": build._replace(files=["foo"], method=Profile()),
+        "foo --profile --release": build._replace(files=["foo"]),
+        "-d": build._replace(method=Debug()),
+        "build -j3": build._replace(threads=3),
+        "build -j=3": build._replace(threads=3),
+        "wipe": Wipe(),
+        "check": Check(0, []),
+        "check foo -j3": Check(3, ["foo"]),
+        "check foo -- -baz -j3 --what=1": Check(0, rest),
+        "check -j3 -- foo -baz -j3 --what=1": Check(3, rest),
+        "--": build,
+        "check -": Check(0, ["-"]),
+        "build -": build._replace(files=["-"]),
+    }
+    assert t.values(*cases) == [*cases.values()]
+    assert t.fails("build -jN", "build -t1", "check foo -baz -j3 --what=1")
+    # (cmdargs' own output)
+    assert t.help("--help") == """Maker v1.0
+Make it
+
+maker [COMMAND] ... [OPTIONS]
+  Build helper program
+
+Common flags:
+  -? --help             Display help message
+  -V --version          Print version information
+     --numeric-version  Print just the version number
+
+maker [build] [OPTIONS] [ITEM]
+  Build the project
+
+  -j --threads=NUM      Number of threads to use
+  -r --release          Release build
+  -d --debug            Debug build
+  -p --profile          Profile build
+
+maker wipe [OPTIONS]
+  Clean all build objects
+
+maker check [OPTIONS] [ANY]
+  Run the test suite
+
+  -j --threads=NUM      Number of threads to use""".splitlines()
+    one = t.help("-?=one")
+    assert one[one.index("Commands:") :][:4] == [
+        "Commands:",
+        "  [build]  Build the project",
+        "  wipe     Clean all build objects",
+        "  check    Run the test suite",
+    ]
+    assert "maker [build] [OPTIONS] [ITEM]" in t.help("build -?=one")
+
+
+union Diffy:
+    data Create(src: Maybe[str], out: str)
+    data Diff(old: str, new: str, out: str)
+
+
+def test_diffy():
+    def output(x: str) -> str = x & C.help("Output file") & C.typFile
+
+    t = _Tester(
+        C.modes([
+            Create(C.default & C.help("Source directory") & C.typDir, output("ls.txt"))
+            & C.help("Create a fingerprint"),
+            Diff(
+                "" & C.typ("OLDFILE") & C.argPos(0),
+                "" & C.typ("NEWFILE") & C.argPos(1),
+                output("diff.txt"),
+            ) & C.help("Perform a diff"),
+        ])
+        & C.help("Create and compare differences")
+        & C.program("diffy")
+        & C.summary("Diffy v1.0")
+    )
+    assert t.values(
+        "create", "create --src x", "create --src x --src y", "diff foo1 foo2"
+    ) == [
+        Create(nothing, "ls.txt"),
+        Create(Just("x"), "ls.txt"),
+        Create(Just("y"), "ls.txt"),
+        Diff("foo1", "foo2", "diff.txt"),
+    ]
+    assert t.fails(
+        "", "create file1", "create --quiet", "diff --src x", "diff foo1", "diff a b c"
+    )
+    assert "diffy [COMMAND] ... [OPTIONS]" in t.help("--help")
+    assert "diffy diff [OPTIONS] OLDFILE NEWFILE" in t.help("diff --help")
+    assert complete(t.mode, [], (0, 0)) == _values(
+        "create diff --out --help --version --numeric-version"
+    )
+    assert complete(t.mode, ["d"], (0, 1)) == _values("diff")
+    assert complete(t.mode, ["dd"], (0, 2)) == []
+
+
+def test_reform():
+    t = _Tester(T15(False) & C.verbosity)
+    assert t.mode.modeReform(t.run("-V -q")) == Just(["--version", "--quiet"])
+    assert t.mode.modeReform(t.run("-t")) == Just([])
+
+
+# running programs
+
+
+data Greet(to: str, times: int, loudly: bool, files: str[])
+
+
+def _greet() -> Greet =
+    Greet(
+        to="world" & C.help("Who to greet") & C.typ("NAME"),
+        times=1 & C.name("n") & C.help("How often"),
+        loudly=False,
+        files=[] & C.args & C.typFile,
+    ) & C.summary("Greet 1.0")
+
+
+def _code(program: () -> T.Any) -> T.Any = getattr(raised(program), "code", None)
+
+
+def test_running(capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch):
+    run = (*args) => unIO(withArgs([*args], C.cmdArgs(_greet())))
+    assert run("--to=you", "-n3", "file.txt") == Greet("you", 3, False, ["file.txt"])
+    assert _code(() => run("--help")) == 0
+    assert capsys.readouterr().out == """Greet 1.0
+
+greet [OPTIONS] [FILE]
+
+Common flags:
+  -t --to=NAME          Who to greet
+  -n --times=INT        How often
+  -l --loudly         
+  -? --help             Display help message
+  -V --version          Print version information
+     --numeric-version  Print just the version number
+"""
+    assert _code(() => run("--version")) == 0
+    assert capsys.readouterr().out == "Greet 1.0\n"
+    assert _code(() => run("--nope")) == 1
+    assert capsys.readouterr() == ("", "Unknown flag: --nope\n")
+    monkeypatch.setenv("CMDARGS_COMPLETE", "0")
+    assert (
+        _code(() => unIO(withArgs(["--t"], processArgs(C.cmdArgsMode(_greet()))))) == 0
+    )
+    assert capsys.readouterr().out == "VALUE --to\nVALUE --times\n\n"
+
+
+def test_verbosity(capsys: pytest.CaptureFixture[str]):
+    greet = _greet() & C.verbosity
+    assert unIO(C.getVerbosity) == C.Normal()
+    unIO(withArgs(["-q"], C.cmdArgs(greet)))
+    unIO(C.whenNormal(putStrLn("normal")))
+    unIO(withArgs(["-v"], C.cmdArgs(greet)))
+    unIO(C.whenLoud(putStrLn("loud")))
+    unIO(C.setVerbosity(C.Normal()))
+    assert capsys.readouterr().out == "loud\n"

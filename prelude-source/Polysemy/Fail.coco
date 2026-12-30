@@ -1,0 +1,61 @@
+"""
+Polysemy.Fail (from the polysemy package): what a pattern that doesn't match
+in a do block, or fail, does in a Sem.
+"""
+
+import typing as T
+
+from prelude.base.classes import fail
+from prelude.base.types import Either
+from prelude.Polysemy.Error import Error, runError, throw
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Sem,
+    embed,
+    interpret,
+    reinterpret,
+)
+
+
+data Fail(message: str) from Effect[T.Any]:
+    """
+    newtype Fail m a = Fail String
+    """
+
+
+def runFail[A](m: Action[A]) -> Sem[Either[str, A]] =
+    """
+    runFail :: Sem (Fail ': r) a -> Sem r (Either String a)
+    """
+    runError(reinterpret(Fail, Error, op => throw(op.message), m))
+
+
+def failToError[A](func: str -> T.Any, m: Action[A]) -> Sem[A] =
+    """
+    failToError :: Member (Error e) r => (String -> e) -> Sem (Fail ': r) a -> Sem r a
+    """
+    interpret(Fail, op => throw(func(op.message)), m)
+
+
+def failToNonDet[A](m: Action[A]) -> Sem[A] =
+    """
+    failToNonDet :: Member NonDet r => Sem (Fail ': r) a -> Sem r a
+    """
+    interpret(Fail, _ => Sem.__empty__(), m)
+
+
+def failToEmbed[A](m: Action[A]) -> Sem[A] =
+    """
+    failToEmbed :: forall m r a. (Member (Embed m) r, MonadFail m) => Sem (Fail ': r) a -> Sem r a
+    """
+    interpret(Fail, op => embed(fail(op.message)), m)
+
+
+__all__ = [
+    "Fail",
+    "runFail",
+    "failToError",
+    "failToNonDet",
+    "failToEmbed",
+]

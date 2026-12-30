@@ -1,0 +1,84 @@
+"""
+Polysemy.Bundle (from the polysemy package): several effects as one. A bundle
+is a list of effects wherever one is needed here.
+"""
+
+import typing as T
+
+from prelude.Polysemy.Internal import (
+    Action,
+    Key,
+    Sem,
+    Union,
+    hoistSem,
+    isFor,
+    keyOf,
+    keysOf,
+    past,
+    raised,
+)
+
+
+data Bundled(key: Key, operation: T.Any):
+    """An operation of one of a bundle's effects."""
+
+
+def Bundle(effects: T.Any$[]) -> Key =
+    """
+    data Bundle r m a where
+      Bundle :: ElemOf e r -> e m a -> Bundle r m a
+    -- the effect that's made from some others
+    """
+    (Bundle, tuple(map(keyOf, effects)))
+
+
+def sendBundle[A](effect: T.Any, bundle: T.Any[], m: Action[A]) -> Sem[A] =
+    """
+    sendBundle :: forall e r' r a. (Member e r', Member (Bundle r') r) => Sem (e ': r) a -> Sem r a
+    -- does m's operations of an effect with a bundle that has it
+    """
+    hoistSem(bundled, m) where:
+        key = keyOf(effect)
+
+        def bundled(op: Union) -> Union:
+            if not isFor(key, op):
+                return past(key, op)
+            if key not in keysOf(bundle):
+                raise TypeError(f"sendBundle: {effect!r} isn't in the bundle {bundle!r}")
+            return Union(Bundle(bundle), 0, op.weaving._replace(
+                weaveEffect=Bundled(key, op.weaving.weaveEffect)
+            ))
+
+
+def _unbundled(op: Union) -> Union =
+    Union(bundled.key, 0, op.weaving._replace(weaveEffect=bundled.operation)) where:
+        bundled = op.weaving.weaveEffect
+
+
+def runBundle[A](bundle: T.Any[], m: Action[A]) -> Sem[A] =
+    """
+    runBundle :: forall r' r a. KnownList r' => Sem (Bundle r' ': r) a -> Sem (Append r' r) a
+    -- turns a bundle into its effects, which can then be interpreted
+    """
+    hoistSem(op => (
+        _unbundled(op) if isFor(key, op) else raised(keysOf(bundle), past(key, op))
+    ), m) where:
+        key = Bundle(bundle)
+
+
+def subsumeBundle[A](bundle: T.Any[], m: Action[A]) -> Sem[A] =
+    """
+    subsumeBundle :: forall r' r a. Members r' r => Sem (Bundle r' ': r) a -> Sem r a
+    -- turns a bundle into its effects, which there already are
+    """
+    hoistSem(op => _unbundled(op) if isFor(key, op) else past(key, op), m) where:
+        key = Bundle(bundle)
+
+
+__all__ = [
+    "Bundled",
+    "Bundle",
+    "sendBundle",
+    "runBundle",
+    "subsumeBundle",
+]

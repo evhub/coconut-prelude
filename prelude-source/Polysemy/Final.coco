@@ -1,0 +1,232 @@
+"""
+Polysemy.Final (from the polysemy package): the monad that a program ends up
+in, which interpreters can run a program's own actions in. That's what
+interpreters into IO such as asyncToIOFinal are made from.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.types import Maybe
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Embed,
+    Inspector,
+    Sem,
+    Union,
+    Weaving,
+    fill,
+    hoistSem,
+    interpret,
+    isFor,
+    keyOf,
+    past,
+    run,
+    running,
+    send,
+)
+
+
+#: what withWeavingToFinal takes: a function of the interpreters' state, of a
+#: way to run an action that has that state, and of a way to look inside it
+type ThroughWeavingToFinal = (T.Any, T.Any -> T.Any, T.Any -> Maybe[T.Any]) -> T.Any
+
+
+data Final[A](withWeaving: ThroughWeavingToFinal) from Effect[A]:
+    """
+    newtype Final m z a where
+      WithWeavingToFinal :: ThroughWeavingToFinal m z a -> Final m z a
+    """
+
+
+def withWeavingToFinal(func: ThroughWeavingToFinal) -> Sem[T.Any] =
+    """
+    withWeavingToFinal :: forall m r a. Member (Final m) r => ThroughWeavingToFinal m (Sem r) a -> Sem r a
+    -- an action of the final monad, whose result has the state in it
+    """
+    send(Final(func))
+
+
+def embedFinal(m: T.Any) -> Sem[T.Any] =
+    """
+    embedFinal :: (Member (Final m) r, Functor m) => m a -> Sem r a
+    -- an action of the final monad
+    """
+    withWeavingToFinal((state, _distrib, _inspect) => fmap(fill$(state), m))
+
+
+def runFinal(m: Action[T.Any]) -> T.Any =
+    """
+    runFinal :: Monad m => Sem '[Final m] a -> m a
+    """
+    running(
+        Final,
+        (op, run_inside) => fmap(op.weaveResult, op.weaveEffect.withWeaving(
+            op.weaveState, op.weaveDistrib ..> run_inside, op.weaveInspect
+        )),
+        m,
+    )
+
+
+def embedToFinal[A](m: Action[A]) -> Sem[A] =
+    """
+    embedToFinal :: (Member (Final m) r, Functor m) => Sem (Embed m ': r) a -> Sem r a
+    """
+    interpret(Embed, op => embedFinal(op.unEmbed), m)
+
+
+def finalToFinal[A](to: T.Any -> T.Any, back: T.Any -> T.Any, m: Action[A]) -> Sem[A] =
+    """
+    finalToFinal :: forall m1 m2 r a. Member (Final m2) r => (forall x. m1 x -> m2 x) -> (forall x. m2 x -> m1 x) -> Sem (Final m1 ': r) a -> Sem r a
+    -- changes the final monad, given how to turn actions into the other one's
+    --  and back
+    """
+    hoistSem(through, m) where:
+        def through(op: Union) -> Union:
+            if not isFor(Final, op):
+                return past(Final, op)
+            func = op.weaving.weaveEffect.withWeaving
+            return op._replace(weaving=op.weaving._replace(weaveEffect=Final(
+                (state, distrib, inspect) => to(func(state, distrib ..> back, inspect))
+            )))
+
+
+# Interpreters that run an operation's actions in the final monad:
+
+
+class Strategy[A](Effect[A]):
+    """
+    data Strategy m f n z a
+    -- what an interpretFinal's handler can do with an operation's actions
+    """
+
+
+data GetInitialState() from Strategy[T.Any]:
+    """GetInitialState :: Strategy m f n z (f ())"""
+
+
+data HoistInterpretation(
+    func: T.Any -> Action[T.Any],
+) from Strategy[type T.Any -> T.Any]:
+    """HoistInterpretation :: (a -> n b) -> Strategy m f n z (f a -> m (f b))"""
+
+
+data GetInspector() from Strategy[Inspector]:
+    """GetInspector :: Strategy m f n z (Inspector f)"""
+
+
+#: getInitialStateS :: Sem (WithStrategy m f n) (f ())
+getInitialStateS: Sem[T.Any] = send(GetInitialState())
+
+#: getInspectorS :: Sem (WithStrategy m f n) (Inspector f)
+getInspectorS: Sem[Inspector] = send(GetInspector())
+
+
+def bindS(func: T.Any -> Action[T.Any]) -> Sem[T.Any -> T.Any] =
+    """
+    bindS :: (a -> n b) -> Sem (WithStrategy m f n) (f a -> m (f b))
+    -- a function from inside an operation, as one to actions of the final monad
+    """
+    send(HoistInterpretation(func))
+
+
+def runS(m: Action[T.Any]) -> Sem[T.Any] =
+    """
+    runS :: n a -> Sem (WithStrategy m f n) (m (f a))
+    -- an action from inside an operation, as one of the final monad
+    """
+    getInitialStateS.__bind__(state => bindS(_ => m).__fmap__(func => func(state)))
+
+
+def liftS(m: T.Any) -> Sem[T.Any] =
+    """
+    liftS :: Functor m => m a -> Strategic m n a
+    -- an action of the final monad, whose result is the operation's
+    """
+    getInitialStateS.__fmap__(state => fmap(fill$(state), m))
+
+
+def pureS(x: T.Any) -> Sem[T.Any] =
+    """
+    pureS :: Applicative m => a -> Strategic m n a
+    -- an operation's result
+    """
+    getInitialStateS.__fmap__(state => pure(fill(state, x)))
+
+
+def runStrategy(m: Action[T.Any]) -> ThroughWeavingToFinal =
+    """
+    runStrategy :: Functor f => Sem '[Strategy m f n] a -> f () -> (forall x. f (n x) -> m (f x)) -> (forall x. f x -> Maybe x) -> a
+    """
+    (state, distrib, inspect) => run(interpret(
+        Strategy, _strategy$(state, distrib, inspect), m
+    ))
+
+
+case def _strategy:
+    type(
+        state: T.Any,
+        distrib: T.Any -> T.Any,
+        inspect: T.Any -> Maybe[T.Any],
+        op: GetInitialState | HoistInterpretation | GetInspector,
+    ) -> Sem[T.Any]
+    case(state, _, _, GetInitialState()) = Sem.__pure__(state)
+    case(_, _, inspect, GetInspector()) = Sem.__pure__(Inspector(inspect))
+    case(_, distrib, _, HoistInterpretation(func)) =
+        Sem.__pure__(x => distrib(fmap(func, x)))
+
+
+def withStrategicToFinal(m: Action[T.Any]) -> Sem[T.Any] =
+    """
+    withStrategicToFinal :: Member (Final m) r => Strategic m (Sem r) a -> Sem r a
+    -- an action of the final monad, made with runS and the others
+    """
+    withWeavingToFinal(runStrategy(m))
+
+
+def interpretFinal[A](
+    effect: T.Any,
+    handler: T.Any -> Action[T.Any],
+    m: Action[A],
+) -> Sem[A] =
+    """
+    interpretFinal :: forall m e r a. Member (Final m) r => (forall x rInitial. e (Sem rInitial) x -> Strategic m (Sem rInitial) x) -> Sem (e ': r) a -> Sem r a
+    -- interprets an effect in the final monad: the handler results in an
+    --  action of it, such as
+    --      runS(m) |> fmap$(action => timeout(1000000, action))
+    """
+    hoistSem(through, m) where:
+        key = keyOf(effect)
+
+        def through(op: Union) -> Union:
+            if not isFor(key, op):
+                return past(key, op)
+            weaving: Weaving = op.weaving
+            return Union(Final, 0, weaving._replace(
+                weaveEffect=Final(runStrategy(handler(weaving.weaveEffect)))
+            ))
+
+
+__all__ = [
+    "ThroughWeavingToFinal",
+    "Final",
+    "withWeavingToFinal",
+    "embedFinal",
+    "runFinal",
+    "embedToFinal",
+    "finalToFinal",
+    "Strategy",
+    "GetInitialState",
+    "HoistInterpretation",
+    "GetInspector",
+    "getInitialStateS",
+    "getInspectorS",
+    "bindS",
+    "runS",
+    "liftS",
+    "pureS",
+    "runStrategy",
+    "withStrategicToFinal",
+    "interpretFinal",
+]

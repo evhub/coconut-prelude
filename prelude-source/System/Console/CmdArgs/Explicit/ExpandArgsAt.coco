@@ -1,0 +1,50 @@
+"""
+System.Console.CmdArgs.Explicit.ExpandArgsAt (from the cmdargs package).
+"""
+
+import os.path
+
+from prelude.base.io import IO, readFile
+from prelude.base.types import error
+from prelude.Control.Monad import mapM
+from prelude.Data.List import lines
+
+
+def expandArgsAt(args: str[]) -> IO[str[]] =
+    """
+    expandArgsAt :: [String] -> IO [String]
+    -- replaces each @file, up to a --, with the file's lines, which can have
+    --  more of them
+    """
+    _all_expanded([], ".", before).__fmap__(expanded => [*expanded, *after]) where:
+        end = args.index("--") if "--" in args else len(args)
+        before, after = args[:end], args[end:]
+
+
+case def _expanded:
+    type(seen: str[], folder: str, arg: str) -> IO[str[]]
+    case(seen, _, "@" + path if path in seen) = error("\n".join([
+        "System.Console.CmdArgs.Explicit.expandArgsAt, recursion in @ directives:",
+        *(f"  {name}" for name in [*seen, path]),
+    ]))
+    case(seen, _, "@" + _ if len(seen) > 15) = error("\n".join([
+        "System.Console.CmdArgs.Explicit.expandArgsAt, over 15 @ directives deep:",
+        *(f"  {name}" for name in seen),
+    ]))
+    case(seen, folder, "@" + path) =
+        readFile(os.path.join(folder, path)).__bind__(contents => (
+            _all_expanded([*seen, path], os.path.dirname(path) or ".", lines(contents))
+        ))
+    case(_, _, arg) = IO.__pure__([arg])
+
+
+def _all_expanded(seen: str[], folder: str, args: str[]) -> IO[str[]] = (
+    mapM(_expanded$(seen, folder), args).__fmap__(xs => [*flatten(xs)])
+    if args
+    else IO.__pure__([])
+)
+
+
+__all__ = [
+    "expandArgsAt",
+]

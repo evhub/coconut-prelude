@@ -1,0 +1,78 @@
+"""
+Polysemy.Reader (from the polysemy package): an effect for a value from
+around a program, such as its settings.
+"""
+
+import typing as T
+
+from prelude.Polysemy.Input import Input
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Sem,
+    interpret,
+    interpretH,
+    pureT,
+    runT,
+    send,
+)
+
+
+class Reader[A](Effect[A]):
+    """
+    data Reader i m a where
+        Ask   :: Reader i m i
+        Local :: (i -> i) -> m a -> Reader i m a
+    """
+
+
+data Ask() from Reader[T.Any]
+data Local(func: T.Any -> T.Any, action: Action[T.Any]) from Reader[T.Any]
+
+
+#: ask :: Member (Reader i) r => Sem r i
+ask: Sem[T.Any] = send(Ask())
+
+
+def asks[A](func: T.Any -> A) -> Sem[A] =
+    """
+    asks :: forall i j r. Member (Reader i) r => (i -> j) -> Sem r j
+    """
+    ask.__fmap__(func)
+
+
+def local[A](func: T.Any -> T.Any, m: Action[A]) -> Sem[A] =
+    """
+    local :: Member (Reader i) r => (i -> i) -> Sem r a -> Sem r a
+    """
+    send(Local(func, m))
+
+
+def runReader[A](value: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    runReader :: i -> Sem (Reader i ': r) a -> Sem r a
+    """
+    interpretH(Reader, handler, m) where:
+        case def handler:
+            type(op: Ask | Local) -> Sem[T.Any]
+            case(Ask()) = pureT(value)
+            case(Local(func, action)) = runT(action).__bind__(runReader$(func(value)))
+
+
+def inputToReader[A](m: Action[A]) -> Sem[A] =
+    """
+    inputToReader :: Member (Reader i) r => Sem (Input i ': r) a -> Sem r a
+    """
+    interpret(Input, _ => ask, m)
+
+
+__all__ = [
+    "Reader",
+    "Ask",
+    "Local",
+    "ask",
+    "asks",
+    "local",
+    "runReader",
+    "inputToReader",
+]

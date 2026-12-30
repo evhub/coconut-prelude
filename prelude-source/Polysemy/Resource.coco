@@ -1,0 +1,156 @@
+"""
+Polysemy.Resource (from the polysemy package): an effect for releasing
+resources, whatever happens.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import \do
+from prelude.Control.Exception import bracket as _bracket
+from prelude.Control.Exception import bracketOnError as _bracket_on_error
+from prelude.base.io import IO
+from prelude.Data.Maybe import isJust
+from prelude.Polysemy.Final import bindS, getInspectorS, interpretFinal, runS
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Sem,
+    bindT,
+    getInspectorT,
+    interpretH,
+    runT,
+    send,
+)
+
+
+class Resource[A](Effect[A]):
+    """
+    data Resource m a
+    """
+
+
+data Bracket(
+    acquire: Action[T.Any],
+    release: T.Any -> Action[T.Any],
+    use: T.Any -> Action[T.Any],
+) from Resource[T.Any]:
+    """Bracket :: m a -> (a -> m c) -> (a -> m b) -> Resource m b"""
+
+
+data BracketOnError(
+    acquire: Action[T.Any],
+    release: T.Any -> Action[T.Any],
+    use: T.Any -> Action[T.Any],
+) from Resource[T.Any]:
+    """BracketOnError :: m a -> (a -> m c) -> (a -> m b) -> Resource m b"""
+
+
+def bracket[A, B](
+    acquire: Action[A],
+    release: A -> Action[T.Any],
+    use: A -> Action[B],
+) -> Sem[B] =
+    """
+    bracket :: Member Resource r => Sem r a -> (a -> Sem r c) -> (a -> Sem r b) -> Sem r b
+    """
+    send(Bracket(acquire, release, use))
+
+
+def bracket_[A](before: Action[T.Any], after: Action[T.Any], m: Action[A]) -> Sem[A] =
+    """
+    bracket_ :: Member Resource r => Sem r a -> Sem r b -> Sem r c -> Sem r c
+    """
+    bracket(before, _ => after, _ => m)
+
+
+def bracketOnError[A, B](
+    acquire: Action[A],
+    release: A -> Action[T.Any],
+    use: A -> Action[B],
+) -> Sem[B] =
+    """
+    bracketOnError :: Member Resource r => Sem r a -> (a -> Sem r c) -> (a -> Sem r b) -> Sem r b
+    -- like bracket, but only releases the resource if there's an error
+    """
+    send(BracketOnError(acquire, release, use))
+
+
+def finally_[A](m: Action[A], after: Action[T.Any]) -> Sem[A] =
+    """
+    finally :: Member Resource r => Sem r a -> Sem r b -> Sem r a
+    """
+    bracket(Sem.__pure__(()), _ => after, _ => m)
+
+
+def onException[A](m: Action[A], after: Action[T.Any]) -> Sem[A] =
+    """
+    onException :: Member Resource r => Sem r a -> Sem r b -> Sem r a
+    """
+    bracketOnError(Sem.__pure__(()), _ => after, _ => m)
+
+
+def runResource[A](m: Action[A]) -> Sem[A]:
+    """
+    runResource :: forall r a. Sem (Resource ': r) a -> Sem r a
+    -- releases resources after errors of the effects that are interpreted
+    --  before this one, but not after exceptions
+    """
+
+    @do
+    async def handler(op: Bracket | BracketOnError) -> Sem[T.Any]:
+        acquire = await runT(op.acquire)
+        release = await bindT(op.release)
+        use = await bindT(op.use)
+        inspector = await getInspectorT
+        resource = await runResource(acquire)
+        result = await runResource(use(resource))
+        fine = op `isinstance` BracketOnError and isJust(inspector.inspect(result))
+        return Sem.__pure__(result) if fine else runResource(release(resource)).__fmap__(
+            const(result)
+        )
+
+    return interpretH(Resource, handler, m)
+
+
+def resourceToIOFinal[A](m: Action[A]) -> Sem[A]:
+    """
+    resourceToIOFinal :: Member (Final IO) r => Sem (Resource ': r) a -> Sem r a
+    -- releases resources after anything
+    """
+
+    @do
+    async def handler(op: Bracket | BracketOnError) -> Sem[T.Any]:
+        acquire = await runS(op.acquire)
+        release = await bindS(op.release)
+        use = await bindS(op.use)
+        inspector = await getInspectorS
+
+        # (an error of an effect that's been interpreted already is a result here)
+        def used(resource: T.Any) -> IO[T.Any] =
+            use(resource).__bind__(result => (
+                IO.__pure__(result)
+                if isJust(inspector.inspect(result))
+                else release(resource).__fmap__(const(result))
+            ))
+
+        return Sem.__pure__(
+            _bracket_on_error(acquire, release, used)
+            if op `isinstance` BracketOnError
+            else _bracket(acquire, release, use)
+        )
+
+    return interpretFinal(Resource, handler, m)
+
+
+__all__ = [
+    "Resource",
+    "Bracket",
+    "BracketOnError",
+    "bracket",
+    "bracket_",
+    "bracketOnError",
+    "finally_",
+    "onException",
+    "runResource",
+    "resourceToIOFinal",
+]

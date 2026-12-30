@@ -1,0 +1,121 @@
+"""
+Polysemy.State (from the polysemy package): an effect for a value that
+changes. Whether its changes survive an error depends on which is interpreted
+first: they do in `m |> runError |> runState$(0)`, and don't in
+`m |> runState$(0) |> runError`.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Sem,
+    embed,
+    interpret,
+    send,
+    stateful,
+)
+
+
+class State[A](Effect[A]):
+    """
+    data State s m a where
+        Get :: State s m s
+        Put :: s -> State s m ()
+    """
+
+
+data Get() from State[T.Any]
+data Put(value: T.Any) from State[Unit]
+
+
+#: get :: Member (State s) r => Sem r s
+get: Sem[T.Any] = send(Get())
+
+
+def put(value: T.Any) -> Sem[Unit] =
+    """
+    put :: Member (State s) r => s -> Sem r ()
+    """
+    send(Put(value))
+
+
+def gets[A](func: T.Any -> A) -> Sem[A] =
+    """
+    gets :: forall s a r. Member (State s) r => (s -> a) -> Sem r a
+    """
+    get.__fmap__(func)
+
+
+def modify(func: T.Any -> T.Any) -> Sem[Unit] =
+    """
+    modify :: Member (State s) r => (s -> s) -> Sem r ()
+    """
+    get.__bind__(value => put(func(value)))
+
+
+case def _stepping_state:
+    type(op: Get | Put, state: T.Any) -> Sem[(T.Any; T.Any)]
+    case(Get(), state) = Sem.__pure__((state, state))
+    case(Put(value), _) = Sem.__pure__((value, ()))
+
+
+def runState[S, A](state: S, m: Action[A]) -> Sem[(S; A)] =
+    """
+    runState :: s -> Sem (State s ': r) a -> Sem r (s, a)
+    """
+    stateful(State, _stepping_state, state, m)
+
+
+def evalState[A](state: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    evalState :: s -> Sem (State s ': r) a -> Sem r a
+    """
+    runState(state, m).__fmap__(.[1])
+
+
+def execState[S](state: S, m: Action[T.Any]) -> Sem[S] =
+    """
+    execState :: s -> Sem (State s ': r) a -> Sem r s
+    """
+    runState(state, m).__fmap__(.[0])
+
+
+def runStateIORef[A](ref: IORef[T.Any], m: Action[A]) -> Sem[A] =
+    """
+    runStateIORef :: forall s r a. Member (Embed IO) r => IORef s -> Sem (State s ': r) a -> Sem r a
+    -- with the state in an IORef, so that nothing undoes its changes
+    """
+    interpret(State, handler, m) where:
+        case def handler:
+            type(op: Get | Put) -> Sem[T.Any]
+            case(Get()) = embed(readIORef(ref))
+            case(Put(value)) = embed(writeIORef(ref, value))
+
+
+def stateToIO[S, A](state: S, m: Action[A]) -> Sem[(S; A)] =
+    """
+    stateToIO :: forall s r a. Member (Embed IO) r => s -> Sem (State s ': r) a -> Sem r (s, a)
+    """
+    embed(newIORef(state)).__bind__(ref => runStateIORef(ref, m).__bind__(
+        x => embed(readIORef(ref)).__fmap__(end => (end, x))
+    ))
+
+
+__all__ = [
+    "State",
+    "Get",
+    "Put",
+    "get",
+    "put",
+    "gets",
+    "modify",
+    "runState",
+    "evalState",
+    "execState",
+    "runStateIORef",
+    "stateToIO",
+]

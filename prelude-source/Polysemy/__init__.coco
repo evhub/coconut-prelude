@@ -1,0 +1,111 @@
+"""
+Polysemy (the polysemy package): programs whose effects are given a meaning by
+interpreters, of which there can be many for each effect. An effect is a
+subclass of Effect, and its operations are data types:
+
+    class Teletype[A](Effect[A]):
+        '''Talking to someone.'''
+
+    data ReadTTY() from Teletype[str]
+    data WriteTTY(line: str) from Teletype[Unit]
+
+    @do
+    async def echo() -> Sem[Unit]:
+        line = await ReadTTY()
+        return send(WriteTTY(line))
+
+    case def in_io:
+        type(op: ReadTTY | WriteTTY) -> Sem[T.Any]
+        case(ReadTTY()) = embed(getLine)
+        case(WriteTTY(line)) = embed(putStrLn(line))
+
+    echo() |> interpret$(Teletype, in_io) |> runM   # an IO
+
+An interpreter takes the effect (Haskell finds it from the types), then what
+to do for its operations, and the program last, so that they go together with
+|>. The first of them is for the innermost effect, so its state is the first to
+be lost in an error:
+
+    m |> runError |> runState$(0) |> run     # (state, Right(…) or Left(…))
+    m |> runState$(0) |> runError |> run     # Right((state, …)) or Left(…)
+
+There's no type that says which effects a program has; one that isn't
+interpreted is an error when it's run. Two effects of the same class aren't told
+apart by their type arguments either, so give them names with Polysemy.Tagged.
+Python is strict, so Haskell's lazy interpreters, such as runLazyWriter, aren't
+here.
+"""
+
+from prelude.Polysemy.Embed import Embed, embed  # NOQA (re-exported)
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Inspector,
+    Sem,
+    bindT,
+    bindTSimple,
+    getInitialStateT,
+    getInspectorT,
+    intercept,
+    interceptH,
+    interpret,
+    interpretH,
+    liftT,
+    pureT,
+    raiseUnder,
+    raise_,
+    reinterpret,
+    reinterpretH,
+    rewrite,
+    run,
+    runM,
+    runT,
+    runTSimple,
+    send,
+    stateful,
+    subsume,
+    transform,
+)  # NOQA (re-exported)
+from prelude.Polysemy.Final import (
+    Final,
+    embedFinal,
+    embedToFinal,
+    runFinal,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "Action",
+    "Effect",
+    "Embed",
+    "Inspector",
+    "Sem",
+    "bindT",
+    "bindTSimple",
+    "embed",
+    "getInitialStateT",
+    "getInspectorT",
+    "intercept",
+    "interceptH",
+    "interpret",
+    "interpretH",
+    "liftT",
+    "pureT",
+    "raiseUnder",
+    "raise_",
+    "reinterpret",
+    "reinterpretH",
+    "rewrite",
+    "run",
+    "runM",
+    "runT",
+    "runTSimple",
+    "send",
+    "stateful",
+    "subsume",
+    "transform",
+    "Final",
+    "embedFinal",
+    "embedToFinal",
+    "runFinal",
+]

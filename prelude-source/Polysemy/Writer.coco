@@ -1,0 +1,291 @@
+"""
+Polysemy.Writer (from the polysemy package): an effect for collecting values
+of a monoid.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, mappend, mempty
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Unit, maybe, nothing
+from prelude.Control.Concurrent.STM import (
+    STM,
+    TVar,
+    atomically,
+    modifyTVar,
+    newTVarIO,
+    readTVar,
+    readTVarIO,
+    writeTVar,
+)
+from prelude.Control.Exception import mask, onException
+from prelude.Control.Monad import unless
+from prelude.Data.Monoid import Endo
+from prelude.Polysemy.Final import embedFinal, withWeavingToFinal
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Sem,
+    Weaving,
+    fill,
+    getInspectorT,
+    interpret,
+    interpretH,
+    liftT,
+    raiseUnder,
+    runT,
+    send,
+    statefulWeaving,
+)
+from prelude.Polysemy.Output import Output
+
+
+class Writer[A](Effect[A]):
+    """
+    data Writer o m a where
+        Tell   :: o -> Writer o m ()
+        Listen :: forall o m a. m a -> Writer o m (o, a)
+        Pass   :: m (o -> o, a) -> Writer o m a
+    """
+
+
+data Tell(value: T.Any) from Writer[Unit]
+data Listen(action: Action[T.Any]) from Writer[type (T.Any; T.Any)]
+data Pass(action: Action[T.Any]) from Writer[T.Any]
+
+
+def tell(value: T.Any) -> Sem[Unit] =
+    """
+    tell :: Member (Writer o) r => o -> Sem r ()
+    """
+    send(Tell(value))
+
+
+def listen[A](m: Action[A]) -> Sem[(T.Any; A)] =
+    """
+    listen :: forall o r a. Member (Writer o) r => Sem r a -> Sem r (o, a)
+    -- also results in what m tells
+    """
+    send(Listen(m))
+
+
+def pass_(m: Action[(T.Any -> T.Any; T.Any)]) -> Sem[T.Any] =
+    """
+    pass :: forall o r a. Member (Writer o) r => Sem r (o -> o, a) -> Sem r a
+    -- changes what m tells with the function that it results in
+    """
+    send(Pass(m))
+
+
+def censor[A](func: T.Any -> T.Any, m: Action[A]) -> Sem[A] =
+    """
+    censor :: Member (Writer o) r => (o -> o) -> Sem r a -> Sem r a
+    """
+    pass_(m.__fmap__(x => (func, x)))
+
+
+def outputToWriter[A](m: Action[A]) -> Sem[A] =
+    """
+    outputToWriter :: Member (Writer o) r => Sem (Output o ': r) a -> Sem r a
+    """
+    interpret(Output, op => tell(op.value), m)
+
+
+def _changed_by(inspect: T.Any, result: T.Any) -> T.Any -> T.Any =
+    """The function that the action of a pass_ results in, if it has a result."""
+    maybe(ident, .[0], inspect(result))
+
+
+def runWriter[A](m: Action[A]) -> Sem[(T.Any; A)] =
+    """
+    runWriter :: Monoid o => Sem (Writer o ': r) a -> Sem r (o, a)
+    """
+    statefulWeaving(Writer, handler, mempty, m) where:
+        def handler(weaving: Weaving, before: T.Any) -> Sem[(T.Any; T.Any)]:
+            operation: Tell | Listen | Pass = weaving.weaveEffect
+
+            def inside(action: Action[T.Any]) -> Sem[(T.Any; T.Any)] =
+                runWriter(weaving.weaveDistrib(fill(weaving.weaveState, action)))
+
+            match operation:
+                case Tell(value):
+                    return Sem.__pure__((mappend(before, value), weaving.finish(())))
+                case Listen(action):
+                    return inside(action).__fmap__(def ((told, xs)) => (
+                        mappend(before, told),
+                        weaving.weaveResult(fmap(x => (told, x), xs)),
+                    ))
+                case Pass(action):
+                    return inside(action).__fmap__(def ((told, xs)) => (
+                        mappend(before, _changed_by(weaving.weaveInspect, xs)(told)),
+                        weaving.weaveResult(fmap(.[1], xs)),
+                    ))
+
+
+def runWriterAssocR[A](m: Action[A]) -> Sem[(T.Any; A)] =
+    """
+    runWriterAssocR :: Monoid o => Sem (Writer o ': r) a -> Sem r (o, a)
+    -- like runWriter, but puts what's told together from the right, which is
+    --  faster for some monoids
+    """
+    _from_endo(runWriter(writerToEndoWriter(raiseUnder(Writer, Writer, m))))
+
+
+def _from_endo(m: Sem[(T.Any; T.Any)]) -> Sem[(T.Any; T.Any)] =
+    m.__fmap__(def ((told, x)) => (_applied(told), x))
+
+
+def _applied(told: T.Any) -> T.Any = (
+    told.appEndo(mempty) if told `isinstance` Endo else told
+)
+
+
+def writerToEndoWriter[A](m: Action[A]) -> Sem[A]:
+    """
+    writerToEndoWriter :: (Monoid o, Member (Writer (Endo o)) r) => Sem (Writer o ': r) a -> Sem r a
+    """
+
+    @do
+    async def handle(op: Tell | Listen | Pass) -> Sem[T.Any]:
+        match op:
+            case Tell(value):
+                return liftT(tell(Endo(mappend$(value))))
+            case Listen(action):
+                told, result = await listen(writerToEndoWriter(await runT(action)))
+                return Sem.__pure__(fmap(x => (_applied(told), x), result))
+            case Pass(action):
+                inspector = await getInspectorT
+                inner = await runT(action)
+                return pass_(writerToEndoWriter(inner).__fmap__(result => (
+                    told => Endo(mappend$(
+                        _changed_by(inspector.inspect, result)(_applied(told))
+                    )),
+                    fmap(.[1], result),
+                )))
+
+    return interpretH(Writer, handle, m)
+
+
+def runWriterTVar[A](tvar: TVar[T.Any], m: Action[A]) -> Sem[A] =
+    """
+    runWriterTVar :: (Monoid o, Member (Final IO) r) => TVar o -> Sem (Writer o ': r) a -> Sem r a
+    -- tells a TVar, from any thread, and whatever errors there are
+    """
+    _run_with(_tell_to(tvar), m)
+
+
+def writerToIOFinal[A](m: Action[A]) -> Sem[(T.Any; A)] =
+    """
+    writerToIOFinal :: (Monoid o, Member (Final IO) r) => Sem (Writer o ': r) a -> Sem r (o, a)
+    """
+    embedFinal(newTVarIO(mempty)).__bind__(tvar => runWriterTVar(tvar, m).__bind__(
+        x => embedFinal(readTVarIO(tvar)).__fmap__(end => (end, x))
+    ))
+
+
+def writerToIOAssocRFinal[A](m: Action[A]) -> Sem[(T.Any; A)] =
+    """
+    writerToIOAssocRFinal :: (Monoid o, Member (Final IO) r) => Sem (Writer o ': r) a -> Sem r (o, a)
+    """
+    _from_endo(writerToIOFinal(writerToEndoWriter(raiseUnder(Writer, Writer, m))))
+
+
+def _tell_to(tvar: TVar[T.Any]) -> T.Any -> STM[Unit] =
+    value => modifyTVar(tvar, mappend$(?, value))
+
+
+def _run_with[A](write: T.Any -> STM[Unit], m: Action[A]) -> Sem[A]:
+    """
+    Tells with an STM action. What's told inside of a listen or a pass_ goes to
+    a TVar of its own until that's over. Other threads that were started there
+    can go on telling after that, so a switch says when it is.
+    """
+
+    def inside(
+        action: T.Any,
+        write_inside: (TVar[T.Any], TVar[bool]) -> (T.Any -> STM[Unit]),
+        commit: (TVar[T.Any], TVar[bool], T.Any -> T.Any) -> IO[T.Any],
+        result_of: (T.Any, T.Any) -> T.Any,
+        inspect: T.Any,
+    ) -> Sem[T.Any]:
+        def in_final(
+            state: T.Any,
+            distrib: T.Any -> IO[T.Any],
+            inspect_state: T.Any,
+        ) -> IO[T.Any]:
+            @do
+            async def masked(restore: T.Any) -> IO[T.Any]:
+                tvar = await newTVarIO(mempty)
+                switch = await newTVarIO(False)
+                result = await onException(
+                    restore(
+                        distrib(
+                            fill(state, _run_with(write_inside(tvar, switch), action))
+                        )
+                    ),
+                    commit(tvar, switch, ident),
+                )
+                told = await commit(tvar, switch, _changed_by(
+                    xs => inspect_state(xs).__bind__(inspect), result
+                ))
+                return IO.__pure__(fmap(fmap$(x => result_of(told, x)), result))
+
+            return mask(masked)
+
+        return withWeavingToFinal(in_final)
+
+    @do
+    async def handle(op: Tell | Listen | Pass) -> Sem[T.Any]:
+        inspector = await getInspectorT
+        match op:
+            case Tell(value):
+                return liftT(embedFinal(atomically(write(value))))
+            case Listen(action):
+                return inside(
+                    await runT(action),
+                    (tvar, switch) => (value => (
+                        readTVar(switch)
+                        .__bind__(over => unless(over, _tell_to(tvar)(value)))
+                        .__bind__(_ => write(value))
+                    )),
+                    (tvar, switch, _) => atomically(
+                        writeTVar(switch, True).__bind__(_ => readTVar(tvar))
+                    ),
+                    (told, x) => (told, x),
+                    const(nothing),
+                )
+            case Pass(action):
+                return inside(
+                    await runT(action),
+                    (tvar, switch) => (value => readTVar(switch).__bind__(
+                        over => (write if over else _tell_to(tvar))(value)
+                    )),
+                    (tvar, switch, func) => atomically(readTVar(switch).__bind__(over => (
+                        unless(over, readTVar(tvar).__bind__(func ..> write))
+                        .__bind__(_ => writeTVar(switch, True))
+                    ))),
+                    (_, x) => x[1],
+                    inspector.inspect,
+                )
+
+    return interpretH(Writer, handle, m)
+
+
+__all__ = [
+    "Writer",
+    "Tell",
+    "Listen",
+    "Pass",
+    "tell",
+    "listen",
+    "pass_",
+    "censor",
+    "outputToWriter",
+    "runWriter",
+    "runWriterAssocR",
+    "writerToEndoWriter",
+    "runWriterTVar",
+    "writerToIOFinal",
+    "writerToIOAssocRFinal",
+]

@@ -1,0 +1,116 @@
+"""
+System.Console.CmdArgs.Implicit.Ann (from the cmdargs package): annotations,
+and the values that have them.
+"""
+
+import typing as T
+
+
+union Ann:
+    """
+    data Ann
+    -- something about a flag, a mode, or a program, that a value is given
+    --  with &, which is Haskell's (&=): 1 & help("How many")
+    """
+
+    data Help(text: str)
+    data Name(name: str)
+    data Explicit()
+    data Ignore()
+    data GroupName(name: str)
+    data FlagOptional(value: str)
+    data FlagArgs()
+    data FlagArgPos(position: int)
+    data FlagType(kind: str)
+    data ModeDefault()
+    data ModeHelpSuffix(lines: str[])
+    data ProgSummary(text: str)
+    data ProgProgram(name: str)
+    data ProgVerbosity()
+    data ProgHelpArg(anns: Ann[])
+    data ProgVersionArg(anns: Ann[])
+    data ProgVerbosityArgs(loud: Ann[], quiet: Ann[])
+    data ProgNoAtExpand()
+
+    with:
+        def __rand__[A](self, value: A) -> A =
+            # (a value with an annotation is written where one without would be)
+            T.cast(T.Any, Annotated(value, self))
+
+
+class Annotated:
+    """A value with an annotation, which can be given more of them."""
+
+    __slots__ = ("ann", "value")
+
+    def __init__(self, value: T.Any, ann: Ann):
+        self.value = value  # NOQA (initialization)
+        self.ann = ann  # NOQA (initialization)
+
+    def __repr__(self) -> str = f"{self.value!r} & {self.ann!r}"
+
+
+class Many:
+    """The modes of a program, or the values that a flag has a name for each of."""
+
+    __slots__ = ("values",)
+
+    def __init__(self, values: T.Any[]):
+        self.values = values  # NOQA (initialization)
+
+    def __repr__(self) -> str = f"Many({self.values!r})"
+
+
+class Placeholder:
+    """Something in a field that stands for a value."""
+
+    __slots__ = ("name",)
+
+    def __init__(self, name: str):
+        self.name = name  # NOQA (initialization)
+
+    def __repr__(self) -> str = self.name
+
+
+# `def`
+default: T.Any = Placeholder("default")
+
+# (Haskell leaves out the field)
+shared: T.Any = Placeholder("shared")
+
+
+def bare(x: T.Any) -> T.Any =
+    """A value without its annotations, or the first of many."""
+    match x:
+        case _ `isinstance` Annotated = bare(x.value)
+        case _ `isinstance` Many = bare(x.values[0])
+        case _ = x
+
+
+__all__ = [
+    "Ann",
+    "Help",
+    "Name",
+    "Explicit",
+    "Ignore",
+    "GroupName",
+    "FlagOptional",
+    "FlagArgs",
+    "FlagArgPos",
+    "FlagType",
+    "ModeDefault",
+    "ModeHelpSuffix",
+    "ProgSummary",
+    "ProgProgram",
+    "ProgVerbosity",
+    "ProgHelpArg",
+    "ProgVersionArg",
+    "ProgVerbosityArgs",
+    "ProgNoAtExpand",
+    "Annotated",
+    "Many",
+    "Placeholder",
+    "default",
+    "shared",
+    "bare",
+]

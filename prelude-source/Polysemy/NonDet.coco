@@ -1,0 +1,138 @@
+"""
+Polysemy.NonDet (from the polysemy package): an effect for having several
+results, or none, which are what empty and alt are in a Sem.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Just, Maybe, Nothing, maybe, nothing
+from prelude.Data.Maybe import listToMaybe
+from prelude.Polysemy.Error import \catch, throw
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Sem,
+    Union,
+    fill,
+    forward,
+    interpretH,
+    isFor,
+    past,
+    runT,
+    stepping,
+    weave,
+)
+
+
+class NonDet[A](Effect[A]):
+    """
+    data NonDet m a
+      = Empty
+      | Choose (m a) (m a)
+    """
+
+
+data Empty() from NonDet[T.Any]
+data Choose(left: Action[T.Any], right: Action[T.Any]) from NonDet[T.Any]
+
+
+def _each(func: T.Any -> Sem[T.Any], xs: T.Any[], done: T.Any[] = ()) -> Sem[T.Any[]] =
+    """Each of the results from each of xs, one after another."""
+    (
+        func(xs[0]).__bind__(ys => _each(func, xs[1:], [*done, *ys]))
+        if xs
+        else Sem.__pure__([*done])
+    )
+
+
+def runNonDet[A](m: Action[A]) -> Sem[A[]] =
+    """
+    runNonDet :: Alternative f => Sem (NonDet ': r) a -> Sem r (f a)
+    -- all of the results, as a list
+    """
+    stepping(x => Sem.__pure__([x]), step, m) where:
+        def step(op: Union, rest: T.Any -> Sem[T.Any]) -> Sem[T.Any]:
+            if not isFor(NonDet, op):
+                return forward(weave(
+                    [()], (ms => _each(runNonDet, ms)), listToMaybe, past(NonDet, op)
+                )).__bind__(_each$(rest ..> runNonDet))
+            weaving = op.weaving
+            operation: Empty | Choose = weaving.weaveEffect
+
+            def branch(m: Action[T.Any]) -> Sem[T.Any] =
+                runNonDet(
+                    weaving.weaveDistrib(fill(weaving.weaveState, m)).__bind__(
+                        x => rest(weaving.weaveResult(x))
+                    )
+                )
+
+            match operation:
+                case Empty():
+                    return Sem.__pure__([])
+                case Choose(left, right):
+                    return branch(left).__bind__(
+                        xs => branch(right).__fmap__(ys => [*xs, *ys])
+                    )
+
+
+def runNonDetMaybe[A](m: Action[A]) -> Sem[Maybe[A]] =
+    """
+    runNonDetMaybe :: Sem (NonDet ': r) a -> Sem r (Maybe a)
+    -- the first result: a choice's second branch only runs if its first one
+    --  fails, and once one of them has succeeded, the other isn't tried
+    """
+    stepping(x => Sem.__pure__(Just(x)), step, m) where:
+        def step(op: Union, rest: T.Any -> Sem[T.Any]) -> Sem[T.Any]:
+            goes_on = maybe$(Sem.__pure__(nothing), rest ..> runNonDetMaybe)
+            if not isFor(NonDet, op):
+                return forward(weave(
+                    Just(()),
+                    maybe$(Sem.__pure__(nothing), runNonDetMaybe),
+                    ident,
+                    past(NonDet, op),
+                )).__bind__(goes_on)
+            weaving = op.weaving
+            operation: Empty | Choose = weaving.weaveEffect
+
+            def branch(m: Action[T.Any]) -> Sem[T.Any] =
+                runNonDetMaybe(weaving.weaveDistrib(fill(weaving.weaveState, m)))
+
+            finished = goes_on <.. fmap$(weaving.weaveResult)
+            match operation:
+                case Empty():
+                    return Sem.__pure__(nothing)
+                case Choose(left, right):
+                    return branch(left).__bind__(
+                        x => branch(right).__bind__(
+                            finished
+                        ) if x == Nothing() else finished(x)
+                    )
+
+
+def nonDetToError[A](err: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    nonDetToError :: Member (Error e) r => e -> Sem (NonDet ': r) a -> Sem r a
+    -- empty throws an error, and a choice's second branch runs if its first
+    --  one throws anything
+    """
+    interpretH(NonDet, handler, m) where:
+        go = nonDetToError$(err)
+
+        case def handler:
+            type(op: Empty | Choose) -> Sem[T.Any]
+            case(Empty()) = throw(err)
+            case(Choose(left, right)) =
+                runT(left).__bind__(first => runT(right).__bind__(
+                    second => catch(go(first), _ => go(second))
+                ))
+
+
+__all__ = [
+    "NonDet",
+    "Empty",
+    "Choose",
+    "runNonDet",
+    "runNonDetMaybe",
+    "nonDetToError",
+]

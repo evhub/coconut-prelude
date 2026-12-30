@@ -1,0 +1,99 @@
+"""
+Polysemy.Trace (from the polysemy package): an effect for logging strings.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Sem,
+    embed,
+    interpret,
+    reinterpret,
+    send,
+)
+from prelude.Polysemy.Output import Output, output, runOutputList
+from prelude.System.IO import Handle, hPutStrLn, stderr, stdout
+
+
+data Trace(message: str) from Effect[Unit]:
+    """
+    data Trace m a where
+        Trace :: String -> Trace m ()
+    """
+
+
+def trace(message: str) -> Sem[Unit] =
+    """
+    trace :: Member Trace r => String -> Sem r ()
+    """
+    send(Trace(message))
+
+
+def traceToHandle[A](handle: Handle, m: Action[A]) -> Sem[A] =
+    """
+    traceToHandle :: Member (Embed IO) r => Handle -> Sem (Trace ': r) a -> Sem r a
+    """
+    interpret(Trace, op => embed(hPutStrLn(handle, op.message)), m)
+
+
+def traceToStdout[A](m: Action[A]) -> Sem[A] =
+    """
+    traceToStdout :: Member (Embed IO) r => Sem (Trace ': r) a -> Sem r a
+    """
+    traceToHandle(stdout, m)
+
+
+def traceToStderr[A](m: Action[A]) -> Sem[A] =
+    """
+    traceToStderr :: Member (Embed IO) r => Sem (Trace ': r) a -> Sem r a
+    """
+    traceToHandle(stderr, m)
+
+
+#: traceToIO :: Member (Embed IO) r => Sem (Trace ': r) a -> Sem r a
+traceToIO = traceToStdout
+
+
+def runTraceList[A](m: Action[A]) -> Sem[(str[]; A)] =
+    """
+    runTraceList :: Sem (Trace ': r) a -> Sem r ([String], a)
+    """
+    runOutputList(reinterpret(Trace, Output, op => output(op.message), m))
+
+
+def ignoreTrace[A](m: Action[A]) -> Sem[A] =
+    """
+    ignoreTrace :: Sem (Trace ': r) a -> Sem r a
+    """
+    interpret(Trace, _ => Sem.__pure__(()), m)
+
+
+def traceToOutput[A](m: Action[A]) -> Sem[A] =
+    """
+    traceToOutput :: Member (Output String) r => Sem (Trace ': r) a -> Sem r a
+    """
+    interpret(Trace, op => output(op.message), m)
+
+
+def outputToTrace[A](func: T.Any -> str, m: Action[A]) -> Sem[A] =
+    """
+    outputToTrace :: forall w r a. Member Trace r => (w -> String) -> Sem (Output w ': r) a -> Sem r a
+    """
+    interpret(Output, op => trace(func(op.value)), m)
+
+
+__all__ = [
+    "Trace",
+    "trace",
+    "traceToHandle",
+    "traceToStdout",
+    "traceToStderr",
+    "traceToIO",
+    "runTraceList",
+    "ignoreTrace",
+    "traceToOutput",
+    "outputToTrace",
+]

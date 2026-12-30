@@ -1,0 +1,269 @@
+"""
+System.Console.CmdArgs.Explicit (from the cmdargs package): command lines as
+values, which say what each flag and argument does to a value.
+
+    from prelude.System.Console.CmdArgs.Explicit import *
+
+    def put(name: str, s: str, found: (str; str)[]) -> Either[str, (str; str)[]] =
+        Right([*found, (name, s)])
+
+    greeter = mode("greeter", [], "Greets people", flagArg(put$("file"), "FILE"), [
+        flagOpt("world", ["hello", "h"], put$("hello"), "WHO", "Who to greet"),
+        flagReq(["greeting", "g"], put$("greeting"), "MSG", "What to say"),
+        flagHelpSimple(found => [*found, ("help", "")]),
+    ])
+
+    process(greeter, ["--hello=you", "-g", "hi"])
+        == Right([("hello", "you"), ("greeting", "hi")])
+    main = processArgs(greeter) >>>= found => print_(found)
+
+A command line is usually easier to get from a record: see
+System.Console.CmdArgs.
+"""
+
+from prelude.base.do_notation import \do
+from prelude.base.io import IO, putStr
+from prelude.base.classes import pure
+from prelude.base.show import show
+from prelude.base.types import Either, Left, Right, either, error
+from prelude.Data.List import unlines, words
+from prelude.System.Console.CmdArgs.Explicit.Complete import (
+    Complete,
+    CompleteDir,
+    CompleteFile,
+    CompleteValue,
+    complete,
+)  # NOQA (re-exported)
+from prelude.System.Console.CmdArgs.Explicit.ExpandArgsAt import expandArgsAt
+from prelude.System.Console.CmdArgs.Explicit.Help import (
+    HelpFormat,
+    HelpFormatAll,
+    HelpFormatBash,
+    HelpFormatDefault,
+    HelpFormatOne,
+    HelpFormatZsh,
+    helpText,
+)  # NOQA (re-exported)
+from prelude.System.Console.CmdArgs.Explicit.Process import process
+from prelude.System.Console.CmdArgs.Explicit.SplitJoin import (
+    joinArgs,
+    splitArgs,
+)  # NOQA (re-exported)
+from prelude.System.Console.CmdArgs.Explicit.Type import (
+    Arg,
+    Flag,
+    FlagInfo,
+    FlagNone,
+    FlagOpt,
+    FlagOptRare,
+    FlagReq,
+    Group,
+    Mode,
+    Update,
+    checkMode,
+    flagArg,
+    flagBool,
+    flagNone,
+    flagOpt,
+    flagReq,
+    fromFlagOpt,
+    fromGroup,
+    mode,
+    modeEmpty,
+    modeFlags,
+    modeModes,
+    modes,
+    parseBool,
+    remap,
+    remap2,
+    toGroup,
+)  # NOQA (re-exported)
+from prelude.System.Console.CmdArgs.Text import HTML, TextFormat, Wrap, defaultWrap
+from prelude.System.Console.CmdArgs.Verbosity import Loud, Quiet, Verbosity
+from prelude.System.Environment import getArgs, getEnvironment
+from prelude.System.Exit import exitFailure, exitSuccess
+from prelude.System.IO import hPutStrLn, stderr
+
+
+@do
+async def processArgs[A](parser: Mode[A]) -> IO[A]:
+    """
+    processArgs :: Mode a -> IO a
+    -- the value of the program's own arguments. If they're wrong, it says why,
+    --  and exits. Where there's a CMDARGS_COMPLETE, it's the index of an
+    --  argument, whose completions are printed instead.
+    """
+    environment = dict(await getEnvironment)
+    args = await getArgs
+    if "CMDARGS_COMPLETE" not in environment:
+        return processValueIO(
+            parser, (await expandArgsAt(args)) if parser.modeExpandAt else args
+        )
+    index = _read_int(environment["CMDARGS_COMPLETE"], len(args) - 1)
+    position = _read_int(
+        environment.get("CMDARGS_COMPLETE_POS", ""),
+        len(args[index]) if 0 <= index < len(args) else 0,
+    )
+    found = complete(
+        parser, [word for arg in args for word in words(arg)], (index, position)
+    )
+    await putStr(unlines([*map(show, found), ""]))
+    return exitSuccess
+
+
+def _read_int(s: str, otherwise: int) -> int = int(s) if s.isdigit() else otherwise
+
+
+def processValue[A](parser: Mode[A], args: str[]) -> A =
+    """
+    processValue :: Mode a -> [String] -> a
+    -- (an error if they're wrong)
+    """
+    either(error, ident, process(parser, args))
+
+
+@do
+async def processValueIO[A](parser: Mode[A], args: str[]) -> IO[A]:
+    """
+    processValueIO :: Mode a -> [String] -> IO a
+    """
+    match process(parser, args):
+        case Left(message):
+            await hPutStrLn(stderr, message)
+            return exitFailure
+        case Right(value):
+            return pure(value)
+
+
+def flagHelpSimple[A](func: A -> A) -> Flag[A] =
+    """
+    flagHelpSimple :: (a -> a) -> Flag a
+    -- --help and -?
+    """
+    flagNone(["help", "?"], func, "Display help message")
+
+
+def flagHelpFormat[A](func: (HelpFormat, TextFormat, A) -> A) -> Flag[A] =
+    """
+    flagHelpFormat :: (HelpFormat -> TextFormat -> a -> a) -> Flag a
+    -- --help and -?, with a format: --help=all, --help=html, --help=100
+    """
+    flagOpt("", ["help", "?"], update, "", "Display help message")._replace(
+        flagInfo=FlagOptRare("")
+    ) where:
+        def update(s: str, x: A) -> Either[str, A] =
+            _help_formats(s).__fmap__(formats => func(formats[0], formats[1], x))
+
+
+def _help_formats(s: str) -> Either[str, (HelpFormat; TextFormat)] =
+    reduce(
+        (so_far, word) => so_far.__bind__(_help_format$(?, word)),
+        words(s.lower().replace(":", " ").replace(",", " ")),
+        start,
+    ) where:
+        start: Either[str, (HelpFormat; TextFormat)] = Right(
+            (HelpFormatDefault(), defaultWrap)
+        )
+
+
+case def _help_format:
+    type(
+        formats: (HelpFormat; TextFormat),
+        word: str,
+    ) -> Either[str, (HelpFormat; TextFormat)]
+    case((_, text), "all") = Right((HelpFormatAll(), text))
+    case((_, text), "one") = Right((HelpFormatOne(), text))
+    case((_, text), "def") = Right((HelpFormatDefault(), text))
+    case((shape, _), "html") = Right((shape, HTML()))
+    case((shape, _), "text") = Right((shape, defaultWrap))
+    case(_, "bash") = Right((HelpFormatBash(), Wrap(1000000)))
+    case(_, "zsh") = Right((HelpFormatZsh(), Wrap(1000000)))
+    case((shape, _), word if word.isdigit()) = Right((shape, Wrap(int(word))))
+    case(_, _) =
+        Left("unrecognised help format, expected one of: all one def html text <NUMBER>")
+
+
+def flagVersion[A](func: A -> A) -> Flag[A] =
+    """
+    flagVersion :: (a -> a) -> Flag a
+    -- --version and -V
+    """
+    flagNone(["version", "V"], func, "Print version information")
+
+
+def flagNumericVersion[A](func: A -> A) -> Flag[A] =
+    """
+    flagNumericVersion :: (a -> a) -> Flag a
+    -- --numeric-version
+    """
+    flagNone(["numeric-version"], func, "Print just the version number")
+
+
+def flagsVerbosity[A](func: (Verbosity, A) -> A) -> Flag[A][] =
+    """
+    flagsVerbosity :: (Verbosity -> a -> a) -> [Flag a]
+    -- --verbose and -v, --quiet and -q
+    """
+    [
+        flagNone(["verbose", "v"], func$(Loud()), "Loud verbosity"),
+        flagNone(["quiet", "q"], func$(Quiet()), "Quiet verbosity"),
+    ]
+
+
+__all__ = [
+    "process",
+    "expandArgsAt",
+    "TextFormat",
+    "HTML",
+    "Wrap",
+    "defaultWrap",
+    "Complete",
+    "CompleteDir",
+    "CompleteFile",
+    "CompleteValue",
+    "complete",
+    "HelpFormat",
+    "HelpFormatAll",
+    "HelpFormatBash",
+    "HelpFormatDefault",
+    "HelpFormatOne",
+    "HelpFormatZsh",
+    "helpText",
+    "joinArgs",
+    "splitArgs",
+    "Arg",
+    "Flag",
+    "FlagInfo",
+    "FlagNone",
+    "FlagOpt",
+    "FlagOptRare",
+    "FlagReq",
+    "Group",
+    "Mode",
+    "Update",
+    "checkMode",
+    "flagArg",
+    "flagBool",
+    "flagNone",
+    "flagOpt",
+    "flagReq",
+    "fromFlagOpt",
+    "fromGroup",
+    "mode",
+    "modeEmpty",
+    "modeFlags",
+    "modeModes",
+    "modes",
+    "parseBool",
+    "remap",
+    "remap2",
+    "toGroup",
+    "processArgs",
+    "processValue",
+    "processValueIO",
+    "flagHelpSimple",
+    "flagHelpFormat",
+    "flagVersion",
+    "flagNumericVersion",
+    "flagsVerbosity",
+]

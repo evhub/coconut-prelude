@@ -1,0 +1,252 @@
+"""
+System.Console.CmdArgs.Explicit.Process (from the cmdargs package): goes
+through a command line's arguments.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, nothing
+from prelude.Data.Maybe import maybeToList
+from prelude.System.Console.CmdArgs.Explicit.Type import (
+    Arg,
+    Flag,
+    FlagNone,
+    FlagOptRare,
+    FlagReq,
+    Mode,
+    fromFlagOpt,
+    modeFlags,
+    modeModes,
+)
+
+
+def process[A](mode: Mode[A], args: str[]) -> Either[str, A] =
+    """
+    process :: Mode a -> [String] -> Either String a
+    -- a command line's value, or what's wrong with it
+    """
+    modes = modeModes(mode)
+    found = (
+        lookupName([(m.modeNames, m) for m in modes], args[0]) if args else NotFound()
+    )
+    match found:
+        case Ambiguous(names) = Left(_ambiguous("mode", args[0], names))
+        case Found(inner) = process(inner, args[1:])
+        case NotFound() if (
+            mode.modeArgs == ([], nothing)
+            and args
+            and modes
+            and not "".join(args).startswith("-")
+        ) =
+            Left(
+                f"Missing mode, wanted any of: {' '.join(n for m in modes for n in m.modeNames)}"
+            )
+        case NotFound() =
+            either(
+                Left, mode.modeCheck, _go(mode, _Going(mode.modeValue, args, 0, nothing))
+            )
+
+
+data _Going[A](val: A, args: str[], argsCount: int, err: Maybe[str]):
+    """A command line that's being gone through: how many arguments without names there were, and an error."""
+
+
+def _wrong(state: _Going[T.Any], message: str) -> _Going[T.Any] =
+    state._replace(err=Just(message))
+
+
+def _updated(state: _Going[T.Any], result: Either[str, T.Any]) -> _Going[T.Any] =
+    either(_wrong$(state), x => state._replace(val=x), result)
+
+
+def _go[A](mode: Mode[A], state: _Going[A]) -> Either[str, A]:
+    match state.err:
+        case Just(message):
+            return Left(message)
+        case Nothing():
+            pass
+    if state.args:
+        return _go(mode, _next(mode, state.args[0], state._replace(args=state.args[1:])))
+    least, most = _args_range(mode)
+    return Right(state.val) if state.argsCount >= least else Left(
+        f"Expected {'exactly' if most == Just(least) else 'at least'} {least} "
+        + f"unnamed arguments, but got only {state.argsCount}"
+    )
+
+
+case def _next:
+    type(mode: Mode[T.Any], arg: str, state: _Going[T.Any]) -> _Going[T.Any]
+    case(mode, "--", state) = _rest(mode, state)
+    case(mode, "--" + text, state) = _long(
+        _flag_named(mode, name, True), name, text, state
+    ) where:
+        name = text.partition("=")[0]
+    case(mode, "-" + text, state if text) =
+        _short(_flag_named(mode, text[0], False), text[0], text[1:], state)
+    case(mode, arg, state) = _unnamed(mode, arg, state)
+
+
+def _rest(mode: Mode[T.Any], state: _Going[T.Any]) -> _Going[T.Any] =
+    """The arguments after a --."""
+    (
+        _rest(mode, _unnamed(mode, state.args[0], state._replace(args=state.args[1:])))
+        if state.args and state.err == nothing
+        else state
+    )
+
+
+def _flag_named(mode: Mode[T.Any], name: str, long: bool) -> Flag[T.Any] | str =
+    """The flag with a name, or else what's wrong."""
+    found = lookupName(
+        [
+            ([n for n in flag.flagNames if (len(n) > 1) == long], flag)
+            for flag in modeFlags(mode)
+        ],
+        name,
+    )
+    match found:
+        case Ambiguous(names) = _ambiguous("flag", dashes + name, names)
+        case NotFound() = f"Unknown flag: {dashes}{name}"
+        case Found(flag) = flag
+    where:
+        dashes = "--" if long else "-"
+
+
+case def _long:
+    type(
+        flag: Flag[T.Any] | str,
+        name: str,
+        text: str,
+        state: _Going[T.Any],
+    ) -> _Going[T.Any]
+    case(message `isinstance` str, _, _, state) = _wrong(state, message)
+    case(flag, _, text, state if "=" in text):
+        if flag.flagInfo == FlagNone():
+            return _wrong(state, f"Unhandled argument to flag, none expected: --{text}")
+        return _updated(state, flag.flagValue(text.partition("=")[2], state.val))
+    case(flag, _, text, state) = _without_value(flag, f"--{text}", state)
+
+
+def _without_value(
+    flag: Flag[T.Any],
+    shown: str,
+    state: _Going[T.Any],
+) -> _Going[T.Any] =
+    """A flag with no value after an =, which can be the next argument."""
+    match flag.flagInfo:
+        case FlagNone() = _updated(state, flag.flagValue("", state.val))
+        case FlagReq() if not state.args = _wrong(
+            state, f"Flag requires argument: {shown}"
+        )
+        case FlagReq() =
+            _updated(
+                state._replace(args=state.args[1:]),
+                flag.flagValue(state.args[0], state.val),
+            )
+        case info = _updated(state, flag.flagValue(fromFlagOpt(info), state.val))
+
+
+case def _short:
+    type(
+        flag: Flag[T.Any] | str,
+        name: str,
+        text: str,
+        state: _Going[T.Any],
+    ) -> _Going[T.Any]
+    case(message `isinstance` str, _, _, state) = _wrong(state, message)
+    case(flag, name, "", state) = _without_value(flag, f"-{name}", state)
+    # (others can go on after a flag that doesn't need a value: -xvf)
+    case(flag, name, text, state) = (
+        _short_with(flag, name, text, state)
+        if text.startswith("=") or not flag.flagInfo `isinstance` (FlagNone, FlagOptRare)
+        else _without_value(
+            flag, f"-{name}", state._replace(args=[f"-{text}", *state.args])
+        )
+    )
+
+
+def _short_with(
+    flag: Flag[T.Any],
+    name: str,
+    text: str,
+    state: _Going[T.Any],
+) -> _Going[T.Any] =
+    (
+        _wrong(state, f"Unhandled argument to flag, none expected: -{name}")
+        if flag.flagInfo == FlagNone()
+        else _updated(state, flag.flagValue(text.removeprefix("="), state.val))
+    )
+
+
+def _unnamed(mode: Mode[T.Any], text: str, state: _Going[T.Any]) -> _Going[T.Any] =
+    match argsPick(mode, seen):
+        case Nothing() = _wrong(
+            state,
+            f"Unhandled argument, {'none' if seen == 0 else f'at most {seen}'} expected: {text}",
+        )
+        case Just(arg) = either(
+            message => _wrong(counted, f"Unhandled argument, {message}: {text}"),
+            x => counted._replace(val=x),
+            arg.argValue(text, state.val),
+        )
+    where:
+        seen = state.argsCount
+        counted = state._replace(argsCount=seen + 1)
+
+
+def _args_range(mode: Mode[T.Any]) -> (int; Maybe[int]) =
+    """How many arguments without names a mode needs, and how many it can have."""
+    first, rest = mode.modeArgs
+    required = [
+        i + 1 for i, arg in enumerate([*first, *maybeToList(rest)]) if arg.argRequire
+    ]
+    (max([0, *required]), nothing if rest else Just(len(first)))
+
+
+def argsPick[A](mode: Mode[A], i: int) -> Maybe[Arg[A]] =
+    """What a mode does with the i-th argument that has no name."""
+    Just(first[i]) if i < len(first) else rest where:
+        first, rest = mode.modeArgs
+
+
+def _ambiguous(what: str, name: str, names: str[]) -> str =
+    f"Ambiguous {what} '{name}', could be any of: {' '.join(names)}"
+
+
+union Lookup[A]:
+    """
+    data LookupName a = NotFound | Ambiguous [Name] | Found a
+    """
+
+    data NotFound()
+    data Ambiguous(names: str[])
+    data Found(found: A)
+
+
+def lookupName[A](names: (str[]; A)[], value: str) -> Lookup[A] =
+    """
+    lookupName :: [([Name], a)] -> Name -> LookupName a
+    -- what has a name, or else what has one that starts with it
+    """
+    match matching(.==value) or matching(.startswith(value)):
+        case [] = NotFound()
+        case [(_, x)] = Found(x)
+        case several = Ambiguous([name for name, _ in several])
+    where:
+        matching = (pred) => [
+            (matched[0], x)
+            for these, x in names
+            for matched in [[*filter(pred, these)]]
+            if matched
+        ]
+
+
+__all__ = [
+    "process",
+    "argsPick",
+    "Lookup",
+    "NotFound",
+    "Ambiguous",
+    "Found",
+    "lookupName",
+]

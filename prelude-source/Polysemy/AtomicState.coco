@@ -1,0 +1,150 @@
+"""
+Polysemy.AtomicState (from the polysemy package): a State whose changes are
+each made at once, so that threads can share it.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Control.Concurrent.STM import TVar, atomically, readTVarIO, stateTVar
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Sem,
+    embed,
+    interpret,
+    raiseUnder,
+    send,
+)
+from prelude.Polysemy.State import State, evalState, execState, get, gets, put, runState
+
+
+class AtomicState[A](Effect[A]):
+    """
+    data AtomicState s m a where
+        AtomicState :: (s -> (s, a)) -> AtomicState s m a
+        AtomicGet   :: AtomicState s m s
+    """
+
+
+data Change(func: T.Any -> (T.Any; T.Any)) from AtomicState[T.Any]
+data AtomicGet() from AtomicState[T.Any]
+
+
+def atomicState[A](func: T.Any -> (T.Any; A)) -> Sem[A] =
+    """
+    atomicState :: forall s a r. Member (AtomicState s) r => (s -> (s, a)) -> Sem r a
+    """
+    send(Change(func))
+
+
+#: atomicGet :: forall s r. Member (AtomicState s) r => Sem r s
+atomicGet: Sem[T.Any] = send(AtomicGet())
+
+
+def atomicGets[A](func: T.Any -> A) -> Sem[A] =
+    """
+    atomicGets :: forall s s' r. Member (AtomicState s) r => (s -> s') -> Sem r s'
+    """
+    atomicGet.__fmap__(func)
+
+
+def atomicPut(value: T.Any) -> Sem[Unit] =
+    """
+    atomicPut :: Member (AtomicState s) r => s -> Sem r ()
+    """
+    atomicState(_ => (value, ()))
+
+
+def atomicModify(func: T.Any -> T.Any) -> Sem[Unit] =
+    """
+    atomicModify :: Member (AtomicState s) r => (s -> s) -> Sem r ()
+    """
+    atomicState(value => (func(value), ()))
+
+
+def runAtomicStateIORef[A](ref: IORef[T.Any], m: Action[A]) -> Sem[A] =
+    """
+    runAtomicStateIORef :: forall s r a. Member (Embed IO) r => IORef s -> Sem (AtomicState s ': r) a -> Sem r a
+    """
+    interpret(AtomicState, handler, m) where:
+        case def handler:
+            type(op: Change | AtomicGet) -> Sem[T.Any]
+            case(Change(func)) = embed(atomicModifyIORef(ref, func))
+            case(AtomicGet()) = embed(readIORef(ref))
+
+
+def runAtomicStateTVar[A](tvar: TVar[T.Any], m: Action[A]) -> Sem[A] =
+    """
+    runAtomicStateTVar :: Member (Embed IO) r => TVar s -> Sem (AtomicState s ': r) a -> Sem r a
+    """
+    interpret(AtomicState, handler, m) where:
+        case def handler:
+            type(op: Change | AtomicGet) -> Sem[T.Any]
+            # (stateTVar's functions have their results the other way around)
+            case(Change(func)) = embed(atomically(stateTVar(tvar, x => func(x)[::-1])))
+            case(AtomicGet()) = embed(readTVarIO(tvar))
+
+
+def atomicStateToIO[S, A](state: S, m: Action[A]) -> Sem[(S; A)] =
+    """
+    atomicStateToIO :: forall s r a. Member (Embed IO) r => s -> Sem (AtomicState s ': r) a -> Sem r (s, a)
+    """
+    embed(newIORef(state)).__bind__(ref => runAtomicStateIORef(ref, m).__bind__(
+        x => embed(readIORef(ref)).__fmap__(end => (end, x))
+    ))
+
+
+def atomicStateToState[A](m: Action[A]) -> Sem[A] =
+    """
+    atomicStateToState :: Member (State s) r => Sem (AtomicState s ': r) a -> Sem r a
+    """
+    interpret(AtomicState, _with_state, m)
+
+
+case def _with_state:
+    type(op: Change | AtomicGet) -> Sem[T.Any]
+    case(Change(func)) =
+        gets(func).__bind__(def ((state, x)) => put(state).__fmap__(const(x)))
+    case(AtomicGet()) = get
+
+
+def runAtomicStateViaState[S, A](state: S, m: Action[A]) -> Sem[(S; A)] =
+    """
+    runAtomicStateViaState :: s -> Sem (AtomicState s ': r) a -> Sem r (s, a)
+    """
+    runState(state, atomicStateToState(raiseUnder(AtomicState, State, m)))
+
+
+def evalAtomicStateViaState[A](state: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    evalAtomicStateViaState :: s -> Sem (AtomicState s ': r) a -> Sem r a
+    """
+    evalState(state, atomicStateToState(raiseUnder(AtomicState, State, m)))
+
+
+def execAtomicStateViaState[S](state: S, m: Action[T.Any]) -> Sem[S] =
+    """
+    execAtomicStateViaState :: s -> Sem (AtomicState s ': r) a -> Sem r s
+    """
+    execState(state, atomicStateToState(raiseUnder(AtomicState, State, m)))
+
+
+__all__ = [
+    "AtomicState",
+    "Change",
+    "AtomicGet",
+    "atomicState",
+    "atomicGet",
+    "atomicGets",
+    "atomicPut",
+    "atomicModify",
+    "runAtomicStateIORef",
+    "runAtomicStateTVar",
+    "atomicStateToIO",
+    "atomicStateToState",
+    "runAtomicStateViaState",
+    "evalAtomicStateViaState",
+    "execAtomicStateViaState",
+]

@@ -1,0 +1,58 @@
+"""
+System.Console.CmdArgs.Implicit.Type (from the cmdargs package).
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, nothing
+from prelude.System.Console.CmdArgs.Verbosity import Verbosity
+
+
+data CmdArgs[A](
+    cmdArgsValue: A,
+    cmdArgsHelp: Maybe[str] = nothing,
+    cmdArgsVersion: Maybe[str] = nothing,
+    cmdArgsVerbosity: Maybe[Verbosity] = nothing,
+    argsSeen: int = 0,
+):
+    """
+    data CmdArgs a = CmdArgs {
+        cmdArgsValue :: a
+      , cmdArgsHelp :: Maybe String    -- the help message, if --help is given
+      , cmdArgsVersion :: Maybe String -- and the version, for --version
+      , cmdArgsVerbosity :: Maybe Verbosity
+      }
+    -- (argsSeen is how many arguments that aren't flags there have been)
+    """
+
+    def __fmap__[B](self, func: A -> B) -> CmdArgs[B] =
+        CmdArgs(
+            func(self.cmdArgsValue),
+            self.cmdArgsHelp,
+            self.cmdArgsVersion,
+            self.cmdArgsVerbosity,
+            self.argsSeen,
+        )
+
+
+def cmdArgsHasValue(found: CmdArgs[T.Any]) -> bool =
+    """
+    cmdArgsHasValue :: CmdArgs a -> Bool
+    -- if it isn't a help message or a version
+    """
+    not found.cmdArgsHelp and not found.cmdArgsVersion
+
+
+def embed[A](x: A) -> CmdArgs[A] = CmdArgs(x)
+
+
+def reembed[A](x: CmdArgs[A]) -> (A; A -> CmdArgs[A]) =
+    (x.cmdArgsValue, y => x._replace(cmdArgsValue=y))
+
+
+__all__ = [
+    "CmdArgs",
+    "cmdArgsHasValue",
+    "embed",
+    "reembed",
+]

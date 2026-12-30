@@ -1,0 +1,276 @@
+"""
+Polysemy.Error (from the polysemy package): an effect for errors, which are
+values of any type.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, maybe, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Control.Exception import try_ as _try
+from prelude.Control.Exception import tryJust as _try_just
+from prelude.Polysemy.Final import (
+    bindS,
+    getInitialStateS,
+    interpretFinal,
+    runS,
+    withStrategicToFinal,
+)
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Sem,
+    Union,
+    asSem,
+    bindT,
+    embed,
+    fill,
+    forward,
+    getInitialStateT,
+    interpretH,
+    isFor,
+    past,
+    runT,
+    send,
+    stepping,
+    weave,
+)
+
+
+class Error[A](Effect[A]):
+    """
+    data Error e m a where
+        Throw :: e -> Error e m a
+        Catch :: forall e m a. m a -> (e -> m a) -> Error e m a
+    """
+
+
+data Throw(thrown: T.Any) from Error[T.Any]
+data Catch(action: Action[T.Any], handler: T.Any -> Action[T.Any]) from Error[T.Any]
+
+
+def throw(err: T.Any) -> Sem[T.Any] =
+    """
+    throw :: Member (Error e) r => e -> Sem r a
+    """
+    send(Throw(err))
+
+
+def \catch[A, B](m: Action[A], handler: T.Any -> Action[B]) -> Sem[A | B] =
+    """
+    catch :: Member (Error e) r => Sem r a -> (e -> Sem r a) -> Sem r a
+    """
+    send(Catch(m, handler))
+
+
+def fromEither[A](x: Either[T.Any, A]) -> Sem[A] =
+    """
+    fromEither :: Member (Error e) r => Either e a -> Sem r a
+    """
+    either(throw, Sem.__pure__, x)
+
+
+def fromEitherM(m: T.Any) -> Sem[T.Any] =
+    """
+    fromEitherM :: forall e m r a. (Member (Error e) r, Member (Embed m) r) => m (Either e a) -> Sem r a
+    """
+    embed(m).__bind__(fromEither)
+
+
+def fromException[A](io: IO[A], exc_type: T.Any = Exception) -> Sem[A] =
+    """
+    fromException :: forall e r a. (Exception e, Member (Error e) r, Member (Embed IO) r) => IO a -> Sem r a
+    -- throws any exception of a type (or of a tuple of them) as an error
+    """
+    fromExceptionVia(ident, io, exc_type)
+
+
+def fromExceptionVia[A](
+    func: T.Any -> T.Any,
+    io: IO[A],
+    exc_type: T.Any = Exception,
+) -> Sem[A] =
+    """
+    fromExceptionVia :: (Exception exc, Member (Error err) r, Member (Embed IO) r) => (exc -> err) -> IO a -> Sem r a
+    """
+    embed(_try(io, exc_type)).__bind__(either$(func ..> throw, Sem.__pure__))
+
+
+def fromExceptionSem[A](m: Action[A], exc_type: T.Any = Exception) -> Sem[A] =
+    """
+    fromExceptionSem :: forall e r a. (Exception e, Member (Error e) r, Member (Final IO) r) => Sem r a -> Sem r a
+    """
+    fromExceptionSemVia(ident, m, exc_type)
+
+
+def fromExceptionSemVia[A](
+    func: T.Any -> T.Any,
+    m: Action[A],
+    exc_type: T.Any = Exception,
+) -> Sem[A] =
+    """
+    fromExceptionSemVia :: (Exception exc, Member (Error err) r, Member (Final IO) r) => (exc -> err) -> Sem r a -> Sem r a
+    """
+    withStrategicToFinal(runS(m).__bind__(io => getInitialStateS.__fmap__(state => (
+        _try(io, exc_type)
+        |> fmap$(either$(e => fill(state, Left(e)), fmap$(Right)))
+    )))).__bind__(either$(func ..> throw, Sem.__pure__))
+
+
+def note[A](err: T.Any, x: Maybe[A]) -> Sem[A] =
+    """
+    note :: Member (Error e) r => e -> Maybe a -> Sem r a
+    """
+    maybe(throw(err), Sem.__pure__, x)
+
+
+def try_[A](m: Action[A]) -> Sem[Either[T.Any, A]] =
+    """
+    try :: Member (Error e) r => Sem r a -> Sem r (Either e a)
+    """
+    catch(asSem(m).__fmap__(Right), e => Sem.__pure__(Left(e)))
+
+
+def tryJust[A, B](pred: T.Any -> Maybe[B], m: Action[A]) -> Sem[Either[B, A]] =
+    """
+    tryJust :: Member (Error e) r => (e -> Maybe b) -> Sem r a -> Sem r (Either b a)
+    """
+    try_(m).__bind__(either$(
+        e => maybe(throw(e), Left ..> Sem.__pure__, pred(e)),
+        Right ..> Sem.__pure__,
+    ))
+
+
+def catchJust[A, B](
+    pred: T.Any -> Maybe[T.Any],
+    m: Action[A],
+    handler: T.Any -> Action[B],
+) -> Sem[A | B] =
+    """
+    catchJust :: Member (Error e) r => (e -> Maybe b) -> Sem r a -> (b -> Sem r a) -> Sem r a
+    """
+    catch(m, e => maybe(throw(e), handler, pred(e)))
+
+
+def runError[A](m: Action[A]) -> Sem[Either[T.Any, A]] =
+    """
+    runError :: Sem (Error e ': r) a -> Sem r (Either e a)
+    """
+    stepping(x => Sem.__pure__(Right(x)), step, m) where:
+        def step(op: Union, rest: T.Any -> Sem[T.Any]) -> Sem[T.Any]:
+            goes_on = either$(e => Sem.__pure__(Left(e)), rest ..> runError)
+            if not isFor(Error, op):
+                return forward(weave(
+                    Right(()),
+                    either$(e => Sem.__pure__(Left(e)), runError),
+                    either$(const(nothing), Just),
+                    past(Error, op),
+                )).__bind__(goes_on)
+            weaving = op.weaving
+            operation: Throw | Catch = weaving.weaveEffect
+
+            def inside(action: Action[T.Any]) -> Sem[T.Any] =
+                runError(weaving.weaveDistrib(fill(weaving.weaveState, action)))
+
+            finished = goes_on <.. fmap$(weaving.weaveResult)
+            match operation:
+                case Throw(err):
+                    return Sem.__pure__(Left(err))
+                case Catch(action, handler):
+                    return inside(action).__bind__(either$(
+                        e => inside(handler(e)).__bind__(finished),
+                        Right ..> finished,
+                    ))
+
+
+def mapError[A](func: T.Any -> T.Any, m: Action[A]) -> Sem[A] =
+    """
+    mapError :: forall e1 e2 r a. Member (Error e2) r => (e1 -> e2) -> Sem (Error e1 ': r) a -> Sem r a
+    """
+    interpretH(Error, handler, m) where:
+        case def handler:
+            type(op: Throw | Catch) -> Sem[T.Any]
+            case(Throw(err)) = throw(func(err))
+            case(Catch(action, on_error)) =
+                runT(action).__bind__(first => bindT(on_error).__bind__(second => (
+                    runError(first).__bind__(either$(
+                        e => getInitialStateT
+                        .__bind__(state => runError(second(fill(state, e))))
+                        .__bind__(either$(func ..> throw, Sem.__pure__)),
+                        Sem.__pure__,
+                    ))
+                )))
+
+
+class _Thrown(Exception):
+    """An error from inside an errorToIOFinal, on its way out of it."""
+
+    def __init__(self, uid: object, err: T.Any) -> None:
+        super().__init__(
+            "errorToIOFinal: Escaped opaque exception. This should only happen if the "
+            + "computation that threw the exception was somehow invoked outside of the "
+            + "argument of errorToIOFinal; for example, if you async_ an exceptional "
+            + "computation inside of the argument provided to errorToIOFinal, and then "
+            + f"await_ it outside of that argument. The error was: {err!r}"
+        )
+        self.uid = uid  # NOQA (an exception's own fields)
+        self.err = err  # NOQA (an exception's own fields)
+
+
+def _catching(uid: object, io: IO[T.Any], handler: T.Any -> IO[T.Any]) -> IO[T.Any] =
+    _try_just(caught, io).__bind__(either$(handler, IO.__pure__)) where:
+        caught = (e) => (
+            Just(e.err) if e `isinstance` _Thrown and e.uid is uid else nothing
+        )
+
+
+def errorToIOFinal[A](m: Action[A]) -> Sem[Either[T.Any, A]] =
+    """
+    errorToIOFinal :: forall e r a. Member (Final IO) r => Sem (Error e ': r) a -> Sem r (Either e a)
+    -- throws errors as exceptions in IO, so that interpreters in IO, such as
+    --  asyncToIOFinal, see them, and state that's kept there outlives them
+    """
+    withStrategicToFinal(bindS(uid => _as_exceptions(uid, m)).__bind__(func => (
+        getInitialStateS.__fmap__(state => IO(object).__bind__(uid => _catching(
+            uid,
+            fmap(fmap$(Right), func(fill(state, uid))),
+            err => IO.__pure__(fill(state, Left(err))),
+        )))
+    )))
+
+
+def _as_exceptions[A](uid: object, m: Action[A]) -> Sem[A] =
+    interpretFinal(Error, handler, m) where:
+        case def handler:
+            type(op: Throw | Catch) -> Sem[T.Any]
+            case(Throw(err)) = Sem.__pure__(throwIO(_Thrown(uid, err)))
+            case(Catch(action, on_error)) =
+                runS(action).__bind__(io => bindS(on_error).__bind__(func => (
+                    getInitialStateS.__fmap__(
+                        state => _catching(uid, io, err => func(fill(state, err)))
+                    )
+                )))
+
+
+__all__ = [
+    "Error",
+    "Throw",
+    "Catch",
+    "throw",
+    "catch",
+    "fromEither",
+    "fromEitherM",
+    "fromException",
+    "fromExceptionVia",
+    "fromExceptionSem",
+    "fromExceptionSemVia",
+    "note",
+    "try_",
+    "tryJust",
+    "catchJust",
+    "runError",
+    "mapError",
+    "errorToIOFinal",
+]

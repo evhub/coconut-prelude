@@ -1,0 +1,160 @@
+"""
+System.Console.CmdArgs.Explicit.Help (from the cmdargs package): the help
+message of a mode.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Bounded, Enum, Eq, Ord, Read, deriving
+from prelude.Data.Maybe import maybeToList
+from prelude.System.Console.CmdArgs.Explicit.Complete import completeBash, completeZsh
+from prelude.System.Console.CmdArgs.Explicit.Type import (
+    Flag,
+    FlagNone,
+    FlagOpt,
+    FlagOptRare,
+    FlagReq,
+    Group,
+    Mode,
+    modeFlags,
+    modeModes,
+)
+from prelude.System.Console.CmdArgs.Text import Cols, Line, Text
+
+
+@deriving(Eq, Ord, Enum, Bounded, Read)
+union HelpFormat:
+    """
+    data HelpFormat
+        = HelpFormatDefault -- all of the modes, if there isn't too much to say
+        | HelpFormatOne     -- only the first mode
+        | HelpFormatAll     -- all of the modes
+        | HelpFormatBash    -- a script for bash's completion
+        | HelpFormatZsh     -- and for zsh's
+    """
+
+    data HelpFormatDefault()
+    data HelpFormatOne()
+    data HelpFormatAll()
+    data HelpFormatBash()
+    data HelpFormatZsh()
+
+
+def helpText(before: str[], shape: HelpFormat, mode: Mode[T.Any]) -> Text[] =
+    """
+    helpText :: [String] -> HelpFormat -> Mode a -> [Text]
+    -- a mode's help message, after some lines
+    """
+    match shape:
+        case HelpFormatDefault() = [*start, *helpTextDefault(mode)]
+        case HelpFormatOne() = [*start, *_one(mode)]
+        case HelpFormatAll() = [*start, *_all(mode)]
+        case HelpFormatBash() = [*map(Line, completeBash(program))]
+        case HelpFormatZsh() = [*map(Line, completeZsh(program))]
+    where:
+        start = [*map(Line, before), *([Line("")] if before else [])]
+        program = [*mode.modeNames, "unknown"][0]
+
+
+def helpTextDefault(mode: Mode[T.Any]) -> Text[] =
+    """What a mode shows, which is about all of the modes in it if they fit in 40 lines."""
+    everything if len(everything) <= 40 else _one(mode) where:
+        everything = _all(mode)
+
+
+def _all(mode: Mode[T.Any]) -> Text[] =
+    [
+        *before,
+        *after,
+        *(
+            line
+            for inner in modeModes(mode)
+            for line in [Line(""), *_all(inner._replace(
+                modeNames=[
+                    " ".join([*mode.modeNames[:1], name]) for name in inner.modeNames
+                ]
+            ))]
+        ),
+    ] where:
+        before, after = _parts(mode)
+
+
+def _one(mode: Mode[T.Any]) -> Text[] =
+    [*before, *_spaced(commands), *after] where:
+        before, after = _parts(mode)
+        inside = mode.modeGroupModes
+        commands = [
+            *([Line("Commands:")] if inside.groupUnnamed else []),
+            *_group(m => [_columns("".join(m.modeNames[:1]), " " + m.modeHelp)], inside),
+        ]
+
+
+def _parts(mode: Mode[T.Any]) -> (Text[]; Text[]) =
+    """How to run a mode, and its flags."""
+    (
+        [
+            Line(" ".join([
+                *mode.modeNames[:1],
+                *(["[COMMAND] ..."] if inside.groupUnnamed or inside.groupNamed else []),
+                *(["[OPTIONS]"] if modeFlags(mode) else []),
+                *(arg.argType for arg in (*first, *maybeToList(rest))),
+            ])),
+            *([Line(f"  {mode.modeHelp}")] if mode.modeHelp else []),
+        ],
+        [
+            *_spaced([
+                *([Line("Flags:")] if flags.groupUnnamed and flags.groupNamed else []),
+                *_group(helpFlag, flags),
+            ]),
+            *_spaced([*map(Line, mode.modeHelpSuffix)]),
+        ],
+    ) where:
+        inside, flags = mode.modeGroupModes, mode.modeGroupFlags
+        first, rest = mode.modeArgs
+
+
+def _group[A](shown: A -> Text[], group: Group[A]) -> Text[] =
+    [
+        *flatten(map(shown, group.groupUnnamed)),
+        *(
+            line
+            for name, xs in group.groupNamed
+            for line in [Line(f"{name}:"), *flatten(map(shown, xs))]
+        ),
+    ]
+
+
+def helpFlag(flag: Flag[T.Any]) -> Text[] =
+    """A flag's line."""
+    [_columns(
+        " ".join(f"-{name}" for name in (short if long else valued(short))),
+        " ".join(f"--{name}" for name in valued(long)),
+        " " + flag.flagHelp,
+    )] where:
+        short = [name for name in flag.flagNames if len(name) == 1]
+        long = [name for name in flag.flagNames if len(name) != 1]
+        kind = flag.flagType or "ITEM"
+        value = match flag.flagInfo:
+            case FlagReq() = f"={kind}"
+            case FlagOpt(_) = f"[={kind}]"
+            case FlagOptRare(_) | FlagNone() = ""
+        valued = (names) => [names[0] + value, *names[1:]] if names else []
+
+
+def _columns(first: str, *rest: str) -> Text = Cols([f"  {first}", *map((" "+.), rest)])
+
+
+def _spaced(text: Text[]) -> Text[] = [Line(""), *text] if text else []
+
+
+__all__ = [
+    "HelpFormat",
+    "HelpFormatDefault",
+    "HelpFormatOne",
+    "HelpFormatAll",
+    "HelpFormatBash",
+    "HelpFormatZsh",
+    "helpText",
+    "helpTextDefault",
+    "helpFlag",
+]

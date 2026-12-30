@@ -1,0 +1,80 @@
+"""
+Polysemy.Tagged (from the polysemy package): effects with a name, so that a
+program can have more than one of the same kind:
+
+    m = tag("total", State, modify(. + 1)) `seqM` tag("log", State, modify(.append("x")))
+
+    m |> untag$("total", State) |> runState$(0) |> untag$("log", State) |> ...
+"""
+
+import typing as T
+
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Key,
+    Sem,
+    hoistSem,
+    isFor,
+    keyOf,
+    raised,
+    rekeyed,
+)
+
+
+data Tagged(label: T.Any, operation: Effect[T.Any]) from Effect[T.Any]:
+    """
+    newtype Tagged k e m a where
+      Tagged :: forall k e m a. e m a -> Tagged k e m a
+    -- one operation of a tagged effect
+    """
+
+    def __operation__(self) -> (Key; T.Any) =
+        key, operation = self.operation.__operation__()
+        ((self.label, key), operation)
+
+
+def tag[A](label: T.Any, effect: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    tag :: forall k e r a. Member (Tagged k e) r => Sem (e ': r) a -> Sem r a
+    -- does m's operations of an effect with the one that has a label
+    """
+    hoistSem(rekeyed$(keyOf(effect), (label, keyOf(effect))), m)
+
+
+def tagged[A](label: T.Any, effect: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    tagged :: forall k e r a. Sem (e ': r) a -> Sem (Tagged k e ': r) a
+    -- like tag, but for one that isn't there yet
+    """
+    _renamed(keyOf(effect), (label, keyOf(effect)), m)
+
+
+def untag[A](label: T.Any, effect: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    untag :: forall k e r a. Sem (Tagged k e ': r) a -> Sem (e ': r) a
+    -- removes the label, so that the effect's usual interpreters can be used
+    """
+    _renamed((label, keyOf(effect)), keyOf(effect), m)
+
+
+def retag[A](old: T.Any, new: T.Any, effect: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    retag :: forall k1 k2 e r a. Member (Tagged k2 e) r => Sem (Tagged k1 e ': r) a -> Sem r a
+    """
+    hoistSem(rekeyed$((old, keyOf(effect)), (new, keyOf(effect))), m)
+
+
+def _renamed[A](old: Key, new: Key, m: Action[A]) -> Sem[A] =
+    hoistSem(op => (
+        op._replace(key=new) if isFor(old, op) else raised([new], rekeyed(old, new, op))
+    ), m)
+
+
+__all__ = [
+    "Tagged",
+    "tag",
+    "tagged",
+    "untag",
+    "retag",
+]

@@ -1,0 +1,20 @@
+"""
+Polysemy.IO (from the polysemy package).
+"""
+
+from prelude.base.classes import liftIO
+from prelude.Polysemy.Embed import runEmbedded
+from prelude.Polysemy.Internal import Action, Sem
+
+
+def embedToMonadIO[A](m: Action[A]) -> Sem[A] =
+    """
+    embedToMonadIO :: forall m r a. (MonadIO m, Member (Embed m) r) => Sem (Embed IO ': r) a -> Sem r a
+    -- lifts IO actions into a monad that has them
+    """
+    runEmbedded(liftIO, m)
+
+
+__all__ = [
+    "embedToMonadIO",
+]

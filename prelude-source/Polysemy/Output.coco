@@ -1,0 +1,172 @@
+"""
+Polysemy.Output (from the polysemy package): an effect for giving values to
+something, one at a time.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty, pure
+from prelude.base.foldable import foldr
+from prelude.base.types import Unit
+from prelude.Control.Monad.STM import atomically
+from prelude.Control.Concurrent.STM import TVar, modifyTVar
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Sem,
+    embed,
+    interpret,
+    send,
+    stateful,
+)
+
+
+data Output(value: T.Any) from Effect[Unit]:
+    """
+    data Output o m a where
+        Output :: o -> Output o m ()
+    """
+
+
+def output(value: T.Any) -> Sem[Unit] =
+    """
+    output :: Member (Output o) r => o -> Sem r ()
+    """
+    send(Output(value))
+
+
+def runOutputList[A](m: Action[A]) -> Sem[(T.Any[]; A)] =
+    """
+    runOutputList :: forall o r a. Sem (Output o ': r) a -> Sem r ([o], a)
+    """
+    # (the values are kept as (last, (the one before it, … None)))
+    stateful(
+        Output, (op, before) => Sem.__pure__(((op.value, before), ())), None, m
+    ).__fmap__(def ((values, x)) => ([*unfold(ident, values)][::-1], x))
+
+
+def runOutputMonoid[A](func: T.Any -> T.Any, m: Action[A]) -> Sem[(T.Any; A)] =
+    """
+    runOutputMonoid :: forall o m r a. Monoid m => (o -> m) -> Sem (Output o ': r) a -> Sem r (m, a)
+    """
+    stateful(
+        Output,
+        (op, before) => Sem.__pure__((mappend(before, func(op.value)), ())),
+        mempty,
+        m,
+    )
+
+
+def runOutputMonoidAssocR[A](func: T.Any -> T.Any, m: Action[A]) -> Sem[(T.Any; A)] =
+    """
+    runOutputMonoidAssocR :: forall o m r a. Monoid m => (o -> m) -> Sem (Output o ': r) a -> Sem r (m, a)
+    -- puts the monoid's values together from the right, which is faster for
+    --  some of them
+    """
+    runOutputList(m).__fmap__(def ((values, x)) => (_from_right(func, values), x))
+
+
+def _from_right(func: T.Any -> T.Any, values: T.Any[]) -> T.Any =
+    foldr((x, rest) => mappend(func(x), rest), mempty, values)
+
+
+def runOutputMonoidIORef[A](
+    ref: IORef[T.Any],
+    func: T.Any -> T.Any,
+    m: Action[A],
+) -> Sem[A] =
+    """
+    runOutputMonoidIORef :: forall o m r a. (Monoid m, Member (Embed IO) r) => IORef m -> (o -> m) -> Sem (Output o ': r) a -> Sem r a
+    """
+    interpret(
+        Output,
+        op => embed(atomicModifyIORef(ref, x => (mappend(x, func(op.value)), ()))),
+        m,
+    )
+
+
+def runOutputMonoidTVar[A](
+    tvar: TVar[T.Any],
+    func: T.Any -> T.Any,
+    m: Action[A],
+) -> Sem[A] =
+    """
+    runOutputMonoidTVar :: forall o m r a. (Monoid m, Member (Embed IO) r) => TVar m -> (o -> m) -> Sem (Output o ': r) a -> Sem r a
+    """
+    interpret(
+        Output,
+        op => embed(atomically(modifyTVar(tvar, x => mappend(x, func(op.value))))),
+        m,
+    )
+
+
+def outputToIOMonoid[A](func: T.Any -> T.Any, m: Action[A]) -> Sem[(T.Any; A)] =
+    """
+    outputToIOMonoid :: forall o m r a. (Monoid m, Member (Embed IO) r) => (o -> m) -> Sem (Output o ': r) a -> Sem r (m, a)
+    -- like runOutputMonoid, but nothing undoes what has been output
+    """
+    embed(newIORef(mempty)).__bind__(ref => runOutputMonoidIORef(ref, func, m).__bind__(
+        x => embed(readIORef(ref)).__fmap__(end => (end, x))
+    ))
+
+
+def outputToIOMonoidAssocR[A](func: T.Any -> T.Any, m: Action[A]) -> Sem[(T.Any; A)] =
+    """
+    outputToIOMonoidAssocR :: forall o m r a. (Monoid m, Member (Embed IO) r) => (o -> m) -> Sem (Output o ': r) a -> Sem r (m, a)
+    """
+    outputToIOMonoid(x => [x], m).__fmap__(
+        def ((values, x)) => (_from_right(func, [*mappend([], values)]), x)
+    )
+
+
+def ignoreOutput[A](m: Action[A]) -> Sem[A] =
+    """
+    ignoreOutput :: Sem (Output o ': r) a -> Sem r a
+    """
+    interpret(Output, _ => pure(()), m)
+
+
+def runOutputBatched[A](size: int, m: Action[A]) -> Sem[A] =
+    """
+    runOutputBatched :: forall o r a. Member (Output [o]) r => Int -> Sem (Output o ': r) a -> Sem r a
+    -- outputs lists of this many values at a time (or nothing, for 0)
+    """
+    ignoreOutput(m) if size == 0 else (
+        stateful(Output, batching, [], m).__bind__(
+            def ((values, x)) => (
+                output(values) if values else Sem.__pure__(())
+            ).__fmap__(const(x))
+        )
+    ) where:
+        def batching(op: Output, before: T.Any[]) -> Sem[(T.Any[]; Unit)]:
+            values = [*before, op.value]
+            return (
+                Sem.__pure__((values, ()))
+                if len(values) < size
+                else output(values).__fmap__(const(([], ())))
+            )
+
+
+def runOutputSem[A](func: T.Any -> Action[Unit], m: Action[A]) -> Sem[A] =
+    """
+    runOutputSem :: forall o r a. (o -> Sem r ()) -> Sem (Output o ': r) a -> Sem r a
+    -- does an action with each output
+    """
+    interpret(Output, op => func(op.value), m)
+
+
+__all__ = [
+    "Output",
+    "output",
+    "runOutputList",
+    "runOutputMonoid",
+    "runOutputMonoidAssocR",
+    "runOutputMonoidIORef",
+    "runOutputMonoidTVar",
+    "outputToIOMonoid",
+    "outputToIOMonoidAssocR",
+    "ignoreOutput",
+    "runOutputBatched",
+    "runOutputSem",
+]

@@ -1,0 +1,393 @@
+"""
+System.Console.CmdArgs.Explicit.Type (from the cmdargs package): what a
+command line can have on it.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.deriving import Eq, Ord, deriving
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+
+type Name = str
+type Help = str
+type FlagHelp = str
+
+#: Update a = String -> a -> Either String a -- what a flag or argument does
+type Update[A] = (str, A) -> Either[str, A]
+
+
+def parseBool(s: str) -> Maybe[bool] =
+    """
+    parseBool :: String -> Maybe Bool
+    """
+    Just(True) if word in ("true", "yes", "on", "enabled", "1") else (
+        Just(False) if word in ("false", "no", "off", "disabled", "0") else nothing
+    ) where:
+        word = s.lower()
+
+
+data Group[A](
+    groupUnnamed: A[] = (),
+    groupHidden: A[] = (),
+    groupNamed: (str; A[])[] = (),
+):
+    """
+    data Group a = Group {
+        groupUnnamed :: [a] -- normal items
+      , groupHidden :: [a]  -- ones that aren't in the help message
+      , groupNamed :: [(Help, [a])]
+      }
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Group[B] =
+        Group(
+            [*map(func, self.groupUnnamed)],
+            [*map(func, self.groupHidden)],
+            [(name, [*map(func, xs)]) for name, xs in self.groupNamed],
+        )
+
+    @staticmethod
+    def __mempty__() -> Group[T.Any] = Group()
+
+    def __mappend__(self, other: Group[A]) -> Group[A] =
+        Group(
+            [*self.groupUnnamed, *other.groupUnnamed],
+            [*self.groupHidden, *other.groupHidden],
+            [*self.groupNamed, *other.groupNamed],
+        )
+
+
+def fromGroup[A](group: Group[A]) -> A[] =
+    """
+    fromGroup :: Group a -> [a]
+    """
+    [
+        *group.groupUnnamed,
+        *group.groupHidden,
+        *(x for _, xs in group.groupNamed for x in xs),
+    ]
+
+
+def toGroup[A](xs: A[]) -> Group[A] =
+    """
+    toGroup :: [a] -> Group a
+    """
+    Group(xs)
+
+
+@deriving(Eq, Ord)
+union FlagInfo:
+    """
+    data FlagInfo
+        = FlagReq            -- a required value
+        | FlagOpt String     -- an optional one, and what it is if it isn't given
+        | FlagOptRare String -- one that needs an = before it
+        | FlagNone           -- no value
+    """
+
+    data FlagReq()
+    data FlagOpt(default: str)
+    data FlagOptRare(default: str)
+    data FlagNone()
+
+
+case def fromFlagOpt:
+    """
+    fromFlagOpt :: FlagInfo -> String
+    """
+    type(info: FlagInfo) -> str
+    case(FlagOpt(x)) = x
+    case(FlagOptRare(x)) = x
+    case(info):
+        raise ValueError(f"fromFlagOpt: {info}")
+
+
+data Flag[A](
+    flagNames: str[],
+    flagInfo: FlagInfo,
+    flagValue: Update[A],
+    flagType: str,
+    flagHelp: str,
+):
+    """
+    data Flag a = Flag {
+        flagNames :: [Name]
+      , flagInfo :: FlagInfo
+      , flagValue :: Update a
+      , flagType :: FlagHelp -- what the value is, such as FILE, DIR, or EXT
+      , flagHelp :: Help
+      }
+    """
+
+    def __show__(self) -> str = _shown([helpFlag(self)]) where:
+        from prelude.System.Console.CmdArgs.Explicit.Help import helpFlag
+
+
+data Arg[A](argValue: Update[A], argType: str, argRequire: bool):
+    """
+    data Arg a = Arg {
+        argValue :: Update a
+      , argType :: FlagHelp
+      , argRequire :: Bool -- if there has to be at least one of these
+      }
+    """
+
+    def __show__(self) -> str = self.argType
+
+
+data Mode[A](
+    modeGroupModes: Group[Mode[A]],
+    modeNames: str[],
+    modeValue: A,
+    modeCheck: A -> Either[str, A],
+    modeReform: A -> Maybe[str[]],
+    modeExpandAt: bool,
+    modeHelp: str,
+    modeHelpSuffix: str[],
+    modeArgs: (Arg[A][]; Maybe[Arg[A]]),
+    modeGroupFlags: Group[Flag[A]],
+):
+    """
+    data Mode a = Mode {
+        modeGroupModes :: Group (Mode a)    -- the modes inside this one
+      , modeNames :: [Name]                 -- the program's name, for the outermost one
+      , modeValue :: a                      -- the value to start with
+      , modeCheck :: a -> Either String a   -- checks it once there are no more flags
+      , modeReform :: a -> Maybe [String]   -- a value's arguments, if they can be found
+      , modeExpandAt :: Bool                -- if @file has a file's arguments
+      , modeHelp :: Help
+      , modeHelpSuffix :: [String]          -- more help, after the flags
+      , modeArgs :: ([Arg a], Maybe (Arg a)) -- arguments with no names, and one for any more
+      , modeGroupFlags :: Group (Flag a)
+      }
+    """
+
+    def __show__(self) -> str = _shown(helpTextDefault(self)) where:
+        from prelude.System.Console.CmdArgs.Explicit.Help import helpTextDefault
+
+
+def _shown(text: T.Any) -> str =
+    from prelude.System.Console.CmdArgs.Text import defaultWrap, showText
+    showText(defaultWrap, text)
+
+
+def modeModes[A](mode: Mode[A]) -> Mode[A][] =
+    """
+    modeModes :: Mode a -> [Mode a]
+    """
+    fromGroup(mode.modeGroupModes)
+
+
+def modeFlags[A](mode: Mode[A]) -> Flag[A][] =
+    """
+    modeFlags :: Mode a -> [Flag a]
+    """
+    fromGroup(mode.modeGroupFlags)
+
+
+def checkMode(mode: Mode[T.Any]) -> Maybe[str] =
+    """
+    checkMode :: Mode a -> Maybe String
+    -- what's wrong with a mode, such as two flags with the same name
+    """
+    (
+        *_name_problems("modes", [name for m in modes for name in m.modeNames]),
+        *(problem for m in modes for problem in checkMode(m)),
+        *_group_problems(mode.modeGroupModes),
+        *_group_problems(mode.modeGroupFlags),
+        *_name_problems(
+            "flag names", [name for f in modeFlags(mode) for name in f.flagNames]
+        ),
+    ) |> (problems => Just(problems[0]) if problems else nothing) where:
+        modes = modeModes(mode)
+
+
+def _group_problems(group: Group[T.Any]) -> str[] =
+    [
+        *(
+            ["Empty group name"]
+            if any(name == "" for name, _ in group.groupNamed)
+            else []
+        ),
+        *(["Empty group contents"] if any(not xs for _, xs in group.groupNamed) else []),
+    ]
+
+
+def _name_problems(what: str, names: str[]) -> str[] =
+    [
+        *(["Empty names"] if "" in names else []),
+        *(
+            f"Sanity check failed, multiple {what}: {' '.join(quoted(n) for n in names if n == name)}"
+            for name in repeated[:1]
+        ),
+    ] where:
+        from prelude.base.show import show as quoted
+        repeated = [name for i, name in enumerate(names) if name in names[:i]]
+
+
+def remap[A, B](
+    embed: A -> B,
+    extract: B -> (A; A -> B),
+    x: T.Any,
+) -> T.Any =
+    """
+    remap :: Remap m => (a -> b) -> (b -> (a, a -> b)) -> m a -> m b
+    -- changes the type of a Mode, Flag, or Arg's value, given how to embed one,
+    --  and how to get it out and put another in
+    """
+    _remap(x, embed, extract)
+
+
+case def _remap:
+    type(
+        x: Mode[T.Any] | Flag[T.Any] | Arg[T.Any],
+        embed: T.Any,
+        extract: T.Any,
+    ) -> T.Any
+    case(mode `isinstance` Mode, embed, extract) =
+        mode._replace(
+            modeGroupModes=mode.modeGroupModes.__fmap__(again),
+            modeValue=embed(mode.modeValue),
+            modeCheck=_remap_update(extract, (_, value) => mode.modeCheck(value))$(""),
+            modeReform=value => mode.modeReform(extract(value)[0]),
+            modeArgs=([*map(again, first)], fmap(again, rest)),
+            modeGroupFlags=mode.modeGroupFlags.__fmap__(again),
+        ) where:
+            again = _remap$(?, embed, extract)
+            first, rest = mode.modeArgs
+    case(flag `isinstance` Flag, _, extract) =
+        flag._replace(flagValue=_remap_update(extract, flag.flagValue))
+    case(arg `isinstance` Arg, _, extract) =
+        arg._replace(argValue=_remap_update(extract, arg.argValue))
+
+
+def _remap_update(extract: T.Any, update: T.Any) -> T.Any =
+    def updated(s: str, value: T.Any) -> T.Any:
+        inner, back = extract(value)
+        return fmap(back, update(s, inner))
+
+    updated
+
+
+def remap2[A, B](embed: A -> B, extract: B -> A, x: T.Any) -> T.Any =
+    """
+    remap2 :: Remap m => (a -> b) -> (b -> a) -> m a -> m b
+    """
+    remap(embed, value => (extract(value), embed), x)
+
+
+def modeEmpty[A](value: A) -> Mode[A] =
+    """
+    modeEmpty :: a -> Mode a
+    -- a mode with nothing in it, to change with _replace
+    """
+    Mode(Group(), [], value, Right, _ => nothing, True, "", [], ([], nothing), Group())
+
+
+def mode[A](name: str, value: A, help_: str, arg: Arg[A], flags: Flag[A][]) -> Mode[A] =
+    """
+    mode :: Name -> a -> Help -> Arg a -> [Flag a] -> Mode a
+    -- a program with flags, and any number of other arguments
+    """
+    modeEmpty(value)._replace(
+        modeNames=[name],
+        modeHelp=help_,
+        modeArgs=([], Just(arg)),
+        modeGroupFlags=toGroup(flags),
+    )
+
+
+def modes[A](name: str, value: A, help_: str, inside: Mode[A][]) -> Mode[A] =
+    """
+    modes :: String -> a -> Help -> [Mode a] -> Mode a
+    -- a program with commands
+    """
+    modeEmpty(value)._replace(
+        modeNames=[name], modeHelp=help_, modeGroupModes=toGroup(inside)
+    )
+
+
+def flagNone[A](names: str[], func: A -> A, help_: str) -> Flag[A] =
+    """
+    flagNone :: [Name] -> (a -> a) -> Help -> Flag a
+    -- a flag with no value
+    """
+    Flag(names, FlagNone(), (_, x) => Right(func(x)), "", help_)
+
+
+def flagOpt[A](
+    default: str,
+    names: str[],
+    update: Update[A],
+    kind: str,
+    help_: str,
+) -> Flag[A] =
+    """
+    flagOpt :: String -> [Name] -> Update a -> FlagHelp -> Help -> Flag a
+    -- a flag whose value is optional
+    """
+    Flag(names, FlagOpt(default), update, kind, help_)
+
+
+def flagReq[A](names: str[], update: Update[A], kind: str, help_: str) -> Flag[A] =
+    """
+    flagReq :: [Name] -> Update a -> FlagHelp -> Help -> Flag a
+    -- a flag that has to have a value
+    """
+    Flag(names, FlagReq(), update, kind, help_)
+
+
+def flagArg[A](update: Update[A], kind: str) -> Arg[A] =
+    """
+    flagArg :: Update a -> FlagHelp -> Arg a
+    """
+    Arg(update, kind, False)
+
+
+def flagBool[A](names: str[], func: (bool, A) -> A, help_: str) -> Flag[A] =
+    """
+    flagBool :: [Name] -> (Bool -> a -> a) -> Help -> Flag a
+    -- a flag that's turned on by itself, or off with =false
+    """
+    Flag(names, FlagOptRare(""), update, "", help_) where:
+        def update(s: str, x: A) -> Either[str, A]:
+            match Just(True) if s == "" else parseBool(s):
+                case Just(on):
+                    return Right(func(on, x))
+                case Nothing():
+                    return Left("expected boolean value (true/false)")
+
+
+__all__ = [
+    "Name",
+    "Help",
+    "FlagHelp",
+    "Update",
+    "parseBool",
+    "Group",
+    "fromGroup",
+    "toGroup",
+    "FlagInfo",
+    "FlagReq",
+    "FlagOpt",
+    "FlagOptRare",
+    "FlagNone",
+    "fromFlagOpt",
+    "Flag",
+    "Arg",
+    "Mode",
+    "modeModes",
+    "modeFlags",
+    "checkMode",
+    "remap",
+    "remap2",
+    "modeEmpty",
+    "mode",
+    "modes",
+    "flagNone",
+    "flagOpt",
+    "flagReq",
+    "flagArg",
+    "flagBool",
+]

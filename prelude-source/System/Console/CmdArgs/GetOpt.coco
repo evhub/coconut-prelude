@@ -1,0 +1,111 @@
+"""
+System.Console.CmdArgs.GetOpt (from the cmdargs package): the options of
+System.Console.GetOpt, parsed by CmdArgs.
+"""
+
+from prelude.base.types import Either, Just, Left, Right, nothing
+from prelude.Data.List import lines, unlines
+from prelude.base.show import show
+from prelude.System.Console.CmdArgs.Explicit.Process import process
+from prelude.System.Console.CmdArgs.Explicit.Type import (
+    Flag,
+    Mode,
+    flagArg,
+    flagNone,
+    flagOpt,
+    flagReq,
+    mode,
+)
+from prelude.System.Console.GetOpt import (
+    ArgDescr,
+    ArgOrder,
+    NoArg,
+    OptArg,
+    Option,
+    Permute,
+    ReqArg,
+)
+
+type _Found[A] = (A[]; str[])
+
+
+def usageInfo[A](header: str, options: Option[A][]) -> str =
+    """
+    usageInfo :: String -> [OptDescr a] -> String
+    """
+    unlines([header, *lines(show(convert("", options)))[2:]])
+
+
+def getOpt[A](
+    order: ArgOrder[A],
+    options: Option[A][],
+    args: str[],
+) -> (A[]; str[]; str[]) =
+    """
+    getOpt :: ArgOrder a -> [OptDescr a] -> [String] -> ([a], [String], [String])
+    -- (flags and other arguments can always be in any order: Permute)
+    """
+    match process(convert("", options), args):
+        case Left(message) = ([], [], [message])
+        case Right((flags, others)) = (flags, others, [])
+
+
+def getOpt_[A](
+    order: ArgOrder[A],
+    options: Option[A][],
+    args: str[],
+) -> (A[]; str[]; str[]; str[]) =
+    """
+    getOpt' :: ArgOrder a -> [OptDescr a] -> [String] -> ([a], [String], [String], [String])
+    """
+    (flags, others, [], errors) where:
+        flags, others, errors = getOpt(order, options, args)
+
+
+def convert[A](help_: str, options: Option[A][]) -> Mode[_Found[A]] =
+    """
+    convert :: String -> [OptDescr a] -> Mode ([a], [String])
+    -- given the program's description
+    """
+    mode(
+        "program", ([], []), help_, flagArg(other, "ARG"), [*map(_converted, options)]
+    ) where:
+        def other(s: str, found: _Found[A]) -> Either[str, _Found[A]]:
+            flags, others = found
+            return Right((flags, [*others, s]))
+
+
+def _converted[A](option: Option[A]) -> Flag[_Found[A]] =
+    match option.argDescr:
+        case NoArg(x) = flagNone(names, found => added(found, x), about)
+        case ReqArg(func, kind) =
+            flagReq(names, (s, found) => Right(added(found, func(s))), kind, about)
+        case OptArg(func, kind) = flagOpt(
+            "",
+            names,
+            (s, found) => Right(added(found, func(Just(s) if s else nothing))),
+            kind,
+            about,
+        )
+    where:
+        names = [*option.short, *option.long]
+        about = option.description
+
+        def added(found: _Found[A], x: A) -> _Found[A]:
+            flags, others = found
+            return ([*flags, x], others)
+
+
+__all__ = [
+    "convert",
+    "getOpt",
+    "getOpt_",
+    "usageInfo",
+    "ArgOrder",
+    "Permute",
+    "Option",
+    "ArgDescr",
+    "NoArg",
+    "ReqArg",
+    "OptArg",
+]

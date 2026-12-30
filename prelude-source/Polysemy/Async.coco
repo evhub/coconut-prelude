@@ -1,0 +1,92 @@
+"""
+Polysemy.Async (from the polysemy package): an effect for doing things at the
+same time.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.foldable import traverse
+from prelude.base.types import Unit
+from prelude.Control.Concurrent.Async import async_ as _async
+from prelude.Control.Concurrent.Async import cancel as _cancel
+from prelude.Control.Concurrent.Async import wait as _wait
+from prelude.Polysemy.Final import getInspectorS, interpretFinal, liftS, runS
+from prelude.Polysemy.Internal import Action, Effect, Sem, send
+
+
+class Async[A](Effect[A]):
+    """
+    data Async m a where
+      Async :: m a -> Async m (A.Async (Maybe a))
+      Await :: A.Async a -> Async m a
+      Cancel :: A.Async a -> Async m ()
+    """
+
+
+data Start(action: Action[T.Any]) from Async[T.Any]
+data Await(started: T.Any) from Async[T.Any]
+data Cancel(started: T.Any) from Async[Unit]
+
+
+def async_(m: Action[T.Any]) -> Sem[T.Any] =
+    """
+    async :: Member Async r => Sem r a -> Sem r (A.Async (Maybe a))
+    -- starts an action in another thread
+    """
+    send(Start(m))
+
+
+def await_(started: T.Any) -> Sem[T.Any] =
+    """
+    await :: Member Async r => A.Async a -> Sem r a
+    -- waits for its result, which is Nothing if there was an error in it of
+    --  an effect that was interpreted before Async
+    """
+    send(Await(started))
+
+
+def cancel(started: T.Any) -> Sem[Unit] =
+    """
+    cancel :: Member Async r => A.Async a -> Sem r ()
+    """
+    send(Cancel(started))
+
+
+def sequenceConcurrently(ms: T.Any) -> Sem[T.Any] =
+    """
+    sequenceConcurrently :: forall t r a. (Traversable t, Member Async r) => t (Sem r a) -> Sem r (t (Maybe a))
+    -- does actions at the same time, and waits for all of them
+    """
+    traverse(async_, ms) `bind` traverse$(await_)
+
+
+def asyncToIOFinal[A](m: Action[A]) -> Sem[A] =
+    """
+    asyncToIOFinal :: Member (Final IO) r => Sem (Async ': r) a -> Sem r a
+    -- the state of any effect that's interpreted before this one is copied
+    --  to the new thread, whose changes to it are lost
+    """
+    interpretFinal(Async, handler, m) where:
+        case def handler:
+            type(op: Start | Await | Cancel) -> Sem[T.Any]
+            case(Start(action)) = getInspectorS.__bind__(inspector => (
+                runS(action).__bind__(
+                    io => liftS(_async(io.__fmap__(inspector.inspect)))
+                )
+            ))
+            case(Await(started)) = liftS(_wait(started))
+            case(Cancel(started)) = liftS(_cancel(started))
+
+
+__all__ = [
+    "Async",
+    "Start",
+    "Await",
+    "Cancel",
+    "async_",
+    "await_",
+    "cancel",
+    "sequenceConcurrently",
+    "asyncToIOFinal",
+]

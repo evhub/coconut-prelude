@@ -1,0 +1,65 @@
+"""
+Polysemy.Input (from the polysemy package): an effect for getting values, one
+at a time.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Polysemy.Internal import Action, Effect, Sem, interpret, send, stateful
+
+
+data Input() from Effect[T.Any]:
+    """
+    data Input i m a where
+        Input :: Input i m i
+    """
+
+
+#: input :: Member (Input i) r => Sem r i
+\input: Sem[T.Any] = send(Input())
+
+
+def inputs[A](func: T.Any -> A) -> Sem[A] =
+    """
+    inputs :: forall i j r. Member (Input i) r => (i -> j) -> Sem r j
+    """
+    input.__fmap__(func)
+
+
+def runInputConst[A](value: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    runInputConst :: i -> Sem (Input i ': r) a -> Sem r a
+    """
+    interpret(Input, _ => Sem.__pure__(value), m)
+
+
+def runInputList[A](values: T.Any$[], m: Action[A]) -> Sem[A] =
+    """
+    runInputList :: [i] -> Sem (Input (Maybe i) ': r) a -> Sem r a
+    -- gives each of some values, and then Nothing
+    """
+    stateful(Input, (_, xs) => Sem.__pure__(_uncons(xs)), values, m).__fmap__(.[1])
+
+
+case def _uncons:
+    type(xs: T.Any$[]) -> (T.Any$[]; Maybe[T.Any])
+    case([x] :: xs) = (xs, Just(x))
+    case(xs) = (xs, nothing)
+
+
+def runInputSem[A](action: Action[T.Any], m: Action[A]) -> Sem[A] =
+    """
+    runInputSem :: forall i r a. Sem r i -> Sem (Input i ': r) a -> Sem r a
+    -- does an action for each input
+    """
+    interpret(Input, _ => action, m)
+
+
+__all__ = [
+    "Input",
+    "inputs",
+    "runInputConst",
+    "runInputList",
+    "runInputSem",
+]

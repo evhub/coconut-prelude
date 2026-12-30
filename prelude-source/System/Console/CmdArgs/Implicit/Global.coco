@@ -1,0 +1,452 @@
+"""
+System.Console.CmdArgs.Implicit.Global (from the cmdargs package): puts what
+the parts of a program say together, into its mode.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Data.List import nub, unlines
+from prelude.Data.Maybe import catMaybes, fromMaybe, isJust, maybeToList
+from prelude.System.Console.CmdArgs.Explicit import (
+    flagHelpFormat,
+    flagNumericVersion,
+    flagVersion,
+    flagsVerbosity,
+)
+from prelude.System.Console.CmdArgs.Explicit.Help import HelpFormat, helpText
+from prelude.System.Console.CmdArgs.Explicit.Type import (
+    Flag,
+    Group,
+    Mode,
+    flagArg,
+    fromGroup,
+)
+from prelude.System.Console.CmdArgs.Implicit.Local import (
+    ArgOf,
+    Builtin,
+    FlagOf,
+    ModeOf,
+    Prog,
+    err,
+)
+from prelude.System.Console.CmdArgs.Implicit.Type import CmdArgs, cmdArgsHasValue
+from prelude.System.Console.CmdArgs.Text import TextFormat, showText
+from prelude.System.Console.CmdArgs.Verbosity import Loud, Quiet, Verbosity
+
+type _Mode = Mode[CmdArgs[T.Any]]
+type _Flag = Flag[CmdArgs[T.Any]]
+type _Result = Either[str, CmdArgs[T.Any]]
+
+_COMMON = "Common flags"
+
+
+def global_(prog: Prog) -> _Mode =
+    """The mode of a program."""
+    (
+        _collapsed(complete)
+        |> _with_options$(prog)
+        |> _with_help$(complete)
+        |> _with_reform$(complete)
+    ) where:
+        complete = (
+            prog
+            |> _with_builtins
+            |> _with_names
+            |> _with_groups
+        )
+
+
+def _with_options(prog: Prog, mode: _Mode) -> _Mode =
+    mode._replace(
+        modeExpandAt=not prog.noAtExpand,
+        modeGroupModes=mode.modeGroupModes.__fmap__(_with_options$(prog)),
+    )
+
+
+# collapsing the flags and modes
+
+
+def _collapsed(prog: Prog) -> _Mode:
+    modes = [(mode, _collapsed_mode(mode)) for mode in prog.modes]
+    match modes:
+        case [(_, only)]:
+            return only._replace(modeNames=[prog.program])
+        case _:
+            pass
+    automatic = [mode for about, mode in modes if about.isDefault]
+    if len(automatic) > 1:
+        return err("prog", "Multiple automatic modes")
+    outer = _default_mode(automatic[0]) if automatic else _no_mode(modes[0][1])
+    return outer._replace(
+        modeNames=[prog.program],
+        modeGroupModes=_grouped([(about.group, mode) for about, mode in modes]),
+        modeHelp=prog.about,
+    )
+
+
+def _grouped[A](xs: (Maybe[str]; A)[]) -> Group[A] =
+    Group(
+        [x for group, x in xs if group == nothing],
+        [],
+        [
+            (name, [x for group, x in xs if group == Just(name)])
+            for name in nub(catMaybes([group for group, _ in xs]))
+        ],
+    )
+
+
+def _no_mode(mode: _Mode) -> _Mode =
+    """What a program without a default mode does if it isn't given one."""
+    mode._replace(
+        modeCheck=x => Left("No mode given and no default mode") if cmdArgsHasValue(
+            x
+        ) else Right(x),
+        modeGroupFlags=Group([], [], [(_COMMON, common)] if common else []),
+        modeArgs=([], nothing),
+        modeHelpSuffix=[],
+    ) where:
+        common, _ = _split_common(mode.modeGroupFlags)
+
+
+def _default_mode(mode: _Mode) -> _Mode =
+    """A program's default mode, whose own flags are in the help of the mode itself."""
+    mode._replace(
+        modeGroupFlags=Group(
+            [], fromGroup(others), [(_COMMON, common)] if common else []
+        ),
+        modeArgs=(
+            [arg._replace(argType="") for arg in first],
+            rest.__fmap__(._replace(argType="")),
+        ),
+        modeHelpSuffix=[],
+    ) where:
+        common, others = _split_common(mode.modeGroupFlags)
+        first, rest = mode.modeArgs
+
+
+def _split_common(flags: Group[_Flag]) -> (_Flag[]; Group[_Flag]) = (
+    [flag for name, these in flags.groupNamed if name == _COMMON for flag in these],
+    flags._replace(groupNamed=[
+        (name, these) for name, these in flags.groupNamed if name != _COMMON
+    ]),
+)
+
+
+def _collapsed_mode(mode: ModeOf) -> _Mode =
+    _with_args(args, mode.mode._replace(modeGroupFlags=_grouped(flags))) where:
+        flags = [
+            (part.group, part.flag) for part in mode.flags if part `isinstance` FlagOf
+        ]
+        args = [part for part in mode.flags if part `isinstance` ArgOf]
+
+
+def _with_args(args: ArgOf[], mode: _Mode) -> _Mode:
+    """A mode with one argument that does what each of its own would."""
+    if not args:
+        return mode
+    ordered, rest = _in_order(args)
+    also = maybeToList(rest)
+    # (how many of them have to be there)
+    least = max([0, *(
+        i + 1 for i, part in enumerate(ordered) if part.optional == nothing
+    )])
+
+    def given(part: ArgOf, s: str, found: CmdArgs[T.Any]) -> _Result =
+        part.arg.argValue(s, found)
+
+    def check(found: CmdArgs[T.Any]) -> _Result:
+        seen = found.argsSeen
+        if not cmdArgsHasValue(found):
+            return Right(found)
+        if seen < least:
+            return Left(f"Requires at least {least} arguments, got {seen}")
+        # (the optional ones that weren't given)
+        missing = [
+            *(part for part in also if part.optional and seen <= rest_at),
+            *ordered[seen:],
+        ]
+        return reduce(
+            (so_far, part) => so_far.__bind__(
+                given$(part, fromMaybe("", part.optional))
+            ),
+            missing,
+            Right(found),
+        )
+
+    # (where the first of the others goes)
+    rest_at = (
+        [i for i, part in enumerate(ordered) if part.position == nothing]
+        + [len(ordered)]
+    )[0]
+
+    def update(s: str, found: CmdArgs[T.Any]) -> _Result:
+        seen = found.argsSeen
+        after = found._replace(argsSeen=seen + 1)
+        parts = [*ordered[seen : seen + 1], *also]
+        return given(parts[0], s, after) if parts else (
+            Left(f"expected at most {len(ordered)}")
+        )
+
+    kinds = [part.arg.argType for part in (*ordered, *also)]
+    return mode._replace(
+        modeCheck=check,
+        modeArgs=([], Just(flagArg(update, " ".join([
+            *kinds[:least], *(f"[{kind}]" for kind in kinds[least:])
+        ])))),
+    )
+
+
+def _in_order(args: ArgOf[]) -> (ArgOf[]; Maybe[ArgOf]) =
+    """What each argument is for, and what any others are."""
+    (filled(0, placed), Just(others[0]) if others else nothing) where:
+        others = [part for part in args if part.position == nothing]
+        placed = sorted(
+            [
+                (part.position.x, part)
+                for part in args
+                if part.position `isinstance` Just
+            ],
+            key=.[0],
+        )
+
+        def filled(i: int, parts: (int; ArgOf)[]) -> ArgOf[] =
+            # (a position that nothing has is one of the others')
+            match parts:
+                case [] = []
+                case [(position, _), *more] if position < i = filled(i, more)
+                case [(==i, part), *more] = [part, *filled(i + 1, more)]
+                case _ = [*others[:1], *filled(i + 1, parts)]
+
+
+# groups
+
+
+def _with_groups(prog: Prog) -> Prog =
+    """A program whose flags are in the group before them, or else a common one if every mode has them."""
+    prog._replace(modes=[
+        mode._replace(flags=[
+            part._replace(group=Just(_COMMON))
+            if part `isinstance` FlagOf and part.group == nothing and same(
+                part.flag
+            ) in common
+            else part
+            for part in mode.flags
+        ])
+        for mode in modes
+    ]) where:
+        modes = [mode._replace(flags=_continued(mode.flags)) for mode in prog.modes]
+        same = def (flag: _Flag) => (
+            tuple(flag.flagNames), flag.flagInfo, flag.flagType, flag.flagHelp
+        )
+        shown = [
+            same(part.flag)
+            for mode in modes
+            for part in mode.flags
+            if part `isinstance` FlagOf and part.group == nothing
+        ]
+        common = [flag for flag in shown if shown.count(flag) == len(modes)]
+
+
+def _continued(parts: (FlagOf | ArgOf)[]) -> (FlagOf | ArgOf)[] =
+    [part for _, part in scan(next_, parts, (nothing, None))][1:] where:
+        def next_(so_far: T.Any, part: FlagOf | ArgOf) -> T.Any:
+            group, _ = so_far
+            if part `isinstance` ArgOf:
+                return (group, part)
+            mine = part.group or group
+            return (mine, part._replace(group=mine))
+
+
+# flags that programs have by themselves
+
+
+def _with_builtins(prog: Prog) -> Prog =
+    prog._replace(modes=[
+        mode._replace(flags=[*mode.flags, *extra]) for mode in prog.modes
+    ]) where:
+        def version(text: str[], found: CmdArgs[T.Any]) -> CmdArgs[T.Any] =
+            found._replace(cmdArgsVersion=Just(unlines(text)))
+
+        def verbose(level: Verbosity, found: CmdArgs[T.Any]) -> CmdArgs[T.Any] =
+            found._replace(cmdArgsVerbosity=Just(level))
+
+        def wrapped(flag: _Flag) -> FlagOf =
+            FlagOf("", flag, True, Just(_COMMON) if len(prog.modes) > 1 else nothing)
+
+        loud, quiet = flagsVerbosity(verbose)
+        loud_arg, quiet_arg = prog.verbosityArgs
+        # (_with_help says what this one does)
+        help_flag: _Flag = flagHelpFormat((_shape, _text, found) => found)
+        extra = [
+            *_changed_part(prog.helpArg, wrapped(help_flag)),
+            *_changed_part(
+                prog.versionArg,
+                wrapped(flagVersion(version$(prog.output(prog.versionArg)))),
+            ),
+            *(
+                wrapped(flagNumericVersion(version$(number)))
+                for number in catMaybes([prog.numericVersion()])
+            ),
+            *_changed_part(loud_arg, wrapped(loud)),
+            *_changed_part(quiet_arg, wrapped(quiet)),
+        ]
+
+
+def _changed(arg: Maybe[Builtin], flag: _Flag) -> _Flag[] =
+    match arg:
+        case Nothing() = []
+        case Just(builtin) = [flag._replace(
+            flagNames=[*builtin.names, *([] if builtin.explicit else flag.flagNames)],
+            flagHelp=fromMaybe(flag.flagHelp, builtin.about),
+        )]
+
+
+def _changed_part(arg: Maybe[Builtin], part: FlagOf) -> FlagOf[] =
+    [
+        part._replace(flag=flag, group=arg.__bind__(.group) or part.group)
+        for flag in _changed(arg, part.flag)
+    ]
+
+
+# --help
+
+
+def _with_help(prog: Prog, mode: _Mode, before: str = "") -> _Mode =
+    """A mode whose --help shows it, as do those of the modes in it."""
+    inner._replace(modeGroupFlags=inner.modeGroupFlags.__fmap__(
+        flag => help_flags[0] if help_flags and help_flags[
+            0
+        ].flagNames == flag.flagNames else flag
+    )) where:
+        inner = mode._replace(modeGroupModes=mode.modeGroupModes.__fmap__(
+            _with_help$(prog, ?, f"{before}{mode.modeNames[0]} ")
+        ))
+
+        def shown(
+            shape: HelpFormat,
+            text: TextFormat,
+            found: CmdArgs[T.Any],
+        ) -> CmdArgs[T.Any] =
+            found._replace(cmdArgsHelp=Just(showText(text, helpText(
+                prog.output(prog.helpArg),
+                shape,
+                _hiding_common(inner)._replace(
+                    modeNames=[before + name for name in mode.modeNames]
+                ),
+            ))))
+
+        help_flags = _changed(prog.helpArg, flagHelpFormat(shown))
+
+
+def _hiding_common(mode: _Mode) -> _Mode =
+    """A mode whose own modes don't show the flags that all of them have."""
+    mode._replace(modeGroupModes=mode.modeGroupModes.__fmap__(hidden)) where:
+        def hidden(inner: _Mode) -> _Mode:
+            common, others = _split_common(inner.modeGroupFlags)
+            return _hiding_common(inner)._replace(modeGroupFlags=others._replace(
+                groupHidden=[*others.groupHidden, *common]
+            ))
+
+
+# a value's arguments
+
+
+def _with_reform(prog: Prog, mode: _Mode) -> _Mode =
+    mode._replace(
+        modeReform=_reform$(prog),
+        modeGroupModes=mode.modeGroupModes.__fmap__(_with_reform$(prog)),
+    )
+
+
+def _reform(prog: Prog, found: CmdArgs[T.Any]) -> Maybe[str[]] =
+    """The built-in flags that a command line had."""
+    Just([
+        *named("help", prog.helpArg, isJust(found.cmdArgsHelp)),
+        *named("version", prog.versionArg, isJust(found.cmdArgsVersion)),
+        *named("verbose", loud, found.cmdArgsVerbosity == Just(Loud())),
+        *named("quiet", quiet, found.cmdArgsVerbosity == Just(Quiet())),
+    ]) where:
+        loud, quiet = prog.verbosityArgs
+
+        def named(name: str, arg: Maybe[Builtin], on: bool) -> str[]:
+            names = [n for builtin in catMaybes([arg]) for n in (*builtin.names, name)]
+            long = [f"--{n}" for n in names if len(n) != 1]
+            return (long or [f"-{n}" for n in names])[:1] if on else []
+
+
+# names
+
+
+def _with_names(prog: Prog) -> Prog =
+    prog._replace(modes=[
+        mode._replace(
+            mode=mode.mode._replace(modeNames=[
+                *([f"[{these[0]}]"] if mode.isDefault else []), *these
+            ]),
+            flags=_named_flags(mode.flags),
+        )
+        for mode, these in zip(prog.modes, _names([
+            (
+                mode.mode.modeNames,
+                [] if mode.explicit else [
+                    _as_name(type(mode.mode.modeValue.cmdArgsValue).__name__)
+                ],
+            )
+            for mode in prog.modes
+        ]))
+    ])
+
+
+def _named_flags(parts: (FlagOf | ArgOf)[]) -> (FlagOf | ArgOf)[] =
+    """Flags with the names of their fields, and the first letters of those."""
+    [*(part for part in parts if part `isinstance` ArgOf), *short] where:
+        long = _name_flags(
+            part => [] if part.explicit else [
+                _as_name(fromMaybe(part.field, part.choice))
+            ],
+            [part for part in parts if part `isinstance` FlagOf],
+        )
+        short = _name_flags(
+            part => (
+                []
+                if part.explicit or any(len(name) == 1 for name in part.flag.flagNames)
+                else [*nub([name[:1] for name in part.flag.flagNames])]
+            ),
+            long,
+        )
+
+
+def _name_flags(wanted: FlagOf -> str[], parts: FlagOf[]) -> FlagOf[] =
+    [
+        part._replace(flag=part.flag._replace(flagNames=these))
+        for part, these in zip(
+            parts, _names([(part.flag.flagNames, wanted(part)) for part in parts])
+        )
+    ]
+
+
+def _as_name(name: str) -> str = name.removesuffix("_").lower().replace("_", "-")
+
+
+def _names(xs: (str[]; str[])[]) -> str[][]:
+    """
+    What each thing is called, given what it has to be, and what it would be if
+    nothing else was.
+    """
+    have = [name for names, _ in xs for name in names]
+    if len({*have}) < len(have):
+        return err(
+            "repeated names", " ".join(nub([n for n in have if have.count(n) > 1]))
+        )
+    want = [name for _, names in xs for name in names]
+    found = [
+        [*mine, *(name for name in wanted if name not in have and want.count(name) == 1)]
+        for mine, wanted in xs
+    ]
+    return found if all(found) else err("no available name", "?")
+
+
+__all__ = [
+    "global_",
+]

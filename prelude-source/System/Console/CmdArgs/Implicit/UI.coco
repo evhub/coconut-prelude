@@ -1,0 +1,181 @@
+"""
+System.Console.CmdArgs.Implicit.UI (from the cmdargs package): the
+annotations.
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.System.Console.CmdArgs.Implicit.Ann import (
+    Ann,
+    Explicit,
+    FlagArgPos,
+    FlagArgs,
+    FlagOptional,
+    FlagType,
+    GroupName,
+    Help,
+    Ignore,
+    ModeDefault,
+    ModeHelpSuffix,
+    Name,
+    ProgHelpArg,
+    ProgNoAtExpand,
+    ProgProgram,
+    ProgSummary,
+    ProgVerbosity,
+    ProgVerbosityArgs,
+    ProgVersionArg,
+)
+
+
+def opt(x: T.Any) -> Ann =
+    """
+    opt :: (Show a, Typeable a) => a -> Ann
+    -- a flag's value is optional, and is this if it's left out:
+    --  "" & opt("world") can be given --hello or --hello=you
+    """
+    FlagOptional(x if x `isinstance` str else show(x))
+
+
+def typ(kind: str) -> Ann =
+    """
+    typ :: String -> Ann
+    -- what a flag's value is, in the help message: typ("NUM") for --jobs=NUM
+    """
+    FlagType(kind)
+
+
+#: typFile :: Ann
+typFile: Ann = typ("FILE")
+
+#: typDir :: Ann
+typDir: Ann = typ("DIR")
+
+
+def \help(text: str) -> Ann =
+    """
+    help :: String -> Ann
+    -- a flag's, mode's, or program's
+    """
+    Help(text)
+
+
+def name(name_: str) -> Ann =
+    """
+    name :: String -> Ann
+    -- another name for a flag or mode, which is short if it has one letter.
+    --  Those that a field or constructor has by itself are left out where they
+    --  are the names of something else.
+    """
+    Name(name_)
+
+
+#: args :: Ann -- a field has the arguments that aren't flags, or its last one
+args: Ann = FlagArgs()
+
+
+def argPos(position: int) -> Ann =
+    """
+    argPos :: Int -> Ann
+    -- a field has the argument that isn't a flag at a position, from 0
+    """
+    FlagArgPos(position)
+
+
+def groupname(name_: str) -> Ann =
+    """
+    groupname :: String -> Ann
+    -- a title in the help message, for a flag and those after it, or a mode
+    """
+    GroupName(name_)
+
+
+def details(lines: str[]) -> Ann =
+    """
+    details :: [String] -> Ann
+    -- lines at the end of a mode's help message
+    """
+    ModeHelpSuffix(lines)
+
+
+def summary(text: str) -> Ann =
+    """
+    summary :: String -> Ann
+    -- the program's name and version, which --help and --version show
+    """
+    ProgSummary(text)
+
+
+#: auto :: Ann -- the mode that a program is in if it isn't given one
+auto: Ann = ModeDefault()
+
+
+def program(name_: str) -> Ann =
+    """
+    program :: String -> Ann
+    -- the program's name, or else it's the type's
+    """
+    ProgProgram(name_)
+
+
+#: explicit :: Ann -- something has only the names that it's given
+explicit: Ann = Explicit()
+
+#: ignore :: Ann -- leaves out a field, mode, or built-in flag
+ignore: Ann = Ignore()
+
+#: verbosity :: Ann -- a program has --verbose and --quiet
+verbosity: Ann = ProgVerbosity()
+
+
+def helpArg(anns: Ann[]) -> Ann =
+    """
+    helpArg :: [Ann] -> Ann
+    -- changes --help, with explicit, name, help, groupname, summary, or ignore
+    """
+    ProgHelpArg(anns)
+
+
+def versionArg(anns: Ann[]) -> Ann =
+    """
+    versionArg :: [Ann] -> Ann
+    -- changes --version, as helpArg does --help
+    """
+    ProgVersionArg(anns)
+
+
+def verbosityArgs(loud: Ann[], quiet: Ann[]) -> Ann =
+    """
+    verbosityArgs :: [Ann] -> [Ann] -> Ann
+    -- adds --verbose and --quiet, and changes them
+    """
+    ProgVerbosityArgs(loud, quiet)
+
+
+#: noAtExpand :: Ann -- arguments like @file aren't replaced with the file's lines
+noAtExpand: Ann = ProgNoAtExpand()
+
+
+__all__ = [
+    "opt",
+    "typ",
+    "typFile",
+    "typDir",
+    "help",
+    "name",
+    "args",
+    "argPos",
+    "groupname",
+    "details",
+    "summary",
+    "auto",
+    "program",
+    "explicit",
+    "ignore",
+    "verbosity",
+    "helpArg",
+    "versionArg",
+    "verbosityArgs",
+    "noAtExpand",
+]

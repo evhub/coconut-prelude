@@ -1,0 +1,943 @@
+"""
+Tests for Polysemy, many of which are the polysemy package's own.
+"""
+
+import typing as T
+
+import pytest
+
+from prelude import *
+from prelude.base.do_notation import \do
+from prelude.base.classes import liftIO
+from prelude.base.io import unIO
+from prelude.Control.Concurrent.Async import wait
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Concurrent.STM import atomically, newTVarIO, readTVarIO, writeTVar
+from prelude.Control.Monad import forM_, replicateM, replicateM_
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad.Fix import mfix
+from prelude.Data.Maybe import listToMaybe, maybeToList
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Polysemy import *
+from prelude.Polysemy.Async import (
+    async_,
+    asyncToIOFinal,
+    await_,
+    cancel,
+    sequenceConcurrently,
+)
+from prelude.Polysemy.AtomicState import (
+    atomicGet,
+    atomicGets,
+    atomicModify,
+    atomicPut,
+    atomicState,
+    atomicStateToIO,
+    evalAtomicStateViaState,
+    execAtomicStateViaState,
+    runAtomicStateTVar,
+    runAtomicStateViaState,
+)
+from prelude.Polysemy.Bundle import runBundle, sendBundle, subsumeBundle
+from prelude.Polysemy.Embed import runEmbedded
+from prelude.Polysemy.Error import (
+    Error,
+    \catch,
+    catchJust,
+    errorToIOFinal,
+    fromEither,
+    fromEitherM,
+    fromException,
+    fromExceptionSem,
+    fromExceptionVia,
+    mapError,
+    note,
+    runError,
+    throw,
+    tryJust,
+    try_,
+)
+from prelude.Polysemy.Fail import failToError, failToNonDet, runFail
+from prelude.Polysemy.Final import finalToFinal
+from prelude.Polysemy.Fixpoint import fixpointToFinal
+from prelude.Polysemy.Input import (
+    Input,
+    \input,
+    inputs,
+    runInputConst,
+    runInputList,
+    runInputSem,
+)
+from prelude.Polysemy.NonDet import nonDetToError, runNonDet, runNonDetMaybe
+from prelude.Polysemy.Opaque import fromOpaque, toOpaque
+from prelude.Polysemy.Output import (
+    Output,
+    ignoreOutput,
+    output,
+    outputToIOMonoid,
+    outputToIOMonoidAssocR,
+    runOutputBatched,
+    runOutputList,
+    runOutputMonoid,
+    runOutputMonoidAssocR,
+    runOutputMonoidIORef,
+    runOutputMonoidTVar,
+    runOutputSem,
+)
+from prelude.Polysemy.Reader import (
+    Ask,
+    Local,
+    Reader,
+    ask,
+    asks,
+    inputToReader,
+    local,
+    runReader,
+)
+from prelude.Polysemy.Resource import (
+    bracket,
+    bracketOnError,
+    bracket_,
+    finally_,
+    onException,
+    resourceToIOFinal,
+    runResource,
+)
+from prelude.Polysemy.Scoped import (
+    interpretScoped,
+    interpretScopedAs,
+    interpretScopedH,
+    interpretScopedH_,
+    interpretScopedWith,
+    interpretScopedWithH,
+    rescope,
+    runScoped,
+    scoped,
+    scoped_,
+)
+from prelude.Polysemy.State import (
+    State,
+    evalState,
+    execState,
+    get,
+    gets,
+    modify,
+    put,
+    runState,
+    runStateIORef,
+    stateToIO,
+)
+from prelude.Polysemy.Tagged import retag, tag, tagged, untag
+from prelude.Polysemy.Trace import (
+    Trace,
+    ignoreTrace,
+    outputToTrace,
+    runTraceList,
+    trace,
+    traceToIO,
+    traceToOutput,
+)
+from prelude.Polysemy.Writer import (
+    censor,
+    listen,
+    outputToWriter,
+    pass_,
+    runWriter,
+    runWriterAssocR,
+    runWriterTVar,
+    tell,
+    writerToIOAssocRFinal,
+    writerToIOFinal,
+)
+from prelude.tests.helpers import raised
+
+unit: Sem[Unit] = Sem.__pure__(())
+
+
+# An effect of one's own:
+
+
+class Teletype[A](Effect[A]):
+    """Talking to someone."""
+
+
+data ReadTTY() from Teletype[str]
+data WriteTTY(line: str) from Teletype[Unit]
+
+
+@do
+async def echo() -> Sem[Unit]:
+    line = await ReadTTY()
+    return unit if line == "" else WriteTTY(line).__bind__(_ => echo())
+
+
+def pretending[A](lines: str[], m: Action[A]) -> Sem[(str[]; A)] =
+    runOutputList(
+        runInputList(lines, reinterpret(Teletype, [Input, Output], handler, m))
+    ) where:
+        case def handler:
+            type(op: ReadTTY | WriteTTY) -> Sem[T.Any]
+            case(ReadTTY()) = input.__fmap__(maybe$("", ident))
+            case(WriteTTY(line)) = output(line)
+
+
+def test_teletype():
+    assert run(pretending(["a", "b", "", "c"], echo())) == (["a", "b"], ())
+    assert "Teletype" in str(raised(=> run(echo())))
+    assert "WriteTTY" not in str(raised(=> run(echo())))
+
+
+def test_teletype_in_io():
+    said = unIO(newIORef([]))
+
+    case def in_io:
+        type(op: ReadTTY | WriteTTY) -> Sem[T.Any]
+        case(ReadTTY()) = embed(readIORef(said)).__fmap__(
+            xs => "" if len(xs) > 2 else "hi"
+        )
+        case(WriteTTY(line)) =
+            embed(readIORef(said)).__bind__(xs => embed(writeIORef(said, [*xs, line])))
+
+    assert unIO(runM(interpret(Teletype, in_io, echo()))) == ()
+    assert unIO(readIORef(said)) == ["hi"] * 3
+    assert unIO(runM(liftIO(readIORef(said)).__fmap__(len))) == 3
+
+
+def test_many_steps():
+    counting = replicateM_(20000, modify(.+1))
+    assert run(execState(0, counting)) == 20000
+    assert run(runError(execState(0, runReader(1, counting)))) == Right(20000)
+
+    def count_down() -> Sem[int] =
+        get.__bind__(
+            n => Sem.__pure__(n) if n == 0 else put(n - 1).__bind__(_ => count_down())
+        )
+
+    assert run(runState(20000, count_down())) == (0, 0)
+    nested = reduce((m, _) => m.__bind__(_ => modify(.+1)), range(20000), unit)
+    assert run(execState(0, nested)) == 20000
+
+
+def test_order_of_interpreters():
+    m = put(1).__bind__(_ => throw("no")).__bind__(_ => put(2))
+    assert run(runState(0, runError(m))) == (1, Left("no"))
+    assert run(runError(runState(0, m))) == Left("no")
+    caught = catch(put(1).__bind__(_ => throw("no")), _ => get)
+    assert run(runState(0, runError(caught))) == (1, Right(1))
+    assert run(runError(runState(0, caught))) == Right((0, 0))
+
+
+# State, Reader, Input, Output:
+
+
+def test_state():
+    assert run(runState(3, gets(.+1))) == (3, 4)
+    assert run(evalState(3, modify(.*2).__bind__(_ => get))) == 6
+    assert unIO(runM(stateToIO(3, modify(.*2)))) == (6, ())
+
+
+@do
+async def _counting() -> Sem[int]:
+    await atomicPut(5)
+    await atomicModify(.+1)
+    old = await atomicState(x => (x * 2, x))
+    new = await atomicGet
+    twice = await atomicGets(.*2)
+    return Sem.__pure__(old + new + twice)
+
+
+def test_atomic_state():
+    assert run(runAtomicStateViaState(0, _counting())) == (12, 42)
+    assert run(evalAtomicStateViaState(0, _counting())) == 42
+    assert run(execAtomicStateViaState(0, _counting())) == 12
+    assert unIO(runM(atomicStateToIO(0, _counting()))) == (12, 42)
+    tvar = unIO(newTVarIO(0))
+    assert unIO(runM(runAtomicStateTVar(tvar, _counting()))) == 42
+    assert unIO(readTVarIO(tvar)) == 12
+    # (a program's own State is another one)
+    both = _counting().__bind__(_ => modify(.+1))
+    assert run(runState(0, runAtomicStateViaState(0, both))) == (1, (12, ()))
+
+
+def test_reader():
+    nested = local((.+" world"), local((.+"!"), ask))
+    assert run(runReader("hello", nested)) == "hello world!"
+    assert run(runReader("hello", asks(len))) == 5
+    assert run(runReader(1, inputToReader(inputs(.+1)))) == 2
+    # (local goes back, and state passes through it)
+    m = local((.+1), ask.__bind__(put)).__bind__(_ => ask)
+    assert run(runState(0, runReader(1, m))) == (2, 1)
+    assert run(runReader(1, runState(0, m))) == (2, 1)
+
+
+def test_input():
+    three = replicateM(3, input)
+    assert run(runInputList([1, 2], three)) == [Just(1), Just(2), Nothing()]
+    assert run(runInputConst(1, three)) == [1, 1, 1]
+    counted = modify(.+1).__bind__(_ => get)
+    assert run(evalState(0, runInputSem(counted, three))) == [1, 2, 3]
+
+
+def _batches(size: int) -> int[][] = (
+    forM_(range(100), output)
+    |> runOutputBatched$(size)
+    |> runOutputList
+    |> run
+    |> .[0]
+)
+
+
+@pytest.mark.parametrize("size", [1, *range(5, 14), 99, 100, 101])
+def test_output_batched(size: int):
+    batches = _batches(size)
+    assert len(batches) == (100 + size - 1) // size
+    assert all(len(batch) == size for batch in batches[:-1])
+    assert [x for batch in batches for x in batch] == list(range(100))
+
+
+def test_output():
+    assert _batches(0) == []
+    some: Sem[Unit] = forM_([1, 2, 3], output)
+    assert run(runOutputList(some)) == ([1, 2, 3], ())
+    assert run(runOutputMonoid(str, some)) == ("123", ())
+    assert run(runOutputMonoidAssocR(str, some)) == ("123", ())
+    assert run(ignoreOutput(some)) == ()
+    assert unIO(runM(outputToIOMonoid(str, some))) == ("123", ())
+    assert unIO(runM(outputToIOMonoidAssocR(str, some))) == ("123", ())
+    assert run(execState(0, runOutputSem(x => modify(.+x), some))) == 6
+    assert run(runWriter(outputToWriter(output("a").__bind__(_ => tell("b"))))) == (
+        "ab",
+        (),
+    )
+    undone = catch(some.__bind__(_ => throw(())), _ => output(4))
+    assert run(runError(runOutputList(undone))) == Right(([4], ()))
+    assert run(runOutputList(runError(undone))) == ([1, 2, 3, 4], Right(()))
+
+
+@do
+async def _outputs_in_thread() -> Sem[Unit]:
+    await output(1)
+    started = await async_(output(2))
+    await await_(started)
+    return unit
+
+
+def test_output_from_threads():
+    ref = unIO(newIORef(""))
+    (
+        _outputs_in_thread()
+        |> runOutputMonoidIORef$(ref, str)
+        |> asyncToIOFinal
+        |> embedToFinal
+        |> runFinal
+        |> unIO
+    )
+    assert unIO(readIORef(ref)) == "12"
+    tvar = unIO(newTVarIO(""))
+    (
+        _outputs_in_thread()
+        |> runOutputMonoidTVar$(tvar, str)
+        |> asyncToIOFinal
+        |> embedToFinal
+        |> runFinal
+        |> unIO
+    )
+    assert unIO(readTVarIO(tvar)) == "12"
+
+
+# Trace and intercept:
+
+
+def test_trace(capsys: T.Any):
+    m = trace("a").__bind__(_ => trace("b"))
+    assert run(runTraceList(m)) == (["a", "b"], ())
+    assert run(ignoreTrace(m)) == ()
+    assert run(runOutputList(traceToOutput(m))) == (["a", "b"], ())
+    assert run(runTraceList(outputToTrace(str, output(1)))) == (["1"], ())
+    unIO(runM(traceToIO(m)))
+    assert capsys.readouterr().out == "a\nb\n"
+
+
+def test_intercept():
+    logged = intercept(
+        Trace,
+        op => trace("logged " + op.message).__bind__(_ => trace(op.message)),
+        trace("outside").__bind__(
+            _ => bracket(unit, Sem.__pure__, _ => trace("inside"))
+        ),
+    )
+    assert run(runTraceList(runResource(logged))) == (
+        ["logged outside", "outside", "logged inside", "inside"], ()
+    )
+
+
+def test_interceptH():
+    def shouting(op: Ask | Local) -> Sem[T.Any]:
+        match op:
+            case Ask():
+                return liftT(asks(.upper()))
+            case Local(_, m):
+                return runTSimple(m)
+
+    assert run(runReader("a", interceptH(Reader, shouting, local((.+"b"), ask)))) == "A"
+
+
+# NonDet and Fail:
+
+
+def test_non_det():
+    assert run(runNonDet(alt(pure("1"), Sem.__pure__("2")))) == ["1", "2"]
+    assert run(runNonDet(alt(Sem.__empty__(), Sem.__pure__("2")))) == ["2"]
+    assert run(runNonDet(alt(Sem.__pure__("1"), Sem.__empty__()))) == ["1"]
+    choice = alt(Sem.__pure__(1), Sem.__pure__(2))
+    pairs = choice.__bind__(x => alt(Sem.__pure__(x * 10), Sem.__pure__(x * 100)))
+    assert run(runNonDet(pairs)) == [10, 100, 20, 200]
+    assert run(runNonDetMaybe(pairs)) == Just(10)
+    assert run(runError(nonDetToError("none", pairs))) == Right(10)
+    assert run(runError(nonDetToError("none", Sem.__empty__()))) == Left("none")
+    # (a choice that's been made isn't gone back on)
+    later = choice.__bind__(x => Sem.__pure__(x) if x == 2 else Sem.__empty__())
+    assert run(runNonDet(later)) == [2]
+    assert run(runNonDetMaybe(later)) == Nothing()
+
+
+def test_non_det_maybe_and_traces():
+    first = alt(unit, trace("trace"))
+    assert run(runNonDetMaybe(runTraceList(first))) == Just(([], ()))
+    assert run(runTraceList(runNonDetMaybe(first))) == ([], Just(()))
+    second = alt(trace("sim").__bind__(_ => Sem.__empty__()), trace("salabim"))
+    assert run(runNonDetMaybe(runTraceList(second))) == Just((["salabim"], ()))
+    assert run(runTraceList(runNonDetMaybe(second))) == (["sim", "salabim"], Just(()))
+
+
+def test_non_det_inside_operations():
+    m = local(_ => (), alt(trace("1"), trace("2"))).__bind__(_ => trace("3"))
+    assert run(runTraceList(runReader((), runNonDet(m))))[0] == ["1", "2", "3", "3"]
+    assert run(runTraceList(runNonDet(runReader((), m))))[0] == ["1", "3", "2", "3"]
+
+
+def test_non_det_and_state():
+    m = alt(put(1), put(2)).__bind__(_ => modify(.+10)).__bind__(_ => get)
+    assert run(runState(0, runNonDet(m))) == (12, [11, 12])
+    assert run(runNonDet(runState(0, m))) == [(11, 11), (12, 12)]
+
+
+@do
+async def _matching(x: Maybe[bool]) -> Sem[bool]:
+    Just(b) = await Sem.__pure__(x)
+    return Sem.__pure__(b)
+
+
+def test_fail():
+    assert run(runNonDet(failToNonDet(_matching(Nothing())))) == []
+    assert run(runNonDetMaybe(failToNonDet(_matching(Just(True))))) == Just(True)
+    assert run(runFail(_matching(Just(False)))) == Right(False)
+    assert run(runFail(_matching(Nothing()))) `isinstance` Left
+    assert run(runFail(Sem.__fail__("no"))) == Left("no")
+    assert run(runError(failToError(len, Sem.__fail__("no")))) == Left(2)
+
+
+# Error:
+
+
+class MyExc(Exception):
+    pass
+
+
+def test_error():
+    assert run(runError(note("e", Nothing()))) == Left("e")
+    assert run(runError(note("e", Just(1)))) == Right(1)
+    assert run(runError(try_(throw(1)))) == Right(Left(1))
+    assert run(runError(try_(Sem.__pure__(1)))) == Right(Right(1))
+    odd = e => Just(e // 2) if e % 2 else Nothing()
+    assert run(runError(tryJust(odd, throw(3)))) == Right(Left(1))
+    assert run(runError(tryJust(odd, throw(2)))) == Left(2)
+    assert run(runError(tryJust(odd, Sem.__pure__(2)))) == Right(Right(2))
+    assert run(runError(catchJust(odd, throw(3), Sem.__pure__))) == Right(1)
+    assert run(runError(catchJust(odd, throw(2), Sem.__pure__))) == Left(2)
+    assert run(runError(fromEither(Left(1)))) == Left(1)
+    assert unIO(runM(runError(fromEitherM(IO.__pure__(Right(1)))))) == Right(1)
+    # (an error in a handler, or after a catch)
+    assert run(runError(catch(throw(1), e => throw(e + 1)))) == Left(2)
+    assert run(runError(catch(unit, _ => unit).__bind__(_ => throw(3)))) == Left(3)
+
+
+def test_map_error():
+    m = catch(throw(1), e => Sem.__pure__(e) if e == 1 else throw(e + 1))
+    assert run(runError(mapError(str, m))) == Right(1)
+    assert run(runError(mapError(str, throw(1)))) == Left("1")
+    assert run(runError(mapError(str, catch(throw(2), e => throw(e + 1))))) == Left("3")
+
+
+def test_from_exception():
+    hello = MyExc("hello")
+    assert unIO(runM(runError(fromException(throwIO(hello), MyExc)))) == Left(hello)
+    assert unIO(runM(runError(fromException(IO.__pure__(()), MyExc)))) == Right(())
+    assert unIO(runM(runError(fromExceptionVia(str, throwIO(hello))))) == Left("hello")
+    other = raised(=> unIO(runM(runError(fromException(throwIO(hello), OSError)))))
+    assert other is hello
+    inside = fromExceptionSem(embed(throwIO(hello)), MyExc)
+    assert unIO(runFinal(embedToFinal(runError(inside)))) == Left(hello)
+    # (before Resource sees it)
+    m = onException(fromException(throwIO(hello), MyExc), trace("released"))
+    assert unIO(runM(runTraceList(runResource(runError(m))))) == (
+        ["released"],
+        Left(hello),
+    )
+
+
+def test_error_to_io():
+    first = raise_(Error, catch(throw(()), _ => unit))
+    assert unIO(runFinal(errorToIOFinal(errorToIOFinal(first)))) == Right(Right(()))
+    second = catch(raise_(Error, throw(())), _ => unit)
+    assert unIO(runFinal(errorToIOFinal(errorToIOFinal(second)))) == Left(())
+
+
+def test_error_from_thread():
+    started = async_(throw(()))
+    waiting = started.__bind__(await_)
+    assert unIO(runFinal(errorToIOFinal(asyncToIOFinal(waiting)))) == Left(())
+    caught = started.__bind__(a => catch(await_(a), _ => Sem.__pure__(Just(()))))
+    assert unIO(runFinal(errorToIOFinal(asyncToIOFinal(caught)))) == Right(Just(()))
+
+
+# Resource:
+
+
+def _in_pure(m: Sem[T.Any]) -> (str[]; (str; T.Any)) = (
+    m
+    |> runError
+    |> runResource
+    |> runState$("")
+    |> runTraceList
+    |> run
+)
+
+
+def _in_io(m: Sem[T.Any]) -> (str[]; (str; T.Any)) = (
+    m
+    |> runError
+    |> resourceToIOFinal
+    |> stateToIO$("")
+    |> traceToOutput
+    |> outputToIOMonoid$(x => [x])
+    |> embedToFinal
+    |> runFinal
+    |> unIO
+)
+
+
+both_ways = pytest.mark.parametrize("run_it", [_in_pure, _in_io])
+
+_started = get.__bind__(trace).__bind__(_ => put("starting block"))
+_finalizing = get.__bind__(trace).__bind__(_ => put("finalized"))
+_failing = _started.__bind__(_ => throw(())).__bind__(_ => put("don't get here"))
+
+
+@both_ways
+@pytest.mark.parametrize("bracket", [bracket, bracketOnError])
+def test_finalizer_runs(run_it: T.Any, \bracket: T.Any):
+    m = bracket(put("allocated"), _ => _finalizing, _ => _failing)
+    assert run_it(m) == (["allocated", "starting block"], ("finalized", Left(())))
+
+
+@both_ways
+def test_finalizer_only_on_error(run_it: T.Any):
+    m = bracketOnError(
+        put("allocated"), _ => _finalizing, _ => _started.__bind__(_ => put("done"))
+    )
+    assert run_it(m) == (["allocated"], ("done", Right(())))
+
+
+@both_ways
+def test_transaction(run_it: T.Any):
+    def transaction(m: Sem[T.Any]) -> Sem[T.Any] =
+        bracketOnError(
+            trace("begin"),
+            _ => trace("roll back"),
+            _ => m.__bind__(x => trace("commit").__fmap__(const(x))),
+        )
+
+    assert run_it(transaction(throw(()))) == (["begin", "roll back"], ("", Left(())))
+    assert run_it(transaction(Sem.__pure__(1))) == (["begin", "commit"], ("", Right(1)))
+
+
+@both_ways
+def test_nested_brackets(run_it: T.Any):
+    inner = bracket(
+        put("hello 2"),
+        _ => get.__bind__(trace).__bind__(_ => put("goodbye 2")),
+        _ => get.__bind__(trace).__bind__(_ => put("RUNNING")).__bind__(_ => throw(())),
+    )
+    m = bracket(
+        put("hello 1"),
+        _ => get.__bind__(trace).__bind__(_ => put("finished")),
+        _ => get.__bind__(trace).__bind__(_ => inner).__bind__(_ => put("goodbye 1")),
+    )
+    assert run_it(m) == (
+        ["hello 1", "hello 2", "RUNNING", "goodbye 2"], ("finished", Left(()))
+    )
+
+
+@both_ways
+def test_other_brackets(run_it: T.Any):
+    assert run_it(bracket_(trace("a"), trace("c"), trace("b"))) == (
+        ["a", "b", "c"], ("", Right(()))
+    )
+    assert run_it(finally_(throw(1), trace("after"))) == (["after"], ("", Left(1)))
+    assert run_it(onException(throw(1), trace("after"))) == (["after"], ("", Left(1)))
+    traced, result = run_it(onException(Sem.__pure__(1), trace("after")))
+    assert ([*mappend([], traced)], result) == ([], ("", Right(1)))
+
+
+# Final, Fixpoint, Async:
+
+
+@do
+async def _changing_from_thread() -> Sem[T.Any]:
+    await modify(.+"c")
+
+    @do
+    async def in_thread() -> Sem[T.Any]:
+        await modify(.+"hadabra")
+        return throw(1)
+
+    started = await async_(in_thread())
+    result = await catch(await_(started), e => Sem.__pure__(Just(e)))
+    state = await get
+    return Sem.__pure__((state, result))
+
+
+def test_global_state():
+    ref = unIO(newIORef("abra"))
+    result = (
+        _changing_from_thread()
+        |> runStateIORef$(ref)
+        |> errorToIOFinal
+        |> asyncToIOFinal
+        |> embedToFinal
+        |> runFinal
+        |> unIO
+    )
+    assert result == Right(("abrachadabra", Just(1)))
+    ref2 = unIO(newIORef("abra"))
+    assert (
+        _changing_from_thread()
+        |> asyncToIOFinal
+        |> errorToIOFinal
+        |> runStateIORef$(ref2)
+        |> embedToFinal
+        |> runFinal
+        |> unIO
+    ) == Right(("abrachadabra", Just(1)))
+
+
+@do
+async def _losing_traces() -> Sem[Unit]:
+    started = await async_(trace("Global state semantics?"))
+    await catch(trace("What's that?").__bind__(_ => throw(())), _ => unit)
+    await await_(started)
+    return trace("Nothing at all.")
+
+
+def test_local_state():
+    assert (
+        _losing_traces()
+        |> asyncToIOFinal
+        |> errorToIOFinal
+        |> runTraceList
+        |> runFinal
+        |> unIO
+    ) == (["Nothing at all."], Right(()))
+
+
+def test_async():
+    m = sequenceConcurrently([Sem.__pure__(1), embedFinal(IO.__pure__(2))])
+    assert unIO(runFinal(asyncToIOFinal(m))) == [Just(1), Just(2)]
+    failing = sequenceConcurrently([Sem.__pure__(1), throw("e")])
+    assert unIO(runFinal(asyncToIOFinal(runError(failing)))) == Right(
+        [Just(1), Nothing()]
+    )
+    lock = unIO(newEmptyMVar)
+    cancelled = async_(embedFinal(takeMVar(lock))).__bind__(
+        a => cancel(a).__fmap__(const(a))
+    )
+    started = unIO(runFinal(asyncToIOFinal(cancelled)))
+    assert raised(=> unIO(wait(started))) is not None
+
+
+def test_final_to_final():
+    m = embedFinal([1, 2]).__bind__(x => embedFinal([x, x * 10]))
+    assert runFinal(m) == [1, 10, 2, 20]
+    as_list = finalToFinal$(maybeToList, listToMaybe)
+    assert runFinal(as_list(embedFinal(Just(1)))) == [1]
+    assert (
+        runFinal(as_list(embedFinal(Nothing()).__bind__(_ => embedFinal(Just(1))))) == []
+    )
+
+
+def test_fixpoint():
+    ones = mfix(xs => Sem.__pure__(() => (1, xs()())[0]))
+    assert unIO(runFinal(fixpointToFinal(ones))) `callable`
+
+    @do
+    async def later(result: () -> T.Any) -> Sem[T.Any]:
+        await modify(.+1)
+        return Sem.__pure__(n => 1 if n == 0 else n * result()(n - 1))
+
+    state, factorial = unIO(runFinal(fixpointToFinal(runState(0, mfix(later)))))
+    assert (state, factorial(5)) == (1, 120)
+    failed = unIO(runFinal(fixpointToFinal(runError(mfix(_ => throw("e"))))))
+    assert failed == Left("e")
+
+
+# Writer:
+
+
+_told = tell("censoring")
+
+
+def _censoring(censoring: T.Any) -> (str; T.Any) = (
+    m
+    |> runError
+    |> runWriter
+    |> run
+) where:
+    m = _told.__bind__(_ => catch(
+        censoring(.[4:], tell(" not applied").__bind__(_ => throw(()))), _ => unit
+    ))
+
+
+def test_writer():
+    assert _censoring(censor) == ("censoring not applied", Right(()))
+    applying = (func, m) => censor(func, try_(m)).__bind__(fromEither)
+    assert _censoring(applying) == ("censoring applied", Right(()))
+    assert run(runWriter(listen(tell("and hear")))) == ("and hear", ("and hear", ()))
+    assert run(runWriter(censor(.upper(), tell("a")).__bind__(_ => tell("b")))) == (
+        "Ab",
+        (),
+    )
+    passing = tell([1, 2]).__bind__(_ => Sem.__pure__((.[::-1], "x")))
+    assert run(runWriter(pass_(passing))) == ([2, 1], "x")
+
+
+_everything = (
+    tell("a")
+    .__bind__(_ => listen(tell("b").__bind__(_ => tell("c"))))
+    .__bind__(def ((told, _)) => censor(.upper(), tell(told + "!")))
+    .__bind__(_ => tell("d"))
+)
+
+
+def test_writer_interpreters():
+    expected = ("abcBC!d", ())
+    assert run(runWriter(_everything)) == expected
+    assert run(runWriterAssocR(_everything)) == expected
+    assert unIO(runFinal(writerToIOFinal(_everything))) == expected
+    assert unIO(runFinal(writerToIOAssocRFinal(_everything))) == expected
+
+
+def test_writer_tvar_awaited():
+    tvar = unIO(newTVarIO(""))
+
+    @do
+    async def inside() -> Sem[T.Any]:
+        await tell("has been")
+        started = await async_(tell(" received"))
+        return await_(started)
+
+    m = tell("message ").__bind__(_ => listen(inside()))
+    listened, _ = unIO(runFinal(asyncToIOFinal(runWriterTVar(tvar, m))))
+    assert (unIO(readTVarIO(tvar)), listened) == (
+        "message has been received",
+        "has been received",
+    )
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_writer_tvar_after(fails: bool):
+    tvar = unIO(newTVarIO(""))
+    lock = unIO(newEmptyMVar)
+
+    @do
+    async def inside() -> Sem[T.Any]:
+        await tell("has been")
+        started = await async_(
+            embedFinal(takeMVar(lock)).__bind__(_ => tell(" received"))
+        )
+        return throw(started) if fails else Sem.__pure__(started)
+
+    m = tell("message ").__bind__(_ => listen(inside()))
+    result = unIO(runFinal(errorToIOFinal(asyncToIOFinal(runWriterTVar(tvar, m)))))
+    started = either(ident, .[1], result)
+    assert either(const("has been"), .[0], result) == "has been"
+    unIO(putMVar(lock, ()))
+    unIO(wait(started))
+    assert unIO(readTVarIO(tvar)) == "message has been received"
+
+
+# Effects of the same kind:
+
+
+def test_hygiene():
+    # reinterpret's new effect isn't the program's own
+    m = (
+        put("mine")
+        .__bind__(_ => input)
+        .__bind__(_ => input)
+        .__bind__(x => get.__fmap__(y => (x, y)))
+    )
+    counted = reinterpret(
+        Input, State, _ => modify(.+1).__bind__(_ => get), m
+    )
+    assert run(runState("", runState(0, counted))) == ("mine", (2, (2, "mine")))
+    two = raise_(State, modify(.+1)).__bind__(_ => modify(.+10))
+    assert run(runState(0, runState(0, two))) == (1, (10, ()))
+    assert run(runState(0, subsume(State, two))) == (11, ())
+
+
+def test_rewrite():
+    twice = rewrite(Input, Reader, _ => Ask(), input)
+    assert run(runReader(1, twice)) == 1
+    assert run(runReader(1, transform(Input, _ => Ask(), input))) == 1
+
+
+def test_tagged():
+    m = tag("a", State, modify(.+1)).__bind__(_ => tag("b", State, modify(.+"!")))
+    assert (
+        m
+        |> untag$("a", State)
+        |> runState$(0)
+        |> untag$("b", State)
+        |> runState$("")
+        |> run
+    ) == ("!", (1, ()))
+    assert (
+        m |> retag$("a", "c", State) |> untag$("b", State) |> runState$("")
+        |> untag$("c", State) |> runState$(5) |> run
+    ) == (6, ("!", ()))
+    assert run(runState(0, untag("x", State, tagged("x", State, put(3))))) == (3, ())
+    assert "State ('a')" in str(raised(=> run(m))) or "State (a)" in str(
+        raised(=> run(m))
+    )
+    assert run(runState(0, fromOpaque(State, toOpaque(State, put(3))))) == (3, ())
+
+
+def test_bundle():
+    bundle = [State, Error]
+    m = sendBundle(State, bundle, put(1)).__bind__(
+        _ => sendBundle(Error, bundle, throw("e"))
+    )
+    assert run(runState(0, runError(runBundle(bundle, m)))) == (1, Left("e"))
+    assert run(runState(0, runError(subsumeBundle(bundle, m)))) == (1, Left("e"))
+    assert "isn't in the bundle" in str(raised(=> run(sendBundle(Reader, bundle, ask))))
+
+
+def test_run_embedded():
+    assert unIO(runM(runEmbedded(IO.__pure__, embed(3)))) == 3
+
+
+# Tactics:
+
+
+data Twofold(action: Action[T.Any], func: T.Any -> Action[T.Any]) from Effect[T.Any]
+
+
+def test_tactics():
+    simple = interpretH$(
+        Twofold, op => runTSimple(op.action).__bind__(bindTSimple$(op.func))
+    )
+    adding = send(Twofold(Sem.__pure__(5), x => Sem.__pure__(9 + x)))
+    assert run(simple(adding)) == 14
+    # (the same interpreter goes on inside, with the state of the ones before)
+    nested = send(
+        Twofold(put(1).__bind__(_ => adding), x => modify(.+x).__bind__(_ => adding))
+    )
+    assert run(simple(runState(0, nested))) == (15, 14)
+    assert run(runState(0, simple(nested))) == (15, 14)
+
+
+# Scoped:
+
+
+class E[A](Effect[A]):
+    """An effect with two operations."""
+
+
+data E1() from E[int]
+data E2() from E[int]
+data F() from Effect[int]
+
+
+@do
+async def _scoped_twice() -> Sem[(int; int)]:
+    i1 = await E1()
+    i2 = await scoped(E, 23, E1())
+    return Sem.__pure__((i1, i2))
+
+
+def test_scoped_with():
+    def withResource(n: int, use: T.Any) -> Sem[T.Any] =
+        embed(newTVarIO(n)).__bind__(tvar => interpret(F, _ => embed(
+            atomically(writeTVar(tvar, 7))
+        ).__fmap__(const(5)), use(tvar)))
+
+    case def handler:
+        type(tvar: T.Any, op: E1 | E2) -> Sem[T.Any]
+        case(tvar, E1()) = embed(readTVarIO(tvar)).__bind__(i => F().__bind__(j => (
+            embed(readTVarIO(tvar)).__bind__(k => pureT((i + j + 10, k)[0]))
+        )))
+        case(_, E2()) = pureT(-1)
+
+    m = scoped(E, 20, _scoped_twice())
+    assert unIO(runM(interpretScopedWithH(E, [F], withResource, handler, m))) == (35, 38)
+
+
+class HO[A](Effect[A]):
+    """An effect with an action inside an operation."""
+
+
+data Inc(action: Action[T.Any]) from HO[T.Any]
+data Ret() from HO[int]
+
+
+def test_scoped_switching():
+    case def handler:
+        type(n: int, op: Inc | Ret) -> Sem[T.Any]
+        case(n, Inc(action)) = runT(action).__bind__(interpretH$(HO, handler$(n + 1)))
+        case(n, Ret()) = pureT(n)
+
+    m = scoped_(HO, Inc(Ret()))
+    assert run(interpretScopedH(HO, (_, use) => use(1), handler, m)) == 2
+
+
+data Esc() from Effect[int]
+data Indirect() from Effect[int]
+
+
+def test_scoped_depth():
+    m = scoped(Esc, 2, interpret(Indirect, _ => Esc(), scoped(Esc, 1, Indirect())))
+    use_it = (param, use) => use(param)
+    assert run(interpretScoped(Esc, use_it, (i, _) => Sem.__pure__(i), m)) == 2
+    assert run(interpretScopedH_(Esc, use_it, (i, _) => pureT(i), m)) == 2
+    assert run(interpretScopedAs(Esc, Sem.__pure__, (i, _) => Sem.__pure__(i), m)) == 2
+    assert run(rescope(Esc, (.+1), m) |> interpretScoped$(
+        Esc, use_it, (i, _) => Sem.__pure__(i)
+    )) == 3
+    assert run(runScoped(
+        Esc, use_it, (i, inner) => interpret(Esc, _ => Sem.__pure__(i), inner), m
+    )) == 2
+
+
+def test_scoped_is_local():
+    # (each scope has a state of its own, and the program's isn't in the way)
+    counter = scoped(Esc, 10, Esc().__bind__(_ => Esc()))
+    m = put(100).__bind__(_ => counter).__bind__(x => counter.__fmap__(y => (x, y)))
+    interpreted = interpretScopedWith(
+        Esc,
+        [State],
+        (n, use) => evalState(n, use(())),
+        (_, _op) => modify(.+1).__bind__(_ => get),
+        m,
+    )
+    assert run(runState(0, interpreted)) == (100, (12, 12))

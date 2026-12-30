@@ -1,0 +1,206 @@
+"""
+System.Console.CmdArgs.Implicit.Reader (from the cmdargs package): how to read
+the values of each type.
+"""
+
+import typing as T
+from collections import abc as _abc
+from fractions import Fraction as _Fraction
+
+from prelude.base.deriving import constructors_of
+from prelude.base.show import show
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    maybe,
+    nothing,
+)
+from prelude.Data.Int import FixedInt
+from prelude.Data.Word import Word, Word8, Word16, Word32, Word64
+from prelude.System.Console.CmdArgs.Explicit.Type import parseBool
+from prelude.Text.Read import readMaybe
+from prelude.util import field_types, type_parts
+
+
+data Reader(
+    readerHelp: str,
+    readerRead: (T.Any, str) -> Either[str, T.Any],
+    readerBool: bool = False,
+    readerParts: int = 1,
+):
+    """
+    data Reader = Reader {
+        readerHelp :: String -- what the type is called in the help message
+      , readerRead :: Any -> String -> Either String Any
+        -- given the value so far, which a list is added to
+      , readerBool :: Bool -- if it's turned on by its flag alone
+      , readerParts :: Int -- how many values there are, with commas between them
+      }
+    """
+
+
+def reader(tp: T.Any) -> Maybe[Reader]:
+    """
+    reader :: Any -> Maybe Reader
+    -- how to read a field of a type, which can be a list
+    """
+    origin, args = type_parts(tp)
+    if _is_list(origin, args):
+        return _atom(args[0] if args else str).__fmap__(_appending)
+    match _constructors(origin):
+        case [constructor] if len(constructor._fields) == 1:
+            (field,) = field_types(constructor, args).values()
+            return reader(field).__fmap__(_wrapped$(constructor))
+        case _:
+            return _atom(tp)
+
+
+def _is_list(origin: T.Any, args: T.Tuple[T.Any, ...]) -> bool = (
+    origin in (list, _abc.Sequence, _abc.Iterable)
+    or origin is tuple
+    and args[1:] == (...,)
+)
+
+
+def _appending(inner: Reader) -> Reader =
+    inner._replace(readerRead=added) where:
+        def added(old: T.Any, s: str) -> Either[str, T.Any] =
+            inner.readerRead(old, s).__fmap__(
+                x => (*old, x) if old `isinstance` tuple else [*old, x]
+            )
+
+
+def _wrapped(constructor: T.Any, inner: Reader) -> Reader =
+    inner._replace(readerRead=(old, s) => (
+        inner.readerRead(tuple(old._asdict().values())[0], s).__fmap__(constructor)
+    ))
+
+
+def _constructors(origin: T.Any) -> T.Tuple[T.Any, ...] =
+    """The constructors of a data type or union (none for other types)."""
+    (
+        constructors_of(origin)
+        if origin `isinstance` type and origin not in (Maybe, _Fraction)
+        else ()
+    )
+
+
+def _reading(kind: str, tp: T.Any) -> Maybe[Reader] =
+    Just(Reader(kind, (_, s) => maybe(
+        Left(f"Could not read as type {tp.__name__}, {show(s)}"),
+        Right,
+        readMaybe(s, tp),
+    )))
+
+
+def _atom(tp: T.Any) -> Maybe[Reader] =
+    """How to read a type that isn't a list."""
+    _atom_of(*type_parts(tp))
+
+
+_WORDS = (Word, Word8, Word16, Word32, Word64)
+
+
+case def _atom_of:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> Maybe[Reader]
+    case(==str, _) = Just(Reader("ITEM", (_, s) => Right(s)))
+    case(==T.Any, _) = _atom_of(str, ())
+    case(==bool, _) = Just(Reader(
+        "BOOL",
+        (_, s) => maybe(
+            Left(f"Could not read as boolean, {show(s)}"), Right, parseBool(s)
+        ),
+        True,
+    ))
+    case(origin, _ if origin in _WORDS) = _reading("NAT", origin)
+    case(
+        origin,
+        _ if origin is int or origin `isinstance` type and origin `issubclass` FixedInt
+    ) =
+        _reading("INT", origin)
+    case(==float, _) = _reading("NUM", float)
+    # (a Ratio is its numerator and denominator)
+    case(==_Fraction, _) = _several(_Fraction, (int, int))
+    case(==Maybe, args) = _atom(args[0] if args else str).__fmap__(_changing$(Just))
+    case(==T.Union, (first, second) if second is type(None)) = _atom(first)
+    case(origin, args if _is_list(origin, args)) =
+        _atom(args[0] if args else str).__fmap__(
+            _changing$(x => (x,) if origin is tuple else [x])
+        )
+    case(==tuple, args) = _several((*xs) => xs, args)
+    case(origin, args) = match _constructors(origin):
+        case () = nothing
+        case (constructor,) =
+            _several(constructor, tuple(field_types(constructor, args).values()))
+        case several if all(constructor._fields == () for constructor in several) =
+            Just(_choice(origin, several))
+        case _ = nothing
+
+
+def _changing(func: T.Any -> T.Any, inner: Reader) -> Reader =
+    inner._replace(readerRead=(old, s) => inner.readerRead(old, s).__fmap__(func))
+
+
+def _choice(union_: T.Any, constructors: T.Tuple[T.Any, ...]) -> Reader =
+    """One of a union's constructors, by the start of its name."""
+    Reader(union_.__name__.upper(), choose) where:
+        choices = [
+            (constructor.__name__.lower(), constructor()) for constructor in constructors
+        ]
+
+        def names(found: (str; T.Any)[]) -> str = " ".join(name for name, _ in found)
+
+        def choose(_old: T.Any, s: str) -> Either[str, T.Any]:
+            word = s.lower()
+            found = [choice for choice in choices if choice[0].startswith(word)]
+            match [choice for choice in found if choice[0] == word] or found:
+                case []:
+                    return Left(
+                        f"Could not read {show(word)}, expected one of: {names(choices)}"
+                    )
+                case [(_, x)]:
+                    return Right(x)
+                case several:
+                    return Left(
+                        f"Ambiguous read for {show(word)}, could be any of: {names(several)}"
+                    )
+
+
+def _several(make: T.Any, types: T.Tuple[T.Any, ...]) -> Maybe[Reader]:
+    """Several values, with commas between them."""
+    found = [*map(_atom, types)]
+    if nothing in found:
+        return nothing
+    readers: Reader[] = [inner.x for inner in found if inner `isinstance` Just]
+    parts = [inner.readerParts for inner in readers]
+    ends = [*scan((+), parts, 0)]
+
+    def read_all(_old: T.Any, s: str) -> Either[str, T.Any]:
+        # (one value can have commas in it)
+        pieces = s.split(",") if sum(parts) != 1 else [s]
+        if len(pieces) != sum(parts):
+            return Left("Incorrect number of commas for fields")
+        return reduce(
+            (so_far, x) => so_far.__bind__(xs => x.__fmap__(y => (*xs, y))),
+            (
+                inner.readerRead(None, ",".join(pieces[start:end]))
+                for inner, start, end in zip(readers, ends, ends[1:])
+            ),
+            Right(()),
+        ).__fmap__(def (xs) => make(*xs))
+
+    return Just(Reader(
+        ",".join(inner.readerHelp for inner in readers),
+        read_all,
+        [inner.readerBool for inner in readers] == [True],
+        sum(parts),
+    ))
+
+
+__all__ = [
+    "Reader",
+    "reader",
+]

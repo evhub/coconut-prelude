@@ -1,0 +1,349 @@
+"""
+Polysemy.Scoped (from the polysemy package): effects that are interpreted anew
+for each part of a program that's inside of a scoped, such as one that needs a
+resource of its own there. The arguments are the effect, functions from the
+scope's parameter, and a program.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Polysemy.Internal import (
+    Action,
+    Effect,
+    Key,
+    Sem,
+    Union,
+    Weaving,
+    asSem,
+    fill,
+    forward,
+    interpretH,
+    interpretWeaving,
+    keyOf,
+    liftT,
+    raiseUnder,
+    raise_,
+    runT,
+    send,
+    transform,
+)
+
+
+#: what gives a scope its resource: a function of the parameter, and of what
+#: to do with the resource
+type WithResource = (T.Any, T.Any -> Sem[T.Any]) -> Action[T.Any]
+
+
+class Scoped[A](Effect[A]):
+    """
+    data Scoped (param :: Type) (effect :: Effect) :: Effect where
+      Run :: forall param effect m a. Word -> effect m a -> Scoped param effect m a
+      InScope :: forall param effect m a. param -> (Word -> m a) -> Scoped param effect m a
+    """
+
+
+data Run(effect: Key, depth: int, operation: T.Any) from Scoped[T.Any]:
+    """An operation of the scope that's so many scopes deep."""
+
+    def __operation__(self) -> (Key; T.Any) = (_scoped_key(self.effect), self)
+
+
+data InScope(effect: Key, param: T.Any, main: int -> Action[T.Any]) from Scoped[T.Any]:
+    """A new scope, given how deep it is."""
+
+    def __operation__(self) -> (Key; T.Any) = (_scoped_key(self.effect), self)
+
+
+data _OuterRun(depth: int, operation: T.Any):
+    """An operation of a scope outside of the one that's being interpreted."""
+
+
+def _scoped_key(effect: Key) -> Key = (Scoped, effect)
+
+
+def _outer_key(effect: Key) -> Key = (_OuterRun, effect)
+
+
+def scoped[A](effect: T.Any, param: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    scoped :: forall param effect r. Member (Scoped param effect) r => param -> InterpreterFor effect r
+    -- m, with its own interpreter for an effect, made from param
+    """
+    send(InScope(key, param, depth => transform(key, Run$(key, depth), m))) where:
+        key = keyOf(effect)
+
+
+def scoped_[A](effect: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    scoped_ :: forall effect r. Member (Scoped_ effect) r => InterpreterFor effect r
+    """
+    scoped(effect, (), m)
+
+
+def rescope[A](effect: T.Any, func: T.Any -> T.Any, m: Action[A]) -> Sem[A] =
+    """
+    rescope :: forall param0 param1 effect r. Member (Scoped param1 effect) r => (param0 -> param1) -> InterpreterFor (Scoped param0 effect) r
+    -- changes the parameters of m's scopes
+    """
+    transform(_scoped_key(keyOf(effect)), change, m) where:
+        case def change:
+            type(op: Run | InScope) -> Run | InScope
+            case(InScope(key, param, main)) = InScope(key, func(param), main)
+            case(op) = op
+
+
+def _operation_of(key: Key, op: T.Any, weaving: Weaving, inside: T.Any) -> Sem[T.Any] =
+    forward(Union(key, 0, weaving.hoist(inside)._replace(weaveEffect=op)))
+
+
+def runScopedNew[A](
+    effect: T.Any,
+    interpreter: (T.Any, Sem[T.Any]) -> Action[T.Any],
+    m: Action[A],
+) -> Sem[A] =
+    """
+    runScopedNew :: forall param effect r. (forall q. param -> InterpreterFor effect (Opaque q ': r)) -> InterpreterFor (Scoped param effect) r
+    -- given an interpreter of the effect for a parameter. An operation of an
+    --  outer scope goes past the inner ones' interpreters
+    """
+    interpretWeaving(this, start, m) where:
+        key = keyOf(effect)
+        this = _scoped_key(key)
+        outer = _outer_key(key)
+
+        # Haskell's go: the scopes inside of one that's this deep
+        def scopes(depth: int, m: Action[T.Any]) -> Sem[T.Any] =
+            interpretWeaving(this, in_scope$(depth), m)
+
+        def in_scope(depth: int, weaving: Weaving) -> Sem[T.Any]:
+            operation: Run | InScope = weaving.weaveEffect
+            match operation:
+                case Run(_, run_depth, op):
+                    return (
+                        _operation_of(key, op, weaving, scopes$(depth))
+                        if run_depth == depth
+                        else _operation_of(
+                            outer, _OuterRun(run_depth, op), weaving, scopes$(depth)
+                        )
+                    )
+                case InScope(_, param, main):
+                    return (
+                        _main(weaving, main(depth + 1))
+                        |> scopes$(depth + 1)
+                        |> interpreter$(param)
+                        |> raiseUnder$(outer, [key, outer])
+                        |> outer_runs$(depth)
+                        |> .__fmap__(weaving.weaveResult)
+                    )
+
+        # Haskell's go': an inner scope's operations that are for this one
+        def outer_runs(depth: int, m: Action[T.Any]) -> Sem[T.Any] =
+            interpretWeaving(outer, weaving => (
+                _operation_of(
+                    key, weaving.weaveEffect.operation, weaving, outer_runs$(depth)
+                )
+                if weaving.weaveEffect.depth == depth
+                else _operation_of(
+                    outer, weaving.weaveEffect, weaving, outer_runs$(depth)
+                )
+            ), m)
+
+        def start(weaving: Weaving) -> Sem[T.Any]:
+            operation: Run | InScope = weaving.weaveEffect
+            match operation:
+                case Run(_, depth, _):
+                    return error(
+                        f"runScopedNew: an operation at depth {depth}, outside of any scope"
+                    )
+                case InScope(_, param, main):
+                    return (
+                        _main(weaving, main(0))
+                        |> raiseUnder$(this, [key, outer])
+                        |> scopes$(0)
+                        |> interpreter$(param)
+                        |> interpretWeaving$(outer, _unhandled_outer)
+                        |> .__fmap__(weaving.weaveResult)
+                    )
+
+
+def _main(weaving: Weaving, m: Action[T.Any]) -> Sem[T.Any] =
+    weaving.weaveDistrib(fill(weaving.weaveState, m))
+
+
+def _unhandled_outer(weaving: Weaving) -> T.NoReturn =
+    error(f"runScopedNew: unhandled operation at depth {weaving.weaveEffect.depth}")
+
+
+def interpretScopedH[A](
+    effect: T.Any,
+    withResource: WithResource,
+    handler: (T.Any, T.Any) -> Action[T.Any],
+    m: Action[A],
+) -> Sem[A] =
+    """
+    interpretScopedH :: forall resource param effect r. (forall q x. param -> (resource -> Sem (Opaque q ': r) x) -> Sem (Opaque q ': r) x) -> (forall q r0 x. resource -> effect (Sem r0) x -> Tactical effect (Sem r0) (Opaque q ': r) x) -> InterpreterFor (Scoped param effect) r
+    -- given how to get a scope's resource, and what to do for an operation
+    --  with it, as for interpretH
+    """
+    runScopedNew(effect, (param, inner) => withResource(
+        param, resource => interpretH(effect, handler$(resource), inner)
+    ), m)
+
+
+def interpretScopedH_[A](
+    effect: T.Any,
+    withResource: WithResource,
+    handler: (T.Any, T.Any) -> Action[T.Any],
+    m: Action[A],
+) -> Sem[A] =
+    """
+    interpretScopedH' :: forall resource param effect r. (forall e r0 x. param -> (resource -> Tactical e (Sem r0) r x) -> Tactical e (Sem r0) r x) -> (forall r0 x. resource -> effect (Sem r0) x -> Tactical (Scoped param effect) (Sem r0) r x) -> InterpreterFor (Scoped param effect) r
+    -- like interpretScopedH, but with functions that are themselves handlers
+    --  of the Scoped effect
+    """
+    go([], m) where:
+        def go(resources: T.Any[], m: Action[T.Any]) -> Sem[T.Any] =
+            interpretH(_scoped_key(keyOf(effect)), handle$(resources), m)
+
+        case def handle:
+            type(resources: T.Any[], op: Run | InScope) -> Action[T.Any]
+            case(resources, Run(_, depth, op)) = handler(resources[depth], op)
+            case(resources, InScope(_, param, main)) = withResource(
+                param,
+                resource => runT(main(len(resources))).__bind__(
+                    go$([*resources, resource])
+                ),
+            )
+
+
+def interpretScoped[A](
+    effect: T.Any,
+    withResource: WithResource,
+    handler: (T.Any, T.Any) -> Action[T.Any],
+    m: Action[A],
+) -> Sem[A] =
+    """
+    interpretScoped :: forall resource param effect r. (forall q x. param -> (resource -> Sem (Opaque q ': r) x) -> Sem (Opaque q ': r) x) -> (forall m x. resource -> effect m x -> Sem r x) -> InterpreterFor (Scoped param effect) r
+    -- for operations with no actions inside them, as interpret is
+    """
+    interpretScopedWith(effect, [], withResource, handler, m)
+
+
+def interpretScopedAs[A](
+    effect: T.Any,
+    resource: T.Any -> Action[T.Any],
+    handler: (T.Any, T.Any) -> Action[T.Any],
+    m: Action[A],
+) -> Sem[A] =
+    """
+    interpretScopedAs :: forall resource param effect r. (param -> Sem r resource) -> (forall m x. resource -> effect m x -> Sem r x) -> InterpreterFor (Scoped param effect) r
+    -- for a resource that doesn't have to be released
+    """
+    interpretScoped(effect, _acquiring(effect, resource), handler, m)
+
+
+def _acquiring(effect: T.Any, resource: T.Any -> Action[T.Any]) -> WithResource =
+    (param, use) => raise_(_outer_key(keyOf(effect)), resource(param)).__bind__(use)
+
+
+def interpretScopedWithH[A](
+    effect: T.Any,
+    extra: T.Any[],
+    withResource: WithResource,
+    handler: (T.Any, T.Any) -> Action[T.Any],
+    m: Action[A],
+) -> Sem[A] =
+    """
+    interpretScopedWithH :: forall extra resource param effect r. KnownList extra => (forall q x. param -> (resource -> Sem (Append extra (Opaque q ': r)) x) -> Sem (Opaque q ': r) x) -> (forall q r0 x. resource -> effect (Sem r0) x -> Tactical effect (Sem r0) (Append extra (Opaque q ': r)) x) -> InterpreterFor (Scoped param effect) r
+    -- like interpretScopedH, but the handler can use a list of extra effects,
+    --  which withResource has to interpret
+    """
+    runScopedNew(effect, (param, inner) => withResource(param, resource => interpretH(
+        effect,
+        handler$(resource),
+        raiseUnder(effect, extra, inner),
+    )), m)
+
+
+def interpretScopedWith[A](
+    effect: T.Any,
+    extra: T.Any[],
+    withResource: WithResource,
+    handler: (T.Any, T.Any) -> Action[T.Any],
+    m: Action[A],
+) -> Sem[A] =
+    """
+    interpretScopedWith :: forall extra param resource effect r. KnownList extra => (forall q x. param -> (resource -> Sem (Append extra (Opaque q ': r)) x) -> Sem (Opaque q ': r) x) -> (forall m x. resource -> effect m x -> Sem (Append extra r) x) -> InterpreterFor (Scoped param effect) r
+    """
+    interpretScopedWithH(effect, extra, withResource, (resource, op) => liftT(
+        raise_(_outer_key(keyOf(effect)), asSem(handler(resource, op)))
+    ), m)
+
+
+def interpretScopedWith_[A](
+    effect: T.Any,
+    extra: T.Any[],
+    withResource: (T.Any, Sem[T.Any]) -> Action[T.Any],
+    handler: T.Any -> Action[T.Any],
+    m: Action[A],
+) -> Sem[A] =
+    """
+    interpretScopedWith_ :: forall extra param effect r. KnownList extra => (forall q x. param -> Sem (Append extra (Opaque q ': r)) x -> Sem (Opaque q ': r) x) -> (forall m x. effect m x -> Sem (Append extra r) x) -> InterpreterFor (Scoped param effect) r
+    -- for when the extra effects are all that there is to a scope
+    """
+    interpretScopedWith(
+        effect,
+        extra,
+        (param, use) => withResource(param, use(())),
+        (_, op) => handler(op),
+        m,
+    )
+
+
+def runScoped[A](
+    effect: T.Any,
+    withResource: WithResource,
+    interpreter: (T.Any, Sem[T.Any]) -> Action[T.Any],
+    m: Action[A],
+) -> Sem[A] =
+    """
+    runScoped :: forall resource param effect r. (forall q x. param -> (resource -> Sem (Opaque q ': r) x) -> Sem (Opaque q ': r) x) -> (forall q. resource -> InterpreterFor effect (Opaque q ': r)) -> InterpreterFor (Scoped param effect) r
+    -- given an interpreter for the effect rather than a handler
+    """
+    runScopedNew(effect, (param, inner) => withResource(
+        param, resource => asSem(interpreter(resource, inner))
+    ), m)
+
+
+def runScopedAs[A](
+    effect: T.Any,
+    resource: T.Any -> Action[T.Any],
+    interpreter: (T.Any, Sem[T.Any]) -> Action[T.Any],
+    m: Action[A],
+) -> Sem[A] =
+    """
+    runScopedAs :: forall resource param effect r. (param -> Sem r resource) -> (forall q. resource -> InterpreterFor effect (Opaque q ': r)) -> InterpreterFor (Scoped param effect) r
+    """
+    runScoped(effect, _acquiring(effect, resource), interpreter, m)
+
+
+__all__ = [
+    "WithResource",
+    "Scoped",
+    "Run",
+    "InScope",
+    "scoped",
+    "scoped_",
+    "rescope",
+    "runScopedNew",
+    "interpretScopedH",
+    "interpretScopedH_",
+    "interpretScoped",
+    "interpretScopedAs",
+    "interpretScopedWithH",
+    "interpretScopedWith",
+    "interpretScopedWith_",
+    "runScoped",
+    "runScopedAs",
+]

@@ -1,0 +1,65 @@
+"""
+System.Console.CmdArgs.Explicit.SplitJoin (from the cmdargs package): command
+lines as single strings, with the rules for quotes that Windows has.
+"""
+
+import typing as T
+
+
+def joinArgs(args: str[]) -> str =
+    """
+    joinArgs :: [String] -> String
+    """
+    " ".join(map(_quoted, args))
+
+
+def _quoted(arg: str) -> str =
+    quote + escaped + quote where:
+        has_space = any(c.isspace() for c in arg)
+        quote = '"' if has_space or arg == "" else ""
+        doubled = arg.replace('\\"', "\0").replace('"', '\\"').replace("\0", '\\\\\\"')
+        escaped = doubled + "\\" if has_space and arg.endswith("\\") else doubled
+
+
+union _State:
+    data _Between()
+    data _Plain()
+    data _InQuotes()
+
+
+def splitArgs(line: str) -> str[] =
+    """
+    splitArgs :: String -> [String]
+    """
+    _split(_Between(), line, (), "")
+
+
+case def _split:
+    type(
+        state: _State,
+        line: str,
+        done: T.Tuple[str, ...],
+        arg: str,
+    ) -> str[]
+    case(_Between(), "", done, _) = [*done]
+    case(_Between(), line, done, arg if line[0].isspace()) =
+        _split(_Between(), line[1:], done, arg)
+    # (a quote that's at the end is an argument of its own)
+    case(_Between(), line, done, _ if line in ('"', '""')) = [*done, ""]
+    case(_Between(), line, done, _) = _split(_Plain(), line, done, "")
+    case(_, "", done, arg) = [*done, arg]
+    case(state, '"""' + rest, done, arg) = _split(state, rest, done, arg + '"')
+    case(state, '\\"' + rest, done, arg) = _split(state, rest, done, arg + '"')
+    case(state, '\\\\"' + rest, done, arg) = _split(state, '"' + rest, done, arg + "\\")
+    case(_Plain(), '"' + rest, done, arg) = _split(_InQuotes(), rest, done, arg)
+    case(_InQuotes(), '""' + rest, done, arg) = _split(_Plain(), rest, done, arg + '"')
+    case(_InQuotes(), '"' + rest, done, arg) = _split(_Plain(), rest, done, arg)
+    case(_Plain(), line, done, arg if line[0].isspace()) =
+        _split(_Between(), line[1:], (*done, arg), "")
+    case(state, line, done, arg) = _split(state, line[1:], done, arg + line[0])
+
+
+__all__ = [
+    "joinArgs",
+    "splitArgs",
+]

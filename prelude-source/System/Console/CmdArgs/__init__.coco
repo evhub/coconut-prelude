@@ -1,0 +1,47 @@
+"""
+System.Console.CmdArgs (the cmdargs package): a program's command line from a
+record of its options.
+
+    import prelude.System.Console.CmdArgs as C
+
+    data Greet(to: str, times: int, loudly: bool, files: str[])
+
+    greet = Greet(
+        to="world" & C.help("Who to greet") & C.typ("NAME"),
+        times=1 & C.name("n") & C.help("How often"),
+        loudly=False,
+        files=[] & C.args & C.typFile,
+    ) & C.summary("Greet 1.0")
+
+    main = C.cmdArgs(greet) >>>= options => print_(options)
+
+    $ greet --to=you -n3 file.txt
+    Greet "you" 3 False ["file.txt"]
+    $ greet --help
+    Greet 1.0
+
+    greet [OPTIONS] [FILE]
+
+    Common flags:
+      -t --to=NAME          Who to greet
+      -n --times=INT        How often
+      -l --loudly
+      -? --help             Display help message
+      -V --version          Print version information
+         --numeric-version  Print just the version number
+
+Annotations go after a value with &, which is Haskell's (&=), and the value
+still has its own type. They don't change it, so Haskell's pure annotations
+(record, atom, (:=), and cmdArgs_) aren't needed.
+
+- A field can be a str, int, float, bool, a union of names, a tuple of those, or
+  a list or Maybe of any. A list has every value that its flag is given.
+- default is the default of a field's type (Haskell's def).
+- A union's constructors can each be a mode: modes([Build(...), Clean()]) is a
+  program that's run as `make build` or `make clean`. A field that's shared has
+  the flag, annotations and all, that it had in a mode before it, where Haskell
+  leaves it out.
+- An argument like @options.txt stands for the lines of a file.
+"""
+
+from prelude.System.Console.CmdArgs.Implicit import *  # NOQA (re-exported)

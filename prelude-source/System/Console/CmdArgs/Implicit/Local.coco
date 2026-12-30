@@ -1,0 +1,373 @@
+"""
+System.Console.CmdArgs.Implicit.Local (from the cmdargs package): what each
+part of an annotated value says by itself.
+"""
+
+import typing as T
+
+from prelude.base.deriving import _union_of
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, either, error, nothing
+from prelude.Data.Default import def_
+from prelude.Data.List import lines
+from prelude.Data.Maybe import fromMaybe
+from prelude.System.Console.CmdArgs.Explicit.Type import (
+    Arg,
+    Flag,
+    FlagNone,
+    FlagOpt,
+    FlagOptRare,
+    FlagReq,
+    Mode,
+    flagBool,
+    flagNone,
+    flagReq,
+    modeEmpty,
+    remap,
+)
+from prelude.System.Console.CmdArgs.Implicit.Ann import (
+    Ann,
+    Annotated,
+    Explicit,
+    FlagArgPos,
+    FlagArgs,
+    FlagOptional,
+    FlagType,
+    GroupName,
+    Help,
+    Ignore,
+    Many,
+    ModeDefault,
+    ModeHelpSuffix,
+    Name,
+    ProgHelpArg,
+    ProgNoAtExpand,
+    ProgProgram,
+    ProgSummary,
+    ProgVerbosity,
+    ProgVerbosityArgs,
+    ProgVersionArg,
+    bare,
+    default,
+    shared,
+)
+from prelude.System.Console.CmdArgs.Implicit.Reader import reader
+from prelude.System.Console.CmdArgs.Implicit.Type import CmdArgs, embed, reembed
+from prelude.util import field_types
+
+
+data Builtin(
+    names: str[] = (),
+    explicit: bool = False,
+    about: Maybe[str] = nothing,
+    group: Maybe[str] = nothing,
+    summary: Maybe[str[]] = nothing,
+):
+    """A flag that programs have by themselves, such as --help."""
+
+
+data FlagOf(
+    field: str,
+    flag: Flag[CmdArgs[T.Any]],
+    explicit: bool = False,
+    group: Maybe[str] = nothing,
+    choice: Maybe[str] = nothing,
+):
+    """A field's flag, which can be for only one of its values."""
+
+
+data ArgOf(arg: Arg[CmdArgs[T.Any]], position: Maybe[int], optional: Maybe[str]):
+    """A field that has arguments with no names."""
+
+
+type Part = FlagOf | ArgOf
+
+
+data ModeOf(
+    mode: Mode[CmdArgs[T.Any]],
+    flags: Part[],
+    isDefault: bool = False,
+    group: Maybe[str] = nothing,
+    explicit: bool = False,
+):
+    """A constructor's mode."""
+
+
+data Prog(
+    modes: ModeOf[],
+    program: str,
+    summary: Maybe[str[]] = nothing,
+    about: str = "",
+    verbosityArgs: (Maybe[Builtin]; Maybe[Builtin]) = (nothing, nothing),
+    helpArg: Maybe[Builtin] = Just(Builtin()),
+    versionArg: Maybe[Builtin] = Just(Builtin()),
+    noAtExpand: bool = False,
+):
+    """A program."""
+
+    def output(self, arg: Maybe[Builtin]) -> str[] =
+        """What a flag shows about the program."""
+        fromMaybe(
+            fromMaybe([f"The {self.program} program"], self.summary),
+            arg.__bind__(.summary),
+        )
+
+    def numericVersion(self) -> Maybe[str[]] =
+        """The first thing in the version that starts with a number."""
+        first = self.output(self.versionArg)[:1]
+        words = [
+            word.removeprefix("v")
+            for line in first
+            for word in line.replace(",", " ").replace(";", " ").split()
+        ]
+        numbers = [word for word in words if word[:1].isdigit()]
+        Just(numbers[:1]) if numbers else nothing
+
+
+def err(what: str, x: T.Any) -> T.Any =
+    error(f"System.Console.CmdArgs.Implicit, unexpected {what}: {x}")
+
+
+def local(x: T.Any) -> Prog =
+    """What an annotated value says about a program."""
+    _prog(x)
+
+
+case def _prog:
+    type(x: T.Any) -> Prog
+    case(x `isinstance` Annotated) = _prog_ann(x.ann, _prog(x.value))
+    case(x `isinstance` Many) = Prog(
+        [*flatten(map(_mode, _with_shared(x.values)))],
+        _type_of(bare(x)).__name__.lower(),
+    )
+    case(x if x `hasattr` "_fields") = _prog(Many([x]))
+    case(x) = err("program", x)
+
+
+def _type_of(x: T.Any) -> T.Any = _union_of(type(x)) ?? type(x)
+
+
+def _with_shared(modes: T.Any[]) -> T.Any[] =
+    """Modes whose fields that are shared are the last ones with their names."""
+    [mode for mode, _ in scan(replaced, modes, (None, {}))][1:] where:
+        def replaced(so_far: T.Any, mode: T.Any) -> T.Any:
+            _, known = so_far
+            value = bare(mode)
+            if not value `hasattr` "_fields":
+                return (mode, known)
+            fields = {
+                name: found(known, value, name, x)
+                for name, x in zip(value._fields, value.__iter__())
+            }
+            return (
+                _with_bare(mode, value._replace(**fields)),
+                {**known, **{(_type_of(value), name): x for name, x in fields.items()}},
+            )
+
+        def found(known: T.Any, value: T.Any, name: str, x: T.Any) -> T.Any:
+            if bare(x) is not shared:
+                return x
+            key = (_type_of(value), name)
+            return (
+                _with_bare(x, known[key])
+                if key in known
+                else err("shared field", f"no mode before this one has a {name}")
+            )
+
+
+def _with_bare(x: T.Any, new: T.Any) -> T.Any =
+    """Something with other annotated values, with the same annotations."""
+    Annotated(_with_bare(x.value, new), x.ann) if x `isinstance` Annotated else new
+
+
+case def _mode:
+    type(x: T.Any) -> ModeOf[]
+    case(x `isinstance` Annotated if x.ann == Ignore()) = []
+    case(x `isinstance` Annotated) = [_mode_ann(x.ann, mode) for mode in _mode(x.value)]
+    case(x if x `hasattr` "_fields"):
+        types = field_types(type(x))
+        fields = {
+            name: (tp, field)
+            for (name, tp), field in zip(types.items(), tuple.__iter__(x))
+        }
+        value = x._replace(**{
+            name: _plain(tp, field) for name, (tp, field) in fields.items()
+        })
+        return [ModeOf(
+            modeEmpty(embed(value)),
+            [
+                part
+                for name, (tp, field) in fields.items()
+                for part in _flag(name, tp, getattr(value, name), field)
+            ],
+        )]
+    case(x) = err("mode", x)
+
+
+def _plain(tp: T.Any, x: T.Any) -> T.Any =
+    def_(tp) if bare(x) is default else bare(x)
+
+
+case def _flag:
+    """A field's flags, given its type and value."""
+    type(name: str, tp: T.Any, value: T.Any, x: T.Any) -> Part[]
+    case(_, _, _, x `isinstance` Annotated if x.ann == Ignore()) = []
+    case(name, tp, value, x `isinstance` Annotated) =
+        [_flag_ann(x.ann, flag) for flag in _flag(name, tp, value, x.value)]
+    case(name, _, _, x `isinstance` Many) =
+        [flag for choice in x.values for flag in _choice(name, choice)]
+    case(name, tp, value, _) =
+        [FlagOf(name, remap(embed, reembed, _value_flag(name, tp, value)))]
+
+
+case def _choice:
+    """The flag for one of a field's values."""
+    type(name: str, x: T.Any) -> Part[]
+    case(_, x `isinstance` Annotated if x.ann == Ignore()) = []
+    case(name, x `isinstance` Annotated) =
+        [_flag_ann(x.ann, flag) for flag in _choice(name, x.value)]
+    case(name, x) =
+        [
+            FlagOf(
+                name, flagNone([], .__fmap__(update), ""), choice=Just(_constructor(x))
+            )
+        ] where:
+            def update(value: T.Any) -> T.Any =
+                value._replace(**{
+                    name: [*getattr(value, name), *x] if x `isinstance` list else x,
+                })
+
+
+def _constructor(x: T.Any) -> str =
+    """What a value is called: its constructor."""
+    x if x `isinstance` str else (
+        type(x).__name__ if x `hasattr` "_fields" else show(x)
+    )
+
+
+def _value_flag(name: str, tp: T.Any, value: T.Any) -> Flag[T.Any]:
+    """The flag that a field of a type has, whose value has its type if that isn't known."""
+    found = reader(type(value) if tp is T.Any and value is not None else tp)
+    match found:
+        case Nothing():
+            return err(f"flag ({name})", value)
+        case Just(known):
+            def update(s: str, x: T.Any) -> T.Any =
+                known.readerRead(getattr(x, name), s).__fmap__(
+                    new => x._replace(**{name: new})
+                )
+
+            return (
+                flagBool([], (on, x) => either(error, ident, update(str(on), x)), "")
+                if known.readerBool
+                else flagReq([], update, known.readerHelp, "")
+            )
+
+
+case def _prog_ann:
+    type(ann: Ann, prog: Prog) -> Prog
+    case(ProgSummary(text), prog) = prog._replace(summary=Just(lines(text)))
+    case(ProgProgram(name), prog) = prog._replace(program=name)
+    case(ProgVerbosity(), prog) = _prog_ann(ProgVerbosityArgs([], []), prog)
+    case(Help(text), prog if len(prog.modes) > 1) = prog._replace(about=text)
+    case(ProgHelpArg(anns), prog) = prog._replace(helpArg=_builtin(prog.helpArg, anns))
+    case(ProgVersionArg(anns), prog) =
+        prog._replace(versionArg=_builtin(prog.versionArg, anns))
+    case(ProgVerbosityArgs(loud, quiet), prog) =
+        prog._replace(
+            verbosityArgs=(changed(old_loud, loud), changed(old_quiet, quiet))
+        ) where:
+            old_loud, old_quiet = prog.verbosityArgs
+            changed = (old, anns) => _builtin(Just(fromMaybe(Builtin(), old)), anns)
+    case(ProgNoAtExpand(), prog) = prog._replace(noAtExpand=True)
+    case(ann, prog if len(prog.modes) == 1) =
+        prog._replace(modes=[_mode_ann(ann, prog.modes[0])])
+    case(ann, _) = err("program", ann)
+
+
+def _builtin(arg: Maybe[Builtin], anns: Ann[]) -> Maybe[Builtin] =
+    reduce((so_far, ann) => so_far.__bind__(_builtin_ann$(ann)), anns, arg)
+
+
+case def _builtin_ann:
+    type(ann: Ann, arg: Builtin) -> Maybe[Builtin]
+    case(Ignore(), _) = nothing
+    case(Explicit(), arg) = Just(arg._replace(explicit=True))
+    case(Name(name), arg) = Just(arg._replace(names=[name, *arg.names]))
+    case(Help(text), arg) = Just(arg._replace(about=Just(text)))
+    case(GroupName(name), arg) = Just(arg._replace(group=Just(name)))
+    case(ProgSummary(text), arg) = Just(arg._replace(summary=Just(lines(text))))
+    case(ann, _) = err("builtin", ann)
+
+
+case def _mode_ann:
+    type(ann: Ann, x: ModeOf) -> ModeOf
+    case(Help(text), x) = x._replace(mode=x.mode._replace(modeHelp=text))
+    case(ModeHelpSuffix(suffix), x) = x._replace(
+        mode=x.mode._replace(modeHelpSuffix=suffix)
+    )
+    case(ModeDefault(), x) = x._replace(isDefault=True)
+    case(GroupName(name), x) = x._replace(group=Just(name))
+    case(Explicit(), x) = x._replace(explicit=True)
+    case(Name(name), x) =
+        x._replace(mode=x.mode._replace(modeNames=[name, *x.mode.modeNames]))
+    case(ann, _) = err("mode", ann)
+
+
+case def _flag_ann:
+    type(ann: Ann, x: Part) -> Part
+    case(FlagType(kind), x `isinstance` ArgOf) =
+        x._replace(arg=x.arg._replace(argType=kind))
+    case(FlagOptional(value), x `isinstance` ArgOf) = x._replace(optional=Just(value))
+    case(FlagType(kind), x `isinstance` FlagOf) =
+        x._replace(flag=x.flag._replace(flagType=kind))
+    case(Help(text), x `isinstance` FlagOf) = x._replace(
+        flag=x.flag._replace(flagHelp=text)
+    )
+    case(FlagArgPos(position), x `isinstance` FlagOf) = _arg_of(x, Just(position))
+    case(FlagArgs(), x `isinstance` FlagOf) = _arg_of(x, nothing)
+    case(Explicit(), x `isinstance` FlagOf) = x._replace(explicit=True)
+    case(FlagOptional(value), x `isinstance` FlagOf if (
+        x.choice == nothing and x.flag.flagInfo == FlagReq()
+    )) = x._replace(flag=x.flag._replace(flagInfo=FlagOpt(value)))
+    case(Name(name), x `isinstance` FlagOf) =
+        x._replace(flag=x.flag._replace(flagNames=[name, *x.flag.flagNames]))
+    case(GroupName(name), x `isinstance` FlagOf) = x._replace(group=Just(name))
+    case(ann, x) =
+        err(f"flag ({x.field if x `isinstance` FlagOf else 'argument'})", ann)
+
+
+def _arg_of(x: FlagOf, position: Maybe[int]) -> ArgOf =
+    """A field that has arguments, if nothing about it needs a flag."""
+    match x.flag.flagInfo:
+        case FlagNone() = wrong()
+        case _ if (
+            x.explicit
+            or x.group
+            or x.choice
+            or x.flag.flagNames
+            or x.flag.flagHelp
+        ) = wrong()
+        case FlagOpt(value) = made(Just(value))
+        case FlagReq() | FlagOptRare(_) = made(nothing)
+    where:
+        wrong = () => err("args/argPos", x.field)
+
+        def made(optional: Maybe[str]) -> ArgOf =
+            ArgOf(
+                Arg(x.flag.flagValue, x.flag.flagType, optional == nothing),
+                position,
+                optional,
+            )
+
+
+__all__ = [
+    "Builtin",
+    "FlagOf",
+    "ArgOf",
+    "Part",
+    "ModeOf",
+    "Prog",
+    "err",
+    "local",
+]

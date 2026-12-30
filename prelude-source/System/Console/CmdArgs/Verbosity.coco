@@ -1,0 +1,72 @@
+"""
+System.Console.CmdArgs.Verbosity (from the cmdargs package): how much a
+program says, which is a setting of the whole program.
+"""
+
+from prelude.base.deriving import Bounded, Enum, Eq, Ord, Read, deriving
+from prelude.base.io import IO, unsafePerformIO
+from prelude.base.types import Unit
+from prelude.Control.Monad import when
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+
+
+@deriving(Eq, Ord, Bounded, Enum, Read)
+union Verbosity:
+    """
+    data Verbosity
+        = Quiet  -- only essential messages, such as errors
+        | Normal -- normal messages, such as errors and warnings
+        | Loud   -- lots of messages, such as status updates
+    """
+
+    data Quiet()
+    data Normal()
+    data Loud()
+
+
+_verbosity: IORef[Verbosity] = unsafePerformIO(newIORef(Normal()))
+
+
+def setVerbosity(verbosity: Verbosity) -> IO[Unit] =
+    """
+    setVerbosity :: Verbosity -> IO ()
+    """
+    writeIORef(_verbosity, verbosity)
+
+
+#: getVerbosity :: IO Verbosity
+getVerbosity: IO[Verbosity] = readIORef(_verbosity)
+
+#: isNormal :: IO Bool -- at least Normal
+isNormal: IO[bool] = getVerbosity.__fmap__(. != Quiet())
+
+#: isLoud :: IO Bool
+isLoud: IO[bool] = getVerbosity.__fmap__(. == Loud())
+
+
+def whenNormal(io: IO[Unit]) -> IO[Unit] =
+    """
+    whenNormal :: IO () -> IO ()
+    """
+    isNormal.__bind__(when$(?, io))
+
+
+def whenLoud(io: IO[Unit]) -> IO[Unit] =
+    """
+    whenLoud :: IO () -> IO ()
+    """
+    isLoud.__bind__(when$(?, io))
+
+
+__all__ = [
+    "Verbosity",
+    "Quiet",
+    "Normal",
+    "Loud",
+    "setVerbosity",
+    "getVerbosity",
+    "isNormal",
+    "isLoud",
+    "whenNormal",
+    "whenLoud",
+]

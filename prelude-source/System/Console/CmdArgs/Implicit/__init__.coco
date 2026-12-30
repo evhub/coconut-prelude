@@ -1,0 +1,161 @@
+"""
+System.Console.CmdArgs.Implicit (from the cmdargs package): what
+System.Console.CmdArgs has.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO, putStr
+from prelude.base.types import Just, Nothing
+from prelude.System.Console.CmdArgs.Explicit import processArgs
+from prelude.System.Console.CmdArgs.Explicit.Type import Mode
+from prelude.System.Console.CmdArgs.Implicit.Ann import Ann, Many, default, shared
+from prelude.System.Console.CmdArgs.Implicit.Global import global_
+from prelude.System.Console.CmdArgs.Implicit.Local import local
+from prelude.System.Console.CmdArgs.Implicit.Type import CmdArgs, cmdArgsHasValue
+from prelude.System.Console.CmdArgs.Implicit.UI import (
+    argPos,
+    args,
+    auto,
+    details,
+    explicit,
+    groupname,
+    \help,
+    helpArg,
+    ignore,
+    name,
+    noAtExpand,
+    opt,
+    program,
+    summary,
+    typ,
+    typDir,
+    typFile,
+    verbosity,
+    verbosityArgs,
+    versionArg,
+)
+from prelude.System.Console.CmdArgs.Verbosity import (
+    Loud,
+    Normal,
+    Quiet,
+    Verbosity,
+    getVerbosity,
+    isLoud,
+    isNormal,
+    setVerbosity,
+    whenLoud,
+    whenNormal,
+)
+from prelude.System.Exit import exitSuccess
+
+
+def cmdArgs[A](sample: A) -> IO[A] =
+    """
+    cmdArgs :: Data a => a -> IO a
+    -- the value of the program's arguments, given an annotated one whose fields
+    --  have their defaults. It shows a help message or the version, and exits,
+    --  if it's asked for them, and does what's wrong with the arguments
+    --  otherwise.
+    """
+    cmdArgsRun(cmdArgsMode(sample))
+
+
+def cmdArgsMode[A](sample: A) -> Mode[CmdArgs[A]] =
+    """
+    cmdArgsMode :: Data a => a -> Mode (CmdArgs a)
+    -- a command line as a value of System.Console.CmdArgs.Explicit
+    """
+    global_(local(sample))
+
+
+def cmdArgsRun[A](mode: Mode[CmdArgs[A]]) -> IO[A] =
+    """
+    cmdArgsRun :: Mode (CmdArgs a) -> IO a
+    """
+    processArgs(mode).__bind__(cmdArgsApply)
+
+
+@do
+async def cmdArgsApply[A](found: CmdArgs[A]) -> IO[A]:
+    """
+    cmdArgsApply :: CmdArgs a -> IO a
+    -- shows a help message or version and exits, or sets the verbosity
+    """
+    match (found.cmdArgsHelp, found.cmdArgsVersion):
+        case (Just(text), _) | (_, Just(text)):
+            await putStr(text)
+            return exitSuccess
+        case _:
+            pass
+    match found.cmdArgsVerbosity:
+        case Just(level):
+            await setVerbosity(level)
+        case Nothing():
+            pass
+    return pure(found.cmdArgsValue)
+
+
+def modes[A](samples: A[]) -> A =
+    """
+    modes :: Data val => [val] -> val
+    -- a program with a mode for each of these
+    """
+    T.cast(T.Any, Many(samples))
+
+
+def enum[A](choices: A[]) -> A =
+    """
+    enum :: Data val => [val] -> val
+    -- a field with a flag for each of these values, the first of which it is
+    --  by itself
+    """
+    T.cast(T.Any, Many(choices))
+
+
+__all__ = [
+    "Ann",
+    "default",
+    "shared",
+    "Mode",
+    "CmdArgs",
+    "cmdArgsHasValue",
+    "argPos",
+    "args",
+    "auto",
+    "details",
+    "explicit",
+    "groupname",
+    "help",
+    "helpArg",
+    "ignore",
+    "name",
+    "noAtExpand",
+    "opt",
+    "program",
+    "summary",
+    "typ",
+    "typDir",
+    "typFile",
+    "verbosity",
+    "verbosityArgs",
+    "versionArg",
+    "Loud",
+    "Normal",
+    "Quiet",
+    "Verbosity",
+    "getVerbosity",
+    "isLoud",
+    "isNormal",
+    "setVerbosity",
+    "whenLoud",
+    "whenNormal",
+    "cmdArgs",
+    "cmdArgsMode",
+    "cmdArgsRun",
+    "cmdArgsApply",
+    "modes",
+    "enum",
+]

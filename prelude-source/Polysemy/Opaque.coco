@@ -1,0 +1,40 @@
+"""
+Polysemy.Opaque (from the polysemy package): hides an effect that the program
+which uses it has nothing to do with.
+"""
+
+import typing as T
+
+from prelude.Polysemy.Internal import Action, Effect, Key, Sem
+from prelude.Polysemy.Tagged import tagged, untag
+
+
+data Opaque(operation: Effect[T.Any]) from Effect[T.Any]:
+    """
+    newtype Opaque (e :: Effect) m a = Opaque (e m a)
+    """
+
+    def __operation__(self) -> (Key; T.Any) =
+        key, operation = self.operation.__operation__()
+        ((Opaque, key), operation)
+
+
+def toOpaque[A](effect: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    toOpaque :: Sem (e ': r) a -> Sem (Opaque e ': r) a
+    """
+    tagged(Opaque, effect, m)
+
+
+def fromOpaque[A](effect: T.Any, m: Action[A]) -> Sem[A] =
+    """
+    fromOpaque :: Sem (Opaque e ': r) a -> Sem (e ': r) a
+    """
+    untag(Opaque, effect, m)
+
+
+__all__ = [
+    "Opaque",
+    "toOpaque",
+    "fromOpaque",
+]

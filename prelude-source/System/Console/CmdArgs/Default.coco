@@ -1,0 +1,8 @@
+"""
+System.Console.CmdArgs.Default (from the cmdargs package): default values,
+which are Data.Default's.
+"""
+
+from prelude.Data.Default import def_  # NOQA (re-exported)
+
+__all__ = ["def_"]

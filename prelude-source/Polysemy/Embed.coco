@@ -1,0 +1,22 @@
+"""
+Polysemy.Embed (from the polysemy package): an effect for doing another
+monad's actions.
+"""
+
+from prelude.Polysemy.Internal import Action, Embed, Sem, embed, interpret
+import typing as T
+
+
+def runEmbedded[A](func: T.Any -> T.Any, m: Action[A]) -> Sem[A] =
+    """
+    runEmbedded :: forall m1 m2 r a. Member (Embed m2) r => (forall x. m1 x -> m2 x) -> Sem (Embed m1 ': r) a -> Sem r a
+    -- turns embedded actions into another monad's
+    """
+    interpret(Embed, op => embed(func(op.unEmbed)), m)
+
+
+__all__ = [
+    "Embed",
+    "embed",
+    "runEmbedded",
+]

@@ -221,6 +221,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
 | `prelude.Control.Exception.Safe` | `catchAny`, `tryAny`, `bracket`, … that never swallow a `killThread` or a `timeout`, and whose cleanup can't be interrupted (the safe-exceptions package) |
 | `prelude.Effectful` (`.Dispatch.Dynamic`, `.Dispatch.Static`, `.State.Static.Local`, `.Reader.Static`, `.Writer.Static.Local`, `.Error.Static`, `.Fail`, `.NonDet`, `.Labeled`, `.Provider`) | Extensible effects (the effectful-core package): `Eff`, operations that are data (`contents = await ReadFile(path)`), handlers that can be swapped (`interpret_`, `reinterpret_`, `interpose_`), and effects that keep their state when there's an exception; `runEff` and `runPureEff` |
+| `prelude.Polysemy` (`.State`, `.Reader`, `.Writer`, `.Error`, `.Input`, `.Output`, `.Trace`, `.Resource`, `.Async`, `.NonDet`, `.Fail`, `.AtomicState`, `.Fixpoint`, `.Final`, `.Embed`, `.IO`, `.Scoped`, `.Tagged`, `.Bundle`, `.Opaque`) | Effects whose interpreters decide what they mean (the polysemy package): `Sem`, operations that are data, `interpret`/`reinterpret`/`intercept` and, for operations with actions inside them, `interpretH` with `runT`/`bindT`/`pureT`; the order of the interpreters says whether an error undoes a change of state |
 | `prelude.Data.Pool` (`.Introspection`) | Sharing connections between threads (the resource-pool package): `newPool(defaultPoolConfig(create, free, 60, 10))`, `withResource(pool, action)`, `tryWithResource`, `destroyAllResources` |
 | `prelude.Data.Cache` (`.LRU`, `.LRU.IO`) | A map in STM whose entries expire (the cache package): `fetchWithCache(cache, url, download)`; and ones that keep only what was used last (lrucache) |
 | `prelude.Validation` | An `Either` that collects every error (the validation-selective package): `validateAll([p => failureIf(len(p) < 8, "too short"), ...], password)` |
@@ -320,6 +321,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.IO`, `.Exit`, `.Environment` (`.Blank`) | Handles (`withFile`, `hGetLine`, `hSeek`, `hLookAhead`, `hSetBuffering`, encodings, newline modes, `openTempFile`; `withSystemTempFile` and `withSystemTempDirectory` in `.IO.Temp`), `exitWith`, `getArgs`, `withArgs`, `lookupEnv`, … |
 | `prelude.System.IO.Error` | `IOError`s as in GHC: `mkIOError`, `ioeGetErrorType`/`ioeGetFileName`/…, `annotateIOError`, `isDoesNotExistError`, `isEOFError`, `catchIOError`, `tryIOError`, and GHC's `show` format |
 | `prelude.System.Console.GetOpt` | `getOpt`/`getOpt_` with `Permute`/`RequireOrder`/`ReturnInOrder`, `NoArg`/`ReqArg`/`OptArg`, unique prefixes of long options, and `usageInfo` (output and error messages match GHC's) |
+| `prelude.System.Console.CmdArgs` (`.Explicit`, `.Implicit`, `.GetOpt`, `.Text`, `.Verbosity`, …) | A program's command line from a record of its options (the cmdargs package): `Options(jobs=1 & help("How many") & name("j"), files=[] & args)`, with commands for a union's constructors (`modes`), help in Haskell's layout, versions, verbosity, `@file` arguments, and completion in bash; and `Explicit`'s modes and flags, which are values |
 | `prelude.System.Timeout`, `.IO.Unsafe` | `timeout`; `unsafePerformIO` |
 | `prelude.System.FilePath` | The filepath package: `</>`, `<.>`, `splitExtension`, `takeBaseName`, `splitPath`, `normalise`, `makeRelative`, `splitDrive`, `-<.>`, … (matching its documented examples) |
 | `prelude.System.FilePath.Glob` (`.Primitive`) | Finding files by patterns (the Glob package): `glob("src/**/*.coco")`, `match("*.[ch]", "main.c")`, and `<1-12>` for numbers |
@@ -515,6 +517,12 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.54.0
+
+- New: `Polysemy` (**polysemy**), another way to write programs with effects, which their interpreters give a meaning. An effect is a class and its operations are `data` types, as in `Effectful`, but here an interpreter is a function of a whole program, so the order that they're in decides how effects combine: `m |> runError |> runState$(0)` keeps the state after an error, and `m |> runState$(0) |> runError` loses it. With `State`, `Reader`, `Writer`, `Error`, `Input`, `Output`, `Trace`, `Resource`, `Async`, `NonDet`, `Fail`, and more; `interpretH` for operations with actions inside them; `Final`'s interpreters into IO; and `Scoped` effects, which each part of a program can have its own interpreter for. Two effects of the same kind have names (`tag("total", State, m)`), since nothing at runtime has Haskell's types to tell them apart by.
+- New: `System.Console.CmdArgs` (**cmdargs**), the shortest way to give a program a command line: an example of its options, whose fields have the defaults. `&` adds an annotation to a value, as Haskell's `(&=)` does (`port=8000 & help("The server's port") & name("p")`), and the value keeps its type, so pyright still checks the record. The types of the fields say how their flags are read, a union's constructors are commands, and help, versions, and completion come by themselves.
+- A new check in the tests, that every expression over several lines is in parentheses.
 
 ## Changes in 0.53.0
 

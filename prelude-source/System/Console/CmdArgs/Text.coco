@@ -1,0 +1,153 @@
+"""
+System.Console.CmdArgs.Text (from the cmdargs package): help messages, which
+have columns that are lined up, as text or as HTML.
+"""
+
+import re
+import typing as T
+
+from prelude.Data.List import lines, unlines
+from prelude.base.deriving import Eq, Ord, Read, deriving
+
+
+@deriving(Eq, Ord, Read)
+union TextFormat:
+    """
+    data TextFormat = HTML | Wrap Int
+    -- HTML, or text that's wrapped at a width
+    """
+
+    data HTML()
+    data Wrap(width: int)
+
+
+#: defaultWrap :: TextFormat
+defaultWrap: TextFormat = Wrap(80)
+
+
+union Text:
+    """
+    data Text = Line String | Cols [String]
+    -- a line of text, or one with columns, whose last one is wrapped in itself
+    """
+
+    data Line(text: str)
+    data Cols(columns: str[])
+
+
+def showText(shape: TextFormat, text: Text[]) -> str =
+    """
+    showText :: TextFormat -> [Text] -> String
+    """
+    match shape:
+        case HTML() = _show_html(text)
+        case Wrap(width) = _show_wrapped(width, text)
+
+
+def _leading_space(s: str) -> (str; str) =
+    (s[: len(s) - len(rest)], rest) where:
+        rest = s.lstrip()
+
+
+def _show_wrapped(width: int, text: Text[]) -> str:
+    # (rows with as many columns have the same widths)
+    widths = {
+        n: [max(map(len, column)) for column in zip(*rows)]
+        for n, rows in collectby(
+            len,
+            (row.columns for row in text if row `isinstance` Cols),
+            value_func=.[:-1],
+        ).items()
+    }
+
+    case def shown:
+        type(row: Text) -> str[]
+        case(Line(line)) =
+            [space + wrapped for wrapped in _wrapped(width - len(space), rest)] where:
+                space, rest = _leading_space(line)
+        case(Cols(columns)) =
+            [
+                "".join(map(str.ljust, columns, ours)) + first,
+                *((" " * indent + line) for line in more),
+            ] where:
+                ours = widths[len(columns)]
+                indent = sum(ours) + len(_leading_space(columns[-1])[0])
+                first, *more = _wrapped(width - indent, columns[-1])
+
+    return (
+        text
+        |> map$(shown)
+        |> flatten
+        |> list
+        |> unlines
+    )
+
+
+def _wrapped(width: int, text: str) -> str[] =
+    [line for s in lines(text) for line in _wrapped_line(width, s)] or [""]
+
+
+def _wrapped_line(width: int, line: str) -> str[] =
+    [*done, *(() if last is None else (last[0],))] where:
+        # (words, with how much space there is after them)
+        words = [
+            (word, len(space))
+            for word, space in re.findall(r"(\S*)(\s*)", line)
+            if word or space
+        ]
+        done, last = reduce(add, words, ((), None)) where:
+            def add(so_far: T.Any, word: (str; int)) -> T.Any:
+                before, current = so_far
+                match current:
+                    case None:
+                        return (before, word)
+                    case (text, space):
+                        return (
+                            (before, (text + " " * space + word[0], word[1]))
+                            if len(text) + space + len(word[0]) < width
+                            else ((*before, text), word)
+                        )
+
+
+def _show_html(text: Text[]) -> str =
+    unlines(["<table class='cmdargs'>", *map(shown, text), "</table>"]) where:
+        most = max([0, *(len(row.columns) for row in text if row `isinstance` Cols)])
+
+        case def shown:
+            type(row: Text) -> str
+            case(Line(line)) = f"<tr>{_html_cell(most, line)}</tr>"
+            case(Cols([*columns, last])) = "".join([
+                "<tr>",
+                *map(_html_cell$(1), columns),
+                _html_cell(most - len(columns), last),
+                "</tr>",
+            ])
+
+
+def _html_cell(columns: int, s: str) -> str =
+    f"<td{span}{style}>{contents}" where:
+        space, text = _leading_space(s)
+        styles = [
+            *([f"padding-left:{len(space)}ex;"] if space else []),
+            *(["white-space:nowrap;"] if text.startswith("-") else []),
+        ]
+        span = "" if columns == 1 else f" colspan='{columns}'"
+        style = f" style='{' '.join(styles)}'" if styles else ""
+        # (as in Haskell, where an empty cell isn't closed)
+        contents = "".join(map(_escaped, text)) + "</td>" if text else "&nbsp;"
+
+
+def _escaped(char: str) -> str =
+    {"&": "&amp;", ">": "&gt;", "<": "&lt;", "\n": "<br />"}.get(char, char)
+
+
+__all__ = [
+    "TextFormat",
+    "HTML",
+    "Wrap",
+    "defaultWrap",
+    "Text",
+    "Line",
+    "Cols",
+    "showText",
+]

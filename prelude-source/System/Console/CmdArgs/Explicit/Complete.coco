@@ -1,0 +1,259 @@
+"""
+System.Console.CmdArgs.Explicit.Complete (from the cmdargs package): what a
+word on a command line can be completed to, and the shell's side of it.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Eq, Ord, deriving
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.List import nub
+from prelude.Data.Maybe import fromMaybe, listToMaybe
+from prelude.System.Console.CmdArgs.Explicit.Process import argsPick
+from prelude.System.Console.CmdArgs.Explicit.Type import (
+    Arg,
+    Flag,
+    FlagInfo,
+    FlagNone,
+    FlagOpt,
+    FlagOptRare,
+    FlagReq,
+    Mode,
+    flagNone,
+    modeFlags,
+    modeModes,
+)
+
+
+@deriving(Eq, Ord)
+union Complete:
+    """
+    data Complete
+        = CompleteValue String         -- to a particular value
+        | CompleteFile String FilePath -- to a prefix, and a file
+        | CompleteDir String FilePath  -- to a prefix, and a directory
+    """
+
+    data CompleteValue(value: str)
+    data CompleteFile(before: str, path: str)
+    data CompleteDir(before: str, path: str)
+
+    with:
+        case def __show__:
+            type(self) -> str
+            case(CompleteValue(value)) = f"VALUE {value}"
+            case(CompleteFile(before, path)) = f"FILE {before} {path}"
+            case(CompleteDir(before, path)) = f"DIR {before} {path}"
+
+
+case def _prepend:
+    type(before: str, completion: Complete) -> Complete
+    case(more, CompleteValue(value)) = CompleteValue(more + value)
+    case(more, CompleteFile(before, path)) = CompleteFile(more + before, path)
+    case(more, CompleteDir(before, path)) = CompleteDir(more + before, path)
+
+
+def complete(mode: Mode[T.Any], args: str[], position: (int; int)) -> Complete[] =
+    """
+    complete :: Mode a -> [String] -> (Int, Int) -> [Complete]
+    -- given what's been typed, and the index of the argument that's being
+    --  completed (from 0), and the position in it
+    """
+    index, _ = position
+    seen, following = args[:index], args[index:]
+    inner, rest = _follow_modes(mode, seen)
+    [*nub(_follow_args(inner, rest)(following[0] if following else ""))]
+
+
+def _follow_modes(mode: Mode[T.Any], args: str[]) -> (Mode[T.Any]; str[]) =
+    match _pick_by(.modeNames, args[0], modeModes(mode)) if args else nothing:
+        case Just(inner) = _follow_modes(inner, args[1:])
+        case Nothing() = (mode, args)
+
+
+def _pick_by[A](names: A -> str[], name: str, xs: A[]) -> Maybe[A] =
+    """What has a name, or else what has one that starts with it."""
+    listToMaybe([
+        *(x for x in xs if name in names(x)),
+        *(x for x in xs if any(other.startswith(name) for other in names(x))),
+    ])
+
+
+def _follow_args(mode: Mode[T.Any], args: str[]) -> str -> Complete[]:
+    flags = modeFlags(mode)
+
+    def named(name: str) -> FlagInfo =
+        # (one that doesn't exist takes no value)
+        flag_named(name).flagInfo
+
+    def flag_named(name: str) -> Flag[T.Any] =
+        fromMaybe(flagNone([], ident, ""), _pick_by(.flagNames, name, flags))
+
+    case def follow:
+        type(i: int, args: str[]) -> str -> Complete[]
+        case(i, []) = _expect_arg_or_flag$(argsPick(mode, i), flags)
+        case(i, ["--", *rest]) = _expect_arg$(argsPick(mode, i + len(rest)))
+        case(i, ["--" + text, *rest]) = (
+            value(i, flag_named(text), rest)
+            if "=" not in text and named(text) == FlagReq()
+            else follow(i, rest)
+        )
+        case(i, ["-" + text, *rest] if text) =
+            short(i, flag_named(text[0]), text[1:], rest)
+        case(i, [_, *rest]) = follow(i + 1, rest)
+
+    def value(i: int, flag: Flag[T.Any], rest: str[]) -> str -> Complete[] =
+        follow(i, rest[1:]) if rest else _expect_value$(flag)
+
+    def short(i: int, flag: Flag[T.Any], text: str, rest: str[]) -> str -> Complete[] =
+        match flag.flagInfo:
+            case FlagReq() = follow(i, rest) if text else value(i, flag, rest)
+            case FlagOpt(_) = follow(i, rest)
+            case FlagOptRare(_) | FlagNone() =
+                follow(
+                    i,
+                    rest if text == "" or text.startswith("=") else [f"-{text}", *rest],
+                )
+
+    if not args:
+        return (word) => [
+            *([] if word.startswith("-") else _expect_strings(
+                [m.modeNames for m in modeModes(mode)], word
+            )),
+            *_expect_arg_or_flag(argsPick(mode, 0), flags, word),
+        ]
+    return follow(0, args)
+
+
+def _expect_arg_or_flag(
+    arg: Maybe[Arg[T.Any]],
+    flags: Flag[T.Any][],
+    word: str,
+) -> Complete[] =
+    [
+        *_expect_flag(flags, word),
+        *([CompleteValue("-")] if word == "-" and arg else []),
+    ] if word.startswith("-") else [*_expect_arg(arg, word), *_expect_flag(flags, word)]
+
+
+def _expect_arg(arg: Maybe[Arg[T.Any]], word: str) -> Complete[] =
+    match arg:
+        case Nothing() = []
+        case Just(found) = _expect_kind(found.argType, word)
+
+
+def _expect_flag(flags: Flag[T.Any][], word: str) -> Complete[]:
+    def dashed(flag: Flag[T.Any]) -> str[] =
+        [("--" if len(name) > 1 else "-") + name for name in flag.flagNames]
+
+    name, equals, value = word.partition("=")
+    if not equals:
+        return _expect_strings([*map(dashed, flags)], word)
+    match _pick_by(dashed, name, flags):
+        case Nothing():
+            return []
+        case Just(flag):
+            return [_prepend(f"{name}=", found) for found in _expect_value(flag, value)]
+
+
+def _expect_value(flag: Flag[T.Any], word: str) -> Complete[] =
+    _expect_kind(flag.flagType, word)
+
+
+def _expect_strings(choices: str[][], word: str) -> Complete[] =
+    [
+        CompleteValue(found[0])
+        for names in choices
+        for found in [[name for name in names if name.startswith(word)]]
+        if found
+    ]
+
+
+case def _expect_kind:
+    type(kind: str, word: str) -> Complete[]
+    case("FILE", word) = [CompleteFile("", word)]
+    case("DIR", word) = [CompleteDir("", word)]
+    case("FILE/DIR", word) = [CompleteFile("", word), CompleteDir("", word)]
+    case("DIR/FILE", word) = [CompleteDir("", word), CompleteFile("", word)]
+    case("[" + kind + "]", word) = _expect_kind(kind, word)
+    case(_, _) = []
+
+
+# (PROG is the program's name. Haskell's always writes to cmdargs.tmp, since
+#  $CMDARGS_DEBUG isn't in quotes there)
+_BASH = r"""# Completion for PROG
+# Generated by CmdArgs: https://hackage.haskell.org/package/cmdargs
+_PROG()
+{
+    # local CMDARGS_DEBUG=1 # uncomment to debug this script
+
+    COMPREPLY=()
+    function add { COMPREPLY[((${#COMPREPLY[@]} + 1))]=$1 ; }
+    IFS=$'\n\r'
+
+    export CMDARGS_COMPLETE=$((${COMP_CWORD} - 1))
+    result=`PROG ${COMP_WORDS[@]:1}`
+
+    if [ -n "$CMDARGS_DEBUG" ]; then
+        echo Call \(${COMP_WORDS[@]:1}, $CMDARGS_COMPLETE\) > cmdargs.tmp
+        echo $result >> cmdargs.tmp
+    fi
+    unset CMDARGS_COMPLETE
+    unset CMDARGS_COMPLETE_POS
+
+    for x in $result ; do
+        case $x in
+            VALUE\ *)
+                add ${x:6}
+                ;;
+            FILE\ *)
+                local prefix=`expr match "${x:5}" '\([^ ]*\)'`
+                local match=`expr match "${x:5}" '[^ ]* \(.*\)'`
+                for x in `compgen -f -- "$match"`; do
+                    add $prefix$x
+                done
+                ;;
+            DIR\ *)
+                local prefix=`expr match "${x:4}" '\([^ ]*\)'`
+                local match=`expr match "${x:4}" '[^ ]* \(.*\)'`
+                for x in `compgen -d -- "$match"`; do
+                    add $prefix$x
+                done
+                ;;
+        esac
+    done
+    unset IFS
+
+    if [ -n "$CMDARGS_DEBUG" ]; then
+        echo echo COMPREPLY: ${#COMPREPLY[@]} = ${COMPREPLY[@]} >> cmdargs.tmp
+    fi
+}
+complete -o bashdefault -F _PROG PROG"""
+
+
+def completeBash(program: str) -> str[] =
+    """
+    completeBash :: String -> [String]
+    -- a script that completes a program's arguments in bash, by running it
+    --  with CMDARGS_COMPLETE
+    """
+    _BASH.replace("PROG", program).split("\n")
+
+
+def completeZsh(program: str) -> str[] =
+    """
+    completeZsh :: String -> [String]
+    -- (as in Haskell, there isn't one yet)
+    """
+    ["echo TODO: help add Zsh completions to cmdargs programs"]
+
+
+__all__ = [
+    "Complete",
+    "CompleteValue",
+    "CompleteFile",
+    "CompleteDir",
+    "complete",
+    "completeBash",
+    "completeZsh",
+]
