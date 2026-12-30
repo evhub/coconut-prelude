@@ -2,6 +2,7 @@
 
 import ast
 import os
+import re
 import subprocess
 import sys
 from importlib import import_module
@@ -80,6 +81,60 @@ def test_submodules_hide_nothing() -> None:
     assert hidden == {
         "prelude.Control.Monad.Logger.CallStack", "prelude.Test.QuickCheck.Monadic"
     } and len(imported) > 1000
+
+
+# (a string, with its line breaks, or a comment)
+LITERAL = re.compile(
+    r'''"""(?:\\.|[^\\])*?"""|\'{3}(?:\\.|[^\\])*?\'{3}|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|\#[^\n]*''',
+    re.DOTALL,
+)
+# .name, a backtick call, or a custom operator
+CONTINUES = re.compile(r"\s*(\.[A-Za-z_]|`|[-+*/<>=&|^%!$~.]{2,}(\s|$))")
+
+
+def _without_text(literal: re.Match[str]) -> str = "\n" * text.count("\n") + kind where:
+    text = literal[0]
+    kind = "" if text[0] == "#" else "DOC" if text[:3] in ('"""', "'''") else "TEXT"
+
+
+def unparenthesized(code: str) -> int[] =
+    """
+    The numbers of the lines that look like they continue the line before them, but
+    are statements of their own, since they aren't inside brackets. (After a
+    docstring, there's nothing that they could continue.)
+    """
+    [
+        i
+        for i, (line, depth, before) in enumerate(zip(lines, depths, previous), 1)
+        if depth == 0 and CONTINUES.match(line) and before != "DOC"
+    ] where:
+        lines = LITERAL.sub(_without_text, code).split("\n")
+        depths = scan(
+            (depth, line) => depth + sum((c in "([{") - (c in ")]}") for c in line),
+            lines,
+            0,
+        )
+        previous = scan((before, line) => line.strip() or before, lines, "")
+
+
+def test_continued_lines_are_in_parentheses() -> None:
+    # most of these compile without a warning, and throw away the line before them
+    assert unparenthesized("def f(x) =\n    g(x)\n    .upper()\n") == [3]
+    assert unparenthesized("y = g(x)  # (\n`max` 2\n") == [2]
+    assert unparenthesized("y = xs\n<> ys\n") == [2]
+    assert unparenthesized("y = (\n    g(x)\n    .upper()\n    `max` 2\n)\n") == []
+    assert (
+        unparenthesized('def f(x) =\n    """Its\n    name."""\n\n    .name ..> x\n')
+        == []
+    )
+    assert unparenthesized('x = """\n    a b\n""".split()\n') == []
+    source = Path(prelude.__file__).parent.parent / "prelude-source"
+    found = [
+        f"{path.relative_to(source)}:{i}"
+        for path in source.rglob("*.coco")
+        for i in unparenthesized(path.read_text())
+    ]
+    assert found == []
 
 
 # imports each module in a process of its own, with only the Prelude already loaded
