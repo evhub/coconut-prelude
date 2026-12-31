@@ -1,0 +1,22 @@
+"""
+Data.Generics.Sum.Constructors (the generic-lens package): prisms by the names
+of constructors.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.TH import constructorPrism
+from prelude.Control.Lens.Type import Prism
+from prelude.Data.Generics.Internal import constructor_named
+
+
+def _Ctor(name: str, tp: T.Any) -> Prism =
+    """
+    _Ctor :: AsConstructor ctor s t a b => Prism s t a b
+    -- given the union too: _Ctor("Circle", Shape). Its focus is the
+    --  constructor's field, or a tuple of them if there isn't just one
+    """
+    constructorPrism(constructor_named(name, tp))
+
+
+__all__ = ["_Ctor"]

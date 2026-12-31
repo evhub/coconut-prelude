@@ -1,0 +1,23 @@
+"""
+Data.Generics.Sum.Any (the generic-lens package): one prism for a constructor
+by its name or the type of what it holds.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Type import Prism
+from prelude.Data.Generics.Sum.Constructors import _Ctor
+from prelude.Data.Generics.Sum.Typed import _Typed
+
+
+case def _As:
+    """
+    _As :: AsAny sel a s => Prism s s a a
+    -- _As("Circle", Shape) or _As(float, Shape)
+    """
+    type(selector: T.Any, union: T.Any) -> Prism
+    case(name `isinstance` str, union) = _Ctor(name, union)
+    case(tp, union) = _Typed(tp, union)
+
+
+__all__ = ["_As"]

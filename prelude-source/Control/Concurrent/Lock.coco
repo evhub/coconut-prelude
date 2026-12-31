@@ -1,0 +1,126 @@
+"""
+Control.Concurrent.Lock (the concurrent-extra package): locks that one thread
+at a time can have. The threads that wait for one get it in the order that
+they asked. Import it qualified:
+
+    import prelude.Control.Concurrent.Lock as Lock
+
+    lock = await Lock.new
+    await Lock.with_(lock, putStrLn("one line at a time"))
+
+(with_ is Haskell's with, as Python has a statement called that.)
+"""
+
+from prelude.base.classes import \fmap
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, nothing, Unit
+from prelude.Control.Concurrent.MVar import (
+    isEmptyMVar,
+    MVar,
+    newEmptyMVar,
+    newMVar,
+    readMVar,
+    takeMVar,
+    tryPutMVar,
+    tryTakeMVar,
+)
+from prelude.Control.Exception import bracket_, ErrorCall, mask, onException, throwIO
+from prelude.Data.Maybe import isJust
+
+
+data Lock(un: MVar[Unit]):
+    """
+    data Lock -- an MVar that's empty while someone has the lock
+    """
+    def __repr__(self) -> str = "<Lock>"
+
+
+#: new :: IO Lock
+new: IO[Lock] = fmap(Lock, newMVar(()))
+
+#: newAcquired :: IO Lock -- one that's taken already
+newAcquired: IO[Lock] = fmap(Lock, newEmptyMVar)
+
+
+def acquire(lock: Lock) -> IO[Unit] =
+    """
+    acquire :: Lock -> IO () -- waits until nobody has it, and takes it
+    """
+    takeMVar(lock.un)
+
+
+def tryAcquire(lock: Lock) -> IO[bool] =
+    """
+    tryAcquire :: Lock -> IO Bool -- takes it if nobody has it, without waiting
+    """
+    tryTakeMVar(lock.un).__fmap__(isJust)
+
+
+def _released(ok: bool, message: str) -> IO[Unit] =
+    IO.__pure__(()) if ok else throwIO(ErrorCall(message))
+
+
+def release(lock: Lock) -> IO[Unit] =
+    """
+    release :: Lock -> IO () -- it's an error if nobody has it
+    """
+    tryPutMVar(lock.un, ()).__bind__(
+        _released$(?, "Control.Concurrent.Lock.release: Can't release unlocked Lock!")
+    )
+
+
+def with_[A](lock: Lock, action: IO[A]) -> IO[A] =
+    """
+    with :: Lock -> IO a -> IO a -- releases it also if there's an exception
+    """
+    bracket_(acquire(lock), release(lock), action)
+
+
+def _trying[A](acquiring: IO[bool], releasing: IO[Unit], action: IO[A]) -> IO[Maybe[A]]:
+    """The action's result, if it could be run with whatever acquiring gets."""
+
+    @do
+    async def tried(restore: IO[A] -> IO[A]) -> IO[Maybe[A]]:
+        if not await acquiring:
+            return IO.__pure__(nothing)
+        result = await onException(restore(action), releasing)
+        await releasing
+        return IO.__pure__(Just(result))
+
+    return mask(tried)
+
+
+def tryWith[A](lock: Lock, action: IO[A]) -> IO[Maybe[A]] =
+    """
+    tryWith :: Lock -> IO a -> IO (Maybe a) -- Nothing, at once, if someone has it
+    """
+    _trying(tryAcquire(lock), release(lock), action)
+
+
+def wait(lock: Lock) -> IO[Unit] =
+    """
+    wait :: Lock -> IO () -- until nobody has it, without taking it
+    """
+    readMVar(lock.un)
+
+
+def locked(lock: Lock) -> IO[bool] =
+    """
+    locked :: Lock -> IO Bool -- which might not be true any more once you know
+    """
+    isEmptyMVar(lock.un)
+
+
+__all__ = [
+    "Lock",
+    "new",
+    "newAcquired",
+    "acquire",
+    "tryAcquire",
+    "release",
+    "with_",
+    "tryWith",
+    "wait",
+    "locked",
+]

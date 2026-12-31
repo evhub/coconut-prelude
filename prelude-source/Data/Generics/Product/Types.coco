@@ -1,0 +1,28 @@
+"""
+Data.Generics.Product.Types (the generic-lens package): everything of one
+type that's in a value, however deep.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Internal import plain
+from prelude.Control.Lens.Plated import _inside, _is_a
+from prelude.Control.Lens.Type import Traversal
+
+
+case def _types:
+    type(tp: T.Any, k: T.Any -> T.Any, x: T.Any) -> T.Any
+    case(tp, k, x if _is_a(tp, x)) = k(x)
+    case(tp, k, x) = _inside(tp, k, x)
+
+
+def types(tp: T.Any) -> Traversal =
+    """
+    types :: HasTypes s a => Traversal' s a
+    -- types(int) is every int in a value, but nothing that's inside another
+    --  value that's been found
+    """
+    plain$(_types$(tp))
+
+
+__all__ = ["types"]

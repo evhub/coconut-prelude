@@ -1,0 +1,190 @@
+"""
+Control.Concurrent.ReadWriteLock (the concurrent-extra package): locks that
+any number of threads can have for reading, or one for writing. Import it
+qualified:
+
+    import prelude.Control.Concurrent.ReadWriteLock as RWLock
+
+    lock = await RWLock.new
+    found = await RWLock.withRead(lock, search(index))
+    await RWLock.withWrite(lock, rebuild(index))
+
+(Haskell's is made of three MVars; as a transaction's retry waits for the
+state to change, one TVar is enough here.)
+"""
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit
+from prelude.Control.Concurrent.Lock import _trying  # NOQA (private)
+from prelude.Control.Concurrent.STM.TVar import (
+    newTVarIO,
+    readTVar,
+    stateTVar,
+    TVar,
+    writeTVar,
+)
+from prelude.Control.Exception import bracket_, ErrorCall
+from prelude.Control.Monad.STM import atomically, check, STM, throwSTM
+
+# How many threads are reading, or this if one is writing:
+_WRITING = -1
+
+
+data RWLock(state: TVar[int]):
+    """
+    data RWLock
+    """
+    def __repr__(self) -> str = "<RWLock>"
+
+
+#: new :: IO RWLock
+new: IO[RWLock] = fmap(RWLock, newTVarIO(0))
+
+#: newAcquiredRead :: IO RWLock
+newAcquiredRead: IO[RWLock] = fmap(RWLock, newTVarIO(1))
+
+#: newAcquiredWrite :: IO RWLock
+newAcquiredWrite: IO[RWLock] = fmap(RWLock, newTVarIO(_WRITING))
+
+
+def _once(lock: RWLock, ready: int -> bool) -> STM[int] =
+    """The lock's state, once it's a good one."""
+    readTVar(lock.state).__bind__(n => check(ready(n)).__fmap__(const(n)))
+
+
+def _try(lock: RWLock, ready: int -> bool, change: int -> int) -> IO[bool] =
+    """Changes the lock's state if it's a good one."""
+    atomically(
+        stateTVar(lock.state, n => (True, change(n)) if ready(n) else (False, n))
+    )
+
+
+def _release(
+    lock: RWLock,
+    ready: int -> bool,
+    change: int -> int,
+    name: str,
+) -> IO[Unit] =
+    atomically(readTVar(lock.state).__bind__(n => (
+        writeTVar(lock.state, change(n)) if ready(n)
+        else throwSTM(ErrorCall(
+            f"Control.Concurrent.ReadWriteLock.{name}: already released"
+        ))
+    )))
+
+
+# Reading:
+
+_can_read = (.>=0)
+
+
+def acquireRead(lock: RWLock) -> IO[Unit] =
+    """
+    acquireRead :: RWLock -> IO () -- waits until nobody's writing
+    """
+    atomically(_once(lock, _can_read).__bind__(n => writeTVar(lock.state, n + 1)))
+
+
+def tryAcquireRead(lock: RWLock) -> IO[bool] =
+    """
+    tryAcquireRead :: RWLock -> IO Bool
+    """
+    _try(lock, _can_read, (.+1))
+
+
+def releaseRead(lock: RWLock) -> IO[Unit] =
+    """
+    releaseRead :: RWLock -> IO () -- it's an error if nobody's reading
+    """
+    _release(lock, (.>0), (.-1), "releaseRead")
+
+
+def withRead[A](lock: RWLock, action: IO[A]) -> IO[A] =
+    """
+    withRead :: RWLock -> IO a -> IO a
+    """
+    bracket_(acquireRead(lock), releaseRead(lock), action)
+
+
+def tryWithRead[A](lock: RWLock, action: IO[A]) -> IO[Maybe[A]] =
+    """
+    tryWithRead :: RWLock -> IO a -> IO (Maybe a)
+    """
+    _trying(tryAcquireRead(lock), releaseRead(lock), action)
+
+
+def waitRead(lock: RWLock) -> IO[Unit] =
+    """
+    waitRead :: RWLock -> IO () -- until nobody's writing
+    """
+    atomically(_once(lock, _can_read).__fmap__(const(())))
+
+
+# Writing:
+
+_can_write = (.==0)
+
+
+def acquireWrite(lock: RWLock) -> IO[Unit] =
+    """
+    acquireWrite :: RWLock -> IO () -- waits until nobody's reading or writing
+    """
+    atomically(
+        _once(lock, _can_write).__bind__(const(writeTVar(lock.state, _WRITING)))
+    )
+
+
+def tryAcquireWrite(lock: RWLock) -> IO[bool] =
+    """
+    tryAcquireWrite :: RWLock -> IO Bool
+    """
+    _try(lock, _can_write, const(_WRITING))
+
+
+def releaseWrite(lock: RWLock) -> IO[Unit] =
+    """
+    releaseWrite :: RWLock -> IO () -- it's an error if nobody's writing
+    """
+    _release(lock, (.==_WRITING), const(0), "releaseWrite")
+
+
+def withWrite[A](lock: RWLock, action: IO[A]) -> IO[A] =
+    """
+    withWrite :: RWLock -> IO a -> IO a
+    """
+    bracket_(acquireWrite(lock), releaseWrite(lock), action)
+
+
+def tryWithWrite[A](lock: RWLock, action: IO[A]) -> IO[Maybe[A]] =
+    """
+    tryWithWrite :: RWLock -> IO a -> IO (Maybe a)
+    """
+    _trying(tryAcquireWrite(lock), releaseWrite(lock), action)
+
+
+def waitWrite(lock: RWLock) -> IO[Unit] =
+    """
+    waitWrite :: RWLock -> IO () -- until nobody's reading or writing
+    """
+    atomically(_once(lock, _can_write).__fmap__(const(())))
+
+
+__all__ = [
+    "RWLock",
+    "new",
+    "newAcquiredRead",
+    "newAcquiredWrite",
+    "acquireRead",
+    "releaseRead",
+    "withRead",
+    "waitRead",
+    "tryAcquireRead",
+    "tryWithRead",
+    "acquireWrite",
+    "releaseWrite",
+    "withWrite",
+    "waitWrite",
+    "tryAcquireWrite",
+    "tryWithWrite",
+]

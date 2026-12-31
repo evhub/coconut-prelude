@@ -1,0 +1,51 @@
+"""
+Data.Generics.Sum.Typed (the generic-lens package): prisms by the types of
+what constructors hold.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.Control.Lens.Fold import preview
+from prelude.Control.Lens.Review import review
+from prelude.Control.Lens.TH import constructorPrism
+from prelude.Control.Lens.Type import Prism
+from prelude.Data.Generics.Internal import constructors_with, only
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+
+case def _contents:
+    """The types of the fields that a constructor holding this has."""
+    type(origin: T.Any, args: T.Any[], tp: T.Any) -> T.Any[]
+    case(origin, args, _ if origin is tuple) = args
+    case(_, _, tp) = [tp]
+
+
+def _Typed(tp: T.Any, union: T.Any) -> Prism =
+    """
+    _Typed :: AsType a s => Prism' s a
+    -- for the only constructor of the union with a field of this type, or
+    --  with several, if it's the type of a tuple
+    """
+    constructorPrism(only(
+        constructors_with(_contents(*type_parts(tp), tp), union),
+        f"constructors of {union} have a {tp}",
+    ))
+
+
+def injectTyped[S](tp: T.Any, union: TypeForm[S], value: T.Any) -> S =
+    """
+    injectTyped :: AsType a s => a -> s
+    """
+    review(_Typed(tp, union), value)
+
+
+def projectTyped(tp: T.Any, union: T.Any, value: T.Any) -> Maybe[T.Any] =
+    """
+    projectTyped :: AsType a s => s -> Maybe a
+    """
+    preview(_Typed(tp, union), value)
+
+
+__all__ = ["_Typed", "injectTyped", "projectTyped"]

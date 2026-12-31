@@ -1,0 +1,105 @@
+"""
+Control.Concurrent.STM.Lock (the concurrent-extra package): locks to take and
+release in the middle of transactions. Import it qualified.
+"""
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit
+from prelude.Control.Concurrent.Lock import _trying  # NOQA (private)
+from prelude.Control.Concurrent.STM.TMVar import (
+    isEmptyTMVar,
+    newEmptyTMVar,
+    newTMVar,
+    readTMVar,
+    takeTMVar,
+    TMVar,
+    tryPutTMVar,
+    tryTakeTMVar,
+)
+from prelude.Control.Exception import bracket_, ErrorCall
+from prelude.Control.Monad.STM import atomically, STM, throwSTM
+from prelude.Data.Maybe import isJust
+
+
+data Lock(un: TMVar[Unit]):
+    """
+    data Lock
+    """
+    def __repr__(self) -> str = "<Lock>"
+
+
+#: new :: STM Lock
+new: STM[Lock] = fmap(Lock, newTMVar(()))
+
+#: newAcquired :: STM Lock -- one that's taken already
+newAcquired: STM[Lock] = fmap(Lock, newEmptyTMVar)
+
+
+def acquire(lock: Lock) -> STM[Unit] =
+    """
+    acquire :: Lock -> STM () -- retries while someone has it
+    """
+    takeTMVar(lock.un)
+
+
+def tryAcquire(lock: Lock) -> STM[bool] =
+    """
+    tryAcquire :: Lock -> STM Bool
+    """
+    tryTakeTMVar(lock.un).__fmap__(isJust)
+
+
+def release(lock: Lock) -> STM[Unit] =
+    """
+    release :: Lock -> STM () -- it's an error if nobody has it
+    """
+    tryPutTMVar(lock.un, ()).__bind__(ok => (
+        STM.__pure__(()) if ok else throwSTM(
+            ErrorCall(
+                "Control.Concurrent.STM.Lock.release: Can't release unlocked Lock!"
+            )
+        )
+    ))
+
+
+def with_[A](lock: Lock, action: IO[A]) -> IO[A] =
+    """
+    with :: Lock -> IO a -> IO a
+    """
+    bracket_(atomically(acquire(lock)), atomically(release(lock)), action)
+
+
+def tryWith[A](lock: Lock, action: IO[A]) -> IO[Maybe[A]] =
+    """
+    tryWith :: Lock -> IO a -> IO (Maybe a)
+    """
+    _trying(atomically(tryAcquire(lock)), atomically(release(lock)), action)
+
+
+def wait(lock: Lock) -> STM[Unit] =
+    """
+    wait :: Lock -> STM () -- retries while someone has it, and doesn't take it
+    """
+    readTMVar(lock.un)
+
+
+def locked(lock: Lock) -> STM[bool] =
+    """
+    locked :: Lock -> STM Bool
+    """
+    isEmptyTMVar(lock.un)
+
+
+__all__ = [
+    "Lock",
+    "new",
+    "newAcquired",
+    "acquire",
+    "tryAcquire",
+    "release",
+    "with_",
+    "tryWith",
+    "wait",
+    "locked",
+]

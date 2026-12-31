@@ -1,0 +1,125 @@
+"""
+Network.Mail.SMTP.Types (the smtp-mail package): the commands of the protocol
+that mail is sent with.
+"""
+
+from prelude.Network.Mail.Mime import Address
+from prelude.Network.Mail.SMTP.Auth import (
+    AuthType,
+    CRAM_MD5,
+    LOGIN,
+    LOGIN_OAUTH,
+    Password,
+    PLAIN,
+    UserName,
+)
+
+
+union Command:
+    """
+    data Command = HELO ByteString | EHLO ByteString | MAIL ByteString | RCPT ByteString | DATA ByteString
+                 | EXPN ByteString | VRFY ByteString | HELP ByteString | AUTH AuthType UserName Password
+                 | NOOP | RSET | QUIT | STARTTLS
+    """
+    data HELO(host: bytes)
+    data EHLO(host: bytes)
+    data MAIL(sender: bytes)
+    data RCPT(receiver: bytes)
+    data DATA(content: bytes)
+    data EXPN(name: bytes)
+    data VRFY(name: bytes)
+    data HELP(topic: bytes)
+
+    data AUTH(kind: AuthType, user: UserName, password: Password):
+        def __repr__(self) -> str = f"AUTH({self.kind}, {self.user!r}, ...)"
+
+    data NOOP
+    data RSET
+    data QUIT
+    data STARTTLS
+
+
+#: type ReplyCode = Int
+type ReplyCode = int
+
+
+union Response:
+    """
+    data Response = Ok | SystemStatus | HelpMessage | ServiceReady | ServiceClosing | UserNotLocal | CannotVerify
+                  | StartMailInput | ServiceNotAvailable | MailboxUnavailable | ErrorInProcessing
+                  | InsufficientSystemStorage | SyntaxError | ParameterError | CommandNotImplemented | BadSequence
+                  | ParameterNotImplemented | MailboxUnavailableError | UserNotLocalError | ExceededStorage
+                  | MailboxNotAllowed | TransactionFailed
+    """
+    data Ok
+    data SystemStatus
+    data HelpMessage
+    data ServiceReady
+    data ServiceClosing
+    data UserNotLocal
+    data CannotVerify
+    data StartMailInput
+    data ServiceNotAvailable
+    data MailboxUnavailable
+    data ErrorInProcessing
+    data InsufficientSystemStorage
+    data \SyntaxError
+    data ParameterError
+    data CommandNotImplemented
+    data BadSequence
+    data ParameterNotImplemented
+    data MailboxUnavailableError
+    data UserNotLocalError
+    data ExceededStorage
+    data MailboxNotAllowed
+    data TransactionFailed
+
+
+__all__ = [
+    "Command",
+    "HELO",
+    "EHLO",
+    "MAIL",
+    "RCPT",
+    "DATA",
+    "EXPN",
+    "VRFY",
+    "HELP",
+    "AUTH",
+    "NOOP",
+    "RSET",
+    "QUIT",
+    "STARTTLS",
+    "ReplyCode",
+    "Response",
+    "Ok",
+    "SystemStatus",
+    "HelpMessage",
+    "ServiceReady",
+    "ServiceClosing",
+    "UserNotLocal",
+    "CannotVerify",
+    "StartMailInput",
+    "ServiceNotAvailable",
+    "MailboxUnavailable",
+    "ErrorInProcessing",
+    "InsufficientSystemStorage",
+    "SyntaxError",
+    "ParameterError",
+    "CommandNotImplemented",
+    "BadSequence",
+    "ParameterNotImplemented",
+    "MailboxUnavailableError",
+    "UserNotLocalError",
+    "ExceededStorage",
+    "MailboxNotAllowed",
+    "TransactionFailed",
+    "UserName",
+    "Password",
+    "AuthType",
+    "PLAIN",
+    "LOGIN",
+    "LOGIN_OAUTH",
+    "CRAM_MD5",
+    "Address",
+]

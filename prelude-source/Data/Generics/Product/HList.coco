@@ -1,0 +1,24 @@
+"""
+Data.Generics.Product.HList (the generic-lens package): records as tuples.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Iso import iso
+from prelude.Control.Lens.TH import _field_names
+from prelude.Control.Lens.Type import Iso
+
+
+def list_(con: T.Any) -> Iso =
+    """
+    list :: IsList f g as bs => Iso f g (HList as) (HList bs)
+    -- between a record and a tuple of its fields; Haskell needs a special
+    --  kind of list for them
+    """
+    iso(
+        record => tuple(getattr(record, name) for name in _field_names(con)),
+        fields => con(*fields),
+    )
+
+
+__all__ = ["list_"]

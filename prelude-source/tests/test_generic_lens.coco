@@ -1,0 +1,169 @@
+"""
+Tests of Data.Generics.Product and Data.Generics.Sum, with the Haskell
+package's examples.
+"""
+
+import dataclasses
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Lens import (
+    operator ^., operator ^?, operator ^.., operator .~, operator %~, operator +~
+)
+from prelude.Control.Lens.Iso import from_
+from prelude.Control.Lens.Review import review
+from prelude.Data.Generics.Labels import labels
+from prelude.Data.Generics.Product import *  # NOQA (all of it is tested)
+from prelude.Data.Generics.Sum import *  # NOQA (all of it is tested)
+from prelude.Data.Generics.Wrapped import (
+    _Unwrapped, _Wrapped, wrappedFrom, wrappedTo
+)
+from prelude.Data.Monoid import Sum
+from prelude.tests.helpers import raised
+
+
+data Animal(name: str, age: int, eats: str)
+
+data Human(name: str, age: int, address: str, eats: str)
+
+data Mixed[A, B](number: int, a: A, b: B)
+
+data Several(a: int, b: int, c: str, d: int, e: Maybe[int], f: T.List[int])
+
+
+@dataclasses.dataclass(frozen=True)
+class Settings:
+    level: float
+    names: T.List[str]
+
+
+union Sum1:
+    data A(x: str)
+    data B(x: int)
+    data C()
+    data D(x: int, y: bool)
+
+
+union Sum2:
+    data A2(x: str)
+    data B2(x: int)
+
+
+union Sum3[A_, B_, C_]:
+    data A3(x: A_, y: A_)
+    data B3(s: str, b: B_, a: A_, a2: A_, b2: B_)
+    data C3(c: C_, a: A_, n: int)
+
+
+toby = Human("Toby", 10, "London", "Bread")
+
+
+def test_fields():
+    assert toby ^. field("name") == "Toby"
+    assert getField("age", toby) == 10
+    assert setField("age", 11, toby) == Human("Toby", 11, "London", "Bread")
+    assert (toby |> field_("age") +~ 1).age == 11
+    assert (Mixed(10, "hello", "world") |> field("a") .~ 10) == Mixed(10, 10, "world")
+    assert Mixed(1, toby, 2) ^. (field("a") <.. field("eats")) == "Bread"
+    assert toby ^. labels.name == "Toby"
+    assert (Mixed(1, toby, 2) |> (labels.a <.. labels.age) .~ 3).a.age == 3
+    assert raised(() => labels.__wrapped__) `isinstance` AttributeError
+    assert Settings(1.5, []) ^. field("level") == 1.5
+
+
+def test_positions():
+    assert [toby ^. position(i) for i in (1, 2, 3, 4)] == ["Toby", 10, "London", "Bread"]
+    assert (toby |> position(2) +~ 1).age == 11
+    assert setPosition(1, "Tim", toby).name == "Tim"
+    assert getPosition(2, ("a", "b")) == "b"
+    assert setPosition(2, "c", ("a", "b", "d")) == ("a", "c", "d")
+    assert (Settings(1.5, ["x"]) |> position_(1) .~ 2.0) == Settings(2.0, ["x"])
+
+
+def test_fields_by_type():
+    assert toby ^. typed(int) == 10
+    assert (toby |> typed(int) +~ 1).age == 11
+    assert getTyped(T.List[str], Settings(1.5, ["x"])) == ["x"]
+    assert getTyped(type (int; str), ((1, "a"), 1)) == (1, "a")
+    assert getTyped(int, ("a", 1, True)) == 1
+    assert setTyped(int, 2, ("a", 1, True)) == ("a", 2, True)
+    assert getTyped(Human, toby) is toby
+    assert setTyped(Human, toby, toby) is toby
+    assert raised(() => getTyped(str, toby)) `isinstance` TypeError
+    assert raised(() => getTyped(bytes, toby)) `isinstance` TypeError
+    assert getTyped(Maybe[int], Several(1, 2, "", 3, Just(4), [])) == Just(4)
+
+
+def test_any_field():
+    assert [toby ^. the("age"), toby ^. the(2), toby ^. the(int)] == [10] * 3
+    assert A("x") ^? _As("B", Sum1) == nothing
+
+
+def test_everything_of_a_type():
+    several = Several(1, 2, "x", 3, Just(4), [5, 6])
+    assert several ^.. types(int) == [1, 2, 3, 4, 5, 6]
+    assert (several |> types(int) %~ (.*2)) == Several(2, 4, "x", 6, Just(8), [10, 12])
+    assert [toby, toby] ^.. types(str) == ["Toby", "London", "Bread"] * 2
+    assert 5 ^.. types(int) == [5]
+
+
+def test_subtypes():
+    animal = Animal("Toby", 10, "Bread")
+    assert upcast(Animal, toby) == animal
+    assert toby ^. super_(Animal) == animal
+    grow_up = def (a: Animal) => Animal(a.name, a.age + 10, "raw meat")
+    assert (toby |> super_(Animal) %~ grow_up) == Human("Toby", 20, "London", "raw meat")
+    assert smash(Animal("Tim", 1, "Hay"), toby) == Human("Tim", 1, "London", "Hay")
+    assert raised(() => upcast(Human, animal)) is not None
+
+
+def test_records_as_tuples():
+    assert toby ^. list_(Human) == ("Toby", 10, "London", "Bread")
+    assert ("Toby", 10, "London", "Bread") ^. from_(list_(Human)) == toby
+
+
+def test_parameters():
+    a, b, c = (A3(1, 2), B3("s", "b", 1, 2, "b2"), C3(1.5, 2, 3))
+    assert [x ^.. param(0) for x in (a, b, c)] == [[], [], [1.5]]
+    assert [x ^.. param(1) for x in (a, b, c)] == [[], ["b", "b2"], []]
+    assert [x ^.. param(2) for x in (a, b, c)] == [[1, 2], [1, 2], [2]]
+    assert (b |> param(1) .~ None) == B3("s", None, 1, 2, None)
+
+
+def test_constructors():
+    assert [x ^? _Ctor("B", Sum1) for x in (A("a"), B(1))] == [nothing, Just(1)]
+    assert D(3, True) ^? _Ctor("D", Sum1) == Just((3, True))
+    assert C() ^? _Ctor("C", Sum1) == Just(())
+    assert review(_Ctor("D", Sum1), (3, True)) == D(3, True)
+    assert (B(1) |> _Ctor("B", Sum1) +~ 1) == B(2)
+    assert raised(() => _Ctor("E", Sum1)) `isinstance` TypeError
+    assert Just(1) ^? _Ctor("Just", Maybe) == Just(1)
+
+
+def test_constructors_by_type():
+    assert [x ^? _Typed(int, Sum1) for x in (A("a"), B(1), D(1, True))] == [
+        nothing, Just(1), nothing
+    ]
+    assert D(1, True) ^? _As(type (int; bool), Sum1) == Just((1, True))
+    assert injectTyped(str, Sum1, "x") == A("x")
+    assert projectTyped(str, Sum1, A("x")) == Just("x")
+    assert injectTyped(int, type Maybe[int], 1) == Just(1)
+    assert raised(() => _Typed(bytes, Sum1)) `isinstance` TypeError
+
+
+def test_unions_in_unions():
+    assert injectSub(Sum2, Sum1, B2(1)) == B(1)
+    assert [projectSub(Sum2, Sum1, x) for x in (A("a"), B(1), C(), D(1, True))] == [
+        Just(A2("a")), Just(B2(1)), nothing, nothing
+    ]
+    assert B(1) ^? _Sub(Sum2, Sum1) == Just(B2(1))
+    assert raised(() => _Sub(Sum1, Sum2)) is None
+    assert raised(() => injectSub(Sum1, Sum2, C())) `isinstance` TypeError
+
+
+def test_wrapped():
+    assert wrappedTo(Sum(1)) == 1
+    assert wrappedFrom(Sum, 1) == Sum(1)
+    assert Sum(1) ^. _Unwrapped(Sum) == 1
+    assert 1 ^. _Wrapped(Sum) == Sum(1)
+    assert raised(() => wrappedTo(toby)) `isinstance` TypeError

@@ -1,0 +1,31 @@
+"""
+Data.Generics.Product.Fields (the generic-lens package): lenses by the names
+of fields.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Setter import \set
+
+#: field' :: HasField' field s a => Lens s s a a
+#: -- (in Haskell, one that can't change the field's type)
+field_ = field
+
+
+def getField(name: str, record: T.Any) -> T.Any =
+    """
+    getField :: HasField' f s a => s -> a
+    """
+    view(field(name), record)
+
+
+def setField[S](name: str, value: T.Any, record: S) -> S =
+    """
+    setField :: HasField' f s a => a -> s -> s
+    """
+    \set(field(name), value, record)
+
+
+__all__ = ["field", "field_", "getField", "setField"]

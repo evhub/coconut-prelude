@@ -1,0 +1,56 @@
+"""
+Data.Generics.Product.Positions (the generic-lens package): lenses by where
+fields are.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Lens import _replaced, lens  # NOQA (private)
+from prelude.Control.Lens.Setter import \set
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Generics.Internal import name_at
+
+
+case def _part_at:
+    type(key: str | int, x: T.Any) -> T.Any
+    case(i `isinstance` int, x) = x[i]
+    case(name `isinstance` str, x) = getattr(x, name)
+
+
+case def _with_part:
+    type(key: str | int, x: T.Any, value: T.Any) -> T.Any
+    case(i `isinstance` int, x, value) = (*x[:i], value, *x[i + 1 :])
+    case(name `isinstance` str, x, value) = _replaced(x, **{name: value})
+
+
+def position(i: int) -> Lens =
+    """
+    position :: HasPosition i s t a b => Lens s t a b
+    -- position(1) is the first field, or the first part of a tuple
+    """
+    lens(
+        x => _part_at(name_at(i, x), x),
+        (x, value) => _with_part(name_at(i, x), x, value),
+    )
+
+
+#: position' :: HasPosition' i s a => Lens s s a a
+position_ = position
+
+
+def getPosition(i: int, x: T.Any) -> T.Any =
+    """
+    getPosition :: HasPosition' i s a => s -> a
+    """
+    view(position(i), x)
+
+
+def setPosition[S](i: int, value: T.Any, x: S) -> S =
+    """
+    setPosition :: HasPosition' i s a => a -> s -> s
+    """
+    \set(position(i), value, x)
+
+
+__all__ = ["position", "position_", "getPosition", "setPosition"]

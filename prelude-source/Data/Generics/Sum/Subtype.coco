@@ -1,0 +1,68 @@
+"""
+Data.Generics.Sum.Subtype (the generic-lens package): unions with a
+constructor for each of another union's, and maybe more.
+
+    union Pet:
+        data Dog(name: str, age: int)
+        data Cat(name: str)
+    union Animal:
+        data Dog(name: str, age: int)
+        data Cat(name: str)
+        data Duck(age: int)
+
+    injectSub(Pet, Animal, pet)         # a pet as an Animal
+    animal ^? _Sub(Pet, Animal)         # Just an animal as a Pet, or Nothing
+"""
+
+import typing as T
+
+from prelude.base.deriving import constructors_of
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Type import Prism
+from prelude.Data.Generics.Internal import constructors_with, contents_types, only
+from prelude.typevars import TypeForm
+from prelude.util import type_parts
+
+
+def _counterpart(con: T.Any, tp: T.Any, other: T.Any) -> T.Any:
+    """The other type's constructor for the same things, with the same name if there are several."""
+    found = constructors_with(contents_types(con, tp), other)
+    return only(
+        found if len(found) < 2 else [c for c in found if c.__name__ == con.__name__],
+        f"constructors of {other} are like {con.__name__}",
+    )
+
+
+def _counterparts(sub: T.Any, sup: T.Any) -> T.Dict[T.Any, T.Any] =
+    """Which of the constructors of sup each of those of sub is."""
+    {con: _counterpart(con, sub, sup) for con in constructors_of(type_parts(sub)[0])}
+
+
+def _as(con: T.Any, x: T.Any) -> T.Any = con(*tuple.__iter__(x))
+
+
+def injectSub[S](sub: T.Any, sup: TypeForm[S], value: T.Any) -> S =
+    """
+    injectSub :: AsSubtype sub sup => sub -> sup
+    """
+    _as(_counterparts(sub, sup)[type(value)], value)
+
+
+def projectSub[A](sub: TypeForm[A], sup: T.Any, value: T.Any) -> Maybe[A]:
+    """
+    projectSub :: AsSubtype sub sup => sup -> Maybe sub
+    """
+    back = {theirs: ours for ours, theirs in _counterparts(sub, sup).items()}
+    con = back.get(type(value))
+    return nothing if con is None else Just(_as(con, value))
+
+
+def _Sub(sub: T.Any, sup: T.Any) -> Prism =
+    """
+    _Sub :: AsSubtype sub sup => Prism' sup sub
+    """
+    prism_(injectSub$(sub, sup), projectSub$(sub, sup))
+
+
+__all__ = ["_Sub", "injectSub", "projectSub"]

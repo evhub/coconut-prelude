@@ -1,0 +1,700 @@
+"""
+Network.Mail.Mime (the mime-mail package): making emails, with attachments,
+and versions of the same text in plain text and HTML.
+
+    mail = simpleMail_(
+        Address(Just("Ada"), "ada@example.com"),
+        fromString("charles@example.com"),
+        "The engine",
+        "It works!",
+    )
+    renderSendMail(mail)
+
+To send one through a server, rather than the sendmail program, see
+Network.Mail.SMTP.
+
+Unlike in Haskell, a file's name can have spaces or any other characters in
+it, parts can be nested to any depth, and long lines of headers are folded.
+"""
+
+import base64 as _base64
+import re
+import typing as T
+from urllib.parse import quote as _quote
+
+from prelude.base.classes import bind
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import error, Maybe, maybe, nothing, Unit
+from prelude.Control.Exception import ErrorCall, throwIO
+from prelude.Control.Monad import foldM, mapM
+from prelude.Control.Monad.State import runState, State, state
+from prelude.Data.ByteString import readFile
+from prelude.Data.ByteString.Builder import Builder, byteString
+from prelude.System.Exit import ExitCode, ExitSuccess
+from prelude.System.FilePath import takeFileName
+from prelude.System.Process.Typed import (
+    byteStringInput,
+    proc,
+    readProcess,
+    runProcess,
+    setStdin,
+)
+from prelude.System.Random import getStdRandom, \random, randomR
+
+
+# Types:
+
+
+data Boundary(unBoundary: str):
+    """
+    newtype Boundary = Boundary {unBoundary :: Text}
+    -- what separates the parts of a message
+    """
+
+    @staticmethod
+    def __random__(g: T.Any) -> (Boundary; T.Any):
+        made, rest = randomString(10, g)
+        return (Boundary(made), rest)
+
+    @staticmethod
+    def __randomR__(
+        _bounds: T.Any,
+        g: T.Any,
+    ) -> (Boundary; T.Any) = Boundary.__random__(g)
+
+
+data Address(addressName: Maybe[str], addressEmail: str):
+    """
+    data Address = Address {addressName :: Maybe Text, addressEmail :: Text}
+    """
+
+
+def fromString(email: str) -> Address =
+    """
+    fromString :: String -> Address
+    -- one without a name, which Haskell makes out of a string literal
+    """
+    Address(nothing, email)
+
+
+union Encoding:
+    """
+    data Encoding = None | Base64 | QuotedPrintableText | QuotedPrintableBinary
+    -- how a part is encoded (None is NoEncoding here): Base64 is for binary data
+    """
+    data NoEncoding
+    data Base64
+    data QuotedPrintableText
+    data QuotedPrintableBinary
+
+
+union Disposition:
+    """
+    data Disposition = AttachmentDisposition Text | InlineDisposition Text | DefaultDisposition
+    -- of an attachment, its file's name, and of something that's shown in a
+    --  message, what HTML calls it: <img src="cid:...">
+    """
+    data AttachmentDisposition(name: str)
+    data InlineDisposition(name: str)
+    data DefaultDisposition
+
+
+#: type Headers = [(ByteString, Text)]
+type Headers = (bytes; str)[]
+
+
+union PartContent:
+    """
+    data PartContent = PartContent ByteString | NestedParts [Part]
+    -- (the first is Content here, as a union's name can't be a variant's)
+    """
+    data Content(content: bytes)
+    data NestedParts(parts: Part[])
+
+
+data Part(
+    partType: str,
+    partEncoding: Encoding,
+    partDisposition: Disposition,
+    partHeaders: Headers,
+    partContent: PartContent,
+):
+    """
+    data Part = Part {partType :: Text, partEncoding :: Encoding, partDisposition :: Disposition, partHeaders :: Headers, partContent :: PartContent}
+    -- partType is the type of its content, such as "text/plain; charset=utf-8"
+    """
+
+
+#: type Alternatives = [Part]
+#: -- versions of the same thing, with the best one last
+type Alternatives = Part[]
+
+
+data Mail(
+    mailFrom: Address,
+    mailTo: Address[] = (),
+    mailCc: Address[] = (),
+    mailBcc: Address[] = (),
+    mailHeaders: Headers = (),
+    mailParts: Alternatives[] = (),
+):
+    """
+    data Mail = Mail {mailFrom :: Address, mailTo :: [Address], mailCc :: [Address], mailBcc :: [Address], mailHeaders :: Headers, mailParts :: [Alternatives]}
+    -- mailHeaders are the others, such as the subject, and mailParts begins
+    --  with what was added last: [[attachment], [plain, html]]
+    """
+
+
+union ImageContent:
+    """
+    data ImageContent = ImageFilePath FilePath | ImageByteString ByteString
+    """
+    data ImageFilePath(path: str)
+    data ImageByteString(content: bytes)
+
+
+data InlineImage(imageContentType: str, imageContent: ImageContent, imageCID: str):
+    """
+    data InlineImage = InlineImage {imageContentType :: Text, imageContent :: ImageContent, imageCID :: Text}
+    """
+
+
+# Encoding text:
+
+_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+
+
+def randomString(size: int, g: T.Any) -> (str; T.Any) =
+    """
+    randomString :: RandomGen d => Int -> d -> (String, d)
+    -- of letters and digits
+    """
+    ("".join(map(_LETTERS[], found)), rest) where:
+        found, rest = runState(mapM(state, [randomR$((0, 61))] * size), g)
+
+
+def _escaped(found: re.Match[bytes]) -> bytes = b"".join(b"=%02X" % c for c in found[0])
+
+
+def _escaped_line(line: bytes) -> bytes =
+    """A line where only spaces and tabs that aren't at its end are left as they are."""
+    re.sub(rb"[^!-~ \t]|[.=]|[ \t]\Z", _escaped, line)
+
+
+def _wrapped(encoded: bytes, size: int) -> bytes[] =
+    """Pieces that are at most this long, without cutting any =XX in two."""
+    re.findall(rb"(?s).{1,%d}(?<!=)(?<!=.)" % size, encoded)
+
+
+def quotedPrintable(isText: bool, content: bytes) -> Builder =
+    """
+    quotedPrintable :: Bool -> ByteString -> Builder
+    -- if it's text, then its lines stay lines, which end in "\r\n";
+    --  otherwise, the ends of lines are escaped, as anything else is
+    """
+    byteString(b"\r\n".join(
+        b"=\r\n".join(_wrapped(_escaped_line(line), 75)) for line in lines
+    )) where:
+        lines = content.replace(b"\r", b"").split(b"\n") if isText else [content]
+
+
+def _encoded_words(text: str) -> bytes =
+    """
+    The text for a header, whatever is in it, as words of up to 60 letters,
+    so that there's room in a line of 76 for the header's name too.
+    (Characters aren't cut in two, so what comes after a word can't be the
+    rest of a character, which would begin with 8, 9, A, or B.)
+    """
+    b"\n ".join(b"=?utf-8?Q?%b?=" % word for word in words) where:
+        encoded = (
+            re.sub(rb'[^!-~ ]|[_?="(),.:;<>@\[\\\]]', _escaped, text.encode())
+            .replace(b" ", b"_")
+        )
+        words = (
+            re.findall(rb"(?s).{1,48}(?<!=)(?<!=.)(?!=[89AB])", encoded) if encoded
+            else [b""]
+        )
+
+
+def _sanitized(text: str) -> str =
+    """Without control characters, so that there can't be another header in it."""
+    re.sub(r"[\0-\x1f\x7f-\x9f]", "", text)
+
+
+def _header_text(text: str) -> bytes =
+    _sanitized(text) |> clean => clean.encode() if clean.isascii() else _encoded_words(
+        clean
+    )
+
+
+def _header(name: bytes, value: bytes) -> bytes =
+    b"%b: %b\n" % (re.sub(rb"[^!-9;-~]", b"", name), value)
+
+
+def _address(address: Address) -> bytes = (
+    maybe(
+        b"", name => _encoded_words(_sanitized(name)) + b" ", address.addressName
+    )
+    + b"<%b>" % _sanitized(address.addressEmail).encode()
+)
+
+
+def renderAddress(address: Address) -> str =
+    """
+    renderAddress :: Address -> Text
+    -- for a header of your own that has an address in it
+    """
+    _address(address).decode()
+
+
+def _addresses(name: bytes, addresses: Address[]) -> bytes =
+    _header(name, b",\n ".join(map(_address, addresses))) if addresses else b""
+
+
+def _file_name(name: str) -> str:
+    """The parameter that says what a file's name is."""
+    clean = _sanitized(name)
+    if not clean.isascii():
+        return f"filename*=UTF-8''{_quote(clean, safe='')}"
+    if re.fullmatch(r"[\w!#$%&'*+.^`{|}~-]+", clean):
+        return f"filename={clean}"
+    escaped = re.sub(r'(["\\])', r"\\\1", clean)
+    return f'filename="{escaped}"'
+
+
+# Rendering:
+
+# A part that's been rendered: its headers, and what comes after them.
+type _Rendered = (Headers; bytes)
+
+_boundary: State[T.Any, Boundary] = state(random$(Boundary))
+
+
+def _render_headers(headers: Headers) -> bytes = b"".join(
+    _header(name, _header_text(value)) for name, value in headers
+)
+
+
+def _multipart(
+    kind: str,
+    headers: Headers,
+    parts: _Rendered[],
+    boundary: Boundary,
+) -> _Rendered =
+    (
+        (type_header, *headers),
+        b"\n".join(
+            b"--%b\n%b\n%b" % (mark, _render_headers(part_headers), body)
+            for part_headers, body in parts
+        ) + b"\n--%b--" % mark,
+    ) where:
+        mark = boundary.unBoundary.encode()
+        type_header = (b"Content-Type", f'{kind}; boundary="{boundary.unBoundary}"')
+
+
+case def _joined:
+    """Parts as one, in a multipart if there are several."""
+    type(kind: str, parts: _Rendered[]) -> State[T.Any, _Rendered]
+    case(_, []) = error(
+        "renderMail: a mail and each of its alternatives need at least one part"
+    )
+    case(_, [part]) = State.__pure__(part)
+    case(kind, parts) = _boundary.__fmap__(_multipart$(kind, (), parts))
+
+
+case def _encoded:
+    """Content, as an encoding has it."""
+    type(encoding: Encoding, content: bytes) -> bytes
+    case(NoEncoding(), content) = content
+    case(Base64(), content) = _base64.encodebytes(content).replace(b"\n", b"\r\n")
+    case(QuotedPrintableText(), content) = quotedPrintable(True, content).build()
+    case(QuotedPrintableBinary(), content) = quotedPrintable(False, content).build()
+
+
+case def _encoding_headers:
+    type(encoding: Encoding) -> Headers
+    case(NoEncoding()) = ()
+    case(Base64()) = ((b"Content-Transfer-Encoding", "base64"),)
+    case(_) = ((b"Content-Transfer-Encoding", "quoted-printable"),)
+
+
+case def _disposition_headers:
+    type(disposition: Disposition) -> Headers
+    case(AttachmentDisposition(name)) = (
+        (b"Content-Disposition", f"attachment; {_file_name(name)}"),
+    )
+    case(InlineDisposition(name)) = (
+        (b"Content-Disposition", f"inline; {_file_name(name)}"),
+        (b"Content-ID", f"<{name}>"),
+        (b"Content-Location", name),
+    )
+    case(DefaultDisposition()) = ()
+
+
+case def _rendered_part:
+    type(part: Part) -> State[T.Any, _Rendered]
+    case(Part(kind, _, disposition, headers, NestedParts(parts))) = (
+        _all_rendered(_rendered_part, parts).__bind__(nested => (
+            _boundary.__fmap__(
+                _multipart$(kind, (*_disposition_headers(disposition), *headers), nested)
+            )
+        ))
+    )
+    case(Part(kind, encoding, disposition, headers, Content(content))) = State.__pure__((
+        (
+            (b"Content-Type", kind),
+            *_encoding_headers(encoding),
+            *_disposition_headers(disposition),
+            *headers,
+        ),
+        _encoded(encoding, content),
+    ))
+
+
+def _all_rendered[A](
+    render: A -> State[T.Any, _Rendered],
+    parts: A[],
+) -> State[T.Any, _Rendered[]] =
+    mapM(render, [*parts]) if parts else State.__pure__(())
+
+
+@do
+async def _rendered(mail: Mail) -> State[T.Any, bytes]:
+    # (attachments were added last, but come at the end)
+    parts = await _all_rendered(
+        alternatives => _all_rendered(_rendered_part, alternatives).__bind__(
+            _joined$("multipart/alternative")
+        ),
+        mail.mailParts[::-1],
+    )
+    headers, body = await _joined("multipart/mixed", parts)
+    return State.__pure__(b"".join([
+        _addresses(b"From", [mail.mailFrom]),
+        _addresses(b"To", mail.mailTo),
+        _addresses(b"Cc", mail.mailCc),
+        _addresses(b"Bcc", mail.mailBcc),
+        _render_headers([*mail.mailHeaders, (b"MIME-Version", "1.0"), *headers]),
+        b"\n",
+        body,
+    ]))
+
+
+def renderMail(g: T.Any, mail: Mail) -> (bytes; T.Any) =
+    """
+    renderMail :: RandomGen g => g -> Mail -> (ByteString, g)
+    -- with a generator for the boundaries between parts
+    """
+    runState(_rendered(mail), g)
+
+
+def renderMail_(mail: Mail) -> IO[bytes] =
+    """
+    renderMail' :: Mail -> IO ByteString
+    """
+    getStdRandom(g => renderMail(g, mail))
+
+
+# Sending with a program:
+
+_SENDMAIL = "/usr/sbin/sendmail"
+
+
+case def _check_sent:
+    type(code: ExitCode) -> IO[Unit]
+    case(ExitSuccess()) = IO.__pure__(())
+    case(code) = throwIO(ErrorCall(f"sendmail exited with error code {code}"))
+
+
+def sendmailCustom(sm: str, opts: str[], message: bytes) -> IO[Unit] =
+    """
+    sendmailCustom :: FilePath -> [String] -> ByteString -> IO ()
+    -- with the path of the program, and its options
+    """
+    (
+        runProcess(setStdin(byteStringInput(message), proc(sm, opts)))
+        `bind` _check_sent
+    )
+
+
+def sendmailCustomCaptureOutput(
+    sm: str,
+    opts: str[],
+    message: bytes,
+) -> IO[(bytes; bytes)] =
+    """
+    sendmailCustomCaptureOutput :: FilePath -> [String] -> ByteString -> IO (ByteString, ByteString)
+    -- gives its output and what it said on stderr
+    """
+    readProcess(setStdin(byteStringInput(message), proc(sm, opts))) `bind` (
+        def ((code, out, err)) => _check_sent(code).__fmap__(_ => (out, err))
+    )
+
+
+def sendmail(message: bytes) -> IO[Unit] =
+    """
+    sendmail :: ByteString -> IO ()
+    -- with the system's sendmail, which finds in the message who it's for
+    """
+    sendmailCustom(_SENDMAIL, ["-t"], message)
+
+
+def renderSendMail(mail: Mail) -> IO[Unit] =
+    """
+    renderSendMail :: Mail -> IO ()
+    """
+    renderMail_(mail) `bind` sendmail
+
+
+def renderSendMailCustom(sm: str, opts: str[], mail: Mail) -> IO[Unit] =
+    """
+    renderSendMailCustom :: FilePath -> [String] -> Mail -> IO ()
+    """
+    renderMail_(mail) `bind` sendmailCustom$(sm, opts)
+
+
+# Making mails:
+
+
+def emptyMail(sender: Address) -> Mail =
+    """
+    emptyMail :: Address -> Mail
+    """
+    Mail(sender)
+
+
+def addPart(alternatives: Alternatives, mail: Mail) -> Mail =
+    """
+    addPart :: Alternatives -> Mail -> Mail
+    """
+    mail._replace(mailParts=(alternatives, *mail.mailParts))
+
+
+def plainPart(body: str) -> Part =
+    """
+    plainPart :: Text -> Part
+    """
+    _text_part("text/plain; charset=utf-8", body)
+
+
+def htmlPart(body: str) -> Part =
+    """
+    htmlPart :: Text -> Part
+    """
+    _text_part("text/html; charset=utf-8", body)
+
+
+def _text_part(kind: str, body: str) -> Part =
+    Part(kind, QuotedPrintableText(), DefaultDisposition(), (), Content(body.encode()))
+
+
+def relatedPart(parts: Part[]) -> Part =
+    """
+    relatedPart :: [Part] -> Part
+    -- some HTML, and the images in it
+    """
+    Part(
+        "multipart/related", NoEncoding(), DefaultDisposition(), (), NestedParts(parts)
+    )
+
+
+def filePartBS(contentType: str, name: str, content: bytes) -> Part =
+    """
+    filePartBS :: Text -> Text -> ByteString -> Part
+    """
+    Part(contentType, Base64(), AttachmentDisposition(name), (), Content(content))
+
+
+def filePart(contentType: str, path: str) -> IO[Part] =
+    """
+    filePart :: Text -> FilePath -> IO Part
+    """
+    readFile(path).__fmap__(filePartBS$(contentType, takeFileName(path)))
+
+
+def addAttachment(contentType: str, path: str, mail: Mail) -> IO[Mail] =
+    """
+    addAttachment :: Text -> FilePath -> Mail -> IO Mail
+    """
+    filePart(contentType, path).__fmap__(part => addPart([part], mail))
+
+
+def addAttachments(files: (str; str)[], mail: Mail) -> IO[Mail] =
+    """
+    addAttachments :: [(Text, FilePath)] -> Mail -> IO Mail
+    -- given the type and path of each
+    """
+    IO.__pure__(mail) `bind` (
+        start => foldM(
+            (found, file) => addAttachment(file[0], file[1], found), start, files
+        )
+    )
+
+
+def addAttachmentBS(contentType: str, name: str, content: bytes, mail: Mail) -> Mail =
+    """
+    addAttachmentBS :: Text -> Text -> ByteString -> Mail -> Mail
+    """
+    addPart([filePartBS(contentType, name, content)], mail)
+
+
+def addAttachmentsBS(files: (str; str; bytes)[], mail: Mail) -> Mail =
+    """
+    addAttachmentsBS :: [(Text, Text, ByteString)] -> Mail -> Mail
+    -- given the type, name, and content of each
+    """
+    reduce(
+        (found, file) => addAttachmentBS(file[0], file[1], file[2], found),
+        files,
+        mail,
+    )
+
+
+def addImage(image: InlineImage) -> IO[Part] =
+    """
+    addImage :: InlineImage -> IO Part
+    """
+    _image_content(image.imageContent).__fmap__(content => Part(
+        image.imageContentType,
+        Base64(),
+        InlineDisposition(image.imageCID),
+        (),
+        Content(content),
+    ))
+
+
+case def _image_content:
+    type(content: ImageContent) -> IO[bytes]
+    case(ImageFilePath(path)) = readFile(path)
+    case(ImageByteString(content)) = IO.__pure__(content)
+
+
+def mkImageParts(images: InlineImage[]) -> IO[Part[]] =
+    """
+    mkImageParts :: [InlineImage] -> IO [Part]
+    """
+    mapM(addImage, [*images]) if images else IO.__pure__(())
+
+
+def _from_to_subject(sender: Address, to: Address[], subject: str) -> Mail =
+    Mail(sender, to, mailHeaders=((b"Subject", subject),))
+
+
+def simpleMail(
+    to: Address,
+    sender: Address,
+    subject: str,
+    plainBody: str,
+    htmlBody: str,
+    attachments: (str; str)[],
+) -> IO[Mail] =
+    """
+    simpleMail :: Address -> Address -> Text -> Text -> Text -> [(Text, FilePath)] -> IO Mail
+    -- the type and path of each attachment are last
+    """
+    (
+        _from_to_subject(sender, [to], subject)
+        |> addPart$([plainPart(plainBody), htmlPart(htmlBody)])
+        |> addAttachments$(attachments)
+    )
+
+
+def simpleMail_(to: Address, sender: Address, subject: str, body: str) -> Mail =
+    """
+    simpleMail' :: Address -> Address -> Text -> Text -> Mail
+    -- only plain text
+    """
+    addPart([plainPart(body)], _from_to_subject(sender, [to], subject))
+
+
+def simpleMailInMemory(
+    to: Address,
+    sender: Address,
+    subject: str,
+    plainBody: str,
+    htmlBody: str,
+    attachments: (str; str; bytes)[],
+) -> Mail =
+    """
+    simpleMailInMemory :: Address -> Address -> Text -> Text -> Text -> [(Text, Text, ByteString)] -> Mail
+    -- the type, name, and content of each attachment are last
+    """
+    (
+        _from_to_subject(sender, [to], subject)
+        |> addPart$([plainPart(plainBody), htmlPart(htmlBody)])
+        |> addAttachmentsBS$(attachments)
+    )
+
+
+def simpleMailWithImages(
+    to: Address[],
+    sender: Address,
+    subject: str,
+    plainBody: str,
+    htmlBody: str,
+    images: InlineImage[],
+    attachments: (str; str)[],
+) -> IO[Mail] =
+    """
+    simpleMailWithImages :: [Address] -> Address -> Text -> Text -> Text -> [InlineImage] -> [(Text, FilePath)] -> IO Mail
+    -- the HTML has an image as <img src="cid:NAME">, with its imageCID
+    """
+    mkImageParts(images).__bind__(parts => (
+        _from_to_subject(sender, to, subject)
+        |> addPart$([plainPart(plainBody), relatedPart([htmlPart(htmlBody), *parts])])
+        |> addAttachments$(attachments)
+    ))
+
+
+__all__ = [
+    "Boundary",
+    "Mail",
+    "emptyMail",
+    "Address",
+    "fromString",
+    "Alternatives",
+    "Part",
+    "PartContent",
+    "Content",
+    "NestedParts",
+    "Disposition",
+    "AttachmentDisposition",
+    "InlineDisposition",
+    "DefaultDisposition",
+    "Encoding",
+    "NoEncoding",
+    "Base64",
+    "QuotedPrintableText",
+    "QuotedPrintableBinary",
+    "InlineImage",
+    "ImageContent",
+    "ImageFilePath",
+    "ImageByteString",
+    "Headers",
+    "renderMail",
+    "renderMail_",
+    "sendmail",
+    "sendmailCustom",
+    "sendmailCustomCaptureOutput",
+    "renderSendMail",
+    "renderSendMailCustom",
+    "simpleMail",
+    "simpleMail_",
+    "simpleMailInMemory",
+    "simpleMailWithImages",
+    "addPart",
+    "addAttachment",
+    "addAttachments",
+    "addAttachmentBS",
+    "addAttachmentsBS",
+    "renderAddress",
+    "htmlPart",
+    "plainPart",
+    "filePart",
+    "filePartBS",
+    "randomString",
+    "quotedPrintable",
+    "relatedPart",
+    "addImage",
+    "mkImageParts",
+]

@@ -1,0 +1,787 @@
+"""
+Network.Mail.SMTP (the smtp-mail package): sending emails through a server.
+
+    mail = simpleMail(
+        fromString("ada@example.com"),
+        [fromString("charles@example.com")],
+        [],
+        [],
+        "The engine",
+        [plainPart("It works!"), htmlPart("<p>It <b>works</b>!</p>")],
+    )
+    sendMailWithLoginTLS("smtp.example.com", "ada", password, mail)
+
+The names of these functions say how they connect: with TLS from the start
+(TLS), after asking for it (STARTTLS), or without any encryption. Those that
+end in _, Haskell's ', take a port too.
+
+Nobody is told who a mail's mailBcc are, though Haskell's puts them in its
+headers, and a connection is closed also if something goes wrong.
+"""
+
+import re
+import socket as _socket
+import ssl as _ssl
+import typing as T
+
+import prelude.base.http1 as _H
+from prelude.base.classes import bind, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, ioError, userError
+from prelude.base.types import Just, Maybe, Nothing, nothing, Unit
+from prelude.Control.Exception import bracketOnError, finally_, try_
+from prelude.Control.Monad import mapM_, unless
+from prelude.Network.Mail.Mime import (
+    Address,
+    filePart,
+    fromString,
+    htmlPart,
+    Mail,
+    Part,
+    plainPart,
+    renderMail_,
+    renderSendMail,
+    renderSendMailCustom,
+    sendmail,
+    sendmailCustom,
+)
+from prelude.Network.Mail.SMTP.Auth import (
+    auth,
+    authName,
+    encodeLogin,
+    encodeLoginOAuth,
+    Token,
+)
+from prelude.Network.Mail.SMTP.Types import *  # NOQA (re-exported)
+
+
+class SMTPConnection:
+    """
+    data SMTPConnection
+    -- a connection to a server, and what else the server says it can do
+    """
+    __slots__ = ("connection", "extensions")
+
+    def __init__(self, connection: _H.Connection, extensions: bytes[] = ()) -> None:
+        self.connection = connection  # NOQA (initialization)
+        self.extensions = extensions  # NOQA (initialization)
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` SMTPConnection and (
+            self.connection is T.cast(SMTPConnection, other).connection
+        )
+
+    def __hash__(self) -> int = hash(self.connection)
+
+
+type _Reply = (ReplyCode; bytes)
+
+#: how long to wait for an answer, which RFC 5321 says should be minutes
+_PATIENCE = 600
+
+
+# Reading and writing:
+
+
+def _reply_lines(connection: _H.Connection) -> (bytes; bytes)$[]:
+    """The code and the text of each line of a reply; all but the last have a - between them."""
+    line = _H.read_line(connection)
+    found = re.fullmatch(rb"(?s)(\d{3})(?:([ -])(.*))?", line)
+    if found is None:
+        raise userError(f"not a reply from a mail server: {line!r}")
+    code, separator, text = found.groups(b"")
+    return (
+        [(code, text)] :: (_reply_lines(connection) if separator == b"-" else [])
+    )
+
+
+def _read_reply(connection: _H.Connection) -> _Reply:
+    connection.set_timeout(_PATIENCE)
+    try:
+        lines = list(_reply_lines(connection))
+    except _H.HttpError:
+        raise userError("the mail server closed the connection") from None
+    return (int(lines[-1][0]), b"".join(text + b"\n" for _, text in lines))
+
+
+def _write_line(connection: _H.Connection, line: bytes) -> None:
+    if b"\n" in line or b"\r" in line:
+        raise ValueError(f"a command to a mail server is one line, not {line!r}")
+    connection.set_timeout(_PATIENCE)
+    connection.send(line + b"\r\n")
+
+
+def _asked(conn: SMTPConnection, line: bytes) -> IO[_Reply] =
+    """The reply to a line."""
+    IO(() => _ask(conn.connection, line))
+
+
+def _ask(connection: _H.Connection, line: bytes) -> _Reply:
+    _write_line(connection, line)
+    return _read_reply(connection)
+
+
+def _transparent(content: bytes) -> bytes =
+    """Lines of a mail, in the way that they're sent: one with a . by itself ends them."""
+    b"".join(
+        (b"." if line.startswith(b".") else b"") + line.removesuffix(b"\r") + b"\r\n"
+        for line in content.removesuffix(b"\n").split(b"\n")
+    ) + b".\r\n"
+
+
+def _send_content(connection: _H.Connection, content: bytes) -> _Reply:
+    connection.set_timeout(None)
+    connection.send(_transparent(content))
+    return _read_reply(connection)
+
+
+def _expecting(expected: ReplyCode, problem: str, reply: _Reply) -> IO[Unit] =
+    unless(reply[0] == expected, ioError(userError(f"{problem} ({_described(reply)})")))
+
+
+def _described(reply: _Reply) -> str = (
+    f"{reply[0]} {' '.join(reply[1].decode('utf-8', 'replace').split())}"
+)
+
+
+case def _command_line:
+    """A command that's a line, and has one reply."""
+    type(command: Command) -> bytes
+    case(HELO(host)) = b"HELO " + host
+    case(EHLO(host)) = b"EHLO " + host
+    case(MAIL(sender)) = b"MAIL FROM:<%b>" % sender
+    case(RCPT(receiver)) = b"RCPT TO:<%b>" % receiver
+    case(EXPN(name)) = b"EXPN " + name
+    case(VRFY(name)) = b"VRFY " + name
+    case(HELP(topic)) = b"HELP " + topic if topic else b"HELP"
+    case(DATA(_)) = b"DATA"
+    case(AUTH(kind, _, _)) = b"AUTH " + authName(kind).encode()
+    case(NOOP()) = b"NOOP"
+    case(RSET()) = b"RSET"
+    case(QUIT()) = b"QUIT"
+    case(STARTTLS()) = b"STARTTLS"
+
+
+case def sendCommand:
+    """
+    sendCommand :: SMTPConnection -> Command -> IO (ReplyCode, ByteString)
+    -- the reply to a command, or to the last part of one that has several
+    """
+    type(conn: SMTPConnection, command: Command) -> IO[_Reply]
+    case(conn, command `isinstance` DATA) =
+        _asked(conn, _command_line(command)) `bind` (
+            reply => _expecting(354, "this server cannot accept any data", reply)
+        ) `seqM` IO(() => _send_content(conn.connection, command.content))
+    case(conn, command `isinstance` AUTH) = _authenticated(conn, command)
+    case(conn, command) = _asked(conn, _command_line(command))
+
+
+_REFUSED = "authentication failed"
+
+
+case def _authenticated:
+    type(conn: SMTPConnection, command: AUTH) -> IO[_Reply]
+    case(conn, AUTH(LOGIN(), user, password)) = _logged_in(
+        conn, [b"AUTH LOGIN", *encodeLogin(user, password)]
+    )
+    case(conn, AUTH(LOGIN_OAUTH(), user, token)) = _logged_in(
+        conn, [b"AUTH XOAUTH2", encodeLoginOAuth(user, token)]
+    )
+    case(conn, command) = _asked(conn, _command_line(command)) `bind` (
+        reply => _expecting(334, _REFUSED, reply) `seqM` _asked(
+            conn, auth(command.kind, reply[1].decode(), command.user, command.password)
+        )
+    )
+
+
+@do
+async def _logged_in(conn: SMTPConnection, lines: bytes[]) -> IO[_Reply]:
+    """Every line but the last should be asked to go on."""
+    await mapM_(
+        line => _asked(conn, line) `bind` _expecting$(334, _REFUSED), lines[:-1]
+    )
+    reply = await _asked(conn, lines[-1])
+    await _expecting(235, _REFUSED, reply)
+    return IO.__pure__(reply)
+
+
+def _hang_up(conn: SMTPConnection) -> IO[Unit] = IO(() => conn.connection.close() ?? ())
+
+
+def _try_command(
+    tries: int,
+    conn: SMTPConnection,
+    command: Command,
+    expected: ReplyCode,
+) -> IO[bytes] =
+    """The text of the reply, if it's the one that's expected, after up to this many tries."""
+    sendCommand(conn, command) `bind` (reply => (
+        IO.__pure__(reply[1]) if reply[0] == expected
+        else _try_command(tries - 1, conn, command, expected) if tries > 1
+        else ioError(userError(
+            f"Unexpected reply to: {command}, Expected reply code: {expected}, "
+            + f"Got this instead: {_described(reply)}"
+        ))
+    ))
+
+
+# Connecting:
+
+_getHostName: IO[str] = IO(_socket.gethostname)
+
+
+def _connected(host: str, port: int, tls: Maybe[_ssl.SSLContext]) -> _H.Connection:
+    sock = _H.connect_tcp(host, port, 60)
+    match tls:
+        case Just(context):
+            return _secured(sock, context, host)
+        case Nothing():
+            return _H.Connection(sock)
+
+
+def _secured(sock: T.Any, context: _ssl.SSLContext, host: str) -> _H.Connection:
+    try:
+        sock.settimeout(60)
+        return _H.Connection(context.wrap_socket(sock, server_hostname=host))
+    except BaseException:
+        sock.close()
+        raise
+
+
+def _greeted(connection: _H.Connection) -> IO[Unit] =
+    IO(() => _read_reply(connection)) `bind` _expecting$(
+        220, "cannot connect to the server"
+    )
+
+
+def _extensions(reply: bytes) -> bytes[] =
+    """What a server can do is in the lines after the first."""
+    reply.splitlines()[1:]
+
+
+@do
+async def _introduced(
+    getMailHostName: IO[str],
+    connection: _H.Connection,
+) -> IO[SMTPConnection]:
+    conn = SMTPConnection(connection)
+    await _greeted(connection)
+    name = (await getMailHostName).encode()
+    code, text = await sendCommand(conn, EHLO(name))
+    # (an old server only knows HELO)
+    known = IO.__pure__(text) if code == 250 else _try_command(3, conn, HELO(name), 250)
+    return known.__fmap__(reply => SMTPConnection(connection, _extensions(reply)))
+
+
+def connectSMTPWithHostNameAndTlsSettings(
+    hostname: str,
+    port: int,
+    getMailHostName: IO[str],
+    tlsSettings: Maybe[_ssl.SSLContext],
+) -> IO[SMTPConnection] =
+    """
+    connectSMTPWithHostNameAndTlsSettings :: HostName -> PortNumber -> IO String -> Maybe TLSSettings -> IO SMTPConnection
+    -- getMailHostName gives the name to say that this computer has
+    """
+    bracketOnError(
+        IO(() => _connected(hostname, port, tlsSettings)),
+        connection => _hang_up(SMTPConnection(connection)),
+        _introduced$(getMailHostName),
+    )
+
+
+def _start_tls(
+    connection: _H.Connection,
+    context: _ssl.SSLContext,
+    hostname: str,
+) -> _H.Connection:
+    # (whatever comes before the handshake could be from anyone)
+    if connection.is_stale():
+        raise userError("the mail server sent something unencrypted after STARTTLS")
+    return _secured(connection.sock, context, hostname)
+
+
+@do
+async def _upgraded(
+    hostname: str,
+    getMailHostName: IO[str],
+    context: _ssl.SSLContext,
+    connection: _H.Connection,
+) -> IO[SMTPConnection]:
+    plain = SMTPConnection(connection)
+    await _greeted(connection)
+    name = (await getMailHostName).encode()
+    await _try_command(3, plain, EHLO(name), 250)
+    await _try_command(1, plain, STARTTLS(), 220)
+    return bracketOnError(
+        IO(() => _start_tls(connection, context, hostname)),
+        secure => _hang_up(SMTPConnection(secure)),
+        secure => _try_command(1, SMTPConnection(secure), EHLO(name), 250).__fmap__(
+            reply => SMTPConnection(secure, _extensions(reply))
+        ),
+    )
+
+
+def connectSMTPWithHostNameAndTlsSettingsSTARTTLS(
+    hostname: str,
+    port: int,
+    getMailHostName: IO[str],
+    tlsSettings: _ssl.SSLContext,
+) -> IO[SMTPConnection] =
+    """
+    connectSMTPWithHostNameAndTlsSettingsSTARTTLS :: HostName -> PortNumber -> IO String -> TLSSettings -> IO SMTPConnection
+    """
+    bracketOnError(
+        IO(() => _connected(hostname, port, nothing)),
+        connection => _hang_up(SMTPConnection(connection)),
+        _upgraded$(hostname, getMailHostName, tlsSettings),
+    )
+
+
+def connectSMTPWithHostName(
+    hostname: str,
+    port: int,
+    getMailHostName: IO[str],
+) -> IO[SMTPConnection] =
+    """
+    connectSMTPWithHostName :: HostName -> PortNumber -> IO String -> IO SMTPConnection
+    """
+    connectSMTPWithHostNameAndTlsSettings(hostname, port, getMailHostName, nothing)
+
+
+def connectSMTP_(hostname: str, port: int) -> IO[SMTPConnection] =
+    """
+    connectSMTP' :: HostName -> PortNumber -> IO SMTPConnection
+    """
+    connectSMTPWithHostName(hostname, port, _getHostName)
+
+
+def connectSMTP(hostname: str) -> IO[SMTPConnection] =
+    """
+    connectSMTP :: HostName -> IO SMTPConnection
+    -- without encryption, to port 25
+    """
+    connectSMTP_(hostname, 25)
+
+
+_default_tls: IO[_ssl.SSLContext] = IO(_ssl.create_default_context)
+
+
+def connectSMTPS_(hostname: str, port: int) -> IO[SMTPConnection] =
+    """
+    connectSMTPS' :: HostName -> PortNumber -> IO SMTPConnection
+    """
+    _default_tls `bind` (context => (
+        connectSMTPWithHostNameAndTlsSettings(
+            hostname, port, _getHostName, Just(context)
+        )
+    ))
+
+
+def connectSMTPS(hostname: str) -> IO[SMTPConnection] =
+    """
+    connectSMTPS :: HostName -> IO SMTPConnection
+    -- with TLS from the start, to port 465, which is the best way if the
+    --  server has it
+    """
+    connectSMTPS_(hostname, 465)
+
+
+def connectSMTPSTARTTLS_(hostname: str, port: int) -> IO[SMTPConnection] =
+    """
+    connectSMTPSTARTTLS' :: HostName -> PortNumber -> IO SMTPConnection
+    """
+    _default_tls `bind` (context => (
+        connectSMTPWithHostNameAndTlsSettingsSTARTTLS(
+            hostname, port, _getHostName, context
+        )
+    ))
+
+
+def connectSMTPSTARTTLS(hostname: str) -> IO[SMTPConnection] =
+    """
+    connectSMTPSTARTTLS :: HostName -> IO SMTPConnection
+    -- to port 587, going on with TLS once it's connected
+    """
+    connectSMTPSTARTTLS_(hostname, 587)
+
+
+# Using a connection:
+
+
+def closeSMTP(conn: SMTPConnection) -> IO[Unit] =
+    """
+    closeSMTP :: SMTPConnection -> IO ()
+    -- says goodbye, and closes the connection. (It doesn't matter if the
+    --  server didn't wait for that, as what was sent has arrived)
+    """
+    finally_(try_(sendCommand(conn, QUIT()), OSError), _hang_up(conn)).__fmap__(
+        const(())
+    )
+
+
+def login(conn: SMTPConnection, user: UserName, password: Password) -> IO[_Reply] =
+    """
+    login :: SMTPConnection -> UserName -> Password -> IO (ReplyCode, ByteString)
+    """
+    sendCommand(conn, AUTH(LOGIN(), user, password))
+
+
+def _email(address: Address) -> bytes = address.addressEmail.encode()
+
+
+def renderAndSendFrom(sender: bytes, conn: SMTPConnection, mail: Mail) -> IO[Unit] =
+    """
+    renderAndSendFrom :: ByteString -> SMTPConnection -> Mail -> IO ()
+    -- the sender is who to tell if it can't be delivered
+    """
+    renderMail_(mail._replace(mailBcc=())) `bind` (content => mapM_(
+        command => _try_command(1, conn, command, 250),
+        [
+            MAIL(sender),
+            *(
+                RCPT(_email(to))
+                for to in [*mail.mailTo, *mail.mailCc, *mail.mailBcc]
+            ),
+            DATA(content),
+        ],
+    ))
+
+
+def renderAndSend(conn: SMTPConnection, mail: Mail) -> IO[Unit] =
+    """
+    renderAndSend :: SMTPConnection -> Mail -> IO ()
+    """
+    renderAndSendFrom(_email(mail.mailFrom), conn, mail)
+
+
+# Sending one mail:
+
+
+def _sending(
+    connect: IO[SMTPConnection],
+    use: SMTPConnection -> IO[T.Any],
+) -> IO[Unit] =
+    bracketOnError(connect, _hang_up, conn => use(conn) `seqM` closeSMTP(conn))
+
+
+def _with_login(
+    kind: AuthType,
+    user: UserName,
+    password: Password,
+    mail: Mail,
+) -> SMTPConnection -> IO[Unit] =
+    conn => sendCommand(conn, AUTH(kind, user, password)) `seqM` renderAndSend(
+        conn, mail
+    )
+
+
+def sendMail(host: str, mail: Mail) -> IO[Unit] =
+    """
+    sendMail :: HostName -> Mail -> IO ()
+    """
+    _sending(connectSMTP(host), renderAndSend$(?, mail))
+
+
+def sendMail_(host: str, port: int, mail: Mail) -> IO[Unit] =
+    """
+    sendMail' :: HostName -> PortNumber -> Mail -> IO ()
+    """
+    _sending(connectSMTP_(host, port), renderAndSend$(?, mail))
+
+
+def sendMailWithLogin(
+    host: str,
+    user: UserName,
+    password: Password,
+    mail: Mail,
+) -> IO[Unit] =
+    """
+    sendMailWithLogin :: HostName -> UserName -> Password -> Mail -> IO ()
+    """
+    _sending(connectSMTP(host), _with_login(LOGIN(), user, password, mail))
+
+
+def sendMailWithLogin_(
+    host: str,
+    port: int,
+    user: UserName,
+    password: Password,
+    mail: Mail,
+) -> IO[Unit] =
+    """
+    sendMailWithLogin' :: HostName -> PortNumber -> UserName -> Password -> Mail -> IO ()
+    """
+    _sending(connectSMTP_(host, port), _with_login(LOGIN(), user, password, mail))
+
+
+def sendMailWithSender(sender: bytes, host: str, mail: Mail) -> IO[Unit] =
+    """
+    sendMailWithSender :: ByteString -> HostName -> Mail -> IO ()
+    """
+    _sending(connectSMTP(host), renderAndSendFrom$(sender, ?, mail))
+
+
+def sendMailWithSender_(sender: bytes, host: str, port: int, mail: Mail) -> IO[Unit] =
+    """
+    sendMailWithSender' :: ByteString -> HostName -> PortNumber -> Mail -> IO ()
+    """
+    _sending(connectSMTP_(host, port), renderAndSendFrom$(sender, ?, mail))
+
+
+def sendMailTLS(host: str, mail: Mail) -> IO[Unit] =
+    """
+    sendMailTLS :: HostName -> Mail -> IO ()
+    """
+    _sending(connectSMTPS(host), renderAndSend$(?, mail))
+
+
+def sendMailTLS_(host: str, port: int, mail: Mail) -> IO[Unit] =
+    """
+    sendMailTLS' :: HostName -> PortNumber -> Mail -> IO ()
+    """
+    _sending(connectSMTPS_(host, port), renderAndSend$(?, mail))
+
+
+def sendMailWithLoginTLS(
+    host: str,
+    user: UserName,
+    password: Password,
+    mail: Mail,
+) -> IO[Unit] =
+    """
+    sendMailWithLoginTLS :: HostName -> UserName -> Password -> Mail -> IO ()
+    """
+    _sending(connectSMTPS(host), _with_login(LOGIN(), user, password, mail))
+
+
+def sendMailWithLoginTLS_(
+    host: str,
+    port: int,
+    user: UserName,
+    password: Password,
+    mail: Mail,
+) -> IO[Unit] =
+    """
+    sendMailWithLoginTLS' :: HostName -> PortNumber -> UserName -> Password -> Mail -> IO ()
+    """
+    _sending(connectSMTPS_(host, port), _with_login(LOGIN(), user, password, mail))
+
+
+def sendMailWithSenderTLS(sender: bytes, host: str, mail: Mail) -> IO[Unit] =
+    """
+    sendMailWithSenderTLS :: ByteString -> HostName -> Mail -> IO ()
+    """
+    _sending(connectSMTPS(host), renderAndSendFrom$(sender, ?, mail))
+
+
+def sendMailWithSenderTLS_(sender: bytes, host: str, port: int, mail: Mail) -> IO[Unit] =
+    """
+    sendMailWithSenderTLS' :: ByteString -> HostName -> PortNumber -> Mail -> IO ()
+    """
+    _sending(connectSMTPS_(host, port), renderAndSendFrom$(sender, ?, mail))
+
+
+def sendMailSTARTTLS(host: str, mail: Mail) -> IO[Unit] =
+    """
+    sendMailSTARTTLS :: HostName -> Mail -> IO ()
+    """
+    _sending(connectSMTPSTARTTLS(host), renderAndSend$(?, mail))
+
+
+def sendMailSTARTTLS_(host: str, port: int, mail: Mail) -> IO[Unit] =
+    """
+    sendMailSTARTTLS' :: HostName -> PortNumber -> Mail -> IO ()
+    """
+    _sending(connectSMTPSTARTTLS_(host, port), renderAndSend$(?, mail))
+
+
+def sendMailWithLoginSTARTTLS(
+    host: str,
+    user: UserName,
+    password: Password,
+    mail: Mail,
+) -> IO[Unit] =
+    """
+    sendMailWithLoginSTARTTLS :: HostName -> UserName -> Password -> Mail -> IO ()
+    """
+    _sending(connectSMTPSTARTTLS(host), _with_login(LOGIN(), user, password, mail))
+
+
+def sendMailWithLoginSTARTTLS_(
+    host: str,
+    port: int,
+    user: UserName,
+    password: Password,
+    mail: Mail,
+) -> IO[Unit] =
+    """
+    sendMailWithLoginSTARTTLS' :: HostName -> PortNumber -> UserName -> Password -> Mail -> IO ()
+    """
+    _sending(
+        connectSMTPSTARTTLS_(host, port), _with_login(LOGIN(), user, password, mail)
+    )
+
+
+def sendMailWithLoginOAuthSTARTTLS(
+    host: str,
+    user: UserName,
+    token: Token,
+    mail: Mail,
+) -> IO[Unit] =
+    """
+    sendMailWithLoginOAuthSTARTTLS :: HostName -> UserName -> Token -> Mail -> IO ()
+    """
+    _sending(connectSMTPSTARTTLS(host), _with_login(LOGIN_OAUTH(), user, token, mail))
+
+
+def sendMailWithLoginOAuthSTARTTLS_(
+    host: str,
+    port: int,
+    user: UserName,
+    token: Token,
+    mail: Mail,
+) -> IO[Unit] =
+    """
+    sendMailWithLoginOAuthSTARTTLS' :: HostName -> PortNumber -> UserName -> Token -> Mail -> IO ()
+    """
+    _sending(
+        connectSMTPSTARTTLS_(host, port), _with_login(LOGIN_OAUTH(), user, token, mail)
+    )
+
+
+def sendMailWithSenderSTARTTLS(sender: bytes, host: str, mail: Mail) -> IO[Unit] =
+    """
+    sendMailWithSenderSTARTTLS :: ByteString -> HostName -> Mail -> IO ()
+    """
+    _sending(connectSMTPSTARTTLS(host), renderAndSendFrom$(sender, ?, mail))
+
+
+def sendMailWithSenderSTARTTLS_(
+    sender: bytes,
+    host: str,
+    port: int,
+    mail: Mail,
+) -> IO[Unit] =
+    """
+    sendMailWithSenderSTARTTLS' :: ByteString -> HostName -> PortNumber -> Mail -> IO ()
+    """
+    _sending(connectSMTPSTARTTLS_(host, port), renderAndSendFrom$(sender, ?, mail))
+
+
+# Making mails:
+
+
+def simpleMail(
+    sender: Address,
+    to: Address[],
+    cc: Address[],
+    bcc: Address[],
+    subject: str,
+    parts: Part[],
+) -> Mail =
+    """
+    simpleMail :: Address -> [Address] -> [Address] -> [Address] -> Text -> [Part] -> Mail
+    -- the parts are versions of the same thing, with the best one last
+    """
+    Mail(sender, to, cc, bcc, ((b"Subject", subject),), (parts,))
+
+
+#: plainTextPart :: Text -> Part
+#: -- plainPart, by the name it had first
+plainTextPart = plainPart
+
+
+__all__ = [
+    "sendMail",
+    "sendMail_",
+    "sendMailWithLogin",
+    "sendMailWithLogin_",
+    "sendMailWithSender",
+    "sendMailWithSender_",
+    "sendMailTLS",
+    "sendMailTLS_",
+    "sendMailWithLoginTLS",
+    "sendMailWithLoginTLS_",
+    "sendMailWithSenderTLS",
+    "sendMailWithSenderTLS_",
+    "sendMailSTARTTLS",
+    "sendMailSTARTTLS_",
+    "sendMailWithLoginSTARTTLS",
+    "sendMailWithLoginSTARTTLS_",
+    "sendMailWithLoginOAuthSTARTTLS",
+    "sendMailWithLoginOAuthSTARTTLS_",
+    "sendMailWithSenderSTARTTLS",
+    "sendMailWithSenderSTARTTLS_",
+    "simpleMail",
+    "plainTextPart",
+    "plainPart",
+    "htmlPart",
+    "filePart",
+    "fromString",
+    "SMTPConnection",
+    "sendmail",
+    "sendmailCustom",
+    "renderSendMail",
+    "renderSendMailCustom",
+    "connectSMTP",
+    "connectSMTPS",
+    "connectSMTPSTARTTLS",
+    "connectSMTP_",
+    "connectSMTPS_",
+    "connectSMTPSTARTTLS_",
+    "connectSMTPWithHostName",
+    "connectSMTPWithHostNameAndTlsSettings",
+    "connectSMTPWithHostNameAndTlsSettingsSTARTTLS",
+    "sendCommand",
+    "login",
+    "closeSMTP",
+    "renderAndSend",
+    "renderAndSendFrom",
+    "Command",
+    "HELO",
+    "EHLO",
+    "MAIL",
+    "RCPT",
+    "DATA",
+    "EXPN",
+    "VRFY",
+    "HELP",
+    "AUTH",
+    "NOOP",
+    "RSET",
+    "QUIT",
+    "STARTTLS",
+    "ReplyCode",
+    "Response",
+    "Ok",
+    "SystemStatus",
+    "HelpMessage",
+    "ServiceReady",
+    "ServiceClosing",
+    "UserNotLocal",
+    "CannotVerify",
+    "StartMailInput",
+    "ServiceNotAvailable",
+    "MailboxUnavailable",
+    "ErrorInProcessing",
+    "InsufficientSystemStorage",
+    "SyntaxError",
+    "ParameterError",
+    "CommandNotImplemented",
+    "BadSequence",
+    "ParameterNotImplemented",
+    "MailboxUnavailableError",
+    "UserNotLocalError",
+    "ExceededStorage",
+    "MailboxNotAllowed",
+    "TransactionFailed",
+    "UserName",
+    "Password",
+    "AuthType",
+    "PLAIN",
+    "LOGIN",
+    "LOGIN_OAUTH",
+    "CRAM_MD5",
+    "Address",
+]

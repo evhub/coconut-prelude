@@ -1,0 +1,535 @@
+"""
+Tests of Network.Mail.Mime, some of them the Haskell package's, and of
+Network.Mail.SMTP, with a server that writes down what it's told.
+"""
+
+import base64
+import email
+import email.header
+import email.policy
+import shutil
+import socket
+import ssl
+import subprocess
+import threading
+import typing as T
+
+import pytest
+
+from prelude import *  # NOQA (all of it is tested)
+from prelude.Control.Exception import finally_
+from prelude.Network.Mail.Mime import *  # NOQA (all of it is tested)
+from prelude.Network.Mail.SMTP import (
+    AUTH,
+    connectSMTP_,
+    connectSMTPWithHostNameAndTlsSettings,
+    connectSMTPWithHostNameAndTlsSettingsSTARTTLS,
+    closeSMTP,
+    CRAM_MD5,
+    HELP,
+    LOGIN,
+    login,
+    LOGIN_OAUTH,
+    NOOP,
+    PLAIN,
+    RCPT,
+    renderAndSend,
+    sendCommand,
+    sendMail_,
+    sendMailWithLogin_,
+    sendMailWithSender_,
+    SMTPConnection,
+)
+import prelude.Network.Mail.SMTP as SMTP
+from prelude.Network.Mail.SMTP.Auth import auth
+from prelude.System.Random import mkStdGen, \random
+from prelude.Test.QuickCheck import quickCheck
+from prelude.tests.helpers import needs_sh, raised
+
+
+# Making mails:
+
+
+def _quoted(isText: bool, content: bytes) -> bytes = quotedPrintable(
+    isText, content
+).build()
+
+
+def test_quoted_printable():
+    assert _quoted(
+        True,
+        b"If you believe that truth=beauty, then surely mathematics is the most beautiful branch of philosophy.",
+    ) == (
+        b"If you believe that truth=3Dbeauty, then surely mathematics is the most bea="
+        + b"\r\nutiful branch of philosophy=2E"
+    )
+    assert [_quoted(isText, "</a>についてのテスト".encode()) for isText in (True, False)] == [
+        b"</a>=E3=81=AB=E3=81=A4=E3=81=84=E3=81=A6=E3=81=AE=E3=83=86=E3=82=B9=E3=83=\r\n=88"
+    ] * 2
+    assert _quoted(True, b"a \r\nb\t\n c") == b"a=20\r\nb=09\r\n c"
+    assert _quoted(False, b"a\r\nb") == b"a=0D=0Ab"
+    assert _quoted(True, b"") == b""
+
+
+@quickCheck
+def test_quoted_printable_lines_are_short(content: bytes, isText: bool) -> bool:
+    encoded = _quoted(isText, content * 9)
+    assert all(len(line) <= 76 for line in encoded.split(b"\r\n"))
+    decoded = email.message_from_bytes(
+        b"Content-Transfer-Encoding: quoted-printable\n\n" + encoded
+    ).get_payload(decode=True)
+    expected = content * 9
+    return decoded == (
+        expected.replace(b"\r", b"").replace(b"\n", b"\r\n") if isText else expected
+    )
+
+
+def test_addresses():
+    assert renderAddress(Address(Just("Name_ (is): @hi?"), "user@domain.tld")) == (
+        "=?utf-8?Q?Name=5F_=28is=29=3A_=40hi=3F?= <user@domain.tld>"
+    )
+    assert renderAddress(fromString("a@b\r\nBcc: c@d")) == "<a@bBcc: c@d>"
+
+
+def _parsed(content: bytes) -> T.Any =
+    email.message_from_bytes(content, policy=email.policy.default)
+
+
+def test_long_headers():
+    subject = "これはとても長い件名です。" * 9
+    content, _ = renderMail(mkStdGen(1), simpleMail_(
+        Address(Just("Zoë, " * 30), "z@example.com"),
+        fromString("a@example.com"),
+        subject,
+        "x",
+    ))
+    assert all(len(line) <= 76 for line in content.split(b"\n\n")[0].split(b"\n"))
+    parsed = _parsed(content)
+    assert parsed["Subject"] == subject
+    assert parsed["To"].addresses[0].addr_spec == "z@example.com"
+    # (the parsed name has spaces between its words in Python 3.9)
+    written = renderAddress(Address(Just("Zoë, " * 30), "z@example.com"))
+    name, end = email.header.decode_header(written)
+    assert (name[0].decode(name[1]), end[0]) == ("Zoë, " * 30, b" <z@example.com>")
+
+
+def test_headers_cannot_be_added_by_a_subject():
+    content, _ = renderMail(mkStdGen(1), simpleMail_(
+        fromString("a@b"), fromString("c@d"), "Hello\nBcc: e@f", "x"
+    ))
+    assert _parsed(content)["Subject"] == "HelloBcc: e@f"
+    assert _parsed(content)["Bcc"] is None
+
+
+def test_the_simplest_mail():
+    mail = simpleMail_(
+        Address(nothing, "to@example.com"),
+        Address(nothing, "from@example.com"),
+        "Hi",
+        "1 = 1\n",
+    )._replace(mailCc=[fromString("b@c"), fromString("d@e")])
+    assert renderMail(mkStdGen(1), mail)[0] == (
+        b"From: <from@example.com>\nTo: <to@example.com>\nCc: <b@c>,\n <d@e>\n"
+        + b"Subject: Hi\nMIME-Version: 1.0\n"
+        + b"Content-Type: text/plain; charset=utf-8\n"
+        + b"Content-Transfer-Encoding: quoted-printable\n\n1 =3D 1\r\n"
+    )
+
+
+def _shape(message: T.Any) -> T.Any = (
+    (message.get_content_subtype(), [*map(_shape, message.iter_parts())])
+    if message.is_multipart()
+    else (message.get_content_type(), message.get_filename(), message.get_content())
+)
+
+
+def test_attachments(tmp_path):
+    path = tmp_path / "a file.txt"
+    path.write_text("Some text", encoding="utf-8")
+    a, b = fromString("a@x"), fromString("b@x")
+    mail = unIO(simpleMailWithImages(
+        [a, b],
+        b,
+        "Pictures",
+        "Look",
+        '<img src="cid:pic.png">',
+        [InlineImage("image/png", ImageByteString(b"\x89PNG"), "pic.png")],
+        [("text/plain", str(path))],
+    )) |> addAttachmentBS$("application/x", "naïve\".bin", bytes(range(200)))
+    parsed = _parsed(unIO(renderMail_(mail)))
+    assert _shape(parsed) == ("mixed", [
+        ("alternative", [
+            ("text/plain", None, "Look"),
+            ("related", [
+                ("text/html", None, '<img src="cid:pic.png">'),
+                ("image/png", "pic.png", b"\x89PNG"),
+            ]),
+        ]),
+        ("text/plain", "a file.txt", "Some text"),
+        ("application/x", 'naïve".bin', bytes(range(200))),
+    ])
+    image = parsed.get_payload()[0].get_payload()[1].get_payload()[1]
+    assert image["Content-ID"] == "<pic.png>"
+    assert _shape(_parsed(renderMail(mkStdGen(3), simpleMailInMemory(
+        a, b, "s", "p", "h", [("image/gif", "g.gif", b"GIF")]
+    ))[0])) == ("mixed", [
+        ("alternative", [("text/plain", None, "p"), ("text/html", None, "h")]),
+        ("image/gif", "g.gif", b"GIF"),
+    ])
+    assert raised(() => renderMail(mkStdGen(1), emptyMail(a))) is not None
+
+
+def test_boundaries_come_from_the_generator():
+    mail = simpleMailInMemory(fromString("a@x"), fromString("b@x"), "s", "p", "h", [])
+    assert renderMail(mkStdGen(1), mail) == renderMail(mkStdGen(1), mail)
+    assert renderMail(mkStdGen(1), mail)[0] != renderMail(mkStdGen(2), mail)[0]
+    boundary, _ = random(Boundary, mkStdGen(1))
+    assert boundary.unBoundary.encode() in renderMail(mkStdGen(1), mail)[0]
+    assert len(randomString(12, mkStdGen(0))[0]) == 12
+
+
+@needs_sh
+def test_sendmail(tmp_path):
+    program = tmp_path / "sendmail"
+    program.write_text(
+        '#!/bin/sh\necho "$@"; cat; echo oops >&2; exit $2\n', encoding="utf-8"
+    )
+    program.chmod(0o755)
+    run = sendmailCustomCaptureOutput$(str(program))
+    assert unIO(run(["-t", "0"], b"hello\n")) == (b"-t 0\nhello\n", b"oops\n")
+    failed = raised(() => unIO(run(["-t", "3"], b"")))
+    assert "sendmail exited with error code ExitFailure" in str(failed)
+    mail = simpleMail_(fromString("a@x"), fromString("b@x"), "s", "p")
+    assert (
+        raised(() => unIO(renderSendMailCustom(str(program), ["-t", "2"], mail)))
+        is not None
+    )
+
+
+# Sending them:
+
+
+class _Server:
+    """A mail server for one connection, which writes down the lines that it gets."""
+
+    def __init__(
+        self,
+        replies: T.Mapping[str, str[]]? = None,
+        context: ssl.SSLContext? = None,
+        early: bytes = b"",
+    ) -> None:
+        self.lines: T.List[str] = []  # NOQA (what it's been told)
+        self.replies = {} if replies is None else replies  # NOQA (initialization)
+        self.context = context  # NOQA (initialization)
+        self.early = early  # NOQA (initialization)
+        self.listening = socket.create_server(("127.0.0.1", 0))  # NOQA (initialization)
+        self.port: int = self.listening.getsockname()[1]  # NOQA (initialization)
+        self.thread = threading.Thread(target=self.serve, daemon=True)  # NOQA (initialization)
+        self.thread.start()
+
+    def serve(self) -> None:
+        with self.listening:
+            conn, _ = self.listening.accept()
+            conn.settimeout(20)
+            try:
+                self.talk(conn, self.replies.get("greeting", ["220 hello"]))
+            except OSError:
+                pass
+
+    def talk(self, conn: T.Any, greeting: str[]) -> None:
+        with conn:
+            with conn.makefile("rb") as reader:
+                self.say(conn, greeting)
+                while self.answer(conn, reader):
+                    pass
+
+    def say(self, conn: T.Any, lines: str[]) -> None:
+        conn.sendall("".join(line + "\r\n" for line in lines).encode())
+
+    def next_line(self, reader: T.Any) -> str:
+        line = reader.readline().decode()
+        assert not line or line.endswith("\r\n")
+        self.lines.append(line.removesuffix("\r\n"))  # NOQA (what it's been told)
+        return line
+
+    def answer(self, conn: T.Any, reader: T.Any) -> bool:
+        line = self.next_line(reader)
+        if not line:
+            return False
+        word = line.split()[0]
+        self.say(
+            conn, self.replies.get(line.strip(), self.replies.get(word, ["250 fine"]))
+        )
+        if word == "DATA":
+            while self.next_line(reader) not in (".\r\n", ""):
+                pass
+            self.say(conn, self.replies.get("sent", ["250 sent"]))
+        if word == "STARTTLS" and self.context is not None:
+            conn.sendall(self.early)
+            self.talk(self.context.wrap_socket(conn, server_side=True), [])
+            return False
+        return word != "QUIT"
+
+    def told(self) -> str[]:
+        self.thread.join(20)
+        return [line for line in self.lines if line]
+
+
+_REPLIES = {
+    "EHLO": ["250-mail.example.com", "250-AUTH LOGIN PLAIN", "250 STARTTLS"],
+    "DATA": ["354 go on"],
+    "AUTH": ["334 VXNlcm5hbWU6"],
+    "dXNlcg==": ["334 UGFzc3dvcmQ6"],
+    "cMOkc3M=": ["235 welcome"],
+    "STARTTLS": ["220 ready"],
+    "QUIT": ["221 bye"],
+}
+
+_MAIL = Mail(
+    Address(Just("Me"), "me@example.com"),
+    [fromString("a@example.com")],
+    [fromString("b@example.com")],
+    [fromString("secret@example.com")],
+    [(b"Subject", "Dots")],
+    [
+        [
+            plainPart("x")._replace(
+                partEncoding=NoEncoding(), partContent=Content(b".\n..a\n")
+            )
+        ]
+    ],
+)
+
+_SENT = [
+    "MAIL FROM:<me@example.com>",
+    "RCPT TO:<a@example.com>",
+    "RCPT TO:<b@example.com>",
+    "RCPT TO:<secret@example.com>",
+    "DATA",
+    "From: =?utf-8?Q?Me?= <me@example.com>",
+    "To: <a@example.com>",
+    "Cc: <b@example.com>",
+    "Subject: Dots",
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=utf-8",
+    "..",
+    "...a",
+    ".",
+    "QUIT",
+]
+
+
+def test_sending_a_mail():
+    server = _Server(_REPLIES)
+    unIO(sendMail_("127.0.0.1", server.port, _MAIL))
+    told = server.told()
+    assert told[0].startswith("EHLO ")
+    assert told[1:] == _SENT
+
+
+def test_sending_with_a_login():
+    server = _Server(_REPLIES)
+    unIO(sendMailWithLogin_("127.0.0.1", server.port, "user", "päss", _MAIL))
+    assert server.told()[1:4] == ["AUTH LOGIN", "dXNlcg==", "cMOkc3M="]
+
+
+def test_sending_as_someone_else():
+    server = _Server(_REPLIES)
+    unIO(sendMailWithSender_(b"bounces@example.com", "127.0.0.1", server.port, _MAIL))
+    assert server.told()[1] == "MAIL FROM:<bounces@example.com>"
+
+
+def test_a_wrong_password():
+    server = _Server(_REPLIES)
+    refused = raised(() => unIO(
+        sendMailWithLogin_("127.0.0.1", server.port, "user", "wrong", _MAIL)
+    ))
+    assert "authentication failed (250 fine)" in str(refused)
+    assert "DATA" not in server.told()
+
+
+def test_servers_that_refuse():
+    server = _Server({**_REPLIES, "RCPT": ["550-no such", "550 mailbox"]})
+    refused = raised(() => unIO(sendMail_("127.0.0.1", server.port, _MAIL)))
+    assert "Got this instead: 550 no such mailbox" in str(refused)
+    assert server.told()[1:] == _SENT[:2]
+    results = [
+        str(raised(() => unIO(connectSMTP_("127.0.0.1", _Server(replies).port))))
+        for replies in [
+            {"greeting": ["554 no"]},
+            {"greeting": ["hello?"]},
+            {"EHLO": ["500 what"], "HELO": ["500 what"]},
+        ]
+    ]
+    assert "cannot connect to the server (554 no)" in results[0]
+    assert "not a reply from a mail server" in results[1]
+    assert "Unexpected reply to: HELO" in results[2]
+
+
+def test_servers_that_only_know_helo():
+    server = _Server({"EHLO": ["500 what"], "HELO": ["250 hello"]})
+    unIO(connectSMTP_("127.0.0.1", server.port) `bind` closeSMTP)
+    assert [line.split()[0] for line in server.told()] == ["EHLO", "HELO", "QUIT"]
+
+
+def test_a_server_that_does_not_say_goodbye():
+    server = _Server({**_REPLIES, "QUIT": []})
+    unIO(sendMail_("127.0.0.1", server.port, _MAIL))
+    assert server.told()[1:] == _SENT
+
+
+def test_commands():
+    server = _Server({
+        **_REPLIES,
+        "AUTH": ["334 " + base64.b64encode(b"<1896@x>").decode()],
+        "HELP": ["214-Ask", "214"],
+    })
+
+    @do
+    async def talked() -> IO[T.Any]:
+        conn = await connectSMTP_("127.0.0.1", server.port)
+        replies = (
+            await sendCommand(conn, HELP(b"")),
+            await sendCommand(conn, NOOP()),
+            await sendCommand(conn, AUTH(CRAM_MD5(), "tim", "tanstaaf")),
+        )
+        await renderAndSend(conn, _MAIL)
+        await closeSMTP(conn)
+        return pure((conn.extensions, replies))
+
+    assert unIO(talked()) == (
+        [b"AUTH LOGIN PLAIN", b"STARTTLS"],
+        ((214, b"Ask\n\n"), (250, b"fine\n"), (250, b"fine\n")),
+    )
+    told = server.told()
+    assert told[1:4] == ["HELP", "NOOP", "AUTH CRAM-MD5"]
+    assert told[4].encode() == auth(CRAM_MD5(), "PDE4OTZAeD4=", "tim", "tanstaaf")
+
+
+def test_a_command_is_one_line():
+    server = _Server(_REPLIES)
+
+    @do
+    async def injected() -> IO[T.Any]:
+        conn = await connectSMTP_("127.0.0.1", server.port)
+        return finally_(sendCommand(conn, RCPT(b"a>\r\nDATA")), closeSMTP(conn))
+
+    assert raised(() => unIO(injected())) `isinstance` ValueError
+    assert server.told()[1:] == ["QUIT"]
+
+
+def test_ways_to_log_in():
+    assert (
+        auth(PLAIN(), "", "tim", "tanstaaftanstaaf")
+        == b"dGltAHRpbQB0YW5zdGFhZnRhbnN0YWFm"
+    )
+    # (RFC 2195's example)
+    assert base64.b64decode(auth(
+        CRAM_MD5(),
+        base64.b64encode(b"<1896.697170952@postoffice.reston.mci.net>").decode(),
+        "tim",
+        "tanstaaftanstaaf",
+    )) == b"tim b913a602c7eda7a495b4e6e7334d3890"
+    assert auth(LOGIN(), "", "user", "päss") == b"dXNlcg== cMOkc3M="
+    assert base64.b64decode(auth(LOGIN_OAUTH(), "", "u", "t")) == (
+        b"user=u\x01auth=Bearer t\x01\x01"
+    )
+    assert [*map(str, [PLAIN(), LOGIN(), LOGIN_OAUTH(), CRAM_MD5()])] == [
+        "PLAIN", "LOGIN", "XOAUTH2", "CRAM-MD5"
+    ]
+    assert "hunter2" not in repr(AUTH(LOGIN(), "user", "hunter2"))
+
+
+# With TLS:
+
+
+@pytest.fixture(scope="module")
+def certificate(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("certificate")
+    cert, key = str(folder / "cert.pem"), str(folder / "key.pem")
+    if shutil.which("openssl") is None:
+        pytest.skip("there's no openssl to make a certificate with")
+    subprocess.run([
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        key,
+        "-out",
+        cert,
+        "-days",
+        "2",
+        "-subj",
+        "/CN=localhost",
+        "-addext",
+        "subjectAltName=DNS:localhost",
+    ], capture_output=True, check=True)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(cert, key)
+    return (context, ssl.create_default_context(cafile=cert))
+
+
+def _upgrading(server: _Server, context: ssl.SSLContext) -> IO[SMTPConnection] =
+    connectSMTPWithHostNameAndTlsSettingsSTARTTLS(
+        "localhost", server.port, IO.__pure__("me"), context
+    )
+
+
+def test_starttls(certificate):
+    theirs, ours = certificate
+    server = _Server(_REPLIES, theirs)
+
+    @do
+    async def sent() -> IO[Unit]:
+        conn = await _upgrading(server, ours)
+        await login(conn, "user", "päss")
+        await renderAndSend(conn, _MAIL)
+        return closeSMTP(conn)
+
+    unIO(sent())
+    assert server.told() == [
+        "EHLO me", "STARTTLS", "EHLO me", "AUTH LOGIN", "dXNlcg==", "cMOkc3M=", *_SENT
+    ]
+
+
+def test_starttls_with_something_wrong(certificate):
+    theirs, ours = certificate
+    untrusted = _Server(_REPLIES, theirs)
+    assert (
+        raised(() => unIO(_upgrading(untrusted, ssl.create_default_context())))
+        `isinstance` ssl.SSLError
+    )
+    without = _Server({**_REPLIES, "STARTTLS": ["454 no"]})
+    assert "Got this instead: 454 no" in str(
+        raised(() => unIO(_upgrading(without, ours)))
+    )
+    # (what an attacker could add, before there's any encryption)
+    early = _Server({**_REPLIES, "STARTTLS": ["220 ready", "250 trust me"]}, theirs)
+    assert "unencrypted" in str(raised(() => unIO(_upgrading(early, ours))))
+
+
+def test_tls_from_the_start(certificate):
+    theirs, ours = certificate
+    server = _Server(_REPLIES)
+    plain = server.talk
+    server.talk = (conn, greeting) => plain(  # type: ignore  # NOQA (a server that begins with TLS)
+        theirs.wrap_socket(conn, server_side=True), greeting
+    )
+    unIO(
+        connectSMTPWithHostNameAndTlsSettings(
+            "localhost", server.port, IO.__pure__("me"), Just(ours)
+        ) `bind` closeSMTP
+    )
+    assert server.told() == ["EHLO me", "QUIT"]
+
+
+def test_every_way_of_sending_is_there():
+    assert all(
+        callable(getattr(SMTP, f"sendMail{kind}{tls}{port}"))
+        for kind in ["", "WithLogin", "WithSender"]
+        for tls in ["", "TLS", "STARTTLS"]
+        for port in ["", "_"]
+    )

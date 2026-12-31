@@ -1,0 +1,32 @@
+"""
+Data.Generics.Product.Param (the generic-lens package): the values whose type
+is one of the parameters of a generic type, which fmap would change if it was
+the last one.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.fields import shape_of, traverse_fields
+from prelude.Control.Lens.Internal import plain
+from prelude.Control.Lens.Type import Traversal
+from prelude.util import _union_of
+
+
+def _param(n: int, k: T.Any -> T.Any, x: T.Any) -> T.Any:
+    con = type(x)
+    param = (_union_of(con) ?? con).__parameters__[-1 - n]
+    hints = T.get_type_hints(con)
+    shapes = tuple(shape_of(hints[name], param) for name in con._fields)
+    return traverse_fields(shapes, k, tuple.__iter__(x)) |> fmap$(fields => con(*fields))
+
+
+def param(n: int) -> Traversal =
+    """
+    param :: HasParam n s t a b => Traversal s t a b
+    -- param(0) is for the last parameter, and param(1) for the one before it
+    """
+    plain$(_param$(n))
+
+
+__all__ = ["param"]

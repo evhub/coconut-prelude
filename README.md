@@ -148,6 +148,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Functor.Classes` | `liftEq`, `liftCompare`, `liftShowsPrec`, `eq1`, `compare1`, `showsPrec1`, their `2` versions for Bifunctors, `showsUnaryWith`: work for any Functor, the way derived instances do |
 | `prelude.Data.Data`, `.Generics` | Generic programming (syb): `gmapT`, `gmapQ`, `toConstr`, `dataTypeOf`, and `everywhere`, `everything`, `mkT`, `mkQ`, … over any `data` type |
 | `prelude.Data.Generics.Uniplate` (`.Data`, `.Operations`, `.Zipper`) | Traversals of any type, without writing anything for it (the uniplate package): `universe(e)`, `transform(simplify, e)`, and `rewrite`, or `transformBi(Expr, simplify, program)` for every `Expr` inside of something else |
+| `prelude.Data.Generics.Product`, `.Sum`, `.Labels`, `.Wrapped` | Optics for any data type, namedtuple, or dataclass, without making them first (the generic-lens package): `field("name")`, `position(1)`, `typed(int)`, `types(str)`, `super_(Animal)` for the part of a record that's another record, and prisms for constructors by name (`_Ctor`), by what they hold (`_Typed`), or for a union that's part of another (`_Sub`) |
 | `prelude.Data.Type.Equality`, `.Coercion` | `Refl`, `castWith`, `testEquality`; `Coercion`, `coerceWith` |
 | `prelude.Data.Containers.ListUtils` | `nubOrd`, `nubOrdOn`, `nubInt`, `nubIntOn` |
 | `prelude.Data.Coerce` | `coerce(tp, x)`: wrap and unwrap newtypes anywhere inside tuples, lists, Maybes, Eithers, Map values, and functions (`coerce(T.List[Sum[int]], [1, 2])`, or in Coconut's syntax, `coerce(type Sum[int][], [1, 2])`) |
@@ -245,6 +246,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Control.Monad.Trans.Control` | Functions that take `IO` actions, used in a stack of transformers (as in monad-control): `control`, `liftBaseWith`, `liftBaseOp`, … |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` (`.Strict`, `.Lazy`) | `runST` and local mutable references |
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`, `.QSem`, `.QSemN`, `.Async`) | `forkIO`, `forkFinally`, `killThread`, `threadDelay`, `MVar`s, `Chan`s, and semaphores on Python threads, and the async package's `async_`/`wait`/`cancel`/`withAsync`/`race`/`concurrently` (the losers and siblings are cancelled) |
+| `prelude.Control.Concurrent.Lock`, `.RLock`, `.ReadWriteLock`, `.ReadWriteVar`, `.Broadcast`, `.Event`, `.STM.Lock` | Locks, ones that a thread can take again, ones for many readers or one writer, and ways to wake up everyone who's waiting (the concurrent-extra package). Import them qualified: `Lock.with_(lock, action)` |
 | `prelude.Control.Concurrent.STM` (`.TVar`, `.TMVar`, `.TChan`, `.TQueue`, `.TBQueue`, `.TSem`, `.TArray`), `prelude.Control.Monad.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `registerDelay`, `TMVar`, `TChan` (with `dupTChan` and broadcast channels), `TQueue`, bounded `TBQueue`, `TSem`, and `TArray` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
 | `prelude.Control.Concurrent.STM.TBMQueue` (`.TMQueue`, `.TMChan`, `.TBMChan`, `.TBChan`) | Queues and channels that can be closed, so that readers know when to stop, or bounded, or both (the stm-chans package) |
 | `prelude.StmContainers.Map` (`.Set`, `.Multimap`, `.Bimap`), `prelude.Focus`, `prelude.ListT`, `prelude.DeferredFolds.UnfoldlM` | Hash tables for STM whose transactions only wait for the part that they use (the stm-containers package), with composable updates of one element (focus), and lists that take an action for each element (list-t) |
@@ -352,6 +354,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Euterpea` (`.Music`, `.IO.MIDI`, `.IO.Audio`) | Music (the Euterpea package): notes and rests joined with `+` (one after another) and `|` (at once), transformations, phrases, and forever; to and from MIDI files, and to WAVE files with instruments made from signal functions: `writeMidi("tune.mid", instrument(Flute, line([c(4, qn), e(4, qn), g(4, hn)])))` |
 | `prelude.Codec.Midi`, `prelude.Codec.Wav`, `prelude.Data.Audio` | MIDI and WAVE files, and arrays of samples (the HCodecs package) |
 | `prelude.Network.Socket` (`.ByteString`), `prelude.Network.Run.TCP`, `.UDP` | Sockets (the network package), whose waits can be interrupted, and servers and clients on them (network-run): `runTCPServer(nothing, "8080", s => recv(s, 1024).__bind__(sendAll$(s)))` |
+| `prelude.Network.Mail.Mime`, `prelude.Network.Mail.SMTP` | Emails (the mime-mail and smtp-mail packages): `simpleMail`, attachments, images inside of HTML, and sending them, with the system's sendmail or through a server: `sendMailWithLoginTLS("smtp.example.com", user, password, mail)` |
 | `prelude.Graphics.Svg` (`.Core`, `.Path`, `.Elements`, `.Attributes`) | SVG documents, written like Lucid's HTML (the svg-builder package) |
 | `prelude.Data.Active` | Values that change over time, with a start and an end (the active package): `ui`, `stretch(2, a)`, `a ->> b`, and `simulate`, which animations are made of |
 | `prelude.System.Console.Terminfo` | What a terminal can do, from its terminfo entry (the terminfo package): `setupTermFromEnv`, `getCapability`, `tiGetStr`, `tParm`, `termColors` |
@@ -526,6 +529,12 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.58.0
+
+- New: `Network.Mail.Mime` and `Network.Mail.SMTP` (**mime-mail** and **smtp-mail**), for making emails and sending them. Haskell's puts the addresses of `mailBcc` in the headers of what it sends through a server, where everyone can read them; this doesn't. Attachments' names can have spaces and accents, long headers are folded, parts can be nested, CRAM-MD5 works, a command can't have a second one in it, and a server that adds something of its own before the encryption begins is refused.
+- New: `Control.Concurrent.Lock`, `RLock`, `ReadWriteLock`, `ReadWriteVar`, `Broadcast`, `Event`, and `STM.Lock` (**concurrent-extra**). They're shorter than Haskell's, as they're made from transactions where that helps, and `Test.DejaFu` has tried them with every order of their threads.
+- New: `Data.Generics.Product`, `Sum`, `Labels`, and `Wrapped` (**generic-lens**): lenses for fields by name, position, or type, and prisms for constructors, that work from a type's annotations. With `typed(LogLevel)`, a function can take any record of settings that has one in it.
 
 ## Changes in 0.57.0
 

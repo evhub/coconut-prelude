@@ -1,0 +1,58 @@
+"""
+Data.Generics.Product.Typed (the generic-lens package): lenses by the types
+of fields, for functions that don't care which record they're given:
+
+    def verbose(settings: T.Any) -> bool = getTyped(LogLevel, settings) == Debug()
+"""
+
+import typing as T
+
+from prelude.base.classes import _is_plain_tuple
+from prelude.Control.Lens.Lens import _replaced, lens  # NOQA (private)
+from prelude.Control.Lens.Plated import _is_a
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Generics.Internal import name_of_type, only
+from prelude.Data.Generics.Product.Positions import setPosition
+from prelude.typevars import TypeForm
+
+
+def _index_of(tp: T.Any, parts: T.Any) -> int =
+    """Where the only part of a tuple is that has a type."""
+    only(
+        [i for i, part in enumerate(parts) if _is_a(tp, part)],
+        f"parts of a tuple have the type {tp}",
+    )
+
+
+case def getTyped[A]:
+    """
+    getTyped :: HasType a s => s -> a
+    -- the value of the only field with a type, or the whole value if it has
+    --  that type itself. It's an error if there isn't one, or several
+    """
+    type(tp: TypeForm[A], x: T.Any) -> A
+    case(tp, x if _is_a(tp, x)) = x
+    case(tp, x if _is_plain_tuple(x)) = x[_index_of(tp, x)]
+    case(tp, x) = getattr(x, name_of_type(tp, type(x)))
+
+
+case def setTyped[S]:
+    """
+    setTyped :: HasType a s => a -> s -> s
+    """
+    type(tp: T.Any, value: T.Any, x: S) -> S
+    case(tp, value, x if _is_a(tp, x)) = value
+    case(tp, value, x if _is_plain_tuple(x)) = T.cast(
+        S, setPosition(_index_of(tp, x) + 1, value, x)
+    )
+    case(tp, value, x) = _replaced(x, **{name_of_type(tp, type(x)): value})
+
+
+def typed(tp: T.Any) -> Lens =
+    """
+    typed :: HasType a s => Lens s s a a
+    """
+    lens(getTyped$(tp), (x, value) => setTyped(tp, value, x))
+
+
+__all__ = ["typed", "getTyped", "setTyped"]

@@ -1,0 +1,103 @@
+"""
+Control.Concurrent.ReadWriteVar (the concurrent-extra package): variables
+that any number of threads can read while none is changing them. Unlike with
+an MVar, those that only read don't wait for each other. Import it qualified.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit
+import prelude.Control.Concurrent.ReadWriteLock as RWLock
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.Data.Maybe import isJust
+
+
+data RWVar[A](lock: RWLock.RWLock, ref: IORef[A]):
+    """
+    data RWVar a
+    """
+    def __repr__(self) -> str = "<RWVar>"
+
+
+@do
+async def _new(value: T.Any) -> IO[RWVar[T.Any]]:
+    lock = await RWLock.new
+    ref = await newIORef(value)
+    return IO.__pure__(RWVar(lock, ref))
+
+
+def new[A](value: A) -> IO[RWVar[A]] =
+    """
+    new :: a -> IO (RWVar a)
+    """
+    _new(value)
+
+
+def with_[A, B](var: RWVar[A], func: A -> IO[B]) -> IO[B] =
+    """
+    with :: RWVar a -> (a -> IO b) -> IO b
+    -- nobody changes it while func's action runs
+    """
+    RWLock.withRead(var.lock, readIORef(var.ref).__bind__(func))
+
+
+def tryWith[A, B](var: RWVar[A], func: A -> IO[B]) -> IO[Maybe[B]] =
+    """
+    tryWith :: RWVar a -> (a -> IO b) -> IO (Maybe b)
+    -- Nothing, at once, if someone's changing it
+    """
+    RWLock.tryWithRead(var.lock, readIORef(var.ref).__bind__(func))
+
+
+def _changed(ref: IORef[T.Any], func: T.Any -> IO[(T.Any; T.Any)]) -> IO[T.Any] =
+    readIORef(ref).__bind__(func).__bind__(
+        def ((value, result)) => writeIORef(ref, value).__fmap__(const(result))
+    )
+
+
+def _only(func: T.Any -> IO[T.Any]) -> T.Any -> IO[(T.Any; Unit)] =
+    value => func(value).__fmap__(changed => (changed, ()))
+
+
+def modify[A, B](var: RWVar[A], func: A -> IO[(A; B)]) -> IO[B] =
+    """
+    modify :: RWVar a -> (a -> IO (a, b)) -> IO b
+    -- it keeps its value if there's an exception
+    """
+    RWLock.withWrite(var.lock, _changed(var.ref, func))
+
+
+def modify_[A](var: RWVar[A], func: A -> IO[A]) -> IO[Unit] =
+    """
+    modify_ :: RWVar a -> (a -> IO a) -> IO ()
+    """
+    modify(var, _only(func))
+
+
+def tryModify[A, B](var: RWVar[A], func: A -> IO[(A; B)]) -> IO[Maybe[B]] =
+    """
+    tryModify :: RWVar a -> (a -> IO (a, b)) -> IO (Maybe b)
+    -- Nothing, at once, if someone's reading or changing it
+    """
+    RWLock.tryWithWrite(var.lock, _changed(var.ref, func))
+
+
+def tryModify_[A](var: RWVar[A], func: A -> IO[A]) -> IO[bool] =
+    """
+    tryModify_ :: RWVar a -> (a -> IO a) -> IO Bool
+    """
+    tryModify(var, _only(func)).__fmap__(isJust)
+
+
+__all__ = [
+    "RWVar",
+    "new",
+    "with_",
+    "tryWith",
+    "modify_",
+    "modify",
+    "tryModify_",
+    "tryModify",
+]

@@ -1,0 +1,43 @@
+"""
+Data.Generics.Wrapped (the generic-lens package): what's in a type with a
+single field.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Iso import iso
+from prelude.Control.Lens.TH import _field_names
+from prelude.Control.Lens.Type import Iso
+from prelude.Data.Generics.Internal import only
+from prelude.typevars import TypeForm
+
+
+def wrappedTo(x: T.Any) -> T.Any =
+    """
+    wrappedTo :: Wrapped s t a b => s -> a
+    """
+    getattr(x, only(_field_names(type(x)), f"fields in {type(x).__name__}, not one"))
+
+
+def wrappedFrom[S](con: TypeForm[S], x: T.Any) -> S =
+    """
+    wrappedFrom :: Wrapped s t a b => b -> t
+    """
+    T.cast(T.Any, con)(x)
+
+
+def _Unwrapped(con: T.Any) -> Iso =
+    """
+    _Unwrapped :: Wrapped s t a b => Iso s t a b
+    """
+    iso(wrappedTo, con)
+
+
+def _Wrapped(con: T.Any) -> Iso =
+    """
+    _Wrapped :: Wrapped s t a b => Iso b a t s
+    """
+    iso(con, wrappedTo)
+
+
+__all__ = ["wrappedTo", "wrappedFrom", "_Unwrapped", "_Wrapped"]

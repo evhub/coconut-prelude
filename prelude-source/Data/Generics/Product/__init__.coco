@@ -1,0 +1,49 @@
+"""
+Data.Generics.Product (the generic-lens package): lenses for the fields of any
+data type, namedtuple, or dataclass, by name, position, or type, without
+anything having to be made for it first.
+
+    data Human(name: str, age: int, address: str)
+    toby = Human("Toby", 10, "London")
+
+    toby ^. field("name") == "Toby"
+    toby |> position(2) +~ 1 == Human("Toby", 11, "London")
+    toby ^. typed(int) == 10
+    toby ^.. types(str) == ["Toby", "London"]
+    toby ^. super_(Animal) == Animal("Toby", 10)
+"""
+
+from prelude.Data.Generics.Product.Any import the
+from prelude.Data.Generics.Product.Fields import field, field_, getField, setField
+from prelude.Data.Generics.Product.HList import list_
+from prelude.Data.Generics.Product.Param import param
+from prelude.Data.Generics.Product.Positions import (
+    getPosition,
+    position,
+    position_,
+    setPosition,
+)
+from prelude.Data.Generics.Product.Subtype import smash, super_, upcast
+from prelude.Data.Generics.Product.Typed import getTyped, setTyped, typed
+from prelude.Data.Generics.Product.Types import types
+
+__all__ = [
+    "the",
+    "field",
+    "field_",
+    "getField",
+    "setField",
+    "getPosition",
+    "position",
+    "position_",
+    "setPosition",
+    "smash",
+    "super_",
+    "upcast",
+    "getTyped",
+    "setTyped",
+    "typed",
+    "list_",
+    "types",
+    "param",
+]

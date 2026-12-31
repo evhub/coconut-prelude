@@ -1,0 +1,85 @@
+"""
+Network.Mail.SMTP.Auth (the smtp-mail package): what a client sends to a mail
+server to say who it is.
+"""
+
+from prelude.base.types import either
+from prelude.Crypto.Hash.Algorithms import MD5
+from prelude.Crypto.MAC.HMAC import hmac
+from prelude.Data.ByteString.Base64 import decode, encode
+
+#: type UserName = String
+type UserName = str
+#: type Password = String
+type Password = str
+#: type Token = String
+type Token = str
+
+
+union AuthType:
+    """
+    data AuthType = PLAIN | LOGIN | LOGIN_OAUTH | CRAM_MD5
+    -- shown as the protocol calls them
+    """
+    data PLAIN
+    data LOGIN
+    data LOGIN_OAUTH
+    data CRAM_MD5
+    with:
+        def __repr__(self) -> str = authName(self)
+
+
+case def authName:
+    """What the protocol calls a way to log in."""
+    type(kind: AuthType) -> str
+    case(PLAIN()) = "PLAIN"
+    case(LOGIN()) = "LOGIN"
+    case(LOGIN_OAUTH()) = "XOAUTH2"
+    case(CRAM_MD5()) = "CRAM-MD5"
+
+
+def encodeLogin(user: UserName, password: Password) -> (bytes; bytes) =
+    """
+    encodeLogin :: UserName -> Password -> (ByteString, ByteString)
+    """
+    (encode(user.encode()), encode(password.encode()))
+
+
+def encodeLoginOAuth(user: UserName, token: Token) -> bytes =
+    """
+    encodeLoginOAuth :: UserName -> Token -> ByteString
+    """
+    encode(f"user={user}\x01auth=Bearer {token}\x01\x01".encode())
+
+
+case def auth:
+    """
+    auth :: AuthType -> String -> UserName -> Password -> ByteString
+    -- the answer to a server's challenge, which only CRAM_MD5 uses. (It
+    --  comes in base64, which Haskell's forgets.)
+    """
+    type(kind: AuthType, challenge: str, user: UserName, password: Password) -> bytes
+    case(PLAIN(), _, user, password) = encode(f"{user}\0{user}\0{password}".encode())
+    case(LOGIN(), _, user, password) = b" ".join(encodeLogin(user, password))
+    case(LOGIN_OAUTH(), _, user, token) = encodeLoginOAuth(user, token)
+    case(CRAM_MD5(), challenge, user, password) = encode(
+        f"{user} {hmac(MD5(), password.encode(), asked).hmacGetDigest}".encode()
+    ) where:
+        sent = challenge.strip().encode()
+        asked = either(const(sent), ident, decode(sent))
+
+
+__all__ = [
+    "UserName",
+    "Password",
+    "Token",
+    "AuthType",
+    "PLAIN",
+    "LOGIN",
+    "LOGIN_OAUTH",
+    "CRAM_MD5",
+    "authName",
+    "encodeLogin",
+    "encodeLoginOAuth",
+    "auth",
+]

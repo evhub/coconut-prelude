@@ -1,0 +1,29 @@
+"""
+Data.Generics.Labels (the generic-lens package): lenses as attributes.
+
+    from prelude.Data.Generics.Labels import labels as L
+
+    toby ^. L.age == 10                 # toby ^. #age in Haskell
+"""
+
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+
+
+class Labels:
+    """
+    class Field name s t a b -- whose fieldLens #name is
+    """
+
+    def __getattr__(self, name: str) -> Lens:
+        # (Python looks for some of its own, to copy or print this, say)
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return field(name)
+
+
+#: labels.name is field("name")
+labels = Labels()
+
+
+__all__ = ["Labels", "labels"]

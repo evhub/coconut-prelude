@@ -1,0 +1,96 @@
+"""
+What Data.Generics.Product and Data.Generics.Sum (the generic-lens package)
+find out about types from their annotations.
+"""
+
+import dataclasses as _dataclasses
+import typing as T
+
+from prelude.base.deriving import constructors_of
+from prelude.base.classes import _is_plain_tuple
+from prelude.Control.Lens.TH import _field_names
+from prelude.util import _union_of, field_types, type_parts, unalias
+
+
+def same_types(x: T.Any, y: T.Any) -> bool:
+    """Whether two types are the same, however they're written."""
+    x_parts, y_parts = (_parts(x), _parts(y))
+    return x_parts[0] == y_parts[0] and len(x_parts[1]) == len(y_parts[1]) and all(
+        map(same_types, x_parts[1], y_parts[1])
+    )
+
+
+case def _parts:
+    type(tp: T.Any) -> (T.Any; T.Any[])
+    # (such as the arguments of a function, which are in a list)
+    case(tps `isinstance` (list, tuple)) = (list, tps)
+    case(tp) = type_parts(tp)
+
+
+def is_record(cls: T.Any) -> bool = cls `hasattr` "_fields" or _dataclasses.is_dataclass(
+    cls
+)
+
+
+def record_types(cls: T.Any) -> T.Mapping[str, T.Any]:
+    """The type of each field of a record."""
+    if cls `hasattr` "_fields":
+        return field_types(cls)
+    hints = T.get_type_hints(cls)
+    return {name: unalias(hints[name]) for name in _field_names(cls)}
+
+
+def only[A](found: A[], problem: str) -> A:
+    """The only thing that was found, without which it's as if something doesn't type check."""
+    if len(found) != 1:
+        raise TypeError(f"{'no' if not found else len(found)} {problem}")
+    return found[0]
+
+
+case def name_at:
+    """The name of a record's field at a position, or an index into a tuple."""
+    type(i: int, x: T.Any) -> str | int
+    case(i, x if _is_plain_tuple(x)) = i - 1
+    case(i, x) = _field_names(type(x))[i - 1]
+
+
+def name_of_type(tp: T.Any, cls: T.Any) -> str =
+    """The name of the only field that has a type."""
+    only(
+        [name for name, each in record_types(cls).items() if same_types(each, tp)],
+        f"fields of {cls.__name__} have the type {tp}",
+    )
+
+
+def constructor_named(name: str, tp: T.Any) -> T.Any =
+    """The constructor of a union, or of a data type, with this name."""
+    only(
+        [con for con in constructors_of(type_parts(tp)[0]) if con.__name__ == name],
+        f"constructors of {tp} are called {name}",
+    )
+
+
+def contents_types(con: T.Any, tp: T.Any) -> T.Any[]:
+    """The types of a constructor's fields, for a type that could have arguments."""
+    origin, args = type_parts(tp)
+    return [*field_types(con, args, _union_of(con) ?? origin).values()]
+
+
+def constructors_with(contents: T.Any[], tp: T.Any) -> T.Any[] = [
+    con
+    for con in constructors_of(type_parts(tp)[0])
+    if same_types(contents_types(con, tp), contents)
+]
+
+
+__all__ = [
+    "same_types",
+    "is_record",
+    "record_types",
+    "only",
+    "name_at",
+    "name_of_type",
+    "constructor_named",
+    "contents_types",
+    "constructors_with",
+]

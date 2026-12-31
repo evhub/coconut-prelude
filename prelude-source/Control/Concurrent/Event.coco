@@ -1,0 +1,95 @@
+"""
+Control.Concurrent.Event (the concurrent-extra package): things that threads
+wait to happen, as with Python's threading.Event. Import it qualified:
+
+    import prelude.Control.Concurrent.Event as Event
+
+    ready = await Event.new
+    await forkIO(prepare `seqM` Event.\\set(ready))
+    await Event.wait(ready)
+"""
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent.Broadcast import (
+    Broadcast,
+    broadcast,
+    listen,
+    listenTimeout,
+    new as newBroadcast,
+    newBroadcasting,
+    signal as signalBroadcast,
+    silence,
+    tryListen,
+)
+from prelude.Data.Maybe import isJust
+
+
+data Event(evBroadcast: Broadcast[Unit]):
+    """
+    data Event -- a Broadcast of nothing but the fact that it's happened
+    """
+    def __repr__(self) -> str = "<Event>"
+
+
+#: new :: IO Event -- one that's cleared
+new: IO[Event] = fmap(Event, newBroadcast)
+
+#: newSet :: IO Event
+newSet: IO[Event] = fmap(Event, newBroadcasting(()))
+
+
+def wait(event: Event) -> IO[Unit] =
+    """
+    wait :: Event -> IO () -- until it's set
+    """
+    listen(event.evBroadcast)
+
+
+def waitTimeout(event: Event, micros: int) -> IO[bool] =
+    """
+    waitTimeout :: Event -> Integer -> IO Bool -- False if it took too long
+    """
+    listenTimeout(event.evBroadcast, micros).__fmap__(isJust)
+
+
+def isSet(event: Event) -> IO[bool] =
+    """
+    isSet :: Event -> IO Bool
+    """
+    tryListen(event.evBroadcast).__fmap__(isJust)
+
+
+def \set(event: Event) -> IO[Unit] =
+    """
+    set :: Event -> IO () -- wakes everyone up that waits for it, now or later
+    """
+    broadcast(event.evBroadcast, ())
+
+
+def signal(event: Event) -> IO[Unit] =
+    """
+    signal :: Event -> IO () -- wakes up those that wait now, and clears it
+    """
+    signalBroadcast(event.evBroadcast, ())
+
+
+def clear(event: Event) -> IO[Unit] =
+    """
+    clear :: Event -> IO ()
+    """
+    silence(event.evBroadcast)
+
+
+__all__ = [
+    "Event",
+    "new",
+    "newSet",
+    "wait",
+    "waitTimeout",
+    "isSet",
+    "set",
+    "signal",
+    "clear",
+]

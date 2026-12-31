@@ -1,0 +1,25 @@
+"""
+Data.Generics.Product.Any (the generic-lens package): one lens for a field by
+its name, position, or type.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Generics.Product.Fields import field
+from prelude.Data.Generics.Product.Positions import position
+from prelude.Data.Generics.Product.Typed import typed
+
+
+case def the:
+    """
+    the :: HasAny sel s t a b => Lens s t a b
+    -- the("age"), the(2), or the(int)
+    """
+    type(selector: T.Any) -> Lens
+    case(name `isinstance` str) = field(name)
+    case(i `isinstance` int) = position(i)
+    case(tp) = typed(tp)
+
+
+__all__ = ["the"]

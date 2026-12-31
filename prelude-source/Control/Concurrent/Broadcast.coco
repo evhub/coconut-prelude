@@ -1,0 +1,142 @@
+"""
+Control.Concurrent.Broadcast (the concurrent-extra package): telling all of
+the threads that are listening something at once. Import it qualified:
+
+    import prelude.Control.Concurrent.Broadcast as Broadcast
+
+    news = await Broadcast.new
+    await forkIO(Broadcast.listen(news) `bind` print)
+    await Broadcast.broadcast(news, "it's over")
+
+(Haskell's keeps a list of an MVar for each listener. Here, they all read the
+same TMVar, which is replaced by an empty one when it's time to listen to
+something new, so nothing has to be taken back when one of them gives up.)
+"""
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit
+from prelude.Control.Concurrent.STM.TMVar import (
+    isEmptyTMVar,
+    newEmptyTMVar,
+    newEmptyTMVarIO,
+    newTMVar,
+    newTMVarIO,
+    putTMVar,
+    readTMVar,
+    TMVar,
+    tryReadTMVar,
+)
+from prelude.Control.Concurrent.STM.TVar import newTVarIO, readTVar, TVar, writeTVar
+from prelude.Control.Monad import unless
+from prelude.Control.Monad.STM import atomically, STM
+from prelude.System.Timeout import timeout
+
+
+data Broadcast[A](current: TVar[TMVar[A]]):
+    """
+    data Broadcast a
+    -- either silent, or broadcasting a value to whoever listens
+    """
+    def __repr__(self) -> str = "<Broadcast>"
+
+
+#: new :: IO (Broadcast a) -- a silent one
+new: IO[Broadcast] = newEmptyTMVarIO.__bind__(newTVarIO).__fmap__(Broadcast)
+
+
+def newBroadcasting[A](value: A) -> IO[Broadcast[A]] =
+    """
+    newBroadcasting :: a -> IO (Broadcast a)
+    """
+    newTMVarIO(value).__bind__(newTVarIO).__fmap__(cell => Broadcast(cell))
+
+
+def _current[A](b: Broadcast[A]) -> IO[TMVar[A]] = atomically(readTVar(b.current))
+
+
+def listen[A](b: Broadcast[A]) -> IO[A] =
+    """
+    listen :: Broadcast a -> IO a
+    -- what's being broadcast, or else what's broadcast next
+    """
+    _current(b).__bind__(cell => atomically(readTMVar(cell)))
+
+
+def tryListen[A](b: Broadcast[A]) -> IO[Maybe[A]] =
+    """
+    tryListen :: Broadcast a -> IO (Maybe a) -- Nothing if it's silent
+    """
+    _current(b).__bind__(cell => atomically(tryReadTMVar(cell)))
+
+
+def listenTimeout[A](b: Broadcast[A], micros: int) -> IO[Maybe[A]]:
+    """
+    listenTimeout :: Broadcast a -> Integer -> IO (Maybe a)
+    -- for this many microseconds at most
+    """
+
+    @do
+    async def listened() -> IO[Maybe[A]]:
+        cell = await _current(b)
+        now = await atomically(tryReadTMVar(cell))
+        return match now:
+            case Just(_) = IO.__pure__(now)
+            case Nothing() = timeout(max(micros, 0), atomically(readTMVar(cell)))
+
+    return listened()
+
+
+@do
+async def _tell[A](b: Broadcast[A], value: A) -> STM[bool]:
+    """Tells the listeners, if it was silent, and says whether it was."""
+    cell = await readTVar(b.current)
+    silent = await isEmptyTMVar(cell)
+    if silent:
+        await putTMVar(cell, value)
+    return STM.__pure__(silent)
+
+
+def broadcast[A](b: Broadcast[A], value: A) -> IO[Unit] =
+    """
+    broadcast :: Broadcast a -> a -> IO ()
+    -- to those that are listening, and those that will, until it's silenced
+    """
+    atomically(_tell(b, value).__bind__(silent => unless(
+        silent, newTMVar(value).__bind__(writeTVar$(b.current))
+    )))
+
+
+def _be_silent(b: Broadcast) -> STM[Unit] = newEmptyTMVar.__bind__(writeTVar$(b.current))
+
+
+def signal[A](b: Broadcast[A], value: A) -> IO[Unit] =
+    """
+    signal :: Broadcast a -> a -> IO ()
+    -- only to those that are listening, and is silent then
+    """
+    atomically(_tell(b, value).__bind__(_ => _be_silent(b)))
+
+
+def silence(b: Broadcast) -> IO[Unit] =
+    """
+    silence :: Broadcast a -> IO ()
+    """
+    atomically(
+        readTVar(b.current)
+        .__bind__(isEmptyTMVar)
+        .__bind__(silent => unless(silent, _be_silent(b)))
+    )
+
+
+__all__ = [
+    "Broadcast",
+    "new",
+    "newBroadcasting",
+    "listen",
+    "tryListen",
+    "listenTimeout",
+    "broadcast",
+    "signal",
+    "silence",
+]

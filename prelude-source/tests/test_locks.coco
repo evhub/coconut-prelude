@@ -1,0 +1,310 @@
+"""
+Tests of Control.Concurrent.Lock, RLock, ReadWriteLock, ReadWriteVar,
+Broadcast, and Event, and of the Lock for STM: most of them try every order
+of their threads, with Test.DejaFu.
+"""
+
+import typing as T
+
+import pytest
+
+from prelude.base.classes import bind, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, nothing, Right, Unit
+from prelude.Control.Concurrent import forkIO, killThread, myThreadId, yield_
+import prelude.Control.Concurrent.Broadcast as Broadcast
+import prelude.Control.Concurrent.Event as Event
+import prelude.Control.Concurrent.Lock as Lock
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+import prelude.Control.Concurrent.ReadWriteLock as RWLock
+import prelude.Control.Concurrent.ReadWriteVar as RWVar
+import prelude.Control.Concurrent.RLock as RLock
+import prelude.Control.Concurrent.STM.Lock as STMLock
+from prelude.Control.Exception import ErrorCall, throwIO, try_
+from prelude.Control.Monad import replicateM_
+from prelude.Control.Monad.STM import atomically
+from prelude.Data.IORef import atomicModifyIORef, IORef, newIORef, readIORef
+from prelude.Test.DejaFu import (
+    alwaysTrue,
+    autocheck,
+    deadlocksAlways,
+    dejafu,
+    deadlocksNever,
+    exceptionsNever,
+)
+from prelude.tests.helpers import raised
+
+
+def always(expected: T.Any, program: IO[T.Any]) -> bool =
+    """Whether a program ends with this result, whatever its threads do."""
+    unIO(dejafu(
+        f"always {expected!r}",
+        alwaysTrue(result => repr(result) == f"Right(x={expected!r})"),
+        program,
+    ))
+
+
+# Locks:
+
+
+type Taking = (T.Any; T.Any; T.Any)
+
+_LOCKS: T.List[Taking] = [
+    (Lock.new, Lock.with_, Lock.with_),
+    (RLock.new, RLock.with_, RLock.with_),
+    (atomically(STMLock.new), STMLock.with_, STMLock.with_),
+    (RWLock.new, RWLock.withWrite, RWLock.withWrite),
+    (RWLock.new, RWLock.withRead, RWLock.withWrite),
+]
+
+
+@do
+async def _inside(inside: IORef[int], most: IORef[int]) -> IO[Unit]:
+    n = await atomicModifyIORef(inside, n => (n + 1, n + 1))
+    await atomicModifyIORef(most, m => (max(m, n), ()))
+    return atomicModifyIORef(inside, n => (n - 1, ()))
+
+
+@do
+async def _most_inside(make: IO[T.Any], one: T.Any, other: T.Any) -> IO[int]:
+    """How many threads can be in what a lock is held for."""
+    lock = await make
+    inside, most = (await newIORef(0), await newIORef(0))
+    done = await newEmptyMVar
+    await forkIO(one(lock, _inside(inside, most)) `seqM` putMVar(done, ()))
+    await other(lock, _inside(inside, most))
+    await takeMVar(done)
+    return readIORef(most)
+
+
+@pytest.mark.parametrize("make, one, other", _LOCKS)
+def test_only_one_thread_at_a_time(make, one, other):
+    assert always(1, _most_inside(make, one, other))
+
+
+def test_reading_together():
+    @do
+    async def both_reading() -> IO[bool]:
+        """Each thread waits inside for the other to be there too."""
+        lock = await RWLock.new
+        here, there = (await newEmptyMVar, await newEmptyMVar)
+        await forkIO(RWLock.withRead(lock, putMVar(here, ()) `seqM` takeMVar(there)))
+        await RWLock.withRead(lock, putMVar(there, ()) `seqM` takeMVar(here))
+        await RWLock.waitWrite(lock)
+        return RWLock.tryAcquireWrite(lock)
+
+    assert always(True, both_reading())
+
+
+@pytest.mark.parametrize("make, one, other", _LOCKS)
+def test_an_exception_releases_it(make, one, other):
+    @do
+    async def failing() -> IO[int]:
+        lock = await make
+        await try_(one(lock, throwIO(ErrorCall("no"))), ErrorCall)
+        return other(lock, pure(1))
+
+    assert always(1, failing())
+
+
+@pytest.mark.parametrize("make, one, other", _LOCKS)
+def test_a_killed_thread_releases_it(make, one, other):
+    @do
+    async def killing() -> IO[int]:
+        lock = await make
+        thread = await forkIO(one(lock, yield_))
+        await killThread(thread)
+        return other(lock, pure(1))
+
+    assert always(1, killing())
+
+
+@pytest.mark.parametrize("make, acquire, locked, release", [
+    (Lock.new, Lock.tryAcquire, Lock.locked, Lock.release),
+    (
+        atomically(STMLock.new),
+        lock => atomically(STMLock.tryAcquire(lock)),
+        lock => atomically(STMLock.locked(lock)),
+        lock => atomically(STMLock.release(lock)),
+    ),
+])
+def test_trying_a_lock(make, acquire, locked, release):
+    lock = unIO(make)
+    assert [unIO(step(lock)) for step in [
+        locked, acquire, locked, acquire, release, locked
+    ]] == [False, True, True, False, (), False]
+    assert "Can't release unlocked Lock" in str(raised(() => unIO(release(lock))))
+
+
+def test_locks_that_are_taken_from_the_start():
+    assert unIO(Lock.newAcquired `bind` Lock.locked)
+    assert unIO(atomically(STMLock.newAcquired `bind` STMLock.locked))
+    assert unIO(Lock.newAcquired `bind` Lock.tryWith$(?, pure(1))) == nothing
+    assert unIO(Lock.new `bind` Lock.tryWith$(?, pure(1))) == Just(1)
+    assert (
+        unIO(atomically(STMLock.newAcquired) `bind` STMLock.tryWith$(?, pure(1)))
+        == nothing
+    )
+    assert unIO(RWLock.newAcquiredRead `bind` RWLock.tryAcquireRead)
+    assert not unIO(RWLock.newAcquiredRead `bind` RWLock.tryAcquireWrite)
+    assert not unIO(RWLock.newAcquiredWrite `bind` RWLock.tryAcquireRead)
+    assert (
+        unIO(RWLock.newAcquiredWrite `bind` RWLock.tryWithRead$(?, pure(1))) == nothing
+    )
+    assert unIO(RWLock.new `bind` RWLock.tryWithWrite$(?, pure(1))) == Just(1)
+
+
+def test_waiting_for_a_lock():
+    @do
+    async def waiting() -> IO[(int; bool)]:
+        lock = await Lock.newAcquired
+        ref = await newIORef(0)
+        await forkIO(
+            atomicModifyIORef(ref, const((1, ()))) `seqM` Lock.release(lock)
+        )
+        await Lock.wait(lock)
+        found = await readIORef(ref)
+        taken = await Lock.locked(lock)
+        return pure((found, taken))
+
+    assert always((1, False), waiting())
+
+
+def test_taking_a_lock_twice_deadlocks():
+    twice = Lock.new `bind` (lock => Lock.acquire(lock) `seqM` Lock.acquire(lock))
+    assert unIO(dejafu("it can't be taken again", deadlocksAlways, twice))
+    lock = unIO(RLock.new)
+    unIO(replicateM_(5, RLock.acquire(lock)))
+    assert unIO(RLock.state(lock)) == Just((unIO(myThreadId), 5))
+    unIO(RLock.wait(lock))
+    unIO(replicateM_(5, RLock.release(lock)))
+    assert unIO(RLock.state(lock)) == nothing
+    assert "unacquired" in str(raised(() => unIO(RLock.release(lock))))
+
+
+def test_an_rlock_is_its_owners():
+    @do
+    async def someone_elses() -> IO[(bool; str; Maybe[int])]:
+        lock = await RLock.newAcquired
+        found = await newEmptyMVar
+        await forkIO(RLock.tryAcquire(lock) `bind` putMVar$(found))
+        acquired = await takeMVar(found)
+        await forkIO(try_(RLock.release(lock), ErrorCall) `bind` putMVar$(found))
+        problem = await takeMVar(found)
+        mine = await RLock.tryWith(lock, pure(1))
+        return pure((acquired, "does not own" in str(problem), mine))
+
+    assert always((False, True, Just(1)), someone_elses())
+
+
+def test_releasing_a_free_rwlock():
+    release = RWLock.new `bind` RWLock.releaseRead
+    assert "releaseRead: already released" in str(raised(() => unIO(release)))
+    wrong = RWLock.newAcquiredRead `bind` RWLock.releaseWrite
+    assert "releaseWrite: already released" in str(raised(() => unIO(wrong)))
+
+
+# Variables:
+
+
+def test_read_write_variables():
+    @do
+    async def changing() -> IO[(int; int)]:
+        var = await RWVar.new(1)
+        done = await newEmptyMVar
+        double = RWVar.modify_(var, x => yield_ `seqM` pure(x * 2))
+        await forkIO(double `seqM` putMVar(done, ()))
+        first = await RWVar.modify(var, x => yield_ `seqM` pure((x * 2, x)))
+        await takeMVar(done)
+        return RWVar.with_(var, x => pure((x, x // first)))
+
+    # (what it was before is 1 or 2, but neither change is ever lost)
+    assert unIO(autocheck(changing())) is False
+    assert unIO(
+        dejafu(
+            "both of them happen",
+            alwaysTrue(result => result matches Right((4, _))),
+            changing(),
+        )
+    )
+    var = unIO(RWVar.new(1))
+    assert unIO(RWVar.tryWith(var, pure)) == Just(1)
+    assert unIO(RWVar.tryModify(var, x => pure((x + 1, "was 1")))) == Just("was 1")
+    assert unIO(RWVar.with_(var, _ => RWVar.tryModify_(var, pure))) is False
+    raised(() => unIO(RWVar.modify_(var, _ => throwIO(ErrorCall("no")))))
+    assert unIO(RWVar.tryModify_(var, x => pure(x + 1)))
+    assert unIO(RWVar.with_(var, pure)) == 3
+
+
+# Telling others:
+
+
+def test_broadcasting():
+    @do
+    async def heard() -> IO[(int; int)]:
+        news = await Broadcast.new
+        first = await newEmptyMVar
+        await forkIO(Broadcast.listen(news) `bind` putMVar$(first))
+        await Broadcast.broadcast(news, 1)
+        mine = await Broadcast.listen(news)
+        theirs = await takeMVar(first)
+        return pure((mine, theirs))
+
+    assert always((1, 1), heard())
+
+
+def test_signalling():
+    @do
+    async def signalled() -> IO[(int; Maybe[int])]:
+        """Signals until the listener has heard something."""
+        news = await Broadcast.new
+        ready, found = (await newEmptyMVar, await newEmptyMVar)
+        await forkIO(
+            putMVar(ready, ()) `seqM` Broadcast.listen(news) `bind` putMVar$(found)
+        )
+        await takeMVar(ready)
+        await Broadcast.signal(news, 1)
+        now = await Broadcast.tryListen(news)
+        await Broadcast.broadcast(news, 2)
+        heard = await takeMVar(found)
+        return pure((heard, now))
+
+    # (the listener may not have begun to listen when there's a signal)
+    ok = result => result.x in ((1, nothing), (2, nothing))
+    assert unIO(dejafu("it's silent afterwards", alwaysTrue(ok), signalled()))
+    assert unIO(dejafu("nobody waits forever", deadlocksNever, signalled()))
+
+
+def test_changing_what_is_broadcast():
+    news = unIO(Broadcast.newBroadcasting(1))
+    assert unIO(Broadcast.listen(news)) == 1
+    unIO(Broadcast.broadcast(news, 2))
+    assert unIO(Broadcast.tryListen(news)) == Just(2)
+    assert unIO(Broadcast.listenTimeout(news, -1)) == Just(2)
+    unIO(Broadcast.silence(news))
+    unIO(Broadcast.silence(news))
+    assert unIO(Broadcast.tryListen(news)) == nothing
+    assert unIO(Broadcast.listenTimeout(news, 1000)) == nothing
+    assert unIO(Broadcast.listenTimeout(news, -1)) == nothing
+
+
+def test_events():
+    @do
+    async def back_and_forth() -> IO[bool]:
+        a, b = (await Event.new, await Event.new)
+        await forkIO(Event.wait(a) `seqM` Event.\set(b))
+        await Event.\set(a)
+        await Event.wait(b)
+        return Event.isSet(a)
+
+    assert always(True, back_and_forth())
+    assert unIO(dejafu("no exceptions", exceptionsNever, back_and_forth()))
+    event = unIO(Event.newSet)
+    assert unIO(Event.waitTimeout(event, 1000))
+    unIO(Event.clear(event))
+    assert not unIO(Event.isSet(event))
+    assert not unIO(Event.waitTimeout(event, 1000))
+    unIO(Event.signal(event))
+    assert not unIO(Event.isSet(event))
+    assert unIO(dejafu("nobody sets it", deadlocksAlways, Event.new `bind` Event.wait))
