@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe7b7f96c
+# __coconut_hash__ = 0x84319d3a
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../../prelude-source/System/Console/CmdArgs/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -11,6 +11,7 @@ System.Console.CmdArgs (the cmdargs package): a program's command line from a
 record of its options.
 
     import prelude.System.Console.CmdArgs as C
+    from prelude import operator >>>=
 
     data Greet(to: str, times: int, loudly: bool, files: str[])
 
@@ -131,6 +132,6 @@ if not TYPE_CHECKING:
 
 
 
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.System.Console.CmdArgs.Implicit")  # NOQA (re-exported)  #47 (line in Coconut source)
-from prelude.System.Console.CmdArgs.Implicit import *  # NOQA (re-exported)  #47 (line in Coconut source)
-_coconut_star_import_0.finish()  # NOQA (re-exported)  #47 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.System.Console.CmdArgs.Implicit")  # NOQA (re-exported)  #48 (line in Coconut source)
+from prelude.System.Console.CmdArgs.Implicit import *  # NOQA (re-exported)  #48 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (re-exported)  #48 (line in Coconut source)

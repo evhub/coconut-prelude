@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2dcbd115
+# __coconut_hash__ = 0x2ce31d4
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -11,8 +11,8 @@ Data.Time.Format: formatting and parsing times with strftime-style
 format strings (the time package; see also Data.Time.Format.ISO8601).
 
     formatTime(defaultTimeLocale, "%A, %B %-d %Y at %H:%M", t)
-    parseTimeM(Day, True, defaultTimeLocale, "%Y-%m-%d", "2024-01-05") `asTypeOf` nothing
-        == Just(fromGregorian(2024, 1, 5))
+    day = parseTimeM(Day, True, defaultTimeLocale, "%Y-%m-%d", "2024-01-05")
+    day `asTypeOf` nothing == Just(fromGregorian(2024, 1, 5))
 
 Since the result type of a parse can't be inferred in Python, parseTimeM
 and parseTimeOrError take it first (Day, TimeOfDay, LocalTime, TimeZone,

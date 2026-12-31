@@ -1,7 +1,7 @@
 """
 Text.Wrap (the word-wrap package): breaking text into lines that fit.
 
-    wrapText(defaultWrapSettings, 11, "the quick brown fox") == "the quick\nbrown fox"
+    wrapText(defaultWrapSettings, 11, "the quick brown fox") == "the quick\\nbrown fox"
 """
 
 import typing as T

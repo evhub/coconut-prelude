@@ -4,6 +4,7 @@ that looking for something in one, or for its smallest elements, is fast.
 Import it qualified:
 
     import prelude.Data.SortedList as SL
+    from prelude import operator <>
 
     ages = SL.toSortedList([31, 7, 52, 7])      # shown as [7,7,31,52]
     SL.insert(40, ages) <> SL.toSortedList([1, 60])

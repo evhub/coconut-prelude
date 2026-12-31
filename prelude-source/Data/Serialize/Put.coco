@@ -4,7 +4,7 @@ Data.Serialize.Put: a monad for encoding binary data (the cereal package).
 It's Data.Binary.Put's PutM, with functions that turn ways to write elements
 (Putters) into ways to write containers of them:
 
-    runPut(putListOf(putWord16be)([1, 2])) == b"\0\0\0\0\0\0\0\x02\0\x01\0\x02"
+    runPut(putListOf(putWord16be)([1, 2])) == b"\\0\\0\\0\\0\\0\\0\\0\\x02\\0\\x01\\0\\x02"
 """
 
 import typing as T

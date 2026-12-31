@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe48f9d81
+# __coconut_hash__ = 0x5e28a06d
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../../prelude-source/Data/Attoparsec/ByteString/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -18,7 +18,7 @@ might arrive in pieces.
         size = await anyWord8
         return take(size).__fmap__(payload => (kind, payload))
 
-    parseOnly(packet(), b"\x01\x03abc") == Right((1, b"abc"))
+    parseOnly(packet(), b"\\x01\\x03abc") == Right((1, b"abc"))
 
 These work with Word8s, which are ints; Data.Attoparsec.ByteString.Char8 has
 the same parsers for bytes that hold text. Data.Attoparsec.Text explains how to

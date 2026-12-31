@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ff7163d
+# __coconut_hash__ = 0x2c085506
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Data/Serialize/Put.coco by the Coconut compiler; edit that file rather than this one.
@@ -12,7 +12,7 @@ Data.Serialize.Put: a monad for encoding binary data (the cereal package).
 It's Data.Binary.Put's PutM, with functions that turn ways to write elements
 (Putters) into ways to write containers of them:
 
-    runPut(putListOf(putWord16be)([1, 2])) == b"\0\0\0\0\0\0\0\x02\0\x01\0\x02"
+    runPut(putListOf(putWord16be)([1, 2])) == b"\\0\\0\\0\\0\\0\\0\\0\\x02\\0\\x01\\0\\x02"
 """
 
 # Coconut Header: -------------------------------------------------------------

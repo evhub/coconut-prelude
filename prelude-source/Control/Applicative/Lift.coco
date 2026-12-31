@@ -5,8 +5,8 @@ error instead of stopping at the first (unlike Either):
 
     def check_age(n) = pure(n) if n >= 0 else failure(["negative age"])
     def check_name(s) = pure(s) if s else failure(["empty name"])
-    runErrors(liftA2(Person, check_name(""), check_age(-1)))
-        == Left(["empty name", "negative age"])
+    person = liftA2(Person, check_name(""), check_age(-1))
+    runErrors(person) == Left(["empty name", "negative age"])
 """
 
 import typing as T

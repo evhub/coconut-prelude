@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xce27f6c0
+# __coconut_hash__ = 0x74d807af
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../../prelude-source/Data/ByteString/Builder/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -12,9 +12,10 @@ pieces, with a constant-time (<>). (On bytes, a <> b copies both a and b, so
 building something up with it takes quadratic time.)
 
     import prelude.Data.ByteString.Builder as BB
+    from prelude import operator <>
 
     row = xs => intercalateMap(BB.char8(","), BB.intDec, xs)
-    BB.toLazyByteString(BB.intDec(42) <> BB.charUtf8(",") <> BB.word16BE(258)) == b"42,\x01\x02"
+    BB.toLazyByteString(BB.intDec(42) <> BB.charUtf8(",") <> BB.word16BE(258)) == b"42,\\x01\\x02"
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -96,416 +97,416 @@ if not TYPE_CHECKING:
 
 
 
-import struct as _struct  #12 (line in Coconut source)
-if TYPE_CHECKING:  #13 (line in Coconut source)
-    import typing as T  #13 (line in Coconut source)
-else:  #13 (line in Coconut source)
-    try:  #13 (line in Coconut source)
-        T = _coconut.typing  #13 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
-        raise _coconut.missing_package(_coconut_imp_err)  #13 (line in Coconut source)
+import struct as _struct  #13 (line in Coconut source)
+if TYPE_CHECKING:  #14 (line in Coconut source)
+    import typing as T  #14 (line in Coconut source)
+else:  #14 (line in Coconut source)
+    try:  #14 (line in Coconut source)
+        T = _coconut.typing  #14 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #14 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #14 (line in Coconut source)
 
-from prelude.base.builder import Rope  #15 (line in Coconut source)
-from prelude.base.io import IO  #16 (line in Coconut source)
-from prelude.base.types import Unit  #17 (line in Coconut source)
-from prelude.Data.ByteString import _binary  #18 (line in Coconut source)
+from prelude.base.builder import Rope  #16 (line in Coconut source)
+from prelude.base.io import IO  #17 (line in Coconut source)
+from prelude.base.types import Unit  #18 (line in Coconut source)
+from prelude.Data.ByteString import _binary  #19 (line in Coconut source)
 
 
-class Builder(Rope):  #21 (line in Coconut source)
+class Builder(Rope):  #22 (line in Coconut source)
     """
     data Builder
     -- a Monoid, whose (<>) takes constant time
-    """  #25 (line in Coconut source)
-    __slots__ = ()  #26 (line in Coconut source)
-    _empty = b""  #27 (line in Coconut source)
+    """  #26 (line in Coconut source)
+    __slots__ = ()  #27 (line in Coconut source)
+    _empty = b""  #28 (line in Coconut source)
 
 
-@_coconut_tco  #30 (line in Coconut source)
-def toLazyByteString(builder: Builder) -> bytes:  #30 (line in Coconut source)
+@_coconut_tco  #31 (line in Coconut source)
+def toLazyByteString(builder: Builder) -> bytes:  #31 (line in Coconut source)
     """
     toLazyByteString :: Builder -> LazyByteString
-    """  #33 (line in Coconut source)
-    return _coconut_tail_call_of(builder.build)()  #34 (line in Coconut source)
+    """  #34 (line in Coconut source)
+    return _coconut_tail_call_of(builder.build)()  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toLazyByteString)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toLazyByteString)  #31 (line in Coconut source)
 
 
-def _write(h: T.Any, builder: Builder) -> Unit:  #37 (line in Coconut source)
-    return (() if (__coconut_none_coalesce_0__ := _binary(h).writelines(builder.chunks())) is None else __coconut_none_coalesce_0__)  #38 (line in Coconut source)
+def _write(h: T.Any, builder: Builder) -> Unit:  #38 (line in Coconut source)
+    return (() if (__coconut_none_coalesce_0__ := _binary(h).writelines(builder.chunks())) is None else __coconut_none_coalesce_0__)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write)  #38 (line in Coconut source)
 
 
-@_coconut_tco  #41 (line in Coconut source)
-def hPutBuilder(h: T.Any, builder: Builder) -> IO[Unit]:  #41 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def hPutBuilder(h: T.Any, builder: Builder) -> IO[Unit]:  #42 (line in Coconut source)
     """
     hPutBuilder :: Handle -> Builder -> IO ()
     -- writes the pieces one at a time, without joining them first
-    """  #45 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _write(h, builder))  #46 (line in Coconut source)
+    """  #46 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _write(h, builder))  #47 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutBuilder)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutBuilder)  #42 (line in Coconut source)
 
 
-def _write_file(path: str, builder: Builder) -> Unit:  #49 (line in Coconut source)
-    with open(path, "wb") as f:  #50 (line in Coconut source)
-        return _write(f, builder)  #51 (line in Coconut source)
+def _write_file(path: str, builder: Builder) -> Unit:  #50 (line in Coconut source)
+    with open(path, "wb") as f:  #51 (line in Coconut source)
+        return _write(f, builder)  #52 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_file)  #49 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_write_file)  #50 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def writeFile(path: str, builder: Builder) -> IO[Unit]:  #54 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
+def writeFile(path: str, builder: Builder) -> IO[Unit]:  #55 (line in Coconut source)
     """
     writeFile :: FilePath -> Builder -> IO ()
-    """  #57 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _write_file(path, builder))  #58 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _write_file(path, builder))  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFile)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFile)  #55 (line in Coconut source)
 
 
-def byteString(bs: bytes) -> Builder:  #61 (line in Coconut source)
+def byteString(bs: bytes) -> Builder:  #62 (line in Coconut source)
     """
     byteString :: StrictByteString -> Builder
-    """  #64 (line in Coconut source)
-    return Builder(bs)  #65 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return Builder(bs)  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(byteString)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(byteString)  #62 (line in Coconut source)
 
 
-lazyByteString = byteString  #68 (line in Coconut source)
-shortByteString = byteString  #69 (line in Coconut source)
+lazyByteString = byteString  #69 (line in Coconut source)
+shortByteString = byteString  #70 (line in Coconut source)
 
 
-def byteStringHex(bs: bytes) -> Builder:  #72 (line in Coconut source)
+def byteStringHex(bs: bytes) -> Builder:  #73 (line in Coconut source)
     """
     byteStringHex :: StrictByteString -> Builder
     -- two hexadecimal digits for each byte
-    """  #76 (line in Coconut source)
-    return Builder(bs.hex().encode("ascii"))  #77 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return Builder(bs.hex().encode("ascii"))  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(byteStringHex)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(byteStringHex)  #73 (line in Coconut source)
 
 
-lazyByteStringHex = byteStringHex  #80 (line in Coconut source)
+lazyByteStringHex = byteStringHex  #81 (line in Coconut source)
 
 
-def _fixed(  #83 (line in Coconut source)
-    size: int,  #84 (line in Coconut source)
-    order: T.Literal["big", "little"],  #85 (line in Coconut source)
-    signed: bool,  #86 (line in Coconut source)
-    n: int  #87 (line in Coconut source)
-    ) -> Builder:  #88 (line in Coconut source)
-    return Builder(int(n).to_bytes(size, order, signed=signed))  #89 (line in Coconut source)
+def _fixed(  #84 (line in Coconut source)
+    size: int,  #85 (line in Coconut source)
+    order: T.Literal["big", "little"],  #86 (line in Coconut source)
+    signed: bool,  #87 (line in Coconut source)
+    n: int  #88 (line in Coconut source)
+    ) -> Builder:  #89 (line in Coconut source)
+    return Builder(int(n).to_bytes(size, order, signed=signed))  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fixed)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fixed)  #84 (line in Coconut source)
 
 
-def _ascii(to_str: _coconut.typing.Callable[[T.Any], str], x: T.Any) -> Builder:  #92 (line in Coconut source)
-    return Builder(to_str(x).encode("ascii"))  #93 (line in Coconut source)
+def _ascii(to_str: _coconut.typing.Callable[[T.Any], str], x: T.Any) -> Builder:  #93 (line in Coconut source)
+    return Builder(to_str(x).encode("ascii"))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ascii)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ascii)  #93 (line in Coconut source)
 
 
-def _fixed_hex(bits: int, n: int) -> Builder:  #96 (line in Coconut source)
-    return Builder(f"{n & ((1 << bits) - 1):0{bits // 4}x}".encode("ascii"))  #97 (line in Coconut source)
+def _fixed_hex(bits: int, n: int) -> Builder:  #97 (line in Coconut source)
+    return Builder(f"{n & ((1 << bits) - 1):0{bits // 4}x}".encode("ascii"))  #98 (line in Coconut source)
 
 
 # Fixed-width binary encodings, which raise an OverflowError for a number
 #  that doesn't fit (big-endian, and then little-endian):
 
 #: int8 :: Int8 -> Builder
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fixed_hex)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fixed_hex)  #97 (line in Coconut source)
 
 
-int8: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 1, "big", True)  #104 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #104 (line in Coconut source)
+int8: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 1, "big", True)  #105 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #105 (line in Coconut source)
 
 #: word8 :: Word8 -> Builder
-word8: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 1, "big", False)  #107 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #107 (line in Coconut source)
+word8: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 1, "big", False)  #108 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #108 (line in Coconut source)
 
 #: int16BE :: Int16 -> Builder
-int16BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 2, "big", True)  #110 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #110 (line in Coconut source)
+int16BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 2, "big", True)  #111 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #111 (line in Coconut source)
 
 #: int32BE :: Int32 -> Builder
-int32BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 4, "big", True)  #113 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #113 (line in Coconut source)
+int32BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 4, "big", True)  #114 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #114 (line in Coconut source)
 
 #: int64BE :: Int64 -> Builder
-int64BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 8, "big", True)  #116 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #116 (line in Coconut source)
+int64BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 8, "big", True)  #117 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #117 (line in Coconut source)
 
 #: word16BE :: Word16 -> Builder
-word16BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 2, "big", False)  #119 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #119 (line in Coconut source)
+word16BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 2, "big", False)  #120 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #120 (line in Coconut source)
 
 #: word32BE :: Word32 -> Builder
-word32BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 4, "big", False)  #122 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #122 (line in Coconut source)
+word32BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 4, "big", False)  #123 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #123 (line in Coconut source)
 
 #: word64BE :: Word64 -> Builder
-word64BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 8, "big", False)  #125 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
+word64BE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 8, "big", False)  #126 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #126 (line in Coconut source)
 
 #: floatBE :: Float -> Builder
 #: -- an IEEE 754 single
-floatBE: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(_struct.Struct(">f").pack, (Builder, 0, False))  #129 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #129 (line in Coconut source)
+floatBE: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(_struct.Struct(">f").pack, (Builder, 0, False))  #130 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #130 (line in Coconut source)
 
 #: doubleBE :: Double -> Builder
 #: -- an IEEE 754 double
-doubleBE: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(_struct.Struct(">d").pack, (Builder, 0, False))  #133 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #133 (line in Coconut source)
+doubleBE: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(_struct.Struct(">d").pack, (Builder, 0, False))  #134 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #134 (line in Coconut source)
 
 #: int16LE :: Int16 -> Builder
-int16LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 2, "little", True)  #136 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #136 (line in Coconut source)
+int16LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 2, "little", True)  #137 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (line in Coconut source)
 
 #: int32LE :: Int32 -> Builder
-int32LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 4, "little", True)  #139 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #139 (line in Coconut source)
+int32LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 4, "little", True)  #140 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #140 (line in Coconut source)
 
 #: int64LE :: Int64 -> Builder
-int64LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 8, "little", True)  #142 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #142 (line in Coconut source)
+int64LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 8, "little", True)  #143 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #143 (line in Coconut source)
 
 #: word16LE :: Word16 -> Builder
-word16LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 2, "little", False)  #145 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #145 (line in Coconut source)
+word16LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 2, "little", False)  #146 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #146 (line in Coconut source)
 
 #: word32LE :: Word32 -> Builder
-word32LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 4, "little", False)  #148 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #148 (line in Coconut source)
+word32LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 4, "little", False)  #149 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #149 (line in Coconut source)
 
 #: word64LE :: Word64 -> Builder
-word64LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 8, "little", False)  #151 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #151 (line in Coconut source)
+word64LE: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed, 8, "little", False)  #152 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #152 (line in Coconut source)
 
 #: floatLE :: Float -> Builder
 #: -- an IEEE 754 single
-floatLE: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(_struct.Struct("<f").pack, (Builder, 0, False))  #155 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #155 (line in Coconut source)
+floatLE: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(_struct.Struct("<f").pack, (Builder, 0, False))  #156 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #156 (line in Coconut source)
 
 #: doubleLE :: Double -> Builder
 #: -- an IEEE 754 double
-doubleLE: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(_struct.Struct("<d").pack, (Builder, 0, False))  #159 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #159 (line in Coconut source)
+doubleLE: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(_struct.Struct("<d").pack, (Builder, 0, False))  #160 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #160 (line in Coconut source)
 
 
 # Characters and strings:
 
 #: char7 :: Char -> Builder
 #: -- keeps only the low 7 bits
-char7: _coconut.typing.Callable[[str], Builder] = lambda c: Builder(bytes((ord(c) & 0x7f,)))  #166 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #166 (line in Coconut source)
+char7: _coconut.typing.Callable[[str], Builder] = lambda c: Builder(bytes((ord(c) & 0x7f,)))  #167 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #167 (line in Coconut source)
 
 #: string7 :: String -> Builder
-string7: _coconut.typing.Callable[[str], Builder] = lambda s: Builder(bytes((ord(c) & 0x7f for c in s)))  #169 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #169 (line in Coconut source)
+string7: _coconut.typing.Callable[[str], Builder] = lambda s: Builder(bytes((ord(c) & 0x7f for c in s)))  #170 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #170 (line in Coconut source)
 
 #: char8 :: Char -> Builder
 #: -- keeps only the low 8 bits
-char8: _coconut.typing.Callable[[str], Builder] = lambda c: Builder(bytes((ord(c) & 0xff,)))  #173 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #173 (line in Coconut source)
+char8: _coconut.typing.Callable[[str], Builder] = lambda c: Builder(bytes((ord(c) & 0xff,)))  #174 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #174 (line in Coconut source)
 
 #: string8 :: String -> Builder
-string8: _coconut.typing.Callable[[str], Builder] = lambda s: Builder(bytes((ord(c) & 0xff for c in s)))  #176 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #176 (line in Coconut source)
+string8: _coconut.typing.Callable[[str], Builder] = lambda s: Builder(bytes((ord(c) & 0xff for c in s)))  #177 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #177 (line in Coconut source)
 
 #: charUtf8 :: Char -> Builder
-charUtf8: _coconut.typing.Callable[[str], Builder] = _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.encode("utf-8")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-8")), (Builder, 0, False))  #179 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #179 (line in Coconut source)
+charUtf8: _coconut.typing.Callable[[str], Builder] = _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.encode("utf-8")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-8")), (Builder, 0, False))  #180 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #180 (line in Coconut source)
 
 #: stringUtf8 :: String -> Builder
-stringUtf8: _coconut.typing.Callable[[str], Builder] = _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.encode("utf-8")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-8")), (Builder, 0, False))  #182 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #182 (line in Coconut source)
+stringUtf8: _coconut.typing.Callable[[str], Builder] = _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.encode("utf-8")) if TYPE_CHECKING else _coconut.operator.methodcaller("encode", "utf-8")), (Builder, 0, False))  #183 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #183 (line in Coconut source)
 
 
 # Numbers as decimal text:
 
 #: intDec :: Int -> Builder
-intDec: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_ascii, _coconut_base_compose(int, (str, 0, False)))  #188 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #188 (line in Coconut source)
+intDec: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_ascii, _coconut_base_compose(int, (str, 0, False)))  #189 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #189 (line in Coconut source)
 
 #: integerDec :: Integer -> Builder
-integerDec: _coconut.typing.Callable[[int], Builder] = intDec  #191 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #191 (line in Coconut source)
+integerDec: _coconut.typing.Callable[[int], Builder] = intDec  #192 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #192 (line in Coconut source)
 
 #: int8Dec :: Int8 -> Builder
-int8Dec: _coconut.typing.Callable[[int], Builder] = intDec  #194 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #194 (line in Coconut source)
+int8Dec: _coconut.typing.Callable[[int], Builder] = intDec  #195 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #195 (line in Coconut source)
 
 #: int16Dec :: Int16 -> Builder
-int16Dec: _coconut.typing.Callable[[int], Builder] = intDec  #197 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #197 (line in Coconut source)
+int16Dec: _coconut.typing.Callable[[int], Builder] = intDec  #198 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #198 (line in Coconut source)
 
 #: int32Dec :: Int32 -> Builder
-int32Dec: _coconut.typing.Callable[[int], Builder] = intDec  #200 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #200 (line in Coconut source)
+int32Dec: _coconut.typing.Callable[[int], Builder] = intDec  #201 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #201 (line in Coconut source)
 
 #: int64Dec :: Int64 -> Builder
-int64Dec: _coconut.typing.Callable[[int], Builder] = intDec  #203 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #203 (line in Coconut source)
+int64Dec: _coconut.typing.Callable[[int], Builder] = intDec  #204 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #204 (line in Coconut source)
 
 #: wordDec :: Word -> Builder
-wordDec: _coconut.typing.Callable[[int], Builder] = intDec  #206 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #206 (line in Coconut source)
+wordDec: _coconut.typing.Callable[[int], Builder] = intDec  #207 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #207 (line in Coconut source)
 
 #: word8Dec :: Word8 -> Builder
-word8Dec: _coconut.typing.Callable[[int], Builder] = intDec  #209 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #209 (line in Coconut source)
+word8Dec: _coconut.typing.Callable[[int], Builder] = intDec  #210 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #210 (line in Coconut source)
 
 #: word16Dec :: Word16 -> Builder
-word16Dec: _coconut.typing.Callable[[int], Builder] = intDec  #212 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #212 (line in Coconut source)
+word16Dec: _coconut.typing.Callable[[int], Builder] = intDec  #213 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #213 (line in Coconut source)
 
 #: word32Dec :: Word32 -> Builder
-word32Dec: _coconut.typing.Callable[[int], Builder] = intDec  #215 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #215 (line in Coconut source)
+word32Dec: _coconut.typing.Callable[[int], Builder] = intDec  #216 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #216 (line in Coconut source)
 
 #: word64Dec :: Word64 -> Builder
-word64Dec: _coconut.typing.Callable[[int], Builder] = intDec  #218 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #218 (line in Coconut source)
+word64Dec: _coconut.typing.Callable[[int], Builder] = intDec  #219 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #219 (line in Coconut source)
 
 
 # Numbers as hexadecimal text, in lowercase and big-endian: the shortest,
 #  and then with every digit of the type (in two's complement if negative):
 
 #: wordHex :: Word -> Builder
-wordHex: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_ascii, "{:x}".format)  #225 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #225 (line in Coconut source)
+wordHex: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_ascii, "{:x}".format)  #226 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #226 (line in Coconut source)
 
 #: word8Hex :: Word8 -> Builder
-word8Hex: _coconut.typing.Callable[[int], Builder] = wordHex  #228 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #228 (line in Coconut source)
+word8Hex: _coconut.typing.Callable[[int], Builder] = wordHex  #229 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #229 (line in Coconut source)
 
 #: word16Hex :: Word16 -> Builder
-word16Hex: _coconut.typing.Callable[[int], Builder] = wordHex  #231 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #231 (line in Coconut source)
+word16Hex: _coconut.typing.Callable[[int], Builder] = wordHex  #232 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #232 (line in Coconut source)
 
 #: word32Hex :: Word32 -> Builder
-word32Hex: _coconut.typing.Callable[[int], Builder] = wordHex  #234 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #234 (line in Coconut source)
+word32Hex: _coconut.typing.Callable[[int], Builder] = wordHex  #235 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #235 (line in Coconut source)
 
 #: word64Hex :: Word64 -> Builder
-word64Hex: _coconut.typing.Callable[[int], Builder] = wordHex  #237 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #237 (line in Coconut source)
+word64Hex: _coconut.typing.Callable[[int], Builder] = wordHex  #238 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #238 (line in Coconut source)
 
 #: int8HexFixed :: Int8 -> Builder
-int8HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 8)  #240 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #240 (line in Coconut source)
+int8HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 8)  #241 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #241 (line in Coconut source)
 
 #: int16HexFixed :: Int16 -> Builder
-int16HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 16)  #243 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #243 (line in Coconut source)
+int16HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 16)  #244 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #244 (line in Coconut source)
 
 #: int32HexFixed :: Int32 -> Builder
-int32HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 32)  #246 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #246 (line in Coconut source)
+int32HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 32)  #247 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #247 (line in Coconut source)
 
 #: int64HexFixed :: Int64 -> Builder
-int64HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 64)  #249 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #249 (line in Coconut source)
+int64HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 64)  #250 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #250 (line in Coconut source)
 
 #: word8HexFixed :: Word8 -> Builder
-word8HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 8)  #252 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #252 (line in Coconut source)
+word8HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 8)  #253 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #253 (line in Coconut source)
 
 #: word16HexFixed :: Word16 -> Builder
-word16HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 16)  #255 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #255 (line in Coconut source)
+word16HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 16)  #256 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #256 (line in Coconut source)
 
 #: word32HexFixed :: Word32 -> Builder
-word32HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 32)  #258 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #258 (line in Coconut source)
+word32HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 32)  #259 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #259 (line in Coconut source)
 
 #: word64HexFixed :: Word64 -> Builder
-word64HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 64)  #261 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #261 (line in Coconut source)
+word64HexFixed: _coconut.typing.Callable[[int], Builder] = _coconut_partial(_fixed_hex, 64)  #262 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #262 (line in Coconut source)
 
 #: floatHexFixed :: Float -> Builder
-floatHexFixed: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(floatBE, (((lambda _coconut_obj: _coconut_obj.build()) if TYPE_CHECKING else _coconut.operator.methodcaller("build")), 0, False), (byteStringHex, 0, False))  #264 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #264 (line in Coconut source)
+floatHexFixed: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(floatBE, (((lambda _coconut_obj: _coconut_obj.build()) if TYPE_CHECKING else _coconut.operator.methodcaller("build")), 0, False), (byteStringHex, 0, False))  #265 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #265 (line in Coconut source)
 
 #: doubleHexFixed :: Double -> Builder
-doubleHexFixed: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(doubleBE, (((lambda _coconut_obj: _coconut_obj.build()) if TYPE_CHECKING else _coconut.operator.methodcaller("build")), 0, False), (byteStringHex, 0, False))  #267 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #267 (line in Coconut source)
+doubleHexFixed: _coconut.typing.Callable[[float], Builder] = _coconut_base_compose(doubleBE, (((lambda _coconut_obj: _coconut_obj.build()) if TYPE_CHECKING else _coconut.operator.methodcaller("build")), 0, False), (byteStringHex, 0, False))  #268 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #268 (line in Coconut source)
 
 
-from prelude.Data.ByteString.Builder.RealFloat import floatDec  # NOQA (re-exported; it needs Builder)  #270 (line in Coconut source)
-from prelude.Data.ByteString.Builder.RealFloat import doubleDec  # NOQA (re-exported; it needs Builder)  #270 (line in Coconut source)
+from prelude.Data.ByteString.Builder.RealFloat import floatDec  # NOQA (re-exported; it needs Builder)  #271 (line in Coconut source)
+from prelude.Data.ByteString.Builder.RealFloat import doubleDec  # NOQA (re-exported; it needs Builder)  #271 (line in Coconut source)
 
 
-__all__ = [  #273 (line in Coconut source)
-    "Builder",  #274 (line in Coconut source)
-    "toLazyByteString",  #275 (line in Coconut source)
-    "hPutBuilder",  #276 (line in Coconut source)
-    "writeFile",  #277 (line in Coconut source)
-    "byteString",  #278 (line in Coconut source)
-    "lazyByteString",  #279 (line in Coconut source)
-    "shortByteString",  #280 (line in Coconut source)
-    "int8",  #281 (line in Coconut source)
-    "word8",  #282 (line in Coconut source)
-    "int16BE",  #283 (line in Coconut source)
-    "int32BE",  #284 (line in Coconut source)
-    "int64BE",  #285 (line in Coconut source)
-    "word16BE",  #286 (line in Coconut source)
-    "word32BE",  #287 (line in Coconut source)
-    "word64BE",  #288 (line in Coconut source)
-    "floatBE",  #289 (line in Coconut source)
-    "doubleBE",  #290 (line in Coconut source)
-    "int16LE",  #291 (line in Coconut source)
-    "int32LE",  #292 (line in Coconut source)
-    "int64LE",  #293 (line in Coconut source)
-    "word16LE",  #294 (line in Coconut source)
-    "word32LE",  #295 (line in Coconut source)
-    "word64LE",  #296 (line in Coconut source)
-    "floatLE",  #297 (line in Coconut source)
-    "doubleLE",  #298 (line in Coconut source)
-    "char7",  #299 (line in Coconut source)
-    "string7",  #300 (line in Coconut source)
-    "char8",  #301 (line in Coconut source)
-    "string8",  #302 (line in Coconut source)
-    "charUtf8",  #303 (line in Coconut source)
-    "stringUtf8",  #304 (line in Coconut source)
-    "intDec",  #305 (line in Coconut source)
-    "integerDec",  #306 (line in Coconut source)
-    "int8Dec",  #307 (line in Coconut source)
-    "int16Dec",  #308 (line in Coconut source)
-    "int32Dec",  #309 (line in Coconut source)
-    "int64Dec",  #310 (line in Coconut source)
-    "wordDec",  #311 (line in Coconut source)
-    "word8Dec",  #312 (line in Coconut source)
-    "word16Dec",  #313 (line in Coconut source)
-    "word32Dec",  #314 (line in Coconut source)
-    "word64Dec",  #315 (line in Coconut source)
-    "wordHex",  #316 (line in Coconut source)
-    "word8Hex",  #317 (line in Coconut source)
-    "word16Hex",  #318 (line in Coconut source)
-    "word32Hex",  #319 (line in Coconut source)
-    "word64Hex",  #320 (line in Coconut source)
-    "int8HexFixed",  #321 (line in Coconut source)
-    "int16HexFixed",  #322 (line in Coconut source)
-    "int32HexFixed",  #323 (line in Coconut source)
-    "int64HexFixed",  #324 (line in Coconut source)
-    "word8HexFixed",  #325 (line in Coconut source)
-    "word16HexFixed",  #326 (line in Coconut source)
-    "word32HexFixed",  #327 (line in Coconut source)
-    "word64HexFixed",  #328 (line in Coconut source)
-    "floatHexFixed",  #329 (line in Coconut source)
-    "doubleHexFixed",  #330 (line in Coconut source)
-    "byteStringHex",  #331 (line in Coconut source)
-    "lazyByteStringHex",  #332 (line in Coconut source)
-    "floatDec",  #333 (line in Coconut source)
-    "doubleDec"]  #334 (line in Coconut source)
+__all__ = [  #274 (line in Coconut source)
+    "Builder",  #275 (line in Coconut source)
+    "toLazyByteString",  #276 (line in Coconut source)
+    "hPutBuilder",  #277 (line in Coconut source)
+    "writeFile",  #278 (line in Coconut source)
+    "byteString",  #279 (line in Coconut source)
+    "lazyByteString",  #280 (line in Coconut source)
+    "shortByteString",  #281 (line in Coconut source)
+    "int8",  #282 (line in Coconut source)
+    "word8",  #283 (line in Coconut source)
+    "int16BE",  #284 (line in Coconut source)
+    "int32BE",  #285 (line in Coconut source)
+    "int64BE",  #286 (line in Coconut source)
+    "word16BE",  #287 (line in Coconut source)
+    "word32BE",  #288 (line in Coconut source)
+    "word64BE",  #289 (line in Coconut source)
+    "floatBE",  #290 (line in Coconut source)
+    "doubleBE",  #291 (line in Coconut source)
+    "int16LE",  #292 (line in Coconut source)
+    "int32LE",  #293 (line in Coconut source)
+    "int64LE",  #294 (line in Coconut source)
+    "word16LE",  #295 (line in Coconut source)
+    "word32LE",  #296 (line in Coconut source)
+    "word64LE",  #297 (line in Coconut source)
+    "floatLE",  #298 (line in Coconut source)
+    "doubleLE",  #299 (line in Coconut source)
+    "char7",  #300 (line in Coconut source)
+    "string7",  #301 (line in Coconut source)
+    "char8",  #302 (line in Coconut source)
+    "string8",  #303 (line in Coconut source)
+    "charUtf8",  #304 (line in Coconut source)
+    "stringUtf8",  #305 (line in Coconut source)
+    "intDec",  #306 (line in Coconut source)
+    "integerDec",  #307 (line in Coconut source)
+    "int8Dec",  #308 (line in Coconut source)
+    "int16Dec",  #309 (line in Coconut source)
+    "int32Dec",  #310 (line in Coconut source)
+    "int64Dec",  #311 (line in Coconut source)
+    "wordDec",  #312 (line in Coconut source)
+    "word8Dec",  #313 (line in Coconut source)
+    "word16Dec",  #314 (line in Coconut source)
+    "word32Dec",  #315 (line in Coconut source)
+    "word64Dec",  #316 (line in Coconut source)
+    "wordHex",  #317 (line in Coconut source)
+    "word8Hex",  #318 (line in Coconut source)
+    "word16Hex",  #319 (line in Coconut source)
+    "word32Hex",  #320 (line in Coconut source)
+    "word64Hex",  #321 (line in Coconut source)
+    "int8HexFixed",  #322 (line in Coconut source)
+    "int16HexFixed",  #323 (line in Coconut source)
+    "int32HexFixed",  #324 (line in Coconut source)
+    "int64HexFixed",  #325 (line in Coconut source)
+    "word8HexFixed",  #326 (line in Coconut source)
+    "word16HexFixed",  #327 (line in Coconut source)
+    "word32HexFixed",  #328 (line in Coconut source)
+    "word64HexFixed",  #329 (line in Coconut source)
+    "floatHexFixed",  #330 (line in Coconut source)
+    "doubleHexFixed",  #331 (line in Coconut source)
+    "byteStringHex",  #332 (line in Coconut source)
+    "lazyByteStringHex",  #333 (line in Coconut source)
+    "floatDec",  #334 (line in Coconut source)
+    "doubleDec"]  #335 (line in Coconut source)

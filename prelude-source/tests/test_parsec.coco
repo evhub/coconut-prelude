@@ -6,6 +6,7 @@ import typing as T
 from prelude.base.classes import pure
 from prelude.base.types import Just, nothing, Left, Right
 from prelude.base.do_notation import do
+from prelude.tests.helpers import raised
 from prelude.Text.Parsec import (
     parse,
     runParser,
@@ -22,6 +23,7 @@ from prelude.Text.Parsec import (
     between,
     try_,
     eof,
+    label,
     lazy,
     oneOf,
     noneOf,
@@ -232,3 +234,12 @@ def test_parsec_token() -> None:
     java = makeTokenParser(javaStyle._replace(reservedNames=["class"]))
     assert ok(java.whiteSpace *> java.reserved("class"), "/* c */ CLASS") == ()
     assert "reserved word" in err(java.identifier, "Class")
+
+
+def test_parsec_not_a_parser() -> None:
+    wrong: T.Any = ["a", "b"]
+    errors = [
+        str(raised(() => label(wrong, "letters"))),
+        str(raised(() => parse(wrong, "", "ab"))),
+    ]
+    assert errors == ["expected a Parsec, but got ['a', 'b']"] * 2

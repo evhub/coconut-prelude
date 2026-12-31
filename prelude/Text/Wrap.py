@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe6988a08
+# __coconut_hash__ = 0x3bc16c6c
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../prelude-source/Text/Wrap.coco by the Coconut compiler; edit that file rather than this one.
@@ -9,7 +9,7 @@
 """
 Text.Wrap (the word-wrap package): breaking text into lines that fit.
 
-    wrapText(defaultWrapSettings, 11, "the quick brown fox") == "the quick\nbrown fox"
+    wrapText(defaultWrapSettings, 11, "the quick brown fox") == "the quick\\nbrown fox"
 """
 
 # Coconut Header: -------------------------------------------------------------

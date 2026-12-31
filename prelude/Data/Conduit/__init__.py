@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x37ea1d38
+# __coconut_hash__ = 0xad1c03b9
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Data/Conduit/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -28,7 +28,7 @@ connected:
                 return pure(())
 
     runConduit(C.yieldMany(count()) .| pairs() .| C.take(2) .| C.print)
-    -- an IO action that prints (0,1) and then (2,3)
+    # an IO action that prints (0,1) and then (2,3)
 
 await_ gives Nothing once there's no more input, so a consumer can return
 something at the end, which is what sets conduits apart from Pipes, and

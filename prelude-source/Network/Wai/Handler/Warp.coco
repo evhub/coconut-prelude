@@ -4,12 +4,13 @@ Network.Wai, with a thread for each connection.
 
     run(8080, app) |> unIO          # until it's interrupted
 
-    defaultSettings
+    settings = (
+        defaultSettings
         |> setPort$(8080)
         |> setHost$("127.0.0.1")
         |> setBeforeMainLoop$(putStrLn("Ready!"))
-        |> runSettings$(?, app)
-        |> unIO
+    )
+    runSettings(settings, app) |> unIO
 
     # for tests: a server that only lasts as long as the action
     testWithApplication(pure(app), port => httpLBS(parseRequest_(f"http://localhost:{port}/")))

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe1aedbd0
+# __coconut_hash__ = 0xf49707c7
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Trace.coco by the Coconut compiler; edit that file rather than this one.
@@ -11,7 +11,7 @@ Diagrams.Core.Trace (the diagrams-core package): where a line from a point
 goes through the edges of things.
 
     traceP(origin, unitX, circle(2)) == Just(P(V2(-2, 0)))
-    rayTraceP(origin, unitX, circle(2)) == Just(P(V2(2, 0)))
+    rayTraceP(origin, unitX, circle(2))  # Just(P(V2(2.0, 0.0))), nearly
 
 For a type of your own, define __getTrace__.
 """

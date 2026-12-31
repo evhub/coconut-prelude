@@ -8,17 +8,21 @@ an HTTP request.
 
     # JSON (see Data.Aeson), as a type
     data User(login: str, id: int)
-    user = parseRequest_("https://api.github.com/users/octocat")
+    user = (
+        parseRequest_("https://api.github.com/users/octocat")
         |> setRequestHeader$("User-Agent", ["me"])
         |> httpJSON$(User)
         |> unIO
         |> getResponseBody
+    )
 
     # building a request
-    parseRequest_("POST http://httpbin.org/post")
+    request = (
+        parseRequest_("POST http://httpbin.org/post")
         |> setRequestQueryString$([(b"q", Just(b"1"))])
         |> setRequestBodyJSON$({"name": "Ann"})
         |> setRequestBasicAuth$("user", "password")
+    )
 
 They share one Manager, which keeps connections open for later requests.
 Where Haskell has a ByteString or a HeaderName, this also takes a str, as

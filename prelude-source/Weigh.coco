@@ -1,0 +1,483 @@
+"""
+Weigh (the weigh package): how much memory functions and actions take, as a
+table, with checks that can fail a test run.
+
+    import prelude.Weigh as W
+
+    @do
+    async def cases() -> W.Weigh[Unit]:
+        await W.func("a list", n => list(range(n)), 100_000)
+        await W.func("a range", range, 100_000)
+        return W.validateFunc("a sum", sum, range(100_000), W.maxAllocs(10_000))
+
+    unIO(W.mainWith(cases()))
+
+    Case           Max       Live  GCs
+    a list   3,992,392  3,991,944    0
+    a range        940        160    0
+    a sum          940        112    0
+
+Python's tracemalloc module does the measuring. It knows how much memory is in
+use, and the most that has been, but not how much was ever allocated, so there's
+no Allocated column as in Haskell: Max, the most that a case had in use at once,
+takes its place. Each case is run in this process, rather than in one of its
+own, and if it's the first to run something, what that caches counts too.
+"""
+
+import gc
+import sys
+import time
+import tracemalloc
+import typing as T
+
+from prelude.base.deriving import deriving, Eq, Foldable, Functor, Read, Traversable
+from prelude.base.do_notation import do
+from prelude.base.foldable import toList, traverse
+from prelude.base.io import IO, putStrLn, unIO
+from prelude.base.types import Just, Maybe, Nothing, nothing, Unit
+from prelude.Control.DeepSeq import force
+from prelude.Control.Monad import mapM_
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.State import execState, get, modify, put, State
+from prelude.System.Exit import exitWith, ExitFailure
+
+
+@deriving(Read)
+union Column:
+    """
+    data Column = Case | Live | Check | Max | GCs | WallTime
+    """
+    data Case()
+    data Live()
+    data Check()
+    data Max()
+    data GCs()
+    data WallTime()
+
+
+@deriving(Read)
+union Format:
+    """
+    data Format = Plain | Markdown
+    """
+    data Plain()
+    data Markdown()
+
+
+data Config(configColumns: Column[], configPrefix: str, configFormat: Format):
+    """
+    data Config = Config
+      { configColumns :: [Column], configPrefix :: String, configFormat :: Format }
+    """
+    __record_syntax__ = True
+
+
+@deriving(Read)
+data Weight(
+    weightLabel: str,
+    weightGCs: int,
+    weightLiveBytes: int,
+    weightMaxBytes: int,
+    weightWallTime: float,
+):
+    """
+    data Weight = Weight
+      { weightLabel :: String, weightGCs :: Int, weightLiveBytes :: Int
+      , weightMaxBytes :: Int, weightWallTime :: Double }
+    """
+    __record_syntax__ = True
+
+
+@deriving(Eq, Functor, Foldable, Traversable)
+union Grouped[A]:
+    """
+    data Grouped a = Grouped String [Grouped a] | Singleton a
+    """
+    data Group(title: str, members: Grouped[A][])
+    data Singleton(member: A)
+
+
+data Action(
+    actionRun: () -> IO[T.Any],
+    actionName: str,
+    actionCheck: Weight -> Maybe[str],
+):
+    """
+    data Action -- something to measure, and what has to be true of its weight
+    """
+
+
+#: type Result = (Weight, Maybe String)
+type Result = (Weight; Maybe[str])
+
+type _Cases = (Config; Grouped[Action][])
+
+
+data Weigh[A](runWeigh: State[_Cases, A]) from MonadNewtype[A]:
+    """
+    newtype Weigh a = Weigh {runWeigh :: State (Config, [Grouped Action]) a}
+    """
+
+
+#: defaultConfig :: Config
+defaultConfig: Config = Config([Case(), Max(), Live(), GCs()], "", Plain())
+
+
+# Running them:
+
+
+@do
+async def mainWith(m: T.Any) -> IO[Unit]:
+    """
+    mainWith :: Weigh a -> IO ()
+    -- weigh the cases and print a table of them, and fail if one isn't valid
+    """
+    results, config = await weighResults(m)
+    if results:
+        await putStrLn(report(config, results))
+    problems = [
+        (weight.weightLabel, found.x)
+        for weight, found in flatten(map(_members, results))
+        if found `isinstance` Just
+    ]
+    if not problems:
+        return IO.__pure__(())
+    await putStrLn("\nCheck problems:")
+    await mapM_(
+        (def ((label, problem)) => putStrLn(f"  {label}\n    {problem}")), problems
+    )
+    return exitWith(ExitFailure(1))
+
+
+@do
+async def weighResults(m: T.Any) -> IO[(Grouped[Result][]; Config)]:
+    """
+    weighResults :: Weigh a -> IO ([Grouped (Weight, Maybe String)], Config)
+    -- (in Markdown if --markdown is among the program's arguments)
+    """
+    config, cases = execState(Weigh.resolve(m).runWeigh, (defaultConfig, ()))
+    results = await traverse(traverse$(_weighed), list(cases))
+    chosen = Markdown() if "--markdown" in sys.argv[1:] else config.configFormat
+    return IO.__pure__((results, config._replace(configFormat=chosen)))
+
+
+def _members[A](grouped: Grouped[A]) -> A[] = T.cast(T.Any, toList(grouped))
+
+
+def _weighed(act: Action) -> IO[Result] =
+    weighActionResult(_ => act.actionRun(), ()).__fmap__(_checked$(act))
+
+
+def _checked(act: Action, result: (T.Any; Weight)) -> Result =
+    (weight, act.actionCheck(weight)) where:
+        weight = result[1]._replace(weightLabel=act.actionName)
+
+
+def weighFunc[A](run: A -> T.Any, arg: A) -> IO[Weight] =
+    """
+    weighFunc :: NFData a => (b -> a) -> b -> IO Weight
+    """
+    weighFuncResult(run, arg).__fmap__(.[1])
+
+
+def weighFuncResult[A, B](run: A -> B, arg: A) -> IO[(B; Weight)] =
+    """
+    weighFuncResult :: NFData a => (b -> a) -> b -> IO (a, Weight)
+    -- what the function gives, all of it evaluated, and what that took
+    """
+    # (in one step, so that nothing of what IO does itself is weighed)
+    IO(_measured$(run, arg))
+
+
+def weighAction[A](run: A -> IO[T.Any], arg: A) -> IO[Weight] =
+    """
+    weighAction :: NFData a => (b -> IO a) -> b -> IO Weight
+    """
+    weighActionResult(run, arg).__fmap__(.[1])
+
+
+def weighActionResult[A, B](run: A -> IO[B], arg: A) -> IO[(B; Weight)] =
+    """
+    weighActionResult :: NFData a => (b -> IO a) -> b -> IO (a, Weight)
+    """
+    weighFuncResult(x => unIO(run(x)), arg)
+
+
+def _measured[A, B](run: A -> B, arg: A) -> (B; Weight):
+    was_tracing = tracemalloc.is_tracing()
+    gc.collect()
+    if not was_tracing:
+        tracemalloc.start()
+    try:
+        # (once for nothing, since the first call of these remembers things)
+        force((_collections(), object(), range(0)))
+        tracemalloc.clear_traces()
+        before, _ = tracemalloc.get_traced_memory()
+        collections = _collections()
+        start = time.perf_counter()
+        result = force(run(arg))
+        end = time.perf_counter()
+        _, peak = tracemalloc.get_traced_memory()
+        collected = _collections() - collections
+        gc.collect()
+        live, _ = tracemalloc.get_traced_memory()
+        return result, Weight(
+            "", collected, max(0, live - before), max(0, peak - before), end - start
+        )
+    finally:
+        if not was_tracing:
+            tracemalloc.stop()
+
+
+def _collections() -> int = sum(map(.["collections"], gc.get_stats()))
+
+
+# What to weigh:
+
+
+def setColumns(cs: Column[]) -> Weigh[Unit] =
+    """
+    setColumns :: [Column] -> Weigh ()
+    """
+    _configure(._replace(configColumns=cs))
+
+
+def setFormat(fm: Format) -> Weigh[Unit] =
+    """
+    setFormat :: Format -> Weigh ()
+    """
+    _configure(._replace(configFormat=fm))
+
+
+def setConfig(config: Config) -> Weigh[Unit] =
+    """
+    setConfig :: Config -> Weigh ()
+    """
+    _configure(_ => config)
+
+
+def _configure(f: Config -> Config) -> Weigh[Unit] =
+    Weigh.over(modify(def ((config, cases)) => (f(config), cases)))
+
+
+def func[A](name: str, f: A -> T.Any, x: A) -> Weigh[Unit] =
+    """
+    func :: NFData a => String -> (b -> a) -> b -> Weigh ()
+    """
+    validateFunc(name, f, x, _ => nothing)
+
+
+def func_[A](name: str, f: A -> T.Any, x: A) -> Weigh[Unit] =
+    """
+    func' :: (NFData a, NFData b) => String -> (b -> a) -> b -> Weigh ()
+    -- whose argument is evaluated first, and so isn't weighed
+    """
+    func(name, f, force(x))
+
+
+def io[A](name: str, f: A -> IO[T.Any], x: A) -> Weigh[Unit] =
+    """
+    io :: NFData a => String -> (b -> IO a) -> b -> Weigh ()
+    """
+    validateAction(name, f, x, _ => nothing)
+
+
+def \value(name: str, v: T.Any) -> Weigh[Unit] =
+    """
+    value :: NFData a => String -> a -> Weigh ()
+    -- (which is only what evaluating it takes: anything else is there already)
+    """
+    func(name, ident, v)
+
+
+def action(name: str, m: IO[T.Any]) -> Weigh[Unit] =
+    """
+    action :: NFData a => String -> IO a -> Weigh ()
+    """
+    io(name, _ => m, ())
+
+
+def maxAllocs(n: int) -> Weight -> Maybe[str]:
+    """
+    maxAllocs :: Int -> Weight -> Maybe String
+    -- a check that a case never has more than n bytes in use
+    """
+
+    def checked(w: Weight) -> Maybe[str] = (
+        Just(f"Bytes in use exceed {commas(n)}: {commas(w.weightMaxBytes)}")
+        if w.weightMaxBytes > n
+        else nothing
+    )
+
+    return checked
+
+
+def validateAction[A](
+    name: str,
+    m: A -> IO[T.Any],
+    arg: A,
+    validate: Weight -> Maybe[str],
+) -> Weigh[Unit] =
+    """
+    validateAction :: NFData a =>
+        String -> (b -> IO a) -> b -> (Weight -> Maybe String) -> Weigh ()
+    -- a case whose weight has to pass a check, which gives what's wrong with it
+    """
+    Weigh.over(modify(def ((config, cases)) => (
+        config,
+        (
+            *cases,
+            Singleton(Action(() => m(arg), f"{config.configPrefix}/{name}", validate)),
+        ),
+    )))
+
+
+def validateFunc[A](
+    name: str,
+    f: A -> T.Any,
+    x: A,
+    validate: Weight -> Maybe[str],
+) -> Weigh[Unit] =
+    """
+    validateFunc :: NFData a =>
+        String -> (b -> a) -> b -> (Weight -> Maybe String) -> Weigh ()
+    """
+    # (forced while it's being measured, so that the evaluated result is all that's kept)
+    validateAction(name, y => IO(() => f(y)), x, validate)
+
+
+@do
+async def wgroup(name: str, m: T.Any) -> Weigh[Unit]:
+    """
+    wgroup :: String -> Weigh () -> Weigh ()
+    -- cases under a heading, whose changes to the settings go on after it
+    """
+    config, cases = await Weigh.over(get)
+    prefix = config.configPrefix
+    await Weigh.over(put((config._replace(configPrefix=f"{prefix}/{name}"), ())))
+    await Weigh.resolve(m)
+    changed, members = await Weigh.over(get)
+    return Weigh.over(put(
+        (changed._replace(configPrefix=prefix), (*cases, Group(name, members)))
+    ))
+
+
+# Reports:
+
+
+def report(config: Config, gs: Grouped[Result][]) -> str:
+    """
+    report :: Config -> [Grouped (Weight, Maybe String)] -> String
+    """
+    singles = [g.member for g in gs if g `isinstance` Singleton]
+    groups = [
+        reportGroup(config, g.title, g.members) for g in gs if g `isinstance` Group
+    ]
+    return "\n\n".join([*([_table(config, singles)] if singles else []), *groups])
+
+
+def reportGroup(config: Config, title: str, gs: Grouped[Result][]) -> str =
+    """
+    reportGroup :: Config -> String -> [Grouped (Weight, Maybe String)] -> String
+    """
+    match config.configFormat:
+        case Markdown() = f"#{title}\n\n{report(config, gs)}"
+        case Plain() = f"{title}\n\n" + "\n".join(
+            line and "  " + line for line in report(config, gs).split("\n")
+        )
+
+
+case def _heading:
+    """A column's heading, and whether what's in it is text."""
+    type(column: Column) -> (str; bool)
+    case(Case()) = ("Case", True)
+    case(Check()) = ("Check", True)
+    case(WallTime()) = ("Wall Time", False)
+    case(column) = (type(column).__name__, False)
+
+
+case def _cell:
+    type(column: Column, weight: Weight, problem: Maybe[str]) -> str
+    case(Case(), w, _) = w.weightLabel.rpartition("/")[2]
+    case(Live(), w, _) = commas(w.weightLiveBytes)
+    case(Max(), w, _) = commas(w.weightMaxBytes)
+    case(GCs(), w, _) = commas(w.weightGCs)
+    case(WallTime(), w, _) = f"{w.weightWallTime:.3f}s"
+    case(Check(), _, Nothing()) = "OK"
+    case(Check(), _, Just(_)) = "INVALID"
+
+
+def _table(config: Config, results: Result[]) -> str:
+    columns = config.configColumns
+    headings = map(_heading, columns) |> list
+    rows = [
+        [text for text, _ in headings],
+        *([_cell(c, w, problem) for c in columns] for w, problem in results),
+    ]
+    lefts = [left for _, left in headings]
+    match config.configFormat:
+        case Markdown():
+            marks = [":---" if left else "---:" for left in lefts]
+            return "\n".join(
+                "|" + "|".join(row) + "|" for row in (rows[0], marks, *rows[1:])
+            )
+        case Plain():
+            widths = [max(map(len, column)) for column in zip(*rows)]
+            return "\n".join(
+                "  ".join(
+                    text.ljust(width) if left else text.rjust(width)
+                    for text, width, left in zip(row, widths, lefts)
+                ).rstrip()
+                for row in rows
+            )
+
+
+def commas(n: int) -> str =
+    """
+    commas :: Int -> String
+    """
+    f"{n:,}"
+
+
+__all__ = [
+    "mainWith",
+    "weighResults",
+    "setColumns",
+    "Column",
+    "Case",
+    "Live",
+    "Check",
+    "Max",
+    "GCs",
+    "WallTime",
+    "setFormat",
+    "Format",
+    "Plain",
+    "Markdown",
+    "setConfig",
+    "Config",
+    "defaultConfig",
+    "func",
+    "func_",
+    "io",
+    "value",
+    "action",
+    "wgroup",
+    "validateAction",
+    "validateFunc",
+    "maxAllocs",
+    "Weigh",
+    "Weight",
+    "Action",
+    "Result",
+    "commas",
+    "report",
+    "reportGroup",
+    "weighFunc",
+    "weighFuncResult",
+    "weighAction",
+    "weighActionResult",
+    "Grouped",
+    "Group",
+    "Singleton",
+]

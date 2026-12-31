@@ -3,7 +3,7 @@ System.Process.Typed (the typed-process package): running other programs,
 with what's connected to their input and output in their configuration's type:
 
     # a config is made by setting things one after another
-    out, err = unIO(proc("sort", ["-r"]) |> setStdin$(byteStringInput(b"a\nb\n")) |> readProcess_)
+    out, err = unIO(proc("sort", ["-r"]) |> setStdin$(byteStringInput(b"a\\nb\\n")) |> readProcess_)
 
     # interacting with a process while it runs
     config = proc("cat", []) |> setStdin$(createPipe) |> setStdout$(byteStringOutput)

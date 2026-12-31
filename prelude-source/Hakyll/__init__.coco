@@ -3,6 +3,7 @@ Hakyll (the hakyll package): static sites, such as blogs, from Markdown files
 and templates.
 
     from prelude.Hakyll import *
+    from prelude import operator <>, operator >>>=
 
     postContext = dateField("date", "%B %e, %Y") <> defaultContext
 

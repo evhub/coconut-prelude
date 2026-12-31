@@ -3,7 +3,7 @@ Diagrams.Core.Trace (the diagrams-core package): where a line from a point
 goes through the edges of things.
 
     traceP(origin, unitX, circle(2)) == Just(P(V2(-2, 0)))
-    rayTraceP(origin, unitX, circle(2)) == Just(P(V2(2, 0)))
+    rayTraceP(origin, unitX, circle(2))  # Just(P(V2(2.0, 0.0))), nearly
 
 For a type of your own, define __getTrace__.
 """

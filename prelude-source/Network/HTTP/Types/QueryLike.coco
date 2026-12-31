@@ -2,8 +2,9 @@
 Network.HTTP.Types.QueryLike (from the http-types package): what can be made
 into a Query.
 
-    toQuery([("name", "Ann"), ("page", Just("2")), ("draft", nothing)])
-        == [(b"name", Just(b"Ann")), (b"page", Just(b"2")), (b"draft", nothing)]
+    toQuery([("name", "Ann"), ("page", Just("2")), ("draft", nothing)]) == [
+        (b"name", Just(b"Ann")), (b"page", Just(b"2")), (b"draft", nothing)
+    ]
 
 It takes a list of pairs, or of Maybe pairs for those that aren't always
 there, or a mapping. A type can say how to make one with a __toQuery__,

@@ -8,7 +8,7 @@ which is a Writer of a ByteString Builder.
         await putWord16be(len(payload))
         return putByteString(payload)
 
-    runPut(packet(1, b"abc")) == b"\x01\x00\x03abc"
+    runPut(packet(1, b"abc")) == b"\\x01\\x00\\x03abc"
 """
 
 import typing as T

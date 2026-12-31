@@ -190,7 +190,7 @@ def _wrapped(encoded: bytes, size: int) -> bytes[] =
 def quotedPrintable(isText: bool, content: bytes) -> Builder =
     """
     quotedPrintable :: Bool -> ByteString -> Builder
-    -- if it's text, then its lines stay lines, which end in "\r\n";
+    -- if it's text, then its lines stay lines, which end in "\\r\\n";
     --  otherwise, the ends of lines are escaped, as anything else is
     """
     byteString(b"\r\n".join(

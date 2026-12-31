@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6be0f78d
+# __coconut_hash__ = 0xfe0d9382
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../../prelude-source/Data/Attoparsec/ByteString/Char8.coco by the Coconut compiler; edit that file rather than this one.
@@ -12,6 +12,7 @@ bytes that hold text in ASCII, or in an 8-bit encoding such as ISO-8859-1, and
 might arrive in pieces.
 
     from prelude.Data.Attoparsec.ByteString.Char8 import *
+    from prelude import operator *>, operator <*
 
     header = takeTill((.==":")).__bind__(name => (
         string(b":") *> skipSpace *> takeTill(isEndOfLine_) <* endOfLine
@@ -103,517 +104,517 @@ if not TYPE_CHECKING:
 
 
 
-if TYPE_CHECKING:  #16 (line in Coconut source)
-    import typing as T  #16 (line in Coconut source)
-else:  #16 (line in Coconut source)
-    try:  #16 (line in Coconut source)
-        T = _coconut.typing  #16 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #16 (line in Coconut source)
-        raise _coconut.missing_package(_coconut_imp_err)  #16 (line in Coconut source)
-from fractions import Fraction as _Fraction  #17 (line in Coconut source)
+if TYPE_CHECKING:  #17 (line in Coconut source)
+    import typing as T  #17 (line in Coconut source)
+else:  #17 (line in Coconut source)
+    try:  #17 (line in Coconut source)
+        T = _coconut.typing  #17 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #17 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #17 (line in Coconut source)
+from fractions import Fraction as _Fraction  #18 (line in Coconut source)
 
-from prelude.base.classes import seqAl  #19 (line in Coconut source)
-from prelude.base.classes import seqAr  #19 (line in Coconut source)
-from prelude.base.types import Maybe  #20 (line in Coconut source)
-from prelude.base.types import Left  #20 (line in Coconut source)
-from prelude.base.types import Right  #20 (line in Coconut source)
-from prelude.base.types import Unit  #20 (line in Coconut source)
-_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Data.Attoparsec.Combinator")  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Attoparsec.Combinator import *  # NOQA (re-exported)  #21 (line in Coconut source)
-_coconut_star_import_0.finish()  # NOQA (re-exported)  #21 (line in Coconut source)
-from prelude.Data.Attoparsec.Combinator import _coconut_op_U3c_U3f_U3e  #22 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import Parser  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import IResult  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import Fail  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import Partial  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import Done  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import asParser  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import compareResults  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import eitherResult  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import match_  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import maybeResult  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import parse  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import parseOnly  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import parseTest  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import parseWith  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import string  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _class_members  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _element  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _int_or_float  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _number_parser  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _peek  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _peek_now  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _reader  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _scanner  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _signed  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _take_while  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _take_while1  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import _unsigned_bytes  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.Internal import take  #23 (line in Coconut source)
-from prelude.Data.Attoparsec.ByteString import takeByteString  #53 (line in Coconut source)
-from prelude.Data.Attoparsec.ByteString import takeLazyByteString  #53 (line in Coconut source)
-from prelude.Data.Char import isDigit  #54 (line in Coconut source)
-from prelude.Data.Char import isHexDigit  #54 (line in Coconut source)
-from prelude.Data.Scientific import Scientific  #55 (line in Coconut source)
-from prelude.Data.Scientific import toRealFloat  #55 (line in Coconut source)
+from prelude.base.classes import seqAl  #20 (line in Coconut source)
+from prelude.base.classes import seqAr  #20 (line in Coconut source)
+from prelude.base.types import Maybe  #21 (line in Coconut source)
+from prelude.base.types import Left  #21 (line in Coconut source)
+from prelude.base.types import Right  #21 (line in Coconut source)
+from prelude.base.types import Unit  #21 (line in Coconut source)
+_coconut_star_import_0 = _coconut_star_import(_coconut.globals(), "prelude.Data.Attoparsec.Combinator")  # NOQA (re-exported)  #22 (line in Coconut source)
+from prelude.Data.Attoparsec.Combinator import *  # NOQA (re-exported)  #22 (line in Coconut source)
+_coconut_star_import_0.finish()  # NOQA (re-exported)  #22 (line in Coconut source)
+from prelude.Data.Attoparsec.Combinator import _coconut_op_U3c_U3f_U3e  #23 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import Parser  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import IResult  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import Fail  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import Partial  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import Done  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import asParser  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import compareResults  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import eitherResult  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import match_  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import maybeResult  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import parse  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import parseOnly  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import parseTest  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import parseWith  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import string  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _class_members  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _element  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _int_or_float  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _number_parser  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _peek  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _peek_now  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _reader  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _scanner  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _signed  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _take_while  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _take_while1  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import _unsigned_bytes  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.Internal import take  #24 (line in Coconut source)
+from prelude.Data.Attoparsec.ByteString import takeByteString  #54 (line in Coconut source)
+from prelude.Data.Attoparsec.ByteString import takeLazyByteString  #54 (line in Coconut source)
+from prelude.Data.Char import isDigit  #55 (line in Coconut source)
+from prelude.Data.Char import isHexDigit  #55 (line in Coconut source)
+from prelude.Data.Scientific import Scientific  #56 (line in Coconut source)
+from prelude.Data.Scientific import toRealFloat  #56 (line in Coconut source)
 
 
-Result = IResult  #60 (line in Coconut source)
+Result = IResult  #61 (line in Coconut source)
 
 
 # Characters:
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def satisfy(pred: _coconut.typing.Callable[[str], bool]) -> Parser[str]:  #66 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def satisfy(pred: _coconut.typing.Callable[[str], bool]) -> Parser[str]:  #67 (line in Coconut source)
     """
     satisfy :: (Char -> Bool) -> Parser Char
-    """  #69 (line in Coconut source)
-    return _coconut_tail_call_of(_element)(pred, "satisfy", chr)  #70 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return _coconut_tail_call_of(_element)(pred, "satisfy", chr)  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfy)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfy)  #67 (line in Coconut source)
 
 
-@_coconut_tco  #73 (line in Coconut source)
-def char(c: str) -> Parser[str]:  #73 (line in Coconut source)
+@_coconut_tco  #74 (line in Coconut source)
+def char(c: str) -> Parser[str]:  #74 (line in Coconut source)
     """
     char :: Char -> Parser Char
-    """  #76 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U3f_U3e))(satisfy((_coconut_complex_partial(_coconut.operator.eq, {1: c}, 2, ()))), c)  #77 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U3f_U3e))(satisfy((_coconut_complex_partial(_coconut.operator.eq, {1: c}, 2, ()))), c)  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(char)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(char)  #74 (line in Coconut source)
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def notChar(c: str) -> Parser[str]:  #80 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def notChar(c: str) -> Parser[str]:  #81 (line in Coconut source)
     """
     notChar :: Char -> Parser Char
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U3f_U3e))(satisfy((_coconut_complex_partial(_coconut.operator.ne, {1: c}, 2, ()))), "not " + c)  #84 (line in Coconut source)
+    """  #84 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U3f_U3e))(satisfy((_coconut_complex_partial(_coconut.operator.ne, {1: c}, 2, ()))), "not " + c)  #85 (line in Coconut source)
 
 
 #: anyChar :: Parser Char
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(notChar)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(notChar)  #81 (line in Coconut source)
 
 
-anyChar: Parser[str] = satisfy(const(True))  #88 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #88 (line in Coconut source)
+anyChar: Parser[str] = satisfy(const(True))  #89 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #89 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
-def char8(c: str) -> Parser[int]:  #91 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def char8(c: str) -> Parser[int]:  #92 (line in Coconut source)
     """
     char8 :: Char -> Parser Word8
     -- char, giving a Word8
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(char(c).__fmap__)(ord)  #96 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return _coconut_tail_call_of(char(c).__fmap__)(ord)  #97 (line in Coconut source)
 
 
 #: digit :: Parser Char
 #: -- one of 0 to 9
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(char8)  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(char8)  #92 (line in Coconut source)
 
 
-digit: Parser[str] = (_coconut_op_U3c_U3f_U3e)(satisfy(isDigit), "digit")  #101 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #101 (line in Coconut source)
+digit: Parser[str] = (_coconut_op_U3c_U3f_U3e)(satisfy(isDigit), "digit")  #102 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #102 (line in Coconut source)
 
 
 #: peekChar :: Parser (Maybe Char)
 #: -- the next character, or Nothing at the end, without reading it
-peekChar: Parser[Maybe[str]] = _reader(_coconut_partial(_peek, chr))  #106 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #106 (line in Coconut source)
+peekChar: Parser[Maybe[str]] = _reader(_coconut_partial(_peek, chr))  #107 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #107 (line in Coconut source)
 
 #: peekChar' :: Parser Char
 #: -- the next character, without reading it; fails at the end
-peekChar_: Parser[str] = _reader(_coconut_partial(_peek_now, chr))  #110 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #110 (line in Coconut source)
+peekChar_: Parser[str] = _reader(_coconut_partial(_peek_now, chr))  #111 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #111 (line in Coconut source)
 
 
-def inClass(spec: str) -> _coconut.typing.Callable[[str], bool]:  #113 (line in Coconut source)
+def inClass(spec: str) -> _coconut.typing.Callable[[str], bool]:  #114 (line in Coconut source)
     """
     inClass :: String -> Char -> Bool
     -- whether a character is one of those in spec, which can have ranges:
     --  inClass("a-zA-Z_"). (To include a -, put it first or last.)
-    """  #118 (line in Coconut source)
-    members = _class_members(spec)  #119 (line in Coconut source)
-    return lambda c: c in members  #120 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    members = _class_members(spec)  #120 (line in Coconut source)
+    return lambda c: c in members  #121 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inClass)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inClass)  #114 (line in Coconut source)
 
 
-def notInClass(spec: str) -> _coconut.typing.Callable[[str], bool]:  #123 (line in Coconut source)
+def notInClass(spec: str) -> _coconut.typing.Callable[[str], bool]:  #124 (line in Coconut source)
     """
     notInClass :: String -> Char -> Bool
-    """  #126 (line in Coconut source)
-    members = _class_members(spec)  #127 (line in Coconut source)
-    return lambda c: c not in members  #128 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    members = _class_members(spec)  #128 (line in Coconut source)
+    return lambda c: c not in members  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(notInClass)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(notInClass)  #124 (line in Coconut source)
 
 
-def isAlpha_ascii(c: str) -> bool:  #131 (line in Coconut source)
+def isAlpha_ascii(c: str) -> bool:  #132 (line in Coconut source)
     """
     isAlpha_ascii :: Char -> Bool
-    """  #134 (line in Coconut source)
-    return "a" <= c <= "z" or "A" <= c <= "Z"  #135 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return "a" <= c <= "z" or "A" <= c <= "Z"  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlpha_ascii)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlpha_ascii)  #132 (line in Coconut source)
 
 
-_not_letters = _class_members("\xa7\xa9\xab-\xb3\xb6\xb7\xb9\xbb\xbf\xd7\xf7")  #138 (line in Coconut source)
+_not_letters = _class_members("\xa7\xa9\xab-\xb3\xb6\xb7\xb9\xbb\xbf\xd7\xf7")  #139 (line in Coconut source)
 
 
-def isAlpha_iso8859_15(c: str) -> bool:  #141 (line in Coconut source)
+def isAlpha_iso8859_15(c: str) -> bool:  #142 (line in Coconut source)
     """
     isAlpha_iso8859_15 :: Char -> Bool
-    """  #144 (line in Coconut source)
-    return isAlpha_ascii(c) or c >= "\xa6" and c not in _not_letters  #145 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    return isAlpha_ascii(c) or c >= "\xa6" and c not in _not_letters  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlpha_iso8859_15)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlpha_iso8859_15)  #142 (line in Coconut source)
 
 
-def isSpace(c: str) -> bool:  #148 (line in Coconut source)
+def isSpace(c: str) -> bool:  #149 (line in Coconut source)
     """
     isSpace :: Char -> Bool
     -- (only the ASCII ones)
-    """  #152 (line in Coconut source)
-    return c == " " or "\t" <= c <= "\r"  #153 (line in Coconut source)
+    """  #153 (line in Coconut source)
+    return c == " " or "\t" <= c <= "\r"  #154 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSpace)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSpace)  #149 (line in Coconut source)
 
 
-def isDigit_w8(w: int) -> bool:  #156 (line in Coconut source)
+def isDigit_w8(w: int) -> bool:  #157 (line in Coconut source)
     """
     isDigit_w8 :: Word8 -> Bool
-    """  #159 (line in Coconut source)
-    return 48 <= w <= 57  #160 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return 48 <= w <= 57  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isDigit_w8)  #156 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isDigit_w8)  #157 (line in Coconut source)
 
 
-def isSpace_w8(w: int) -> bool:  #163 (line in Coconut source)
+def isSpace_w8(w: int) -> bool:  #164 (line in Coconut source)
     """
     isSpace_w8 :: Word8 -> Bool
-    """  #166 (line in Coconut source)
-    return w == 32 or 9 <= w <= 13  #167 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return w == 32 or 9 <= w <= 13  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSpace_w8)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSpace_w8)  #164 (line in Coconut source)
 
 
-def isEndOfLine(w: int) -> bool:  #170 (line in Coconut source)
+def isEndOfLine(w: int) -> bool:  #171 (line in Coconut source)
     """
     isEndOfLine :: Word8 -> Bool
-    """  #173 (line in Coconut source)
-    return w in b"\r\n"  #174 (line in Coconut source)
+    """  #174 (line in Coconut source)
+    return w in b"\r\n"  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEndOfLine)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEndOfLine)  #171 (line in Coconut source)
 
 
-def isHorizontalSpace(w: int) -> bool:  #177 (line in Coconut source)
+def isHorizontalSpace(w: int) -> bool:  #178 (line in Coconut source)
     """
     isHorizontalSpace :: Word8 -> Bool
-    """  #180 (line in Coconut source)
-    return w in b" \t"  #181 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    return w in b" \t"  #182 (line in Coconut source)
 
 
 #: letter_ascii :: Parser Char
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isHorizontalSpace)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isHorizontalSpace)  #178 (line in Coconut source)
 
 
-letter_ascii: Parser[str] = (_coconut_op_U3c_U3f_U3e)(satisfy(isAlpha_ascii), "letter_ascii")  #185 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #185 (line in Coconut source)
+letter_ascii: Parser[str] = (_coconut_op_U3c_U3f_U3e)(satisfy(isAlpha_ascii), "letter_ascii")  #186 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #186 (line in Coconut source)
 #: letter_iso8859_15 :: Parser Char
-letter_iso8859_15: Parser[str] = (_coconut_op_U3c_U3f_U3e)(satisfy(isAlpha_iso8859_15), "letter_iso8859_15")  #187 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #187 (line in Coconut source)
+letter_iso8859_15: Parser[str] = (_coconut_op_U3c_U3f_U3e)(satisfy(isAlpha_iso8859_15), "letter_iso8859_15")  #188 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #188 (line in Coconut source)
 #: space :: Parser Char
-space: Parser[str] = (_coconut_op_U3c_U3f_U3e)(satisfy(isSpace), "space")  #189 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #189 (line in Coconut source)
+space: Parser[str] = (_coconut_op_U3c_U3f_U3e)(satisfy(isSpace), "space")  #190 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #190 (line in Coconut source)
 
 
 # ByteStrings:
 
 
-@_coconut_tco  #195 (line in Coconut source)
-def stringCI(s: bytes) -> Parser[bytes]:  #195 (line in Coconut source)
+@_coconut_tco  #196 (line in Coconut source)
+def stringCI(s: bytes) -> Parser[bytes]:  #196 (line in Coconut source)
     """
     stringCI :: ByteString -> Parser ByteString
     -- s, regardless of the case of any ASCII letters; gives the text as it
     --  was in the input
-    """  #200 (line in Coconut source)
-    return _coconut_tail_call_of(_reader)(_coconut_partial(_lowered, s.lower()))  #201 (line in Coconut source)
+    """  #201 (line in Coconut source)
+    return _coconut_tail_call_of(_reader)(_coconut_partial(_lowered, s.lower()))  #202 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stringCI)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stringCI)  #196 (line in Coconut source)
 
 
-@_coconut_tco  #204 (line in Coconut source)
-def _lowered(target: bytes, buf: bytes, start: int, done: bool) -> T.Any:  #204 (line in Coconut source)
-    found = buf[start:start + len(target)]  #205 (line in Coconut source)
-    if found.lower() == target:  #206 (line in Coconut source)
-        return _coconut_tail_call_of(Right)((found, start + len(target)))  #207 (line in Coconut source)
-    more = len(found) < len(target) and target.startswith(found.lower())  #208 (line in Coconut source)
-    if more:  #209 (line in Coconut source)
-        return _coconut_partial(_lowered, target)  #209 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("string")  #209 (line in Coconut source)
+@_coconut_tco  #205 (line in Coconut source)
+def _lowered(target: bytes, buf: bytes, start: int, done: bool) -> T.Any:  #205 (line in Coconut source)
+    found = buf[start:start + len(target)]  #206 (line in Coconut source)
+    if found.lower() == target:  #207 (line in Coconut source)
+        return _coconut_tail_call_of(Right)((found, start + len(target)))  #208 (line in Coconut source)
+    more = len(found) < len(target) and target.startswith(found.lower())  #209 (line in Coconut source)
+    if more:  #210 (line in Coconut source)
+        return _coconut_partial(_lowered, target)  #210 (line in Coconut source)
+    return _coconut_tail_call_of(Left)("string")  #210 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lowered)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lowered)  #205 (line in Coconut source)
 
 
-@_coconut_tco  #212 (line in Coconut source)
-def takeWhile(pred: _coconut.typing.Callable[[str], bool]) -> Parser[bytes]:  #212 (line in Coconut source)
+@_coconut_tco  #213 (line in Coconut source)
+def takeWhile(pred: _coconut.typing.Callable[[str], bool]) -> Parser[bytes]:  #213 (line in Coconut source)
     """
     takeWhile :: (Char -> Bool) -> Parser ByteString
     -- the longest run of characters that pred holds for, which can be empty
     --  (so many(takeWhile(...)) never ends)
-    """  #217 (line in Coconut source)
-    return _coconut_tail_call_of(_take_while)(_coconut_base_compose(chr, (pred, 0, False)))  #218 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return _coconut_tail_call_of(_take_while)(_coconut_base_compose(chr, (pred, 0, False)))  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile)  #213 (line in Coconut source)
 
 
-@_coconut_tco  #221 (line in Coconut source)
-def takeWhile1(pred: _coconut.typing.Callable[[str], bool]) -> Parser[bytes]:  #221 (line in Coconut source)
+@_coconut_tco  #222 (line in Coconut source)
+def takeWhile1(pred: _coconut.typing.Callable[[str], bool]) -> Parser[bytes]:  #222 (line in Coconut source)
     """
     takeWhile1 :: (Char -> Bool) -> Parser ByteString
     -- takeWhile, but fails if there isn't at least one
-    """  #225 (line in Coconut source)
-    return _coconut_tail_call_of(_take_while1)(_coconut_base_compose(chr, (pred, 0, False)))  #226 (line in Coconut source)
+    """  #226 (line in Coconut source)
+    return _coconut_tail_call_of(_take_while1)(_coconut_base_compose(chr, (pred, 0, False)))  #227 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile1)  #221 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile1)  #222 (line in Coconut source)
 
 
-@_coconut_tco  #229 (line in Coconut source)
-def takeTill(pred: _coconut.typing.Callable[[str], bool]) -> Parser[bytes]:  #229 (line in Coconut source)
+@_coconut_tco  #230 (line in Coconut source)
+def takeTill(pred: _coconut.typing.Callable[[str], bool]) -> Parser[bytes]:  #230 (line in Coconut source)
     """
     takeTill :: (Char -> Bool) -> Parser ByteString
     -- everything before the first character that pred holds for
-    """  #233 (line in Coconut source)
-    return _coconut_tail_call_of(_take_while)(_coconut_base_compose(chr, (pred, 0, False), ((_coconut.operator.not_), 0, False)))  #234 (line in Coconut source)
+    """  #234 (line in Coconut source)
+    return _coconut_tail_call_of(_take_while)(_coconut_base_compose(chr, (pred, 0, False), ((_coconut.operator.not_), 0, False)))  #235 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeTill)  #229 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeTill)  #230 (line in Coconut source)
 
 
-@_coconut_tco  #237 (line in Coconut source)
-def skipWhile(pred: _coconut.typing.Callable[[str], bool]) -> Parser[Unit]:  #237 (line in Coconut source)
+@_coconut_tco  #238 (line in Coconut source)
+def skipWhile(pred: _coconut.typing.Callable[[str], bool]) -> Parser[Unit]:  #238 (line in Coconut source)
     """
     skipWhile :: (Char -> Bool) -> Parser ()
-    """  #240 (line in Coconut source)
-    return _coconut_tail_call_of(_take_while(_coconut_base_compose(chr, (pred, 0, False))).__fmap__)(const(()))  #241 (line in Coconut source)
+    """  #241 (line in Coconut source)
+    return _coconut_tail_call_of(_take_while(_coconut_base_compose(chr, (pred, 0, False))).__fmap__)(const(()))  #242 (line in Coconut source)
 
 
 #: skipSpace :: Parser ()
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipWhile)  #237 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipWhile)  #238 (line in Coconut source)
 
 
-skipSpace: Parser[Unit] = skipWhile(isSpace)  #245 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #245 (line in Coconut source)
+skipSpace: Parser[Unit] = skipWhile(isSpace)  #246 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #246 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #248 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #249 (line in Coconut source)
 
-@_coconut_tco  #252 (line in Coconut source)
-def scan(state: _coconut_typevar_S_0, func: _coconut.typing.Callable[[_coconut_typevar_S_0, str], Maybe[_coconut_typevar_S_0]]) -> Parser[bytes]:  #248 (line in Coconut source)
+@_coconut_tco  #253 (line in Coconut source)
+def scan(state: _coconut_typevar_S_0, func: _coconut.typing.Callable[[_coconut_typevar_S_0, str], Maybe[_coconut_typevar_S_0]]) -> Parser[bytes]:  #249 (line in Coconut source)
     """
     scan :: s -> (s -> Char -> Maybe s) -> Parser ByteString
     -- characters for as long as func gives a new state for them
-    """  #252 (line in Coconut source)
-    return _coconut_tail_call_of(_scanner(state, lambda s, w: func(s, chr(w))).__fmap__)(_coconut.operator.itemgetter((0)))  #253 (line in Coconut source)
+    """  #253 (line in Coconut source)
+    return _coconut_tail_call_of(_scanner(state, lambda s, w: func(s, chr(w))).__fmap__)(_coconut.operator.itemgetter((0)))  #254 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scan)  #248 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scan)  #249 (line in Coconut source)
 
 
-_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #256 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #257 (line in Coconut source)
 
-@_coconut_tco  #260 (line in Coconut source)
-def runScanner(state: _coconut_typevar_S_1, func: _coconut.typing.Callable[[_coconut_typevar_S_1, str], Maybe[_coconut_typevar_S_1]]) -> Parser[(_coconut.typing.Tuple[bytes, _coconut_typevar_S_1])]:  #256 (line in Coconut source)
+@_coconut_tco  #261 (line in Coconut source)
+def runScanner(state: _coconut_typevar_S_1, func: _coconut.typing.Callable[[_coconut_typevar_S_1, str], Maybe[_coconut_typevar_S_1]]) -> Parser[(_coconut.typing.Tuple[bytes, _coconut_typevar_S_1])]:  #257 (line in Coconut source)
     """
     runScanner :: s -> (s -> Char -> Maybe s) -> Parser (ByteString, s)
     -- scan, with the last state
-    """  #260 (line in Coconut source)
-    return _coconut_tail_call_of(_scanner)(state, lambda s, w: func(s, chr(w)))  #261 (line in Coconut source)
+    """  #261 (line in Coconut source)
+    return _coconut_tail_call_of(_scanner)(state, lambda s, w: func(s, chr(w)))  #262 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runScanner)  #256 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runScanner)  #257 (line in Coconut source)
 
 
-@_coconut_tco  #264 (line in Coconut source)
-def _coconut_op_U2e_U2a_U3e(s: bytes, p: Parser[T.Any]) -> Parser[T.Any]:  #264 (line in Coconut source)
+@_coconut_tco  #265 (line in Coconut source)
+def _coconut_op_U2e_U2a_U3e(s: bytes, p: Parser[T.Any]) -> Parser[T.Any]:  #265 (line in Coconut source)
     """
     (.*>) :: ByteString -> Parser a -> Parser a
     -- p after s
-    """  #268 (line in Coconut source)
-    return _coconut_tail_call_of(asParser)((seqAr)(string(s), p))  #269 (line in Coconut source)
+    """  #269 (line in Coconut source)
+    return _coconut_tail_call_of(asParser)((seqAr)(string(s), p))  #270 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U2a_U3e)  #264 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U2a_U3e)  #265 (line in Coconut source)
 
 
-@_coconut_tco  #272 (line in Coconut source)
-def _coconut_op_U3c_U2a_U2e(p: Parser[T.Any], s: bytes) -> Parser[T.Any]:  #272 (line in Coconut source)
+@_coconut_tco  #273 (line in Coconut source)
+def _coconut_op_U3c_U2a_U2e(p: Parser[T.Any], s: bytes) -> Parser[T.Any]:  #273 (line in Coconut source)
     """
     (<*.) :: Parser a -> ByteString -> Parser a
     -- p before s
-    """  #276 (line in Coconut source)
-    return _coconut_tail_call_of(asParser)((seqAl)(p, string(s)))  #277 (line in Coconut source)
+    """  #277 (line in Coconut source)
+    return _coconut_tail_call_of(asParser)((seqAl)(p, string(s)))  #278 (line in Coconut source)
 
 
 #: endOfLine :: Parser ()
 #: -- "\n" or "\r\n"
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2a_U2e)  #272 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U2a_U2e)  #273 (line in Coconut source)
 
 
-endOfLine: Parser[Unit] = string(b"\n").__alt__(string(b"\r\n")).__fmap__(const(()))  #282 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #282 (line in Coconut source)
+endOfLine: Parser[Unit] = string(b"\n").__alt__(string(b"\r\n")).__fmap__(const(()))  #283 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #283 (line in Coconut source)
 
 
 # Numbers:
 
 
 #: data Number = I Integer | D Double
-if TYPE_CHECKING:  #289 (line in Coconut source)
-    Number = _coconut.TypeAliasType("Number", '_coconut.typing.Union[int, float]')  # type: _coconut.typing.TypeAlias  #289 (line in Coconut source)
-else:  #289 (line in Coconut source)
-    Number = _coconut_type_alias('Number', '_coconut.typing.Union[int, float]', _coconut.globals())  #289 (line in Coconut source)
+if TYPE_CHECKING:  #290 (line in Coconut source)
+    Number = _coconut.TypeAliasType("Number", '_coconut.typing.Union[int, float]')  # type: _coconut.typing.TypeAlias  #290 (line in Coconut source)
+else:  #290 (line in Coconut source)
+    Number = _coconut_type_alias('Number', '_coconut.typing.Union[int, float]', _coconut.globals())  #290 (line in Coconut source)
 
 
 
 #: decimal :: Integral a => Parser a
 #: -- an integer without a sign
-decimal: Parser[int] = takeWhile1(isDigit).__fmap__(int)  #294 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #294 (line in Coconut source)
+decimal: Parser[int] = takeWhile1(isDigit).__fmap__(int)  #295 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #295 (line in Coconut source)
 
 #: hexadecimal :: (Integral a, Bits a) => Parser a
 #: -- a hexadecimal integer, without a 0x
-hexadecimal: Parser[int] = takeWhile1(isHexDigit).__fmap__(_coconut_complex_partial(int, {1: 16}, 2, ()))  #298 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #298 (line in Coconut source)
+hexadecimal: Parser[int] = takeWhile1(isHexDigit).__fmap__(_coconut_complex_partial(int, {1: 16}, 2, ()))  #299 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #299 (line in Coconut source)
 
 
-_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #301 (line in Coconut source)
+_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #302 (line in Coconut source)
 
-@_coconut_tco  #305 (line in Coconut source)
-def signed(p: Parser[_coconut_typevar_N_0]) -> Parser[_coconut_typevar_N_0]:  #301 (line in Coconut source)
+@_coconut_tco  #306 (line in Coconut source)
+def signed(p: Parser[_coconut_typevar_N_0]) -> Parser[_coconut_typevar_N_0]:  #302 (line in Coconut source)
     """
     signed :: Num a => Parser a -> Parser a
     -- a number that might have a sign before it
-    """  #305 (line in Coconut source)
-    return _coconut_tail_call_of(_signed)(char("-"), char("+"), p)  #306 (line in Coconut source)
+    """  #306 (line in Coconut source)
+    return _coconut_tail_call_of(_signed)(char("-"), char("+"), p)  #307 (line in Coconut source)
 
 
 #: scientific :: Parser Scientific
 #: -- a number that might have a sign, a decimal point, and an exponent
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #301 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #302 (line in Coconut source)
 
 
-scientific: Parser[Scientific] = _number_parser(_unsigned_bytes, chr)  #311 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #311 (line in Coconut source)
+scientific: Parser[Scientific] = _number_parser(_unsigned_bytes, chr)  #312 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #312 (line in Coconut source)
 
 #: double :: Parser Double
 #: -- the float nearest to scientific's result (there's no syntax for NaN or
 #: --  infinity)
-double: Parser[float] = scientific.__fmap__(toRealFloat)  #316 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #316 (line in Coconut source)
+double: Parser[float] = scientific.__fmap__(toRealFloat)  #317 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #317 (line in Coconut source)
 
 #: rational :: Fractional a => Parser a
 #: -- scientific's result as a Rational. Don't use it on input from someone
 #: --  else: 1e1000000000 takes up a lot of memory.
-rational: Parser[_Fraction] = scientific.__fmap__(_Fraction)  #321 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #321 (line in Coconut source)
+rational: Parser[_Fraction] = scientific.__fmap__(_Fraction)  #322 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #322 (line in Coconut source)
 
 #: number :: Parser Number
 #: -- an int, or a float if it has digits after the decimal point; what
 #: --  rational says about large exponents is true of this one as well
-number: Parser[Number] = scientific.__fmap__(_int_or_float)  #326 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #326 (line in Coconut source)
+number: Parser[Number] = scientific.__fmap__(_int_or_float)  #327 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #327 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U3c_U3f_U3e",  #329 (line in Coconut source)
-    "IResult",  #331 (line in Coconut source)
-    "Fail",  #332 (line in Coconut source)
-    "Partial",  #333 (line in Coconut source)
-    "Done",  #334 (line in Coconut source)
-    "compareResults",  #335 (line in Coconut source)
-    "eitherResult",  #336 (line in Coconut source)
-    "match_",  #337 (line in Coconut source)
-    "lazy",  #338 (line in Coconut source)
-    "maybeResult",  #339 (line in Coconut source)
-    "parse",  #340 (line in Coconut source)
-    "parseOnly",  #341 (line in Coconut source)
-    "parseTest",  #342 (line in Coconut source)
-    "parseWith",  #343 (line in Coconut source)
-    "string",  #344 (line in Coconut source)
-    "take",  #345 (line in Coconut source)
-    "Parser",  #346 (line in Coconut source)
-    "atEnd",  #347 (line in Coconut source)
-    "endOfInput",  #348 (line in Coconut source)
-    "feed",  #349 (line in Coconut source)
-    "try_",  #350 (line in Coconut source)
-    "choice",  #351 (line in Coconut source)
-    "option",  #352 (line in Coconut source)
-    "many_",  #353 (line in Coconut source)
-    "many1",  #354 (line in Coconut source)
-    "many1_",  #355 (line in Coconut source)
-    "count",  #356 (line in Coconut source)
-    "manyTill",  #357 (line in Coconut source)
-    "manyTill_",  #358 (line in Coconut source)
-    "sepBy",  #359 (line in Coconut source)
-    "sepBy_",  #360 (line in Coconut source)
-    "sepBy1",  #361 (line in Coconut source)
-    "sepBy1_",  #362 (line in Coconut source)
-    "skipMany",  #363 (line in Coconut source)
-    "skipMany1",  #364 (line in Coconut source)
-    "eitherP",  #365 (line in Coconut source)
-    "Result",  #366 (line in Coconut source)
-    "satisfy",  #367 (line in Coconut source)
-    "char",  #368 (line in Coconut source)
-    "notChar",  #369 (line in Coconut source)
-    "anyChar",  #370 (line in Coconut source)
-    "char8",  #371 (line in Coconut source)
-    "digit",  #372 (line in Coconut source)
-    "peekChar",  #373 (line in Coconut source)
-    "peekChar_",  #374 (line in Coconut source)
-    "inClass",  #375 (line in Coconut source)
-    "notInClass",  #376 (line in Coconut source)
-    "isAlpha_ascii",  #377 (line in Coconut source)
-    "isAlpha_iso8859_15",  #378 (line in Coconut source)
-    "isSpace",  #379 (line in Coconut source)
-    "isDigit_w8",  #380 (line in Coconut source)
-    "isSpace_w8",  #381 (line in Coconut source)
-    "isEndOfLine",  #382 (line in Coconut source)
-    "isHorizontalSpace",  #383 (line in Coconut source)
-    "letter_ascii",  #384 (line in Coconut source)
-    "letter_iso8859_15",  #385 (line in Coconut source)
-    "space",  #386 (line in Coconut source)
-    "stringCI",  #387 (line in Coconut source)
-    "takeWhile",  #388 (line in Coconut source)
-    "takeWhile1",  #389 (line in Coconut source)
-    "takeByteString",  #390 (line in Coconut source)
-    "takeLazyByteString",  #391 (line in Coconut source)
-    "takeTill",  #392 (line in Coconut source)
-    "skipWhile",  #393 (line in Coconut source)
-    "skipSpace",  #394 (line in Coconut source)
-    "scan",  #395 (line in Coconut source)
-    "runScanner",  #396 (line in Coconut source)
-    "endOfLine",  #397 (line in Coconut source)
-    "decimal",  #398 (line in Coconut source)
-    "hexadecimal",  #399 (line in Coconut source)
-    "signed",  #400 (line in Coconut source)
-    "scientific",  #401 (line in Coconut source)
-    "double",  #402 (line in Coconut source)
-    "rational",  #403 (line in Coconut source)
-    "Number",  #404 (line in Coconut source)
-    "number", "_coconut_op_U2e_U2a_U3e", "_coconut_op_U3c_U2a_U2e"]  #405 (line in Coconut source)
+__all__ = ["_coconut_op_U3c_U3f_U3e",  #330 (line in Coconut source)
+    "IResult",  #332 (line in Coconut source)
+    "Fail",  #333 (line in Coconut source)
+    "Partial",  #334 (line in Coconut source)
+    "Done",  #335 (line in Coconut source)
+    "compareResults",  #336 (line in Coconut source)
+    "eitherResult",  #337 (line in Coconut source)
+    "match_",  #338 (line in Coconut source)
+    "lazy",  #339 (line in Coconut source)
+    "maybeResult",  #340 (line in Coconut source)
+    "parse",  #341 (line in Coconut source)
+    "parseOnly",  #342 (line in Coconut source)
+    "parseTest",  #343 (line in Coconut source)
+    "parseWith",  #344 (line in Coconut source)
+    "string",  #345 (line in Coconut source)
+    "take",  #346 (line in Coconut source)
+    "Parser",  #347 (line in Coconut source)
+    "atEnd",  #348 (line in Coconut source)
+    "endOfInput",  #349 (line in Coconut source)
+    "feed",  #350 (line in Coconut source)
+    "try_",  #351 (line in Coconut source)
+    "choice",  #352 (line in Coconut source)
+    "option",  #353 (line in Coconut source)
+    "many_",  #354 (line in Coconut source)
+    "many1",  #355 (line in Coconut source)
+    "many1_",  #356 (line in Coconut source)
+    "count",  #357 (line in Coconut source)
+    "manyTill",  #358 (line in Coconut source)
+    "manyTill_",  #359 (line in Coconut source)
+    "sepBy",  #360 (line in Coconut source)
+    "sepBy_",  #361 (line in Coconut source)
+    "sepBy1",  #362 (line in Coconut source)
+    "sepBy1_",  #363 (line in Coconut source)
+    "skipMany",  #364 (line in Coconut source)
+    "skipMany1",  #365 (line in Coconut source)
+    "eitherP",  #366 (line in Coconut source)
+    "Result",  #367 (line in Coconut source)
+    "satisfy",  #368 (line in Coconut source)
+    "char",  #369 (line in Coconut source)
+    "notChar",  #370 (line in Coconut source)
+    "anyChar",  #371 (line in Coconut source)
+    "char8",  #372 (line in Coconut source)
+    "digit",  #373 (line in Coconut source)
+    "peekChar",  #374 (line in Coconut source)
+    "peekChar_",  #375 (line in Coconut source)
+    "inClass",  #376 (line in Coconut source)
+    "notInClass",  #377 (line in Coconut source)
+    "isAlpha_ascii",  #378 (line in Coconut source)
+    "isAlpha_iso8859_15",  #379 (line in Coconut source)
+    "isSpace",  #380 (line in Coconut source)
+    "isDigit_w8",  #381 (line in Coconut source)
+    "isSpace_w8",  #382 (line in Coconut source)
+    "isEndOfLine",  #383 (line in Coconut source)
+    "isHorizontalSpace",  #384 (line in Coconut source)
+    "letter_ascii",  #385 (line in Coconut source)
+    "letter_iso8859_15",  #386 (line in Coconut source)
+    "space",  #387 (line in Coconut source)
+    "stringCI",  #388 (line in Coconut source)
+    "takeWhile",  #389 (line in Coconut source)
+    "takeWhile1",  #390 (line in Coconut source)
+    "takeByteString",  #391 (line in Coconut source)
+    "takeLazyByteString",  #392 (line in Coconut source)
+    "takeTill",  #393 (line in Coconut source)
+    "skipWhile",  #394 (line in Coconut source)
+    "skipSpace",  #395 (line in Coconut source)
+    "scan",  #396 (line in Coconut source)
+    "runScanner",  #397 (line in Coconut source)
+    "endOfLine",  #398 (line in Coconut source)
+    "decimal",  #399 (line in Coconut source)
+    "hexadecimal",  #400 (line in Coconut source)
+    "signed",  #401 (line in Coconut source)
+    "scientific",  #402 (line in Coconut source)
+    "double",  #403 (line in Coconut source)
+    "rational",  #404 (line in Coconut source)
+    "Number",  #405 (line in Coconut source)
+    "number", "_coconut_op_U2e_U2a_U3e", "_coconut_op_U3c_U2a_U2e"]  #406 (line in Coconut source)

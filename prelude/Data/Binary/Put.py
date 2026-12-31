@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb657ad73
+# __coconut_hash__ = 0x62fd7878
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Data/Binary/Put.coco by the Coconut compiler; edit that file rather than this one.
@@ -16,7 +16,7 @@ which is a Writer of a ByteString Builder.
         await putWord16be(len(payload))
         return putByteString(payload)
 
-    runPut(packet(1, b"abc")) == b"\x01\x00\x03abc"
+    runPut(packet(1, b"abc")) == b"\\x01\\x00\\x03abc"
 """
 
 # Coconut Header: -------------------------------------------------------------

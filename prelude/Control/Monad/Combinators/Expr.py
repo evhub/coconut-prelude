@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdbbee521
+# __coconut_hash__ = 0x52e19928
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../../prelude-source/Control/Monad/Combinators/Expr.coco by the Coconut compiler; edit that file rather than this one.
@@ -17,6 +17,7 @@ parser gives the function to apply:
     from prelude.Text.Megaparsec import *
     from prelude.Text.Megaparsec.Char import space
     import prelude.Text.Megaparsec.Char.Lexer as L
+    from prelude import operator <|>
 
     symbol = L.symbol$(space)
     number = L.lexeme(space, L.decimal)
@@ -118,23 +119,23 @@ if not TYPE_CHECKING:
 
 
 
-if TYPE_CHECKING:  #31 (line in Coconut source)
-    import typing as T  #31 (line in Coconut source)
-else:  #31 (line in Coconut source)
-    try:  #31 (line in Coconut source)
-        T = _coconut.typing  #31 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #31 (line in Coconut source)
-        raise _coconut.missing_package(_coconut_imp_err)  #31 (line in Coconut source)
+if TYPE_CHECKING:  #32 (line in Coconut source)
+    import typing as T  #32 (line in Coconut source)
+else:  #32 (line in Coconut source)
+    try:  #32 (line in Coconut source)
+        T = _coconut.typing  #32 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #32 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #32 (line in Coconut source)
 
-from prelude.base.classes import fmap  #33 (line in Coconut source)
-from prelude.base.classes import pure  #33 (line in Coconut source)
-from prelude.base.classes import bind  #33 (line in Coconut source)
-from prelude.base.classes import alt  #33 (line in Coconut source)
-from prelude.Control.Monad.Combinators import choice  #34 (line in Coconut source)
-from prelude.Control.Monad.Combinators import option  #34 (line in Coconut source)
+from prelude.base.classes import fmap  #34 (line in Coconut source)
+from prelude.base.classes import pure  #34 (line in Coconut source)
+from prelude.base.classes import bind  #34 (line in Coconut source)
+from prelude.base.classes import alt  #34 (line in Coconut source)
+from prelude.Control.Monad.Combinators import choice  #35 (line in Coconut source)
+from prelude.Control.Monad.Combinators import option  #35 (line in Coconut source)
 
 
-class _coconut_union_Operator(_coconut.union_base):  #37 (line in Coconut source)
+class _coconut_union_Operator(_coconut.union_base):  #38 (line in Coconut source)
     """
     data Operator m a = InfixN (m (a -> a -> a))            -- non-associative
                       | InfixL (m (a -> a -> a))            -- left-associative
@@ -144,37 +145,15 @@ class _coconut_union_Operator(_coconut.union_base):  #37 (line in Coconut source
                       | TernR (m (m (a -> a -> a -> a)))    -- right-associative ternary
     -- TernR's parser gives the parser of the second separator, as in
     --  TernR(symbol("?") |> fmap$(const(symbol(":") |> fmap$(const(If)))))
-    """  #47 (line in Coconut source)
-    __slots__ = ()  #37 (line in Coconut source)
-    if TYPE_CHECKING:  #37 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[InfixN], _coconut.typing.Type[InfixL], _coconut.typing.Type[InfixR], _coconut.typing.Type[Prefix], _coconut.typing.Type[Postfix], _coconut.typing.Type[TernR]], ...]]'  #37 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Operator]]'  #37 (line in Coconut source)
-    else:  #37 (line in Coconut source)
-        _coconut_union_variants = ('InfixN', 'InfixL', 'InfixR', 'Prefix', 'Postfix', 'TernR')  #37 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_union_Operator = _coconut.class_named(_coconut_py_str('Operator'))(_coconut_union_Operator)  #37 (line in Coconut source)
-class InfixN(_coconut_union_Operator, _coconut.NamedTuple("InfixN", [("op", 'T.Any')]), _coconut.union_variant):  #48 (line in Coconut source)
-    __slots__ = ()  #48 (line in Coconut source)
-    _coconut_is_data = True  #48 (line in Coconut source)
-    __match_args__ = ('op',)  #48 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #48 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #48 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #48 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #48 (line in Coconut source)
-    def __eq__(self, other):  #48 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #48 (line in Coconut source)
-    def __hash__(self):  #48 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #48 (line in Coconut source)
-    if not TYPE_CHECKING:  #48 (line in Coconut source)
-        op: T.Any  #48 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #48 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #48 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #48 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #48 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (op,) = _coconut.data_field_getters(1)  #48 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('op',))  #48 (line in Coconut source)
-class InfixL(_coconut_union_Operator, _coconut.NamedTuple("InfixL", [("op", 'T.Any')]), _coconut.union_variant):  #49 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    __slots__ = ()  #38 (line in Coconut source)
+    if TYPE_CHECKING:  #38 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[InfixN], _coconut.typing.Type[InfixL], _coconut.typing.Type[InfixR], _coconut.typing.Type[Prefix], _coconut.typing.Type[Postfix], _coconut.typing.Type[TernR]], ...]]'  #38 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Operator]]'  #38 (line in Coconut source)
+    else:  #38 (line in Coconut source)
+        _coconut_union_variants = ('InfixN', 'InfixL', 'InfixR', 'Prefix', 'Postfix', 'TernR')  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_Operator = _coconut.class_named(_coconut_py_str('Operator'))(_coconut_union_Operator)  #38 (line in Coconut source)
+class InfixN(_coconut_union_Operator, _coconut.NamedTuple("InfixN", [("op", 'T.Any')]), _coconut.union_variant):  #49 (line in Coconut source)
     __slots__ = ()  #49 (line in Coconut source)
     _coconut_is_data = True  #49 (line in Coconut source)
     __match_args__ = ('op',)  #49 (line in Coconut source)
@@ -196,7 +175,7 @@ class InfixL(_coconut_union_Operator, _coconut.NamedTuple("InfixL", [("op", 'T.A
         if _coconut.namedtuple_fields_use_overrides: (op,) = _coconut.data_field_getters(1)  #49 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('op',))  #49 (line in Coconut source)
-class InfixR(_coconut_union_Operator, _coconut.NamedTuple("InfixR", [("op", 'T.Any')]), _coconut.union_variant):  #50 (line in Coconut source)
+class InfixL(_coconut_union_Operator, _coconut.NamedTuple("InfixL", [("op", 'T.Any')]), _coconut.union_variant):  #50 (line in Coconut source)
     __slots__ = ()  #50 (line in Coconut source)
     _coconut_is_data = True  #50 (line in Coconut source)
     __match_args__ = ('op',)  #50 (line in Coconut source)
@@ -218,7 +197,7 @@ class InfixR(_coconut_union_Operator, _coconut.NamedTuple("InfixR", [("op", 'T.A
         if _coconut.namedtuple_fields_use_overrides: (op,) = _coconut.data_field_getters(1)  #50 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('op',))  #50 (line in Coconut source)
-class Prefix(_coconut_union_Operator, _coconut.NamedTuple("Prefix", [("op", 'T.Any')]), _coconut.union_variant):  #51 (line in Coconut source)
+class InfixR(_coconut_union_Operator, _coconut.NamedTuple("InfixR", [("op", 'T.Any')]), _coconut.union_variant):  #51 (line in Coconut source)
     __slots__ = ()  #51 (line in Coconut source)
     _coconut_is_data = True  #51 (line in Coconut source)
     __match_args__ = ('op',)  #51 (line in Coconut source)
@@ -240,7 +219,7 @@ class Prefix(_coconut_union_Operator, _coconut.NamedTuple("Prefix", [("op", 'T.A
         if _coconut.namedtuple_fields_use_overrides: (op,) = _coconut.data_field_getters(1)  #51 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('op',))  #51 (line in Coconut source)
-class Postfix(_coconut_union_Operator, _coconut.NamedTuple("Postfix", [("op", 'T.Any')]), _coconut.union_variant):  #52 (line in Coconut source)
+class Prefix(_coconut_union_Operator, _coconut.NamedTuple("Prefix", [("op", 'T.Any')]), _coconut.union_variant):  #52 (line in Coconut source)
     __slots__ = ()  #52 (line in Coconut source)
     _coconut_is_data = True  #52 (line in Coconut source)
     __match_args__ = ('op',)  #52 (line in Coconut source)
@@ -262,7 +241,7 @@ class Postfix(_coconut_union_Operator, _coconut.NamedTuple("Postfix", [("op", 'T
         if _coconut.namedtuple_fields_use_overrides: (op,) = _coconut.data_field_getters(1)  #52 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #52 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('op',))  #52 (line in Coconut source)
-class TernR(_coconut_union_Operator, _coconut.NamedTuple("TernR", [("op", 'T.Any')]), _coconut.union_variant):  #53 (line in Coconut source)
+class Postfix(_coconut_union_Operator, _coconut.NamedTuple("Postfix", [("op", 'T.Any')]), _coconut.union_variant):  #53 (line in Coconut source)
     __slots__ = ()  #53 (line in Coconut source)
     _coconut_is_data = True  #53 (line in Coconut source)
     __match_args__ = ('op',)  #53 (line in Coconut source)
@@ -284,125 +263,147 @@ class TernR(_coconut_union_Operator, _coconut.NamedTuple("TernR", [("op", 'T.Any
         if _coconut.namedtuple_fields_use_overrides: (op,) = _coconut.data_field_getters(1)  #53 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #53 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('op',))  #53 (line in Coconut source)
+class TernR(_coconut_union_Operator, _coconut.NamedTuple("TernR", [("op", 'T.Any')]), _coconut.union_variant):  #54 (line in Coconut source)
+    __slots__ = ()  #54 (line in Coconut source)
+    _coconut_is_data = True  #54 (line in Coconut source)
+    __match_args__ = ('op',)  #54 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #54 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #54 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #54 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #54 (line in Coconut source)
+    def __eq__(self, other):  #54 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #54 (line in Coconut source)
+    def __hash__(self):  #54 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #54 (line in Coconut source)
+    if not TYPE_CHECKING:  #54 (line in Coconut source)
+        op: T.Any  #54 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #54 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #54 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #54 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #54 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #54 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (op,) = _coconut.data_field_getters(1)  #54 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #54 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('op',))  #54 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #37 (line in Coconut source)
-    Operator: _coconut.typing.TypeAlias = InfixN | InfixL | InfixR | Prefix | Postfix | TernR  #37 (line in Coconut source)
-else:  #37 (line in Coconut source)
-    _coconut_union_Operator.__union_variants__ = (InfixN, InfixL, InfixR, Prefix, Postfix, TernR)  #37 (line in Coconut source)
-    _coconut_union_Operator.__union__ = _coconut_union_Operator  #37 (line in Coconut source)
-    Operator = _coconut_union_Operator  #37 (line in Coconut source)
+if TYPE_CHECKING:  #38 (line in Coconut source)
+    Operator: _coconut.typing.TypeAlias = InfixN | InfixL | InfixR | Prefix | Postfix | TernR  #38 (line in Coconut source)
+else:  #38 (line in Coconut source)
+    _coconut_union_Operator.__union_variants__ = (InfixN, InfixL, InfixR, Prefix, Postfix, TernR)  #38 (line in Coconut source)
+    _coconut_union_Operator.__union__ = _coconut_union_Operator  #38 (line in Coconut source)
+    Operator = _coconut_union_Operator  #38 (line in Coconut source)
 
-def makeExprParser(term: T.Any, table: _coconut.typing.Iterable[_coconut.typing.Iterable[Operator]]) -> T.Any:  #56 (line in Coconut source)
+def makeExprParser(term: T.Any, table: _coconut.typing.Iterable[_coconut.typing.Iterable[Operator]]) -> T.Any:  #57 (line in Coconut source)
     """
     makeExprParser :: MonadPlus m => m a -> [[Operator m a]] -> m a
-    """  #59 (line in Coconut source)
-    return reduce(_add_level, table, term)  #60 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return reduce(_add_level, table, term)  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeExprParser)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeExprParser)  #57 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def _add_level(term: T.Any, operators: _coconut.typing.Iterable[Operator]) -> T.Any:  #63 (line in Coconut source)
-    _coconut_where_ops_0 = tuple(operators)  #65 (line in Coconut source)
-    def _coconut_where_parsers_0(kind):  #66 (line in Coconut source)
-        return [o.op for o in _coconut_where_ops_0 if (isinstance)(o, kind)]  #66 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def _add_level(term: T.Any, operators: _coconut.typing.Iterable[Operator]) -> T.Any:  #64 (line in Coconut source)
+    _coconut_where_ops_0 = tuple(operators)  #66 (line in Coconut source)
+    def _coconut_where_parsers_0(kind):  #67 (line in Coconut source)
+        return [o.op for o in _coconut_where_ops_0 if (isinstance)(o, kind)]  #67 (line in Coconut source)
 
-    _coconut_where_signed_0 = _with_signs(_coconut_where_parsers_0(Prefix), _coconut_where_parsers_0(Postfix), term)  #67 (line in Coconut source)
-    _coconut_where_infixes_0 = [  #68 (line in Coconut source)
-        _coconut_partial(make, choice(found), _coconut_where_signed_0)  #69 (line in Coconut source)
-        for kind, make in _infix_kinds  #70 (line in Coconut source)
-        for found in (_coconut_where_parsers_0(kind),)  #71 (line in Coconut source)
-        if found]  #72 (line in Coconut source)
-
-
-    return _coconut_tail_call_of((bind))(_coconut_where_signed_0, (lambda x: reduce(alt, [f(x) for f in _coconut_where_infixes_0] + [pure(x),])))  #64 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_level)  #63 (line in Coconut source)
+    _coconut_where_signed_0 = _with_signs(_coconut_where_parsers_0(Prefix), _coconut_where_parsers_0(Postfix), term)  #68 (line in Coconut source)
+    _coconut_where_infixes_0 = [  #69 (line in Coconut source)
+        _coconut_partial(make, choice(found), _coconut_where_signed_0)  #70 (line in Coconut source)
+        for kind, make in _infix_kinds  #71 (line in Coconut source)
+        for found in (_coconut_where_parsers_0(kind),)  #72 (line in Coconut source)
+        if found]  #73 (line in Coconut source)
 
 
-@_coconut_tco  #76 (line in Coconut source)
-def _with_signs(  #76 (line in Coconut source)
-    prefixes: T.List[T.Any],  #77 (line in Coconut source)
-    postfixes: T.List[T.Any],  #78 (line in Coconut source)
-    term: T.Any  #79 (line in Coconut source)
-    ) -> T.Any:  #80 (line in Coconut source)
-    """A term, with at most one of prefixes before it and of postfixes after it."""  #81 (line in Coconut source)
-    _coconut_where_before_0 = option(ident, choice(prefixes))  #87 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_coconut_where_signed_0, (lambda x: reduce(alt, [f(x) for f in _coconut_where_infixes_0] + [pure(x),])))  #65 (line in Coconut source)
 
-    @_coconut_tco  #89 (line in Coconut source)
-    def _coconut_where_after_0(x):  #90 (line in Coconut source)
-        if postfixes:  #90 (line in Coconut source)
-            return _coconut_tail_call_of(option)(x, (fmap)(lambda f: f(x), choice(postfixes)))  #90 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(x)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_level)  #64 (line in Coconut source)
 
 
+@_coconut_tco  #77 (line in Coconut source)
+def _with_signs(  #77 (line in Coconut source)
+    prefixes: T.List[T.Any],  #78 (line in Coconut source)
+    postfixes: T.List[T.Any],  #79 (line in Coconut source)
+    term: T.Any  #80 (line in Coconut source)
+    ) -> T.Any:  #81 (line in Coconut source)
+    """A term, with at most one of prefixes before it and of postfixes after it."""  #82 (line in Coconut source)
+    _coconut_where_before_0 = option(ident, choice(prefixes))  #88 (line in Coconut source)
 
-    if prefixes:  #84 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(_coconut_where_before_0, (lambda pre: (bind)(term, (lambda x: _coconut_where_after_0(pre(x))))))  #83 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(term, _coconut_where_after_0)  #84 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_signs)  #76 (line in Coconut source)
-
-
-@_coconut_tco  #94 (line in Coconut source)
-def _infix_n(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #94 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(op, (lambda f: (fmap)(lambda y: f(x, y), p)))  #95 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_n)  #94 (line in Coconut source)
-
-
-@_coconut_tco  #98 (line in Coconut source)
-def _infix_l(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #98 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_infix_n(op, p, x), (lambda r: (alt)(_infix_l(op, p, r), pure(r))))  #99 (line in Coconut source)
+    @_coconut_tco  #90 (line in Coconut source)
+    def _coconut_where_after_0(x):  #91 (line in Coconut source)
+        if postfixes:  #91 (line in Coconut source)
+            return _coconut_tail_call_of(option)(x, (fmap)(lambda f: f(x), choice(postfixes)))  #91 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(x)  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_l)  #98 (line in Coconut source)
+
+    if prefixes:  #85 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(_coconut_where_before_0, (lambda pre: (bind)(term, (lambda x: _coconut_where_after_0(pre(x))))))  #84 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(term, _coconut_where_after_0)  #85 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_signs)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
-def _infix_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #102 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(op, (lambda f: (fmap)(lambda y: f(x, y), (bind)(p, _coconut_partial(_more, _coconut_partial(_infix_r, op, p))))))  #103 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def _infix_n(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #95 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(op, (lambda f: (fmap)(lambda y: f(x, y), p)))  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_r)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_n)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def _tern_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #106 (line in Coconut source)
-    _coconut_where_operand_0 = (bind)(p, _coconut_partial(_more, _coconut_partial(_tern_r, op, p)))  #114 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def _infix_l(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #99 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_infix_n(op, p, x), (lambda r: (alt)(_infix_l(op, p, r), pure(r))))  #100 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((bind))(op,  #107 (line in Coconut source)
-        (lambda then: (bind)(  #108 (line in Coconut source)
-            _coconut_where_operand_0, (lambda y: (bind)(then,  #109 (line in Coconut source)
-                (lambda f: (fmap)(lambda z: f(x, y, z), _coconut_where_operand_0)))))))  #110 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tern_r)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_l)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #117 (line in Coconut source)
-def _more(rest: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #117 (line in Coconut source)
-    return _coconut_tail_call_of((alt))(rest(x), pure(x))  #117 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
+def _infix_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #103 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(op, (lambda f: (fmap)(lambda y: f(x, y), (bind)(p, _coconut_partial(_more, _coconut_partial(_infix_r, op, p))))))  #104 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_r)  #103 (line in Coconut source)
+
+
+@_coconut_tco  #107 (line in Coconut source)
+def _tern_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #107 (line in Coconut source)
+    _coconut_where_operand_0 = (bind)(p, _coconut_partial(_more, _coconut_partial(_tern_r, op, p)))  #115 (line in Coconut source)
+
+
+    return _coconut_tail_call_of((bind))(op,  #108 (line in Coconut source)
+        (lambda then: (bind)(  #109 (line in Coconut source)
+            _coconut_where_operand_0, (lambda y: (bind)(then,  #110 (line in Coconut source)
+                (lambda f: (fmap)(lambda z: f(x, y, z), _coconut_where_operand_0)))))))  #111 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tern_r)  #107 (line in Coconut source)
+
+
+@_coconut_tco  #118 (line in Coconut source)
+def _more(rest: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #118 (line in Coconut source)
+    return _coconut_tail_call_of((alt))(rest(x), pure(x))  #118 (line in Coconut source)
 
 
 # (tried in this order at each level, as in parser-combinators)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_more)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_more)  #118 (line in Coconut source)
 
 
-_infix_kinds: T.Any = (  #121 (line in Coconut source)
-    (InfixR, _infix_r), (InfixL, _infix_l), (InfixN, _infix_n), (TernR, _tern_r))  #122 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #121 (line in Coconut source)
+_infix_kinds: T.Any = (  #122 (line in Coconut source)
+    (InfixR, _infix_r), (InfixL, _infix_l), (InfixN, _infix_n), (TernR, _tern_r))  #123 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #122 (line in Coconut source)
 
 
-__all__ = [  #126 (line in Coconut source)
-    "InfixN",  #127 (line in Coconut source)
-    "InfixL",  #128 (line in Coconut source)
-    "InfixR",  #129 (line in Coconut source)
-    "Prefix",  #130 (line in Coconut source)
-    "Postfix",  #131 (line in Coconut source)
-    "TernR",  #132 (line in Coconut source)
-    "makeExprParser",  #133 (line in Coconut source)
-    "Operator"]  #134 (line in Coconut source)
+__all__ = [  #127 (line in Coconut source)
+    "InfixN",  #128 (line in Coconut source)
+    "InfixL",  #129 (line in Coconut source)
+    "InfixR",  #130 (line in Coconut source)
+    "Prefix",  #131 (line in Coconut source)
+    "Postfix",  #132 (line in Coconut source)
+    "TernR",  #133 (line in Coconut source)
+    "makeExprParser",  #134 (line in Coconut source)
+    "Operator"]  #135 (line in Coconut source)

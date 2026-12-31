@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9ba37f2b
+# __coconut_hash__ = 0xe3214dae
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../prelude-source/Pipes/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -24,7 +24,7 @@ and runEffect runs the result once nothing is left to await or yield:
         return pairs()
 
     runEffect(each(count()) >-> pairs() >-> P.take(2) >-> P.print)
-    -- an IO action that prints (0,1) and then (2,3)
+    # an IO action that prints (0,1) and then (2,3)
 
 Streams are pull-based: nothing upstream runs until something downstream
 awaits, and everything stops as soon as any stage finishes, so infinite

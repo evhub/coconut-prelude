@@ -4,9 +4,10 @@ pieces, with a constant-time (<>). (On bytes, a <> b copies both a and b, so
 building something up with it takes quadratic time.)
 
     import prelude.Data.ByteString.Builder as BB
+    from prelude import operator <>
 
     row = xs => intercalateMap(BB.char8(","), BB.intDec, xs)
-    BB.toLazyByteString(BB.intDec(42) <> BB.charUtf8(",") <> BB.word16BE(258)) == b"42,\x01\x02"
+    BB.toLazyByteString(BB.intDec(42) <> BB.charUtf8(",") <> BB.word16BE(258)) == b"42,\\x01\\x02"
 """
 
 import struct as _struct

@@ -681,7 +681,7 @@ union Newline:
 data NewlineMode(inputNL: Newline, outputNL: Newline):
     """
     data NewlineMode = NewlineMode {inputNL :: Newline, outputNL :: Newline}
-    -- which newlines in a file "\n" stands for, when reading and writing
+    -- which newlines in a file "\\n" stands for, when reading and writing
     """
 
 
@@ -720,7 +720,7 @@ def _set_newline_mode(handle: T.Any, mode: NewlineMode) -> Unit =
 def hSetNewlineMode(handle: T.Any, mode: NewlineMode) -> IO[Unit] =
     """
     hSetNewlineMode :: Handle -> NewlineMode -> IO ()
-    -- (reading CRLF newlines also accepts "\n" and "\r", as Python does)
+    -- (reading CRLF newlines also accepts "\\n" and "\\r", as Python does)
     """
     IO(() => _set_newline_mode(handle, mode))
 

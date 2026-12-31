@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe678bc6
+# __coconut_hash__ = 0xc4b6a39d
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Control/Applicative/Lift.coco by the Coconut compiler; edit that file rather than this one.
@@ -13,8 +13,8 @@ error instead of stopping at the first (unlike Either):
 
     def check_age(n) = pure(n) if n >= 0 else failure(["negative age"])
     def check_name(s) = pure(s) if s else failure(["empty name"])
-    runErrors(liftA2(Person, check_name(""), check_age(-1)))
-        == Left(["empty name", "negative age"])
+    person = liftA2(Person, check_name(""), check_age(-1))
+    runErrors(person) == Left(["empty name", "negative age"])
 """
 
 # Coconut Header: -------------------------------------------------------------

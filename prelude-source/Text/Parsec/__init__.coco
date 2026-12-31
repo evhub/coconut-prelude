@@ -8,9 +8,10 @@ makes p backtrack. Errors say where parsing failed, what was found, and
 what was expected, as in Haskell:
 
     from prelude.Text.Parsec import *
-    from prelude import operator <|>, operator <*, operator <$>
+    from prelude.Text.Parsec import operator <?>
+    from prelude import operator <*, operator <$>, Right
 
-    number = (int <$> many1(digit)) <?> "number"
+    number = (("".join ..> int) <$> many1(digit)) <?> "number"
     numbers = sepBy(number, char(",")) <* eof
     parse(numbers, "", "1,22,333") == Right([1, 22, 333])
     str(parse(numbers, "input", "1,x").x)
@@ -435,12 +436,17 @@ GenParser = Parsec
 parserZero: Parsec[T.Any] = _Prim((st, idx) => _Error(_unknown(idx, st), False))
 
 
-def asParsec[A](p: Parsec[A]) -> Parsec[A] =
+def asParsec[A](p: Parsec[A]) -> Parsec[A]:
     """
     asParsec :: Parsec s u a -> Parsec s u a
     -- resolves placeholders like pure(x) and empty to Parsec
     """
-    p `asTypeOf` parserZero
+    # (for pyright, a union isn't a class)
+    parsers = T.cast(T.Any, Parsec)
+    resolved = p if p `isinstance` parsers else p `asTypeOf` parserZero
+    if not resolved `isinstance` parsers:
+        raise TypeError(f"expected a Parsec, but got {resolved!r}")
+    return resolved
 
 
 def lazy[A](thunk: () -> Parsec[A]) -> Parsec[A] =

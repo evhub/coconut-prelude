@@ -8,7 +8,7 @@ Data.Binary.Get: a monad for decoding binary data (the binary package).
         payload = await getByteString(size)
         return pure((kind, payload))
 
-    runGet(packet(), b"\x01\x00\x03abc") == (1, b"abc")
+    runGet(packet(), b"\\x01\\x00\\x03abc") == (1, b"abc")
 
 runGetIncremental decodes input that arrives in pieces: it returns a
 Decoder that's Partial (a function to give the next piece to) until there's

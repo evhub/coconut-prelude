@@ -3,6 +3,7 @@ Control.Monad.Permutations (the parser-combinators package): parsing things
 that can come in any order.
 
     from prelude.Control.Monad.Permutations import runPermutation, toPermutation, toPermutationWithDefault
+    from prelude import operator <$>, operator <*>
 
     # an optional string of a's, a b, and an optional c, in any order
     runPermutation(

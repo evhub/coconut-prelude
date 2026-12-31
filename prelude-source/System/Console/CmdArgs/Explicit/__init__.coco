@@ -3,6 +3,7 @@ System.Console.CmdArgs.Explicit (from the cmdargs package): command lines as
 values, which say what each flag and argument does to a value.
 
     from prelude.System.Console.CmdArgs.Explicit import *
+    from prelude import operator >>>=
 
     def put(name: str, s: str, found: (str; str)[]) -> Either[str, (str; str)[]] =
         Right([*found, (name, s)])
@@ -13,8 +14,9 @@ values, which say what each flag and argument does to a value.
         flagHelpSimple(found => [*found, ("help", "")]),
     ])
 
-    process(greeter, ["--hello=you", "-g", "hi"])
-        == Right([("hello", "you"), ("greeting", "hi")])
+    process(greeter, ["--hello=you", "-g", "hi"]) == Right([
+        ("hello", "you"), ("greeting", "hi")
+    ])
     main = processArgs(greeter) >>>= found => print_(found)
 
 A command line is usually easier to get from a record: see

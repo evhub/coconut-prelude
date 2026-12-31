@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x82d54b51
+# __coconut_hash__ = 0x19ff1e9d
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Data/Serialize/Get.coco by the Coconut compiler; edit that file rather than this one.
@@ -18,8 +18,8 @@ running one here gives an Either rather than raising an error:
         payload = await getNested(getWord16be, remaining `bind` getBytes)
         return pure((kind, payload))
 
-    runGet(packet(), b"\x01\x00\x03abc") == Right((1, b"abc"))
-    runGet(packet(), b"\x01\x00")  # Left("too few bytes\nFrom:\tdemandInput\n\n")
+    runGet(packet(), b"\\x01\\x00\\x03abc") == Right((1, b"abc"))
+    runGet(packet(), b"\\x01\\x00")  # Left("too few bytes\\nFrom:\\tdemandInput\\n\\n")
 
 runGetPartial decodes input that arrives in pieces. (Then remaining and isEmpty
 wait for the end of the input, where cereal's look only at the current piece.)

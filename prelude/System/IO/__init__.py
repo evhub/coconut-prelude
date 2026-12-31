@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf43329ec
+# __coconut_hash__ = 0xe875c2bf
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -1841,7 +1841,7 @@ else:  #673 (line in Coconut source)
 class NewlineMode(_coconut.NamedTuple("NewlineMode", [("inputNL", 'Newline'), ("outputNL", 'Newline')])):  #681 (line in Coconut source)
     """
     data NewlineMode = NewlineMode {inputNL :: Newline, outputNL :: Newline}
-    -- which newlines in a file "\n" stands for, when reading and writing
+    -- which newlines in a file "\\n" stands for, when reading and writing
     """  #685 (line in Coconut source)
 
 
@@ -2050,7 +2050,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_newline_mode)  #711 (line 
 def hSetNewlineMode(handle: T.Any, mode: NewlineMode) -> IO[Unit]:  #720 (line in Coconut source)
     """
     hSetNewlineMode :: Handle -> NewlineMode -> IO ()
-    -- (reading CRLF newlines also accepts "\n" and "\r", as Python does)
+    -- (reading CRLF newlines also accepts "\\n" and "\\r", as Python does)
     """  #724 (line in Coconut source)
     return _coconut_tail_call_of(IO)(lambda: _set_newline_mode(handle, mode))  #725 (line in Coconut source)
 

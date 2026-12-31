@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf7ad8afa
+# __coconut_hash__ = 0x5dba8c31
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../../prelude-source/System/Log/FastLogger/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -15,7 +15,7 @@ file, or to stdout or stderr, a buffer at a time.
         getTime = await newTimeCache(simpleTimeFormat)
         spec = FileLogSpec("app.log", log_file_size=10 * 1024 * 1024, log_backup_number=5)
         return withTimedFastLogger(getTime, LogFile(spec, defaultBufSize), push => (
-            push(time => toLogStr(time) <> " started\n")
+            push(time => toLogStr(time) <> " started\\n")
         ))
 
 A FastLogger is a function from a message to an IO action. Leaving

@@ -9,6 +9,7 @@ parser gives the function to apply:
     from prelude.Text.Megaparsec import *
     from prelude.Text.Megaparsec.Char import space
     import prelude.Text.Megaparsec.Char.Lexer as L
+    from prelude import operator <|>
 
     symbol = L.symbol$(space)
     number = L.lexeme(space, L.decimal)

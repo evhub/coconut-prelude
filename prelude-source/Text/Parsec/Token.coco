@@ -9,6 +9,7 @@ punctuation:
     from prelude.Text.Parsec import parse
     from prelude.Text.Parsec.Language import haskellDef
     from prelude.Text.Parsec.Token import makeTokenParser
+    from prelude import operator *>
 
     lexer = makeTokenParser(haskellDef)
     parse(lexer.whiteSpace *> lexer.parens(lexer.commaSep(lexer.integer)), "", "( 1, -2 {- two -}, 3 )")

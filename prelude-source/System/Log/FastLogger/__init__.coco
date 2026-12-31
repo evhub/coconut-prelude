@@ -7,7 +7,7 @@ file, or to stdout or stderr, a buffer at a time.
         getTime = await newTimeCache(simpleTimeFormat)
         spec = FileLogSpec("app.log", log_file_size=10 * 1024 * 1024, log_backup_number=5)
         return withTimedFastLogger(getTime, LogFile(spec, defaultBufSize), push => (
-            push(time => toLogStr(time) <> " started\n")
+            push(time => toLogStr(time) <> " started\\n")
         ))
 
 A FastLogger is a function from a message to an IO action. Leaving

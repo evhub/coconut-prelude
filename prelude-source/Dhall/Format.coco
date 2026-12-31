@@ -1,7 +1,7 @@
 """
 Dhall.Format (the dhall package): the standard layout of Dhall code.
 
-    formatText("-- a point\n{x=1,y=2}")      # Right("-- a point\n{ x = 1, y = 2 }\n")
+    formatText("-- a point\\n{x=1,y=2}")      # Right("-- a point\\n{ x = 1, y = 2 }\\n")
 
 The comments before the expression are kept, but not any that are inside it.
 """

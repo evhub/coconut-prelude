@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4a6f34ee
+# __coconut_hash__ = 0x491fcbad
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../prelude-source/Barbies/Bi.coco by the Coconut compiler; edit that file rather than this one.
@@ -11,8 +11,8 @@ Barbies.Bi: records with two functors, which can both be changed at once.
 
     data Offer[F, G](price: Wear[F, float], notes: Wear[G, str])
 
-    btmap(maybeToList, listToMaybe, Offer(Just(9.5), ["red"]))
-        == Offer([9.5], Just("red"))
+    offer = Offer(Just(9.5), ["red"])
+    btmap(maybeToList, listToMaybe, offer) == Offer([9.5], Just("red"))
 
 A record that's inside of what its own fields wear needs both to be the same,
 which the functions that end in 1 are for:

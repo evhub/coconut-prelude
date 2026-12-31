@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1b1d17a
+# __coconut_hash__ = 0x369f1db0
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Data/These/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -18,8 +18,8 @@ of them is These. It's a Functor, Foldable, and Traversable over the "there"
 Semigroup when both of its types are; and a Monad (with pure = That) when
 its first type is a Semigroup, which collects the "here" values as it goes:
 
-    These(["warning"], 1) >>= (x => These(["another"], x + 1))
-        == These(["warning", "another"], 2)
+    more = x => These(["another"], x + 1)
+    These(["warning"], 1) `bind` more == These(["warning", "another"], 2)
 
 Data.These.Combinators has the predicates and projections, and
 Data.Semialign aligns two structures into one of Theses.

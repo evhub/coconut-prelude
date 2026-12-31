@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3c7a5f3c
+# __coconut_hash__ = 0x5d915d6f
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Control/Monad/Permutations.coco by the Coconut compiler; edit that file rather than this one.
@@ -11,6 +11,7 @@ Control.Monad.Permutations (the parser-combinators package): parsing things
 that can come in any order.
 
     from prelude.Control.Monad.Permutations import runPermutation, toPermutation, toPermutationWithDefault
+    from prelude import operator <$>, operator <*>
 
     # an optional string of a's, a b, and an optional c, in any order
     runPermutation(
@@ -105,220 +106,220 @@ if not TYPE_CHECKING:
 
 
 
-if TYPE_CHECKING:  #18 (line in Coconut source)
-    import typing as T  #18 (line in Coconut source)
-else:  #18 (line in Coconut source)
-    try:  #18 (line in Coconut source)
-        T = _coconut.typing  #18 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #18 (line in Coconut source)
-        raise _coconut.missing_package(_coconut_imp_err)  #18 (line in Coconut source)
+if TYPE_CHECKING:  #19 (line in Coconut source)
+    import typing as T  #19 (line in Coconut source)
+else:  #19 (line in Coconut source)
+    try:  #19 (line in Coconut source)
+        T = _coconut.typing  #19 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #19 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #19 (line in Coconut source)
 
-from prelude.base.classes import fmap  #20 (line in Coconut source)
-from prelude.base.classes import pure  #20 (line in Coconut source)
-from prelude.base.classes import bind  #20 (line in Coconut source)
-from prelude.base.classes import ap  #20 (line in Coconut source)
-from prelude.base.classes import alt  #20 (line in Coconut source)
-from prelude.base.classes import empty  #20 (line in Coconut source)
-from prelude.base.classes import optional  #20 (line in Coconut source)
-from prelude.base.classes import seqAr  #20 (line in Coconut source)
-from prelude.base.types import Maybe  #21 (line in Coconut source)
-from prelude.base.types import Just  #21 (line in Coconut source)
-from prelude.base.types import Nothing  #21 (line in Coconut source)
-from prelude.base.types import nothing  #21 (line in Coconut source)
-from prelude.base.types import maybe  #21 (line in Coconut source)
+from prelude.base.classes import fmap  #21 (line in Coconut source)
+from prelude.base.classes import pure  #21 (line in Coconut source)
+from prelude.base.classes import bind  #21 (line in Coconut source)
+from prelude.base.classes import ap  #21 (line in Coconut source)
+from prelude.base.classes import alt  #21 (line in Coconut source)
+from prelude.base.classes import empty  #21 (line in Coconut source)
+from prelude.base.classes import optional  #21 (line in Coconut source)
+from prelude.base.classes import seqAr  #21 (line in Coconut source)
+from prelude.base.types import Maybe  #22 (line in Coconut source)
+from prelude.base.types import Just  #22 (line in Coconut source)
+from prelude.base.types import Nothing  #22 (line in Coconut source)
+from prelude.base.types import nothing  #22 (line in Coconut source)
+from prelude.base.types import maybe  #22 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #24 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #33 (line in Coconut source)
-if TYPE_CHECKING:  #24 (line in Coconut source)
-    class _coconut_data_fields_Permutation(_coconut.typing.Tuple['T.Any', 'T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #24 (line in Coconut source)
-        __match_args__ = ('value', 'parser')  #24 (line in Coconut source)
-        def __new__(cls, value: 'T.Any', parser: 'T.Any') -> 'Permutation[_coconut.typing.Any]':  #24 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #24 (line in Coconut source)
-        @_coconut.property  #24 (line in Coconut source)
-        def value(self) -> 'T.Any':  #24 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #24 (line in Coconut source)
-        @_coconut.property  #24 (line in Coconut source)
-        def parser(self) -> 'T.Any':  #24 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #24 (line in Coconut source)
-else:  #24 (line in Coconut source)
-    class _coconut_data_fields_Permutation(_coconut.NamedTuple("Permutation", [("value", 'T.Any'), ("parser", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #24 (line in Coconut source)
-        __slots__ = ()  #24 (line in Coconut source)
-class Permutation(_coconut_data_fields_Permutation[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #24 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #25 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #34 (line in Coconut source)
+if TYPE_CHECKING:  #25 (line in Coconut source)
+    class _coconut_data_fields_Permutation(_coconut.typing.Tuple['T.Any', 'T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #25 (line in Coconut source)
+        __match_args__ = ('value', 'parser')  #25 (line in Coconut source)
+        def __new__(cls, value: 'T.Any', parser: 'T.Any') -> 'Permutation[_coconut.typing.Any]':  #25 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #25 (line in Coconut source)
+        @_coconut.property  #25 (line in Coconut source)
+        def value(self) -> 'T.Any':  #25 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #25 (line in Coconut source)
+        @_coconut.property  #25 (line in Coconut source)
+        def parser(self) -> 'T.Any':  #25 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #25 (line in Coconut source)
+else:  #25 (line in Coconut source)
+    class _coconut_data_fields_Permutation(_coconut.NamedTuple("Permutation", [("value", 'T.Any'), ("parser", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #25 (line in Coconut source)
+        __slots__ = ()  #25 (line in Coconut source)
+class Permutation(_coconut_data_fields_Permutation[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #25 (line in Coconut source)
     """
     data Permutation m a = P (Maybe a) (m (Permutation m a))
     -- the result if nothing (else) is there, and a parser of any one of
     --  the things that are left, giving the permutation of the rest
-    """  #29 (line in Coconut source)
-    __slots__ = ()  #24 (line in Coconut source)
-    _coconut_is_data = True  #24 (line in Coconut source)
-    __match_args__ = ('value', 'parser')  #24 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #24 (line in Coconut source)
-    def __eq__(self, other):  #24 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #24 (line in Coconut source)
-    def __hash__(self):  #24 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #24 (line in Coconut source)
-    if not TYPE_CHECKING:  #24 (line in Coconut source)
-        value: T.Any  #24 (line in Coconut source)
-        parser: T.Any  #24 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #24 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (value, parser,) = _coconut.data_field_getters(2)  #24 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    __slots__ = ()  #25 (line in Coconut source)
+    _coconut_is_data = True  #25 (line in Coconut source)
+    __match_args__ = ('value', 'parser')  #25 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
+    def __eq__(self, other):  #25 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #25 (line in Coconut source)
+    def __hash__(self):  #25 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #25 (line in Coconut source)
+    if not TYPE_CHECKING:  #25 (line in Coconut source)
+        value: T.Any  #25 (line in Coconut source)
+        parser: T.Any  #25 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (value, parser,) = _coconut.data_field_getters(2)  #25 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
 
-    @staticmethod  #30 (line in Coconut source)
-    def __pure__(x: T.Any) -> Permutation[T.Any]:  #31 (line in Coconut source)
-        return Permutation(Just(x), empty)  #31 (line in Coconut source)
-
-
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Permutation[_coconut_typevar_B_0]:  #33 (line in Coconut source)
-        return Permutation(fmap(func, self.value), (fmap)(_coconut_partial(fmap, func), self.parser))  #34 (line in Coconut source)
+    @staticmethod  #31 (line in Coconut source)
+    def __pure__(x: T.Any) -> Permutation[T.Any]:  #32 (line in Coconut source)
+        return Permutation(Just(x), empty)  #32 (line in Coconut source)
 
 
-    def __ap__(self, other: T.Any) -> Permutation[T.Any]:  #36 (line in Coconut source)
-        _coconut_where_left_0 = (fmap)(lambda rest: rest.__ap__(other), self.parser)  #38 (line in Coconut source)
-        _coconut_where_right_0 = (fmap)(self.__ap__, other.parser)  #39 (line in Coconut source)
-
-        return Permutation((ap)(self.value, other.value), (alt)(_coconut_where_left_0, _coconut_where_right_0))  #37 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Permutation[_coconut_typevar_B_0]:  #34 (line in Coconut source)
+        return Permutation(fmap(func, self.value), (fmap)(_coconut_partial(fmap, func), self.parser))  #35 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #41 (line in Coconut source)
-        return "<Permutation>"  #41 (line in Coconut source)
+    def __ap__(self, other: T.Any) -> Permutation[T.Any]:  #37 (line in Coconut source)
+        _coconut_where_left_0 = (fmap)(lambda rest: rest.__ap__(other), self.parser)  #39 (line in Coconut source)
+        _coconut_where_right_0 = (fmap)(self.__ap__, other.parser)  #40 (line in Coconut source)
+
+        return Permutation((ap)(self.value, other.value), (alt)(_coconut_where_left_0, _coconut_where_right_0))  #38 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #42 (line in Coconut source)
+        return "<Permutation>"  #42 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'parser'))  #41 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'parser'))  #42 (line in Coconut source)
 
-def toPermutation(p: T.Any) -> Permutation[T.Any]:  #44 (line in Coconut source)
+def toPermutation(p: T.Any) -> Permutation[T.Any]:  #45 (line in Coconut source)
     """
     toPermutation :: Alternative m => m a -> Permutation m a
-    """  #47 (line in Coconut source)
-    return Permutation(nothing, (fmap)(Permutation.__pure__, p))  #48 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return Permutation(nothing, (fmap)(Permutation.__pure__, p))  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toPermutation)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toPermutation)  #45 (line in Coconut source)
 
 
-def toPermutationWithDefault(x: T.Any, p: T.Any) -> Permutation[T.Any]:  #51 (line in Coconut source)
+def toPermutationWithDefault(x: T.Any, p: T.Any) -> Permutation[T.Any]:  #52 (line in Coconut source)
     """
     toPermutationWithDefault :: Alternative m => a -> m a -> Permutation m a
     -- p can be left out, which gives x
-    """  #55 (line in Coconut source)
-    return Permutation(Just(x), (fmap)(Permutation.__pure__, p))  #56 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return Permutation(Just(x), (fmap)(Permutation.__pure__, p))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toPermutationWithDefault)  #51 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toPermutationWithDefault)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #59 (line in Coconut source)
-def runPermutation(perm: Permutation[T.Any]) -> T.Any:  #59 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def runPermutation(perm: Permutation[T.Any]) -> T.Any:  #60 (line in Coconut source)
     """
     runPermutation :: (Alternative m, Monad m) => Permutation m a -> m a
-    """  #62 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(optional(perm.parser), _coconut_partial(maybe, _finish(perm.value), runPermutation))  #63 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(optional(perm.parser), _coconut_partial(maybe, _finish(perm.value), runPermutation))  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runPermutation)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runPermutation)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def intercalateEffect(effect: T.Any, perm: Permutation[T.Any]) -> T.Any:  #66 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def intercalateEffect(effect: T.Any, perm: Permutation[T.Any]) -> T.Any:  #67 (line in Coconut source)
     """
     intercalateEffect :: (Alternative m, Monad m) => m b -> Permutation m a -> m a
     -- runs effect between the parts of the permutation
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(optional(perm.parser), _coconut_partial(maybe, _finish(perm.value), _coconut_partial(_after, effect)))  #71 (line in Coconut source)
+    """  #71 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(optional(perm.parser), _coconut_partial(maybe, _finish(perm.value), _coconut_partial(_after, effect)))  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalateEffect)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalateEffect)  #67 (line in Coconut source)
 
 
-@_coconut_tco  #74 (line in Coconut source)
-def _after(effect: T.Any, perm: Permutation[T.Any]) -> T.Any:  #74 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(optional((seqAr)(effect, perm.parser)), _coconut_partial(maybe,  #75 (line in Coconut source)
-        _finish(perm.value), _coconut_partial(_after, effect)))  #76 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def _after(effect: T.Any, perm: Permutation[T.Any]) -> T.Any:  #75 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(optional((seqAr)(effect, perm.parser)), _coconut_partial(maybe,  #76 (line in Coconut source)
+        _finish(perm.value), _coconut_partial(_after, effect)))  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_after)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_after)  #75 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #80 (line in Coconut source)
-    @_coconut_tco  #80 (line in Coconut source)
-    def _finish(value: Maybe[T.Any]) -> T.Any:  #80 (line in Coconut source)
+if TYPE_CHECKING:  #81 (line in Coconut source)
+    @_coconut_tco  #81 (line in Coconut source)
+    def _finish(value: Maybe[T.Any]) -> T.Any:  #81 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #80 (line in Coconut source)
-            if _coconut.isinstance(value, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(value, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #80 (line in Coconut source)
-                pass  #80 (line in Coconut source)
-            else:  #80 (line in Coconut source)
-                _coconut.match_must_be_total(value)  #80 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #82 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #83 (line in Coconut source)
-        if _coconut.isinstance(value, Just):  #82 (line in Coconut source)
-            x = _coconut.data_fields_tuple(_coconut.fields_of(Just)(value))[0]  #82 (line in Coconut source)
-            return pure(x)  #82 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #83 (line in Coconut source)
-        if _coconut.is_instance(value, _coconut_case_instance_0):  #83 (line in Coconut source)
-            return empty  #83 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #81 (line in Coconut source)
+            if _coconut.isinstance(value, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(value, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #81 (line in Coconut source)
+                pass  #81 (line in Coconut source)
+            else:  #81 (line in Coconut source)
+                _coconut.match_must_be_total(value)  #81 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #83 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #84 (line in Coconut source)
+        if _coconut.isinstance(value, Just):  #83 (line in Coconut source)
+            x = _coconut.data_fields_tuple(_coconut.fields_of(Just)(value))[0]  #83 (line in Coconut source)
+            return pure(x)  #83 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #84 (line in Coconut source)
+        if _coconut.is_instance(value, _coconut_case_instance_0):  #84 (line in Coconut source)
+            return empty  #84 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #80 (line in Coconut source)
-else:  #80 (line in Coconut source)
-    @_coconut_tco  #80 (line in Coconut source)
-    @_coconut_match_params('1 value', {"value": 'Maybe[T.Any]', "return": 'T.Any'})  #80 (line in Coconut source)
-    def _finish(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #80 (line in Coconut source)
+        raise _coconut.NotImplementedError  #81 (line in Coconut source)
+else:  #81 (line in Coconut source)
+    @_coconut_tco  #81 (line in Coconut source)
+    @_coconut_match_params('1 value', {"value": 'Maybe[T.Any]', "return": 'T.Any'})  #81 (line in Coconut source)
+    def _finish(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #81 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #80 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #80 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #81 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #81 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #80 (line in Coconut source)
-        if not _coconut_match_check_0:  #82 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #82 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #82 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Just):  #82 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #82 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #82 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #82 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #82 (line in Coconut source)
-                            _coconut_match_check_0 = True  #82 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_1 is None:  #82 (line in Coconut source)
-                        _coconut_match_check_0 = None  #82 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_0, Just, 'Just', 1, ())  #82 (line in Coconut source)
-            if _coconut_match_check_0:  #82 (line in Coconut source)
-                x = _coconut_match_set_name_x  #82 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure)(x)  #82 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #81 (line in Coconut source)
         if not _coconut_match_check_0:  #83 (line in Coconut source)
             if _coconut_match_args_len == 1:  #83 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #83 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #83 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #83 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #83 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #83 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Just):  #83 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #83 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #83 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_1[0]  #83 (line in Coconut source)
                         if not _coconut_match_kwargs:  #83 (line in Coconut source)
                             _coconut_match_check_0 = True  #83 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #83 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_1 is None:  #83 (line in Coconut source)
                         _coconut_match_check_0 = None  #83 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Nothing, 'Nothing', 0, ())  #83 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_0, Just, 'Just', 1, ())  #83 (line in Coconut source)
             if _coconut_match_check_0:  #83 (line in Coconut source)
+                x = _coconut_match_set_name_x  #83 (line in Coconut source)
 
-                return empty  #83 (line in Coconut source)
+                return _coconut_tail_call_of(pure)(x)  #83 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #84 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #84 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #84 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #84 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #84 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #84 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #84 (line in Coconut source)
+                            _coconut_match_check_0 = True  #84 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #84 (line in Coconut source)
+                        _coconut_match_check_0 = None  #84 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Nothing, 'Nothing', 0, ())  #84 (line in Coconut source)
+            if _coconut_match_check_0:  #84 (line in Coconut source)
+
+                return empty  #84 (line in Coconut source)
 
 
 
-        if not _coconut_match_check_0:  #80 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _finish', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #80 (line in Coconut source)
+        if not _coconut_match_check_0:  #81 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _finish', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #81 (line in Coconut source)
 
 
 
 
-__all__ = [  #86 (line in Coconut source)
-    "intercalateEffect",  #87 (line in Coconut source)
-    "Permutation",  #88 (line in Coconut source)
-    "toPermutation",  #89 (line in Coconut source)
-    "toPermutationWithDefault",  #90 (line in Coconut source)
-    "runPermutation"]  #91 (line in Coconut source)
+__all__ = [  #87 (line in Coconut source)
+    "intercalateEffect",  #88 (line in Coconut source)
+    "Permutation",  #89 (line in Coconut source)
+    "toPermutation",  #90 (line in Coconut source)
+    "toPermutationWithDefault",  #91 (line in Coconut source)
+    "runPermutation"]  #92 (line in Coconut source)

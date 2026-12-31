@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x85e0cbba
+# __coconut_hash__ = 0x9c74e33a
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../prelude-source/Dhall/Format.coco by the Coconut compiler; edit that file rather than this one.
@@ -9,7 +9,7 @@
 """
 Dhall.Format (the dhall package): the standard layout of Dhall code.
 
-    formatText("-- a point\n{x=1,y=2}")      # Right("-- a point\n{ x = 1, y = 2 }\n")
+    formatText("-- a point\\n{x=1,y=2}")      # Right("-- a point\\n{ x = 1, y = 2 }\\n")
 
 The comments before the expression are kept, but not any that are inside it.
 """

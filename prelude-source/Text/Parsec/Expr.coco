@@ -8,7 +8,7 @@ parser returns the function to apply:
 
     from prelude.Text.Parsec import *
     from prelude.Text.Parsec.Expr import *
-    from prelude import operator <$>, operator *>, operator <*
+    from prelude import operator <$>, operator *>, operator <*, operator <|>, pure, Right
 
     def symbol(s) = string(s) <* spaces
     def binary(s, f, assoc) = Infix(symbol(s) *> pure(f), assoc)
@@ -19,7 +19,8 @@ parser returns the function to apply:
         [binary("+", (+), AssocLeft()), binary("-", (-), AssocLeft())],
     ]
     expr = buildExpressionParser(table, lazy(() => term))
-    term = between(symbol("("), symbol(")"), expr) <|> (int <$> many1(digit) <* spaces)
+    number = ("".join ..> int) <$> many1(digit) <* spaces
+    term = between(symbol("("), symbol(")"), expr) <|> number
 
     parse(expr, "", "1 + 2 * -3") == Right(-5)
 """

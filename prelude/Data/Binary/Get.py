@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9aae7c98
+# __coconut_hash__ = 0xc299badc
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Data/Binary/Get.coco by the Coconut compiler; edit that file rather than this one.
@@ -16,7 +16,7 @@ Data.Binary.Get: a monad for decoding binary data (the binary package).
         payload = await getByteString(size)
         return pure((kind, payload))
 
-    runGet(packet(), b"\x01\x00\x03abc") == (1, b"abc")
+    runGet(packet(), b"\\x01\\x00\\x03abc") == (1, b"abc")
 
 runGetIncremental decodes input that arrives in pieces: it returns a
 Decoder that's Partial (a function to give the next piece to) until there's

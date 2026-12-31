@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd13a55dd
+# __coconut_hash__ = 0x7097af9a
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Data/Serialize/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -12,7 +12,7 @@ package), in the same format as Haskell's.
 
     encode([Just(1.5), nothing])
     decode(T.List[Maybe[float]], encode([Just(1.5), nothing])) == Right([Just(1.5), nothing])
-    decode(int, b"") == Left("too few bytes\nFrom:\tdemandInput\n\n")
+    decode(int, b"") == Left("too few bytes\\nFrom:\\tdemandInput\\n\\n")
 
 It's like Data.Binary, which says how each type is encoded, except that decode
 gives an Either, floats are IEEE 754 doubles, and to encode a type in another

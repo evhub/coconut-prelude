@@ -2,7 +2,8 @@
 Data.Interval (the data-interval package): intervals of numbers, dates, or
 whatever else has an order, whose ends can each be open, closed, or infinite.
 
-    from prelude.Data.Interval import inf, operator <=..<, operator <..<=, operator <!
+    from prelude.Data.Interval import inf, intersection
+    from prelude.Data.Interval import operator <=..<, operator <..<=, operator <=..<=, operator <!
 
     office_hours = 9 <=..< 17
     12 in office_hours                                  # True

@@ -1,14 +1,19 @@
 """
 System.Console.GetOpt: command-line option parsing, as in base.
 
-    data Flag = Verbose | Output String | Level (Maybe String)
+    union Flag:
+        data Verbose()
+        data Output(path: str)
+        data Level(level: Maybe[str])
+
     options = [
         Option("v", ["verbose"], NoArg(Verbose()), "chatty output"),
         Option("o", ["output"], ReqArg(Output, "FILE"), "output FILE"),
         Option("l", ["level"], OptArg(Level, "N"), "level, if any"),
     ]
-    getOpt(Permute(), options, ["-v", "--output=out.txt", "in.txt"])
-        == ([Verbose(), Output("out.txt")], ["in.txt"], [])
+    getOpt(Permute(), options, ["-v", "--output=out.txt", "in.txt"]) == (
+        [Verbose(), Output("out.txt")], ["in.txt"], []
+    )
 
 getOpt returns the options found, the arguments that aren't options, and
 error messages; long options may be abbreviated to any unambiguous prefix,

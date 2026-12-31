@@ -3,6 +3,7 @@ System.Console.CmdArgs (the cmdargs package): a program's command line from a
 record of its options.
 
     import prelude.System.Console.CmdArgs as C
+    from prelude import operator >>>=
 
     data Greet(to: str, times: int, loudly: bool, files: str[])
 

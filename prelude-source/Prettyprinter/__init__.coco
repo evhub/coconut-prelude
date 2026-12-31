@@ -6,6 +6,7 @@ A Doc describes a set of layouts; group(doc) lets doc go on one line when
 it fits, and the layout algorithm picks the best layout for a page width:
 
     import prelude.Prettyprinter as P
+    from prelude import operator <>
 
     def application(name, args) = P.pretty(name) <> P.align(P.tupled(map(P.pretty, args)))
 

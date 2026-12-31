@@ -4,6 +4,7 @@ bytes that hold text in ASCII, or in an 8-bit encoding such as ISO-8859-1, and
 might arrive in pieces.
 
     from prelude.Data.Attoparsec.ByteString.Char8 import *
+    from prelude import operator *>, operator <*
 
     header = takeTill((.==":")).__bind__(name => (
         string(b":") *> skipSpace *> takeTill(isEndOfLine_) <* endOfLine

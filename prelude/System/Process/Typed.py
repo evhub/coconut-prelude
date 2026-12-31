@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x19c03a23
+# __coconut_hash__ = 0x783c9631
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/System/Process/Typed.coco by the Coconut compiler; edit that file rather than this one.
@@ -11,7 +11,7 @@ System.Process.Typed (the typed-process package): running other programs,
 with what's connected to their input and output in their configuration's type:
 
     # a config is made by setting things one after another
-    out, err = unIO(proc("sort", ["-r"]) |> setStdin$(byteStringInput(b"a\nb\n")) |> readProcess_)
+    out, err = unIO(proc("sort", ["-r"]) |> setStdin$(byteStringInput(b"a\\nb\\n")) |> readProcess_)
 
     # interacting with a process while it runs
     config = proc("cat", []) |> setStdin$(createPipe) |> setStdout$(byteStringOutput)

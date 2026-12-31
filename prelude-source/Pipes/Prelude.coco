@@ -3,6 +3,7 @@ Pipes.Prelude: ready-made producers, pipes, consumers, and folds for Pipes.
 Most of its names are also list functions, so import it qualified:
 
     import prelude.Pipes.Prelude as P
+    from prelude.Pipes import each, operator >->
 
     P.sum(each(range(10)) >-> P.filter(even) >-> P.map((.*2)))
 

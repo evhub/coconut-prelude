@@ -2,8 +2,7 @@
 Data.Conduit.Process (from the conduit-extra package): running other programs,
 whose input and output are streams.
 
-    unIO(sourceCmdWithConsumer("ls -l", linesUnboundedAsciiC .| lengthC))
-    == (ExitSuccess(), 12)
+    code, lines = unIO(sourceCmdWithConsumer("ls -l", linesUnboundedAsciiC .| lengthC))
 """
 
 import typing as T

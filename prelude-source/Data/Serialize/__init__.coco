@@ -4,7 +4,7 @@ package), in the same format as Haskell's.
 
     encode([Just(1.5), nothing])
     decode(T.List[Maybe[float]], encode([Just(1.5), nothing])) == Right([Just(1.5), nothing])
-    decode(int, b"") == Left("too few bytes\nFrom:\tdemandInput\n\n")
+    decode(int, b"") == Left("too few bytes\\nFrom:\\tdemandInput\\n\\n")
 
 It's like Data.Binary, which says how each type is encoded, except that decode
 gives an Either, floats are IEEE 754 doubles, and to encode a type in another

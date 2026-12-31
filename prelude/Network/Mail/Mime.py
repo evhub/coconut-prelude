@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x28010b97
+# __coconut_hash__ = 0xc54f75d8
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Network/Mail/Mime.coco by the Coconut compiler; edit that file rather than this one.
@@ -723,7 +723,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wrapped)  #185 (line in Coconu
 def quotedPrintable(isText: bool, content: bytes) -> Builder:  #190 (line in Coconut source)
     """
     quotedPrintable :: Bool -> ByteString -> Builder
-    -- if it's text, then its lines stay lines, which end in "\r\n";
+    -- if it's text, then its lines stay lines, which end in "\\r\\n";
     --  otherwise, the ends of lines are escaped, as anything else is
     """  #195 (line in Coconut source)
     _coconut_where_lines_0 = content.replace(b"\r", b"").split(b"\n") if isText else [content,]  #199 (line in Coconut source)

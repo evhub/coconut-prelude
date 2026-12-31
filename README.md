@@ -290,6 +290,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Test.Tasty.Bench` | Benchmarks (the tasty-bench package): `bench("tenth", nf(fibo, 10))`, `bgroup`, `bcompare`, `env`, and `--csv`, `--svg`, and `--baseline` |
 | `prelude.Test.Tasty.Golden` | Tests that compare output with files of the right output (the tasty-golden package): `goldenVsString("page", "tests/page.html", fmap(render, readFile("page.md")))`, `--accept` to update them, and any diff command to show what changed |
 | `prelude.Criterion` (`.Main`, `.Report`, …) | Benchmarks with statistics (the criterion package): `defaultMain([bench("sort", nf(sorted, xs)), ...])` fits a line to how long more and more iterations take, says how sure it is, and with `--output report.html` draws it all on a page |
+| `prelude.Weigh` | How much memory functions and actions take (the weigh package), as a table, with checks: `validateFunc("a sum", sum, xs, maxAllocs(10_000))` |
 | `prelude.Development.Shake` (`.FilePath`, `.Command`, `.Config`, `.Database`, `.Rule`, `.Util`) | A build system (the shake package): `"*.o" %> compile` says how to make a file, and `need(["main.c"])` in the middle of a rule what it depends on, which is rebuilt only if that changed. Rules for several files (`&%>`), phony targets (`~>`), oracles, commands (`cmd(Stdout, "gcc -c", [src])`), directory listings, resources, `--lint`, a cache to share between machines (`--share`), progress, profiles, and your own kinds of rules |
 | `prelude.Test.Tasty` (`.HUnit`, `.QuickCheck`, `.Hedgehog`, `.Options`, `.Patterns`, `.Providers`, `.Ingredients`, `.Runners`) | Test suites made of a tree of tests of any kind (the tasty, tasty-hunit, tasty-quickcheck, and tasty-hedgehog packages): `testGroup`, `testCase`, `testProperty`, resources that tests share (`withResource`), tests that depend on others (`sequentialTestGroup`, `after`), timeouts, options for part of a tree (`localOption`), awk patterns to choose tests (`-p '$2 == "Unit"'`), and tasty's command line and output. New kinds of tests, options, and reporters can be added |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
@@ -546,6 +547,12 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.62.0
+
+- New: `Weigh` (**weigh**), for measuring how much memory functions and actions take. Python's `tracemalloc` knows the most that was in use at once, and what still is, rather than how much was ever allocated, so those are its columns.
+- The examples in the modules' documentation have all been run. About twenty were wrong, among them the first one for `Text.Parsec`; some had missing imports of operators or parentheses, and in `help()`, some had characters such as `\x00` instead of their escapes.
+- `Text.Parsec` says what it got when something that isn't a parser is used as one, rather than "not a reply".
 
 ## Changes in 0.61.0
 

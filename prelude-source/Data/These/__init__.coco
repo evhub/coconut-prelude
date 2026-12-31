@@ -10,8 +10,8 @@ of them is These. It's a Functor, Foldable, and Traversable over the "there"
 Semigroup when both of its types are; and a Monad (with pure = That) when
 its first type is a Semigroup, which collects the "here" values as it goes:
 
-    These(["warning"], 1) >>= (x => These(["another"], x + 1))
-        == These(["warning", "another"], 2)
+    more = x => These(["another"], x + 1)
+    These(["warning"], 1) `bind` more == These(["warning", "another"], 2)
 
 Data.These.Combinators has the predicates and projections, and
 Data.Semialign aligns two structures into one of Theses.

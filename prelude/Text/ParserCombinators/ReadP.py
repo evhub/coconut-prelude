@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7046e68d
+# __coconut_hash__ = 0x2053c13f
 
 # Compiled with Coconut version 3.4.0-post_dev125
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadP.coco by the Coconut compiler; edit that file rather than this one.
@@ -15,7 +15,7 @@ ReadP is a Functor, Applicative, Monad, MonadFail, and Alternative
 do notation and all the generic combinators. Parse with readP_to_S:
 
     from prelude.Text.ParserCombinators.ReadP import *
-    from prelude import operator <$>
+    from prelude import operator <$>, operator <*
     number = (int <$> munch1(str.isdigit))
     readP_to_S(sepBy(number, char(",")) <* eof, "1,22,333")  # [([1, 22, 333], "")]
 

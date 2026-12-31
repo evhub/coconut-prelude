@@ -16,7 +16,7 @@ and runEffect runs the result once nothing is left to await or yield:
         return pairs()
 
     runEffect(each(count()) >-> pairs() >-> P.take(2) >-> P.print)
-    -- an IO action that prints (0,1) and then (2,3)
+    # an IO action that prints (0,1) and then (2,3)
 
 Streams are pull-based: nothing upstream runs until something downstream
 awaits, and everything stops as soon as any stage finishes, so infinite
