@@ -1,0 +1,20 @@
+"""
+Control.Distributed.Process.Serializable (the distributed-process package): how
+values are written for other nodes.
+
+    x = [Just(1), {"a": (1, 2.5)}]
+    decode(encode(x)) == x
+
+In Haskell, a type that can be sent has instances of Binary and Typeable. Here,
+what's written says what it is, so that whoever gets it doesn't have to know:
+numbers, strs, bytes, lists, tuples, sets, mappings, data types (which go by
+their modules and names, so that both programs need to have imported them),
+enums, and types that define Data.Binary's __putBinary__ and
+__getBinary__. Reading never imports or runs anything: something that names
+anything but such a type is an error. Functions can't be sent, except as a
+Closure (Control.Distributed.Process.Closure).
+"""
+
+from prelude.base.serializable import decode, encode, fits
+
+__all__ = ["encode", "decode", "fits"]

@@ -1,0 +1,330 @@
+"""
+Control.Distributed.Process.Backend.SimpleLocalnet (the
+distributed-process-simplelocalnet package): nodes that find each other on a
+local network by themselves, by UDP multicast.
+
+    @do
+    async def main(role: str, host: str, port: str) -> IO[Unit]:
+        backend = await initializeBackend(host, port, initRemoteTable)
+        return (
+            startMaster(backend, slaves => say(f"{len(slaves)} slaves")) if role == "master"
+            else startSlave(backend)
+        )
+
+A slave waits until a master spawns something on it, and ends with
+terminateSlave. What it logs goes to the master.
+"""
+
+import typing as T
+
+import prelude.Control.Distributed.Process.Node as _Node
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import either, Just, Maybe, nothing, Right, Unit
+from prelude.Control.Concurrent import forkIO, killThread, threadDelay
+from prelude.Control.Distributed.Process.Internal.Primitives import (
+    getSelfPid,
+    match,
+    matchIf,
+    monitor,
+    monitorNode,
+    newChan,
+    nsend,
+    nsendRemote,
+    receiveChan,
+    receiveWait,
+    register,
+    reregister,
+    send,
+    unmonitor,
+    whereis,
+    whereisRemoteAsync,
+)
+from prelude.Control.Distributed.Process.Internal.Types import (
+    NodeId,
+    NodeMonitorNotification,
+    Process,
+    ProcessId,
+    ProcessMonitorNotification,
+    ProcessRegistrationException,
+    WhereIsReply,
+)
+from prelude.Control.Distributed.Process.Node import LocalNode
+from prelude.Control.Distributed.Process.Serializable import decode, encode
+from prelude.Control.Distributed.Static import RemoteTable
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import mapM, replicateM
+from prelude.Control.Monad.Catch import bracket, finally_, try_
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Monad.STM import atomically, modifyTVar, newTVarIO, readTVarIO, TVar
+from prelude.Data.Either import isRight
+from prelude.Data.Maybe import catMaybes
+from prelude.Network.Socket import (
+    AddMembership,
+    AF_INET,
+    bind,
+    close,
+    Datagram,
+    defaultProtocol,
+    MulticastGroup,
+    ReuseAddr,
+    setSockOpt,
+    SockAddrInet,
+    Socket,
+    socket,
+    tupleToHostAddress,
+)
+from prelude.Network.Socket.ByteString import recvFrom, sendTo
+from prelude.Network.Transport.TCP import (
+    createTransport,
+    defaultTCPAddr,
+    defaultTCPParameters,
+)
+
+
+data Backend(
+    newLocalNode: IO[LocalNode],
+    findPeers: int -> IO[NodeId[]],
+    redirectLogsHere: ProcessId[] -> Process[Unit],
+    closeBackend: IO[Unit],
+):
+    """
+    data Backend = Backend {newLocalNode :: IO LocalNode, findPeers :: Int -> IO [NodeId],
+                            redirectLogsHere :: [ProcessId] -> Process ()}
+    -- findPeers waits for some microseconds for others to answer (and finds
+    --  this backend's own nodes too). closeBackend, which Haskell doesn't have,
+    --  ends its nodes and stops listening
+    """
+
+    def __repr__(self) -> str = "<Backend>"
+
+
+data PeerDiscoveryRequest()
+data PeerDiscoveryReply(nid: NodeId)
+
+data SlaveTerminate()
+data RedirectLogsTo(logger: ProcessId, sender: ProcessId)
+data RedirectLogsReply(slave: ProcessId, ok: bool)
+
+
+@do
+async def initializeBackend(
+    host: str,
+    port: str,
+    rtable: RemoteTable,
+    group: (str; int) = ("224.0.0.99", 9999),
+) -> IO[Backend]:
+    """
+    initializeBackend :: HostName -> ServiceName -> RemoteTable -> IO Backend
+    -- the address is that for the nodes to be reached by, and the port can be
+    --  "0". (The group is where they look for each other)
+    """
+    made = await createTransport(defaultTCPAddr(host, port), defaultTCPParameters)
+    transport = await either(throwIO, pure, made)
+    nodes: TVar[LocalNode[]] = await newTVarIO([])
+    peers: TVar[frozenset[NodeId]] = await newTVarIO(frozenset())
+    sender = await socket(AF_INET, Datagram, defaultProtocol)
+    receiver = await _join(group)
+    where_ = SockAddrInet(group[1], _address(group[0]))
+
+    def tell(x: T.Any) -> IO[T.Any] = sendTo(sender, encode(x), where_)
+
+    @do
+    async def new_node() -> IO[LocalNode]:
+        node = await _Node.newLocalNode(transport, rtable)
+        await atomically(modifyTVar(nodes, (known => [*known, node])))
+        return pure(node)
+
+    daemon = await forkIO(_discover(nodes, peers, receiver, tell))
+
+    @do
+    async def close_all() -> IO[Unit]:
+        await killThread(daemon)
+        await mapM_(_Node.closeLocalNode, await readTVarIO(nodes))
+        await transport.closeTransport
+        return mapM_(close, [sender, receiver])
+
+    return pure(Backend(
+        new_node(),
+        us => tell(PeerDiscoveryRequest()).__bind__(_ => threadDelay(us)).__bind__(
+            _ => readTVarIO(peers).__fmap__(sorted)
+        ),
+        _redirect_logs,
+        close_all(),
+    ))
+
+
+def _address(ip: str) -> T.Any =
+    tupleToHostAddress(T.cast(T.Any, tuple(map(int, ip.split(".")))))
+
+
+@do
+async def _join(group: (str; int)) -> IO[Socket]:
+    sock = await socket(AF_INET, Datagram, defaultProtocol)
+    await setSockOpt(sock, ReuseAddr, 1)
+    await bind(sock, SockAddrInet(group[1], 0))
+    await setSockOpt(sock, AddMembership, MulticastGroup(_address(group[0])))
+    return pure(sock)
+
+
+@do
+async def _discover(
+    nodes: TVar[LocalNode[]],
+    peers: TVar[frozenset[NodeId]],
+    sock: Socket,
+    tell: T.Any -> IO[T.Any],
+) -> IO[T.Any]:
+    got, _ = await recvFrom(sock, 65536)
+    # (anyone can send anything here)
+    await _heard(nodes, peers, tell, await try_(IO(() => decode(got)), Exception))
+    return _discover(nodes, peers, sock, tell)
+
+
+case def _heard:
+    type(
+        nodes: TVar[LocalNode[]],
+        peers: TVar[frozenset[NodeId]],
+        tell: T.Any -> IO[T.Any],
+        msg: T.Any,
+    ) -> IO[T.Any]
+    case(nodes, _, tell, Right(PeerDiscoveryRequest())) = readTVarIO(nodes).__bind__(
+        mapM_$(node => tell(PeerDiscoveryReply(node.localNodeId)))
+    )
+    case(_, peers, _, Right(PeerDiscoveryReply(nid `isinstance` NodeId))) =
+        atomically(modifyTVar(peers, (. | {nid})))
+    case(_, _, _, _) = pure(())
+
+
+@do
+async def _redirect_logs(slaves: ProcessId[]) -> Process[Unit]:
+    logger = await whereis("logger")
+    us = await getSelfPid
+    return _redirect_to(slaves, us, logger.x) if logger `isinstance` Just else pure(())
+
+
+def _redirect_to(
+    slaves: ProcessId[],
+    us: ProcessId,
+    logger: ProcessId,
+) -> Process[Unit] = bracket(
+    mapM(monitor, slaves) if slaves else pure([]),
+    mapM_$(unmonitor),
+    refs => mapM_(send$(?, RedirectLogsTo(logger, us)), slaves).__bind__(
+        _ => mapM_(const(receiveWait([
+            match(RedirectLogsReply, _ => pure(())),
+            matchIf(ProcessMonitorNotification, gone => gone.ref in refs, _ => pure(())),
+        ])), slaves)
+    ),
+)
+
+
+# Slaves:
+
+
+def startSlave(backend: Backend) -> IO[Unit] =
+    """
+    startSlave :: Backend -> IO ()
+    -- a node that others can spawn processes on, until it's told to end
+    """
+    backend.newLocalNode.__bind__(node => _Node.runProcess(node, _slave_controller()))
+
+
+@do
+async def _slave_controller() -> Process[Unit]:
+    await register("slaveController", await getSelfPid)
+    return _obey()
+
+
+def _obey() -> Process[Unit] = receiveWait([
+    match(SlaveTerminate, _ => pure(False)),
+    match(RedirectLogsTo, msg => _log_to(msg).__fmap__(const(True))),
+]).__bind__(more => _obey() if more else pure(()))
+
+
+@do
+async def _log_to(msg: RedirectLogsTo) -> Process[Unit]:
+    again = await try_(reregister("logger", msg.logger), ProcessRegistrationException)
+    ok = isRight(again) or isRight(
+        await try_(register("logger", msg.logger), ProcessRegistrationException)
+    )
+    return send(msg.sender, RedirectLogsReply(await getSelfPid, ok))
+
+
+def terminateSlave(nid: NodeId) -> Process[Unit] =
+    """
+    terminateSlave :: NodeId -> Process ()
+    """
+    nsendRemote(nid, "slaveController", SlaveTerminate())
+
+
+@do
+async def findSlaves(backend: Backend) -> Process[ProcessId[]]:
+    """
+    findSlaves :: Backend -> Process [ProcessId]
+    -- the processes that slaves obey to
+    """
+    nodes = await liftIO(backend.findPeers(1_000_000))
+    return bracket(
+        mapM(monitorNode, nodes) if nodes else pure([]),
+        mapM_$(unmonitor),
+        refs => mapM_(whereisRemoteAsync$(?, "slaveController"), nodes).__bind__(
+            _ => replicateM(len(nodes), _controller_of(refs))
+        ).__fmap__(catMaybes ..> list),
+    )
+
+
+def _controller_of(refs: T.Any) -> Process[Maybe[ProcessId]] = receiveWait([
+    matchIf(
+        WhereIsReply, reply => reply.label == "slaveController", reply => pure(reply.pid)
+    ),
+    matchIf(NodeMonitorNotification, gone => gone.ref in refs, _ => pure(nothing)),
+])
+
+
+@do
+async def terminateAllSlaves(backend: Backend) -> Process[Unit]:
+    """
+    terminateAllSlaves :: Backend -> Process ()
+    """
+    slaves = await findSlaves(backend)
+    await mapM_(send$(?, SlaveTerminate()), slaves)
+    # (so that it's sent before this program ends)
+    return liftIO(threadDelay(1_000_000))
+
+
+# Masters:
+
+
+def startMaster(backend: Backend, proc: NodeId[] -> Process[T.Any]) -> IO[Unit] =
+    """
+    startMaster :: Backend -> ([NodeId] -> Process ()) -> IO ()
+    -- does something with the slaves that there are
+    """
+    backend.newLocalNode.__bind__(node => _Node.runProcess(node, _master(backend, proc)))
+
+
+@do
+async def _master(backend: Backend, proc: NodeId[] -> Process[T.Any]) -> Process[Unit]:
+    slaves = await findSlaves(backend)
+    await backend.redirectLogsHere(slaves)
+    return proc([pid.processNodeId for pid in slaves]) `finally_` _flush_logger()
+
+
+@do
+async def _flush_logger() -> Process[Unit]:
+    there, here = await newChan(Unit)
+    await nsend("logger", there)
+    return receiveChan(here)
+
+
+__all__ = [
+    "Backend",
+    "initializeBackend",
+    "startSlave",
+    "terminateSlave",
+    "findSlaves",
+    "terminateAllSlaves",
+    "startMaster",
+]

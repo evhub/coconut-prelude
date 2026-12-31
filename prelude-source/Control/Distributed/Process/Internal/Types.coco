@@ -1,0 +1,525 @@
+"""
+Control.Distributed.Process.Internal.Types: nodes, processes, and what they
+send each other.
+"""
+
+import queue as _queue
+import typing as T
+import weakref as _weakref
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.io import IO
+from prelude.base.types import Maybe
+from prelude.Control.Concurrent import ThreadId
+from prelude.Control.Concurrent.STM.TQueue import TQueue
+from prelude.Control.Distributed.Process.Serializable import decode, encode
+from prelude.Control.Distributed.Static import Closure, RemoteTable
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import ReaderT, runReaderT
+from prelude.Control.Monad.STM import STM, TVar
+from prelude.Data.Time.Clock import UTCTime
+from prelude.Network.Transport import Connection, EndPoint, EndPointAddress
+
+
+# Names:
+
+
+@deriving(Ord)
+data NodeId(nodeAddress: EndPointAddress):
+    """
+    newtype NodeId = NodeId {nodeAddress :: EndPointAddress}
+    """
+
+    def __show__(self) -> str = "nid://" + self.nodeAddress.__show__()
+
+
+@deriving(Ord)
+data LocalProcessId(lpidUnique: int, lpidCounter: int):
+    """
+    data LocalProcessId = LocalProcessId {lpidUnique :: Int32, lpidCounter :: Int32}
+    """
+
+
+@deriving(Ord)
+data ProcessId(processNodeId: NodeId, processLocalId: LocalProcessId):
+    """
+    data ProcessId = ProcessId {processNodeId :: NodeId, processLocalId :: LocalProcessId}
+    """
+
+    def __show__(self) -> str =
+        f"pid://{self.processNodeId.nodeAddress.__show__()}:{self.processLocalId.lpidCounter}"
+
+
+@deriving(Ord)
+data SendPortId(sendPortProcessId: ProcessId, sendPortLocalId: int):
+    """
+    data SendPortId = SendPortId {sendPortProcessId :: ProcessId, sendPortLocalId :: Int32}
+    """
+
+    def __show__(self) -> str =
+        "c" + self.sendPortProcessId.__show__()[1:] + f":{self.sendPortLocalId}"
+
+
+#: data Identifier = NodeIdentifier NodeId | ProcessIdentifier ProcessId | SendPortIdentifier SendPortId
+#: -- (here, just any of these)
+type Identifier = NodeId | ProcessId | SendPortId
+
+
+case def nodeOf:
+    """
+    nodeOf :: Identifier -> NodeId
+    """
+    type(x: Identifier) -> NodeId
+    case(nid `isinstance` NodeId) = nid
+    case(pid `isinstance` ProcessId) = pid.processNodeId
+    case(cid `isinstance` SendPortId) = cid.sendPortProcessId.processNodeId
+
+
+def nullProcessId(nid: NodeId) -> ProcessId =
+    """
+    nullProcessId :: NodeId -> ProcessId
+    -- one that no process has
+    """
+    ProcessId(nid, LocalProcessId(0, 0))
+
+
+case def impliesDeathOf:
+    """
+    impliesDeathOf :: Identifier -> Identifier -> Bool
+    -- a node's processes end with it, and a process' ports with that
+    """
+    type(dying: Identifier, other: Identifier) -> bool
+    case(nid `isinstance` NodeId, other) = nodeOf(other) == nid
+    case(pid `isinstance` ProcessId, cid `isinstance` SendPortId) = (
+        cid.sendPortProcessId == pid
+    )
+    case(dying, other) = dying == other
+
+
+# Messages:
+
+
+union Message:
+    """
+    data Message = EncodedMessage {messageEncoding :: ByteString} | UnencodedMessage a
+    -- anything, whose type isn't known until it's asked for
+    """
+    data EncodedMessage(messageEncoding: bytes)
+    data UnencodedMessage(messagePayload: T.Any)
+
+    with:
+        case def __show__:
+            type(self) -> str
+            case(EncodedMessage(bs)) = repr(bs)
+            case(UnencodedMessage(x)) = "[unencoded message] :: " + type(x).__name__
+
+
+def createMessage(x: T.Any) -> Message =
+    """
+    createMessage :: Serializable a => a -> Message
+    -- (made sure of that it can be sent, but as it is, since it's often not going anywhere)
+    """
+    UnencodedMessage(ident(x, side_effect=encode))
+
+
+case def isEncoded:
+    """
+    isEncoded :: Message -> Bool
+    """
+    type(msg: Message) -> bool
+    case(EncodedMessage(_)) = True
+    case(UnencodedMessage(_)) = False
+
+
+case def messageToPayload:
+    """
+    messageToPayload :: Message -> [ByteString]
+    """
+    type(msg: Message) -> bytes
+    case(EncodedMessage(bs)) = bs
+    case(UnencodedMessage(x)) = encode(x)
+
+
+def payloadToMessage(bs: bytes) -> Message:
+    """
+    payloadToMessage :: [ByteString] -> Message
+    -- what couldn't be read (as when its module hasn't been imported) can still
+    --  be forwarded, or read later
+    """
+    try:
+        return UnencodedMessage(decode(bs))
+    except Exception:
+        return EncodedMessage(bs)
+
+
+# Channels:
+
+
+@deriving(Ord)
+data SendPort[A](sendPortId: SendPortId):
+    """
+    newtype SendPort a = SendPort {sendPortId :: SendPortId}
+    -- can be sent to others
+    """
+
+    def __show__(self) -> str = self.sendPortId.__show__()
+
+
+data ReceivePort[A](receiveSTM: STM[A]):
+    """
+    newtype ReceivePort a = ReceivePort {receiveSTM :: STM a}
+    -- can't
+    """
+
+    def __fmap__[B](self, func: A -> B) -> ReceivePort[B] =
+        ReceivePort(self.receiveSTM.__fmap__(func))
+
+    @staticmethod
+    def __pure__[B](x: B) -> ReceivePort[B] = ReceivePort(STM.__pure__(x))
+
+    def __bind__[B](self, func: A -> ReceivePort[B]) -> ReceivePort[B] =
+        ReceivePort(self.receiveSTM.__bind__(x => func(x).receiveSTM))
+
+    def __alt__[B](self, other: ReceivePort[B]) -> ReceivePort[A | B] =
+        ReceivePort(self.receiveSTM.__alt__(other.receiveSTM))
+
+    @staticmethod
+    def __empty__() -> ReceivePort[T.Any] = ReceivePort(STM.__empty__())
+
+    def __repr__(self) -> str = "<ReceivePort>"
+
+
+# What happens to processes:
+
+
+union DiedReason:
+    """
+    data DiedReason = DiedNormal | DiedException String | DiedDisconnect | DiedNodeDown | DiedUnknownId
+    -- how a process ended: by itself, with an exception, or there's no way to
+    --  tell since its node can't be reached any more; or there never was one
+    """
+    data DiedNormal()
+    data DiedException(reason: str)
+    data DiedDisconnect()
+    data DiedNodeDown()
+    data DiedUnknownId()
+
+
+@deriving(Ord)
+data MonitorRef(monitorRefIdent: Identifier, monitorRefCounter: int):
+    """
+    data MonitorRef = MonitorRef {monitorRefIdent :: Identifier, monitorRefCounter :: Int32}
+    """
+
+
+data ProcessMonitorNotification(ref: MonitorRef, pid: ProcessId, reason: DiedReason)
+data NodeMonitorNotification(ref: MonitorRef, nid: NodeId, reason: DiedReason)
+data PortMonitorNotification(ref: MonitorRef, cid: SendPortId, reason: DiedReason)
+
+data DidUnmonitor(ref: MonitorRef)
+data DidUnlink(ident: Identifier)
+
+data SpawnRef(number: int)
+data DidSpawn(ref: SpawnRef, pid: ProcessId)
+data WhereIsReply(label: str, pid: Maybe[ProcessId])
+data RegisterReply(label: str, ok: bool, pid: Maybe[ProcessId])
+
+data SayMessage(sayTime: UTCTime, sayProcess: ProcessId, sayMessage: str)
+
+
+data ProcessInfo(
+    infoNode: NodeId,
+    infoRegisteredNames: str[],
+    infoMessageQueueLength: int,
+    infoMonitors: ((ProcessId; MonitorRef))[],
+    infoLinks: ProcessId[],
+):
+    """
+    data ProcessInfo
+    -- who monitors a process, and who is linked to it
+    """
+
+
+data ProcessInfoNone(reason: DiedReason)
+
+
+data NodeStats(
+    nodeStatsNode: NodeId,
+    nodeStatsRegisteredNames: int,
+    nodeStatsMonitors: int,
+    nodeStatsLinks: int,
+    nodeStatsProcesses: int,
+):
+    """
+    data NodeStats
+    """
+
+
+class ProcessLinkException(Exception):
+    """
+    data ProcessLinkException = ProcessLinkException ProcessId DiedReason
+    -- a process that this one is linked to has ended
+    """
+
+    def __init__(self, pid: ProcessId, reason: DiedReason) -> None:
+        super().__init__(pid, reason)
+        self.pid = pid  # NOQA (initialization)
+        self.reason = reason  # NOQA (initialization)
+
+    def __str__(self) -> str = f"{self.pid.__show__()} ended: {self.reason}"
+
+
+class NodeLinkException(Exception):
+    """
+    data NodeLinkException = NodeLinkException NodeId DiedReason
+    """
+
+    def __init__(self, nid: NodeId, reason: DiedReason) -> None:
+        super().__init__(nid, reason)
+        self.nid = nid  # NOQA (initialization)
+        self.reason = reason  # NOQA (initialization)
+
+    def __str__(self) -> str = f"{self.nid.__show__()} is gone: {self.reason}"
+
+
+class PortLinkException(Exception):
+    """
+    data PortLinkException = PortLinkException SendPortId DiedReason
+    """
+
+    def __init__(self, cid: SendPortId, reason: DiedReason) -> None:
+        super().__init__(cid, reason)
+        self.cid = cid  # NOQA (initialization)
+        self.reason = reason  # NOQA (initialization)
+
+    def __str__(self) -> str = f"{self.cid.__show__()} is gone: {self.reason}"
+
+
+class ProcessRegistrationException(Exception):
+    """
+    data ProcessRegistrationException = ProcessRegistrationException String (Maybe ProcessId)
+    -- a name that's taken, or isn't, and by whom
+    """
+
+    def __init__(self, label: str, owner: Maybe[ProcessId]) -> None:
+        super().__init__(label, owner)
+        self.label = label  # NOQA (initialization)
+        self.owner = owner  # NOQA (initialization)
+
+
+class ProcessExitException(Exception):
+    """
+    data ProcessExitException = ProcessExitException ProcessId Message
+    -- another process asked this one to exit
+    """
+
+    def __init__(self, sender: ProcessId, message: Message) -> None:
+        super().__init__(sender, message)
+        self.sender = sender  # NOQA (initialization)
+        self.message = message  # NOQA (initialization)
+
+    def __str__(self) -> str = "exit-from=" + self.sender.__show__()
+
+
+class ProcessKillException(Exception):
+    """
+    data ProcessKillException = ProcessKillException ProcessId String
+    """
+
+    def __init__(self, sender: ProcessId, reason: str) -> None:
+        super().__init__(sender, reason)
+        self.sender = sender  # NOQA (initialization)
+        self.reason = reason  # NOQA (initialization)
+
+    def __str__(self) -> str = f"killed-by={self.sender.__show__()},reason={self.reason}"
+
+
+class ProcessTerminationException(Exception):
+    """
+    data ProcessTerminationException = ProcessTerminationException
+    """
+
+
+class NodeClosedException(Exception):
+    """
+    data NodeClosedException = NodeClosedException NodeId
+    """
+
+    def __init__(self, nid: NodeId) -> None:
+        super().__init__(nid)
+        self.nid = nid  # NOQA (initialization)
+
+
+# What nodes tell each other:
+
+
+union ProcessSignal:
+    """
+    data ProcessSignal
+    """
+    data Link(them: Identifier)
+    data Unlink(them: Identifier)
+    data Monitor(ref: MonitorRef)
+    data Unmonitor(ref: MonitorRef)
+    data Died(them: Identifier, reason: DiedReason)
+    data Spawn(program: Closure[T.Any], ref: SpawnRef)
+    data WhereIs(label: str)
+    data Register(label: str, nid: NodeId, pid: Maybe[ProcessId], force: bool)
+    data NamedSend(label: str, message: Message)
+    data LocalSend(pid: ProcessId, message: Message)
+    data LocalPortSend(cid: SendPortId, message: Message)
+    data Kill(pid: ProcessId, reason: str)
+    data Exit(pid: ProcessId, message: Message)
+    data GetInfo(pid: ProcessId)
+    data GetNodeStats(nid: NodeId)
+    data SigShutdown()
+
+
+data NCMsg(ctrlMsgSender: Identifier, ctrlMsgSignal: ProcessSignal):
+    """
+    data NCMsg = NCMsg {ctrlMsgSender :: Identifier, ctrlMsgSignal :: ProcessSignal}
+    """
+
+
+# Nodes and processes:
+
+
+# (the processes, how many there have been, the number that tells its processes
+#  from those of a node that had the same address before, and the connections
+#  from something here to something elsewhere, with whether it's opened again if
+#  it's lost)
+data NodeState(
+    localProcesses: T.Mapping[LocalProcessId, LocalProcess],
+    localPidCounter: int,
+    localPidUnique: int,
+    localConnections: T.Mapping[(Identifier; Identifier), (Connection; bool)],
+)
+
+
+data LocalNode(
+    localNodeId: NodeId,
+    localEndPoint: EndPoint,
+    localState: TVar[NodeState?],
+    localCtrlChan: _queue.SimpleQueue[NCMsg],
+    remoteTable: RemoteTable,
+):
+    """
+    data LocalNode
+    """
+
+    def __repr__(self) -> str = f"<LocalNode {self.localNodeId.__show__()}>"
+
+
+# (its messages, those that it didn't want yet, a number for whatever needs one,
+#  and the back ends of its channels' queues, as long as it can read them)
+data LocalProcess(
+    processQueue: TQueue[Message],
+    processOld: T.List[Message],
+    processId: ProcessId,
+    processCounter: TVar[int],
+    processChannels: _weakref.WeakValueDictionary[int, TVar[T.Any]],
+    processThread: ThreadId,
+    processNode: LocalNode,
+):
+    """
+    data LocalProcess
+    """
+
+    def __eq__(self, other: object) -> bool = self is other
+    def __hash__(self) -> int = id(self)
+    def __repr__(self) -> str = f"<LocalProcess {self.processId.__show__()}>"
+
+
+data Process[A](unProcess: ReaderT[LocalProcess, IO, A]) from MonadNewtype[A]:
+    """
+    newtype Process a
+    -- a program that has a mailbox, and an address that anybody can send to. In
+    --  a do block, liftIO(io) runs an IO action
+    """
+
+    def __repr__(self) -> str = "<Process>"
+
+
+def withProcess[A](func: LocalProcess -> IO[A]) -> Process[A] =
+    """An action that uses the process that it's in."""
+    Process(ReaderT(func))
+
+
+def runLocalProcess[A](lproc: LocalProcess, proc: Process[A]) -> IO[A] =
+    """
+    runLocalProcess :: LocalProcess -> Process a -> IO a
+    """
+    runReaderT(Process.resolve(proc).unProcess, lproc)
+
+
+__all__ = [
+    "NodeId",
+    "LocalProcessId",
+    "ProcessId",
+    "SendPortId",
+    "Identifier",
+    "nodeOf",
+    "nullProcessId",
+    "impliesDeathOf",
+    "Message",
+    "EncodedMessage",
+    "UnencodedMessage",
+    "createMessage",
+    "isEncoded",
+    "messageToPayload",
+    "payloadToMessage",
+    "SendPort",
+    "ReceivePort",
+    "DiedReason",
+    "DiedNormal",
+    "DiedException",
+    "DiedDisconnect",
+    "DiedNodeDown",
+    "DiedUnknownId",
+    "MonitorRef",
+    "ProcessMonitorNotification",
+    "NodeMonitorNotification",
+    "PortMonitorNotification",
+    "DidUnmonitor",
+    "DidUnlink",
+    "SpawnRef",
+    "DidSpawn",
+    "WhereIsReply",
+    "RegisterReply",
+    "SayMessage",
+    "ProcessInfo",
+    "ProcessInfoNone",
+    "NodeStats",
+    "ProcessLinkException",
+    "NodeLinkException",
+    "PortLinkException",
+    "ProcessRegistrationException",
+    "ProcessExitException",
+    "ProcessKillException",
+    "ProcessTerminationException",
+    "NodeClosedException",
+    "ProcessSignal",
+    "Link",
+    "Unlink",
+    "Monitor",
+    "Unmonitor",
+    "Died",
+    "Spawn",
+    "WhereIs",
+    "Register",
+    "NamedSend",
+    "LocalSend",
+    "LocalPortSend",
+    "Kill",
+    "Exit",
+    "GetInfo",
+    "GetNodeStats",
+    "SigShutdown",
+    "NCMsg",
+    "NodeState",
+    "LocalNode",
+    "LocalProcess",
+    "Process",
+    "withProcess",
+    "runLocalProcess",
+]

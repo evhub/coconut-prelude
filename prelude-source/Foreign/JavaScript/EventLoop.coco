@@ -1,0 +1,235 @@
+"""
+Foreign.JavaScript.EventLoop (the threepenny-gui package): what goes on between
+the server and one window, for as long as it's open.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import withAsync
+from prelude.Control.Concurrent.STM.TMVar import (
+    newEmptyTMVarIO, putTMVar, takeTMVar, TMVar,
+)
+from prelude.Control.Concurrent.STM.TQueue import (
+    newTQueueIO,
+    readTQueue,
+    TQueue,
+    writeTQueue,
+)
+from prelude.Control.Concurrent.STM.TVar import newTVarIO, readTVar, writeTVar
+from prelude.Control.Exception import catch, finally_, onException, throwIO
+from prelude.Control.Monad import forever
+from prelude.Control.Monad.STM import atomically, STM
+from prelude.Foreign.JavaScript.CallBuffer import flushCallBuffer
+from prelude.Foreign.JavaScript.Types import (
+    CallEval,
+    ClientMsg,
+    clientMsg,
+    Comm,
+    Debug,
+    Event,
+    Exception_,
+    JavaScriptException,
+    newPartialWindow,
+    Quit,
+    readComm,
+    RequestInfo,
+    Result,
+    RunEval,
+    Server,
+    ServerMsg,
+    Timestamp,
+    Window,
+    WindowClosed,
+    writeServer,
+)
+from prelude.Foreign.RemotePtr import \lookup, withRemotePtr
+
+
+#: type EventLoop = Server -> RequestInfo -> Comm -> IO ()
+type EventLoop = (Server, RequestInfo, Comm) -> IO[T.Any]
+
+
+#: how often everything that's waiting is sent, in microseconds
+flushPeriod = 300_000
+
+
+type _Answer = Either[str, T.Any]
+
+
+def _if_open[A](comm: Comm, action: STM[A]) -> IO[A] =
+    """Do action, or throw an error once the connection is closed."""
+    atomically(readTVar(comm.commOpen).__bind__(
+        still_open => action.__fmap__(Just) if still_open else STM.__pure__(nothing)
+    )).__bind__(_or_broken)
+
+
+case def _or_broken:
+    type(result: Maybe[T.Any]) -> IO[T.Any]
+    case(Just(x)) = IO.__pure__(x)
+    case(_) = throwIO(WindowClosed(
+        "Foreign.JavaScript: Browser <-> Server communication broken."
+    ))
+
+
+def eventLoop(initialize: Window -> IO[T.Any]) -> EventLoop =
+    """
+    eventLoop :: (Window -> IO void) -> EventLoop
+    -- initialize a window, and then run its handlers for events, one after
+    --  another, until it's closed or one of them throws an exception
+    """
+    _event_loop$(initialize)
+
+
+@do
+async def _event_loop(
+    initialize: Window -> IO[T.Any],
+    server: Server,
+    info: RequestInfo,
+    comm: Comm,
+) -> IO[T.Any]:
+    events: TQueue[Event] = await newTQueueIO
+    answers: TQueue[_Answer] = await newTQueueIO
+    calls: TQueue[(Maybe[TMVar[_Answer]]; ServerMsg)] = await newTQueueIO
+    disconnected = await newTVarIO(IO.__pure__(()))
+    partial = await newPartialWindow
+
+    def run(msg: ServerMsg) -> IO[T.Any] = _if_open(
+        comm, writeTQueue(calls, (nothing, msg))
+    )
+
+    window = partial._replace(
+        getServer=server,
+        getCookies=info,
+        runEval=RunEval ..> run,
+        callEval=CallEval ..> _call$(comm, calls),
+        debug=Debug ..> writeServer$(comm) ..> _if_open$(comm),
+        timestamp=run(Timestamp()),
+        onDisconnect=writeTVar$(disconnected) ..> atomically,
+    )
+    # (one at a time, so that the answers are in the order of the calls)
+    speaking = forever(atomically(_next_call(comm, calls)).__bind__(
+        waiting => atomically(_answer(waiting, answers))
+    ))
+    listening = forever(
+        atomically(readComm(comm)).__bind__(_heard$(server, events, answers))
+    )
+    flushing = forever(threadDelay(flushPeriod).__bind__(_ => flushCallBuffer(window)))
+    everything = (
+        initialize(window).__bind__(_ => _handle_events(window, comm, events))
+        `finally_` comm.commClose
+        `finally_` server.sLog("Foreign.JavaScript: Browser window disconnected.")
+        `finally_` atomically(readTVar(disconnected)).__bind__(ident)
+    )
+    return _logging_errors(server, withRemotePtr(window.root, (_, _unit) => (
+        withAsync(
+            listening,
+            _ => withAsync(
+                speaking, _ => withAsync(flushing, _ => everything)
+            ),
+        )
+    )))
+
+
+def _logging_errors(server: Server, action: IO[T.Any]) -> IO[T.Any]:
+    def logged(exc: Exception) -> IO[T.Any] = (
+        IO.__pure__(()) if exc `isinstance` WindowClosed
+        else server.sLog(f"{type(exc).__name__}: {exc}")
+    )
+
+    return action `catch` logged
+
+
+@do
+async def _call(
+    comm: Comm,
+    calls: TQueue[(Maybe[TMVar[_Answer]]; ServerMsg)],
+    msg: ServerMsg,
+) -> IO[T.Any]:
+    ref: TMVar[_Answer] = await newEmptyTMVarIO
+    await _if_open(comm, writeTQueue(calls, (Just(ref), msg)))
+    answer = await _if_open(comm, takeTMVar(ref))
+    return _answered(answer)
+
+
+case def _answered:
+    type(answer: _Answer) -> IO[T.Any]
+    case(Left(error)) = throwIO(JavaScriptException(error))
+    case(Right(x)) = IO.__pure__(x)
+
+
+def _next_call(comm: Comm, calls: TQueue[T.Any]) -> STM[T.Any] =
+    readTQueue(calls).__bind__(
+        asked => writeServer(comm, asked[1]).__fmap__(const(asked[0]))
+    )
+
+
+case def _answer:
+    type(waiting: Maybe[TMVar[_Answer]], answers: TQueue[_Answer]) -> STM[T.Any]
+    case(Just(ref), answers) = readTQueue(answers).__bind__(putTMVar$(ref))
+    case(_, _) = STM.__pure__(())
+
+
+def _heard(
+    server: Server,
+    events: TQueue[Event],
+    answers: TQueue[_Answer],
+    value: T.Any,
+) -> IO[T.Any]:
+    """Pass on a message from the browser. If it's not one that this knows, say so, and go on."""
+    try:
+        msg = clientMsg(value)
+    except ValueError as exc:
+        return server.sLog(str(exc))
+    return _sorted(events, answers, msg)
+
+
+case def _sorted:
+    type(events: TQueue[Event], answers: TQueue[_Answer], msg: ClientMsg) -> IO[T.Any]
+    case(events, _, Event(name, args)) = atomically(
+        writeTQueue(events, Event(name, args))
+    )
+    case(_, answers, Result(x)) = atomically(writeTQueue(answers, Right(x)))
+    case(_, answers, Exception_(error)) = atomically(writeTQueue(answers, Left(error)))
+    case(_, _, Quit()) = IO.__pure__(())
+
+
+def _handle_events(window: Window, comm: Comm, events: TQueue[Event]) -> IO[T.Any] = (
+    atomically(readTVar(comm.commOpen).__bind__(
+        still_open => readTQueue(events).__fmap__(Just) if still_open else STM.__pure__(
+            nothing
+        )
+    )).__bind__(found => _handle_next(window, comm, events, found))
+)
+
+
+case def _handle_next:
+    type(
+        window: Window,
+        comm: Comm,
+        events: TQueue[Event],
+        found: Maybe[Event],
+    ) -> IO[T.Any]
+    case(window, comm, events, Just(event)) = (
+        (_handle_event(window, event) `onException` comm.commClose)
+        .__bind__(_ => _handle_events(window, comm, events))
+    )
+    case(_, _, _, _) = IO.__pure__(())
+
+
+def _handle_event(window: Window, event: Event) -> IO[T.Any] =
+    \lookup(event.name, window.wEventHandlers).__bind__(found => (
+        withRemotePtr(found.x, (_, handler) => handler(event.arguments))
+        if found `isinstance` Just
+        else IO.__pure__(())
+    ))
+
+
+__all__ = [
+    "EventLoop",
+    "eventLoop",
+    "flushPeriod",
+]

@@ -1,0 +1,47 @@
+"""
+Network.Transport.Util (the network-transport package).
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Left, Right, Unit
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Exception import throwIO
+from prelude.Network.Transport import EndPoint, EndPointAddress, Transport
+
+
+def spawn(transport: Transport, proc: EndPoint -> IO[T.Any]) -> IO[EndPointAddress] =
+    """
+    spawn :: Transport -> (EndPoint -> IO ()) -> IO EndPointAddress
+    -- run proc in a thread with an end point of its own
+    """
+    _spawn(transport, proc)
+
+
+@do
+async def _spawn(
+    transport: Transport,
+    proc: EndPoint -> IO[T.Any],
+) -> IO[EndPointAddress]:
+    address: MVar[EndPointAddress] = await newEmptyMVar
+
+    @do
+    async def run() -> IO[Unit]:
+        end = await transport.newEndPoint.__bind__(_or_throw)
+        await putMVar(address, end.address)
+        return proc(end)
+
+    await forkIO(run())
+    return takeMVar(address)
+
+
+case def _or_throw:
+    type(made: T.Any) -> IO[EndPoint]
+    case(Left(error)) = throwIO(error)
+    case(Right(end)) = IO.__pure__(end)
+
+
+__all__ = ["spawn"]

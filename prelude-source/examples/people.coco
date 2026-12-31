@@ -1,0 +1,138 @@
+"""
+A list of people to add to, change, and search, in a browser
+(Graphics.UI.Threepenny). What depends on what is only said once: the list, the
+inputs, and the buttons all follow from a few behaviors.
+
+    python -m prelude.examples.people
+
+This is the CRUD example that comes with Haskell's threepenny-gui.
+"""
+
+import typing as T
+
+import prelude.Graphics.UI.Threepenny as UI
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.Data.Maybe import isJust
+from prelude.Graphics.UI.Threepenny.Core import (
+    accumB,
+    Behavior,
+    concatenate,
+    defaultConfig,
+    filterJust,
+    getBody,
+    getElement,
+    grid,
+    laterB,
+    operator +>,
+    rumors,
+    \set,
+    sink,
+    startGUI,
+    stepper,
+    string,
+    text,
+    Tidings,
+    title,
+    unions,
+    Window,
+)
+
+type Person = (str; str)
+
+
+data Book(next_key: int, people: T.Mapping[int, Person]):
+    """Some people, each with a key, and the key for the next one."""
+
+    def add(self, person: Person) -> Book =
+        Book(self.next_key + 1, frozendict({**self.people, self.next_key: person}))
+
+    def change(self, key: int, person: Person) -> Book =
+        self._replace(people=frozendict({**self.people, key: person}))
+
+    def remove(self, key: int) -> Book = self._replace(
+        people=frozendict((k, person) for k, person in self.people.items() if k != key)
+    )
+
+    def matching(self, start: str) -> int[] =
+        """The keys of the people whose last names start with something, by name."""
+        [
+            key
+            for key, person in sorted(self.people.items(), key=(.[1]) ..> shown)
+            if shown(person).lower().startswith(start.lower())
+        ]
+
+
+def shown(person: Person) -> str = f"{person[1]}, {person[0]}"
+
+
+@do
+async def setup(window: Window) -> UI.UI[Unit]:
+    await set(title, "People", window)
+    create = await (UI.button |> set$(text, "Create"))
+    delete = await (UI.button |> set$(text, "Delete"))
+
+    # These are all defined further down, in terms of what's made from them here:
+    list_box = await UI.listBox(
+        laterB(() => keys), laterB(() => selection), laterB(() => display)
+    )
+    search = await UI.entry(laterB(() => searched))
+    first = await UI.entry(laterB(() => current).__fmap__(.[0]))
+    last = await UI.entry(laterB(() => current).__fmap__(.[1]))
+
+    searched = await stepper("", rumors(UI.userText(search)))
+    typed: Tidings[Person] = (
+        UI.userText(first).__fmap__(a => b => (a, b)).__ap__(UI.userText(last))
+    )
+    creating, deleting = UI.click(create), UI.click(delete)
+
+    book = await accumB(Book(0, frozendict()), unions([
+        creating.__fmap__(_ => .add(("Emil", "Example"))),
+        filterJust(rumors(typed).__fmap__(person => (
+            selection.value().__fmap__(key => .change(key, person))
+        ))),
+        filterJust(deleting.__fmap__(_ => (
+            selection.value().__fmap__(key => .remove(key))
+        ))),
+    ]).__fmap__(concatenate))
+
+    selection: Behavior[Maybe[int]] = await stepper(nothing, unions([
+        rumors(UI.userSelection(list_box)),
+        deleting.__fmap__(const(nothing)),
+        creating.__fmap__(_ => Just(book.value().next_key)),
+        # (someone who isn't in the list any more can't be deleted by mistake)
+        rumors(UI.userText(search)).__fmap__(start => selection.value().__bind__(
+            key => Just(key) if key in book.value().matching(start) else nothing
+        )),
+    ]).__fmap__(.[0]))
+
+    keys = book.__fmap__(b => (start => b.matching(start))).__ap__(searched)
+    display = book.__fmap__(b => (key => string(shown(b.people[key]))))
+    current: Behavior[Person] = book.__fmap__(b => (
+        maybe$(("", ""), key => b.people.get(key, ("", "")))
+    )).__ap__(selection)
+
+    await mapM_(
+        sink$(UI.enabled, selection.__fmap__(isJust)),
+        [delete, getElement(first), getElement(last)],
+    )
+    await (
+        list_box
+        |> getElement
+        |> set$(UI.size, "10")
+        |> set$(UI.style, {"width": "14em"})
+    )
+    return (getBody(window) +> [grid([
+        [string("Search: "), search],
+        [
+            list_box,
+            grid([[string("First name: "), first], [string("Last name: "), last]]),
+        ],
+        [UI.span +> [create, delete]],
+    ])]).__fmap__(const(()))
+
+
+def main() -> IO[T.Any] = startGUI(defaultConfig, setup)
+
+
+if __name__ == "__main__":
+    unIO(main())

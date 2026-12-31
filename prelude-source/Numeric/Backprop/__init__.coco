@@ -1,0 +1,401 @@
+"""
+Numeric.Backprop: gradients of functions of anything (the backprop package).
+
+Where Numeric.AD's functions are of numbers, these are of a record of matrices,
+a list, a pair, or whatever else holds numbers, and the gradient has the same type:
+
+    from prelude.Numeric.Backprop import backprop, gradBP
+    data Line(slope: float, start: float)
+
+    def loss(line) = sum((line.slope * x + line.start - y) ** 2 for x, y in [(1, 3), (2, 5)])
+
+    gradBP(loss, Line(0.0, 0.0))                 # Line(-26.0, -16.0)
+    backprop(line => line.slope * 2, Line(3.0, 0.0))  # (6.0, Line(2.0, 0.0))
+
+The function gets a BVar. A field of one, or an element of it, is another, and so is what
+arithmetic, Haskell's numeric functions (exp, sin, …), and those in
+Numeric.Backprop.Prelude make from them. A function that doesn't know about
+BVars, such as the product of a matrix and a vector, needs an Op, which says how to go back:
+
+    from prelude.Numeric.Backprop import liftOp2, op2
+    dotOp = op2((xs, ys) => (
+        sum(map((*), xs, ys)), d => ([d * y for y in ys], [d * x for x in xs])
+    ))
+    gradBP(xs => liftOp2(dotOp, xs, xs), [1.0, 2.0])  # [2.0, 4.0]
+"""
+
+import typing as T
+
+from prelude.base.types import error, Maybe
+from prelude.Control.Lens.Type import Lens, Traversal
+from prelude.Numeric.Backprop.Class import add, NumBP, one, zero
+from prelude.Numeric.Backprop.Internal import (
+    auto,
+    backpropWithN,
+    BVar,
+    coerceVar,
+    collectVar,
+    constVar,
+    joinBV,
+    liftOp,
+    liftOp1,
+    liftOp2,
+    liftOp3,
+    overVar,
+    previewVar,
+    sequenceVar,
+    setVar,
+    splitBV,
+    toListOfVar,
+    viewVar,
+)
+from prelude.Numeric.Backprop.Op import (
+    evalOp,
+    gradOp,
+    gradOpWith,
+    idOp,
+    noGrad,
+    noGrad1,
+    Op,
+    op0,
+    op1,
+    op2,
+    op3,
+    opCoerce,
+    opConst,
+    opIso,
+    opIso2,
+    opIso3,
+    opIsoN,
+    opLens,
+    opTup,
+    runOp,
+)
+
+
+# With any number of arguments, whose variables the function gets as a list:
+
+
+def backpropN(
+    func: T.List[BVar[T.Any]] -> T.Any,
+    xs: T.Any$[],
+) -> (T.Any; T.List[T.Any]) =
+    """
+    backpropN ::
+        Backprop b => (forall s. Reifies s W => Rec (BVar s) as -> BVar s b) -> Rec Identity as
+            -> (b, Rec Identity as)
+    -- the result, and its gradients by the arguments
+    """
+    (y, gradient(one(y))) where:
+        y, gradient = backpropWithN(func, xs)
+
+
+def gradBPN(func: T.List[BVar[T.Any]] -> T.Any, xs: T.Any$[]) -> T.List[T.Any] =
+    """
+    gradBPN ::
+        Backprop b =>
+            (forall s. Reifies s W => Rec (BVar s) as -> BVar s b) -> Rec Identity as -> Rec Identity as
+    """
+    backpropN(func, xs)[1]
+
+
+def evalBPN(func: T.List[BVar[T.Any]] -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    evalBPN :: (forall s. Reifies s W => Rec (BVar s) as -> BVar s b) -> Rec Identity as -> b
+    -- only the result, without recording what it's computed from
+    """
+    (
+        xs
+        |> map$(constVar)
+        |> list
+        |> func
+        |> evalBP0
+    )
+
+
+# With one:
+
+
+def backprop[A](func: BVar[A] -> T.Any, x: A) -> (T.Any; A) =
+    """
+    backprop ::
+        (Backprop a, Backprop b) => (forall s. Reifies s W => BVar s a -> BVar s b) -> a -> (b, a)
+    """
+    (y, gradient) where:
+        y, [gradient] = backpropN(vs => func(*vs), [x])
+
+
+def backpropWith[A](func: BVar[A] -> T.Any, x: A) -> (T.Any; (T.Any -> A)) =
+    """
+    backpropWith ::
+        Backprop a => (forall s. Reifies s W => BVar s a -> BVar s b) -> a -> (b, b -> a)
+    -- the gradient is a function of the gradient of something else by the result
+    """
+    (y, d => gradient(d)[0]) where:
+        y, gradient = backpropWithN(vs => func(*vs), [x])
+
+
+def gradBP[A](func: BVar[A] -> T.Any, x: A) -> A =
+    """
+    gradBP :: (Backprop a, Backprop b) => (forall s. Reifies s W => BVar s a -> BVar s b) -> a -> a
+    """
+    backprop(func, x)[1]
+
+
+def evalBP[A](func: BVar[A] -> T.Any, x: A) -> T.Any =
+    """
+    evalBP :: (forall s. Reifies s W => BVar s a -> BVar s b) -> a -> b
+    """
+    evalBP0(func(constVar(x)))
+
+
+def evalBP0(v: T.Any) -> T.Any =
+    """
+    evalBP0 :: (forall s. Reifies s W => BVar s a) -> a
+    """
+    joinBV(v).primal
+
+
+# With two:
+
+
+def backprop2[A, B](func: (BVar[A], BVar[B]) -> T.Any, x: A, y: B) -> (T.Any; (A; B)) =
+    """
+    backprop2 ::
+        (Backprop a, Backprop b, Backprop c) =>
+            (forall s. Reifies s W => BVar s a -> BVar s b -> BVar s c) -> a -> b -> (c, (a, b))
+    """
+    (z, (dx, dy)) where:
+        z, [dx, dy] = backpropN(vs => func(*vs), [x, y])
+
+
+def backpropWith2[A, B](
+    func: (BVar[A], BVar[B]) -> T.Any,
+    x: A,
+    y: B,
+) -> (T.Any; (T.Any -> (A; B))) =
+    """
+    backpropWith2 ::
+        (Backprop a, Backprop b) =>
+            (forall s. Reifies s W => BVar s a -> BVar s b -> BVar s c) -> a -> b -> (c, c -> (a, b))
+    """
+    (z, d => T.cast(T.Any, tuple(gradient(d)))) where:
+        z, gradient = backpropWithN(vs => func(*vs), [x, y])
+
+
+def gradBP2[A, B](func: (BVar[A], BVar[B]) -> T.Any, x: A, y: B) -> (A; B) =
+    """
+    gradBP2 ::
+        (Backprop a, Backprop b, Backprop c) =>
+            (forall s. Reifies s W => BVar s a -> BVar s b -> BVar s c) -> a -> b -> (a, b)
+    """
+    backprop2(func, x, y)[1]
+
+
+def evalBP2[A, B](func: (BVar[A], BVar[B]) -> T.Any, x: A, y: B) -> T.Any =
+    """
+    evalBP2 :: (forall s. Reifies s W => BVar s a -> BVar s b -> BVar s c) -> a -> b -> c
+    """
+    evalBPN(vs => func(*vs), [x, y])
+
+
+def bpOp(func: T.List[BVar[T.Any]] -> T.Any) -> Op[T.Any] =
+    """
+    bpOp :: (forall s. Reifies s W => Rec (BVar s) as -> BVar s b) -> Op as b
+    -- what a function does as one step
+    """
+    Op(backpropWithN$(func))
+
+
+# Types that are others in a different form:
+
+
+def isoVar(there: T.Any -> T.Any, back: T.Any -> T.Any, v: T.Any) -> BVar[T.Any] =
+    """
+    isoVar :: (Backprop a, Reifies s W) => (a -> b) -> (b -> a) -> BVar s a -> BVar s b
+    """
+    liftOp1(opIso(there, back), v)
+
+
+def isoVar2(
+    there: (T.Any, T.Any) -> T.Any,
+    back: T.Any -> (T.Any; T.Any),
+    v: T.Any,
+    w: T.Any,
+) -> BVar[T.Any] =
+    """
+    isoVar2 ::
+        (Backprop a, Backprop b, Reifies s W) =>
+            (a -> b -> c) -> (c -> (a, b)) -> BVar s a -> BVar s b -> BVar s c
+    """
+    liftOp2(opIso2(there, back), v, w)
+
+
+def isoVar3(
+    there: (T.Any, T.Any, T.Any) -> T.Any,
+    back: T.Any -> (T.Any; T.Any; T.Any),
+    v: T.Any,
+    w: T.Any,
+    u: T.Any,
+) -> BVar[T.Any] =
+    """
+    isoVar3 ::
+        (Backprop a, Backprop b, Backprop c, Reifies s W) =>
+            (a -> b -> c -> d) -> (d -> (a, b, c)) -> BVar s a -> BVar s b -> BVar s c -> BVar s d
+    """
+    liftOp3(opIso3(there, back), v, w, u)
+
+
+def isoVarN(
+    there: T.Any[] -> T.Any,
+    back: T.Any -> T.Any$[],
+    vs: T.Any$[],
+) -> BVar[T.Any] =
+    """
+    isoVarN ::
+        (Rec Identity as -> b) -> (b -> Rec Identity as) -> Rec (BVar s) as -> BVar s b
+    """
+    liftOp(opIsoN(there, back), vs)
+
+
+def T2(v: T.Any, w: T.Any) -> BVar[T.Any] =
+    """
+    pattern T2 :: BVar s a -> BVar s b -> BVar s (a, b)
+    -- to take one apart, v, w = pair
+    """
+    joinBV((v, w))
+
+
+def T3(v: T.Any, w: T.Any, u: T.Any) -> BVar[T.Any] =
+    """
+    pattern T3 :: BVar s a -> BVar s b -> BVar s c -> BVar s (a, b, c)
+    """
+    joinBV((v, w, u))
+
+
+# Operators:
+
+
+operator ^^.
+operator .~~
+operator %~~
+operator ^^?
+operator ^^..
+operator ^^?!
+
+
+def (v: T.Any) ^^. (l: Lens) -> BVar[T.Any] =
+    """
+    (^^.) :: (Backprop b, Backprop a, Reifies s W) => BVar s b -> Lens' b a -> BVar s a
+    """
+    viewVar(l, v)
+
+
+def (l: Lens) .~~ (w: T.Any) -> (T.Any -> BVar[T.Any]) =
+    """
+    (.~~) :: (Backprop a, Backprop b, Reifies s W) => Lens' b a -> BVar s a -> BVar s b -> BVar s b
+    -- v |> (l .~~ w)
+    """
+    setVar$(l, w)
+
+
+def (l: Lens) %~~ (func: BVar[T.Any] -> T.Any) -> (T.Any -> BVar[T.Any]) =
+    """
+    (%~~) ::
+        (Backprop a, Backprop b, Reifies s W) =>
+            Lens' b a -> (BVar s a -> BVar s a) -> BVar s b -> BVar s b
+    """
+    overVar$(l, func)
+
+
+def (v: T.Any) ^^? (t: Traversal) -> Maybe[BVar[T.Any]] =
+    """
+    (^^?) :: (Backprop b, Backprop a, Reifies s W) => BVar s b -> Traversal' b a -> Maybe (BVar s a)
+    """
+    previewVar(t, v)
+
+
+def (v: T.Any) ^^.. (t: Traversal) -> T.List[BVar[T.Any]] =
+    """
+    (^^..) :: (Backprop b, Backprop a, Reifies s W) => BVar s b -> Traversal' b a -> [BVar s a]
+    """
+    toListOfVar(t, v)
+
+
+def (v: T.Any) ^^?! (t: Traversal) -> BVar[T.Any] =
+    """
+    (^^?!) :: (Backprop b, Backprop a, Reifies s W) => BVar s b -> Traversal' b a -> BVar s a
+    """
+    found[0] if found else error("Numeric.Backprop.^^?!: Empty traversal") where:
+        found = toListOfVar(t, v)
+
+
+__all__ = [
+    (^^.).__name__,
+    (.~~).__name__,
+    (%~~).__name__,
+    (^^?).__name__,
+    (^^..).__name__,
+    (^^?!).__name__,
+    "add",
+    "NumBP",
+    "one",
+    "zero",
+    "auto",
+    "backpropWithN",
+    "BVar",
+    "coerceVar",
+    "collectVar",
+    "constVar",
+    "joinBV",
+    "liftOp",
+    "liftOp1",
+    "liftOp2",
+    "liftOp3",
+    "overVar",
+    "previewVar",
+    "sequenceVar",
+    "setVar",
+    "splitBV",
+    "toListOfVar",
+    "viewVar",
+    "evalOp",
+    "gradOp",
+    "gradOpWith",
+    "idOp",
+    "noGrad",
+    "noGrad1",
+    "Op",
+    "op0",
+    "op1",
+    "op2",
+    "op3",
+    "opCoerce",
+    "opConst",
+    "opIso",
+    "opIso2",
+    "opIso3",
+    "opIsoN",
+    "opLens",
+    "opTup",
+    "runOp",
+    "backpropN",
+    "gradBPN",
+    "evalBPN",
+    "backprop",
+    "backpropWith",
+    "gradBP",
+    "evalBP",
+    "evalBP0",
+    "backprop2",
+    "backpropWith2",
+    "gradBP2",
+    "evalBP2",
+    "bpOp",
+    "isoVar",
+    "isoVar2",
+    "isoVar3",
+    "isoVarN",
+    "T2",
+    "T3",
+]

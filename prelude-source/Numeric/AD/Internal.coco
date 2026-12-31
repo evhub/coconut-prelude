@@ -84,6 +84,9 @@ class ADNumber(FloatingNumber):
     # It has no __float__, so that a function that only knows floats raises an
     #  error, instead of taking the number for a constant.
 
+    #: whether the value can be something other than a number, such as a vector
+    holds_anything = False
+
     def __init__(self, primal: T.Any, level: int) -> None:
         self.primal = primal  # NOQA (setting the fields of a new object)
         self.level = level  # NOQA (setting the fields of a new object)
@@ -295,7 +298,7 @@ case def _binary:
         partials,
         x,
         y,
-        if _is_number(x) and _is_number(y)
+        if (_is_number(x) and _is_number(y)) or _holds_anything(x) or _holds_anything(y)
     ) = _apply(name, func, partials, (x, y))
     case(_, _, _, _, _) = NotImplemented
 
@@ -310,6 +313,11 @@ case def _reciprocal:
         "reciprocal", (1/.), ((_, r) => -r * r,), (x,)
     )
     case(x) = 1 / x
+
+
+def _holds_anything(x: T.Any) -> bool =
+    """Whether x is one of Numeric.Backprop's variables, which can be vectors."""
+    x `isinstance` ADNumber and x.holds_anything
 
 
 def _is_number(x: T.Any) -> bool =

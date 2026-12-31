@@ -1,0 +1,447 @@
+"""Tests for Numeric.Backprop."""
+
+import random
+import typing as T
+
+import pytest
+
+import prelude.Numeric.Backprop.Prelude as B
+from prelude import (
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    Just,
+    log,
+    nothing,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)
+from prelude.Control.Lens import both, field, traversed, _1, _2
+from prelude.Data.Monoid import Sum
+from prelude.Data.Tree import Node
+from prelude.Linear import V2, V3
+from prelude.Numeric.AD import diff, grad
+from prelude.Numeric.Backprop import *  # NOQA (all of it is tested)
+from prelude.Numeric.Backprop import (
+    operator ^^., operator .~~, operator %~~, operator ^^?, operator ^^.., operator ^^?!,
+)
+from prelude.Numeric.Backprop.Op import (
+    acoshOp,
+    acosOp,
+    addOp,
+    asinhOp,
+    asinOp,
+    atanhOp,
+    atanOp,
+    composeOp,
+    coshOp,
+    cosOp,
+    divOp,
+    expOp,
+    logBaseOp,
+    logOp,
+    mulOp,
+    negateOp,
+    operator ~.,
+    powOp,
+    recipOp,
+    sinhOp,
+    sinOp,
+    sqrtOp,
+    subOp,
+    tanhOp,
+    tanOp,
+)
+from prelude.tests.helpers import raised
+
+
+_FUNCTIONS: T.List[(T.Any -> T.Any)] = [
+    exp, log, sqrt, sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, asinh, atanh,
+    x => x**3 - 2 / x + abs(x), x => 2**x * x, x => x**x, x => -x / (1 + x),
+]
+
+
+@pytest.mark.parametrize("x", [0.3, 0.8])
+def test_like_ad(x):
+    assert [gradBP(f, x) for f in _FUNCTIONS] == [
+        pytest.approx(diff(f, x)) for f in _FUNCTIONS
+    ]
+    assert gradBP(acosh, 1 + x) == pytest.approx(diff(acosh, 1 + x))
+    assert [evalBP(f, x) for f in _FUNCTIONS] == [
+        pytest.approx(f(x)) for f in _FUNCTIONS
+    ]
+
+
+def test_two():
+    assert backprop2((x, y) => x * y + x, 3.0, 5.0) == (18.0, (6.0, 3.0))
+    assert gradBP2((x, y) => x / y, 1.0, 2.0) == (0.5, -0.25)
+    assert evalBP2((x, y) => x / y, 1.0, 2.0) == 0.5
+    z, gradient = backpropWith2((x, y) => x * y, 3.0, 5.0)
+    assert (z, gradient(2.0)) == (15.0, (10.0, 6.0))
+    # one that isn't used
+    assert gradBP2((x, y) => x, 1.0, 2.0) == (1.0, 0.0)
+
+
+def test_many():
+    assert backpropN(vs => vs[0] * vs[1] * vs[2], [2.0, 3.0, 4.0]) == (
+        24.0,
+        [12.0, 8.0, 6.0],
+    )
+    assert gradBPN(vs => vs[0] * vs[0], [2.0, 3.0]) == [4.0, 0.0]
+    assert evalBPN(vs => vs[0] + vs[1], [2.0, 3.0]) == 5.0
+
+
+def test_constants():
+    assert backprop(x => 5.0, 1.0) == (5.0, 0.0)
+    assert backprop(x => constVar(5.0) * 2, 1.0) == (10.0, 0.0)
+    assert gradBP(x => auto(5.0) * x, 1.0) == 5.0
+    assert backpropWith(x => 5.0, [1.0, 2.0])[1](1.0) == [0.0, 0.0]
+
+
+# Records:
+
+
+data Line(slope: T.Any, start: T.Any)
+
+
+data Net(weights: T.List[T.List[float]], biases: T.List[float])
+
+
+data Deep(first: Net, line: Line, name: str)
+
+
+def test_records():
+    points = [(1, 3), (2, 5)]
+    loss = line => sum((line.slope * x + line.start - y) ** 2 for x, y in points)
+    assert gradBP(loss, Line(0.0, 0.0)) == Line(-26.0, -16.0)
+    assert backprop(line => line.slope * 2, Line(3.0, 0.0)) == (6.0, Line(2.0, 0.0))
+
+
+def test_nested_records():
+    deep = Deep(Net([[1.0, 2.0], [3.0, 4.0]], [5.0]), Line(6.0, 7.0), "deep")
+    assert gradBP(v => v.first.weights[1][0] ** 2 * v.line.start, deep) == Deep(
+        Net([[0.0, 0.0], [42.0, 0.0]], [0.0]), Line(0.0, 9.0), ""
+    )
+    exc = raised(() => gradBP(.missing, deep))
+    assert exc `isinstance` AttributeError
+    assert "missing" in str(exc)
+
+
+def test_elements():
+    assert gradBP(v => v[0] * v[-1] * v[-1], (2.0, 3.0)) == (9.0, 12.0)
+    assert gradBP(v => v["a"] * 3 * v["b"], {"a": 1.0, "b": 2.0, "c": 0.0}) == {
+        "a": 6.0, "b": 3.0, "c": 0.0,
+    }
+    assert gradBP(v => B.sum(v[1:3]) * v[0], [2.0, 3.0, 4.0, 5.0]) == [
+        7.0,
+        2.0,
+        2.0,
+        0.0,
+    ]
+    assert len(auto([1, 2, 3])) == 3
+
+
+def _pair(v: T.Any) -> T.Any =
+    a * a + b where:
+        a, b = v
+
+
+def test_taken_apart():
+    assert gradBP(_pair, (3.0, 4.0)) == (6.0, 1.0)
+    assert gradBP(v => sum(x * x for x in v), [1.0, 2.0]) == [2.0, 4.0]
+    assert gradBP(v => _pair(T2(v, v * 2)), 3.0) == 8.0
+    assert backprop(v => T3(v, v * v, 1.0), 3.0) == ((3.0, 9.0, 1.0), 7.0)
+
+
+def test_results_made_of_variables():
+    assert backprop(v => [v * 2, v * 3], 1.0) == ([2.0, 3.0], 5.0)
+    assert backprop(v => {"a": (v, 1.0)}, 1.0) == ({"a": (1.0, 1.0)}, 1.0)
+    assert backprop(v => Line(v, v * v), 3.0) == (Line(3.0, 9.0), 7.0)
+
+
+def _swapped(line: T.Any) -> T.Any =
+    joinBV(Line(parts.start * 2, parts.slope)) where:
+        parts = splitBV(line)
+
+
+def test_split():
+    assert backpropWith(_swapped, Line(1.0, 2.0))[0] == Line(4.0, 1.0)
+    assert backpropWith(_swapped, Line(1.0, 2.0))[1](Line(1.0, 10.0)) == Line(10.0, 2.0)
+
+
+# Lenses:
+
+
+def test_lenses():
+    assert gradBP(v => v ^^. field("slope"), Line(1.0, 2.0)) == Line(1.0, 0.0)
+    assert gradBP(v => (v ^^. _1) * (v ^^. _2), (3.0, 4.0)) == (4.0, 3.0)
+    # the part that's replaced doesn't matter any more
+    assert gradBP(v => _pair(v |> (_1 .~~ (v ^^. _2))), (3.0, 4.0)) == (0.0, 9.0)
+    assert gradBP(v => _pair(v |> (_1 %~~ (.*10))), (3.0, 4.0)) == (600.0, 1.0)
+    assert gradBP(v => product_(v ^^.. both), (3.0, 4.0)) == (4.0, 3.0)
+    assert gradBP(v => (v ^^?! both) * 2, (3.0, 4.0)) == (2.0, 0.0)
+    assert (auto([]) ^^? traversed) == nothing
+    assert "Empty traversal" in str(raised(() => auto([]) ^^?! traversed))
+
+
+def product_(vs: T.List[T.Any]) -> T.Any = reduce((*), vs)
+
+
+def test_sequence():
+    tree = Node(2.0, [Node(3.0, []), Node(4.0, [])])
+    assert gradBP(B.product, tree) == Node(12.0, [Node(8.0, []), Node(6.0, [])])
+    assert gradBP(B.sum, Just(3.0)) == Just(1.0)
+    assert backprop(v => collectVar([x * 2 for x in sequenceVar(v)]), [1.0, 2.0]) == (
+        [2.0, 4.0], [2.0, 2.0]
+    )
+
+
+# Vectors:
+
+
+def test_vectors():
+    v = V3(1.0, 2.0, 3.0)
+    w = V3(4.0, 5.0, 6.0)
+    assert gradBP2((x, y) => B.sum(x * y), v, w) == (w, v)
+    assert gradBP(x => B.sum(x * w + w * x), v) == w * 2
+    assert gradBP(x => B.sum(exp(x) / 2), v) == exp(v) / 2
+    assert gradBP(x => x.y**2, v) == V3(0.0, 4.0, 0.0)
+    assert gradBP(x => B.sum(x**2), v) == v * 2
+    # a number that's used for each of the elements
+    assert gradBP2((k, x) => B.sum(k * x), 2.0, v) == (6.0, V3(2.0, 2.0, 2.0))
+    assert gradBP(k => B.sum(v * k), 2.0) == 6.0
+
+
+def test_lists_arent_numbers():
+    exc = raised(() => gradBP(v => v + v, [1.0]))
+    assert exc `isinstance` TypeError
+
+
+# Calls inside of others:
+
+
+def test_higher_derivatives():
+    assert gradBP(x => gradBP(y => y**3, x), 2.0) == pytest.approx(12.0)
+    assert (
+        gradBP(
+            x => gradBP(
+                y => gradBP(z => z**4, y), x
+            ),
+            2.0,
+        )
+        == pytest.approx(48.0)
+    )
+    # y is a constant in the inner call
+    assert gradBP(x => gradBP(y => x * y, 5.0) * x, 3.0) == 6.0
+    assert gradBP(x => diff(y => y**3 * x, x), 2.0) == pytest.approx(36.0)
+    assert diff(x => gradBP(y => y**3 * x, x), 2.0) == pytest.approx(36.0)
+    # the gradient's gradient, of a pair
+    assert gradBP(_inner, (2.0, 3.0)) == pytest.approx((72.0, 16.0))
+
+
+def _inner(v: T.Any) -> T.Any =
+    # 2 a b * a ** 2, whose gradient is (6 a ** 2 b, 2 a ** 3)
+    g[0] * g[1] where:
+        g = gradBP(w => w[0] ** 2 * w[1], v)
+
+
+# Ops:
+
+
+_dot = op2((xs, ys) => (
+    sum(map((*), xs, ys)), d => ([d * y for y in ys], [d * x for x in xs])
+))
+
+
+def test_ops():
+    assert runOp(_dot, [[1, 2], [3, 4]]) == (11, [[3, 4], [1, 2]])
+    assert gradOp(_dot, [[1, 2], [3, 4]]) == [[3, 4], [1, 2]]
+    assert gradOpWith(_dot, [[1, 2], [3, 4]], 10) == [[30, 40], [10, 20]]
+    assert evalOp(_dot, [[1, 2], [3, 4]]) == 11
+    assert gradBP(xs => liftOp2(_dot, xs, xs), [1.0, 2.0]) == [2.0, 4.0]
+    assert gradBP(xs => liftOp2(_dot, xs, [3.0, 4.0]) ** 2, [1.0, 2.0]) == [66.0, 88.0]
+
+
+def test_op_makers():
+    assert runOp(op0(5), []) == (5, [])
+    assert runOp(opConst(5), [1.0, 2]) == (5, [0.0, 0])
+    assert runOp(idOp, [5]) == (5, [1])
+    assert runOp(op3((x, y, z) => (x * y * z, d => (d * y * z, d * x * z, d * x * y))), [2, 3, 4]) == (
+        24, [12, 8, 6]
+    )
+    assert gradOpWith(opTup, [1, 2], (3, 4)) == [3, 4]
+    assert gradOpWith(opLens(_2), [(1, 2)], 5) == [(0, 5)]
+    assert gradOpWith(opCoerce(Sum[int], int), [3], Sum(5)) == [5]
+    assert evalOp(noGrad1((.+1)), [1]) == 2
+    assert "no gradient" in str(raised(() => gradOp(noGrad1((.+1)), [1])))
+    assert "no gradient" in str(raised(() => gradOp(noGrad((+)), [1, 2])))
+
+
+_OPS: T.List[(Op[T.Any]; (T.Any -> T.Any))] = [
+    (negateOp, (-)),
+    (recipOp, (1/.)),
+    (expOp, exp),
+    (logOp, log),
+    (sqrtOp, sqrt),
+    (sinOp, sin),
+    (cosOp, cos),
+    (tanOp, tan),
+    (asinOp, asin),
+    (acosOp, acos),
+    (atanOp, atan),
+    (sinhOp, sinh),
+    (coshOp, cosh), (tanhOp, tanh), (asinhOp, asinh), (atanhOp, atanh),
+]
+
+
+_OPS_OF_TWO: T.List[(Op[T.Any]; ((T.Any, T.Any) -> T.Any))] = [
+    (addOp, (+)), (subOp, (-)), (mulOp, (*)), (divOp, (/)), (powOp, (**)),
+    (logBaseOp, (b, x) => log(x) / log(b)),
+]
+
+
+def test_arithmetic_ops():
+    assert [runOp(o, [0.4]) for o, _ in _OPS] == [
+        (pytest.approx(f(0.4)), [pytest.approx(diff(f, 0.4))]) for _, f in _OPS
+    ]
+    assert [runOp(o, [0.4, 1.7]) for o, _ in _OPS_OF_TWO] == [
+        (pytest.approx(f(0.4, 1.7)), pytest.approx(grad(xs => f(*xs), [0.4, 1.7])))
+        for _, f in _OPS_OF_TWO
+    ]
+    assert gradOp(acoshOp, [1.5]) == [pytest.approx(diff(acosh, 1.5))]
+
+
+def test_composed_ops():
+    assert runOp(sinOp ~. mulOp, [0.5, 2.0]) == (
+        pytest.approx(sin(1.0)), pytest.approx([2 * cos(1.0), 0.5 * cos(1.0)])
+    )
+    assert runOp(composeOp([mulOp, addOp], mulOp), [2.0, 3.0]) == (30.0, [21.0, 16.0])
+    assert runOp(bpOp(vs => vs[0] * vs[1]), [2.0, 3.0]) == (6.0, [3.0, 2.0])
+
+
+def test_isos():
+    assert gradBP(v => isoVar(xs => V2(*xs), tuple, v).y, (1.0, 2.0)) == (0.0, 1.0)
+    pair = (x, y) => isoVar2(V2, tuple, x, y)
+    assert gradBP2((x, y) => pair(x, y).x * 5, 1.0, 2.0) == (5.0, 0.0)
+    assert gradBPN(vs => isoVar3(V3, tuple, *vs).z, [1.0, 2.0, 3.0]) == [0.0, 0.0, 1.0]
+    assert gradBPN(vs => isoVarN(list, ident, vs)[1], [1.0, 2.0, 3.0]) == [0.0, 1.0, 0.0]
+    assert gradBP(v => coerceVar(float, Sum[float], v) * 3, Sum(2.0)) == Sum(3.0)
+
+
+# What gradients are:
+
+
+def test_class():
+    assert zero([1, 2.0, (3, None)]) == [0, 0.0, (0, None)]
+    assert one({"a": [1, 2]}) == {"a": [1, 1]}
+    assert add([1, 2], [3]) == [4, 2]
+    assert add([3], [1, 2]) == [4, 2]
+    assert add(Just(1), nothing) == Just(1)
+    assert add(Just(1), Just(2)) == Just(3)
+    assert add({"a": 1}, {"a": 2, "b": 3}) == {"a": 3, "b": 3}
+    assert add(Line(1, 2), Line(3, 4)) == Line(4, 6)
+    assert add(NumBP(2), NumBP(3)) == NumBP(5)
+    assert (zero(NumBP(2)), one(NumBP(2))) == (NumBP(0), NumBP(1))
+
+
+# The Prelude's functions:
+
+
+def test_prelude():
+    xs = [1.0, 2.0, 4.0]
+    assert backprop(B.product, [0.0, 2.0, 4.0]) == (0.0, [8.0, 0.0, 0.0])
+    assert backprop(B.maximum, xs) == (4.0, [0.0, 0.0, 1.0])
+    assert backprop(B.minimum, xs) == (1.0, [1.0, 0.0, 0.0])
+    assert backprop(v => B.length(v) * 2, xs) == (6, [0.0, 0.0, 0.0])
+    assert backprop(v => B.fmap((.**2), v), xs) == ([1.0, 4.0, 16.0], [2.0, 4.0, 8.0])
+    assert backprop(v => B.foldr((x, y) => x + y * 2, 0.0, v), xs) == (
+        21.0,
+        [1.0, 2.0, 4.0],
+    )
+    assert backprop(v => B.foldl_((y, x) => x + y * 2, 0.0, v), xs) == (
+        12.0,
+        [4.0, 2.0, 1.0],
+    )
+    assert backprop(x => B.pure(x, [None]), 3.0) == ([3.0], 1.0)
+    assert backprop(x => B.fmapConst(x, xs), 3.0) == ([3.0] * 3, 3.0)
+    assert backprop(v => B.traverse(x => Just(x * x), v), xs) == (
+        Just([1.0, 4.0, 16.0]),
+        [2.0, 4.0, 8.0],
+    )
+    assert backprop2(B.liftA2$((*)), Just(2.0), Just(3.0)) == (
+        Just(6.0),
+        (Just(3.0), Just(2.0)),
+    )
+    assert backpropN(vs => B.liftA3((x, y, z) => x * y * z, *vs), [Just(2.0), Just(3.0), Just(4.0)]) == (
+        Just(24.0), [Just(12.0), Just(8.0), Just(6.0)]
+    )
+    assert backprop(v => B.mapAccumL((s, x) => (s + x, s * x), 0.0, v)[1], xs)[0] == [
+        0.0,
+        2.0,
+        12.0,
+    ]
+    assert backprop(v => B.mapAccumR((s, x) => (s + x, s * x), 0.0, v)[0], xs) == (
+        7.0,
+        [1.0] * 3,
+    )
+    assert backprop(v => B.round(v) * 3, 2.6) == (9, 3.0)
+    assert backprop(B.coerce$(float, Sum[float]), Sum(2.0)) == (2.0, Sum(1.0))
+
+
+# A network that learns xor:
+
+
+def _layer(net: T.Any, xs: T.Any) -> T.List[T.Any] =
+    [
+        tanh(sum(w * x for w, x in zip(row, xs)) + bias)
+        for row, bias in zip(net.weights, net.biases)
+    ]
+
+
+_XOR = [([0.0, 0.0], 0.0), ([0.0, 1.0], 1.0), ([1.0, 0.0], 1.0), ([1.0, 1.0], 0.0)]
+
+
+def _loss(nets: T.Any) -> T.Any =
+    sum(
+        (reduce((xs, net) => _layer(net, xs), nets, inputs)[0] - wanted) ** 2
+        for inputs, wanted in _XOR
+    )
+
+
+def _improved(nets: T.Any) -> T.Any = add(nets, _scaled(-0.1, gradBP(_loss, nets)))
+
+
+case def _scaled:
+    type(k: float, x: T.Any) -> T.Any
+    case(k, x `isinstance` float) = k * x
+    case(k, x) = (
+        fmap(_scaled$(k), x) if x `isinstance` list else type(x)(*map(_scaled$(k), x))
+    )
+
+
+def test_learning():
+    rng = random.Random(1)
+    start = [
+        Net(
+            [[rng.uniform(-1, 1) for _ in range(ins)] for _ in range(outs)], [0.0] * outs
+        )
+        for ins, outs in [(2, 4), (4, 1)]
+    ]
+    learned = iterate(_improved, start)$[300]
+    assert evalBP(_loss, start) > 0.5
+    assert evalBP(_loss, learned) < 0.05
+
+
+def test_long_computations():
+    # (neither a deep one nor one with many ways through it takes long)
+    assert gradBP(x => reduce((y, _) => y + x, range(20000), x), 1.0) == 20001.0
+    assert gradBP(x => reduce((y, _) => y + y, range(100), x), 1.0) == 2.0**100

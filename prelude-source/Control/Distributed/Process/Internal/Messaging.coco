@@ -1,0 +1,253 @@
+"""
+Control.Distributed.Process.Internal.Messaging: sending things between nodes.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, nothing, Right, Unit
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Distributed.Process.Internal.Types import (
+    Died,
+    DiedDisconnect,
+    Identifier,
+    impliesDeathOf,
+    LocalNode,
+    Message,
+    messageToPayload,
+    EncodedMessage,
+    UnencodedMessage,
+    NCMsg,
+    nodeOf,
+    NodeClosedException,
+    NodeId,
+    NodeState,
+    payloadToMessage,
+    ProcessSignal,
+    Process,
+    withProcess,
+)
+from prelude.Control.Distributed.Process.Serializable import encode
+from prelude.Control.Exception import mask_, onException
+from prelude.Control.Monad.STM import atomically, readTVar, STM, throwSTM, writeTVar
+from prelude.Data.Either import isRight
+from prelude.Network.Transport import Connection, defaultConnectHints, ReliableOrdered
+
+
+def withValidState[A](node: LocalNode, func: NodeState -> STM[A]) -> IO[A] =
+    """
+    withValidLocalState :: LocalNode -> (ValidLocalNodeState -> IO r) -> IO r
+    -- unless it has been closed
+    """
+    atomically(readTVar(node.localState).__bind__(
+        state => throwSTM(NodeClosedException(node.localNodeId)) if state is None
+        else func(state)
+    ))
+
+
+def tellNode(node: LocalNode, msg: NCMsg) -> IO[Unit] =
+    """Tell a node's controller, in this program."""
+    IO(() => node.localCtrlChan.put(msg) or ())
+
+
+# Messages inside of signals are encoded by themselves, since a node can pass
+# them on without knowing what's in them:
+
+
+case def _packed:
+    type(x: T.Any) -> T.Any
+    case(UnencodedMessage(_) as msg) = EncodedMessage(messageToPayload(msg))
+    case(x) = x
+
+
+case def _unpacked:
+    type(x: T.Any) -> T.Any
+    case(EncodedMessage(bs)) = payloadToMessage(bs)
+    case(x) = x
+
+
+def mapSignal(func: T.Any -> T.Any, msg: NCMsg) -> NCMsg =
+    NCMsg(
+        sender,
+        T.cast(
+            ProcessSignal, makedata(type(signal), *map(func, tuple.__iter__(signal)))
+        ),
+    ) where:
+        sender, signal = msg
+
+
+def arrivedSignal(msg: NCMsg) -> NCMsg = mapSignal(_unpacked, msg)
+
+
+def sendToNode(node: LocalNode, nid: NodeId, msg: NCMsg) -> IO[Unit] =
+    """Tell a node's controller, wherever that is."""
+    tellNode(node, msg) if nid == node.localNodeId else sendPayload(
+        node, node.localNodeId, nid, True, encode(mapSignal(_packed, msg))
+    )
+
+
+def sendMessage(
+    node: LocalNode,
+    us: Identifier,
+    them: Identifier,
+    again: bool,
+    msg: Message,
+) -> IO[Unit] =
+    """
+    sendMessage :: Serializable a => LocalNode -> Identifier -> Identifier -> ImplicitReconnect -> a -> IO ()
+    """
+    sendPayload(node, us, them, again, messageToPayload(msg))
+
+
+@do
+async def sendPayload(
+    node: LocalNode,
+    us: Identifier,
+    them: Identifier,
+    again: bool,
+    payload: bytes,
+) -> IO[Unit]:
+    """
+    sendPayload :: LocalNode -> Identifier -> Identifier -> ImplicitReconnect -> [ByteString] -> IO ()
+    -- if it can't be sent, the other node counts as gone
+    """
+    conn = await _connection(node, us, them, again)
+    sent = await _send_on(conn, payload)
+    return (
+        pure(())
+        if sent
+        else tellNode(node, NCMsg(them, Died(nodeOf(them), DiedDisconnect())))
+    )
+
+
+case def _send_on:
+    type(conn: Maybe[Connection], payload: bytes) -> IO[bool]
+    case(Just(conn), payload) = conn.send([payload]).__fmap__(isRight)
+    case(_, _) = pure(False)
+
+
+@do
+async def _connection(
+    node: LocalNode,
+    us: Identifier,
+    them: Identifier,
+    again: bool,
+) -> IO[Maybe[Connection]]:
+    state = await withValidState(node, STM.__pure__)
+    if (us, them) in state.localConnections:
+        return pure(Just(state.localConnections[us, them][0]))
+    return mask_(_new_connection(node, us, them, again))
+
+
+@do
+async def _new_connection(
+    node: LocalNode,
+    us: Identifier,
+    them: Identifier,
+    again: bool,
+) -> IO[Maybe[Connection]]:
+    made = await node.localEndPoint.connect(
+        nodeOf(them).nodeAddress, ReliableOrdered(), defaultConnectHints
+    )
+    if not made `isinstance` Right:
+        return pure(nothing)
+    conn = made.x
+    # (the first message on a connection says who it's for)
+    said = await (conn.send([encode(them)]) `onException` conn.close)
+    if not said `isinstance` Right:
+        return pure(nothing)
+    kept = await withValidState(node, state => _keep(node, us, them, again, conn, state))
+    return pure(Just(kept)) if kept is conn else conn.close.__fmap__(const(Just(kept)))
+
+
+def _keep(
+    node: LocalNode,
+    us: Identifier,
+    them: Identifier,
+    again: bool,
+    conn: Connection,
+    state: NodeState,
+) -> STM[Connection] =
+    """Remember a connection, unless another thread has made one in the meantime."""
+    STM.__pure__(known[us, them][0]) if (us, them) in known else writeTVar(
+        node.localState,
+        state._replace(
+            localConnections=frozendict({**known, (us, them): (conn, again)})
+        ),
+    ).__fmap__(const(conn)) where:
+        known = state.localConnections
+
+
+def closeConnections(
+    node: LocalNode,
+    choose: ((Identifier; Identifier), bool) -> bool,
+) -> IO[Unit] =
+    """Close some of the connections from here, in the background, and forget them."""
+    mask_(atomically(_forget(node, choose)).__bind__(
+        conns => forkIO(mapM_(.close, conns)).__fmap__(const(())) if conns else pure(())
+    ))
+
+
+@do
+async def _forget(
+    node: LocalNode,
+    choose: ((Identifier; Identifier), bool) -> bool,
+) -> STM[T.List[Connection]]:
+    state = await readTVar(node.localState)
+    if state is None:
+        return pure([])
+    chosen = {
+        ends: conn
+        for ends, (conn, again) in state.localConnections.items()
+        if choose(ends, again)
+    }
+    await writeTVar(node.localState, state._replace(localConnections=frozendict(
+        (ends, conn)
+        for ends, conn in state.localConnections.items()
+        if ends not in chosen
+    )))
+    return pure(list(chosen.values()))
+
+
+def disconnect(node: LocalNode, us: Identifier, them: Identifier) -> IO[Unit] =
+    """
+    disconnect :: LocalNode -> Identifier -> Identifier -> IO ()
+    """
+    closeConnections(node, (ends, _) => ends == (us, them))
+
+
+def closeImplicitReconnections(node: LocalNode, them: Identifier) -> IO[Unit] =
+    """
+    closeImplicitReconnections :: LocalNode -> Identifier -> IO ()
+    """
+    closeConnections(node, (ends, again) => again and them `impliesDeathOf` ends[1])
+
+
+def sendCtrlMsg(nid: Maybe[NodeId], signal: ProcessSignal) -> Process[Unit] =
+    """
+    sendCtrlMsg :: Maybe NodeId -> ProcessSignal -> Process ()
+    -- to some node, or by way of this one
+    """
+    withProcess(lproc => sendToNode(
+        lproc.processNode,
+        nid.x if nid `isinstance` Just else lproc.processNode.localNodeId,
+        NCMsg(lproc.processId, signal),
+    ))
+
+
+__all__ = [
+    "withValidState",
+    "tellNode",
+    "mapSignal",
+    "arrivedSignal",
+    "sendToNode",
+    "sendMessage",
+    "sendPayload",
+    "closeConnections",
+    "disconnect",
+    "closeImplicitReconnections",
+    "sendCtrlMsg",
+]

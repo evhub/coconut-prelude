@@ -1,0 +1,84 @@
+"""
+Foreign.JavaScript.CallBuffer (the threepenny-gui package): code that a browser
+doesn't have to run right away is sent together, which is much faster.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent.MVar import withMVar
+from prelude.Control.Concurrent.STM.TQueue import flushTQueue, writeTQueue
+from prelude.Control.Concurrent.STM.TVar import readTVar, writeTVar
+from prelude.Control.Monad.STM import atomically, STM
+from prelude.Foreign.JavaScript.Types import CallBufferMode, NoBuffering, Window
+
+
+def setCallBufferMode(window: Window, mode: CallBufferMode) -> IO[Unit] =
+    """
+    setCallBufferMode :: Window -> CallBufferMode -> IO ()
+    """
+    flushCallBufferWithAtomic(window, writeTVar(window.wCallBufferMode, mode))
+
+
+def getCallBufferMode(window: Window) -> IO[CallBufferMode] =
+    """
+    getCallBufferMode :: Window -> IO CallBufferMode
+    """
+    atomically(readTVar(window.wCallBufferMode))
+
+
+def flushCallBuffer(window: Window) -> IO[Unit] =
+    """
+    flushCallBuffer :: Window -> IO ()
+    -- send what's waiting
+    """
+    flushCallBufferWithAtomic(window, STM.__pure__(()))
+
+
+def flushCallBufferWithAtomic[A](window: Window, action: STM[A]) -> IO[A] =
+    """
+    flushCallBufferWithAtomic :: Window -> STM a -> IO a
+    """
+    withMVar(window.wFlushing, _ => _flush(window)).__bind__(_ => atomically(action))
+
+
+def _flush(window: Window) -> IO[T.Any] =
+    # Whatever used these is in the buffer already, or was sent, so they can be let go of after that:
+    IO(() => _taken(window.wUnused)).__bind__(unused => (
+        atomically(flushTQueue(window.wCallBuffer)).__bind__(
+            waiting => _run(window, [*waiting, *map(_freeing, unused)])
+        )
+    ))
+
+
+def _taken(unused: T.Any) -> str[] = [unused.popleft() for _ in range(len(unused))]
+
+
+def _freeing(coupon: str) -> str = f"Haskell.freeStablePtr('{coupon}')"
+
+
+case def _run:
+    type(window: Window, code: str[]) -> IO[T.Any]
+    case(_, []) = IO.__pure__(())
+    case(window, code) = window.runEval(";".join(code))
+
+
+def bufferRunEval(window: Window, code: str) -> IO[Unit] =
+    """
+    bufferRunEval :: Window -> String -> IO ()
+    -- run code at some point, after everything that was given to this before
+    """
+    getCallBufferMode(window).__bind__(mode => (
+        window.runEval(code) if mode `isinstance` NoBuffering
+        else atomically(writeTQueue(window.wCallBuffer, code))
+    ))
+
+
+__all__ = [
+    "setCallBufferMode",
+    "getCallBufferMode",
+    "flushCallBuffer",
+    "flushCallBufferWithAtomic",
+    "bufferRunEval",
+]

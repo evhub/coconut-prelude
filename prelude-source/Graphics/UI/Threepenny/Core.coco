@@ -1,0 +1,531 @@
+"""
+Graphics.UI.Threepenny.Core (the threepenny-gui package): what every user
+interface needs: windows, elements, their attributes, and events. See
+Graphics.UI.Threepenny.
+
+Haskell's operators all start with a # there, which starts a comment here:
+
+    x # f       is  x |> f
+    x #+ ys     is  x +> ys
+    x #. "c"    is  x |. "c"
+"""
+
+import typing as T
+
+import prelude.Foreign.JavaScript as _JS
+from prelude.base.classes import bot, liftIO, Polymorphic
+from prelude.base.foldable import mapM, mapM_
+from prelude.base.instances import method
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Monad.Catch import catch
+from prelude.Control.Monad.Fix import mfix
+from prelude.Control.Monad.IO.Class import MonadIO
+from prelude.Foreign.JavaScript import (
+    BufferRun,
+    CallBufferMode,
+    Config,
+    ConfigSSL,
+    defaultConfig,
+    ffi,
+    FlushOften,
+    FlushPeriodically,
+    JavaScriptException,
+    JSFunction,
+    JSObject,
+    NoBuffering,
+    WindowClosed,
+)
+from prelude.Graphics.UI.Threepenny.Internal import (
+    appendChild,
+    askWindow,
+    callFunction,
+    clearChildren,
+    debug,
+    delete,
+    disconnect,
+    domEvent,
+    Element,
+    EventData,
+    ffiExport,
+    flushCallBuffer,
+    fromJSObject,
+    getWindow,
+    guiApplication,
+    liftIOLater,
+    liftJSWindow,
+    liftUI,
+    loadDirectory,
+    loadFile,
+    mkElement,
+    mkElementNamespace,
+    runFunction,
+    runUI,
+    setCallBufferMode,
+    startGUI,
+    timestamp,
+    UI,
+    unsafeFromJSON,
+    Window,
+)
+import prelude.Reactive.Threepenny as _Reactive
+from prelude.Reactive.Threepenny import *  # NOQA (re-exported)
+from prelude.Reactive.Threepenny import (
+    Behavior, Event, onChange, operator <@, operator <@>, register,
+)
+from prelude.typevars import TypeForm
+
+operator +>
+operator |.
+
+
+# Widgets:
+
+
+class Widget(T.Protocol):
+    """
+    class Widget w where
+        getElement :: w -> Element
+    -- things that have an element, given by their __element__ method
+    """
+
+    def __element__(self) -> Element = bot
+
+
+def getElement(w: T.Any) -> Element =
+    """
+    getElement :: Widget w => w -> Element
+    """
+    method(w, "__element__")()
+
+
+def element(w: T.Any) -> UI[Element] =
+    """
+    element :: (MonadIO m, Widget w) => w -> m Element
+    -- an element that there is already, for functions that take an action that
+    --  makes one. (Those take the element itself too, here.)
+    """
+    UI.__pure__(getElement(w))
+
+
+def widget[W](w: W) -> UI[W] =
+    """
+    widget :: Widget w => w -> UI w
+    """
+    UI.__pure__(w)
+
+
+case def _made:
+    """An action that makes an element, from that, or from an element or a widget."""
+    type(x: T.Any) -> UI[T.Any]
+    case(x if x `isinstance` (UI, Polymorphic)) = UI.resolve(x)
+    case(x) = UI.__pure__(x)
+
+
+# Attributes:
+
+
+data ReadWriteAttr[X, I, O](get_: X -> UI[O], set_: (I, X) -> UI[Unit]):
+    """
+    data ReadWriteAttr x i o = ReadWriteAttr {get' :: x -> UI o, set' :: i -> x -> UI ()}
+    -- something about an X: how to find it out, and how to change it
+    """
+
+    def __fmap__[P](self, func: O -> P) -> ReadWriteAttr[X, I, P] =
+        bimapAttr(ident, func, self)
+
+
+#: type Attr x a = ReadWriteAttr x a a
+type Attr[X, A] = ReadWriteAttr[X, A, A]
+
+#: type ReadAttr x o = ReadWriteAttr x () o
+type ReadAttr[X, O] = ReadWriteAttr[X, T.Any, O]
+
+#: type WriteAttr x i = ReadWriteAttr x i ()
+type WriteAttr[X, I] = ReadWriteAttr[X, I, Unit]
+
+
+def bimapAttr[X, I, J, O, P](
+    before: J -> I,
+    after: O -> P,
+    attribute: ReadWriteAttr[X, I, O],
+) -> ReadWriteAttr[X, J, P] =
+    """
+    bimapAttr :: (i' -> i) -> (o -> o') -> ReadWriteAttr x i o -> ReadWriteAttr x i' o'
+    """
+    ReadWriteAttr(
+        x => attribute.get_(x).__fmap__(after),
+        (value, x) => attribute.set_(before(value), x),
+    )
+
+
+def mkReadWriteAttr[X, I, O](
+    getter: X -> UI[O],
+    setter: (I, X) -> UI[Unit],
+) -> ReadWriteAttr[X, I, O] =
+    """
+    mkReadWriteAttr :: (x -> UI o) -> (i -> x -> UI ()) -> ReadWriteAttr x i o
+    """
+    ReadWriteAttr(getter, setter)
+
+
+def mkReadAttr[X, O](getter: X -> UI[O]) -> ReadAttr[X, O] =
+    """
+    mkReadAttr :: (x -> UI o) -> ReadAttr x o
+    """
+    ReadWriteAttr(getter, (_, _x) => UI.__pure__(()))
+
+
+def mkWriteAttr[X, I](setter: (I, X) -> UI[Unit]) -> WriteAttr[X, I] =
+    """
+    mkWriteAttr :: (i -> x -> UI ()) -> WriteAttr x i
+    """
+    ReadWriteAttr(_ => UI.__pure__(()), setter)
+
+
+def \set[X, I](
+    attribute: ReadWriteAttr[X, I, T.Any],
+    value: I,
+    mx: UI[X] | X,
+) -> UI[X] =
+    """
+    set :: ReadWriteAttr x i o -> i -> UI x -> UI x
+    -- for pipes: UI.button |> set$(text, "Click me!") |> set$(UI.title__, "...")
+    """
+    _made(mx).__bind__(x => attribute.set_(value, x).__fmap__(const(x)))
+
+
+def sink[X, I](
+    attribute: ReadWriteAttr[X, I, T.Any],
+    behavior: Behavior[I],
+    mx: UI[X] | X,
+) -> UI[X] =
+    """
+    sink :: ReadWriteAttr x i o -> Behavior i -> UI x -> UI x
+    -- set an attribute to a behavior's value, now (or rather, once everything
+    --  else is done), and whenever that changes
+    """
+    _made(mx).__bind__(x => askWindow.__bind__(window => _sinking(
+        value => runUI(window, attribute.set_(value, x)), behavior
+    ).__fmap__(const(x))))
+
+
+def _sinking[I](change: I -> IO[T.Any], behavior: Behavior[I]) -> UI[Unit] = liftIOLater(
+    # (behavior is only asked for its value once it's sure to be defined)
+    IO(() => behavior.value()).__bind__(change).__bind__(_ => onChange(behavior, change))
+)
+
+
+def get[X, O](attribute: ReadWriteAttr[X, T.Any, O], x: X) -> UI[O] =
+    """
+    get :: ReadWriteAttr x i o -> x -> UI o
+    """
+    attribute.get_(x)
+
+
+def fromJQueryProp[A](
+    name: str,
+    from_json: T.Any -> A,
+    to_json: A -> T.Any,
+) -> Attr[Element, A] =
+    """
+    fromJQueryProp :: String -> (Value -> a) -> (a -> Value) -> Attr Element a
+    -- an attribute from a property of elements, by its name
+    """
+    ReadWriteAttr(
+        el => callFunction(T.Any, ffi("$(%1).prop(%2)", el, name)).__fmap__(from_json),
+        (value, el) => runFunction(ffi("$(%1).prop(%2,%3)", el, name, to_json(value))),
+    )
+
+
+def fromObjectProperty[A](tp: TypeForm[A], name: str) -> Attr[Element, A] =
+    """
+    fromObjectProperty :: (FromJS a, ToJS a) => String -> Attr Element a
+    -- an attribute from a property of type tp of a JavaScript object, whose
+    --  name can also be code, like "style.color"
+    """
+    ReadWriteAttr(
+        el => callFunction(tp, ffi(f"%1.{name}", el)),
+        (value, el) => runFunction(ffi(f"%1.{name} = %2", el, value)),
+    )
+
+
+#: title :: WriteAttr Window String
+title: WriteAttr[Window, str] = mkWriteAttr(
+    (s, _) => runFunction(ffi("document.title = %1;", s))
+)
+
+#: children :: WriteAttr Element [Element]
+children: WriteAttr[Element, Element[]] = mkWriteAttr((els, x) => (
+    clearChildren(x).__bind__(_ => mapM_(appendChild$(x), els))
+))
+
+#: html :: WriteAttr Element String
+#: -- its contents, as HTML (which text from somewhere else shouldn't be used as)
+html: WriteAttr[Element, str] = mkWriteAttr(
+    (s, el) => runFunction(ffi("$(%1).html(%2)", el, s))
+)
+
+#: text :: WriteAttr Element String
+text: WriteAttr[Element, str] = mkWriteAttr(
+    (s, el) => runFunction(ffi("$(%1).text(%2)", el, s))
+)
+
+#: value :: Attr Element String
+#: -- what's in an input
+value: Attr[Element, str] = mkReadWriteAttr(
+    el => callFunction(str, ffi("$(%1).val()", el)),
+    (s, el) => runFunction(ffi("$(%1).val(%2)", el, s)),
+)
+
+#: style :: WriteAttr Element [(String, String)]
+#: -- CSS properties and what to set them to (a mapping works here too)
+style: WriteAttr[Element, (str; str)$[] | T.Mapping[str, str]] = mkWriteAttr(
+    (styles, el) => mapM_(
+        style => runFunction(ffi("%1.style[%2] = %3", el, style[0], style[1])),
+        dict(styles).items(),
+    )
+)
+
+
+def attr(name: str) -> WriteAttr[Element, str] =
+    """
+    attr :: String -> WriteAttr Element String
+    -- an HTML attribute
+    """
+    mkWriteAttr((s, el) => runFunction(ffi("$(%1).attr(%2,%3)", el, name, s)))
+
+
+# Combining elements:
+
+
+def (mx: UI[Element] | T.Any) +> (mys: T.Any$[]) -> UI[Element] =
+    """
+    (#+) :: UI Element -> [UI Element] -> UI Element
+    -- an element with others added at its end
+    """
+    _made(mx).__bind__(x => mapM(_made ..> .__fmap__(getElement), list(mys)).__bind__(
+        ys => mapM_(appendChild$(getElement(x)), ys)
+    ).__fmap__(const(x)))
+
+
+def (mx: UI[Element] | T.Any) |. (name: str) -> UI[Element] =
+    """
+    (#.) :: UI Element -> String -> UI Element
+    -- an element with a CSS class (or several, with spaces between them)
+    """
+    set(attr("class"), name, mx)
+
+
+def string(s: str) -> UI[Element] =
+    """
+    string :: String -> UI Element
+    -- some text, in a span
+    """
+    mkElement("span") |> set$(text, s)
+
+
+def grid(rows: T.Any$[]$[]) -> UI[Element] =
+    """
+    grid :: [[UI Element]] -> UI Element
+    -- rows of elements, laid out as a table
+    """
+    (mkElement("div") |. "table") +> [
+        (mkElement("div") |. "table-row") +> [
+            (mkElement("div") |. "table-cell") +> [entry] for entry in entries
+        ]
+        for entries in rows
+    ]
+
+
+def row(xs: T.Any$[]) -> UI[Element] =
+    """
+    row :: [UI Element] -> UI Element
+    """
+    grid([xs])
+
+
+def column(xs: T.Any$[]) -> UI[Element] =
+    """
+    column :: [UI Element] -> UI Element
+    """
+    grid([x] for x in xs)
+
+
+# Finding elements:
+
+
+def getHead(_: Window) -> UI[Element] =
+    """
+    getHead :: Window -> UI Element
+    """
+    callFunction(JSObject, ffi("document.head")).__bind__(fromJSObject)
+
+
+def getBody(_: Window) -> UI[Element] =
+    """
+    getBody :: Window -> UI Element
+    """
+    callFunction(JSObject, ffi("document.body")).__bind__(fromJSObject)
+
+
+def _all_of(func: JSFunction) -> UI[Element[]] =
+    callFunction(type JSObject[], func).__bind__(els => mapM(fromJSObject, els))
+
+
+def getElementsByTagName(_: Window, tag: str) -> UI[Element[]] =
+    """
+    getElementsByTagName :: Window -> String -> UI [Element]
+    """
+    _all_of(ffi("document.getElementsByTagName(%1)", tag))
+
+
+def getElementsByClassName(_: Window, name: str) -> UI[Element[]] =
+    """
+    getElementsByClassName :: Window -> String -> UI [Element]
+    """
+    _all_of(ffi("document.getElementsByClassName(%1)", name))
+
+
+def getElementById(_: Window, name: str) -> UI[Maybe[Element]]:
+    """
+    getElementById :: Window -> String -> UI (Maybe Element)
+    """
+    def missing(_: JavaScriptException) -> UI[Maybe[Element]] = UI.__pure__(nothing)
+    return catch(
+        callFunction(JSObject, ffi("document.getElementById(%1)", name))
+        .__bind__(fromJSObject).__fmap__(Just),
+        missing,
+    )
+
+
+# Events:
+
+
+def on[X, A](event: X -> Event[A], x: X, handler: A -> UI[T.Any]) -> UI[Unit] =
+    """
+    on :: (element -> Event a) -> element -> (a -> UI void) -> UI ()
+    -- do handler whenever an element's event happens: on(UI.click, button, _ => ...)
+    """
+    onEvent(event(x), handler).__fmap__(const(()))
+
+
+def onEvent[A](event: Event[A], handler: A -> UI[T.Any]) -> UI[UI[Unit]] =
+    """
+    onEvent :: Event a -> (a -> UI void) -> UI (UI ())
+    -- do handler whenever event happens; the result stops that
+    """
+    askWindow.__bind__(window => UI.resolve(liftIO(
+        register(
+            event, x => runUI(window, _made(handler(x)).__bind__(_ => _flush_often))
+        )
+    )).__fmap__(stop => UI.resolve(liftIO(stop))))
+
+
+_flush_often: UI[T.Any] = liftJSWindow(w => _JS.getCallBufferMode(w).__bind__(
+    mode => _flush_if_open(w) if mode `isinstance` FlushOften else IO.__pure__(())
+))
+
+
+def _flush_if_open(w: _JS.Window) -> IO[T.Any]:
+    # (this could be what's done when the window is closed)
+    def ignore(_: WindowClosed) -> IO[T.Any] = IO.__pure__(())
+    return catch(_JS.flushCallBuffer(w), ignore)
+
+
+def onChanges[A](behavior: Behavior[A], handler: A -> UI[T.Any]) -> UI[Unit] =
+    """
+    onChanges :: Behavior a -> (a -> UI void) -> UI ()
+    """
+    askWindow.__bind__(window => UI.resolve(liftIO(
+        onChange(behavior, x => runUI(window, _made(handler(x))))
+    )))
+
+
+__all__ = [
+    *_Reactive.__all__,
+    "Config",
+    "ConfigSSL",
+    "defaultConfig",
+    "startGUI",
+    "guiApplication",
+    "loadFile",
+    "loadDirectory",
+    "UI",
+    "runUI",
+    "liftUI",
+    "askWindow",
+    "liftIOLater",
+    "MonadIO",
+    "liftIO",
+    "mfix",
+    "Window",
+    "Element",
+    "getWindow",
+    "mkElement",
+    "mkElementNamespace",
+    "delete",
+    "fromJSObject",
+    "EventData",
+    "domEvent",
+    "unsafeFromJSON",
+    "disconnect",
+    "debug",
+    "timestamp",
+    "JSFunction",
+    "JSObject",
+    "JavaScriptException",
+    "WindowClosed",
+    "ffi",
+    "runFunction",
+    "callFunction",
+    "CallBufferMode",
+    "NoBuffering",
+    "BufferRun",
+    "FlushOften",
+    "FlushPeriodically",
+    "setCallBufferMode",
+    "flushCallBuffer",
+    "ffiExport",
+    "liftJSWindow",
+    (+>).__name__,
+    (<@>).__name__,
+    (<@).__name__,
+    (|.).__name__,
+    "Widget",
+    "getElement",
+    "element",
+    "widget",
+    "ReadWriteAttr",
+    "Attr",
+    "ReadAttr",
+    "WriteAttr",
+    "bimapAttr",
+    "mkReadWriteAttr",
+    "mkReadAttr",
+    "mkWriteAttr",
+    "set",
+    "sink",
+    "get",
+    "fromJQueryProp",
+    "fromObjectProperty",
+    "title",
+    "children",
+    "html",
+    "text",
+    "value",
+    "style",
+    "attr",
+    "string",
+    "grid",
+    "row",
+    "column",
+    "getHead",
+    "getBody",
+    "getElementsByTagName",
+    "getElementsByClassName",
+    "getElementById",
+    "on",
+    "onEvent",
+    "onChanges",
+]

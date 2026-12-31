@@ -1,0 +1,348 @@
+"""
+Graphics.UI.Threepenny.Canvas (the threepenny-gui package): drawing on a canvas
+element, pixel by pixel.
+
+    canvas = await (UI.canvas |> set$(UI.width, 200) |> set$(UI.height, 200))
+    await set(UI.fillStyle, UI.htmlColor("green"), canvas)
+    await UI.fillRect((10, 10), 50, 80, canvas)
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Read
+from prelude.base.types import Unit
+from prelude.Foreign.JavaScript import ffi
+from prelude.Graphics.UI.Threepenny.Core import (
+    Attr, bimapAttr, fromObjectProperty, mkWriteAttr, WriteAttr,
+)
+from prelude.Graphics.UI.Threepenny.Internal import Element, runFunction, UI
+
+
+#: type Canvas = Element
+type Canvas = Element
+
+#: type Point = (Double, Double)
+type Point = (float; float)
+
+#: type Vector = Point
+type Vector = Point
+
+
+union Color:
+    """
+    data Color = RGB {red :: Int, green :: Int, blue :: Int} | RGBA {red :: Int, green :: Int, blue :: Int, alpha :: Double}
+    -- from 0 to 255, and alpha from 0 (transparent) to 1
+    """
+    data RGB(red: int, green: int, blue: int)
+    data RGBA(red: int, green: int, blue: int, alpha: float)
+
+
+#: type ColorStop = (Double, Color)
+#: -- a color, and where it is: 0 is the start of a gradient, and 1 its end
+type ColorStop = (float; Color)
+
+
+data Gradient(
+    upperLeft: Vector,
+    gradWidth: float,
+    gradHeight: float,
+    colorStops: ColorStop$[],
+):
+    """
+    data Gradient = LinearGradient {upperLeft :: Vector, gradWidth :: Double, gradHeight :: Double, colorStops :: [ColorStop]}
+    """
+
+
+union FillStyle:
+    """
+    data FillStyle
+    """
+    data SolidColor(color: Color)
+    data HtmlColor(name: str)
+    data GradientStyle(gradient: Gradient)
+
+
+def _run(code: str, canvas: Canvas, *args: T.Any) -> UI[Unit] =
+    """Runs a method of a canvas's context."""
+    runFunction(ffi("%1.getContext('2d')." + code, canvas, *args))
+
+
+def drawImage(image: Element, at: Vector, canvas: Canvas) -> UI[Unit] =
+    """
+    drawImage :: Element -> Vector -> Canvas -> UI ()
+    -- image is an img element that has been loaded, or another canvas
+    """
+    _run("drawImage(%2,%3,%4)", canvas, image, *at)
+
+
+def solidColor(color: Color) -> FillStyle =
+    """
+    solidColor :: Color -> FillStyle
+    """
+    SolidColor(color)
+
+
+def htmlColor(name: str) -> FillStyle =
+    """
+    htmlColor :: String -> FillStyle
+    -- like "green" or "#ddddff"
+    """
+    HtmlColor(name)
+
+
+def linearGradient(
+    at: Point,
+    width: float,
+    height: float,
+    stops: ColorStop$[],
+) -> FillStyle =
+    """
+    linearGradient :: Point -> Double -> Double -> [ColorStop] -> FillStyle
+    -- from a point to the one that's width to its right and height below it
+    """
+    GradientStyle(Gradient(at, width, height, stops))
+
+
+def horizontalLinearGradient(
+    at: Point,
+    width: float,
+    start: Color,
+    end: Color,
+) -> FillStyle =
+    """
+    horizontalLinearGradient :: Point -> Double -> Color -> Color -> FillStyle
+    """
+    linearGradient(at, width, 0, [(0, start), (1, end)])
+
+
+def verticalLinearGradient(
+    at: Point,
+    height: float,
+    start: Color,
+    end: Color,
+) -> FillStyle =
+    """
+    verticalLinearGradient :: Point -> Double -> Color -> Color -> FillStyle
+    """
+    linearGradient(at, 0, height, [(0, start), (1, end)])
+
+
+def clearCanvas(canvas: Canvas) -> UI[Unit] =
+    """
+    clearCanvas :: Canvas -> UI ()
+    """
+    _run("clear()", canvas)
+
+
+def fillRect(at: Point, width: float, height: float, canvas: Canvas) -> UI[Unit] =
+    """
+    fillRect :: Point -> Double -> Double -> Canvas -> UI ()
+    """
+    _run("fillRect(%2,%3,%4,%5)", canvas, *at, width, height)
+
+
+case def _fill_with:
+    type(style: FillStyle, canvas: Canvas) -> UI[Unit]
+    case(SolidColor(color), canvas) = _run("fillStyle=%2", canvas, rgbString(color))
+    case(HtmlColor(name), canvas) = _run("fillStyle=%2", canvas, name)
+    case(
+        GradientStyle(Gradient((x, y), width, height, stops)),
+        canvas,
+    ) = runFunction(ffi(
+        "(function (ctx, stops) {"
+        + " var grd = ctx.createLinearGradient(%2,%3,%4,%5);"
+        + " stops.forEach(function (stop) { grd.addColorStop(stop[0], stop[1]); });"
+        + " ctx.fillStyle = grd; })(%1.getContext('2d'), %6)",
+        canvas, x, y, x + width, y + height,
+        [[where, rgbString(color)] for where, color in stops],
+    ))
+
+
+#: fillStyle :: WriteAttr Canvas FillStyle
+fillStyle: WriteAttr[Canvas, FillStyle] = mkWriteAttr(_fill_with)
+
+#: strokeStyle :: Attr Canvas String
+strokeStyle: Attr[Canvas, str] = fromObjectProperty(str, "getContext('2d').strokeStyle")
+
+#: lineWidth :: Attr Canvas Double
+lineWidth: Attr[Canvas, float] = fromObjectProperty(float, "getContext('2d').lineWidth")
+
+#: textFont :: Attr Canvas String
+#: -- like in CSS: "30px sans-serif"
+textFont: Attr[Canvas, str] = fromObjectProperty(str, "getContext('2d').font")
+
+
+@deriving(Read)
+union TextAlign:
+    """
+    data TextAlign
+    -- what part of a text is where fillText is told to draw it
+    """
+    data Start()
+    data End()
+    data LeftAligned()
+    data RightAligned()
+    data Center()
+
+
+_alignments: T.Mapping[TextAlign, str] = {
+    Start(): "start",
+    End(): "end",
+    LeftAligned(): "left",
+    RightAligned(): "right",
+    Center(): "center",
+}
+
+
+def _alignment(name: str) -> TextAlign =
+    {v: k for k, v in _alignments.items()}.get(name, Start())
+
+
+#: textAlign :: Attr Canvas TextAlign
+textAlign: Attr[Canvas, TextAlign] = bimapAttr(
+    align => _alignments[align],
+    _alignment,
+    fromObjectProperty(str, "getContext('2d').textAlign"),
+)
+
+
+def beginPath(canvas: Canvas) -> UI[Unit] =
+    """
+    beginPath :: Canvas -> UI ()
+    -- start a new path, which moveTo, lineTo, and arc add to, and fill or stroke draws
+    """
+    _run("beginPath()", canvas)
+
+
+def moveTo(at: Point, canvas: Canvas) -> UI[Unit] =
+    """
+    moveTo :: Point -> Canvas -> UI ()
+    """
+    _run("moveTo(%2,%3)", canvas, *at)
+
+
+def lineTo(at: Point, canvas: Canvas) -> UI[Unit] =
+    """
+    lineTo :: Point -> Canvas -> UI ()
+    """
+    _run("lineTo(%2,%3)", canvas, *at)
+
+
+def closePath(canvas: Canvas) -> UI[Unit] =
+    """
+    closePath :: Canvas -> UI ()
+    -- a line back to where the path started
+    """
+    _run("closePath()", canvas)
+
+
+def arc(
+    center: Point,
+    radius: float,
+    start: float,
+    end: float,
+    canvas: Canvas,
+) -> UI[Unit] =
+    """
+    arc :: Point -> Double -> Double -> Double -> Canvas -> UI ()
+    -- a part of a circle, between two angles, in radians
+    """
+    arc_(center, radius, start, end, False, canvas)
+
+
+def arc_(
+    center: Point,
+    radius: float,
+    start: float,
+    end: float,
+    counterclockwise: bool,
+    canvas: Canvas,
+) -> UI[Unit] =
+    """
+    arc' :: Point -> Double -> Double -> Double -> Bool -> Canvas -> UI ()
+    """
+    _run("arc(%2,%3,%4,%5,%6,%7)", canvas, *center, radius, start, end, counterclockwise)
+
+
+def fill(canvas: Canvas) -> UI[Unit] =
+    """
+    fill :: Canvas -> UI ()
+    """
+    _run("fill()", canvas)
+
+
+def stroke(canvas: Canvas) -> UI[Unit] =
+    """
+    stroke :: Canvas -> UI ()
+    """
+    _run("stroke()", canvas)
+
+
+def fillText(text: str, at: Point, canvas: Canvas) -> UI[Unit] =
+    """
+    fillText :: String -> Point -> Canvas -> UI ()
+    """
+    _run("fillText(%2,%3,%4)", canvas, text, *at)
+
+
+def strokeText(text: str, at: Point, canvas: Canvas) -> UI[Unit] =
+    """
+    strokeText :: String -> Point -> Canvas -> UI ()
+    """
+    _run("strokeText(%2,%3,%4)", canvas, text, *at)
+
+
+case def rgbString:
+    """
+    rgbString :: Color -> String
+    -- as CSS writes it
+    """
+    type(color: Color) -> str
+    case(RGB(r, g, b)) = f"#{r:02X}{g:02X}{b:02X}"
+    case(RGBA(r, g, b, a)) = f"rgba({r},{g},{b},{a})"
+
+
+__all__ = [
+    "Canvas",
+    "Point",
+    "Vector",
+    "Color",
+    "RGB",
+    "RGBA",
+    "ColorStop",
+    "Gradient",
+    "FillStyle",
+    "SolidColor",
+    "HtmlColor",
+    "GradientStyle",
+    "drawImage",
+    "solidColor",
+    "htmlColor",
+    "linearGradient",
+    "horizontalLinearGradient",
+    "verticalLinearGradient",
+    "clearCanvas",
+    "fillRect",
+    "fillStyle",
+    "strokeStyle",
+    "lineWidth",
+    "textFont",
+    "TextAlign",
+    "Start",
+    "End",
+    "LeftAligned",
+    "RightAligned",
+    "Center",
+    "textAlign",
+    "beginPath",
+    "moveTo",
+    "lineTo",
+    "closePath",
+    "arc",
+    "arc_",
+    "fill",
+    "stroke",
+    "fillText",
+    "strokeText",
+    "rgbString",
+]

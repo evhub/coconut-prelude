@@ -1,0 +1,253 @@
+"""
+Numeric.Backprop.Prelude: the Prelude's functions on variables of containers,
+instead of containers of variables (Prelude.Backprop, in Haskell). Import it qualified.
+"""
+
+import typing as T
+
+import prelude.base.classes as _C
+import prelude.base.foldable as _F
+import prelude.Data.Traversable as _T
+from prelude.Numeric.Backprop.Class import add, elements, zero
+from prelude.Numeric.Backprop.Internal import (
+    BVar, collectVar, constVar, joinBV, liftOp1, liftOp2, refilled, sequenceVar,
+)
+from prelude.Numeric.Backprop.Op import Op, op1, opCoerce, opIso
+
+
+def _constant(xs: T.Any, x: T.Any) -> T.Any =
+    """A container like another with the same thing everywhere."""
+    refilled(xs, [x] * len(elements(xs)))
+
+
+def \sum(v: T.Any) -> BVar[T.Any] =
+    """
+    sum :: (Foldable t, Functor t, Backprop (t a), Num a, Reifies s W) => BVar s (t a) -> BVar s a
+    """
+    liftOp1(op1(xs => (_F.sum(xs), _constant$(xs))), v)
+
+
+def product(v: T.Any) -> BVar[T.Any] =
+    """
+    product ::
+        (Foldable t, Functor t, Backprop (t a), Fractional a, Reifies s W) => BVar s (t a) -> BVar s a
+    -- (unlike in Haskell, one of the elements can be 0)
+    """
+    liftOp1(op1(xs => (_F.product(xs), d => refilled(
+        xs, [d * others for others in _products_of_others(elements(xs))]
+    ))), v)
+
+
+def _products_of_others(xs: T.List[T.Any]) -> T.Any$[] =
+    map((*), scan((*), xs[:-1], 1), list(scan((*), xs[:0:-1], 1))[::-1]) if xs else []
+
+
+def length(v: T.Any) -> BVar[int] =
+    """
+    length :: (Foldable t, Backprop (t a), Num b, Reifies s W) => BVar s (t a) -> BVar s b
+    """
+    liftOp1(op1(xs => (len(elements(xs)), _ => zero(xs))), v)
+
+
+def _extreme(best: T.Any$[] -> T.Any, xs: T.Any) -> T.Any =
+    (m, d => refilled(xs, [d if x == m else zero(x) for x in elements(xs)])) where:
+        m = best(elements(xs))
+
+
+def minimum(v: T.Any) -> BVar[T.Any] =
+    """
+    minimum ::
+        (Foldable t, Functor t, Backprop a, Ord a, Backprop (t a), Reifies s W) =>
+            BVar s (t a) -> BVar s a
+    """
+    liftOp1(op1(_extreme$(min)), v)
+
+
+def maximum(v: T.Any) -> BVar[T.Any] =
+    """
+    maximum ::
+        (Foldable t, Functor t, Backprop a, Ord a, Backprop (t a), Reifies s W) =>
+            BVar s (t a) -> BVar s a
+    """
+    liftOp1(op1(_extreme$(max)), v)
+
+
+def toList(v: T.Any) -> T.List[BVar[T.Any]] =
+    """
+    toList :: (Traversable t, Backprop a, Reifies s W) => BVar s (t a) -> [BVar s a]
+    """
+    elements(sequenceVar(v))
+
+
+def \fmap(func: BVar[T.Any] -> T.Any, v: T.Any) -> BVar[T.Any] =
+    """
+    fmap ::
+        (Traversable f, Backprop a, Backprop b, Reifies s W) =>
+            (BVar s a -> BVar s b) -> BVar s (f a) -> BVar s (f b)
+    """
+    collectVar(_C.fmap(func, sequenceVar(v)))
+
+
+def fmapConst(x: T.Any, v: T.Any) -> BVar[T.Any] =
+    """
+    fmapConst ::
+        (Functor f, Foldable f, Backprop b, Backprop (f a), Reifies s W) =>
+            BVar s b -> BVar s (f a) -> BVar s (f b)
+    """
+    liftOp2(Op(def ([y, xs]) => (
+        _constant(xs, y), d => [reduce(add, elements(d), zero(y)), zero(xs)]
+    )), x, v)
+
+
+def pure(x: T.Any, like: T.Any) -> BVar[T.Any] =
+    """
+    pure :: (Foldable t, Applicative t, Backprop a, Reifies s W) => BVar s a -> BVar s (t a)
+    -- in the container that like is
+    """
+    fmapConst(x, constVar(_C.pure(None) `_C.asTypeOf` like))
+
+
+def foldr(func: (BVar[T.Any], T.Any) -> T.Any, x: T.Any, v: T.Any) -> T.Any =
+    """
+    foldr ::
+        (Traversable t, Backprop a, Reifies s W) =>
+            (BVar s a -> BVar s b -> BVar s b) -> BVar s b -> BVar s (t a) -> BVar s b
+    """
+    reduce((so_far, y) => func(y, so_far), toList(v)[::-1], x)
+
+
+def foldl_(func: (T.Any, BVar[T.Any]) -> T.Any, x: T.Any, v: T.Any) -> T.Any =
+    """
+    foldl' ::
+        (Traversable t, Backprop a, Reifies s W) =>
+            (BVar s b -> BVar s a -> BVar s b) -> BVar s b -> BVar s (t a) -> BVar s b
+    """
+    reduce(func, toList(v), x)
+
+
+def traverse(func: BVar[T.Any] -> T.Any, v: T.Any) -> BVar[T.Any] =
+    """
+    traverse ::
+        (Traversable t, Applicative f, Foldable f, …) =>
+            (BVar s a -> f (BVar s b)) -> BVar s (t a) -> BVar s (f (t b))
+    """
+    joinBV(_F.traverse(func, sequenceVar(v)))
+
+
+def liftA2(
+    func: (BVar[T.Any], BVar[T.Any]) -> T.Any,
+    v: T.Any,
+    w: T.Any,
+) -> BVar[T.Any] =
+    """
+    liftA2 ::
+        (Traversable f, Applicative f, …) =>
+            (BVar s a -> BVar s b -> BVar s c) -> BVar s (f a) -> BVar s (f b) -> BVar s (f c)
+    """
+    collectVar(_C.liftA2(func, sequenceVar(v), sequenceVar(w)))
+
+
+def liftA3(
+    func: (BVar[T.Any], BVar[T.Any], BVar[T.Any]) -> T.Any,
+    v: T.Any,
+    w: T.Any,
+    u: T.Any,
+) -> BVar[T.Any] =
+    """
+    liftA3 ::
+        (Traversable f, Applicative f, …) =>
+            (BVar s a -> BVar s b -> BVar s c -> BVar s d)
+                -> BVar s (f a) -> BVar s (f b) -> BVar s (f c) -> BVar s (f d)
+    """
+    collectVar(_C.liftA3(func, sequenceVar(v), sequenceVar(w), sequenceVar(u)))
+
+
+def mapAccumL(
+    func: (T.Any, BVar[T.Any]) -> (T.Any; T.Any),
+    state: T.Any,
+    v: T.Any,
+) -> (T.Any; BVar[T.Any]) =
+    """
+    mapAccumL ::
+        (Traversable t, Backprop b, Backprop c, Reifies s W) =>
+            (BVar s a -> BVar s b -> (BVar s a, BVar s c)) -> BVar s a -> BVar s (t b)
+                -> (BVar s a, BVar s (t c))
+    """
+    (after, collectVar(ys)) where:
+        after, ys = _T.mapAccumL(func, state, sequenceVar(v))
+
+
+def mapAccumR(
+    func: (T.Any, BVar[T.Any]) -> (T.Any; T.Any),
+    state: T.Any,
+    v: T.Any,
+) -> (T.Any; BVar[T.Any]) =
+    """
+    mapAccumR ::
+        (Traversable t, Backprop b, Backprop c, Reifies s W) =>
+            (BVar s a -> BVar s b -> (BVar s a, BVar s c)) -> BVar s a -> BVar s (t b)
+                -> (BVar s a, BVar s (t c))
+    """
+    (after, collectVar(ys)) where:
+        after, ys = _T.mapAccumR(func, state, sequenceVar(v))
+
+
+def realToFrac(v: T.Any) -> BVar[float] =
+    """
+    realToFrac ::
+        (Backprop a, Fractional a, Real a, Fractional b, Real b, Reifies s W) => BVar s a -> BVar s b
+    """
+    liftOp1(op1(_as_float), v)
+
+
+def _as_float(x: T.Any) -> (float; T.Any) = (float(x), type(x))
+
+
+def \round(v: T.Any) -> BVar[int] =
+    """
+    round :: (RealFrac a, Integral b, Reifies s W) => BVar s a -> BVar s b
+    -- the gradient goes through as if it hadn't been rounded
+    """
+    liftOp1(opIso(_rounded, float), v)
+
+
+def _rounded(x: T.Any) -> int = getattr(x, "__round__")()
+
+
+def fromIntegral(v: T.Any) -> BVar[float] =
+    """
+    fromIntegral :: (Backprop a, Integral a, Integral b, Reifies s W) => BVar s a -> BVar s b
+    """
+    liftOp1(opIso(float, ident), v)
+
+
+def coerce(there: T.Any, back: T.Any, v: T.Any) -> BVar[T.Any] =
+    """
+    coerce :: Coercible a b => BVar s a -> BVar s b
+    -- there is the type to go to, and back the one that v is of
+    """
+    liftOp1(opCoerce(there, back), v)
+
+
+__all__ = [
+    "sum",
+    "product",
+    "length",
+    "minimum",
+    "maximum",
+    "toList",
+    "fmap",
+    "fmapConst",
+    "pure",
+    "foldr",
+    "foldl_",
+    "traverse",
+    "liftA2",
+    "liftA3",
+    "mapAccumL",
+    "mapAccumR",
+    "realToFrac",
+    "round",
+    "fromIntegral",
+    "coerce",
+]

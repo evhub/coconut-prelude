@@ -1,0 +1,150 @@
+"""
+Control.Distributed.Process (the distributed-process package): Cloud Haskell,
+which is processes that send each other messages, as in Erlang, on any number
+of computers.
+
+    from prelude import *
+    from prelude.Control.Distributed.Process import *
+
+    data Add(sender: ProcessId, x: int, y: int)
+    data Sum(value: int)
+
+    @do
+    async def server() -> Process[Unit]:
+        await receiveWait([
+            match(Add, add => send(add.sender, Sum(add.x + add.y))),
+            match(str, message => say("What is " + message + "?")),
+        ])
+        return server()
+
+    @do
+    async def client() -> Process[Unit]:
+        us = await getSelfPid
+        there = await spawnLocal(server())
+        await send(there, Add(us, 1, 2))
+        answer = await expect(Sum)
+        return say(show(answer.value))
+
+A process has a mailbox, from which it takes messages by their type, so what's
+to be received is said first: expect(Sum), match(Add, ...), newChan(int). What
+can be sent is in Control.Distributed.Process.Serializable. Wherever a process
+is, it's sent to in the same way.
+
+liftIO(io) runs an IO action, and catch, bracket, mask, and so on are from
+Control.Monad.Catch, since those of Control.Exception are only for IO.
+
+Processes run on nodes: see Control.Distributed.Process.Node. To start one on
+another node, there's spawn, and @remotable (Control.Distributed.Process.Closure).
+Anything that links to or monitors a process hears when it ends, or its node
+can't be reached any more.
+
+Anybody who can connect to a node can do anything with it that its own
+processes can, as in Haskell, so nodes belong on a network that can be trusted.
+Haskell's tracing and management of processes isn't here.
+"""
+
+import prelude.Control.Distributed.Process.Internal.Primitives as _Primitives
+import prelude.Control.Distributed.Process.Internal.Spawn as _Spawn
+from prelude.Control.Distributed.Process.Internal.Primitives import *  # NOQA (re-exported)
+from prelude.Control.Distributed.Process.Internal.Spawn import *  # NOQA (re-exported)
+from prelude.Control.Distributed.Process.Internal.Types import (
+    DidSpawn,
+    DidUnlink,
+    DidUnmonitor,
+    DiedDisconnect,
+    DiedException,
+    DiedNodeDown,
+    DiedNormal,
+    DiedReason,
+    DiedUnknownId,
+    EncodedMessage,
+    isEncoded,
+    Message,
+    MonitorRef,
+    NodeId,
+    NodeLinkException,
+    NodeMonitorNotification,
+    NodeStats,
+    nullProcessId,
+    PortLinkException,
+    PortMonitorNotification,
+    Process,
+    ProcessExitException,
+    ProcessId,
+    ProcessInfo,
+    ProcessKillException,
+    ProcessLinkException,
+    ProcessMonitorNotification,
+    ProcessRegistrationException,
+    ProcessTerminationException,
+    ReceivePort,
+    RegisterReply,
+    SayMessage,
+    SendPort,
+    SendPortId,
+    SpawnRef,
+    UnencodedMessage,
+    WhereIsReply,
+)
+from prelude.Control.Distributed.Static import Closure, RemoteTable, Static
+from prelude.Control.Monad.Catch import (
+    bracket, bracket_, catch, catches, finally_, Handler, mask, mask_, onException, try_,
+)
+from prelude.Control.Monad.IO.Class import liftIO
+
+__all__ = [
+    *_Primitives.__all__,
+    *_Spawn.__all__,
+    "DidSpawn",
+    "DidUnlink",
+    "DidUnmonitor",
+    "DiedDisconnect",
+    "DiedException",
+    "DiedNodeDown",
+    "DiedNormal",
+    "DiedReason",
+    "DiedUnknownId",
+    "EncodedMessage",
+    "isEncoded",
+    "Message",
+    "MonitorRef",
+    "NodeId",
+    "NodeLinkException",
+    "NodeMonitorNotification",
+    "NodeStats",
+    "nullProcessId",
+    "PortLinkException",
+    "PortMonitorNotification",
+    "Process",
+    "ProcessExitException",
+    "ProcessId",
+    "ProcessInfo",
+    "ProcessKillException",
+    "ProcessLinkException",
+    "ProcessMonitorNotification",
+    "ProcessRegistrationException",
+    "ProcessTerminationException",
+    "ReceivePort",
+    "RegisterReply",
+    "SayMessage",
+    "SendPort",
+    "SendPortId",
+    "SpawnRef",
+    "UnencodedMessage",
+    "WhereIsReply",
+    "Closure",
+    "RemoteTable",
+    "Static",
+    "liftIO",
+    # (Control.Monad.Catch's, for processes)
+    "bracket",
+    "bracket_",
+    "catch",
+    "catches",
+    "finally_",
+    "Handler",
+    "mask",
+    "mask_",
+    "onException",
+    "try_",
+]

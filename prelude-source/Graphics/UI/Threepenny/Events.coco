@@ -1,0 +1,133 @@
+"""
+Graphics.UI.Threepenny.Events (the threepenny-gui package): what happens to
+elements.
+
+    on(UI.click, button, _ => ...)
+    typed = await stepper("", UI.valueChange(input))
+"""
+
+
+from prelude.base.types import Maybe, Unit
+from prelude.Graphics.UI.Threepenny.Attributes import checked, selection
+from prelude.Graphics.UI.Threepenny.Core import Attr, get, value
+from prelude.Graphics.UI.Threepenny.Internal import (
+    domEvent, Element, EventData, runUI, unsafeFromJSON,
+)
+from prelude.Reactive.Threepenny import Event, unsafeMapIO
+
+
+def _silent(name: str) -> Element -> Event[Unit] =
+    el => domEvent(name, el).__fmap__(const(()))
+
+
+def _now[A](attribute: Attr[Element, A], event: str) -> Element -> Event[A] =
+    """The value of an attribute of an element, whenever something happens to that."""
+    el => unsafeMapIO(
+        _ => runUI(el.elWindow, get(attribute, el)), domEvent(event, el)
+    )
+
+
+#: valueChange :: Element -> Event String
+#: -- when a user changes what's in an input, what that is then. (Haskell
+#: --  listens to keys, and so doesn't see text that's pasted)
+valueChange: Element -> Event[str] = _now(value, "input")
+
+#: selectionChange :: Element -> Event (Maybe Int)
+#: -- when a user selects something else in a select
+selectionChange: Element -> Event[Maybe[int]] = _now(selection, "change")
+
+#: checkedChange :: Element -> Event Bool
+checkedChange: Element -> Event[bool] = _now(checked, "change")
+
+#: click :: Element -> Event ()
+click: Element -> Event[Unit] = _silent("click")
+
+#: hover :: Element -> Event ()
+#: -- when the mouse gets to an element
+hover: Element -> Event[Unit] = _silent("mouseenter")
+
+#: leave :: Element -> Event ()
+leave: Element -> Event[Unit] = _silent("mouseleave")
+
+#: focus :: Element -> Event ()
+focus: Element -> Event[Unit] = _silent("focus")
+
+#: blur :: Element -> Event ()
+#: -- when an element doesn't have the focus any more
+blur: Element -> Event[Unit] = _silent("blur")
+
+
+def _coordinates(x: EventData) -> (float; float) =
+    (found[0], found[1]) where:
+        found = unsafeFromJSON(type float[], x)
+
+
+def _at_mouse(name: str) -> Element -> Event[(float; float)] =
+    el => domEvent(name, el).__fmap__(_coordinates)
+
+
+#: contextmenu :: Element -> Event (Double, Double)
+#: -- for a click with the right button, and like the others with where the mouse is in the element
+contextmenu: Element -> Event[(float; float)] = _at_mouse("contextmenu")
+
+#: mousemove :: Element -> Event (Double, Double)
+mousemove: Element -> Event[(float; float)] = _at_mouse("mousemove")
+
+#: mousedown :: Element -> Event (Double, Double)
+mousedown: Element -> Event[(float; float)] = _at_mouse("mousedown")
+
+#: mouseup :: Element -> Event (Double, Double)
+mouseup: Element -> Event[(float; float)] = _at_mouse("mouseup")
+
+
+def roundCoordinates(point: (float; float)) -> (int; int) =
+    """
+    roundCoordinates :: (Double, Double) -> (Int, Int)
+    """
+    (round(point[0]), round(point[1]))
+
+
+#: type KeyCode = Int
+type KeyCode = int
+
+
+def keydown(el: Element) -> Event[KeyCode] =
+    """
+    keydown :: Element -> Event KeyCode
+    """
+    domEvent("keydown", el).__fmap__(unsafeFromJSON$(int))
+
+
+def keyup(el: Element) -> Event[KeyCode] =
+    """
+    keyup :: Element -> Event KeyCode
+    """
+    domEvent("keyup", el).__fmap__(unsafeFromJSON$(int))
+
+
+def keypress(el: Element) -> Event[str] =
+    """
+    keypress :: Element -> Event Char
+    """
+    domEvent("keypress", el).__fmap__(x => chr(int(unsafeFromJSON(type str[], x)[0])))
+
+
+__all__ = [
+    "valueChange",
+    "selectionChange",
+    "checkedChange",
+    "click",
+    "hover",
+    "leave",
+    "focus",
+    "blur",
+    "contextmenu",
+    "mousemove",
+    "mousedown",
+    "mouseup",
+    "roundCoordinates",
+    "KeyCode",
+    "keydown",
+    "keyup",
+    "keypress",
+]

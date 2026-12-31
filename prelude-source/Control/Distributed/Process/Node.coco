@@ -1,0 +1,755 @@
+"""
+Control.Distributed.Process.Node (the distributed-process package): nodes,
+which processes run on.
+
+    from prelude import *
+    from prelude.Control.Distributed.Process import *
+    from prelude.Control.Distributed.Process.Node import (
+        closeLocalNode, initRemoteTable, newLocalNode, runProcess,
+    )
+    from prelude.Network.Transport.InMemory import createTransport
+
+    @do
+    async def main() -> IO[Unit]:
+        transport = await createTransport
+        node = await newLocalNode(transport, initRemoteTable)
+        await runProcess(node, hello)
+        return closeLocalNode(node)
+
+    hello = getSelfPid.__bind__(us => usend(us, "hello")) `seqM` expect(str).__bind__(say)
+
+Each process is a thread. A node has two more: one for what comes from other
+nodes, and one, its controller, that all of its processes tell about links,
+monitors, names, and so on, and which passes on their messages to each other.
+"""
+
+import queue as _queue
+import typing as T
+import weakref as _weakref
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, userError
+from prelude.base.types import either, Just, Left, Maybe, nothing, Right, Unit
+from prelude.Control.Concurrent import (
+    forkIO,
+    forkIOWithUnmask,
+    killThread,
+    myThreadId,
+    throwTo,
+)
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Concurrent.STM.TQueue import newTQueueIO, TQueue, writeTQueue
+from prelude.Control.Distributed.Process.Internal.Messaging import (
+    arrivedSignal,
+    closeConnections,
+    closeImplicitReconnections,
+    sendToNode,
+    tellNode,
+    withValidState,
+)
+from prelude.Control.Distributed.Process.Internal.Primitives import (
+    match,
+    receiveWait,
+    register,
+    sendChan,
+)
+from prelude.Control.Distributed.Process.Internal.Types import (
+    Died,
+    DidSpawn,
+    DidUnlink,
+    DidUnmonitor,
+    DiedDisconnect,
+    DiedException,
+    DiedNormal,
+    DiedReason,
+    DiedUnknownId,
+    Exit,
+    GetInfo,
+    GetNodeStats,
+    Identifier,
+    impliesDeathOf,
+    Kill,
+    Link,
+    LocalNode,
+    LocalPortSend,
+    LocalProcess,
+    LocalProcessId,
+    LocalSend,
+    Message,
+    Monitor,
+    MonitorRef,
+    NamedSend,
+    NCMsg,
+    NodeClosedException,
+    NodeId,
+    NodeLinkException,
+    NodeMonitorNotification,
+    nodeOf,
+    NodeState,
+    NodeStats,
+    payloadToMessage,
+    PortLinkException,
+    PortMonitorNotification,
+    Process,
+    ProcessExitException,
+    ProcessId,
+    ProcessInfo,
+    ProcessInfoNone,
+    ProcessKillException,
+    ProcessLinkException,
+    ProcessMonitorNotification,
+    Register,
+    RegisterReply,
+    runLocalProcess,
+    SayMessage,
+    SendPort,
+    SendPortId,
+    SigShutdown,
+    Spawn,
+    UnencodedMessage,
+    Unlink,
+    Unmonitor,
+    WhereIs,
+    WhereIsReply,
+)
+from prelude.Control.Distributed.Static import initRemoteTable, RemoteTable, unclosure
+from prelude.Control.Exception import (
+    getMaskingState, mask_, throwIO, try_, Unmasked,
+)
+import prelude.Control.Monad.Catch as _Catch
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Monad.STM import (
+    atomically, newTVarIO, readTVar, STM, writeTVar,
+)
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime
+from prelude.Network.Transport import (
+    ConnectionClosed,
+    ConnectionId,
+    ConnectionOpened,
+    EndPointClosed,
+    ErrorEvent,
+    Event,
+    EventConnectionLost,
+    Received,
+    Transport,
+)
+from prelude.System.IO import hPutStrLn, stderr
+from prelude.System.Random import randomRIO
+
+
+# Starting and stopping:
+
+
+@do
+async def newLocalNode(transport: Transport, table: RemoteTable) -> IO[LocalNode]:
+    """
+    newLocalNode :: Transport -> RemoteTable -> IO LocalNode
+    """
+    end = await transport.newEndPoint.__bind__(_end_point)
+    # (so that an old node's processes aren't taken for those of a new one)
+    unique = await randomRIO((1, 2**31 - 1))
+    node = LocalNode(
+        NodeId(end.address),
+        end,
+        await newTVarIO(NodeState(frozendict(), 1, unique, frozendict())),
+        _queue.SimpleQueue(),
+        table,
+    )
+    await forkIO(_listen(node, frozendict()))
+    await forkIO(_control(node, _Watching(frozenset(), frozendict(), frozendict())))
+    logger = await forkProcess(node, _logger())
+    await runProcess(node, register("logger", logger))
+    return pure(node)
+
+
+case def _end_point:
+    type(made: T.Any) -> IO[T.Any]
+    case(Left(exc)) = throwIO(exc)
+    case(Right(end)) = pure(end)
+
+
+def _logger() -> Process[Unit] = receiveWait([
+    match(SayMessage, (said) => liftIO(hPutStrLn(stderr, (
+        f"{formatTime(defaultTimeLocale, '%c', said.sayTime)} "
+        + f"{said.sayProcess.__show__()}: {said.sayMessage}"
+    )))),
+    # (once this is answered, all that came before has been written)
+    match(SendPort, port => sendChan(port, ())),
+]).__bind__(_ => _logger())
+
+
+@do
+async def closeLocalNode(node: LocalNode) -> IO[Unit]:
+    """
+    closeLocalNode :: LocalNode -> IO ()
+    -- ends its processes too
+    """
+    state = await atomically(readTVar(node.localState).__bind__(
+        state => writeTVar(node.localState, None).__fmap__(const(state))
+    ))
+    if state is None:
+        return pure(())
+    us = await myThreadId
+    threads = [lproc.processThread for lproc in state.localProcesses.values()]
+    await mapM_(killThread, [thread for thread in threads if thread != us])
+    await node.localEndPoint.closeEndPoint
+    await tellNode(node, NCMsg(node.localNodeId, SigShutdown()))
+    return mapM_(killThread, [thread for thread in threads if thread == us])
+
+
+@do
+async def runProcess(node: LocalNode, proc: Process[T.Any]) -> IO[Unit]:
+    """
+    runProcess :: LocalNode -> Process () -> IO ()
+    -- until it's done, and raises whatever exception it ends with
+    """
+    done: MVar[T.Any] = await newEmptyMVar
+    await forkProcess(node, _Catch.try_(Process.resolve(proc), Exception).__bind__(
+        result => liftIO(putMVar(done, result))
+    ))
+    result = await takeMVar(done)
+    return either(throwIO, const(pure(())), result)
+
+
+def forkProcess(node: LocalNode, proc: Process[T.Any]) -> IO[ProcessId] =
+    """
+    forkProcess :: LocalNode -> Process () -> IO ProcessId
+    """
+    mask_(_fork_process(node, proc))
+
+
+@do
+async def _fork_process(node: LocalNode, proc: Process[T.Any]) -> IO[ProcessId]:
+    # (a process that's started by one that's masked starts masked)
+    masking = await getMaskingState
+    ready: MVar[LocalProcess?] = await newEmptyMVar
+    thread = await forkIOWithUnmask(unmask => takeMVar(ready).__bind__(
+        lproc => pure(()) if lproc is None
+        else _run_process(ident if masking != Unmasked() else unmask, lproc, proc)
+    ))
+    queue: TQueue[Message] = await newTQueueIO
+    counter = await newTVarIO(0)
+    lproc = await try_(withValidState(node, state => _add_process(
+        node, state, pid => LocalProcess(
+            queue, [], pid, counter, _weakref.WeakValueDictionary(), thread, node
+        )
+    )), NodeClosedException)
+    await putMVar(ready, either(const(None), ident, lproc))
+    return either(throwIO, lproc => pure(lproc.processId), lproc)
+
+
+@do
+async def _add_process(
+    node: LocalNode,
+    state: NodeState,
+    make: ProcessId -> LocalProcess,
+) -> STM[LocalProcess]:
+    lpid = LocalProcessId(state.localPidUnique, state.localPidCounter)
+    lproc = make(ProcessId(node.localNodeId, lpid))
+    await writeTVar(node.localState, state._replace(
+        localProcesses=frozendict({**state.localProcesses, lpid: lproc}),
+        localPidCounter=state.localPidCounter + 1,
+    ))
+    return STM.__pure__(lproc)
+
+
+@do
+async def _run_process(
+    unmask: T.Any,
+    lproc: LocalProcess,
+    proc: Process[T.Any],
+) -> IO[Unit]:
+    node, pid = lproc.processNode, lproc.processId
+    ended = await try_(
+        # (which can fail before it even starts)
+        unmask(IO.__pure__(None).__bind__(_ => runLocalProcess(lproc, proc))), Exception
+    )
+    await atomically(readTVar(node.localState).__bind__(state => writeTVar(
+        node.localState,
+        state and state._replace(localProcesses=frozendict(
+            (lpid, p) for lpid, p in state.localProcesses.items() if p is not lproc
+        )),
+    )))
+    await closeConnections(node, (ends, _) => pid `impliesDeathOf` ends[0])
+    return tellNode(
+        node, NCMsg(pid, Died(pid, either(_why, const(DiedNormal()), ended)))
+    )
+
+
+case def _why:
+    """How an exception ends a process."""
+    type(exc: BaseException) -> DiedReason
+    case(
+        exc `isinstance` (
+            ProcessKillException,
+            ProcessLinkException,
+            NodeLinkException,
+            PortLinkException,
+        ),
+    ) =
+        DiedException(str(exc))
+    case(exc `isinstance` ProcessExitException) = DiedException(
+        str(exc) + _reason(exc.message)
+    )
+    case(exc) = DiedException(
+        f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
+    )
+
+
+case def _reason:
+    type(msg: Message) -> str
+    case(UnencodedMessage(reason `isinstance` str)) = ",reason=" + reason
+    case(_) = ""
+
+
+def localNodeId(node: LocalNode) -> NodeId =
+    """
+    localNodeId :: LocalNode -> NodeId
+    """
+    node.localNodeId
+
+
+# What comes from other nodes:
+
+
+# (the mailbox or channel that a connection goes to, given what's sent)
+type _Target = Message -> IO[T.Any]
+
+
+def _listen(node: LocalNode, targets: T.Mapping[ConnectionId, _Target?]) -> IO[Unit] =
+    """Take what arrives to who it's for, by connection. (None is one that hasn't said yet.)"""
+    node.localEndPoint.receive.__bind__(_arrived$(node, targets))
+
+
+case def _arrived:
+    type(
+        node: LocalNode,
+        targets: T.Mapping[ConnectionId, _Target?],
+        event: Event,
+    ) -> IO[Unit]
+    case(_, _, EndPointClosed()) = pure(())
+    case(node, targets, ConnectionOpened(conn, _, _)) =
+        _listen(node, frozendict({**targets, conn: None}))
+    case(node, targets, ConnectionClosed(conn)) = _listen(node, _without(targets, conn))
+    case(node, targets, Received(conn, payload) if conn not in targets) =
+        # (it was for something that isn't here any more)
+        _listen(node, targets)
+    case(node, targets, Received(conn, payload)):
+        target = targets[conn]
+        if target is not None:
+            return target(payloadToMessage(b"".join(payload))).__bind__(
+                _ => _listen(node, targets)
+            )
+        return _find_target(node, payloadToMessage(b"".join(payload))).__bind__(
+            found => _listen(node, (
+                _without(targets, conn)
+                if found is None
+                else frozendict({**targets, conn: found})
+            ))
+        )
+    case(node, targets, ErrorEvent(exc) if exc.error `isinstance` EventConnectionLost):
+        lost = NodeId(exc.error.address)
+        return tellNode(node, NCMsg(lost, Died(lost, DiedDisconnect()))).__bind__(
+            _ => closeImplicitReconnections(node, lost)
+        ).__bind__(_ => _listen(node, targets))
+    case(_, _, ErrorEvent(exc)) = throwIO(exc)
+    case(node, targets, _) = _listen(node, targets)
+
+
+def _without(targets: T.Mapping[ConnectionId, T.Any], conn: ConnectionId) -> T.Any =
+    frozendict((c, target) for c, target in targets.items() if c != conn)
+
+
+case def _find_target:
+    """What a connection's first message says that it's for."""
+    type(node: LocalNode, msg: Message) -> IO[_Target?]
+    case(node, UnencodedMessage(nid `isinstance` NodeId) if nid == node.localNodeId) = (
+        pure(_told$(node))
+    )
+    case(
+        node,
+        UnencodedMessage(pid `isinstance` ProcessId),
+    ) = _local(node, pid).__fmap__(
+        lproc => lproc and (msg => atomically(writeTQueue(lproc.processQueue, msg)))
+    )
+    case(node, UnencodedMessage(cid `isinstance` SendPortId)) =
+        pure(msg => _to_port(node, cid, msg))
+    case(_, _) = pure(None)
+
+
+case def _told:
+    type(node: LocalNode, msg: Message) -> IO[Unit]
+    case(node, UnencodedMessage(msg `isinstance` NCMsg)) = tellNode(
+        node, arrivedSignal(msg)
+    )
+    case(_, _) = pure(())
+
+
+@do
+async def _local(node: LocalNode, pid: ProcessId) -> IO[LocalProcess?]:
+    """A process, if it's on this node and running."""
+    state = await atomically(readTVar(node.localState))
+    return pure(
+        None if state is None or pid.processNodeId != node.localNodeId
+        else state.localProcesses.get(pid.processLocalId)
+    )
+
+
+@do
+async def _to_port(node: LocalNode, cid: SendPortId, msg: Message) -> IO[Unit]:
+    lproc = await _local(node, cid.sendPortProcessId)
+    back = lproc and lproc.processChannels.get(cid.sendPortLocalId)
+    return pure(()) if back is None or not msg `isinstance` UnencodedMessage else atomically(
+        writeTQueue(TQueue(back, back), msg.messagePayload)
+    )
+
+
+# The controller:
+
+
+# (who watches what: the watcher, who's watched, and the monitor, or None for a
+#  link; the names of processes; and on how many nodes our processes have names)
+data _Watching(
+    watches: frozenset[(ProcessId; Identifier; MonitorRef?)],
+    names: T.Mapping[str, ProcessId],
+    elsewhere: T.Mapping[(ProcessId; NodeId), int],
+)
+
+
+def _control(node: LocalNode, state: _Watching) -> IO[Unit] =
+    IO(node.localCtrlChan.get).__bind__(
+        msg => pure(()) if msg.ctrlMsgSignal == SigShutdown() else (
+            _pass_on(node, msg)
+            .__bind__(_ => _effect(node, state, msg.ctrlMsgSender, msg.ctrlMsgSignal))
+            .__bind__(_control$(node))
+        )
+    )
+
+
+def _pass_on(node: LocalNode, msg: NCMsg) -> IO[Unit] =
+    """Tell the node that a signal is about, too, if it's another one."""
+    (
+        pure(())
+        if nid is None or nid == node.localNodeId
+        else sendToNode(node, nid, msg)
+    ) where:
+        nid = _destination(msg.ctrlMsgSignal)
+
+
+case def _destination:
+    type(signal: T.Any) -> NodeId?
+    case(Link(them)) = nodeOf(them)
+    case(Unlink(them)) = nodeOf(them)
+    case(Monitor(ref)) = nodeOf(ref.monitorRefIdent)
+    case(Unmonitor(ref)) = nodeOf(ref.monitorRefIdent)
+    case(signal `isinstance` (Kill, Exit, GetInfo, LocalSend)) = nodeOf(signal.pid)
+    case(GetNodeStats(nid)) = nid
+    case(LocalPortSend(cid, _)) = nodeOf(cid)
+    case(_) = None
+
+
+def _is_local(node: LocalNode, x: Identifier) -> bool = nodeOf(x) == node.localNodeId
+
+
+case def _effect:
+    type(node: LocalNode, state: _Watching, us: T.Any, signal: T.Any) -> IO[_Watching]
+    case(node, state, us, Link(them)) = _watch(node, state, us, them, None)
+    case(node, state, us, Monitor(ref)) = _watch(
+        node, state, us, ref.monitorRefIdent, ref
+    )
+    case(node, state, us, Unlink(them)) =
+        _post(node, us, DidUnlink(them)).__fmap__(
+            const(_forget(state, (us, them, None)))
+        )
+    case(node, state, us, Unmonitor(ref)) =
+        _post(node, us, DidUnmonitor(ref)).__fmap__(
+            const(_forget(state, (us, ref.monitorRefIdent, ref)))
+        )
+    case(node, state, _, Died(them, reason)) = _died(node, state, them, reason)
+    case(node, state, us, Spawn(program, ref)) =
+        forkProcess(node, either(_unresolved, ident, unclosure(node.remoteTable, program))).__bind__(
+            pid => _send(node, us, DidSpawn(ref, pid))
+        ).__fmap__(const(state))
+    case(node, state, us, Register(label, nid, pid, force) if nid == node.localNodeId) =
+        _register(node, state, us, label, pid, force)
+    # (a process here has got a name on another node, or lost it)
+    case(_, state, _, Register(_, nid, Just(pid), force)) = pure(state._replace(
+        elsewhere=_counted(state.elsewhere, (pid, nid), -1 if force else 1)
+    ))
+    case(_, state, _, Register(_, _, _, _)) = pure(state)
+    case(node, state, us, WhereIs(label)) =
+        _send(node, us, WhereIsReply(label, _named(state, label))).__fmap__(const(state))
+    case(node, state, _, NamedSend(label, msg)) = (
+        _send_message(node, state.names[label], msg)
+        if label in state.names
+        else pure(())
+    ).__fmap__(const(state))
+    case(node, state, _, LocalSend(pid, msg)) = (
+        _post_message(node, pid, msg).__fmap__(const(state))
+    )
+    case(node, state, _, LocalPortSend(cid, msg)) = (
+        _to_port(node, cid, msg).__fmap__(const(state))
+    )
+    case(node, state, us, Kill(pid, reason)) =
+        _throw(node, pid, ProcessKillException(us, reason)).__fmap__(const(state))
+    case(node, state, us, Exit(pid, reason)) =
+        _throw(node, pid, ProcessExitException(us, reason)).__fmap__(const(state))
+    case(node, state, us, GetInfo(pid) if _is_local(node, pid)) =
+        _info(node, state, pid).__bind__(_send$(node, us)).__fmap__(const(state))
+    case(node, state, us, GetNodeStats(nid) if nid == node.localNodeId) =
+        _stats(node, state).__bind__(_send$(node, us)).__fmap__(const(state))
+    case(_, state, _, _) = pure(state)
+
+
+def _unresolved(message: str) -> Process[Unit] =
+    liftIO(throwIO(userError("Error: Could not resolve closure: " + message)))
+
+
+# Sending things to processes, here or elsewhere:
+
+
+def _post_message(
+    node: LocalNode,
+    pid: ProcessId,
+    msg: Message,
+) -> IO[Unit] = _local(node, pid).__bind__(
+    lproc => atomically(
+        writeTQueue(lproc.processQueue, msg)
+    ) if lproc is not None else pure(())
+)
+
+
+def _post(node: LocalNode, pid: ProcessId, x: T.Any) -> IO[Unit] =
+    """Only if the process is on this node."""
+    _post_message(node, pid, UnencodedMessage(x))
+
+
+def _send_message(node: LocalNode, pid: ProcessId, msg: Message) -> IO[Unit] = (
+    _post_message(node, pid, msg) if _is_local(node, pid)
+    else sendToNode(node, nodeOf(pid), NCMsg(node.localNodeId, LocalSend(pid, msg)))
+)
+
+
+def _send(node: LocalNode, pid: ProcessId, x: T.Any) -> IO[Unit] =
+    _send_message(node, pid, UnencodedMessage(x))
+
+
+def _throw(
+    node: LocalNode,
+    pid: ProcessId,
+    exc: Exception,
+) -> IO[Unit] = _local(node, pid).__bind__(
+    lproc => throwTo(lproc.processThread, exc) if lproc is not None else pure(())
+)
+
+
+# Links and monitors:
+
+
+def _forget(state: _Watching, watch: T.Any) -> _Watching =
+    state._replace(watches=state.watches - {watch})
+
+
+@do
+async def _watch(
+    node: LocalNode,
+    state: _Watching,
+    us: ProcessId,
+    them: Identifier,
+    ref: MonitorRef?,
+) -> IO[_Watching]:
+    if not _is_local(node, them) or await _exists(node, them):
+        return pure(state._replace(watches=state.watches | {(us, them, ref)}))
+    await _notify(node, us, them, ref, DiedUnknownId())
+    return pure(state)
+
+
+case def _exists:
+    type(node: LocalNode, x: Identifier) -> IO[bool]
+    case(node, pid `isinstance` ProcessId) = _local(node, pid).__fmap__((. is not None))
+    case(
+        node,
+        cid `isinstance` SendPortId,
+    ) = _local(node, cid.sendPortProcessId).__fmap__(
+        lproc => lproc is not None and cid.sendPortLocalId in lproc.processChannels
+    )
+    case(node, nid) = pure(nid == node.localNodeId)
+
+
+case def _notify:
+    """Tell a process that something it watches has ended, or its node, if that's another one."""
+    type(
+        node: LocalNode,
+        us: ProcessId,
+        them: Identifier,
+        ref: MonitorRef?,
+        reason: DiedReason,
+    ) -> IO[Unit]
+    case(node, us, them, _, reason if not _is_local(node, us)) =
+        sendToNode(node, nodeOf(us), NCMsg(node.localNodeId, Died(them, reason)))
+    case(node, us, pid `isinstance` ProcessId, None, reason) =
+        _throw(node, us, ProcessLinkException(pid, reason))
+    case(node, us, nid `isinstance` NodeId, None, reason) =
+        _throw(node, us, NodeLinkException(nid, reason))
+    case(node, us, cid `isinstance` SendPortId, None, reason) =
+        _throw(node, us, PortLinkException(cid, reason))
+    case(node, us, them, ref `isinstance` MonitorRef, reason) = _post(node, us, (
+        ProcessMonitorNotification(ref, them, reason) if them `isinstance` ProcessId
+        else NodeMonitorNotification(ref, them, reason) if them `isinstance` NodeId
+        else PortMonitorNotification(ref, them, reason)
+    ))
+    case(_, _, _, _, _) = pure(())
+
+
+@do
+async def _died(
+    node: LocalNode,
+    state: _Watching,
+    them: Identifier,
+    reason: DiedReason,
+) -> IO[_Watching]:
+    affected = [watch for watch in state.watches if them `impliesDeathOf` watch[1]]
+    # (links before monitors. If a node's gone, its neighbours find that out by themselves)
+    await mapM_(watch => _notify(node, watch[0], watch[1], watch[2], reason), sorted(
+        (
+            watch
+            for watch in affected
+            if not them `isinstance` NodeId or _is_local(node, watch[0])
+        ),
+        key=watch => watch[2] is not None,
+    ))
+    # Other nodes don't need to tell it about anything any more:
+    dead_names = [ends for ends in state.elsewhere if them `impliesDeathOf` ends[0]]
+    others = {
+        nodeOf(watched) for us, watched, _ in state.watches.difference(affected)
+        if them `isinstance` ProcessId and us == them
+    } | {nid for _, nid in dead_names}
+    await mapM_(
+        nid => sendToNode(node, nid, NCMsg(node.localNodeId, Died(them, reason))),
+        [nid for nid in others if nid != node.localNodeId],
+    )
+    return pure(_Watching(
+        frozenset(
+            watch
+            for watch in state.watches.difference(affected)
+            if not them `impliesDeathOf` watch[0]
+        ),
+        frozendict(
+            (label, pid)
+            for label, pid in state.names.items()
+            if not them `impliesDeathOf` pid
+        ),
+        frozendict(
+            (ends, n) for ends, n in state.elsewhere.items() if ends not in dead_names
+        ),
+    ))
+
+
+# Names:
+
+
+def _named(state: _Watching, label: str) -> Maybe[ProcessId] =
+    Just(state.names[label]) if label in state.names else nothing
+
+
+def _counted(
+    counts: T.Mapping[T.Any, int],
+    key: T.Any,
+    n: int,
+) -> T.Mapping[T.Any, int] = frozendict(
+    (k, m) for k, m in {**counts, key: counts.get(key, 0) + n}.items() if m > 0
+)
+
+
+@do
+async def _register(
+    node: LocalNode,
+    state: _Watching,
+    us: ProcessId,
+    label: str,
+    pid: Maybe[ProcessId],
+    force: bool,
+) -> IO[_Watching]:
+    """Give a process a name, or take it away. (force is whether something has it.)"""
+    before = _named(state, label)
+    ok = before `isinstance` Just if not pid `isinstance` Just else (
+        (before `isinstance` Just) == force
+        and (not _is_local(node, pid.x) or await _exists(node, pid.x))
+    )
+    if ok:
+        await mapM_(old => _tell_owner(node, us, label, old, True), before.__toList__())
+        await mapM_(new => _tell_owner(node, us, label, new, False), pid.__toList__())
+    after = state if not ok else state._replace(names=frozendict({
+        **{name: owner for name, owner in state.names.items() if name != label},
+        **{label: new for new in pid.__toList__()},
+    }))
+    await _send(node, us, RegisterReply(label, ok, _named(after, label)))
+    return pure(after)
+
+
+def _tell_owner(
+    node: LocalNode,
+    us: ProcessId,
+    label: str,
+    pid: ProcessId,
+    lost: bool,
+) -> IO[Unit] =
+    """The node of a process that has a name here has to tell when it ends."""
+    pure(()) if _is_local(node, pid) else sendToNode(
+        node, nodeOf(pid), NCMsg(us, Register(label, node.localNodeId, Just(pid), lost))
+    )
+
+
+# Questions:
+
+
+@do
+async def _info(
+    node: LocalNode,
+    state: _Watching,
+    pid: ProcessId,
+) -> IO[ProcessInfo | ProcessInfoNone]:
+    lproc = await _local(node, pid)
+    if lproc is None:
+        return pure(ProcessInfoNone(DiedUnknownId()))
+    front, back = lproc.processQueue
+    waiting = await atomically(readTVar(front).__bind__(
+        xs => readTVar(back).__fmap__(ys => _length(xs) + _length(ys))
+    ))
+    watching = [(us, ref) for us, them, ref in state.watches if them == pid]
+    return pure(ProcessInfo(
+        node.localNodeId,
+        sorted(label for label, owner in state.names.items() if owner == pid),
+        waiting + len(lproc.processOld),
+        [(us, ref) for us, ref in watching if ref is not None],
+        [us for us, ref in watching if ref is None],
+    ))
+
+
+def _length(xs: T.Any) -> int = sum(1 for _ in takewhile((bool), iterate(.[1], xs)))
+
+
+@do
+async def _stats(node: LocalNode, state: _Watching) -> IO[NodeStats]:
+    running = await atomically(readTVar(node.localState))
+    monitors = sum(1 for _, _, ref in state.watches if ref is not None)
+    return pure(NodeStats(
+        node.localNodeId,
+        len(state.names),
+        monitors,
+        len(state.watches) - monitors,
+        len(running.localProcesses) if running is not None else 0,
+    ))
+
+
+__all__ = [
+    "LocalNode",
+    "newLocalNode",
+    "closeLocalNode",
+    "forkProcess",
+    "runProcess",
+    "initRemoteTable",
+    "localNodeId",
+]

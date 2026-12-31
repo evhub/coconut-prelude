@@ -1,0 +1,815 @@
+"""
+Network.Transport.TCP (the network-transport-tcp package): end points of
+different programs, on one machine or many.
+
+    createTransport(defaultTCPAddr("10.0.0.1", "10501"), defaultTCPParameters)
+
+An end point's address says how to reach it, such as 10.0.0.1:10501:0. All of
+the connections from one end point to another go through one socket, and those
+in the other direction through another, so that they're lost together.
+
+Haskell's can also have a transport that doesn't listen (Unaddressable). This
+one can't, and it doesn't talk to Haskell's either. Neither checks who connects
+or encrypts anything: that's for the network that they're on.
+"""
+
+import struct as _struct
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import (
+    either, Either, Just, Left, maybe, Maybe, Nothing, nothing, Right, Unit,
+)
+from prelude.Control.Concurrent import forkIO, killThread, ThreadId
+from prelude.Control.Concurrent.MVar import MVar, newMVar, withMVar
+from prelude.Control.Concurrent.STM.TQueue import (
+    newTQueueIO,
+    readTQueue,
+    TQueue,
+    writeTQueue,
+)
+from prelude.Control.Exception import (
+    bracketOnError, catch, finally_, onException, throwIO, try_,
+)
+from prelude.Control.Monad.STM import (
+    atomically,
+    modifyTVar,
+    newTVar,
+    newTVarIO,
+    readTVar,
+    readTVarIO,
+    STM,
+    TVar,
+    writeTVar,
+)
+from prelude.Data.Either import isRight
+from prelude.Network.Run.Core import (
+    openClientSocketWithOptions,
+    openServerSocketWithOptions,
+    resolve,
+)
+from prelude.Network.Socket import (
+    accept,
+    close as _close,
+    getAddrInfo,
+    getPeerName,
+    getSocketName,
+    HostName,
+    isTransientAcceptError,
+    KeepAlive,
+    listen,
+    maxListenQueue,
+    NoDelay,
+    ReuseAddr,
+    ServiceName,
+    SockAddr,
+    Socket,
+    SocketOption,
+    Stream,
+    UserTimeout,
+)
+from prelude.Network.Socket.ByteString import recv, sendMany
+from prelude.Network.Transport import (
+    Connection,
+    ConnectErrorCode,
+    ConnectFailed,
+    ConnectHints,
+    ConnectionClosed,
+    ConnectionId,
+    ConnectionOpened,
+    ConnectNotFound,
+    ConnectTimeout,
+    EndPoint,
+    EndPointAddress,
+    EndPointClosed,
+    ErrorEvent,
+    Event,
+    EventConnectionLost,
+    EventErrorCode,
+    EventTransportFailed,
+    NewEndPointErrorCode,
+    NewEndPointFailed,
+    Received,
+    ReliableOrdered,
+    SendClosed,
+    SendErrorCode,
+    SendFailed,
+    Transport,
+    TransportError,
+)
+from prelude.System.Timeout import timeout
+
+
+data TCPAddr(
+    tcpBindHost: HostName,
+    tcpBindPort: ServiceName,
+    tcpExternalAddress: ServiceName -> (HostName; ServiceName),
+):
+    """
+    data TCPAddr = Addressable TCPAddrInfo
+    -- where to listen, and, given the port that was chosen (if it's "0"), how
+    --  others can reach that
+    """
+
+
+def defaultTCPAddr(host: HostName, port: ServiceName) -> TCPAddr =
+    """
+    defaultTCPAddr :: HostName -> ServiceName -> TCPAddr
+    """
+    TCPAddr(host, port, chosen => (host, chosen))
+
+
+data TCPParameters(
+    tcpBacklog: int = maxListenQueue,
+    tcpReuseServerAddr: bool = True,
+    tcpNoDelay: bool = True,
+    tcpKeepAlive: bool = False,
+    tcpUserTimeout: Maybe[int] = nothing,
+    transportConnectTimeout: Maybe[int] = nothing,
+    tcpMaxAddressLength: int = 2**32 - 1,
+    tcpMaxReceiveLength: int = 2**32 - 1,
+    tcpCheckPeerHost: bool = False,
+    tcpServerExceptionHandler: Exception -> IO[T.Any] = throwIO,
+):
+    """
+    data TCPParameters
+    -- tcpUserTimeout is in milliseconds, and transportConnectTimeout in
+    --  microseconds. Something longer than tcpMaxReceiveLength loses the
+    --  connection that it's from, and tcpCheckPeerHost makes sure that who
+    --  connects does so from the host that they say they are
+    """
+
+
+#: defaultTCPParameters :: TCPParameters
+defaultTCPParameters = TCPParameters()
+
+
+def encodeEndPointAddress(
+    host: HostName,
+    port: ServiceName,
+    number: int,
+) -> EndPointAddress =
+    """
+    encodeEndPointAddress :: HostName -> ServiceName -> EndPointId -> EndPointAddress
+    """
+    EndPointAddress(f"{host}:{port}:{number}".encode("utf-8"))
+
+
+def decodeEndPointAddress(
+    address: EndPointAddress,
+) -> Maybe[(HostName; ServiceName; int)] =
+    """
+    decodeEndPointAddress :: EndPointAddress -> Maybe (HostName, ServiceName, EndPointId)
+    """
+    _parts(address.endPointAddressToByteString.decode("utf-8", "replace").rsplit(":", 2))
+
+
+case def _parts:
+    type(parts: str[]) -> Maybe[(HostName; ServiceName; int)]
+    case([host, port, number] if number.isdecimal()) = Just((host, port, int(number)))
+    case(_) = nothing
+
+
+# A socket carries frames: a kind, the connection that it's about, by a number
+# that the sender chose, and some bytes.
+
+_HEAD = _struct.Struct(">BQI")
+_OPEN, _DATA, _CLOSE, _BYE = range(4)
+_MAGIC = b"nt-tcp 1"
+_WELCOME, _NOT_FOUND, _REFUSED = b"\0", b"\1", b"\2"
+
+
+def _frame(kind: int, number: int, payload: bytes[] = ()) -> bytes[] =
+    [_HEAD.pack(kind, number, sum(map(len, payload))), *payload]
+
+
+class _Reader:
+    """What arrives on a socket, some bytes at a time."""
+
+    def __init__(self, sock: Socket) -> None:
+        self.sock = sock  # NOQA (initialization)
+        self.got = b""  # NOQA (a buffer)
+
+    def take(self, n: int) -> IO[bytes] =
+        """The next n bytes."""
+        self._cut(n) if len(self.got) >= n else recv(self.sock, max(65536, n - len(self.got))).__bind__(
+            more => self._add(more).__bind__(_ => self.take(n)) if more
+            else throwIO(EOFError("the connection was closed"))
+        )
+
+    def _add(self, more: bytes) -> IO[Unit]:
+        def add() -> Unit:
+            self.got += more  # NOQA (a buffer)
+            return ()
+
+        return IO(add)
+
+    def _cut(self, n: int) -> IO[bytes]:
+        def cut() -> bytes:
+            taken = self.got[:n]
+            self.got = self.got[n:]  # NOQA (a buffer)
+            return taken
+
+        return IO(cut)
+
+
+# (what there is between an end point and another: whose turn it is to write to
+#  the socket that was made to it, that socket, the one from it, and the numbers
+#  of the connections to and from it)
+data _Peer(
+    address: EndPointAddress,
+    turn: MVar[Unit],
+    wire: TVar[Socket?],
+    incoming: TVar[Socket?],
+    alive: TVar[bool],
+    outgoing: TVar[frozenset[int]],
+    heard: TVar[frozenset[int]],
+):
+    def __eq__(self, other: object) -> bool = self is other
+    def __hash__(self) -> int = id(self)
+
+
+data _End(
+    address: EndPointAddress,
+    events: TQueue[Event],
+    is_open: TVar[bool],
+    peers: TVar[T.Mapping[EndPointAddress, _Peer]],
+    last: TVar[int],
+):
+    def __eq__(self, other: object) -> bool = self is other
+    def __hash__(self) -> int = id(self)
+
+
+data _State(
+    params: TCPParameters,
+    host: HostName,
+    port: ServiceName,
+    ends: TVar[T.Mapping[int, _End]?],
+    last: TVar[int],
+)
+
+
+def createTransport(
+    addr: TCPAddr,
+    params: TCPParameters,
+) -> IO[Either[OSError, Transport]] =
+    """
+    createTransport :: TCPAddr -> TCPParameters -> IO (Either IOException Transport)
+    """
+    try_(_create(addr, params), OSError)
+
+
+@do
+async def _create(addr: TCPAddr, params: TCPParameters) -> IO[Transport]:
+    info = await resolve(Stream, Just(addr.tcpBindHost), addr.tcpBindPort, [], (.[0]))
+    return bracketOnError(
+        openServerSocketWithOptions(
+            [(ReuseAddr, 1)] if params.tcpReuseServerAddr else [], info
+        ),
+        _close,
+        sock => _listen_on(addr, params, sock),
+    )
+
+
+@do
+async def _listen_on(
+    addr: TCPAddr,
+    params: TCPParameters,
+    sock: Socket,
+) -> IO[Transport]:
+    await listen(sock, params.tcpBacklog)
+    bound = await getSocketName(sock)
+    host, port = addr.tcpExternalAddress(str(T.cast(T.Any, bound)[_port_field(bound)]))
+    state = _State(
+        params, host, port, await newTVarIO(frozendict()), await newTVarIO(-1)
+    )
+    server = await forkIO(
+        _accept_all(state, sock).__fmap__(const(()))
+        `catch` _failed$(state)
+        `finally_` _close(sock)
+    )
+    return pure(Transport(
+        newEndPoint=_new_end(state),
+        closeTransport=_close_transport(state, server),
+    ))
+
+
+def _port_field(addr: SockAddr) -> int = type(addr)._fields.index("port")  # type: ignore
+
+
+@do
+async def _close_transport(state: _State, server: ThreadId) -> IO[Unit]:
+    ends = await atomically(readTVar(state.ends).__bind__(
+        ends => writeTVar(state.ends, None).__fmap__(const(ends ?? {}))
+    ))
+    await killThread(server)
+    return mapM_(_close_end, ends.values())
+
+
+@do
+async def _failed(state: _State, exc: Exception) -> IO[Unit]:
+    ends = await readTVarIO(state.ends)
+    return mapM_(end => _post(end, ErrorEvent(TransportError(
+        T.cast(EventErrorCode, EventTransportFailed()), str(exc)
+    ))), (ends ?? {}).values())
+
+
+def _post(end: _End, event: Event) -> IO[Unit] = atomically(
+    writeTQueue(end.events, event)
+)
+
+
+# End points:
+
+
+@do
+async def _new_end(
+    state: _State,
+) -> IO[Either[TransportError[NewEndPointErrorCode], EndPoint]]:
+    events: TQueue[Event] = await newTQueueIO
+    end = await atomically(_add_end(state, events))
+    return pure(
+        Left(TransportError(NewEndPointFailed(), "Transport closed")) if end is None
+        else Right(EndPoint(
+            receive=atomically(readTQueue(end.events)),
+            address=end.address,
+            connect=(address, _, hints) => _connect(state, end, address, hints),
+            closeEndPoint=_close_end(end) `finally_` atomically(_forget_end(state, end)),
+        ))
+    )
+
+
+@do
+async def _add_end(state: _State, events: TQueue[Event]) -> STM[_End?]:
+    known = await readTVar(state.ends)
+    if known is None:
+        return STM.__pure__(None)
+    number = (await readTVar(state.last)) + 1
+    await writeTVar(state.last, number)
+    end = _End(
+        encodeEndPointAddress(state.host, state.port, number),
+        events,
+        await newTVar(True),
+        await newTVar(frozendict()),
+        await newTVar(0),
+    )
+    await writeTVar(state.ends, frozendict({**known, number: end}))
+    return STM.__pure__(end)
+
+
+def _forget_end(state: _State, end: _End) -> STM[Unit] = modifyTVar(
+    state.ends,
+    known => known and frozendict((n, e) for n, e in known.items() if e is not end),
+)
+
+
+@do
+async def _close_end(end: _End) -> IO[Unit]:
+    was_open, peers = await atomically(readTVar(end.is_open).__bind__(
+        was_open => writeTVar(end.is_open, False).__bind__(
+            _ => readTVar(end.peers).__fmap__(peers => (was_open, peers))
+        )
+    ))
+    if not was_open:
+        return pure(())
+    await mapM_(_say_goodbye, peers.values())
+    return _post(end, EndPointClosed())
+
+
+@do
+async def _say_goodbye(peer: _Peer) -> IO[Unit]:
+    await atomically(writeTVar(peer.alive, False))
+    await withMVar(peer.turn, _ => try_(_write_now(peer, _frame(_BYE, 0)), OSError))
+    return _hang_up(peer)
+
+
+@do
+async def _hang_up(peer: _Peer) -> IO[Unit]:
+    """Close what there is between two end points, which ends whatever reads or writes there."""
+    wire = await readTVarIO(peer.wire)
+    heard = await readTVarIO(peer.incoming)
+    return mapM_(_close, [sock for sock in (wire, heard) if sock is not None])
+
+
+@do
+async def _peer(end: _End, address: EndPointAddress) -> IO[_Peer?]:
+    """What there is between end and another, or None if end is closed."""
+    # (made in advance, since STM can't make an MVar)
+    turn: MVar[Unit] = await newMVar(())
+    return atomically(_known_peer(end, address, turn))
+
+
+@do
+async def _known_peer(
+    end: _End,
+    address: EndPointAddress,
+    turn: MVar[Unit],
+) -> STM[_Peer?]:
+    known = await readTVar(end.peers)
+    if not await readTVar(end.is_open):
+        return STM.__pure__(None)
+    if address in known:
+        return STM.__pure__(known[address])
+    peer = _Peer(
+        address,
+        turn,
+        await newTVar(None),
+        await newTVar(None),
+        await newTVar(True),
+        await newTVar(frozenset()),
+        await newTVar(frozenset()),
+    )
+    await writeTVar(end.peers, frozendict({**known, address: peer}))
+    return STM.__pure__(peer)
+
+
+@do
+async def _lose(end: _End, peer: _Peer, message: str) -> IO[Unit]:
+    """The connections to and from another end point are lost, if they weren't already."""
+    await atomically(_lost(end, peer, message))
+    return _hang_up(peer)
+
+
+@do
+async def _lost(end: _End, peer: _Peer, message: str) -> STM[Unit]:
+    if not await readTVar(peer.alive):
+        return STM.__pure__(())
+    await writeTVar(peer.alive, False)
+    await modifyTVar(end.peers, known => frozendict(
+        (address, p) for address, p in known.items() if p is not peer
+    ))
+    in_use = (await readTVar(peer.outgoing)) or (await readTVar(peer.heard))
+    return writeTQueue(end.events, ErrorEvent(TransportError(
+        T.cast(EventErrorCode, EventConnectionLost(peer.address)), message
+    ))) if in_use else STM.__pure__(())
+
+
+# Connecting:
+
+
+type _Connected = Either[TransportError[ConnectErrorCode], T.Any]
+
+
+def _cannot(
+    code: ConnectErrorCode,
+    message: str,
+) -> _Connected = Left(TransportError(code, message))
+
+
+@do
+async def _connect(
+    state: _State,
+    end: _End,
+    address: EndPointAddress,
+    hints: ConnectHints,
+) -> IO[Either[TransportError[ConnectErrorCode], Connection]]:
+    peer = await _peer(end, address)
+    if peer is None:
+        return pure(_cannot(ConnectFailed(), "Endpoint closed"))
+    number = await atomically(readTVar(end.last).__bind__(
+        n => writeTVar(end.last, n + 1).__fmap__(const(n + 1))
+    ))
+    opened = await _with_wire(state, end, peer, hints, number)
+    return pure(opened.__fmap__(const(Connection(
+        send=payload => _send(end, peer, number, payload),
+        close=_close_one(end, peer, number),
+    ))))
+
+
+def _with_wire(
+    state: _State,
+    end: _End,
+    peer: _Peer,
+    hints: ConnectHints,
+    number: int,
+) -> IO[_Connected] =
+    """Open a connection to another end point, with a socket to it if there isn't one."""
+    withMVar(peer.turn, _ => readTVarIO(peer.wire).__bind__(wire => (
+        _open(end, peer, number) if wire is not None
+        else _dial(state, end, peer, hints).__bind__(_dialed$(end, peer, number))
+    )))
+
+
+case def _dialed:
+    type(end: _End, peer: _Peer, number: int, dialed: _Connected) -> IO[_Connected]
+    case(_, _, _, Left(_) as failed) = pure(failed)
+    case(end, peer, number, Right(sock)) = atomically(readTVar(peer.alive).__bind__(
+        alive => writeTVar(peer.wire, sock if alive else None).__fmap__(const(alive))
+    )).__bind__(alive => (
+        forkIO(_watch(end, peer, sock)).__bind__(_ => _open(end, peer, number)) if alive
+        else _close(sock).__fmap__(
+            const(_cannot(ConnectFailed(), "The connection was lost"))
+        )
+    ))
+
+
+@do
+async def _open(end: _End, peer: _Peer, number: int) -> IO[_Connected]:
+    await atomically(modifyTVar(peer.outgoing, (. | {number})))
+    sent = await _write(end, peer, _frame(_OPEN, number))
+    return pure(
+        Right(()) if sent else _cannot(ConnectFailed(), "The connection was lost")
+    )
+
+
+case def _right:
+    type(x: Either[T.Any, T.Any]) -> Maybe[T.Any]
+    case(Right(x)) = Just(x)
+    case(Left(_)) = nothing
+
+
+def _dial(state: _State, end: _End, peer: _Peer, hints: ConnectHints) -> IO[_Connected] =
+    """A socket to another end point."""
+    _dial_to(state, end, peer, hints, decodeEndPointAddress(peer.address))
+
+
+case def _dial_to:
+    type(
+        state: _State,
+        end: _End,
+        peer: _Peer,
+        hints: ConnectHints,
+        where_: Maybe[(HostName; ServiceName; int)],
+    ) -> IO[_Connected]
+    case(_, _, _, _, Nothing()) = pure(
+        _cannot(ConnectFailed(), "Could not parse the address")
+    )
+    case(state, end, _, hints, Just((host, port, number))) =
+        try_(_in_time(limit, _hello(state, end, host, port, number)), (OSError, EOFError)).__fmap__(
+            _after_hello
+        ) where:
+            limit = (
+                hints.connectTimeout if hints.connectTimeout `isinstance` Just
+                else state.params.transportConnectTimeout
+            )
+
+
+case def _after_hello:
+    type(heard: Either[Exception, Maybe[_Connected]]) -> _Connected
+    case(Left(exc `isinstance` OSError)) = _cannot(ConnectNotFound(), str(exc))
+    case(Left(exc)) = _cannot(ConnectFailed(), str(exc))
+    case(Right(Nothing())) = _cannot(ConnectTimeout(), "Timed out")
+    case(Right(Just(connected))) = connected
+
+
+case def _in_time:
+    type(limit: Maybe[int], action: IO[T.Any]) -> IO[Maybe[T.Any]]
+    case(Nothing(), action) = action.__fmap__(Just)
+    case(Just(us), action) = timeout(us, action)
+
+
+def _options(params: TCPParameters) -> T.List[(SocketOption; int)] = (
+    [(NoDelay, 1)] if params.tcpNoDelay else []
+) + ([(KeepAlive, 1)] if params.tcpKeepAlive else []) + [
+    (UserTimeout, ms) for ms in params.tcpUserTimeout.__toList__()
+]
+
+
+@do
+async def _hello(
+    state: _State,
+    end: _End,
+    host: HostName,
+    port: ServiceName,
+    number: int,
+) -> IO[_Connected]:
+    info = await resolve(Stream, Just(host), port, [], (.[0]))
+    return bracketOnError(
+        openClientSocketWithOptions(_options(state.params), info),
+        _close,
+        sock => _introduce(sock, end.address.endPointAddressToByteString, number),
+    )
+
+
+@do
+async def _introduce(sock: Socket, ours: bytes, number: int) -> IO[_Connected]:
+    await sendMany(sock, [_MAGIC, _struct.pack(">II", number, len(ours)), ours])
+    answer = await _Reader(sock).take(1)
+    if answer == _WELCOME:
+        return pure(Right(sock))
+    await _close(sock)
+    return pure(
+        _cannot(ConnectNotFound(), "No such end point") if answer == _NOT_FOUND
+        else _cannot(ConnectFailed(), "Refused")
+    )
+
+
+def _watch(end: _End, peer: _Peer, wire: Socket) -> IO[Unit] =
+    """Wait for the other side to close a socket, which is all that arrives on one that was made from here."""
+    try_(recv(wire, 1), OSError).__bind__(
+        heard => _lose(end, peer, either(str, const("the connection was closed"), heard))
+    )
+
+
+# Connections:
+
+
+def _write_now(peer: _Peer, frame: bytes[]) -> IO[Unit] = readTVarIO(peer.wire).__bind__(
+    wire => pure(()) if wire is None else sendMany(wire, frame)
+)
+
+
+def _write(end: _End, peer: _Peer, frame: bytes[]) -> IO[bool] =
+    """Whether some frame could be sent, for whoever's turn it is."""
+    # (half of a frame would make no sense of the rest)
+    try_(
+        _write_now(peer, frame) `onException` _lose(end, peer, "interrupted"), OSError
+    ).__fmap__(isRight)
+
+
+@do
+async def _send(
+    end: _End,
+    peer: _Peer,
+    number: int,
+    payload: bytes[],
+) -> IO[Either[TransportError[SendErrorCode], Unit]]:
+    alive, known, is_open = await atomically(readTVar(peer.alive).__bind__(
+        alive => readTVar(peer.outgoing).__bind__(
+            known => readTVar(end.is_open).__fmap__(is_open => (alive, known, is_open))
+        )
+    ))
+    if number not in known:
+        return pure(Left(TransportError(SendClosed(), "Connection closed")))
+    if not (alive and is_open):
+        return pure(Left(TransportError(SendFailed(), "Connection lost")))
+    sent = await withMVar(
+        peer.turn, _ => _write(end, peer, _frame(_DATA, number, payload))
+    )
+    return pure(
+        Right(()) if sent else Left(TransportError(SendFailed(), "Connection lost"))
+    )
+
+
+@do
+async def _close_one(end: _End, peer: _Peer, number: int) -> IO[Unit]:
+    was_open = await atomically(readTVar(peer.outgoing).__bind__(
+        known => writeTVar(peer.outgoing, known - {number}).__bind__(
+            _ => readTVar(peer.alive).__fmap__(alive => alive and number in known)
+        )
+    ))
+    return withMVar(peer.turn, _ => (
+        _write(end, peer, _frame(_CLOSE, number)).__fmap__(const(()))
+    )) if was_open else pure(())
+
+
+# Listening:
+
+
+@do
+async def _accept_all(state: _State, server: Socket) -> IO[T.Any]:
+    accepted = await try_(accept(server), OSError)
+    await _serve(state, accepted)
+    return _accept_all(state, server)
+
+
+case def _serve:
+    type(state: _State, accepted: Either[OSError, (Socket; SockAddr)]) -> IO[T.Any]
+    case(_, Left(exc) if isTransientAcceptError(exc)) = pure(())
+    case(_, Left(exc)) = throwIO(exc)
+    case(state, Right((sock, _))) = forkIO(
+        _meet(state, sock) `catch` _ended$(state) `finally_` _close(sock)
+    )
+
+
+case def _ended:
+    type(state: _State, exc: Exception) -> IO[T.Any]
+    # (someone hanging up isn't an error of ours, whatever they were in the middle of)
+    case(_, _ `isinstance` (OSError, EOFError)) = pure(())
+    case(state, exc) = state.params.tcpServerExceptionHandler(exc)
+
+
+@do
+async def _meet(state: _State, sock: Socket) -> IO[T.Any]:
+    reader = _Reader(sock)
+    met = await _in_time(
+        state.params.transportConnectTimeout, _heard_hello(state, reader)
+    )
+    return maybe(pure(()), _welcome$(state, reader), met)
+
+
+@do
+async def _heard_hello(state: _State, reader: _Reader) -> IO[(int; bytes)]:
+    magic = await reader.take(len(_MAGIC))
+    number, size = _struct.unpack(">II", await reader.take(8))
+    if magic != _MAGIC or size > state.params.tcpMaxAddressLength:
+        return throwIO(EOFError("something else connected"))
+    return reader.take(size).__fmap__(address => (number, address))
+
+
+@do
+async def _welcome(state: _State, reader: _Reader, hello: (int; bytes)) -> IO[T.Any]:
+    number, theirs = hello
+    address = EndPointAddress(theirs)
+    end = ((await readTVarIO(state.ends)) ?? {}).get(number)
+    if end is None or not await readTVarIO(end.is_open):
+        return sendMany(reader.sock, [_NOT_FOUND])
+    if state.params.tcpCheckPeerHost and not await _is_from(reader.sock, address):
+        return sendMany(reader.sock, [_REFUSED])
+    before = await _peer(end, address)
+    if before is not None and (await readTVarIO(before.incoming)) is not None:
+        # (they noticed that the connections were lost before this side did)
+        await _lose(end, before, "connected again")
+    peer = await _peer(end, address)
+    if peer is None:
+        return sendMany(reader.sock, [_NOT_FOUND])
+    await atomically(writeTVar(peer.incoming, reader.sock))
+    await sendMany(reader.sock, [_WELCOME])
+    heard = await try_(_hear(state, end, peer, reader, frozendict()), Exception)
+    return _after(end, peer, heard)
+
+
+@do
+async def _is_from(sock: Socket, address: EndPointAddress) -> IO[bool]:
+    actual = await getPeerName(sock)
+    claimed = decodeEndPointAddress(address)
+    known = await try_(maybe(
+        pure([]),
+        found => getAddrInfo(nothing, Just(found[0]), Just(found[1])).__fmap__(
+            infos => [_host(info.addrAddress) for info in infos]
+        ),
+        claimed,
+    ), OSError)
+    return pure(_host(actual) in maybe([], ident, _right(known)))
+
+
+def _host(addr: SockAddr) -> T.Any = [
+    x for name, x in zip(type(addr)._fields, addr) if name != "port"  # type: ignore
+][0]
+
+
+@do
+async def _hear(
+    state: _State,
+    end: _End,
+    peer: _Peer,
+    reader: _Reader,
+    numbers: T.Mapping[int, ConnectionId],
+) -> IO[Unit]:
+    """Turn frames into events, until the other end point closes. (Its numbers for its connections aren't this one's.)"""
+    kind, theirs, size = _HEAD.unpack(await reader.take(_HEAD.size))
+    if size > state.params.tcpMaxReceiveLength:
+        return throwIO(EOFError("something too long was sent"))
+    payload = await reader.take(size)
+    if kind == _BYE:
+        return pure(())
+    if kind == _OPEN:
+        ours = await atomically(_heard_open(end, peer))
+        return _hear(state, end, peer, reader, frozendict({**numbers, theirs: ours}))
+    if theirs not in numbers:
+        return throwIO(EOFError("there's no such connection"))
+    if kind == _DATA:
+        await _post(end, Received(numbers[theirs], [payload]))
+        return _hear(state, end, peer, reader, numbers)
+    await atomically(_heard_close(end, peer, numbers[theirs]))
+    return _hear(state, end, peer, reader, frozendict(
+        (n, ours) for n, ours in numbers.items() if n != theirs
+    ))
+
+
+@do
+async def _heard_open(end: _End, peer: _Peer) -> STM[int]:
+    number = (await readTVar(end.last)) + 1
+    await writeTVar(end.last, number)
+    await modifyTVar(peer.heard, (. | {number}))
+    await writeTQueue(
+        end.events, ConnectionOpened(number, ReliableOrdered(), peer.address)
+    )
+    return STM.__pure__(number)
+
+
+@do
+async def _heard_close(end: _End, peer: _Peer, number: int) -> STM[Unit]:
+    await modifyTVar(peer.heard, (. - {number}))
+    return writeTQueue(end.events, ConnectionClosed(number))
+
+
+case def _after:
+    type(end: _End, peer: _Peer, heard: Either[Exception, Unit]) -> IO[Unit]
+    case(end, peer, Left(exc)) = _lose(end, peer, str(exc))
+    # Its connections are closed, but the ones from here to it are lost:
+    case(end, peer, Right(_)) = atomically(_heard_goodbye(end, peer)).__bind__(
+        _ => _lose(end, peer, "the end point was closed")
+    )
+
+
+@do
+async def _heard_goodbye(end: _End, peer: _Peer) -> STM[Unit]:
+    if not await readTVar(peer.alive):
+        return STM.__pure__(())
+    numbers = await readTVar(peer.heard)
+    return mapM_(_heard_close$(end, peer), sorted(numbers))
+
+
+__all__ = [
+    "createTransport",
+    "TCPAddr",
+    "defaultTCPAddr",
+    "TCPParameters",
+    "defaultTCPParameters",
+    "encodeEndPointAddress",
+    "decodeEndPointAddress",
+]

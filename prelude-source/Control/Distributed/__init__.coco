@@ -1,0 +1,3 @@
+"""
+Control.Distributed: programs that run on several computers at once (Cloud Haskell).
+"""

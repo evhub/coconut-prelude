@@ -1,0 +1,176 @@
+"""
+Graphics.UI.Threepenny.SVG.Elements (the threepenny-gui package): an action
+for each kind of SVG element, which makes a new one each time that it's done.
+"""
+
+from prelude.base.types import Just
+from prelude.Graphics.UI.Threepenny.Internal import Element, mkElementNamespace, UI
+
+
+_tag = mkElementNamespace$(Just("http://www.w3.org/2000/svg"))
+
+
+a: UI[Element] = _tag("a")
+altGlyph: UI[Element] = _tag("altGlyph")
+altGlyphDef: UI[Element] = _tag("altGlyphDef")
+altGlyphItem: UI[Element] = _tag("altGlyphItem")
+animate: UI[Element] = _tag("animate")
+animateColor: UI[Element] = _tag("animateColor")
+animateMotion: UI[Element] = _tag("animateMotion")
+animateTransform: UI[Element] = _tag("animateTransform")
+circle: UI[Element] = _tag("circle")
+clipPath: UI[Element] = _tag("clipPath")
+colorProfile: UI[Element] = _tag("colorProfile")
+cursor: UI[Element] = _tag("cursor")
+defs: UI[Element] = _tag("defs")
+desc: UI[Element] = _tag("desc")
+ellipse: UI[Element] = _tag("ellipse")
+feBlend: UI[Element] = _tag("feBlend")
+feColorMatrix: UI[Element] = _tag("feColorMatrix")
+feComponentTransfer: UI[Element] = _tag("feComponentTransfer")
+feComposite: UI[Element] = _tag("feComposite")
+feConvolveMatrix: UI[Element] = _tag("feConvolveMatrix")
+feDiffuseLighting: UI[Element] = _tag("feDiffuseLighting")
+feDisplacementMap: UI[Element] = _tag("feDisplacementMap")
+feDistantLight: UI[Element] = _tag("feDistantLight")
+feFlood: UI[Element] = _tag("feFlood")
+feFuncA: UI[Element] = _tag("feFuncA")
+feFuncB: UI[Element] = _tag("feFuncB")
+feFuncG: UI[Element] = _tag("feFuncG")
+feFuncR: UI[Element] = _tag("feFuncR")
+feGaussianBlur: UI[Element] = _tag("feGaussianBlur")
+feImage: UI[Element] = _tag("feImage")
+feMerge: UI[Element] = _tag("feMerge")
+feMergeNode: UI[Element] = _tag("feMergeNode")
+feMorphology: UI[Element] = _tag("feMorphology")
+feOffset: UI[Element] = _tag("feOffset")
+fePointLight: UI[Element] = _tag("fePointLight")
+feSpecularLighting: UI[Element] = _tag("feSpecularLighting")
+feSpotLight: UI[Element] = _tag("feSpotLight")
+feTile: UI[Element] = _tag("feTile")
+feTurbulence: UI[Element] = _tag("feTurbulence")
+\filter: UI[Element] = _tag("filter")
+font: UI[Element] = _tag("font")
+font_face: UI[Element] = _tag("font-face")
+font_face_format: UI[Element] = _tag("font-face-format")
+font_face_name: UI[Element] = _tag("font-face-name")
+font_face_srv: UI[Element] = _tag("font-face-src")
+font_face_uri: UI[Element] = _tag("font-face-uri")
+foreignObject: UI[Element] = _tag("foreignObject")
+g: UI[Element] = _tag("g")
+glyph: UI[Element] = _tag("glyph")
+glyphRef: UI[Element] = _tag("glyphRef")
+hkern: UI[Element] = _tag("hkern")
+image: UI[Element] = _tag("image")
+line: UI[Element] = _tag("line")
+linearGradient: UI[Element] = _tag("linearGradient")
+marker: UI[Element] = _tag("marker")
+mask: UI[Element] = _tag("mask")
+metadata: UI[Element] = _tag("metadata")
+missing_glyph: UI[Element] = _tag("missing-glyph")
+mpath: UI[Element] = _tag("mpath")
+path: UI[Element] = _tag("path")
+pattern: UI[Element] = _tag("pattern")
+polygon: UI[Element] = _tag("polygon")
+polyline: UI[Element] = _tag("polyline")
+radialGradient: UI[Element] = _tag("radialGradient")
+rect: UI[Element] = _tag("rect")
+script: UI[Element] = _tag("script")
+\set: UI[Element] = _tag("set")
+stop: UI[Element] = _tag("stop")
+style: UI[Element] = _tag("style")
+svg: UI[Element] = _tag("svg")
+switch: UI[Element] = _tag("switch")
+symbol: UI[Element] = _tag("symbol")
+text: UI[Element] = _tag("text")
+textPath: UI[Element] = _tag("textPath")
+title: UI[Element] = _tag("title")
+tref: UI[Element] = _tag("tref")
+tspan: UI[Element] = _tag("tspan")
+use: UI[Element] = _tag("use")
+view: UI[Element] = _tag("view")
+vkern: UI[Element] = _tag("vkern")
+
+
+__all__ = [
+    "a",
+    "altGlyph",
+    "altGlyphDef",
+    "altGlyphItem",
+    "animate",
+    "animateColor",
+    "animateMotion",
+    "animateTransform",
+    "circle",
+    "clipPath",
+    "colorProfile",
+    "cursor",
+    "defs",
+    "desc",
+    "ellipse",
+    "feBlend",
+    "feColorMatrix",
+    "feComponentTransfer",
+    "feComposite",
+    "feConvolveMatrix",
+    "feDiffuseLighting",
+    "feDisplacementMap",
+    "feDistantLight",
+    "feFlood",
+    "feFuncA",
+    "feFuncB",
+    "feFuncG",
+    "feFuncR",
+    "feGaussianBlur",
+    "feImage",
+    "feMerge",
+    "feMergeNode",
+    "feMorphology",
+    "feOffset",
+    "fePointLight",
+    "feSpecularLighting",
+    "feSpotLight",
+    "feTile",
+    "feTurbulence",
+    "filter",
+    "font",
+    "font_face",
+    "font_face_format",
+    "font_face_name",
+    "font_face_srv",
+    "font_face_uri",
+    "foreignObject",
+    "g",
+    "glyph",
+    "glyphRef",
+    "hkern",
+    "image",
+    "line",
+    "linearGradient",
+    "marker",
+    "mask",
+    "metadata",
+    "missing_glyph",
+    "mpath",
+    "path",
+    "pattern",
+    "polygon",
+    "polyline",
+    "radialGradient",
+    "rect",
+    "script",
+    "set",
+    "stop",
+    "style",
+    "svg",
+    "switch",
+    "symbol",
+    "text",
+    "textPath",
+    "title",
+    "tref",
+    "tspan",
+    "use",
+    "view",
+    "vkern",
+]

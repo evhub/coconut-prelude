@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev128
+# Compiled with Coconut version 3.4.0-post_dev130
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev128', '39', True)
+_coconut_header_info = ('3.4.0-post_dev130', '39', True)
 _coconut_own_path = _coconut_sys.path.pop(0) if _coconut_sys.path and _coconut_sys.path[0] == _coconut_os.path.dirname(_coconut_os.path.abspath(__file__)) else None
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
@@ -256,18 +256,16 @@ def _coconut_super(type=None, object_or_type=None, _methods=(classmethod, static
         while in_comp and frame.f_code.co_name in ("<setcomp>", "<dictcomp>"):
             frame = frame.f_back
         get_class = frame.f_locals.get("_coconut_get_class")
-        if get_class is None:
-            raise _coconut.RuntimeError("super(): __class__ cell not found")
         self = object_or_type if in_comp else frame.f_locals[frame.f_code.co_varnames[0]]
         classes = []
         for cls in _coconut_type(self).__mro__ + (self.__mro__ if _coconut.isinstance(self, _coconut_type) else ()):
             for func in cls.__dict__.values():
                 if _coconut.isinstance(func, _methods):
                     func = _coconut.getattr(func, "__func__", None) or func.fget
-                if _coconut.isinstance(func, _coconut.types.FunctionType) and _coconut.getattr(_coconut.getattr(func, "_coconut_tco_func", func), "__code__", None) is frame.f_code:
+                if _coconut.isinstance(func, _coconut.types.FunctionType) and _coconut.any(_coconut.getattr(_coconut.getattr(func, attr, func), "__code__", None) is frame.f_code for attr in ("_coconut_tco_func", "__wrapped__")):
                     classes.append(cls)
         try:
-            cls = get_class()
+            cls = None if get_class is None else get_class()
         except (_coconut.NameError, _coconut.AttributeError):
             cls = None
         if classes and cls not in classes:

@@ -1,0 +1,453 @@
+"""
+Numeric.Backprop.Internal: the variables, and going back through what was
+computed from them.
+"""
+
+import heapq as _heapq
+import itertools as _itertools
+import typing as T
+
+from prelude.base.classes import _is_data, rebuild  # NOQA (private)
+from prelude.base.types import Maybe
+from prelude.Control.Lens.Fold import toListOf
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Setter import over, \set
+from prelude.Control.Lens.Traversal import partsOf
+from prelude.Control.Lens.Type import Lens, Traversal
+from prelude.Data.Maybe import listToMaybe
+from prelude.Data.Traversable import mapAccumL
+from prelude.Numeric.AD.Internal import ADNumber, new_level, Partials, value
+from prelude.Numeric.Backprop.Class import add, elements, zero
+from prelude.Numeric.Backprop.Op import Op, op1, opCoerce, opPartials
+from prelude.util import field_names
+
+
+# A computation is a graph of nodes, each of which knows those that it was computed from. The
+# number of a node is higher than those of its inputs, so going from the highest to the lowest gets
+# to a node only after everything that was computed from it.
+
+_places: T.Iterator[int] = _itertools.count()
+
+
+data _Node(place: int, inputs: _Input[], gradient: T.Any -> T.Any$[])
+
+
+#: a node, and how to add to the gradient by it, which is _NOTHING at first
+data _Input(node: _Node, plus: (T.Any, T.Any) -> T.Any)
+
+
+_NOTHING: T.Any = object()
+
+
+def _new_node(inputs: _Input[], gradient: T.Any -> T.Any$[]) -> _Node =
+    _Node(next(_places), inputs, gradient)  # NOQA (each node needs a number of its own)
+
+
+def _plus(so_far: T.Any, d: T.Any) -> T.Any = d if so_far is _NOTHING else add(so_far, d)
+
+
+def _gradients(node: _Node, d: T.Any) -> T.Dict[int, T.Any]:
+    """The gradients by the nodes that nothing comes before, by their numbers."""
+    found = {node.place: d}
+    waiting = [(-node.place, node)]
+    while waiting:
+        _go_back(found, waiting)
+    return found
+
+
+def _go_back(found: T.Dict[int, T.Any], waiting: T.List[(int; _Node)]) -> None:
+    """Shares the gradient by the last node that's waiting between what it was computed from."""
+    _, node = _heapq.heappop(waiting)
+    if node.inputs:
+        gradients = node.gradient(found.pop(node.place))
+        consume(map(_give$(found, waiting), node.inputs, gradients))
+
+
+def _give(
+    found: T.Dict[int, T.Any],
+    waiting: T.List[(int; _Node)],
+    given: _Input,
+    d: T.Any,
+) -> None:
+    place = given.node.place
+    if place not in found:
+        _heapq.heappush(waiting, (-place, given.node))
+    found[place] = given.plus(found.get(place, _NOTHING), d)  # NOQA (a table of what's known so far)
+
+
+# Variables:
+
+
+class BVar[A](ADNumber):
+    """
+    data BVar s a
+    -- a value of type a that knows what it was computed from. One of numbers is used like a number,
+    -- and any other gives variables for its parts: v.name for a field, v[i] for an element,
+    -- and all of them by going through it, or taking it apart with a, b = v
+    """
+    holds_anything = True
+
+    def __init__(self, primal: A, level: int = 0, node: _Node? = None) -> None:
+        super().__init__(primal, level)
+        self.node = node  # NOQA (setting the fields of a new object)
+
+    def _lifted(
+        self,
+        name: str,
+        func: (...) -> T.Any,
+        partials: Partials,
+        args: T.Tuple[T.Any, ...],
+    ) -> T.Any:
+        if any(value(x) `isinstance` (list, str, bytes, dict) for x in args):
+            raise TypeError(f"{name} isn't a function of {[value(x) for x in args]!r}")
+        return liftOp(opPartials(func, partials), args)
+
+    def __getattr__(self, name: str) -> T.Any:
+        # (only called for what isn't an attribute of a BVar)
+        if name.startswith("_") or name not in _names(value(self)):
+            raise AttributeError(f"{value(self)!r} has no field {name}")
+        return viewVar(field(name), self)
+
+    def __getitem__(self, i: T.Any) -> BVar[T.Any] = liftOp1(
+        op1(x => (x[i], d => _with_item(zero(x), i, d))), self
+    )
+
+    def __iter__(self) -> T.Iterator[BVar[T.Any]] = iter(elements(splitBV(self)))
+
+    def __len__(self) -> int = len(self.primal)  # type: ignore
+
+    # (since there's a __len__, but a variable of a number is as true as it is)
+    def __bool__(self) -> bool = bool(value(self))
+
+    def __repr__(self) -> str = f"BVar({value(self)!r})"
+
+
+def _names(x: T.Any) -> T.List[str] = (
+    list(field_names(type(x)))
+    if x `_is_data` or x `hasattr` "__dataclass_fields__"
+    else []
+)
+
+
+case def _with_item:
+    type(xs: T.Any, i: T.Any, x: T.Any) -> T.Any
+    case(xs `isinstance` T.Mapping, i, x) = type(xs)({**xs, i: x})  # type: ignore
+    case(xs, i, x) = rebuild(xs, _replaced(list(xs), i, x))
+
+
+def _replaced(xs: T.List[T.Any], i: T.Any, x: T.Any) -> T.List[T.Any] =
+    [new.get(k, old) for k, old in enumerate(xs)] where:
+        places = range(len(xs))[i]
+        new = dict(zip(places, x)) if places `isinstance` range else {places: x}
+
+
+def constVar[A](x: A) -> BVar[A] =
+    """
+    constVar :: a -> BVar s a
+    -- a variable that isn't computed from anything, so nothing is recorded about it
+    """
+    BVar(x)
+
+
+def auto[A](x: A) -> BVar[A] =
+    """
+    auto :: a -> BVar s a
+    """
+    constVar(x)
+
+
+def _is_of(level: int, v: T.Any) -> bool =
+    """Whether v is a variable of the call with a level, or a constant."""
+    v `isinstance` BVar and v.level in (0, level)
+
+
+def liftOp[A](o: Op[A], vs: T.Any$[]) -> BVar[A] =
+    """
+    liftOp :: Reifies s W => Op as b -> Rec (BVar s) as -> BVar s b
+    -- an Op as a function of variables. Anything else among them is a constant
+    """
+    BVar(y) if level == 0 else BVar(y, level, _new_node(
+        [_Input(args[i].node, _plus) for i in given],
+        d => _chosen(given, list(gradient(d))),
+    )) where:
+        args = list(vs)
+        level = max((v.level for v in args if v `isinstance` BVar), default=0)
+        y, gradient = o.runOpWith([v.primal if _is_of(level, v) else v for v in args])
+        given = [i for i, v in enumerate(args) if _is_of(level, v) and v.level != 0]
+
+
+def _chosen(
+    places: T.List[int],
+    xs: T.List[T.Any],
+) -> T.List[T.Any] = [xs[i] for i in places]
+
+
+def liftOp1[A](o: Op[A], v: T.Any) -> BVar[A] =
+    """
+    liftOp1 :: Reifies s W => Op '[a] b -> BVar s a -> BVar s b
+    """
+    liftOp(o, [v])
+
+
+def liftOp2[A](o: Op[A], v: T.Any, w: T.Any) -> BVar[A] =
+    """
+    liftOp2 :: Reifies s W => Op '[a, b] c -> BVar s a -> BVar s b -> BVar s c
+    """
+    liftOp(o, [v, w])
+
+
+def liftOp3[A](o: Op[A], v: T.Any, w: T.Any, u: T.Any) -> BVar[A] =
+    """
+    liftOp3 :: Reifies s W => Op '[a, b, c] d -> BVar s a -> BVar s b -> BVar s c -> BVar s d
+    """
+    liftOp(o, [v, w, u])
+
+
+def _asVar(v: T.Any) -> BVar[T.Any] = v if v `isinstance` BVar else constVar(v)
+
+
+# Parts of variables:
+
+
+def viewVar(l: Lens, v: T.Any) -> BVar[T.Any] =
+    """
+    viewVar :: Reifies s W => Lens' b a -> BVar s b -> BVar s a
+    """
+    _viewed(l, _asVar(v))
+
+
+def _viewed(l: Lens, v: BVar[T.Any]) -> BVar[T.Any] =
+    # (the gradient is put into the one by the whole, which isn't made again for each part)
+    BVar(x) if v.node is None else BVar(x, v.level, _new_node(
+        [_Input(v.node, _plus_part$(l, v.primal))], d => [d]
+    )) where:
+        x = view(l, v.primal)
+
+
+def _plus_part(l: Lens, whole: T.Any, so_far: T.Any, d: T.Any) -> T.Any =
+    \set(l, d, zero(whole)) if so_far is _NOTHING else over(l, add$(?, d), so_far)
+
+
+def setVar(l: Lens, w: T.Any, v: T.Any) -> BVar[T.Any] =
+    """
+    setVar :: Reifies s W => Lens' b a -> BVar s a -> BVar s b -> BVar s b
+    """
+    liftOp2(Op(def ([x, whole]) => (
+        \set(l, x, whole), d => [view(l, d), \set(l, zero(view(l, whole)), d)]
+    )), w, v)
+
+
+def overVar(l: Lens, func: BVar[T.Any] -> T.Any, v: T.Any) -> BVar[T.Any] =
+    """
+    overVar :: Reifies s W => Lens' b a -> (BVar s a -> BVar s a) -> BVar s b -> BVar s b
+    """
+    setVar(l, func(viewVar(l, v)), v)
+
+
+def _parts(
+    v: BVar[T.Any],
+    xs: T.Any$[],
+    joined: T.List[T.Any] -> T.Any,
+) -> T.List[BVar[T.Any]] =
+    """
+    Variables for all of the parts of one, where joined makes the gradient by the whole from
+    those by each part, which happens only once.
+    """
+    [BVar(x) for x in parts] if v.node is None else [
+        BVar(x, v.level, _new_node([_Input(whole, _plus_one_of$(i))], d => [d]))
+        for i, x in enumerate(parts)
+    ] where:
+        parts = list(xs)
+        whole = _new_node(
+            [_Input(v.node, _plus)],
+            found => [
+                joined(
+                    [found[i] if i in found else zero(x) for i, x in enumerate(parts)]
+                )
+            ],
+        ) if v.node is not None else T.cast(T.Any, None)
+
+
+def _plus_one_of(i: int, so_far: T.Any, d: T.Any) -> T.Any =
+    {i: d} if so_far is _NOTHING else ident(so_far, side_effect=_put$(?, i, d))
+
+
+def _put(found: T.Dict[int, T.Any], i: int, d: T.Any) -> None:
+    found[i] = _plus(found.get(i, _NOTHING), d)  # NOQA (only _gradients has this)
+
+
+def sequenceVar(v: T.Any) -> T.Any =
+    """
+    sequenceVar :: (Traversable t, Reifies s W) => BVar s (t a) -> t (BVar s a)
+    -- the variables of all of the elements of one
+    """
+    refilled(x, _parts(w, elements(x), refilled$(x))) where:
+        w = _asVar(v)
+        x = splitBV(w.primal)
+
+
+def refilled(x: T.Any, ys: T.Any$[]) -> T.Any =
+    """A Traversable with other elements."""
+    mapAccumL((i, _) => (i + 1, new[i]), 0, x)[1] where:
+        new = list(ys)
+
+
+def collectVar(vs: T.Any) -> BVar[T.Any] =
+    """
+    collectVar :: (Foldable t, Functor t, Reifies s W) => t (BVar s a) -> BVar s (t a)
+    -- the other way around from sequenceVar
+    """
+    liftOp(Op(xs => (refilled(vs, xs), d => (
+        new for _, new in zip(xs, [*elements(d), *map(zero, xs[len(elements(d)) :])])
+    ))), elements(vs))
+
+
+def toListOfVar(t: Traversal, v: T.Any) -> T.List[BVar[T.Any]] =
+    """
+    toListOfVar :: Reifies s W => Traversal' b a -> BVar s b -> [BVar s a]
+    """
+    _parts(w, toListOf(t, w.primal), ds => \set(partsOf(t), ds, zero(w.primal))) where:
+        w = _asVar(v)
+
+
+def previewVar(t: Traversal, v: T.Any) -> Maybe[BVar[T.Any]] =
+    """
+    previewVar :: Reifies s W => Traversal' b a -> BVar s b -> Maybe (BVar s a)
+    """
+    listToMaybe(toListOfVar(t, v))
+
+
+def coerceVar(there: T.Any, back: T.Any, v: T.Any) -> BVar[T.Any] =
+    """
+    coerceVar :: Coercible a b => BVar s a -> BVar s b
+    -- there is the type to go to, and back the one that v is of
+    """
+    liftOp1(opCoerce(there, back), v)
+
+
+# Records of variables:
+
+
+case def splitBV:
+    """
+    splitBV :: … => BVar s (z f) -> z (BVar s)
+    -- a data type, tuple, list, or mapping whose fields or elements are variables
+    """
+    type(v: T.Any) -> T.Any
+    case(v if not v `isinstance` BVar) = v
+    case(v) = _split(v, v.primal)
+
+
+case def _split:
+    type(v: BVar[T.Any], x: T.Any) -> T.Any
+    case(v, x `isinstance` BVar) = _split(v, splitBV(x))
+    case(v, x `_is_data`) = makedata(
+        type(x), *_parts(v, x, ds => makedata(type(x), *ds))
+    )
+    case(v, x) = refilled(x, _parts(v, elements(x), refilled$(x)))
+
+
+def joinBV(z: T.Any) -> BVar[T.Any] =
+    """
+    joinBV :: … => z (BVar s) -> BVar s (z f)
+    -- the variable of a whole whose parts are variables, however deep they are in it
+    """
+    z if z `isinstance` BVar else (
+        liftOp(Op(xs => (_joined(iter(xs), z), d => _at_variables(z, d))), _variables(z))
+    )
+
+
+case def _variables:
+    type(z: T.Any) -> T.List[T.Any]
+    case(z `isinstance` BVar) = [z]
+    case(z) = [v for part in _children(z) for v in _variables(part)]
+
+
+case def _at_variables:
+    """The parts of d where there are variables in z."""
+    type(z: T.Any, d: T.Any) -> T.List[T.Any]
+    case(z `isinstance` BVar, d) = [d]
+    case(z `isinstance` T.Mapping, d) = [
+        x for key, part in z.items() for x in _at_variables(part, d[key])
+    ]
+    case(z, d) = [
+        x
+        for part, of_it in zip(_children(z), _children(d))
+        for x in _at_variables(part, of_it)
+    ]
+
+
+case def _joined:
+    type(xs: T.Any, z: T.Any) -> T.Any
+    case(xs, z `isinstance` BVar) = next(xs)
+    case(_, z if not _variables(z)) = z
+    case(xs, z `_is_data`) = makedata(type(z), *[_joined(xs, part) for part in z])
+    case(xs, z) = refilled(z, [_joined(xs, part) for part in _children(z)])
+
+
+case def _children:
+    type(z: T.Any) -> T.List[T.Any]
+    case(z `isinstance` (str, bytes)) = []
+    case(z `isinstance` T.Mapping) = list(z.values())
+    case(z `_is_data`) = list(z)
+    case(z if z `hasattr` "__iter__") = elements(z)
+    case(_) = []
+
+
+# Running it all:
+
+
+def backpropWithN(
+    func: T.List[BVar[T.Any]] -> T.Any,
+    xs: T.Any$[],
+) -> (T.Any; (T.Any -> T.List[T.Any])) =
+    """
+    backpropWithN ::
+        (forall s. Reifies s W => Rec (BVar s) as -> BVar s b) -> Rec Identity as
+            -> (b, b -> Rec Identity as)
+    -- the result, and a function from the gradient by it to the gradients by the arguments
+    """
+    (_result(level, v), _by_inputs$(inputs, v)) where:
+        level = new_level()
+        inputs = [BVar(x, level, _new_node([], const([]))) for x in xs]
+        v = joinBV(func(inputs))
+
+
+def _result(level: int, v: BVar[T.Any]) -> T.Any = v.primal if _is_of(level, v) else v
+
+
+def _by_inputs(inputs: T.List[BVar[T.Any]], v: BVar[T.Any], d: T.Any) -> T.List[T.Any] =
+    [
+        found[place] if place in found else zero(x.primal)
+        for x in inputs
+        for place in (T.cast(_Node, x.node).place,)
+    ] where:
+        found = (
+            _gradients(v.node, d)
+            if v.node is not None and v.level == inputs[0].level
+            else {}
+        )
+
+
+__all__ = [
+    "BVar",
+    "constVar",
+    "auto",
+    "liftOp",
+    "liftOp1",
+    "liftOp2",
+    "liftOp3",
+    "viewVar",
+    "setVar",
+    "overVar",
+    "sequenceVar",
+    "refilled",
+    "collectVar",
+    "toListOfVar",
+    "previewVar",
+    "coerceVar",
+    "splitBV",
+    "joinBV",
+    "backpropWithN",
+]

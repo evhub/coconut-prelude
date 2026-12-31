@@ -1,0 +1,416 @@
+"""
+Graphics.UI.Threepenny.Internal (the threepenny-gui package): the UI monad, and
+elements of a page in a browser.
+"""
+
+import typing as T
+
+import prelude.Foreign.JavaScript as _JS
+import prelude.Foreign.RemotePtr as _Foreign
+from prelude.base.classes import ByType
+from prelude.base.instances import defines, method
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Monad.Fix import mfix
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import ReaderT, runReaderT
+from prelude.Data.Aeson import fromJSON, Success, toJSON
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef
+from prelude.Foreign.JavaScript import CallBufferMode, Config, ffi, JSFunction, JSObject
+from prelude.Foreign.RemotePtr import RemotePtr, Vendor
+from prelude.Network.Wai import Application
+from prelude.Reactive.Threepenny import Event, newEvent, newEventsNamed
+from prelude.typevars import TypeForm
+
+
+#: type EventData = Value
+#: -- what a browser says about an event, whose shape depends on the event's name
+type EventData = T.Any
+
+
+data Window(
+    jsWindow: _JS.Window,
+    eDisconnect: Event[Unit],
+    wEvents: Vendor[str -> Event[EventData]],
+    wChildren: Vendor[Unit],
+):
+    """
+    data Window
+    -- a browser's window that shows this program's page
+    """
+    def __repr__(self) -> str = "<Window>"
+
+
+# (what an action can use: the window, and what it wants to be done after it)
+data _Env(window: Window, later: IORef[T.List[IO[T.Any]]])
+
+
+data UI[A](unUI: ReaderT[_Env, IO, A]) from MonadNewtype[A]:
+    """
+    newtype UI a
+    -- something to do with a window: IO, and what only makes sense in one
+    """
+
+    @staticmethod
+    def __mfix__(func: (() -> T.Any) -> T.Any) -> UI[T.Any] = _with_env(
+        env => mfix(again => _run(func(again), env))
+    )
+
+    def __repr__(self) -> str = "<UI>"
+
+
+def _with_env[A](func: _Env -> IO[A]) -> UI[A] = UI(ReaderT(func))
+
+
+def _run[A](m: UI[A], env: _Env) -> IO[A] = runReaderT(UI.resolve(m).unUI, env)
+
+
+def liftUI[A](m: UI[A]) -> T.Any =
+    """
+    liftUI :: MonadUI m => UI a -> m a
+    -- in UI, or in a type of yours that has a static __liftUI__ method
+    """
+    ByType("MonadUI", _lift_ui$(m))
+
+
+def _lift_ui(m: UI[T.Any], example: T.Any) -> T.Any =
+    method(example, "__liftUI__")(m) if example `defines` "__liftUI__" else m
+
+
+@do
+async def runUI[A](window: Window, m: UI[A]) -> IO[A]:
+    """
+    runUI :: Window -> UI a -> IO a
+    """
+    later: IORef[T.List[IO[T.Any]]] = await newIORef([])
+    result = await _run(m, _Env(window, later))
+    for_later = await readIORef(later)
+    return IO(() => consume(map(unIO, for_later))).__fmap__(const(result))
+
+
+#: askWindow :: UI Window
+askWindow: UI[Window] = _with_env(env => IO.__pure__(env.window))
+
+
+def liftIOLater(action: IO[T.Any]) -> UI[Unit] =
+    """
+    liftIOLater :: IO () -> UI ()
+    -- do something once everything else that runUI is doing is done
+    """
+    _with_env(env => modifyIORef(env.later, (. + [action])))
+
+
+def liftJSWindow[A](func: _JS.Window -> IO[A]) -> UI[A] =
+    """
+    liftJSWindow :: (Foreign.JavaScript.Window -> IO a) -> UI a
+    """
+    _with_env(env => func(env.window.jsWindow))
+
+
+def startGUI(config: Config, initialize: Window -> UI[T.Any]) -> IO[T.Any] =
+    """
+    startGUI :: Config -> (Window -> UI ()) -> IO ()
+    -- run a server for a user interface, which does initialize for each window
+    --  that opens its page
+    """
+    _JS.serve(config, _starting$(initialize))
+
+
+def guiApplication(config: Config, initialize: Window -> UI[T.Any]) -> IO[Application] =
+    """
+    What startGUI serves, as an Application of Network.Wai, to put it into a
+    server of your own.
+    """
+    _JS.application(config, _starting$(initialize))
+
+
+@do
+async def _starting(initialize: Window -> UI[T.Any], js_window: _JS.Window) -> IO[T.Any]:
+    disconnected, disconnecting = await newEvent
+    await _JS.onDisconnect(js_window, disconnecting(()))
+    events = await _Foreign.newVendor
+    children = await _Foreign.newVendor
+    window = Window(js_window, disconnected, events, children)
+    return runUI(window, initialize(window))
+
+
+def disconnect(window: Window) -> Event[Unit] =
+    """
+    disconnect :: Window -> Event ()
+    -- happens when the window is closed
+    """
+    window.eDisconnect
+
+
+def loadFile(mime: str, path: str) -> UI[str] =
+    """
+    loadFile :: String -> FilePath -> UI String
+    -- serve a file, given its MIME type, and return the URI that it's at
+    """
+    liftJSWindow(w => _JS.loadFile(_JS.getServer(w), mime, path))
+
+
+def loadDirectory(path: str) -> UI[str] =
+    """
+    loadDirectory :: FilePath -> UI String
+    """
+    liftJSWindow(w => _JS.loadDirectory(_JS.getServer(w), path))
+
+
+# Elements:
+
+
+data Element(
+    toJSObject: JSObject,
+    elEvents: str -> Event[EventData],
+    elChildren: RemotePtr[Unit],
+    elWindow: Window,
+):
+    """
+    data Element
+    -- an element of a page. It's a Widget, and can be an argument of ffi
+    """
+
+    def __toJS__(self) -> str = _JS.render(self.toJSObject)
+
+    def __element__(self) -> Element = self
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Element and self.toJSObject is other.toJSObject
+
+    def __hash__(self) -> int = hash(self.toJSObject)
+
+    def __repr__(self) -> str = f"<Element {self.toJSObject.coupon}>"
+
+
+def getWindow(el: Element) -> IO[Window] =
+    """
+    getWindow :: Element -> IO Window
+    """
+    IO.__pure__(el.elWindow)
+
+
+def _known_or[A](
+    vendor: Vendor[A],
+    el: JSObject,
+    make: () -> A,
+) -> RemotePtr[A]:
+    """What a vendor has for an element, which is made if there's nothing yet, and lasts as long as the element."""
+    known = vendor.coupons.get(el.coupon)
+    if known is not None:
+        return known
+    made = RemotePtr(el.coupon, make(), vendor)
+    unIO(_Foreign.addReachable(el, made))
+    return made
+
+
+def _element(el: JSObject, window: Window) -> Element = Element(
+    el,
+    _known_or(window.wEvents, el, () => _new_events(el, window.jsWindow)).value,
+    _known_or(window.wChildren, el, const(())),
+    window,
+)
+
+
+def _new_events(el: JSObject, window: _JS.Window) -> str -> Event[EventData]:
+    """The events of an element, which it only listens to once something wants them."""
+    # (the element keeps these, so they can't keep it, or it would never be let go of)
+    coupon = el.coupon
+
+    @do
+    async def listen(named: T.Any) -> IO[T.Any]:
+        name, _, handler = named
+        found = await _Foreign.lookup(coupon, window.wJSObjects)
+        el_here = _present(found)
+        exported = await _JS.exportHandler(window, handler, T.Any)
+        await _Foreign.addReachable(el_here, exported)
+        return _JS.runFunction(
+            window, ffi("Haskell.on(%1,%2,%3)", el_here, name, exported)
+        )
+
+    return unIO(newEventsNamed(listen))
+
+
+case def _present:
+    type(found: Maybe[T.Any]) -> T.Any
+    case(Just(x)) = x
+    case(_):
+        raise LookupError(
+            "Graphics.UI.Threepenny: an event of an element that was deleted"
+        )
+
+
+def fromJSObject(el: JSObject) -> UI[Element] =
+    """
+    fromJSObject :: JSObject -> UI Element
+    -- for something that's on the page already. It lasts as long as the window
+    """
+    _with_env(env => (
+        _Foreign.addReachable(_JS.root(env.window.jsWindow), el)
+        .__fmap__(_ => _element(el, env.window))
+    ))
+
+
+def domEvent(name: str, el: Element) -> Event[EventData] =
+    """
+    domEvent :: String -> Element -> Event EventData
+    -- an event by the name that browsers have for it, such as "click"
+    """
+    el.elEvents(name)
+
+
+def unsafeFromJSON[A](tp: TypeForm[A], x: EventData) -> A:
+    """
+    unsafeFromJSON :: FromJSON a => EventData -> a
+    -- x as a value of type tp, which it has to be
+    """
+    found = fromJSON(tp, toJSON(x))
+    if found `isinstance` Success:
+        return T.cast(T.Any, found).x
+    raise ValueError(f"Graphics.UI.Threepenny.unsafeFromJSON: {found}")
+
+
+def mkElement(tag: str) -> UI[Element] =
+    """
+    mkElement :: String -> UI Element
+    -- a new element with some tag, which isn't on the page yet
+    """
+    mkElementNamespace(nothing, tag)
+
+
+def mkElementNamespace(namespace: Maybe[str], tag: str) -> UI[Element] =
+    """
+    mkElementNamespace :: Maybe String -> String -> UI Element
+    """
+    _with_env(env => (
+        _JS.unsafeCreateJSObject(env.window.jsWindow, _creating(namespace, tag))
+        .__fmap__(_element$(?, env.window))
+    ))
+
+
+case def _creating:
+    type(namespace: Maybe[str], tag: str) -> JSFunction
+    case(Just(ns), tag) = ffi("document.createElementNS(%1,%2)", ns, tag)
+    case(_, tag) = ffi("document.createElement(%1)", tag)
+
+
+def delete(el: Element) -> UI[Unit] =
+    """
+    delete :: Element -> UI ()
+    -- take an element off the page. It can't be used after this
+    """
+    runFunction(ffi("$(%1).detach()", el)).__bind__(
+        _ => _io(_Foreign.destroy(el.toJSObject))
+    )
+
+
+def _io[A](io: IO[A]) -> UI[A] = _with_env(const(io))
+
+
+def clearChildren(el: Element) -> UI[Unit] =
+    """
+    clearChildren :: Element -> UI ()
+    -- take everything out of an element
+    """
+    runFunction(ffi("$(%1).contents().detach()", el)).__bind__(
+        _ => _io(_Foreign.clearReachable(el.elChildren))
+    )
+
+
+def appendChild(parent: Element, child: Element) -> UI[Unit] =
+    """
+    appendChild :: Element -> Element -> UI ()
+    """
+    _io(_Foreign.addReachable(parent.elChildren, child.toJSObject)).__bind__(
+        _ => runFunction(ffi("$(%1).append($(%2))", parent, child))
+    )
+
+
+# JavaScript:
+
+
+def runFunction(func: JSFunction) -> UI[Unit] =
+    """
+    runFunction :: JSFunction () -> UI ()
+    -- without waiting for it
+    """
+    liftJSWindow(_JS.runFunction$(?, func))
+
+
+def callFunction[A](tp: TypeForm[A], func: JSFunction) -> UI[A] =
+    """
+    callFunction :: JSFunction a -> UI a
+    -- wait for the result, which is of type tp
+    """
+    liftJSWindow(_JS.callFunction$(?, tp, func))
+
+
+def setCallBufferMode(mode: CallBufferMode) -> UI[Unit] =
+    """
+    setCallBufferMode :: CallBufferMode -> UI ()
+    """
+    liftJSWindow(_JS.setCallBufferMode$(?, mode))
+
+
+#: flushCallBuffer :: UI ()
+#: -- send what runFunction was given to the browser now
+flushCallBuffer: UI[Unit] = liftJSWindow(_JS.flushCallBuffer)
+
+
+def ffiExport(func: T.Any, *types: T.Any) -> UI[JSObject] =
+    """
+    ffiExport :: IsHandler a => a -> UI JSObject
+    -- a JavaScript function that runs func here, whose arguments are of the
+    --  types that are given (it can also just be an action, if there aren't
+    --  any). It lasts as long as the window
+    """
+    liftJSWindow(w => _JS.exportHandler(w, func, *types).__bind__(exported => (
+        _Foreign.addReachable(_JS.root(w), exported).__fmap__(const(exported))
+    )))
+
+
+def debug(msg: str) -> UI[Unit] =
+    """
+    debug :: String -> UI ()
+    -- put a message into the browser's console, if Haskell.log.enable(true) was called there
+    """
+    liftJSWindow(_JS.debug$(?, msg))
+
+
+#: timestamp :: UI ()
+timestamp: UI[Unit] = liftJSWindow(_JS.timestamp)
+
+
+__all__ = [
+    "EventData",
+    "Window",
+    "UI",
+    "liftUI",
+    "runUI",
+    "askWindow",
+    "liftIOLater",
+    "liftJSWindow",
+    "startGUI",
+    "guiApplication",
+    "disconnect",
+    "loadFile",
+    "loadDirectory",
+    "Element",
+    "getWindow",
+    "fromJSObject",
+    "domEvent",
+    "unsafeFromJSON",
+    "mkElement",
+    "mkElementNamespace",
+    "delete",
+    "clearChildren",
+    "appendChild",
+    "runFunction",
+    "callFunction",
+    "setCallBufferMode",
+    "flushCallBuffer",
+    "ffiExport",
+    "debug",
+    "timestamp",
+]

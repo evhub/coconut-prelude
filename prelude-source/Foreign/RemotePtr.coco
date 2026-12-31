@@ -1,0 +1,147 @@
+"""
+Foreign.RemotePtr (the threepenny-gui package): pointers to things that are
+somewhere else, such as in a browser. Each has a coupon, a str that the other
+side knows it by, and once nothing here uses a pointer any more, its finalizers
+can say so there.
+
+    vendor = unIO(newVendor)
+    ptr = unIO(newRemotePtr(unIO(newCoupon(vendor)), "something", vendor))
+    unIO(lookup("0", vendor)) == Just(ptr)      # as long as something uses ptr
+"""
+
+import typing as T
+import weakref as _weakref
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.System.Mem.Weak import addFinalizer as _addFinalizer
+
+
+#: type Coupon = Text
+type Coupon = str
+
+
+class Vendor[A]:
+    """
+    data Vendor a
+    -- gives out coupons, and knows which pointer each one is for
+    """
+
+    def __init__(self) -> None:
+        self.coupons: T.Any = _weakref.WeakValueDictionary()  # NOQA (initialization)
+        self.counter = iter(count())  # NOQA (initialization)
+
+    def __repr__(self) -> str = "<Vendor>"
+
+
+class RemotePtr[A]:
+    """
+    type RemotePtr a
+    -- a value here for something on the other side
+    """
+
+    def __init__(self, coupon: Coupon, value: A, vendor: Vendor[A]) -> None:
+        self.coupon = coupon  # NOQA (initialization)
+        self.value = value  # NOQA (initialization)
+        self.vendor = vendor  # NOQA (initialization)
+        self.reachable: T.Dict[int, T.Any] = {}  # NOQA (initialization)
+        vendor.coupons[coupon] = self  # NOQA (registering it)
+
+    def __repr__(self) -> str = f"<RemotePtr {self.coupon}>"
+
+
+#: newVendor :: IO (Vendor a)
+newVendor: IO[Vendor[T.Any]] = IO(Vendor)
+
+
+def \lookup[A](coupon: Coupon, vendor: Vendor[A]) -> IO[Maybe[RemotePtr[A]]] =
+    """
+    lookup :: Coupon -> Vendor a -> IO (Maybe (RemotePtr a))
+    -- Nothing if the pointer is gone, or was destroyed
+    """
+    IO(() => vendor.coupons.get(coupon)).__fmap__(
+        ptr => Just(ptr) if ptr is not None else nothing
+    )
+
+
+def newCoupon(vendor: Vendor[T.Any]) -> IO[Coupon] =
+    """
+    newCoupon :: Vendor a -> IO Coupon
+    """
+    IO(() => str(next(vendor.counter)))
+
+
+def newRemotePtr[A](coupon: Coupon, value: A, vendor: Vendor[A]) -> IO[RemotePtr[A]] =
+    """
+    newRemotePtr :: Coupon -> a -> Vendor a -> IO (RemotePtr a)
+    """
+    IO(() => RemotePtr(coupon, value, vendor))
+
+
+def withRemotePtr[A, B](ptr: RemotePtr[A], func: (Coupon, A) -> IO[B]) -> IO[B] =
+    """
+    withRemotePtr :: RemotePtr a -> (Coupon -> a -> IO b) -> IO b
+    -- the pointer isn't finalized before this is done
+    """
+    # (the function that's given x refers to ptr too, and so keeps it)
+    IO(() => (ptr.coupon, ptr.value)).__bind__(found => func(*found)).__fmap__(
+        x => (ptr, x)[1]
+    )
+
+
+def unprotectedGetCoupon(ptr: RemotePtr[T.Any]) -> IO[Coupon] =
+    """
+    unprotectedGetCoupon :: RemotePtr a -> IO Coupon
+    -- the pointer might be finalized while the coupon is still in use
+    """
+    IO.__pure__(ptr.coupon)
+
+
+def addFinalizer(ptr: RemotePtr[T.Any], finalizer: IO[T.Any]) -> IO[Unit] =
+    """
+    addFinalizer :: RemotePtr a -> IO () -> IO ()
+    -- it runs once nothing uses the pointer, in the middle of whatever is
+    --  going on then, so it shouldn't wait for anything
+    """
+    _addFinalizer(ptr, finalizer)
+
+
+def destroy(ptr: RemotePtr[T.Any]) -> IO[Unit] =
+    """
+    destroy :: RemotePtr a -> IO ()
+    -- its coupon isn't good for anything after this
+    """
+    IO(() => ptr.vendor.coupons.pop(ptr.coupon, None)).__fmap__(const(()))
+
+
+def addReachable(parent: RemotePtr[T.Any], child: RemotePtr[T.Any]) -> IO[Unit] =
+    """
+    addReachable :: RemotePtr a -> RemotePtr b -> IO ()
+    -- keep child for as long as something uses parent
+    """
+    IO(() => parent.reachable.setdefault(id(child), child)).__fmap__(const(()))
+
+
+def clearReachable(parent: RemotePtr[T.Any]) -> IO[Unit] =
+    """
+    clearReachable :: RemotePtr a -> IO ()
+    -- stop parent from keeping any others
+    """
+    IO(parent.reachable.clear).__fmap__(const(()))
+
+
+__all__ = [
+    "RemotePtr",
+    "withRemotePtr",
+    "addFinalizer",
+    "destroy",
+    "addReachable",
+    "clearReachable",
+    "unprotectedGetCoupon",
+    "Coupon",
+    "newCoupon",
+    "Vendor",
+    "newVendor",
+    "lookup",
+    "newRemotePtr",
+]

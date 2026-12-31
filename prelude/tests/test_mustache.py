@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xce7edd9f
+# __coconut_hash__ = 0xce418c8a
 
-# Compiled with Coconut version 3.4.0-post_dev128
+# Compiled with Coconut version 3.4.0-post_dev130
 # This file was compiled from ../../prelude-source/tests/test_mustache.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev128', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev130', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -427,4 +427,16 @@ def test_files(tmp_path: T.Any) -> None:  #246 (line in Coconut source)
         embedSingleTemplate(str(tmp_path / "head.mustache")).ast  #267 (line in Coconut source)
         == mustache("<{{title}}>").ast)  #268 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #246 (line in Coconut source)
+
+
+def test_templates_are_utf8(tmp_path) -> None:  #272 (line in Coconut source)
+    # (also where that isn't what files usually are, as on Windows)
+    (tmp_path / "hello.mustache").write_bytes("Zoë: {{>name.mustache}}".encode("utf-8"))  #274 (line in Coconut source)
+    (tmp_path / "name.mustache").write_bytes("{{name}} ✓".encode("utf-8"))  #275 (line in Coconut source)
+    found = unIO(automaticCompile([str(tmp_path),], "hello.mustache"))  #276 (line in Coconut source)
+    template = fromRight(mustache(""), found)  #277 (line in Coconut source)
+    assert substitute(template, {"name": "é"}) == "Zoë: é ✓"  #278 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_templates_are_utf8)  #272 (line in Coconut source)

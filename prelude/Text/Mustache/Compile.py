@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe2cbba18
+# __coconut_hash__ = 0xae47a405
 
-# Compiled with Coconut version 3.4.0-post_dev128
+# Compiled with Coconut version 3.4.0-post_dev130
 # This file was compiled from ../../../prelude-source/Text/Mustache/Compile.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev128', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev130', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -102,7 +102,6 @@ from prelude import _coconut_op_U3c_U24_U3e  #8 (line in Coconut source)
 from prelude.base.classes import pure  #9 (line in Coconut source)
 from prelude.base.do_notation import do  #10 (line in Coconut source)
 from prelude.base.io import IO  #11 (line in Coconut source)
-from prelude.base.io import readFile  #11 (line in Coconut source)
 from prelude.base.io import unIO  #11 (line in Coconut source)
 from prelude.base.types import Either  #12 (line in Coconut source)
 from prelude.base.types import Just  #12 (line in Coconut source)
@@ -113,238 +112,222 @@ from prelude.Control.Monad import foldM  #13 (line in Coconut source)
 from prelude.Control.Monad.Trans.Except import ExceptT  #14 (line in Coconut source)
 from prelude.Control.Monad.Trans.Except import except_  #14 (line in Coconut source)
 from prelude.Control.Monad.Trans.Except import runExceptT  #14 (line in Coconut source)
-from prelude.System.Directory import findFile  #15 (line in Coconut source)
-from prelude.Text.Mustache.Parser import parse  #16 (line in Coconut source)
-from prelude.Text.Mustache.Types import InvertedSection  #17 (line in Coconut source)
-from prelude.Text.Mustache.Types import Node  #17 (line in Coconut source)
-from prelude.Text.Mustache.Types import Partial  #17 (line in Coconut source)
-from prelude.Text.Mustache.Types import STree  #17 (line in Coconut source)
-from prelude.Text.Mustache.Types import Section  #17 (line in Coconut source)
-from prelude.Text.Mustache.Types import Template  #17 (line in Coconut source)
-from prelude.Text.Mustache.Types import TemplateCache  #17 (line in Coconut source)
-from prelude.Text.Parsec import Msg  #26 (line in Coconut source)
-from prelude.Text.Parsec import ParseError  #26 (line in Coconut source)
-from prelude.Text.Parsec import initialPos  #26 (line in Coconut source)
-from prelude.Text.Parsec import newErrorMessage  #26 (line in Coconut source)
+from prelude.Data.Text.IO.Utf8 import readFile  #15 (line in Coconut source)
+from prelude.System.Directory import findFile  #16 (line in Coconut source)
+from prelude.Text.Mustache.Parser import parse  #17 (line in Coconut source)
+from prelude.Text.Mustache.Types import InvertedSection  #18 (line in Coconut source)
+from prelude.Text.Mustache.Types import Node  #18 (line in Coconut source)
+from prelude.Text.Mustache.Types import Partial  #18 (line in Coconut source)
+from prelude.Text.Mustache.Types import STree  #18 (line in Coconut source)
+from prelude.Text.Mustache.Types import Section  #18 (line in Coconut source)
+from prelude.Text.Mustache.Types import Template  #18 (line in Coconut source)
+from prelude.Text.Mustache.Types import TemplateCache  #18 (line in Coconut source)
+from prelude.Text.Parsec import Msg  #27 (line in Coconut source)
+from prelude.Text.Parsec import ParseError  #27 (line in Coconut source)
+from prelude.Text.Parsec import initialPos  #27 (line in Coconut source)
+from prelude.Text.Parsec import newErrorMessage  #27 (line in Coconut source)
 
 
-def compileTemplate(name: str, text: str) -> Either[ParseError, Template]:  #29 (line in Coconut source)
+def compileTemplate(name: str, text: str) -> Either[ParseError, Template]:  #30 (line in Coconut source)
     """
     compileTemplate :: String -> Text -> Either ParseError Template
     -- without its partials
-    """  #33 (line in Coconut source)
-    return (fmap)(_coconut_partial(Template, name), parse(name, text))  #34 (line in Coconut source)
+    """  #34 (line in Coconut source)
+    return (fmap)(_coconut_partial(Template, name), parse(name, text))  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(compileTemplate)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compileTemplate)  #30 (line in Coconut source)
 
 
-@_coconut_tco  #37 (line in Coconut source)
-def automaticCompile(directories: _coconut.typing.Sequence[str], name: str) -> IO[Either[ParseError, Template]]:  #37 (line in Coconut source)
+@_coconut_tco  #38 (line in Coconut source)
+def automaticCompile(directories: _coconut.typing.Sequence[str], name: str) -> IO[Either[ParseError, Template]]:  #38 (line in Coconut source)
     """
     automaticCompile :: [FilePath] -> FilePath -> IO (Either ParseError Template)
     -- a template from a file in one of the directories, and all the partials
     --  that it needs, which are files there too (with their names as they
     --  are in the template)
-    """  #43 (line in Coconut source)
-    return _coconut_tail_call_of(compileTemplateWithCache)(directories, {}, name)  #44 (line in Coconut source)
+    """  #44 (line in Coconut source)
+    return _coconut_tail_call_of(compileTemplateWithCache)(directories, {}, name)  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(automaticCompile)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(automaticCompile)  #38 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def localAutomaticCompile(name: str) -> IO[Either[ParseError, Template]]:  #47 (line in Coconut source)
+@_coconut_tco  #48 (line in Coconut source)
+def localAutomaticCompile(name: str) -> IO[Either[ParseError, Template]]:  #48 (line in Coconut source)
     """
     localAutomaticCompile :: FilePath -> IO (Either ParseError Template)
     -- from the current directory
-    """  #51 (line in Coconut source)
-    return _coconut_tail_call_of(automaticCompile)([".",], name)  #52 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of(automaticCompile)([".",], name)  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(localAutomaticCompile)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(localAutomaticCompile)  #48 (line in Coconut source)
 
 
-def compileTemplateWithCache(  #55 (line in Coconut source)
-    directories: _coconut.typing.Sequence[str],  #56 (line in Coconut source)
-    cache: TemplateCache,  #57 (line in Coconut source)
-    name: str  #58 (line in Coconut source)
-    ) -> IO[Either[ParseError, Template]]:  #59 (line in Coconut source)
+def compileTemplateWithCache(  #56 (line in Coconut source)
+    directories: _coconut.typing.Sequence[str],  #57 (line in Coconut source)
+    cache: TemplateCache,  #58 (line in Coconut source)
+    name: str  #59 (line in Coconut source)
+    ) -> IO[Either[ParseError, Template]]:  #60 (line in Coconut source)
     """
     compileTemplateWithCache :: [FilePath] -> TemplateCache -> FilePath -> IO (Either ParseError Template)
     -- without reading the templates that are in the cache already
-    """  #63 (line in Coconut source)
-    if TYPE_CHECKING:  #64 (line in Coconut source)
-        _coconut_lambda_0 = (lambda templates: (templates[name]._replace(partials=templates)))  #65 (line in Coconut source)
-    else:  #64 (line in Coconut source)
-        @_coconut_tco  #64 (line in Coconut source)
-        def _coconut_lambda_0(templates):  #65 (line in Coconut source)
-            return _coconut_tail_call_of(templates[name]._replace)(partials=templates)  #65 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    if TYPE_CHECKING:  #65 (line in Coconut source)
+        _coconut_lambda_0 = (lambda templates: (templates[name]._replace(partials=templates)))  #66 (line in Coconut source)
+    else:  #65 (line in Coconut source)
+        @_coconut_tco  #65 (line in Coconut source)
+        def _coconut_lambda_0(templates):  #66 (line in Coconut source)
+            return _coconut_tail_call_of(templates[name]._replace)(partials=templates)  #66 (line in Coconut source)
 
-    return fmap(_coconut_lambda_partial(fmap, ((lambda templates: (templates[name]._replace(partials=templates))) if TYPE_CHECKING else _coconut_lambda_0)),  #65 (line in Coconut source)
-        runExceptT(_load(directories, cache, name)))  #66 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(compileTemplateWithCache)  #55 (line in Coconut source)
+    return fmap(_coconut_lambda_partial(fmap, ((lambda templates: (templates[name]._replace(partials=templates))) if TYPE_CHECKING else _coconut_lambda_0)),  #66 (line in Coconut source)
+        runExceptT(_load(directories, cache, name)))  #67 (line in Coconut source)
 
 
-@do  #70 (line in Coconut source)
-@_coconut_lazy_annotated  #71 (line in Coconut source)
-async def _load(  #71 (line in Coconut source)
-    directories: _coconut.typing.Sequence[str],  #72 (line in Coconut source)
-    cache: TemplateCache,  #73 (line in Coconut source)
-    name: str  #74 (line in Coconut source)
-    ) -> ExceptT[ParseError, IO, TemplateCache]:  #75 (line in Coconut source)
-    """The cache with a template and everything that it includes in it."""  #76 (line in Coconut source)
-    if name in cache:  #77 (line in Coconut source)
-        return pure(cache)  #78 (line in Coconut source)
-    text = await ExceptT(_find(directories, name))  #79 (line in Coconut source)
-    template = await except_(compileTemplate(name, text))  #80 (line in Coconut source)
-    return foldM(  #81 (line in Coconut source)
-        _coconut_partial(_load, directories), {**cache, name: template}, getPartials(template.ast))  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compileTemplateWithCache)  #56 (line in Coconut source)
+
+
+@do  #71 (line in Coconut source)
+@_coconut_lazy_annotated  #72 (line in Coconut source)
+async def _load(  #72 (line in Coconut source)
+    directories: _coconut.typing.Sequence[str],  #73 (line in Coconut source)
+    cache: TemplateCache,  #74 (line in Coconut source)
+    name: str  #75 (line in Coconut source)
+    ) -> ExceptT[ParseError, IO, TemplateCache]:  #76 (line in Coconut source)
+    """The cache with a template and everything that it includes in it."""  #77 (line in Coconut source)
+    if name in cache:  #78 (line in Coconut source)
+        return pure(cache)  #79 (line in Coconut source)
+    text = await ExceptT(_find(directories, name))  #80 (line in Coconut source)
+    template = await except_(compileTemplate(name, text))  #81 (line in Coconut source)
+    return foldM(  #82 (line in Coconut source)
+        _coconut_partial(_load, directories), {**cache, name: template}, getPartials(template.ast))  #83 (line in Coconut source)
 
 
 
-@do  #86 (line in Coconut source)
-@_coconut_lazy_annotated  #87 (line in Coconut source)
-async def _find(directories: _coconut.typing.Sequence[str], name: str) -> IO[Either[ParseError, str]]:  #87 (line in Coconut source)
-    _coconut_case_match_to_0 = await findFile(directories, name)  #88 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #89 (line in Coconut source)
-    if TYPE_CHECKING:  #89 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #89 (line in Coconut source)
-        _coconut_match_set_name_path = _coconut_sentinel  #89 (line in Coconut source)
-        path = _coconut_sentinel  #89 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #89 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #89 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #89 (line in Coconut source)
-            _coconut_match_set_name_path = _coconut_match_temp_0[0]  #89 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #89 (line in Coconut source)
-    if _coconut_case_match_check_0:  #89 (line in Coconut source)
-        path = _coconut_match_set_name_path  #89 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #89 (line in Coconut source)
-        return (_coconut_op_U3c_U24_U3e)(Right, readFile(path))  #90 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #91 (line in Coconut source)
-        if TYPE_CHECKING:  #91 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #91 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #91 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #91 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #91 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #91 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #91 (line in Coconut source)
-            return pure(  #92 (line in Coconut source)
-                Left(  #93 (line in Coconut source)
-                    newErrorMessage(  #94 (line in Coconut source)
-                        Msg(f"Template file '{name}' not found"), initialPos(name))))  #95 (line in Coconut source)
+@do  #87 (line in Coconut source)
+@_coconut_lazy_annotated  #88 (line in Coconut source)
+async def _find(directories: _coconut.typing.Sequence[str], name: str) -> IO[Either[ParseError, str]]:  #88 (line in Coconut source)
+    _coconut_case_match_to_0 = await findFile(directories, name)  #89 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #90 (line in Coconut source)
+    if TYPE_CHECKING:  #90 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #90 (line in Coconut source)
+        _coconut_match_set_name_path = _coconut_sentinel  #90 (line in Coconut source)
+        path = _coconut_sentinel  #90 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #90 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #90 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #90 (line in Coconut source)
+            _coconut_match_set_name_path = _coconut_match_temp_0[0]  #90 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #90 (line in Coconut source)
+    if _coconut_case_match_check_0:  #90 (line in Coconut source)
+        path = _coconut_match_set_name_path  #90 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #90 (line in Coconut source)
+        return (_coconut_op_U3c_U24_U3e)(Right, readFile(path))  #91 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #92 (line in Coconut source)
+        if TYPE_CHECKING:  #92 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #92 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #92 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #92 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #92 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #92 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #92 (line in Coconut source)
+            return pure(  #93 (line in Coconut source)
+                Left(  #94 (line in Coconut source)
+                    newErrorMessage(  #95 (line in Coconut source)
+                        Msg(f"Template file '{name}' not found"), initialPos(name))))  #96 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #88 (line in Coconut source)
-        if TYPE_CHECKING:  #88 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #88 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #88 (line in Coconut source)
-                _coconut.match_already_handled()  #88 (line in Coconut source)
-            else:  #88 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #88 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #88 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #89 (line in Coconut source)
+        if TYPE_CHECKING:  #89 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #89 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #89 (line in Coconut source)
+                _coconut.match_already_handled()  #89 (line in Coconut source)
+            else:  #89 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #89 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #89 (line in Coconut source)
 
 
-def cacheFromList(templates: _coconut.typing.Iterable[Template]) -> TemplateCache:  #101 (line in Coconut source)
+def cacheFromList(templates: _coconut.typing.Iterable[Template]) -> TemplateCache:  #102 (line in Coconut source)
     """
     cacheFromList :: [Template] -> TemplateCache
-    """  #104 (line in Coconut source)
-    return _coconut_frozendict({t.name: t for t in templates})  #105 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_frozendict({t.name: t for t in templates})  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cacheFromList)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cacheFromList)  #102 (line in Coconut source)
 
 
-def getPartials(nodes: STree) -> T.List[str]:  #108 (line in Coconut source)
+def getPartials(nodes: STree) -> T.List[str]:  #109 (line in Coconut source)
     """
     getPartials :: STree -> [FilePath]
     -- the names of the partials that are included
-    """  #112 (line in Coconut source)
-    return (  #113 (line in Coconut source)
-        (list)(  #117 (line in Coconut source)
-        (flatten)(  #116 (line in Coconut source)
-        (map)(_partials, nodes))))  #115 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return (  #114 (line in Coconut source)
+        (list)(  #118 (line in Coconut source)
+        (flatten)(  #117 (line in Coconut source)
+        (map)(_partials, nodes))))  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPartials)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPartials)  #109 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #121 (line in Coconut source)
-    @_coconut_tco  #121 (line in Coconut source)
-    def _partials(node: Node) -> _coconut.typing.Iterable[str]:  #121 (line in Coconut source)
+if TYPE_CHECKING:  #122 (line in Coconut source)
+    @_coconut_tco  #122 (line in Coconut source)
+    def _partials(node: Node) -> _coconut.typing.Iterable[str]:  #122 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Partial, 'Partial', 2)  # type: _coconut_matched_fields  #123 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Section, 'Section', 2)  # type: _coconut_matched_fields  #124 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, InvertedSection, 'InvertedSection', 2)  # type: _coconut_matched_fields  #125 (line in Coconut source)
-        if _coconut.isinstance(node, Partial):  #123 (line in Coconut source)
-            name = _coconut.data_fields_tuple(_coconut.fields_of(Partial)(node))[1]  #123 (line in Coconut source)
-            return [name,]  #123 (line in Coconut source)
-        if _coconut.isinstance(node, Section):  #124 (line in Coconut source)
-            _coconut_case_body_0 = _coconut.data_fields_tuple(_coconut.fields_of(Section)(node))[1]  #124 (line in Coconut source)
-            return getPartials(_coconut_case_body_0)  #124 (line in Coconut source)
-        if _coconut.isinstance(node, InvertedSection):  #125 (line in Coconut source)
-            _coconut_case_body_1 = _coconut.data_fields_tuple(_coconut.fields_of(InvertedSection)(node))[1]  #125 (line in Coconut source)
-            return getPartials(_coconut_case_body_1)  #125 (line in Coconut source)
-        return []  #126 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Partial, 'Partial', 2)  # type: _coconut_matched_fields  #124 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Section, 'Section', 2)  # type: _coconut_matched_fields  #125 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, InvertedSection, 'InvertedSection', 2)  # type: _coconut_matched_fields  #126 (line in Coconut source)
+        if _coconut.isinstance(node, Partial):  #124 (line in Coconut source)
+            name = _coconut.data_fields_tuple(_coconut.fields_of(Partial)(node))[1]  #124 (line in Coconut source)
+            return [name,]  #124 (line in Coconut source)
+        if _coconut.isinstance(node, Section):  #125 (line in Coconut source)
+            _coconut_case_body_0 = _coconut.data_fields_tuple(_coconut.fields_of(Section)(node))[1]  #125 (line in Coconut source)
+            return getPartials(_coconut_case_body_0)  #125 (line in Coconut source)
+        if _coconut.isinstance(node, InvertedSection):  #126 (line in Coconut source)
+            _coconut_case_body_1 = _coconut.data_fields_tuple(_coconut.fields_of(InvertedSection)(node))[1]  #126 (line in Coconut source)
+            return getPartials(_coconut_case_body_1)  #126 (line in Coconut source)
+        return []  #127 (line in Coconut source)
 
 
-else:  #121 (line in Coconut source)
-    @_coconut_tco  #121 (line in Coconut source)
-    @_coconut_match_params('1 node', {"node": 'Node', "return": '_coconut.typing.Iterable[str]'})  #121 (line in Coconut source)
-    def _partials(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #121 (line in Coconut source)
+else:  #122 (line in Coconut source)
+    @_coconut_tco  #122 (line in Coconut source)
+    @_coconut_match_params('1 node', {"node": 'Node', "return": '_coconut.typing.Iterable[str]'})  #122 (line in Coconut source)
+    def _partials(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #122 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #121 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #121 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #122 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #122 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #121 (line in Coconut source)
-        if not _coconut_match_check_0:  #123 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #123 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #123 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Partial):  #123 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Partial, 'Partial', 2)  # type: _coconut_matched_fields  #123 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #123 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_3[1]  #123 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #123 (line in Coconut source)
-                            _coconut_match_check_0 = True  #123 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #123 (line in Coconut source)
-                        _coconut_match_check_0 = None  #123 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Partial, 'Partial', 2, ())  #123 (line in Coconut source)
-            if _coconut_match_check_0:  #123 (line in Coconut source)
-                name = _coconut_match_set_name_name  #123 (line in Coconut source)
-
-                return [name,]  #123 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #122 (line in Coconut source)
         if not _coconut_match_check_0:  #124 (line in Coconut source)
             if _coconut_match_args_len == 1:  #124 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #124 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, Section):  #124 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Section, 'Section', 2)  # type: _coconut_matched_fields  #124 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #124 (line in Coconut source)
-                        _coconut_match_set_name_body = _coconut_match_temp_5[1]  #124 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #124 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Partial):  #124 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Partial, 'Partial', 2)  # type: _coconut_matched_fields  #124 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #124 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_3[1]  #124 (line in Coconut source)
                         if not _coconut_match_kwargs:  #124 (line in Coconut source)
                             _coconut_match_check_0 = True  #124 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  #124 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #124 (line in Coconut source)
                         _coconut_match_check_0 = None  #124 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_4, Section, 'Section', 2, ())  #124 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Partial, 'Partial', 2, ())  #124 (line in Coconut source)
             if _coconut_match_check_0:  #124 (line in Coconut source)
-                body = _coconut_match_set_name_body  #124 (line in Coconut source)
+                name = _coconut_match_set_name_name  #124 (line in Coconut source)
 
-                return _coconut_tail_call_of(getPartials)(body)  #124 (line in Coconut source)
+                return [name,]  #124 (line in Coconut source)
 
         if not _coconut_match_check_0:  #125 (line in Coconut source)
             if _coconut_match_args_len == 1:  #125 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #125 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, InvertedSection):  #125 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, InvertedSection, 'InvertedSection', 2)  # type: _coconut_matched_fields  #125 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #125 (line in Coconut source)
-                        _coconut_match_set_name_body = _coconut_match_temp_7[1]  #125 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #125 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, Section):  #125 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Section, 'Section', 2)  # type: _coconut_matched_fields  #125 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #125 (line in Coconut source)
+                        _coconut_match_set_name_body = _coconut_match_temp_5[1]  #125 (line in Coconut source)
                         if not _coconut_match_kwargs:  #125 (line in Coconut source)
                             _coconut_match_check_0 = True  #125 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_7 is None:  #125 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  #125 (line in Coconut source)
                         _coconut_match_check_0 = None  #125 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_6, InvertedSection, 'InvertedSection', 2, ())  #125 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_4, Section, 'Section', 2, ())  #125 (line in Coconut source)
             if _coconut_match_check_0:  #125 (line in Coconut source)
                 body = _coconut_match_set_name_body  #125 (line in Coconut source)
 
@@ -352,132 +335,149 @@ else:  #121 (line in Coconut source)
 
         if not _coconut_match_check_0:  #126 (line in Coconut source)
             if _coconut_match_args_len == 1:  #126 (line in Coconut source)
-                if not _coconut_match_kwargs:  #126 (line in Coconut source)
-                    _coconut_match_check_0 = True  #126 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #126 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, InvertedSection):  #126 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, InvertedSection, 'InvertedSection', 2)  # type: _coconut_matched_fields  #126 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #126 (line in Coconut source)
+                        _coconut_match_set_name_body = _coconut_match_temp_7[1]  #126 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #126 (line in Coconut source)
+                            _coconut_match_check_0 = True  #126 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_7 is None:  #126 (line in Coconut source)
+                        _coconut_match_check_0 = None  #126 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_6, InvertedSection, 'InvertedSection', 2, ())  #126 (line in Coconut source)
             if _coconut_match_check_0:  #126 (line in Coconut source)
+                body = _coconut_match_set_name_body  #126 (line in Coconut source)
 
-                return []  #126 (line in Coconut source)
+                return _coconut_tail_call_of(getPartials)(body)  #126 (line in Coconut source)
 
+        if not _coconut_match_check_0:  #127 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #127 (line in Coconut source)
+                if not _coconut_match_kwargs:  #127 (line in Coconut source)
+                    _coconut_match_check_0 = True  #127 (line in Coconut source)
+            if _coconut_match_check_0:  #127 (line in Coconut source)
 
-
-        if not _coconut_match_check_0:  #121 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _partials', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #121 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #129 (line in Coconut source)
-    def _or_raise(result: Either[ParseError, Template]) -> Template:  #129 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #129 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #129 (line in Coconut source)
-                pass  #129 (line in Coconut source)
-            else:  #129 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #129 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #131 (line in Coconut source)
-        _coconut_case_fields_4 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #132 (line in Coconut source)
-        if _coconut.isinstance(result, Right):  #131 (line in Coconut source)
-            template = _coconut.data_fields_tuple(_coconut.fields_of(Right)(result))[0]  #131 (line in Coconut source)
-            return template  #131 (line in Coconut source)
-        if _coconut.isinstance(result, Left):  #132 (line in Coconut source)
-            err = _coconut.data_fields_tuple(_coconut.fields_of(Left)(result))[0]  #132 (line in Coconut source)
-            raise ValueError(f"Parse error in mustache template: {err}")  #133 (line in Coconut source)
+                return []  #127 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #129 (line in Coconut source)
-else:  #129 (line in Coconut source)
-    @_coconut_match_params('1 result', {"result": 'Either[ParseError, Template]', "return": 'Template'})  #129 (line in Coconut source)
-    def _or_raise(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #129 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #129 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #129 (line in Coconut source)
+        if not _coconut_match_check_0:  #122 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _partials', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #122 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #129 (line in Coconut source)
-        if not _coconut_match_check_1:  #131 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #131 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #131 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, Right):  #131 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Right, 'Right', 1)  # type: _coconut_matched_fields  #131 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #131 (line in Coconut source)
-                        _coconut_match_set_name_template = _coconut_match_temp_9[0]  #131 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #131 (line in Coconut source)
-                            _coconut_match_check_1 = True  #131 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_9 is None:  #131 (line in Coconut source)
-                        _coconut_match_check_1 = None  #131 (line in Coconut source)
-                        _coconut_match_left_out_1 = (_coconut_match_temp_8, Right, 'Right', 1, ())  #131 (line in Coconut source)
-            if _coconut_match_check_1:  #131 (line in Coconut source)
-                template = _coconut_match_set_name_template  #131 (line in Coconut source)
 
-                return template  #131 (line in Coconut source)
 
+
+if TYPE_CHECKING:  #130 (line in Coconut source)
+    def _or_raise(result: Either[ParseError, Template]) -> Template:  #130 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #130 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #130 (line in Coconut source)
+                pass  #130 (line in Coconut source)
+            else:  #130 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #130 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #132 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #133 (line in Coconut source)
+        if _coconut.isinstance(result, Right):  #132 (line in Coconut source)
+            template = _coconut.data_fields_tuple(_coconut.fields_of(Right)(result))[0]  #132 (line in Coconut source)
+            return template  #132 (line in Coconut source)
+        if _coconut.isinstance(result, Left):  #133 (line in Coconut source)
+            err = _coconut.data_fields_tuple(_coconut.fields_of(Left)(result))[0]  #133 (line in Coconut source)
+            raise ValueError(f"Parse error in mustache template: {err}")  #134 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #130 (line in Coconut source)
+else:  #130 (line in Coconut source)
+    @_coconut_match_params('1 result', {"result": 'Either[ParseError, Template]', "return": 'Template'})  #130 (line in Coconut source)
+    def _or_raise(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #130 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #130 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #130 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #130 (line in Coconut source)
         if not _coconut_match_check_1:  #132 (line in Coconut source)
             if _coconut_match_args_len == 1:  #132 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0]  #132 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, Left):  #132 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Left, 'Left', 1)  # type: _coconut_matched_fields  #132 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  #132 (line in Coconut source)
-                        _coconut_match_set_name_err = _coconut_match_temp_11[0]  #132 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #132 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, Right):  #132 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Right, 'Right', 1)  # type: _coconut_matched_fields  #132 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #132 (line in Coconut source)
+                        _coconut_match_set_name_template = _coconut_match_temp_9[0]  #132 (line in Coconut source)
                         if not _coconut_match_kwargs:  #132 (line in Coconut source)
                             _coconut_match_check_1 = True  #132 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_11 is None:  #132 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_9 is None:  #132 (line in Coconut source)
                         _coconut_match_check_1 = None  #132 (line in Coconut source)
-                        _coconut_match_left_out_1 = (_coconut_match_temp_10, Left, 'Left', 1, ())  #132 (line in Coconut source)
+                        _coconut_match_left_out_1 = (_coconut_match_temp_8, Right, 'Right', 1, ())  #132 (line in Coconut source)
             if _coconut_match_check_1:  #132 (line in Coconut source)
-                err = _coconut_match_set_name_err  #132 (line in Coconut source)
+                template = _coconut_match_set_name_template  #132 (line in Coconut source)
 
-                raise ValueError(f"Parse error in mustache template: {err}")  #133 (line in Coconut source)
+                return template  #132 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #133 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #133 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0]  #133 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, Left):  #133 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Left, 'Left', 1)  # type: _coconut_matched_fields  #133 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #133 (line in Coconut source)
+                        _coconut_match_set_name_err = _coconut_match_temp_11[0]  #133 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #133 (line in Coconut source)
+                            _coconut_match_check_1 = True  #133 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_11 is None:  #133 (line in Coconut source)
+                        _coconut_match_check_1 = None  #133 (line in Coconut source)
+                        _coconut_match_left_out_1 = (_coconut_match_temp_10, Left, 'Left', 1, ())  #133 (line in Coconut source)
+            if _coconut_match_check_1:  #133 (line in Coconut source)
+                err = _coconut_match_set_name_err  #133 (line in Coconut source)
+
+                raise ValueError(f"Parse error in mustache template: {err}")  #134 (line in Coconut source)
 
 
 
-        if not _coconut_match_check_1:  #129 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _or_raise', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_1 is None and _coconut_match_left_out_1)  #129 (line in Coconut source)
+        if not _coconut_match_check_1:  #130 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _or_raise', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_1 is None and _coconut_match_left_out_1)  #130 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def mustache(text: str) -> Template:  #136 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def mustache(text: str) -> Template:  #137 (line in Coconut source)
     """
     mustache :: QuasiQuoter
     -- [mustache|...|]: a template from a program, which has to be right
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of(_or_raise)(compileTemplate("mustache", text))  #141 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(_or_raise)(compileTemplate("mustache", text))  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mustache)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mustache)  #137 (line in Coconut source)
 
 
-@_coconut_tco  #144 (line in Coconut source)
-def embedTemplate(directories: _coconut.typing.Sequence[str], name: str) -> Template:  #144 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def embedTemplate(directories: _coconut.typing.Sequence[str], name: str) -> Template:  #145 (line in Coconut source)
     """
     embedTemplate :: [FilePath] -> FilePath -> Q Exp
     -- automaticCompile's template, read right away
-    """  #148 (line in Coconut source)
-    return _coconut_tail_call_of(_or_raise)(unIO(automaticCompile(directories, name)))  #149 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return _coconut_tail_call_of(_or_raise)(unIO(automaticCompile(directories, name)))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(embedTemplate)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(embedTemplate)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #152 (line in Coconut source)
-def embedSingleTemplate(path: str) -> Template:  #152 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def embedSingleTemplate(path: str) -> Template:  #153 (line in Coconut source)
     """
     embedSingleTemplate :: FilePath -> Q Exp
     -- a template from a file, without its partials
-    """  #156 (line in Coconut source)
-    return _coconut_tail_call_of(_or_raise)(compileTemplate(path, unIO(readFile(path))))  #157 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(_or_raise)(compileTemplate(path, unIO(readFile(path))))  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(embedSingleTemplate)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(embedSingleTemplate)  #153 (line in Coconut source)
 
 
-__all__ = [  #160 (line in Coconut source)
-    "compileTemplate",  #161 (line in Coconut source)
-    "automaticCompile",  #162 (line in Coconut source)
-    "localAutomaticCompile",  #163 (line in Coconut source)
-    "compileTemplateWithCache",  #164 (line in Coconut source)
-    "cacheFromList",  #165 (line in Coconut source)
-    "getPartials",  #166 (line in Coconut source)
-    "mustache",  #167 (line in Coconut source)
-    "embedTemplate",  #168 (line in Coconut source)
-    "embedSingleTemplate"]  #169 (line in Coconut source)
+__all__ = [  #161 (line in Coconut source)
+    "compileTemplate",  #162 (line in Coconut source)
+    "automaticCompile",  #163 (line in Coconut source)
+    "localAutomaticCompile",  #164 (line in Coconut source)
+    "compileTemplateWithCache",  #165 (line in Coconut source)
+    "cacheFromList",  #166 (line in Coconut source)
+    "getPartials",  #167 (line in Coconut source)
+    "mustache",  #168 (line in Coconut source)
+    "embedTemplate",  #169 (line in Coconut source)
+    "embedSingleTemplate"]  #170 (line in Coconut source)

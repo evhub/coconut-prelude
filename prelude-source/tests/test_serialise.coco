@@ -194,3 +194,10 @@ def test_files(tmp_path):
     )
     assert toLazyByteString(serialiseIncremental([])) == b"\x80"
     assert encode([]) == b"\x80"
+
+
+def test_a_break_has_to_end_something() -> None:
+    assert all(
+        decodeTerm(bs) == Left("a break that doesn't end anything")
+        for bs in [b"\xff", b"\xc1\xff", b"\x81\xff"]
+    )

@@ -1,0 +1,292 @@
+"""
+Foreign.JavaScript.Server (the threepenny-gui package): a web server for the
+page, the files that a program wants on it, and connections to its windows.
+"""
+
+import os as _os
+import typing as T
+import urllib.parse as _parse
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, maybe
+from prelude.Control.Concurrent.Async import race_, waitCatch, withAsync
+from prelude.Control.Concurrent.MVar import modifyMVar, MVar, readMVar
+from prelude.Control.Concurrent.STM.TQueue import newTQueueIO, readTQueue, writeTQueue
+from prelude.Control.Concurrent.STM.TVar import newTVarIO, readTVar, TVar, writeTVar
+from prelude.Control.Exception import catch, finally_
+from prelude.Control.Monad import forever
+from prelude.Control.Monad.STM import atomically, check
+from prelude.Data.Aeson import decode, encode
+from prelude.Data.List import lookup
+from prelude.Data.CaseInsensitive import mk
+from prelude.Foreign.JavaScript.EventLoop import EventLoop
+from prelude.Foreign.JavaScript.Resources import (
+    cssDriverCode, defaultHtmlFile, jsDriverCode,
+)
+from prelude.Foreign.JavaScript.Types import (
+    Comm,
+    Config,
+    ConfigSSL,
+    defaultAddr,
+    defaultPort,
+    Filepaths,
+    MimeType,
+    newServer,
+    RequestInfo,
+    Server,
+)
+from prelude.Network.HTTP.Types.Status import status200, status404
+from prelude.Network.Wai import Application, Request, responseFile, responseLBS
+from prelude.Network.Wai.Application.Static import defaultFileServerSettings, staticApp
+from prelude.Network.Wai.Handler.Warp import (
+    defaultSettings,
+    runSettings,
+    setHost,
+    setPort,
+)
+from prelude.Network.Wai.Handler.WarpTLS import runTLS, tlsSettings
+from prelude.Network.Wai.Handler.WebSockets import websocketsOr
+from prelude.Network.WebSockets import (
+    acceptRequest,
+    Connection,
+    defaultConnectionOptions,
+    PendingConnection,
+    receiveData,
+    rejectRequest,
+    sendClose,
+    sendTextData,
+)
+from prelude.System.Environment import lookupEnv
+from prelude.Text.Read import readMaybe
+from prelude.Web.Cookie import parseCookies
+
+
+def httpComm(config: Config, worker: EventLoop) -> IO[T.Any] =
+    """
+    httpComm :: Config -> EventLoop -> IO ()
+    -- run a server
+    """
+    application(config, worker).__bind__(app => maybe(
+        _run(config, app), _run_ssl$(?, app), config.jsUseSSL
+    ))
+
+
+@do
+async def _run(config: Config, app: Application) -> IO[T.Any]:
+    port = await lookupEnv("PORT")
+    addr = await lookupEnv("ADDR")
+    return runSettings(
+        defaultSettings
+        |> setPort$(
+            maybe(
+                defaultPort,
+                ident,
+                config.jsPort.__alt__(port.__bind__(readMaybe$(?, int))),
+            )
+        )
+        |> setHost$(maybe(defaultAddr, ident, config.jsAddr.__alt__(addr))),
+        app,
+    )
+
+
+def _run_ssl(ssl: ConfigSSL, app: Application) -> IO[T.Any] = runTLS(
+    tlsSettings(ssl.jsSSLCert, ssl.jsSSLKey),
+    defaultSettings |> setPort$(ssl.jsSSLPort) |> setHost$(ssl.jsSSLBind),
+    app,
+)
+
+
+def application(config: Config, worker: EventLoop) -> IO[Application] =
+    """
+    What httpComm serves, as an Application of Network.Wai, to put it into a
+    server of your own.
+    """
+    newServer(config.jsLog).__fmap__(server => websocketsOr(
+        defaultConnectionOptions,
+        _connected$(config, worker, server),
+        _resources$(server, config),
+    ))
+
+
+# Connections:
+
+
+def _header(name: bytes, headers: T.Any) -> bytes = maybe(
+    b"", ident, lookup(mk(name), headers)
+)
+
+
+def _is_same_origin(headers: T.Any) -> bool =
+    """Whether what asks for a connection is a page from here (or isn't a page: browsers always say where one is from)."""
+    not origin or _parse.urlsplit(origin).netloc == _header(b"Host", headers) where:
+        origin = _header(b"Origin", headers)
+
+
+def _connected(
+    config: Config,
+    worker: EventLoop,
+    server: Server,
+    pending: PendingConnection,
+) -> IO[T.Any]:
+    headers = pending.pendingRequest.requestHeaders
+    if config.jsCheckOrigin and not _is_same_origin(headers):
+        return rejectRequest(pending, b"This isn't the website that the page is from.")
+    info: RequestInfo = parseCookies(_header(b"Cookie", headers))
+    return _with_comm(pending, comm => worker(server, info, comm))
+
+
+@do
+async def _with_comm(pending: PendingConnection, use: Comm -> IO[T.Any]) -> IO[T.Any]:
+    connection = await acceptRequest(pending)
+    incoming = await newTQueueIO
+    outgoing = await newTQueueIO
+    is_open: TVar[bool] = await newTVarIO(True)
+    close = atomically(writeTVar(is_open, False))
+    sending = forever(
+        atomically(readTQueue(outgoing)).__bind__(encode ..> sendTextData$(connection))
+    )
+    receiving = _receive_all(
+        connection, value => atomically(writeTQueue(incoming, value))
+    )
+    closed = atomically(readTVar(is_open).__bind__(still_open => check(not still_open)))
+    # (however this ends, what matters is that it has)
+    talking = _ignoring_errors(sending `race_` receiving `race_` closed) `finally_` close
+    return withAsync(talking, thread => (
+        use(Comm(incoming, outgoing, is_open, close))
+        `finally_` close
+        `finally_` waitCatch(thread)
+        `finally_` _ignoring_errors(sendClose(connection, b"close"))
+    ))
+
+
+def _ignoring_errors(action: IO[T.Any]) -> IO[T.Any]:
+    def ignore(_: Exception) -> IO[T.Any] = IO.__pure__(())
+    return action `catch` ignore
+
+
+def _receive_all(connection: Connection, use: T.Any -> IO[T.Any]) -> IO[T.Any] =
+    """Receive messages until one says to stop."""
+    receiveData(str, connection).__bind__(
+        text => IO.__pure__(()) if text == "quit" else _received(connection, use, text).__bind__(
+            _ => _receive_all(connection, use)
+        )
+    )
+
+
+case def _received:
+    type(connection: Connection, use: T.Any -> IO[T.Any], text: str) -> IO[T.Any]
+    case(connection, _, "ping") = sendTextData(connection, "pong")
+    case(_, use, text) = maybe(IO.__pure__(()), use, decode(T.Any, text))
+
+
+# Files:
+
+
+def _resources(
+    server: Server,
+    config: Config,
+    req: Request,
+    respond: T.Any,
+) -> IO[T.Any] = _resource(server, config, list(req.pathInfo))(req, respond)
+
+
+case def _resource:
+    type(server: Server, config: Config, path: str[]) -> Application
+    case(_, config, [] | [""]) = _page(config.jsCustomHTML, config.jsStatic)
+    case(_, _, ["haskell.js"]) = _text(jsDriverCode, "application/javascript")
+    case(_, _, ["haskell.css"]) = _text(cssDriverCode, "text/css")
+    case(_, config, ["static"] + rest if config.jsStatic `isinstance` Just) = _folder(
+        config.jsStatic.x, rest
+    )
+    case(server, _, ["file", name]) = _served(
+        server.sFiles, name, (found => _file(found[0], [("Content-Type", found[1])]))
+    )
+    case(server, _, ["dir", name] + rest) = _served(
+        server.sDirs, name, (found => _folder(found[0], rest))
+    )
+    case(_, _, _) = _not_found
+
+
+_no_cache = ("Cache-Control", "no-cache")
+
+
+def _text(text: str, mime: str) -> Application =
+    (_req, respond) => respond(responseLBS(
+        status200,
+        [("Content-Type", mime + "; charset=utf-8"), _no_cache],
+        text.encode("utf-8"),
+    ))
+
+
+def _file(path: str, headers: T.Any$[]) -> Application =
+    (_req, respond) => respond(responseFile(status200, [*headers, _no_cache], path))
+
+
+def _folder(folder: str, path: str[]) -> Application =
+    (req, respond) => staticApp(defaultFileServerSettings(folder))(
+        req._replace(pathInfo=path), respond
+    )
+
+
+def _not_found(_req: Request, respond: T.Any) -> IO[T.Any] =
+    respond(responseLBS(status404, [("Content-Type", "text/plain")], b"File not found"))
+
+
+case def _page:
+    type(custom: Maybe[str], static: Maybe[str]) -> Application
+    case(Just(file), Just(folder)) = _file(
+        _os.path.join(folder, file), [("Content-Type", "text/html; charset=utf-8")]
+    )
+    case(Just(_), _):
+        raise ValueError(
+            "Foreign.JavaScript: Cannot use jsCustomHTML file without jsStatic"
+        )
+    case(_, _) = _text(defaultHtmlFile, "text/html")
+
+
+def _served(
+    files: MVar[Filepaths],
+    name: str,
+    use: T.Any -> Application,
+) -> Application =
+    (req, respond) => readMVar(files).__bind__(known => (
+        use(known[1][name])(req, respond)
+        if name in known[1]
+        else _not_found(req, respond)
+    ))
+
+
+def _associate(files: MVar[Filepaths], path: str, mime: MimeType) -> IO[str] =
+    """Serve a file or folder, and return the name that it has now."""
+    modifyMVar(files, known => IO.__pure__(_associated(known, path, mime)))
+
+
+def _associated(known: Filepaths, path: str, mime: MimeType) -> (Filepaths; str):
+    n = known[0] + 1
+    name = f"{n}{_os.path.basename(path)}"
+    return (n, frozendict({**known[1], name: (path, mime)})), name
+
+
+def loadFile(server: Server, mime: MimeType, path: str) -> IO[str] =
+    """
+    loadFile :: Server -> MimeType -> FilePath -> IO String
+    -- serve a file, and return the URI that it's at
+    """
+    _associate(server.sFiles, path, mime).__fmap__(name => "/file/" + _parse.quote(name))
+
+
+def loadDirectory(server: Server, path: str) -> IO[str] =
+    """
+    loadDirectory :: Server -> FilePath -> IO String
+    -- serve a folder, and return the URI that it's at
+    """
+    _associate(server.sDirs, path, "").__fmap__(name => "/dir/" + _parse.quote(name))
+
+
+__all__ = [
+    "httpComm",
+    "application",
+    "loadFile",
+    "loadDirectory",
+]

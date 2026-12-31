@@ -1,0 +1,68 @@
+"""
+Graphics.UI.Threepenny (the threepenny-gui package): user interfaces that a
+browser shows, written like any other: elements are values here, and handlers
+run here, so there's no JavaScript to write.
+
+    from prelude import *
+    import prelude.Graphics.UI.Threepenny as UI
+    from prelude.Graphics.UI.Threepenny.Core import (
+        defaultConfig, getBody, on, operator +>, set, startGUI, text, title,
+    )
+
+    @do
+    async def setup(window: UI.Window) -> UI.UI[Unit]:
+        await set(title, "Hello", window)
+        button = await (UI.button |> set$(text, "Click me!"))
+        await (getBody(window) +> [button])
+        return on(UI.click, button, _ => set(text, "I have been clicked!", button))
+
+    startGUI(defaultConfig, setup)      # at http://127.0.0.1:8023
+
+UI.button is an action that makes a new button, and set changes an attribute of
+one: it can go into a pipe, where Haskell has its operator #. Similarly, x +> [y, z]
+adds elements to x (Haskell's #+), and x |. "name" gives it a CSS class (#.). Each of
+them takes an action that makes an element, as well as an element, so Haskell's
+element button is just button here.
+
+For more than a few handlers, there are events and behaviors, from
+Reactive.Threepenny: behaviors are values that change, and sink keeps an attribute
+the same as one.
+
+    dollars = await stepper("0", UI.valueChange(dollar))
+    await sink(value, dollars.__fmap__(convert), euro)
+
+Each window that opens the page gets elements of its own, for as long as it's
+open. By default, only programs on this computer can connect. Be careful with
+opening it up to others: what it does, they can do.
+"""
+
+import prelude.Graphics.UI.Threepenny.Attributes as _Attributes
+import prelude.Graphics.UI.Threepenny.Canvas as _Canvas
+import prelude.Graphics.UI.Threepenny.Core as _Core
+import prelude.Graphics.UI.Threepenny.DragNDrop as _DragNDrop
+import prelude.Graphics.UI.Threepenny.Elements as _Elements
+import prelude.Graphics.UI.Threepenny.Events as _Events
+import prelude.Graphics.UI.Threepenny.JQuery as _JQuery
+import prelude.Graphics.UI.Threepenny.Timer as _Timer
+import prelude.Graphics.UI.Threepenny.Widgets as _Widgets
+from prelude.Graphics.UI.Threepenny.Attributes import *  # NOQA (re-exported)
+from prelude.Graphics.UI.Threepenny.Canvas import *  # NOQA (re-exported)
+from prelude.Graphics.UI.Threepenny.Core import *  # NOQA (re-exported)
+from prelude.Graphics.UI.Threepenny.DragNDrop import *  # NOQA (re-exported)
+from prelude.Graphics.UI.Threepenny.Elements import *  # NOQA (re-exported)
+from prelude.Graphics.UI.Threepenny.Events import *  # NOQA (re-exported)
+from prelude.Graphics.UI.Threepenny.JQuery import *  # NOQA (re-exported)
+from prelude.Graphics.UI.Threepenny.Timer import *  # NOQA (re-exported)
+from prelude.Graphics.UI.Threepenny.Widgets import *  # NOQA (re-exported)
+
+__all__ = [
+    *_Attributes.__all__,
+    *_Canvas.__all__,
+    *_Core.__all__,
+    *_DragNDrop.__all__,
+    *_Elements.__all__,
+    *_Events.__all__,
+    *_JQuery.__all__,
+    *_Timer.__all__,
+    *_Widgets.__all__,
+]

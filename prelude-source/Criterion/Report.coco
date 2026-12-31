@@ -12,13 +12,14 @@ import re as _re
 
 from prelude.base.classes import liftIO, pure
 from prelude.base.do_notation import do
-from prelude.base.io import IO, ioError, readFile, userError, writeFile
+from prelude.base.io import IO, ioError, userError
 from prelude.base.show import show
 from prelude.base.types import Just, Left, Right, Unit
 from prelude.Criterion.EmbeddedData import criterion_css, criterion_js, templates
 from prelude.Criterion.Monad import Criterion, getConfig
 from prelude.Criterion.Types import KDE, Report
 from prelude.Data.Aeson import encode
+from prelude.Data.Text.IO.Utf8 import readFile, writeFile
 from prelude.System.FilePath import isPathSeparator
 from prelude.Text.Mustache import compileTemplate, substitute
 

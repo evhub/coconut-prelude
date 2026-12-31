@@ -1,0 +1,24 @@
+"""
+Graphics.UI.Threepenny.SVG (the threepenny-gui package): drawings made from SVG
+elements.
+
+    import prelude.Graphics.UI.Threepenny.SVG as SVG
+    import prelude.Graphics.UI.Threepenny.SVG.Attributes as A
+    from prelude.Graphics.UI.Threepenny.Core import operator +>, \\set
+
+    circle = SVG.circle |> set$(A.cx, "100") |> set$(A.r, "40") |> set$(A.fill, "yellow")
+    drawing = (SVG.svg |> set$(A.width, "150")) +> [circle]
+
+An element and an attribute can have the same name (clipPath, filter, mask, ...),
+and then it's the element that this module has.
+"""
+
+import prelude.Graphics.UI.Threepenny.SVG.Attributes as _Attributes
+import prelude.Graphics.UI.Threepenny.SVG.Elements as _Elements
+from prelude.Graphics.UI.Threepenny.SVG.Attributes import *  # NOQA (re-exported)
+from prelude.Graphics.UI.Threepenny.SVG.Elements import *  # NOQA (re-exported)
+
+__all__ = [
+    *(name for name in _Attributes.__all__ if name not in _Elements.__all__),
+    *_Elements.__all__,
+]

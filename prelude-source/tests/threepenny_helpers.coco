@@ -1,0 +1,229 @@
+"""
+A page for the tests of Graphics.UI.Threepenny, without a browser: the code that
+a server sends for one is also Python, except for a few names, which makes it
+easy to run (and to see what a user interface does with it).
+"""
+
+import json as _json
+import re as _re
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just
+from prelude.Graphics.UI.Threepenny.Core import Config, guiApplication, UI, Window
+from prelude.Network.Wai.Handler.Warp import testWithApplication
+from prelude.Network.WebSockets import (
+    Connection, defaultConnectionOptions, receiveData, runClientWith, sendTextData,
+)
+from prelude.System.Timeout import timeout
+
+
+class Text(str):
+    def toString(self) -> Text = self
+
+
+class Fake:
+    """An element, or a list of them, as far as it's needed."""
+
+    def __init__(self, page: T.Any, tag: str) -> None:
+        self.page, self.tag = page, tag  # NOQA (a mutable element)
+        self.nodes: T.List[Fake] = []  # NOQA
+        self.parent: Fake? = None  # NOQA
+        self.attrs: T.Dict[str, str] = {}  # NOQA
+        self.props: T.Dict[str, T.Any] = {}  # NOQA
+        self.style: T.Dict[str, str] = {}  # NOQA
+        self.handlers: T.Dict[str, T.Any] = {}  # NOQA
+        self.own_text = ""  # NOQA
+
+    def text(self, s: str) -> None:
+        self.contents().detach()
+        self.own_text = s  # NOQA (a mutable element)
+
+    def html(self, s: str) -> None:
+        self.text(s)
+
+    def attr(self, name: str, x: str) -> None:
+        self.attrs[name] = x  # NOQA (a mutable element)
+
+    def prop(self, name: str, *x: T.Any) -> T.Any:
+        if x:
+            self.props[name] = x[0]  # NOQA (a mutable element)
+        return self.props.get(name)
+
+    def val(self, *x: str) -> Text:
+        if x:
+            self.props["value"] = x[0]  # NOQA (a mutable element)
+        return Text(self.props.get("value", ""))
+
+    def append(self, child: Fake) -> None:
+        child.detach()
+        child.parent = self  # NOQA (a mutable element)
+        self.nodes.append(child)
+
+    def detach(self) -> None:
+        if self.parent is not None:
+            self.parent.nodes[:] = [x for x in self.parent.nodes if x is not self]  # NOQA
+            self.parent = None  # NOQA (a mutable element)
+
+    def contents(self) -> T.Any = _Several(list(self.nodes))
+
+    def all(self) -> T.List[Fake] = [self] + [y for x in self.nodes for y in x.all()]
+
+    def shown(self) -> str = self.own_text + "".join(map(.shown(), self.nodes))
+
+    def find(self, tag: str) -> T.List[Fake] = [x for x in self.all() if x.tag == tag]
+
+    def fire(self, event: str, *args: T.Any) -> None:
+        """What a browser does when something happens to an element."""
+        self.handlers[event](*args)
+
+    def type_in(self, s: str) -> None:
+        self.val(s)
+        # (entry doesn't listen to all of these, and neither do others)
+        listened_to = [
+            name for name in ("focus", "input", "blur") if name in self.handlers
+        ]
+        consume(map((name => self.fire(name, [])), listened_to))
+
+
+class _Several:
+    def __init__(self, items: T.List[Fake]) -> None:
+        self.items = items  # NOQA (initialization)
+
+    def detach(self) -> None =
+        consume(map(.detach(), self.items)) |> const(None)
+
+
+class Page:
+    """
+    A page that's connected to a server: until(cond) does what that says until
+    cond is true, and sent is all of the code that it had to run.
+    """
+
+    def __init__(self, connection: Connection) -> None:
+        self.connection = connection  # NOQA (a mutable page)
+        self.pointers: T.Dict[str, T.Any] = {}  # NOQA
+        self.made = 0  # NOQA
+        self.sent: T.List[str] = []  # NOQA
+        self.head, self.body = Fake(self, "head"), Fake(self, "body")  # NOQA
+        self.title = ""  # NOQA
+        self.reload: bool? = None  # NOQA
+        self.names = {  # NOQA
+            "S": ident,
+            "document": self,
+            "connection": self,
+            "Haskell": self,
+            "true": True,
+            "false": False,
+            "null": None,
+        }
+
+    # What the code uses:
+
+    def createElement(self, tag: str) -> Fake = Fake(self, tag)
+
+    def createElementNS(self, _: str, tag: str) -> Fake = Fake(self, tag)
+
+    def getElementById(self, name: str) -> Fake? = (
+        [x for x in self.body.all() if x.attrs.get("id") == name] + [None]
+    )[0]
+
+    def getElementsByTagName(self, tag: str) -> T.List[Fake] = self.body.find(tag)
+
+    def getElementsByClassName(self, name: str) -> T.List[Fake] =
+        [x for x in self.body.all() if name in x.attrs.get("class", "").split()]
+
+    def setReloadOnDisconnect(self, x: bool) -> None:
+        self.reload = x  # NOQA (a mutable page)
+
+    def imposeStablePtr(self, x: T.Any, ptr: str) -> None:
+        self.pointers[ptr] = x  # NOQA (a mutable page)
+
+    def getStablePtr(self, x: T.Any) -> str:
+        if x is None:
+            raise TypeError("null has no properties")
+        known = [ptr for ptr, y in self.pointers.items() if y is x]
+        if known:
+            return known[0]
+        self.made += 1  # NOQA (a mutable page)
+        self.imposeStablePtr(x, f"js-{self.made}")
+        return f"js-{self.made}"
+
+    def deRefStablePtr(self, ptr: str) -> T.Any = self.pointers[ptr]
+
+    def freeStablePtr(self, ptr: str) -> None:
+        self.pointers.pop(ptr, None)
+
+    def \map(self, func: T.Any, xs: T.Any) -> T.List[T.Any] = [func(x) for x in xs]
+
+    def on(self, el: Fake, name: str, func: T.Any) -> None:
+        el.handlers[name] = func  # NOQA (a mutable element)
+
+    def newEvent(self, name: str, _: str) -> T.Any =
+        (*args) => self.send({"tag": "Event", "name": name, "arguments": list(args)})
+
+    # Talking to the server:
+
+    def send(self, msg: T.Any) -> None:
+        unIO(sendTextData(self.connection, _json.dumps(msg)))
+
+    def step(self) -> None:
+        msg = _json.loads(unIO(receiveData(str, self.connection)))
+        code = _re.sub(r";+", ";", str(msg.get("contents")).replace("$(", "S("))
+        self.sent.append(code)
+        if msg["tag"] == "RunEval":
+            exec(code.strip(";"), self.names)
+        elif msg["tag"] == "CallEval":
+            self.send(self.answer(code))
+
+    def answer(self, code: str) -> T.Any:
+        try:
+            return {"tag": "Result", "contents": eval(code, self.names)}
+        except Exception as exc:
+            return {"tag": "Exception", "contents": f"{type(exc).__name__}: {exc}"}
+
+    def until(self, cond: () -> T.Any) -> None:
+        waited = unIO(timeout(20_000_000, IO(() => self._until(cond))))
+        assert waited `isinstance` Just, f"waited for too long: {self.body.shown()!r}"
+
+    def _until(self, cond: () -> T.Any) -> None:
+        while not cond():
+            self.step()
+
+    def by_id(self, name: str) -> Fake:
+        found = self.getElementById(name)
+        assert found is not None
+        return found
+
+    def shows(self, name: str, text: str) -> None = self.until(
+        () => [x.shown() for x in self.body.all() if x.attrs.get("id") == name] == [text]
+    )
+
+
+# (pytest shows what's printed if a test fails)
+quiet = Config(jsLog=msg => IO(() => print(msg)))
+
+
+def with_page(
+    setup: Window -> UI[T.Any],
+    test: Page -> None,
+    config: Config = quiet,
+) -> None = with_server(setup, port => with_client(port, test), config)
+
+
+def with_server(
+    setup: Window -> UI[T.Any],
+    test: int -> None,
+    config: Config = quiet,
+) -> None =
+    unIO(
+        testWithApplication(guiApplication(config, setup), port => IO(() => test(port)))
+    )
+
+
+def with_client(port: int, test: Page -> None, headers: T.Any = ()) -> None = unIO(
+    runClientWith(
+        "127.0.0.1", port, "/websocket/", defaultConnectionOptions, headers,
+        connection => IO(() => test(Page(connection))),
+    )
+)

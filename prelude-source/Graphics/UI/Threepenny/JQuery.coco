@@ -1,0 +1,99 @@
+"""
+Graphics.UI.Threepenny.JQuery (the threepenny-gui package): animations, and
+other things that jQuery is good for.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Enum
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Foreign.JavaScript import ffi
+from prelude.Graphics.UI.Threepenny.Internal import (
+    domEvent, Element, ffiExport, runFunction, UI, unsafeFromJSON,
+)
+from prelude.Reactive.Threepenny import Event
+
+
+@deriving(Enum)
+union Easing:
+    """
+    data Easing = Swing | Linear
+    -- whether an animation starts and ends slowly
+    """
+    data Swing()
+    data Linear()
+    with:
+        @staticmethod
+        def __def__() -> Easing = Linear()
+
+
+def _fade_to(
+    opacity: int,
+    el: Element,
+    duration: int,
+    easing: Easing,
+    complete: IO[T.Any],
+) -> UI[Unit] = ffiExport(complete).__bind__(callback => runFunction(ffi(
+    "$(%1).animate({opacity: %2}, %3, %4, %5)",
+    el, opacity, duration, type(easing).__name__.lower(), callback,
+)))
+
+
+def fadeIn(
+    el: Element,
+    duration: int,
+    easing: Easing,
+    complete: IO[T.Any],
+) -> UI[Unit] =
+    """
+    fadeIn :: Element -> Int -> Easing -> IO () -> UI ()
+    -- make an element visible, in so many milliseconds, and then do complete
+    """
+    _fade_to(1, el, duration, easing, complete)
+
+
+def fadeOut(
+    el: Element,
+    duration: int,
+    easing: Easing,
+    complete: IO[T.Any],
+) -> UI[Unit] =
+    """
+    fadeOut :: Element -> Int -> Easing -> IO () -> UI ()
+    """
+    _fade_to(0, el, duration, easing, complete)
+
+
+def sendValue(el: Element) -> Event[str] =
+    """
+    sendValue :: Element -> Event String
+    -- what's in an input, when someone presses Enter there
+    """
+    domEvent("sendvalue", el).__fmap__(unsafeFromJSON$(str))
+
+
+def setFocus(el: Element) -> UI[Unit] =
+    """
+    setFocus :: Element -> UI ()
+    """
+    runFunction(ffi("$(%1).focus()", el))
+
+
+def scrollToBottom(el: Element) -> UI[Unit] =
+    """
+    scrollToBottom :: Element -> UI ()
+    """
+    runFunction(ffi("jquery_scrollToBottom(%1)", el))
+
+
+__all__ = [
+    "Easing",
+    "Swing",
+    "Linear",
+    "fadeIn",
+    "fadeOut",
+    "sendValue",
+    "setFocus",
+    "scrollToBottom",
+]

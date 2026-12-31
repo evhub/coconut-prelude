@@ -1,0 +1,325 @@
+"""
+Numeric.Backprop.Op: functions that know their gradients.
+
+An Op is a function of any number of arguments that gives a result, and a
+function from the gradient by that result to the gradients by the arguments:
+
+    from prelude.Numeric.Backprop.Op import op2, runOp
+    timesOp = op2((x, y) => (x * y, d => (d * y, d * x)))
+    runOp(timesOp, [3, 5])         # (15, [5, 3])
+"""
+
+import typing as T
+
+from prelude.base.num import log
+from prelude.base.types import error
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Setter import \set
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Coerce import coerce
+from prelude.Numeric.AD.Internal import ADNumber, Partials
+from prelude.Numeric.AD.Internal import _by_product, _by_quotient, _derivatives  # NOQA (private)
+from prelude.Numeric.Backprop.Class import add, elements, one, zero
+
+
+data Op[A](runOpWith: T.Any[] -> (A; (A -> T.Any$[]))):
+    """
+    newtype Op as a = Op {runOpWith :: Rec Identity as -> (a, a -> Rec Identity as)}
+    """
+
+
+def runOp[A](o: Op[A], xs: T.Any[]) -> (A; T.List[T.Any]) =
+    """
+    runOp :: Num a => Op as a -> Rec Identity as -> (a, Rec Identity as)
+    -- the result, and the gradients by the arguments
+    """
+    (y, list(gradient(one(y)))) where:
+        y, gradient = o.runOpWith(xs)
+
+
+def evalOp[A](o: Op[A], xs: T.Any[]) -> A =
+    """
+    evalOp :: Op as a -> Rec Identity as -> a
+    """
+    o.runOpWith(xs)[0]
+
+
+def gradOp(o: Op[T.Any], xs: T.Any[]) -> T.List[T.Any] =
+    """
+    gradOp :: Num a => Op as a -> Rec Identity as -> Rec Identity as
+    """
+    runOp(o, xs)[1]
+
+
+def gradOpWith[A](o: Op[A], xs: T.Any[], d: A) -> T.List[T.Any] =
+    """
+    gradOpWith :: Op as a -> Rec Identity as -> a -> Rec Identity as
+    -- given the gradient by the result
+    """
+    list(o.runOpWith(xs)[1](d))
+
+
+def op0[A](x: A) -> Op[A] =
+    """
+    op0 :: a -> Op '[] a
+    """
+    Op(_ => (x, _ => []))
+
+
+def opConst[A](x: A) -> Op[A] =
+    """
+    opConst :: a -> Op as a
+    -- the same result whatever the arguments are
+    """
+    Op(xs => (x, _ => map(zero, xs)))
+
+
+def _one_gradient(func: T.Any -> (T.Any; (T.Any -> T.Any)), xs: T.Any[]) -> T.Any =
+    (y, d => [gradient(d)]) where:
+        y, gradient = func(*xs)
+
+
+def op1[A, B](func: A -> (B; (B -> A))) -> Op[B] =
+    """
+    op1 :: (a -> (b, b -> a)) -> Op '[a] b
+    """
+    Op(_one_gradient$(func))
+
+
+def op2[A, B, C](func: (A, B) -> (C; (C -> (A; B)))) -> Op[C] =
+    """
+    op2 :: (a -> b -> (c, c -> (a, b))) -> Op '[a, b] c
+    """
+    Op(xs => func(*xs))
+
+
+def op3[A, B, C, D](func: (A, B, C) -> (D; (D -> (A; B; C)))) -> Op[D] =
+    """
+    op3 :: (a -> b -> c -> (d, d -> (a, b, c))) -> Op '[a, b, c] d
+    """
+    Op(xs => func(*xs))
+
+
+#: idOp :: Op '[a] a
+idOp: Op[T.Any] = op1(x => (x, ident))
+
+
+#: opTup :: Op as (Rec Identity as)
+#: -- all of the arguments
+opTup: Op[T.Any] = Op(xs => (tuple(xs), ident))
+
+
+def opIso[A, B](there: A -> B, back: B -> A) -> Op[B] =
+    """
+    opIso :: (a -> b) -> (b -> a) -> Op '[a] b
+    -- for a type that's another one in a different form
+    """
+    op1(x => (there(x), back))
+
+
+def opIso2[A, B, C](there: (A, B) -> C, back: C -> (A; B)) -> Op[C] =
+    """
+    opIso2 :: (a -> b -> c) -> (c -> (a, b)) -> Op '[a, b] c
+    """
+    op2((x, y) => (there(x, y), back))
+
+
+def opIso3[A, B, C, D](there: (A, B, C) -> D, back: D -> (A; B; C)) -> Op[D] =
+    """
+    opIso3 :: (a -> b -> c -> d) -> (d -> (a, b, c)) -> Op '[a, b, c] d
+    """
+    op3((x, y, z) => (there(x, y, z), back))
+
+
+def opIsoN[A](there: T.Any[] -> A, back: A -> T.Any$[]) -> Op[A] =
+    """
+    opIsoN :: (Rec Identity as -> b) -> (b -> Rec Identity as) -> Op as b
+    """
+    Op(xs => (there(xs), back))
+
+
+def opCoerce(there: T.Any, back: T.Any) -> Op[T.Any] =
+    """
+    opCoerce :: Coercible a b => Op '[a] b
+    -- opCoerce(Sum[int], int) is from an int to a Sum
+    """
+    opIso(coerce$(there), coerce$(back))
+
+
+def opLens(l: Lens) -> Op[T.Any] =
+    """
+    opLens :: Num a => Lens' a b -> Op '[a] b
+    """
+    op1(x => (view(l, x), d => \set(l, d, zero(x))))
+
+
+def noGrad1[A, B](func: A -> B) -> Op[B] =
+    """
+    noGrad1 :: (a -> b) -> Op '[a] b
+    -- a function whose gradient is an error, if it's needed
+    """
+    op1(x => (func(x), _ => error("Numeric.Backprop.Op.noGrad1: no gradient defined")))
+
+
+def noGrad[A](func: (...) -> A) -> Op[A] =
+    """
+    noGrad :: (Rec Identity as -> b) -> Op as b
+    """
+    Op(xs => (func(*xs), _ => error("Numeric.Backprop.Op.noGrad: no gradient defined")))
+
+
+def composeOp[A](inner: Op[T.Any][], outer: Op[A]) -> Op[A] =
+    """
+    composeOp :: Rec (Op as) bs -> Op bs c -> Op as c
+    -- an Op of what each of several others gives, all from the same arguments
+    """
+    Op(_composed$(inner, outer))
+
+
+def _composed(inner: Op[T.Any][], outer: Op[T.Any], xs: T.Any[]) -> T.Any = (
+    z,
+    d => _summed(xs, [gradient(dy) for gradient, dy in zip(gradients, final(d))]),
+) where:
+    ran = [o.runOpWith(xs) for o in inner]
+    gradients = [gradient for _, gradient in ran]
+    z, final = outer.runOpWith([y for y, _ in ran])
+
+
+def _summed(xs: T.Any[], gradients: T.Any$[]) -> T.List[T.Any] =
+    reduce((so_far, ds) => list(map(add, so_far, ds)), gradients, list(map(zero, xs)))
+
+
+def composeOp1[A](inner: Op[T.Any], outer: Op[A]) -> Op[A] =
+    """
+    composeOp1 :: Op as b -> Op '[b] c -> Op as c
+    """
+    composeOp([inner], outer)
+
+
+operator ~.
+
+
+def (outer: Op[T.Any]) ~. (inner: Op[T.Any]) -> Op[T.Any] =
+    """
+    (~.) :: Op '[b] c -> Op as b -> Op as c
+    -- composeOp1, with the outer one first
+    """
+    composeOp1(inner, outer)
+
+
+# Arithmetic:
+
+
+def fitted(x: T.Any, d: T.Any) -> T.Any =
+    """The gradient by x, from one that has a part for each time that x was used, as in 2 * vector."""
+    sum(elements(d)) if d `hasattr` "__iter__" and not (
+        x `hasattr` "__iter__" or d `isinstance` ADNumber
+    ) else d
+
+
+def opPartials(func: (...) -> T.Any, partials: Partials) -> Op[T.Any] =
+    """An Op from the derivatives by each argument, which are given the arguments and the result."""
+    Op(_with_partials$(func, partials))
+
+
+def _with_partials(func: (...) -> T.Any, partials: Partials, xs: T.Any[]) -> T.Any =
+    (y, d => [fitted(x, d * partial(*xs, y)) for x, partial in zip(xs, partials)]) where:
+        y = func(*xs)
+
+
+def _of_one(name: str) -> Op[T.Any] = opPartials(func, (derivative,)) where:
+    func, derivative = _derivatives[name]
+
+
+#: these are Haskell's (+.), (-.), (*.), (/.), and (**.) :: Op '[a, a] a
+addOp: Op[T.Any] = opPartials((+), (const(1), const(1)))
+subOp: Op[T.Any] = opPartials((-), (const(1), const(-1)))
+mulOp: Op[T.Any] = opPartials((*), _by_product)
+divOp: Op[T.Any] = opPartials((/), _by_quotient)
+powOp: Op[T.Any] = opPartials(
+    (**), ((x, y, _) => y * x ** (y - 1), (x, _, z) => z * log(x))
+)
+
+#: logBaseOp :: Floating a => Op '[a, a] a
+#: -- the base comes first
+logBaseOp: Op[T.Any] = opPartials(
+    (b, x) => log(x) / log(b),
+    ((b, _, y) => -y / (log(b) * b), (b, x, _) => 1 / (x * log(b))),
+)
+
+#: recipOp :: Fractional a => Op '[a] a
+recipOp: Op[T.Any] = opPartials((1/.), ((_, y) => -y * y,))
+
+#: the rest are all of the type Op '[a] a
+negateOp = _of_one("neg")
+absOp = _of_one("abs")
+signumOp = _of_one("signum")
+expOp = _of_one("exp")
+logOp = _of_one("log")
+sqrtOp = _of_one("sqrt")
+sinOp = _of_one("sin")
+cosOp = _of_one("cos")
+tanOp = _of_one("tan")
+asinOp = _of_one("asin")
+acosOp = _of_one("acos")
+atanOp = _of_one("atan")
+sinhOp = _of_one("sinh")
+coshOp = _of_one("cosh")
+tanhOp = _of_one("tanh")
+asinhOp = _of_one("asinh")
+acoshOp = _of_one("acosh")
+atanhOp = _of_one("atanh")
+
+
+__all__ = [
+    (~.).__name__,
+    "Op",
+    "runOp",
+    "evalOp",
+    "gradOp",
+    "gradOpWith",
+    "op0",
+    "opConst",
+    "op1",
+    "op2",
+    "op3",
+    "idOp",
+    "opTup",
+    "opIso",
+    "opIso2",
+    "opIso3",
+    "opIsoN",
+    "opCoerce",
+    "opLens",
+    "noGrad1",
+    "noGrad",
+    "composeOp",
+    "composeOp1",
+    "fitted",
+    "opPartials",
+    "addOp",
+    "subOp",
+    "mulOp",
+    "divOp",
+    "powOp",
+    "logBaseOp",
+    "recipOp",
+    "negateOp",
+    "absOp",
+    "signumOp",
+    "expOp",
+    "logOp",
+    "sqrtOp",
+    "sinOp",
+    "cosOp",
+    "tanOp",
+    "asinOp",
+    "acosOp",
+    "atanOp",
+    "sinhOp",
+    "coshOp",
+    "tanhOp",
+    "asinhOp",
+    "acoshOp",
+    "atanhOp",
+]

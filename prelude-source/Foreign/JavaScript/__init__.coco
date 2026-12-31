@@ -1,0 +1,236 @@
+"""
+Foreign.JavaScript (the threepenny-gui package): running JavaScript in the
+browser that's looking at a page from here, and running functions from here
+when something happens there.
+
+    @do
+    async def hello(window: Window) -> IO[Unit]:
+        await runFunction(window, ffi("document.title = %1", "Hello"))
+        agent = await callFunction(window, str, ffi("navigator.userAgent"))
+        handler = await exportHandler(window, putStrLn, str)
+        return runFunction(window, ffi(
+            "$(document).on('keydown', function (e) { %1(e.key); })", handler
+        ))
+
+    serve(defaultConfig, hello)     # at http://127.0.0.1:8023
+
+In Haskell, types say what a result is, and what a handler's arguments are.
+Here they're arguments themselves, of callFunction and exportHandler.
+
+Graphics.UI.Threepenny makes user interfaces with this.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Foreign.JavaScript.CallBuffer import (
+    bufferRunEval, flushCallBuffer, getCallBufferMode, setCallBufferMode,
+)
+from prelude.Foreign.JavaScript.EventLoop import eventLoop
+from prelude.Foreign.JavaScript.Marshal import (
+    convertArguments,
+    ffi,
+    handle,
+    JSFunction,
+    marshal,
+    newHandler,
+    newJSObjectFromCoupon,
+    render,
+    toCode,
+    wrapCode,
+)
+from prelude.Foreign.JavaScript.Server import (
+    application as _application, httpComm, loadDirectory, loadFile,
+)
+from prelude.Foreign.JavaScript.Types import (
+    BufferRun,
+    CallBufferMode,
+    Config,
+    ConfigSSL,
+    defaultConfig,
+    FlushOften,
+    FlushPeriodically,
+    JavaScriptException,
+    JSObject,
+    MimeType,
+    NoBuffering,
+    Server,
+    URI,
+    Window,
+    WindowClosed,
+)
+from prelude.Foreign.RemotePtr import addReachable, newCoupon, RemotePtr
+from prelude.Network.Wai import Application
+from prelude.typevars import TypeForm
+
+
+def serve(config: Config, initialize: Window -> IO[T.Any]) -> IO[T.Any] =
+    """
+    serve :: Config -> (Window -> IO ()) -> IO ()
+    -- run a server, which does initialize for each window that opens its page
+    """
+    httpComm(config, eventLoop(_initialize$(config, initialize)))
+
+
+def application(config: Config, initialize: Window -> IO[T.Any]) -> IO[Application] =
+    """
+    What serve serves, as an Application of Network.Wai, to put it into a
+    server of your own.
+    """
+    _application(config, eventLoop(_initialize$(config, initialize)))
+
+
+@do
+async def _initialize(
+    config: Config,
+    initialize: Window -> IO[T.Any],
+    window: Window,
+) -> IO[Unit]:
+    await setCallBufferMode(window, config.jsCallBufferMode)
+    await runFunction(
+        window,
+        ffi("connection.setReloadOnDisconnect(%1)", config.jsWindowReloadOnDisconnect),
+    )
+    await flushCallBuffer(window)
+    await initialize(window)
+    return flushCallBuffer(window)
+
+
+def getServer(window: Window) -> Server =
+    """
+    getServer :: Window -> Server
+    """
+    window.getServer
+
+
+def getCookies(window: Window) -> T.Any[] =
+    """
+    getCookies :: Window -> [Cookie]
+    -- the names and values that the page was asked for with
+    """
+    window.getCookies
+
+
+def root(window: Window) -> RemotePtr[Unit] =
+    """
+    root :: Window -> RemotePtr ()
+    -- what's reachable from this lasts as long as the window
+    """
+    window.root
+
+
+def runFunction(window: Window, func: JSFunction) -> IO[Unit] =
+    """
+    runFunction :: Window -> JSFunction () -> IO ()
+    -- without waiting for it. An exception closes the window's connection
+    """
+    IO(() => toCode(func)).__bind__(bufferRunEval$(window))
+
+
+@do
+async def callFunction[A](window: Window, tp: TypeForm[A], func: JSFunction) -> IO[A]:
+    """
+    callFunction :: Window -> JSFunction a -> IO a
+    -- wait for the result, which is of type tp. It throws a
+    --  JavaScriptException if there's one there
+    """
+    await flushCallBuffer(window)
+    code = await IO(() => toCode(func))
+    value = await window.callEval(wrapCode(tp, code))
+    return marshal(tp, window, value)
+
+
+@do
+async def unsafeCreateJSObject(window: Window, func: JSFunction) -> IO[JSObject]:
+    """
+    unsafeCreateJSObject :: Window -> JSFunction NewJSObject -> IO JSObject
+    -- the object that func gives, without waiting for it. It has to be one
+    --  that nothing here points to yet
+    """
+    coupon = await newCoupon(window.wJSObjects)
+    await runFunction(window, func._replace(
+        macro=f"Haskell.imposeStablePtr({func.macro},{render(coupon)})"
+    ))
+    return newJSObjectFromCoupon(window, coupon)
+
+
+@do
+async def exportHandler(window: Window, handler: T.Any, *types: T.Any) -> IO[JSObject]:
+    """
+    exportHandler :: IsHandler a => Window -> a -> IO JSObject
+    -- a JavaScript function that runs handler here, whose arguments are of
+    --  the types that are given. (It can also just be an action, if there
+    --  aren't any.) It's there for as long as something uses the object
+    """
+    pointer = await newHandler(window, args => (
+        handle(handler, types, window, args).__bind__(_ => flushCallBuffer(window))
+    ))
+    exported = await unsafeCreateJSObject(
+        window, ffi("Haskell.newEvent(%1,%2)", pointer, convertArguments(types))
+    )
+    await addReachable(exported, pointer)
+    return IO.__pure__(exported)
+
+
+def onDisconnect(window: Window, action: IO[T.Any]) -> IO[Unit] =
+    """
+    onDisconnect :: Window -> IO () -> IO ()
+    -- what to do when the window is closed (one thing: this replaces what was there before)
+    """
+    window.onDisconnect(action)
+
+
+def debug(window: Window, msg: str) -> IO[Unit] =
+    """
+    debug :: Window -> String -> IO ()
+    -- put a message into the browser's console, if Haskell.log.enable(true) was called there
+    """
+    window.debug(msg)
+
+
+def timestamp(window: Window) -> IO[Unit] =
+    """
+    timestamp :: Window -> IO ()
+    -- put the time, and how long it's been since the last one, there
+    """
+    window.timestamp
+
+
+__all__ = [
+    "serve",
+    "application",
+    "defaultConfig",
+    "Config",
+    "ConfigSSL",
+    "Server",
+    "MimeType",
+    "URI",
+    "loadFile",
+    "loadDirectory",
+    "Window",
+    "getServer",
+    "getCookies",
+    "root",
+    "JSFunction",
+    "JSObject",
+    "JavaScriptException",
+    "WindowClosed",
+    "ffi",
+    "runFunction",
+    "callFunction",
+    "unsafeCreateJSObject",
+    "CallBufferMode",
+    "NoBuffering",
+    "BufferRun",
+    "FlushOften",
+    "FlushPeriodically",
+    "setCallBufferMode",
+    "getCallBufferMode",
+    "flushCallBuffer",
+    "exportHandler",
+    "onDisconnect",
+    "debug",
+    "timestamp",
+]

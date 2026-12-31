@@ -1,0 +1,696 @@
+"""Tests for Graphics.UI.Threepenny, Foreign.JavaScript, Foreign.RemotePtr, and Reactive.Threepenny."""
+
+import gc
+import json
+import typing as T
+import urllib.error
+import urllib.request
+
+import prelude.Graphics.UI.Threepenny as UI
+import prelude.Graphics.UI.Threepenny.SVG as SVG
+import prelude.Graphics.UI.Threepenny.SVG.Attributes as A
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Right, Unit, nothing
+from prelude.Control.Concurrent.MVar import isEmptyMVar, newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Monad.Catch import catch
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef
+from prelude.examples import people
+from prelude.Foreign.JavaScript import ffi, JavaScriptException
+from prelude.Foreign.JavaScript.Marshal import convertArguments, toCode, wrapCode
+from prelude.Foreign.JavaScript.Resources import jsDriverCode
+from prelude.Foreign.RemotePtr import (
+    addFinalizer,
+    addReachable,
+    clearReachable,
+    destroy,
+    \lookup,
+    newCoupon,
+    newRemotePtr,
+    newVendor,
+    withRemotePtr,
+)
+from prelude.Graphics.UI.Threepenny.Core import (
+    accumB,
+    accumE,
+    apply,
+    Behavior,
+    callFunction,
+    concatenate,
+    currentValue,
+    disconnect,
+    Event,
+    ffiExport,
+    filterApply,
+    filterE,
+    filterJust,
+    getBody,
+    getElementById,
+    getElementsByClassName,
+    getElementsByTagName,
+    grid,
+    laterB,
+    laterE,
+    liftIO,
+    liftIOLater,
+    loadDirectory,
+    loadFile,
+    mapAccum,
+    never,
+    newEvent,
+    on,
+    onChange,
+    onEvent,
+    operator +>,
+    operator <@,
+    operator <@>,
+    operator |.,
+    register,
+    runFunction,
+    \set,
+    sink,
+    \split,
+    stepper,
+    string,
+    style,
+    text,
+    tidings,
+    title,
+    unions,
+    unionWith,
+    value,
+    whenE,
+    Window,
+)
+from prelude.Network.WebSockets import HandshakeException
+from prelude.tests.helpers import raised
+from prelude.tests.threepenny_helpers import (
+    Fake,
+    Page,
+    quiet,
+    with_client,
+    with_page,
+    with_server,
+)
+
+
+# Events and behaviors:
+
+
+def _watched(event: Event[T.Any]) -> T.List[T.Any]:
+    """A list that everything that happens is added to."""
+    seen: T.List[T.Any] = []
+    unIO(register(event, x => IO(() => seen.append(x))))
+    return seen
+
+
+def _event() -> (Event[T.Any]; T.Any -> None):
+    event, fire = unIO(newEvent)
+    return event, x => unIO(fire(x))
+
+
+def test_events() -> None:
+    event, fire = _event()
+    all_of_them = [
+        _watched(event.__fmap__((.*2))),
+        _watched(filterE((.>1), event)),
+        _watched(unionWith((+), event, event.__fmap__((.*10)))),
+        _watched(unionWith((+), filterE((.>2), event), event.__fmap__((.*10)))),
+        _watched(unions([event, never, filterE((.>1), event), event.__fmap__(str)])),
+        _watched(filterJust(event.__fmap__(x => Just(x) if x != 2 else nothing))),
+        _watched(laterE(() => event)),
+    ]
+    consume(map(fire, [1, 2, 3]))
+    assert all_of_them == [
+        [2, 4, 6],
+        [2, 3],
+        [11, 22, 33],
+        [10, 20, 33],
+        [[1, "1"], [2, 2, "2"], [3, 3, "3"]],
+        [1, 3],
+        [1, 2, 3],
+    ]
+
+
+def test_unregistering() -> None:
+    event, fire = _event()
+    seen: T.List[int] = []
+    stop = unIO(register(event, x => IO(() => seen.append(x))))
+    fire(1)
+    unIO(stop)
+    fire(2)
+    assert seen == [1]
+
+
+def test_behaviors_change_after_events() -> None:
+    event, fire = _event()
+    total = unIO(accumB(0, event.__fmap__(x => (.+x))))
+    before = _watched(total <@ event)
+    both = _watched(total.__fmap__(x => (y => (x, y))) <@> event)
+    # (a watcher that was added before the behavior was made, too)
+    changes: T.List[int] = []
+    unIO(onChange(total, x => IO(() => changes.append(x))))
+    consume(map(fire, [1, 2, 3]))
+    assert before == [0, 1, 3]
+    assert both == [(0, 1), (1, 2), (3, 3)]
+    assert changes == [1, 3, 6]
+    assert unIO(currentValue(total)) == 6
+    added = total.__fmap__(x => (y => x - y)).__ap__(Behavior.__pure__(1))
+    assert unIO(currentValue(added)) == 5
+
+
+def test_each_event_once() -> None:
+    event, fire = _event()
+    calls: T.List[int] = []
+    doubled = event.__fmap__(x => (calls.append(x), x * 2)[1])
+    seen = _watched(unionWith((+), doubled, doubled))
+    also = _watched(doubled)
+    fire(1)
+    assert (seen, also, calls) == ([4], [2], [1])
+
+
+def test_accumulating() -> None:
+    event, fire = _event()
+    sums = _watched(unIO(accumE(1, event.__fmap__(x => (.*x)))))
+    outputs, state = unIO(mapAccum(0, event.__fmap__(x => (n => (f"{n}:{x}", n + 1)))))
+    labels = _watched(outputs)
+    consume(map(fire, [2, 3]))
+    assert (sums, labels, unIO(currentValue(state))) == ([2, 6], ["0:2", "1:3"], 2)
+    assert concatenate([(.+1), (.*2)])(5) == 11
+
+
+def test_filters() -> None:
+    event, fire = _event()
+    switch, turn = _event()
+    is_on: Behavior[bool] = unIO(stepper(False, switch))
+    limit = unIO(stepper(2, event))
+    seen = [
+        _watched(whenE(is_on, event)),
+        _watched(filterApply(limit.__fmap__(n => (x => x > n)), event)),
+        _watched(apply(limit.__fmap__(n => (.-n)), event)),
+    ]
+    fire(5)
+    turn(True)
+    fire(4)
+    turn(False)
+    fire(6)
+    assert seen == [[4], [5, 6], [3, -1, 2]]
+
+
+def test_split() -> None:
+    event, fire = _event()
+    lefts, rights = split(event)
+    seen = [_watched(lefts), _watched(rights)]
+    consume(map(fire, [Left(1), Right("a"), Left(2)]))
+    assert seen == [[1, 2], ["a"]]
+
+
+def test_recursion() -> None:
+    # (from the package's own test_recursion1)
+    event, fire = _event()
+    doubled: Event[int] = apply(laterB(() => counter).__fmap__(n => (_ => n)), event)
+    seen = _watched(doubled)
+    counter: Behavior[int] = unIO(accumB(0, doubled.__fmap__(_ => (.+1))))
+    consume(map(fire, [()] * 3))
+    assert seen == [0, 1, 2]
+
+
+def test_tidings() -> None:
+    event, fire = _event()
+    other, fire_other = _event()
+    pair = tidings(Behavior.__pure__(1), event).__fmap__(x => (y => (x, y))).__ap__(
+        tidings(Behavior.__pure__("a"), other)
+    )
+    seen = _watched(pair.rumors)
+    fire(2)
+    fire_other("b")
+    assert seen == [(2, "a"), (1, "b")]
+    assert unIO(currentValue(pair.facts)) == (1, "a")
+
+
+# Pointers:
+
+
+def test_remote_ptrs() -> None:
+    vendor = unIO(newVendor)
+    gone: T.List[str] = []
+    coupon, other = unIO(newCoupon(vendor)), unIO(newCoupon(vendor))
+    assert coupon != other
+    ptrs = [unIO(newRemotePtr(c, c * 2, vendor)) for c in (coupon, other)]
+    unIO(addFinalizer(ptrs[1], IO(() => gone.append("other"))))
+    assert unIO(\lookup(coupon, vendor)) == Just(ptrs[0])
+    assert unIO(withRemotePtr(ptrs[0], (c, x) => IO.__pure__((c, x)))) == (
+        coupon,
+        coupon * 2,
+    )
+    # It's there for as long as something that it's reachable from is:
+    unIO(addReachable(ptrs[0], ptrs.pop()))
+    gc.collect()
+    assert not gone and unIO(\lookup(other, vendor)) `isinstance` Just
+    unIO(clearReachable(ptrs[0]))
+    gc.collect()
+    assert gone == ["other"] and unIO(\lookup(other, vendor)) == nothing
+    unIO(destroy(ptrs[0]))
+    assert unIO(\lookup(coupon, vendor)) == nothing
+
+
+# Code:
+
+
+def test_ffi() -> None:
+    assert toCode(ffi("$(%1).prop('checked', %2) %% %1", "#a\"</b>", True)) == (
+        "$(\"#a\\\"</b>\").prop('checked', true) % \"#a\\\"</b>\""
+    )
+    assert toCode(ffi("f(%1,%2,%3)", 1.5, [1, "é"], None)) == 'f(1.5,[1,"é"],null)'
+    # What's in an argument isn't replaced:
+    assert toCode(ffi("f(%1,%2)", "%2", "x")) == 'f("%2","x")'
+    assert raised(() => toCode(ffi("f(%1,%2)", 1))) `isinstance` ValueError
+
+
+def test_code_for_types() -> None:
+    assert wrapCode(str, "x") == "(x).toString()"
+    assert wrapCode(UI.JSObject, "x") == "Haskell.getStablePtr(x)"
+    assert wrapCode(type UI.JSObject[], "x") == "Haskell.map(Haskell.getStablePtr, x)"
+    assert wrapCode(int, "x") == wrapCode(type int[], "x") == "x"
+    assert convertArguments([int, str]) == "[arguments[0],(arguments[1]).toString()]"
+    assert convertArguments([]) == "[]"
+
+
+def test_colors() -> None:
+    assert UI.rgbString(UI.RGB(255, 10, 0)) == "#FF0A00"
+    assert UI.rgbString(UI.RGBA(1, 2, 3, 0.5)) == "rgba(1,2,3,0.5)"
+
+
+# Windows:
+
+
+@do
+async def _counter(window: Window) -> UI.UI[Unit]:
+    button = await (UI.button |> set$(text, "Click me!") |> set$(UI.id_, "button"))
+    \count = await accumB(0, UI.click(button).__fmap__(_ => (.+1)))
+    shown = await (UI.span |> set$(UI.id_, "count") |> sink$(text, count.__fmap__(str)))
+    await set(title, "Counter", window)
+    return (getBody(window) +> [UI.div |. "row big" +> [button, shown]]).__fmap__(
+        const(())
+    )
+
+
+def test_counter() -> None:
+    def clicks(page: Page) -> None:
+        page.shows("count", "0")
+        assert page.title == "Counter" and page.reload
+        page.by_id("button").fire("click", [])
+        page.shows("count", "1")
+        page.by_id("button").fire("click", [])
+        page.by_id("button").fire("click", [])
+        page.shows("count", "3")
+        assert page.body.nodes[0].attrs == {"class": "row big"}
+        assert page.body.shown() == "Click me!3"
+
+    # Each window has its own:
+    with_server(
+        _counter,
+        port => (with_client(port, clicks), with_client(port, clicks)) |> const(None),
+    )
+
+
+def test_inputs_that_follow_each_other() -> None:
+    def convert(func: float -> float) -> str -> str =
+        s => f"{func(float(s)):.2f}" if s.replace(".", "", 1).isdigit() else "-"
+
+    @do
+    async def converter(window: Window) -> UI.UI[Unit]:
+        dollar = await (UI.input |> set$(UI.id_, "dollar"))
+        euro = await (UI.input |> set$(UI.id_, "euro"))
+        euros = await stepper("0", UI.valueChange(euro))
+        dollars = await stepper("0", UI.valueChange(dollar))
+        await sink(value, dollars.__fmap__(convert((.*0.7))), euro)
+        await sink(value, euros.__fmap__(convert((./0.7))), dollar)
+        return (getBody(window) +> [grid([[string("$"), dollar], [string("€"), euro]])]).__fmap__(
+            const(())
+        )
+
+    def types(page: Page) -> None:
+        def value_of(name: str) -> str = page.by_id(name).val()
+        page.until(
+            () => page.getElementById("euro") is not None and value_of(
+                "dollar"
+            ) == "0.00"
+        )
+        page.by_id("dollar").type_in("10")
+        page.until(() => value_of("euro") == "7.00")
+        page.by_id("euro").type_in("x")
+        page.until(() => value_of("dollar") == "-")
+        assert page.body.shown() == "$€"
+
+    with_page(converter, types)
+
+
+def test_people() -> None:
+    def uses(page: Page) -> None:
+        def names() -> T.List[str] = [x.shown() for x in page.body.find("option")]
+
+        def button(name: str) -> Fake = [
+            x for x in page.body.find("button") if x.shown() == name
+        ][0]
+
+        page.until(() => page.body.nodes and page.body.find("select"))
+        search, first, last = page.body.find("input")
+        box, = page.body.find("select")
+        page.until(() => first.prop("disabled") and box.prop("selectedIndex") == -1)
+        button("Create").fire("click", [])
+        page.until(() => names() == ["Example, Emil"] and first.val() == "Emil")
+        page.until(
+            () => box.prop("selectedIndex") == 0 and first.prop("disabled") is False
+        )
+        last.type_in("Noether")
+        page.until(() => names() == ["Noether, Emil"])
+        first.type_in("Emmy")
+        page.until(() => names() == ["Noether, Emmy"])
+        button("Create").fire("click", [])
+        page.until(
+            () => names() == ["Example, Emil", "Noether, Emmy"] and first.val() == "Emil"
+        )
+        search.type_in("no")
+        page.until(() => names() == ["Noether, Emmy"] and first.prop("disabled"))
+        search.type_in("")
+        page.until(() => names() == ["Example, Emil", "Noether, Emmy"])
+        box.prop("selectedIndex", 1)
+        box.fire("change", [])
+        page.until(() => first.val() == "Emmy" and last.val() == "Noether")
+        button("Delete").fire("click", [])
+        page.until(() => names() == ["Example, Emil"] and first.prop("disabled"))
+
+    with_page(people.setup, uses)
+
+
+def test_finding_and_changing_elements() -> None:
+    @do
+    async def setup(window: Window) -> UI.UI[Unit]:
+        items = [await (UI.li |. "item" +> [string(s)]) for s in "abc"]
+        many = await (UI.ul |> set$(UI.id_, "list") |> set$(style, [("color", "red")]))
+        await (getBody(window) +> [many +> items])
+        found = await getElementsByClassName(window, "item")
+        same = await getElementById(window, "list")
+        missing = await getElementById(window, "nope")
+        await UI.delete(found[1])
+        tags = await getElementsByTagName(window, "li")
+        await (many |> set$(UI.children, [tags[1], tags[0]]))
+        facts = [
+            found == items,
+            same.__fmap__((.==many)) == Just(True),
+            missing == nothing,
+            len(tags),
+        ]
+        await (
+            getBody(window)
+            +> [UI.p |> set$(UI.id_, "facts") |> set$(text, json.dumps(facts))]
+        )
+        return liftIOLater(UI.runUI(window, set(title, "done", window)))
+
+    def looks(page: Page) -> None:
+        page.shows("facts", "[true, true, true, 2]")
+        page.until(() => page.title == "done")
+        assert page.by_id("list").shown() == "ca" and page.by_id("list").style == {
+            "color": "red"
+        }
+
+    with_page(setup, looks)
+
+
+def test_javascript_errors() -> None:
+    @do
+    async def setup(window: Window) -> UI.UI[Unit]:
+        def told(exc: JavaScriptException) -> UI.UI[str] = UI.UI.__pure__(str(exc))
+        message = await catch(callFunction(int, ffi("missing(%1)", 1)), told)
+        two = await callFunction(int, ffi("%1 + 1", 1))
+        await callFunction(Unit, ffi("1"))
+        listed = await callFunction(type int[], ffi("[1, 2]"))
+        return set(title, f"{message} {two} {listed}", window).__fmap__(const(()))
+
+    def looks(page: Page) -> None = page.until(() => page.title == (
+        "JavaScript error: NameError: name 'missing' is not defined 2 [1, 2]"
+    ))
+
+    with_page(setup, looks)
+
+
+def test_exported_functions() -> None:
+    @do
+    async def setup(window: Window) -> UI.UI[Unit]:
+        func = await ffiExport(
+            (x, y) => UI.runUI(window, set(title, f"{x!r} {y!r}", window)), int, str
+        )
+        action = await ffiExport(UI.runUI(window, set(title, "nothing", window)))
+        return runFunction(
+            ffi("connection.names.update({'f': %1, 'g': %2})", func, action)
+        )
+
+    def calls(page: Page) -> None:
+        page.until(() => "f" in page.names)
+        page.names["f"](3, "x")
+        page.until(() => page.title == "3 'x'")
+        page.names["g"]()
+        page.until(() => page.title == "nothing")
+
+    with_page(setup, calls)
+
+
+def test_what_is_not_used_is_let_go_of() -> None:
+    @do
+    async def setup(window: Window) -> UI.UI[Unit]:
+        button = await (UI.button |> set$(UI.id_, "more"))
+        many = await (UI.div |> set$(UI.id_, "many"))
+        await on(UI.click, button, _ => (
+            set(UI.children, [], many) +> [UI.p +> [string("one")], string("two")]
+        ))
+        return (getBody(window) +> [button, many]).__fmap__(const(()))
+
+    def clicks(page: Page) -> None:
+        def freed() -> int =
+            gc.collect()
+            sum("freeStablePtr" in code for code in page.sent)
+
+        page.until(() => page.getElementById("many") is not None)
+        page.by_id("more").fire("click", [])
+        page.shows("many", "onetwo")
+        known = len(page.pointers)
+        page.by_id("more").fire("click", [])
+        page.until(() => freed() > 0)
+        page.until(() => (gc.collect(), len(page.pointers) == known)[1])
+        assert page.by_id("many").shown() == "onetwo"
+
+    with_page(setup, clicks)
+
+
+def test_disconnecting() -> None:
+    gone = unIO(newEmptyMVar)
+
+    @do
+    async def setup(window: Window) -> UI.UI[Unit]:
+        timer = await (UI.timer |> set$(UI.interval, 1))
+        \count = await accumB(0, UI.tick(timer).__fmap__(_ => (.+1)))
+        await (
+            getBody(window)
+            +> [UI.p |> set$(UI.id_, "ticks") |> sink$(text, count.__fmap__(str))]
+        )
+        # (that there's something to send still doesn't keep the second from being done)
+        await on(disconnect, window, _ => set(title, "bye", window))
+        await on(disconnect, window, _ => liftIO(putMVar(gone, "bye")))
+        return UI.start(timer)
+
+    with_page(setup, page => page.until(
+        () => page.getElementById("ticks") is not None and int(
+            page.by_id("ticks").shown()
+        ) > 3
+    ))
+    assert unIO(takeMVar(gone)) == "bye"
+
+
+def test_stopping_handlers() -> None:
+    @do
+    async def setup(window: Window) -> UI.UI[Unit]:
+        button = await (UI.button |> set$(UI.id_, "b"))
+        seen: IORef[int] = await liftIO(newIORef(0))
+        stop = await onEvent(UI.click(button), _ => liftIO(modifyIORef(seen, (.+1))))
+        await on(UI.keydown, button, _ => stop)
+        await on(UI.mousemove, button, at => liftIO(readIORef(seen)).__bind__(
+            n => set(title, f"{n} {UI.roundCoordinates(at)}", window)
+        ))
+        return (getBody(window) +> [button]).__fmap__(const(()))
+
+    def clicks(page: Page) -> None:
+        page.until(() => page.getElementById("b") is not None)
+        button = page.by_id("b")
+        page.until(() => len(button.handlers) == 3)
+        button.fire("click", [])
+        button.fire("keydown", 65)
+        button.fire("click", [])
+        button.fire("mousemove", [1.2, 3])
+        page.until(() => page.title == "1 (1, 3)")
+
+    with_page(setup, clicks)
+
+
+def test_dragging_and_values() -> None:
+    @do
+    async def setup(window: Window) -> UI.UI[Unit]:
+        card = await (UI.div |> set$(UI.draggable, True) |> set$(UI.dragData, "it's"))
+        pile = await (UI.div |> set$(UI.id_, "pile") |> set$(UI.droppable, True))
+        box = await (UI.input |> set$(UI.type_, "checkbox") |> set$(UI.checked, True))
+        checked = await UI.get(UI.checked, box)
+        chosen = await UI.get(UI.selection, box)
+        await on(UI.drop, pile, data => set(title, f"{data} {checked} {chosen}", window))
+        await on(UI.checkedChange, box, b => set(title, str(b), window))
+        return (getBody(window) +> [card, pile, box]).__fmap__(const(()))
+
+    def drags(page: Page) -> None:
+        page.until(() => len(page.body.nodes) == 3 and page.body.nodes[2].handlers)
+        card, pile, box = page.body.nodes
+        assert card.attrs == {
+            "draggable": "true",
+            "ondragstart": "event.dataTransfer.setData('dragData', \"it's\")",
+        }
+        assert pile.attrs["ondrop"] == "event.preventDefault()"
+        pile.fire("drop", ["it's"])
+        page.until(() => page.title == "it's True Nothing()")
+        box.prop("checked", False)
+        box.fire("change", [])
+        page.until(() => page.title == "False")
+
+    with_page(setup, drags)
+
+
+def test_svg() -> None:
+    @do
+    async def setup(window: Window) -> UI.UI[Unit]:
+        circle = (
+            SVG.circle
+            |> set$(A.cx, "100")
+            |> set$(A.pathLength, 2.5)
+        )
+        svg = (
+            SVG.svg
+            |> set$(A.width, "150")
+            |> set$(A.stroke_width, "4")
+        )
+        return (getBody(window) +> [svg +> [circle]]).__fmap__(const(()))
+
+    def looks(page: Page) -> None:
+        page.until(() => page.body.find("circle"))
+        svg, = page.body.nodes
+        assert (svg.tag, svg.attrs) == ("svg", {"width": "150", "stroke-width": "4"})
+        assert svg.nodes[0].attrs == {"cx": "100", "pathLength": "2.5"}
+
+    with_page(setup, looks)
+
+
+# The server:
+
+
+def _get(url: str) -> (str; str):
+    with urllib.request.urlopen(url, timeout=20) as answer:
+        return answer.headers["Content-Type"], answer.read().decode("utf-8")
+
+
+def _status(url: str) -> int:
+    try:
+        with urllib.request.urlopen(url, timeout=20) as answer:
+            return answer.status
+    except urllib.error.HTTPError as exc:
+        exc.close()
+        return exc.code
+
+
+def test_files(tmp_path) -> None:
+    (tmp_path / "static").mkdir()
+    (tmp_path / "static" / "own.html").write_text("<p>My own page", encoding="utf-8")
+    (tmp_path / "a b.txt").write_text("hé", encoding="utf-8")
+
+    @do
+    async def setup(window: Window) -> UI.UI[Unit]:
+        file = await loadFile("text/plain; charset=utf-8", str(tmp_path / "a b.txt"))
+        folder = await loadDirectory(str(tmp_path / "static"))
+        return set(title, f"{file} {folder}", window).__fmap__(const(()))
+
+    def looks(port: int) -> None:
+        base = f"http://127.0.0.1:{port}"
+
+        def finds(page: Page) -> None:
+            page.until(() => page.title)
+            file, folder = page.title.split(" ")
+            assert _get(base + file) == ("text/plain; charset=utf-8", "hé")
+            assert _get(f"{base}{folder}/own.html")[1] == "<p>My own page"
+            assert _status(f"{base}{folder}/../a%20b.txt") in (403, 404)
+
+        with_client(port, finds)
+        assert _get(base)[1] == "<p>My own page"
+        assert _get(base + "/static/own.html")[1] == "<p>My own page"
+        assert _get(base + "/haskell.js") == (
+            "application/javascript; charset=utf-8", jsDriverCode
+        )
+        assert _status(base + "/nope") == _status(base + "/file/nope") == 404
+
+    with_server(setup, looks, quiet._replace(
+        jsStatic=Just(str(tmp_path / "static")), jsCustomHTML=Just("own.html")
+    ))
+    with_server(setup, port => _check_default_page(port))
+
+
+def _check_default_page(port: int) -> None:
+    kind, page = _get(f"http://127.0.0.1:{port}/")
+    assert kind == "text/html; charset=utf-8" and "Haskell.initFFI()" in page
+    assert _status(f"http://127.0.0.1:{port}/static/own.html") == 404
+
+
+def test_other_websites_are_refused() -> None:
+    @do
+    async def setup(window: Window) -> UI.UI[Unit]:
+        return set(title, str(window.jsWindow.getCookies), window).__fmap__(const(()))
+
+    def titled(page: Page) -> None = page.until(
+        () => page.title == "[(b'a', b'1'), (b'b', b'2')]"
+    )
+
+    def connects(port: int) -> None:
+        cookies = (mk(b"Cookie"), b"a=1; b=2")
+        with_client(
+            port, titled, [cookies, (mk(b"Origin"), f"http://127.0.0.1:{port}".encode())]
+        )
+        assert raised(
+            () => with_client(port, titled, [(mk(b"Origin"), b"http://example.com")])
+        ) `isinstance` HandshakeException
+
+    with_server(setup, connects)
+    with_server(setup, port => with_client(
+        port,
+        titled,
+        [(mk(b"Origin"), b"http://example.com"), (mk(b"Cookie"), b"a=1; b=2")],
+    ), quiet._replace(jsCheckOrigin=False))
+
+
+def test_messages_that_make_no_sense() -> None:
+    logged = unIO(newEmptyMVar)
+
+    def talks(page: Page) -> None:
+        page.shows("count", "0")
+        consume(
+            map(
+                page.send,
+                [
+                    {"tag": "Nonsense"},
+                    3,
+                    {"tag": "Event", "name": "99", "arguments": []},
+                ],
+            )
+        )
+        page.by_id("button").fire("click", [])
+        page.shows("count", "1")
+
+    with_page(_counter, talks, quiet._replace(jsLog=msg => (
+        isEmptyMVar(logged).__bind__(
+            first => putMVar(logged, msg) if first else IO.__pure__(())
+        )
+    )))
+    assert "Error parsing client message {'tag': 'Nonsense'}" in unIO(takeMVar(logged))

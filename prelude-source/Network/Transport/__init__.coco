@@ -1,0 +1,282 @@
+"""
+Network.Transport (the network-transport package): messages between end
+points, wherever they are. An end point has any number of light connections to
+others, and one queue for everything that arrives.
+
+    from prelude import *
+    from prelude.Network.Transport import defaultConnectHints, Received, ReliableOrdered
+    from prelude.Network.Transport.InMemory import createTransport
+
+    @do
+    async def example() -> IO[Unit]:
+        transport = await createTransport
+        here = fromRight(None, await transport.newEndPoint)
+        there = fromRight(None, await transport.newEndPoint)
+        to_there = fromRight(None, await here.connect(
+            there.address, ReliableOrdered(), defaultConnectHints
+        ))
+        await to_there.send([b"hello"])
+        await there.receive            # ConnectionOpened(...)
+        return there.receive.__bind__(print)    # Received(1, [b'hello'])
+
+Network.Transport.InMemory has end points in one program, and
+Network.Transport.TCP has them in any. These have no Haskell on the other side:
+Control.Distributed.Process is what they're for.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.deriving import deriving, Ord
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Maybe, Unit, nothing
+
+
+@deriving(Ord)
+data EndPointAddress(endPointAddressToByteString: bytes):
+    """
+    newtype EndPointAddress = EndPointAddress {endPointAddressToByteString :: ByteString}
+    """
+
+    def __show__(self) -> str = self.endPointAddressToByteString.decode("latin-1")
+
+
+@deriving(Ord)
+data MulticastAddress(multicastAddressToByteString: bytes):
+    """
+    newtype MulticastAddress = MulticastAddress {multicastAddressToByteString :: ByteString}
+    """
+
+
+#: type ConnectionId = Word64
+type ConnectionId = int
+
+
+union Reliability:
+    """
+    data Reliability = ReliableOrdered | ReliableUnordered | Unreliable
+    """
+    data ReliableOrdered()
+    data ReliableUnordered()
+    data Unreliable()
+
+
+data ConnectHints(connectTimeout: Maybe[int] = nothing):
+    """
+    data ConnectHints = ConnectHints {connectTimeout :: Maybe Int}
+    -- how long to try to connect for, in microseconds
+    """
+
+
+#: defaultConnectHints :: ConnectHints
+defaultConnectHints = ConnectHints()
+
+
+class TransportError[E](Exception):
+    """
+    data TransportError error = TransportError error String
+    -- what went wrong, and a description, which doesn't count when two are
+    --  compared. These are values, unless somebody throws them.
+    """
+
+    def __init__(self, error: E, description: str = "") -> None:
+        super().__init__(error, description)
+        self.error = error  # NOQA (initialization)
+        self.description = description  # NOQA (initialization)
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` TransportError and self.error == other.error
+
+    def __hash__(self) -> int = hash(self.error)
+
+    def __str__(self) -> str = f"{self.error!r}: {self.description}"
+
+    def __reduce__(self) -> T.Any = (type(self), self.args)
+
+
+union NewEndPointErrorCode:
+    """
+    data NewEndPointErrorCode = NewEndPointInsufficientResources | NewEndPointFailed
+    """
+    data NewEndPointInsufficientResources()
+    data NewEndPointFailed()
+
+
+union ConnectErrorCode:
+    """
+    data ConnectErrorCode = ConnectNotFound | ConnectInsufficientResources
+                          | ConnectTimeout | ConnectFailed
+    """
+    data ConnectNotFound()
+    data ConnectInsufficientResources()
+    data ConnectTimeout()
+    data ConnectFailed()
+
+
+union NewMulticastGroupErrorCode:
+    """
+    data NewMulticastGroupErrorCode = NewMulticastGroupInsufficientResources
+                                    | NewMulticastGroupFailed | NewMulticastGroupUnsupported
+    """
+    data NewMulticastGroupInsufficientResources()
+    data NewMulticastGroupFailed()
+    data NewMulticastGroupUnsupported()
+
+
+union ResolveMulticastGroupErrorCode:
+    """
+    data ResolveMulticastGroupErrorCode = ResolveMulticastGroupNotFound
+                                        | ResolveMulticastGroupFailed | ResolveMulticastGroupUnsupported
+    """
+    data ResolveMulticastGroupNotFound()
+    data ResolveMulticastGroupFailed()
+    data ResolveMulticastGroupUnsupported()
+
+
+union SendErrorCode:
+    """
+    data SendErrorCode = SendClosed | SendFailed
+    -- the connection was closed, or something else went wrong
+    """
+    data SendClosed()
+    data SendFailed()
+
+
+union EventErrorCode:
+    """
+    data EventErrorCode = EventEndPointFailed | EventTransportFailed
+                        | EventConnectionLost EndPointAddress
+    -- connections to and from another end point are lost together: after an
+    --  EventConnectionLost, none of the old ones can be used
+    """
+    data EventEndPointFailed()
+    data EventTransportFailed()
+    data EventConnectionLost(address: EndPointAddress)
+
+
+union Event:
+    """
+    data Event = Received ConnectionId [ByteString] | ConnectionClosed ConnectionId
+               | ConnectionOpened ConnectionId Reliability EndPointAddress
+               | ReceivedMulticast MulticastAddress [ByteString]
+               | EndPointClosed | ErrorEvent (TransportError EventErrorCode)
+    """
+    data Received(connection: ConnectionId, payload: bytes[])
+    data ConnectionClosed(connection: ConnectionId)
+
+    data ConnectionOpened(
+        connection: ConnectionId,
+        reliability: Reliability,
+        address: EndPointAddress,
+    )
+
+    data ReceivedMulticast(group: MulticastAddress, payload: bytes[])
+    data EndPointClosed()
+    data ErrorEvent(error: TransportError[EventErrorCode])
+
+
+data Connection(
+    send: bytes[] -> IO[Either[TransportError[SendErrorCode], Unit]],
+    close: IO[Unit],
+):
+    """
+    data Connection = Connection {send :: [ByteString] -> IO (Either (TransportError SendErrorCode) ()),
+                                  close :: IO ()}
+    """
+
+    def __repr__(self) -> str = "<Connection>"
+
+
+data MulticastGroup(
+    multicastAddress: MulticastAddress,
+    deleteMulticastGroup: IO[Unit],
+    maxMsgSize: Maybe[int],
+    multicastSend: bytes[] -> IO[Unit],
+    multicastSubscribe: IO[Unit],
+    multicastUnsubscribe: IO[Unit],
+    multicastClose: IO[Unit],
+):
+    """
+    data MulticastGroup
+    """
+
+    def __repr__(self) -> str = f"<MulticastGroup {self.multicastAddress}>"
+
+
+data EndPoint(
+    receive: IO[Event],
+    address: EndPointAddress,
+    connect: (EndPointAddress, Reliability, ConnectHints) -> IO[Either[TransportError[ConnectErrorCode], Connection]],
+    closeEndPoint: IO[Unit],
+    newMulticastGroup: IO[Either[TransportError[NewMulticastGroupErrorCode], MulticastGroup]] = pure(  # type: ignore
+        Left(TransportError(NewMulticastGroupUnsupported(), "Multicast not supported"))
+    ),
+    resolveMulticastGroup: MulticastAddress -> IO[Either[TransportError[ResolveMulticastGroupErrorCode], MulticastGroup]] = const(pure(  # type: ignore
+        Left(TransportError(ResolveMulticastGroupUnsupported(), "Multicast not supported"))
+    )),
+):
+    """
+    data EndPoint = EndPoint {receive :: IO Event, address :: EndPointAddress, connect :: ..., ...}
+    """
+
+    def __repr__(self) -> str = f"<EndPoint {self.address.__show__()}>"
+
+
+data Transport(
+    newEndPoint: IO[Either[TransportError[NewEndPointErrorCode], EndPoint]],
+    closeTransport: IO[Unit],
+):
+    """
+    data Transport = Transport {newEndPoint :: IO (Either (TransportError NewEndPointErrorCode) EndPoint),
+                                closeTransport :: IO ()}
+    """
+
+    def __repr__(self) -> str = "<Transport>"
+
+
+__all__ = [
+    "EndPointAddress",
+    "MulticastAddress",
+    "ConnectionId",
+    "Reliability",
+    "ReliableOrdered",
+    "ReliableUnordered",
+    "Unreliable",
+    "ConnectHints",
+    "defaultConnectHints",
+    "TransportError",
+    "NewEndPointErrorCode",
+    "NewEndPointInsufficientResources",
+    "NewEndPointFailed",
+    "ConnectErrorCode",
+    "ConnectNotFound",
+    "ConnectInsufficientResources",
+    "ConnectTimeout",
+    "ConnectFailed",
+    "NewMulticastGroupErrorCode",
+    "NewMulticastGroupInsufficientResources",
+    "NewMulticastGroupFailed",
+    "NewMulticastGroupUnsupported",
+    "ResolveMulticastGroupErrorCode",
+    "ResolveMulticastGroupNotFound",
+    "ResolveMulticastGroupFailed",
+    "ResolveMulticastGroupUnsupported",
+    "SendErrorCode",
+    "SendClosed",
+    "SendFailed",
+    "EventErrorCode",
+    "EventEndPointFailed",
+    "EventTransportFailed",
+    "EventConnectionLost",
+    "Event",
+    "Received",
+    "ConnectionClosed",
+    "ConnectionOpened",
+    "ReceivedMulticast",
+    "EndPointClosed",
+    "ErrorEvent",
+    "Connection",
+    "MulticastGroup",
+    "EndPoint",
+    "Transport",
+]

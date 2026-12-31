@@ -1,0 +1,272 @@
+"""
+Control.Distributed.Static (the distributed-static package): functions that
+other nodes know too, by their names, and closures, which are such a function
+with what it's to be applied to.
+
+    from prelude.Control.Distributed.Static import (
+        initRemoteTable, mkClosure, remotable, unclosure,
+    )
+    from prelude.base.types import Right
+
+    @remotable
+    def plus(x: int, y: int) -> int = x + y
+
+    unclosure(initRemoteTable, mkClosure(plus)(1, 2)) == Right(3)
+
+A closure can be sent to a node that has the same functions, which looks them up
+in its RemoteTable. What Haskell needs Template Haskell for, a decorator does
+here: everything that's remotable is in every table. Only what's in the table can
+be called from elsewhere.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.serializable import decode, encode, module_name
+from prelude.base.types import Either, Left, Right
+
+
+union StaticLabel:
+    """
+    data StaticLabel = StaticLabel String | StaticApply StaticLabel StaticLabel
+    """
+    data Label(label: str)
+    data Apply(func: StaticLabel, arg: StaticLabel)
+
+
+data Static[A](label: StaticLabel):
+    """
+    newtype Static a
+    """
+
+
+@deriving(Ord)
+data Closure[A](decoder: Static[bytes -> A], environment: bytes):
+    """
+    data Closure a = Closure (Static (ByteString -> a)) ByteString
+    -- how to make an a from some bytes, and those
+    """
+
+
+data RemoteTable(table: T.Mapping[str, T.Any]):
+    """
+    newtype RemoteTable = RemoteTable (Map String Dynamic)
+    """
+
+    def __repr__(self) -> str = "<RemoteTable>"
+
+
+#: what's remotable, by its name
+_remotable: T.Dict[str, T.Any] = {}
+
+
+def _label(func: T.Any) -> str = f"{module_name(func.__module__)}:{func.__qualname__}"
+
+
+def remotable[F](func: F) -> F:
+    """
+    remotable :: [Name] -> Q [Dec]
+    -- a decorator for a function that other nodes can run
+    """
+    _remotable[_label(func)] = func  # NOQA (a registry)
+    return func
+
+
+def _apply_pair(pair: (T.Any; T.Any)) -> T.Any = pair[0](pair[1])
+
+
+#: initRemoteTable :: RemoteTable
+#: -- everything that's remotable
+initRemoteTable = RemoteTable(frozendict({
+    "$compose": g => f => x => g(f(x)),
+    "$const": x => _ => x,
+    "$split": f => g => pair => (f(pair[0]), g(pair[1])),
+    "$app": _apply_pair,
+    "$flip": f => y => x => f(x)(y),
+    "$decode": decode,
+    "$apply": func => args => func(*args),
+}))
+
+
+def registerStatic(label: str, value: T.Any) -> RemoteTable -> RemoteTable =
+    """
+    registerStatic :: String -> Dynamic -> RemoteTable -> RemoteTable
+    """
+    table => RemoteTable(frozendict({**table.table, label: value}))
+
+
+def staticLabel(label: str) -> Static[T.Any] =
+    """
+    staticLabel :: String -> Static a
+    """
+    Static(Label(label))
+
+
+def staticApply[A, B](func: Static[A -> B], arg: Static[A]) -> Static[B] =
+    """
+    staticApply :: Static (a -> b) -> Static a -> Static b
+    """
+    Static(Apply(func.label, arg.label))
+
+
+case def _resolve:
+    type(table: RemoteTable, label: StaticLabel) -> Either[str, T.Any]
+    case(RemoteTable(table), Label(label) if label in table) = Right(table[label])
+    case(_, Label(label) if label in _remotable) = Right(_remotable[label])
+    case(_, Label(label)) = Left(f"Invalid static label '{label}'")
+    case(table, Apply(func, arg)) = _resolve(table, func).__bind__(
+        f => _resolve(table, arg).__fmap__(x => f(x))
+    )
+
+
+def unstatic[A](table: RemoteTable, static: Static[A]) -> Either[str, A] =
+    """
+    unstatic :: Typeable a => RemoteTable -> Static a -> Either String a
+    """
+    _resolve(table, static.label)
+
+
+def closure[A](decoder: Static[bytes -> A], environment: bytes) -> Closure[A] =
+    """
+    closure :: Static (ByteString -> a) -> ByteString -> Closure a
+    """
+    Closure(decoder, environment)
+
+
+def unclosure[A](table: RemoteTable, clos: Closure[A]) -> Either[str, A] =
+    """
+    unclosure :: Typeable a => RemoteTable -> Closure a -> Either String a
+    """
+    unstatic(table, clos.decoder).__fmap__(func => func(clos.environment))
+
+
+def mkStatic(func: T.Any) -> Static[T.Any]:
+    """
+    mkStatic :: Name -> Q Exp
+    -- something remotable
+    """
+    label = _label(func)
+    if label not in _remotable:
+        raise ValueError(f"{label} isn't remotable")
+    return staticLabel(label)
+
+
+def mkClosure[A](func: (...) -> A) -> (...) -> Closure[A]:
+    """
+    mkClosure :: Name -> Q Exp
+    -- given a remotable function's arguments, what it's going to be with those
+    """
+    decoder = staticCompose(
+        staticApply(staticLabel("$apply"), mkStatic(func)), staticLabel("$decode")
+    )
+    return (*args) => closure(decoder, encode(args))
+
+
+def staticClosure[A](static: Static[A]) -> Closure[A] =
+    """
+    staticClosure :: Static a -> Closure a
+    """
+    closure(staticConst(static), b"")
+
+
+def mkStaticClosure(func: T.Any) -> Closure[T.Any] =
+    """
+    mkStaticClosure :: Name -> Q Exp
+    -- something remotable itself, as a closure
+    """
+    staticClosure(mkStatic(func))
+
+
+# Making static values and closures from others:
+
+
+def staticCompose[A, B, C](g: Static[B -> C], f: Static[A -> B]) -> Static[A -> C] =
+    """
+    staticCompose :: Static (b -> c) -> Static (a -> b) -> Static (a -> c)
+    """
+    staticApply(staticApply(staticLabel("$compose"), g), f)
+
+
+def staticSplit(f: Static[T.Any], g: Static[T.Any]) -> Static[T.Any] =
+    """
+    staticSplit :: Static (a -> b) -> Static (a' -> b') -> Static ((a, a') -> (b, b'))
+    """
+    staticApply(staticApply(staticLabel("$split"), f), g)
+
+
+def staticConst[A](x: Static[A]) -> Static[T.Any -> A] =
+    """
+    staticConst :: Static a -> Static (b -> a)
+    """
+    staticApply(staticLabel("$const"), x)
+
+
+def staticFlip(f: Static[T.Any]) -> Static[T.Any] =
+    """
+    staticFlip :: Static (a -> b -> c) -> Static (b -> a -> c)
+    """
+    staticApply(staticLabel("$flip"), f)
+
+
+def closureApplyStatic[A, B](func: Static[A -> B], clos: Closure[A]) -> Closure[B] =
+    """
+    closureApplyStatic :: Static (a -> b) -> Closure a -> Closure b
+    """
+    closure(staticCompose(func, clos.decoder), clos.environment)
+
+
+def closureApply[A, B](func: Closure[A -> B], arg: Closure[A]) -> Closure[B] =
+    """
+    closureApply :: Closure (a -> b) -> Closure a -> Closure b
+    """
+    closure(
+        staticCompose(
+            staticCompose(staticLabel("$app"), staticSplit(func.decoder, arg.decoder)),
+            staticLabel("$decode"),
+        ),
+        encode((func.environment, arg.environment)),
+    )
+
+
+def closureCompose[A, B, C](g: Closure[B -> C], f: Closure[A -> B]) -> Closure[A -> C] =
+    """
+    closureCompose :: Closure (b -> c) -> Closure (a -> b) -> Closure (a -> c)
+    """
+    closureApply(closureApplyStatic(staticLabel("$compose"), g), f)
+
+
+def closureSplit(f: Closure[T.Any], g: Closure[T.Any]) -> Closure[T.Any] =
+    """
+    closureSplit :: Closure (a -> b) -> Closure (a' -> b') -> Closure ((a, a') -> (b, b'))
+    """
+    closureApply(closureApplyStatic(staticLabel("$split"), f), g)
+
+
+__all__ = [
+    "StaticLabel",
+    "Label",
+    "Apply",
+    "Static",
+    "Closure",
+    "RemoteTable",
+    "remotable",
+    "initRemoteTable",
+    "registerStatic",
+    "staticLabel",
+    "staticApply",
+    "unstatic",
+    "closure",
+    "unclosure",
+    "mkStatic",
+    "mkClosure",
+    "staticClosure",
+    "mkStaticClosure",
+    "staticCompose",
+    "staticSplit",
+    "staticConst",
+    "staticFlip",
+    "closureApplyStatic",
+    "closureApply",
+    "closureCompose",
+    "closureSplit",
+]

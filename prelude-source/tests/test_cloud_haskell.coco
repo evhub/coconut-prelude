@@ -1,0 +1,687 @@
+"""Tests for Control.Distributed.Process, on nodes in one program."""
+
+import enum
+import typing as T
+from decimal import Decimal
+from fractions import Fraction
+
+import pytest
+
+import prelude.Network.Transport.InMemory as InMemory
+import prelude.Network.Transport.TCP as TCP
+from prelude import *  # NOQA (all of it is tested)
+from prelude.Control.Concurrent import forkIO, threadDelay
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Distributed.Process import *  # NOQA (all of it is tested)
+from prelude.Control.Distributed.Process.Backend.SimpleLocalnet import (
+    initializeBackend, startMaster, startSlave, terminateSlave,
+)
+from prelude.Control.Distributed.Process.Closure import (
+    bindCP, cpRelay, idCP, mkClosure, mkStatic, mkStaticClosure, remotable, returnCP,
+    seqCP, splitCP,
+)
+from prelude.Control.Distributed.Process.Node import (
+    closeLocalNode, initRemoteTable, LocalNode, newLocalNode, runProcess,
+)
+from prelude.Control.Distributed.Process.Serializable import decode, encode, fits
+from prelude.Control.Monad import forever, replicateM
+from prelude.Control.Distributed.Static import (
+    closureApply,
+    closureCompose,
+    closureSplit,
+    registerStatic,
+    staticClosure,
+    staticFlip,
+    staticLabel,
+    unclosure,
+    unstatic,
+)
+from prelude.Control.Monad.STM import atomically, newTVarIO, readTVar, retry, writeTVar
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Numeric.Natural import Natural
+from prelude.System.Timeout import timeout
+from prelude.tests.helpers import raised
+
+
+# What can be sent:
+
+
+class Color(enum.Enum):
+    RED = 1
+    GREEN = 2
+
+
+data Ping(sender: ProcessId)
+data Pong(number: int, name: str = "")
+
+
+union Shape:
+    data Circle(radius: float)
+    data Square(side: float)
+
+
+def test_values_are_the_same_afterwards() -> None:
+    values = [
+        None, True, 5, -10**30, 1.5, "ü", b"\xff", (), (1,), [1, [2]], (1, "a", [None]),
+        frozenset({1, 2}), frozendict({"a": (1, 2)}), Just(Just(1)), nothing, Left("x"),
+        Pong(1), Pong(2, "b"), Circle(1.5), [Square(2.0)], Color.GREEN, Fraction(1, 3),
+        Decimal("1.50"), Natural(5), LT(), NonEmpty(1, [2, 3]),
+    ]
+    back = [decode(encode(x)) for x in values]
+    assert back == values
+    assert [type(x) for x in back] == [type(x) for x in values]
+
+
+def test_what_cannot_be_sent() -> None:
+    data Local(x: int)
+    assert (
+        [type(raised(() => encode(x))) for x in [print, Local(1), object()]]
+        == [TypeError] * 3
+    )
+    odd = [b"", b"\xff"] + [
+        encode(Pong(1)).replace(b"Pong", name) for name in (b"Pung", b"LT()", b"Gone")
+    ]
+    assert None not in [raised(() => decode(x)) for x in odd]
+    # Nothing is imported, or called, unless it's a type that's been sent:
+    gone = encode(Pong(1)).replace(b"test_cloud_haskell", b"test_cloud_haskelx")
+    assert raised(() => decode(gone)) is not None
+
+
+def test_what_fits() -> None:
+    assert fits(int, 1) and not fits(int, "a") and not fits(str, 1)
+    assert fits(Pong, Pong(1)) and not fits(Pong, Circle(1.0))
+    assert (
+        fits(Shape, Circle(1.0))
+        and fits(Circle, Circle(1.0))
+        and not fits(Circle, Square(1.0))
+    )
+    assert fits(type (int; str), (1, "a")) and not fits(type (int; str), (1, 2))
+    assert fits(type int[], [1]) and not fits(type int[], ["a"])
+    assert fits(T.Any, 1) and fits(type int | str, "a") and not fits(type int | str, 1.5)
+    assert fits(Unit, ()) and not fits(Unit, (1,))
+    assert fits(Maybe[int], Just(1)) and not fits(Maybe[int], Just("a"))
+
+
+@remotable
+def plus(x: int, y: int) -> int = x + y
+
+
+@remotable
+def double(x: int) -> int = x * 2
+
+
+@remotable
+def hello() -> str = "hello"
+
+
+def test_static_closures() -> None:
+    table = registerStatic("three", 3)(initRemoteTable)
+
+    def value(clos: T.Any) -> T.Any = unclosure(table, decode(encode(clos)))
+
+    assert value(mkClosure(plus)(1, 2)) == Right(3)
+    assert value(mkStaticClosure(double)).x(4) == 8
+    assert value(staticClosure(staticLabel("three"))) == Right(3)
+    assert (
+        value(closureApply(mkStaticClosure(double), staticClosure(staticLabel("three"))))
+        == Right(6)
+    )
+    assert (
+        value(closureCompose(mkStaticClosure(double), mkStaticClosure(double))).x(1) == 4
+    )
+    assert (
+        value(closureSplit(mkStaticClosure(double), mkStaticClosure(double))).x((1, 2))
+        == (2, 4)
+    )
+    assert unstatic(table, staticFlip(mkStatic(double))).__fmap__(callable) == Right(
+        True
+    )
+    assert unstatic(table, staticLabel("four")) == Left("Invalid static label 'four'")
+    assert raised(() => mkClosure(test_what_fits)) `isinstance` ValueError
+
+
+# Processes:
+
+
+def run(action: IO[T.Any]) -> T.Any:
+    done = unIO(timeout(30_000_000, action))
+    assert done `isinstance` Just, "waited for too long"
+    return done.x
+
+
+def _tcp() -> IO[T.Any] = TCP.createTransport(
+    TCP.defaultTCPAddr("127.0.0.1", "0"), TCP.defaultTCPParameters
+).__fmap__(either$(exc => error(str(exc)), ident))
+
+
+@pytest.fixture(params=["memory", "tcp"])
+def nodes(request):
+    transport = run(InMemory.createTransport if request.param == "memory" else _tcp())
+    made = [run(newLocalNode(transport, initRemoteTable)) for _ in range(2)]
+    yield made
+    consume(map(closeLocalNode ..> run, made))
+    run(transport.closeTransport)
+
+
+def on(node: LocalNode, proc: Process[T.Any]) -> T.Any:
+    """What a process gives on some node."""
+    done = run(newEmptyMVar)
+    run(runProcess(node, proc.__bind__(x => liftIO(putMVar(done, x)))))
+    return run(takeMVar(done))
+
+
+@remotable
+def ponger(n: int) -> Process[T.Any] = receiveWait([
+    match(Ping, ping => send(ping.sender, Pong(n))),
+]).__bind__(_ => ponger(n + 1))
+
+
+@remotable
+def nothing_to_do() -> Process[Unit] = Process.__pure__(())
+
+
+@remotable
+def waiting() -> Process[Unit] = expect(Unit)
+
+
+@remotable
+def failing(message: str) -> Process[Unit] = liftIO(IO(() => error(message)))
+
+
+@remotable
+@do
+async def answer(x: int) -> Process[int]:
+    await say("nobody sees this")
+    return pure(x * 6)
+
+
+def test_spawning(nodes) -> None:
+    one, two = nodes
+
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        them = await spawn(two.localNodeId, mkClosure(ponger)(1))
+        await mapM_(_ => send(them, Ping(us)), range(3))
+        pongs = await replicateM(3, expect(Pong))
+        return pure((us.processNodeId, them.processNodeId, list(pongs)))
+
+    here, there, pongs = on(one, talk())
+    assert (here, there) == (one.localNodeId, two.localNodeId) and here != there
+    assert pongs == [Pong(1), Pong(2), Pong(3)]
+
+
+def test_calling(nodes) -> None:
+    one, two = nodes
+    run(runProcess(two, forget_logger()))
+    assert on(one, call(two.localNodeId, mkClosure(answer)(7))) == 42
+    assert (
+        on(one, call(one.localNodeId, seqCP(mkClosure(nothing_to_do)(), returnCP("a"))))
+        == "a"
+    )
+    assert on(one, call(two.localNodeId, bindCP(returnCP(1), idCP))) == 1
+    assert (
+        on(one, call(two.localNodeId, bindCP(returnCP((1, 2)), splitCP(idCP, idCP))))
+        == (1, 2)
+    )
+    failed = raised(() => on(one, call(two.localNodeId, mkClosure(failing)("oops"))))
+    assert "remote process died" in str(failed) and "oops" in str(failed)
+
+
+def forget_logger() -> Process[Unit] = whereis("logger").__bind__(
+    pid => unregister("logger") if pid `isinstance` Just else pure(())
+)
+
+
+def test_closures_of_functions_that_nobody_has(nodes) -> None:
+    unknown = Closure(staticLabel("nobody:knows"), b"")
+
+    @do
+    async def start() -> Process[T.Any]:
+        them, ref = await spawnMonitor(nodes[1].localNodeId, unknown)
+        gone = await expect(ProcessMonitorNotification)
+        return pure(gone.reason)
+
+    reason = on(nodes[0], start())
+    assert (
+        "could not resolve closure" in reason.reason.lower()
+        or "Invalid static label" in reason.reason
+    )
+
+
+def test_monitors(nodes) -> None:
+    one, two = nodes
+
+    @do
+    async def watch(proc: T.Any) -> Process[T.Any]:
+        them, ref = await spawnMonitor(two.localNodeId, proc)
+        gone = await expect(ProcessMonitorNotification)
+        # (and once it's ended, it was never there)
+        again = await monitor(them)
+        later = await expect(ProcessMonitorNotification)
+        return pure(
+            (
+                gone.ref == ref and gone.pid == them,
+                gone.reason,
+                later.ref == again,
+                later.reason,
+            )
+        )
+
+    assert on(one, watch(mkClosure(nothing_to_do)())) == (
+        True,
+        DiedNormal(),
+        True,
+        DiedUnknownId(),
+    )
+    ok, reason, _, _ = on(one, watch(mkClosure(failing)("oops")))
+    assert ok and reason == DiedException("ErrorCall: oops")
+
+
+def test_unmonitoring_and_killing(nodes) -> None:
+    one, two = nodes
+
+    @do
+    async def stop() -> Process[T.Any]:
+        them = await spawn(two.localNodeId, mkClosure(waiting)())
+        await unmonitor(await monitor(them))
+        ref = await monitor(them)
+        await kill(them, "enough")
+        gone = await expect(ProcessMonitorNotification)
+        more = await expectTimeout(50_000, ProcessMonitorNotification)
+        us = await getSelfPid
+        return pure((gone.ref == ref, gone.reason, show(us), more))
+
+    ok, reason, us, more = on(one, stop())
+    assert (
+        ok
+        and reason == DiedException(f"killed-by={us},reason=enough")
+        and more == nothing
+    )
+
+
+@pytest.mark.parametrize("how", ["ends", "fails"])
+def test_links(nodes, how: str) -> None:
+    one, two = nodes
+    proc = mkClosure(nothing_to_do)() if how == "ends" else mkClosure(failing)("oops")
+
+    @do
+    async def linked() -> Process[T.Any]:
+        them = await spawnLink(two.localNodeId, proc)
+        await expect(Unit)
+        return pure(them)
+
+    failed = raised(() => on(one, linked()))
+    assert failed `isinstance` ProcessLinkException
+    assert (failed.reason == DiedNormal()) == (how == "ends")
+
+
+def test_unlinking_and_supervising(nodes) -> None:
+    one, two = nodes
+
+    @do
+    async def parent() -> Process[T.Any]:
+        them = await spawn(two.localNodeId, mkClosure(waiting)())
+        await link(them)
+        await unlink(them)
+        await kill(them, "unlinked")
+        return spawnSupervised(two.localNodeId, mkClosure(waiting)())
+
+    child, _ = on(one, parent())
+
+    # When a parent ends, so does a process that was linked to it:
+    @do
+    async def gone() -> Process[T.Any]:
+        await monitor(child)
+        return expect(ProcessMonitorNotification)
+
+    reason = on(one, gone()).reason
+    assert reason == DiedUnknownId() or "ended: Died" in reason.reason
+
+
+def test_exiting(nodes) -> None:
+    one, two = nodes
+
+    @do
+    async def exits(reason: T.Any) -> Process[T.Any]:
+        us = await getSelfPid
+
+        @do
+        async def careful() -> Process[T.Any]:
+            await send(us, "ready")
+            got = await catchExit(int, expect(Unit), (who, n) => pure((who, n)))
+            return send(us, got)
+
+        them = await spawnLocal(careful())
+        await expect(str)
+        ref = await monitor(them)
+        await exit(them, reason)
+        gone = await expect(ProcessMonitorNotification)
+        got = await receiveTimeout(0, [match(type (ProcessId; int), pure)])
+        return pure((us, got, gone.reason))
+
+    us, got, reason = on(one, exits(5))
+    assert got == Just((us, 5)) and reason == DiedNormal()
+    them, none, stopped = on(one, exits("stop"))
+    assert none == nothing and stopped == DiedException(
+        f"exit-from={show(them)},reason=stop"
+    )
+    assert raised(() => on(one, die("x"))) `isinstance` ProcessExitException
+    assert raised(() => on(one, terminate)) `isinstance` ProcessTerminationException
+
+
+def test_matching(nodes) -> None:
+    @do
+    async def pick() -> Process[T.Any]:
+        us = await getSelfPid
+        await mapM_(send$(us), [1, "a", 2, Pong(1), "b", 3.5, Circle(1.0)])
+        await send(us, "end")
+        await receiveWait([matchIf(str, (.=="end"), pure)])
+        big = await receiveWait([matchIf(int, (.>1), pure)])
+        first = await receiveWait([match(int, pure), match(str, pure)])
+        text = await expect(str)
+        shape = await expect(Shape)
+        missing = await receiveTimeout(0, [match(bytes, pure)])
+        later = await receiveTimeout(20_000, [match(bytes, pure)])
+        unknown = await receiveWait([matchAny(msg => pure(unwrapMessage(Pong, msg)))])
+        await receiveWait([matchUnknown(pure(()))])
+        last = await expect(T.Any)
+        return pure((big, first, text, shape, missing, later, unknown, last))
+
+    assert on(nodes[0], pick()) == (
+        2, 1, "a", Circle(1.0), nothing, nothing, Just(Pong(1)), 3.5,
+    )
+
+
+def test_channels(nodes) -> None:
+    one, two = nodes
+
+    @do
+    async def talk() -> Process[T.Any]:
+        there, here = await newChan(int)
+        other, there_too = await newChan(int)
+        squares = await spawnChannel(two.localNodeId, mkClosure(squaring)(there))
+        await mapM_(sendChan$(squares), range(4))
+        got = await replicateM(4, receiveChan(here))
+        await sendChan(other, 1)
+        merged = await mergePortsRR([here, there_too])
+        await mapM_(sendChan$(squares), [10, 20])
+        # (which are both there once there's this)
+        await sendChan(squares, 0)
+        await liftIO(threadDelay(50_000))
+        turns = await replicateM(4, receiveChan(merged))
+        biased = await mergePortsBiased([there_too, here])
+        await sendChan(there, 5)
+        await sendChan(other, 6)
+        await sendChan(other, 7)
+        us = await getSelfPid
+        await send(us, "sent")
+        await expect(str)
+        both = await replicateM(3, receiveChan(biased))
+        none = await receiveChanTimeout(0, biased)
+        return pure((list(got), sorted(turns), turns.index(1), list(both), none))
+
+    got, turns, when_, both, none = on(one, talk())
+    assert got == [0, 1, 4, 9]
+    assert turns == [0, 1, 100, 400] and when_ <= 1
+    assert both == [6, 7, 5] and none == nothing
+
+
+@remotable
+def squaring(there: SendPort[int]) -> T.Any =
+    (here) => forever(receiveChan(here).__bind__(x => sendChan(there, x * x)))
+
+
+def test_ports_can_be_watched(nodes) -> None:
+    @do
+    async def watch() -> Process[T.Any]:
+        there = await spawnChannelLocal(
+            int, here => receiveChan(here).__fmap__(const(()))
+        )
+        ref = await monitorPort(there)
+        await sendChan(there, 1)
+        gone = await expect(PortMonitorNotification)
+        return pure((gone.ref == ref, gone.reason))
+
+    assert on(nodes[0], watch()) == (True, DiedNormal())
+
+
+def test_names(nodes) -> None:
+    one, two = nodes
+
+    @do
+    async def named() -> Process[T.Any]:
+        us = await getSelfPid
+        before = await whereis("me")
+        await register("me", us)
+        after = await whereis("me")
+        taken = await try_(register("me", us), ProcessRegistrationException)
+        await nsend("me", "hi")
+        hi = await expect(str)
+        await reregister("me", us)
+        await unregister("me")
+        missing = await try_(unregister("me"), ProcessRegistrationException)
+        await registerRemoteAsync(two.localNodeId, "far", us)
+        reply = await expect(RegisterReply)
+        await nsendRemote(two.localNodeId, "far", 5)
+        five = await expect(int)
+        await whereisRemoteAsync(two.localNodeId, "far")
+        there = await expect(WhereIsReply)
+        ends: T.Any = await getProcessInfo(us)
+        return pure((
+            before,
+            after == Just(us),
+            taken `isinstance` Left,
+            hi,
+            missing `isinstance` Left,
+            reply == RegisterReply("far", True, Just(us)), five, there.pid == Just(us),
+            ends.x.infoRegisteredNames,
+        ))
+
+    assert on(one, named()) == (nothing, True, True, "hi", True, True, 5, True, [])
+
+    # Once a process has ended, its name is free, on other nodes too:
+    @do
+    async def freed() -> Process[T.Any]:
+        await whereisRemoteAsync(two.localNodeId, "far")
+        there = await expect(WhereIsReply)
+        return pure(()) if there.pid == nothing else freed()
+
+    on(one, freed())
+
+
+def test_information(nodes) -> None:
+    one, two = nodes
+
+    @do
+    async def ask_() -> Process[T.Any]:
+        us = await getSelfPid
+        them = await spawnLocal(expect(Unit))
+        await mapM_(send$(them), [1, 2, 3])
+        await monitor(them)
+        await link(them)
+        info: T.Any = await getProcessInfo(them)
+        await unlink(them)
+        stats = await getLocalNodeStats
+        far = await getNodeStats(two.localNodeId)
+        nobody = await getProcessInfo(nullProcessId(one.localNodeId))
+        await kill(them, "done")
+        return pure((info.x, us, stats, far, nobody))
+
+    info, us, stats, far, nobody = on(one, ask_())
+    assert info.infoMessageQueueLength == 3 and info.infoLinks == [us]
+    assert (
+        [pid for pid, _ in info.infoMonitors] == [us]
+        and info.infoNode == one.localNodeId
+    )
+    assert stats.nodeStatsMonitors == 1 and stats.nodeStatsRegisteredNames == 1
+    assert stats.nodeStatsProcesses == 3
+    assert far.x.nodeStatsNode == two.localNodeId and nobody == nothing
+
+
+def test_passing_messages_on(nodes) -> None:
+    one, two = nodes
+
+    @do
+    async def through() -> Process[T.Any]:
+        us = await getSelfPid
+        there = await spawn(two.localNodeId, cpRelay(us))
+        some = await spawnLocal(proxy(int, us, n => pure(n > 1)))
+        rest = await spawnLocal(
+            delegate(us, msg => unwrapMessage(str, msg) == Just("b"))
+        )
+        await send(there, "a")
+        a = await expect(str)
+        await mapM_(send$(some), [1, "x", 2])
+        n = await expect(int)
+        await mapM_(send$(rest), ["a", "b"])
+        b = await expect(str)
+        await mapM_(kill$(?, "done"), [there, some, rest])
+        return pure((a, n, b))
+
+    assert on(one, through()) == ("a", 2, "b")
+
+
+def test_nodes_that_go_away(nodes) -> None:
+    one, two = nodes
+
+    @do
+    async def watch() -> Process[T.Any]:
+        us = await getSelfPid
+        them = await spawn(two.localNodeId, mkClosure(ponger)(0))
+        await send(them, Ping(us))
+        await expect(Pong)
+        node = await monitorNode(two.localNodeId)
+        other = await monitor(them)
+        await liftIO(closeLocalNode(two))
+        gone = await expect(NodeMonitorNotification)
+        ended = await expect(ProcessMonitorNotification)
+        # Nothing is there any more:
+        nobody = await spawn(two.localNodeId, mkClosure(nothing_to_do)())
+        stats = await getNodeStats(two.localNodeId)
+        return pure(
+            (
+                gone.ref == node,
+                ended.ref == other,
+                nobody == nullProcessId(two.localNodeId),
+                stats,
+            )
+        )
+
+    a, b, c, stats = on(one, watch())
+    assert a and b and c and stats == Left(DiedDisconnect())
+    assert raised(() => run(runProcess(two, pure(())))) is not None
+
+
+def test_connections_that_are_lost() -> None:
+    transport, internals = run(InMemory.createTransportExposeInternals)
+    one, two = [run(newLocalNode(transport, initRemoteTable)) for _ in range(2)]
+    ends = one.localNodeId.nodeAddress, two.localNodeId.nodeAddress
+
+    @do
+    async def talk() -> Process[T.Any]:
+        us = await getSelfPid
+        them = await spawn(two.localNodeId, mkClosure(ponger)(0))
+        await send(them, Ping(us))
+        await expect(Pong)
+        await monitor(them)
+        await liftIO(InMemory.breakConnection(internals, *ends, "a mouse"))
+        gone = await expect(ProcessMonitorNotification)
+        # A process doesn't get anything more, unless this one says so:
+        await send(them, Ping(us))
+        none = await expectTimeout(50_000, Pong)
+        await reconnect(them)
+        await send(them, Ping(us))
+        return expectTimeout(1_000_000, Pong).__fmap__(pong => (gone.reason, none, pong))
+
+    reason, none, pong = on(one, talk())
+    assert reason == DiedDisconnect() and none == nothing
+    # (which has its own connection back, that's lost as well)
+    assert pong == nothing
+    consume(map(closeLocalNode ..> run, [one, two]))
+
+
+def test_calls_in_processes_of_their_own(nodes) -> None:
+    @do
+    async def calls() -> Process[T.Any]:
+        us = await getSelfPid
+        await send(us, "ours")
+        inner = await callLocal(getSelfPid.__bind__(
+            pid => receiveTimeout(0, [match(str, pure)]).__fmap__(x => (pid, x))
+        ))
+        failed = await try_(callLocal(liftIO(IO(() => error("oops")))), Exception)
+        return pure((inner[0] != us, inner[1], str(failed.x)))
+
+    assert on(nodes[0], calls()) == (True, nothing, "oops")
+
+
+def test_stm_in_a_match(nodes) -> None:
+    @do
+    async def waits() -> Process[T.Any]:
+        us = await getSelfPid
+        tvar = await liftIO(newTVarIO(0))
+        await spawnLocal(liftIO(atomically(writeTVar(tvar, 5))))
+        n = await receiveWait([
+            match(str, len ..> pure),
+            matchSTM(readTVar(tvar).__bind__(n => (
+                retry if n == 0 else pure(n)
+            )), pure),
+        ])
+        await send(us, "abc")
+        await liftIO(threadDelay(20_000))
+        first = await receiveWait(
+            [match(str, len ..> pure), matchSTM(readTVar(tvar), pure)]
+        )
+        await send(us, "abcd")
+        second = await receiveWait(
+            [matchSTM(readTVar(tvar), pure), match(str, len ..> pure)]
+        )
+        return pure((n, first, second))
+
+    assert on(nodes[0], waits()) == (5, 3, 5)
+
+
+def test_logging(nodes, capsys) -> None:
+    @do
+    async def logs() -> Process[T.Any]:
+        await say("hello")
+        there, here = await newChan(Unit)
+        await nsend("logger", there)
+        return receiveChan(here)
+
+    on(nodes[0], logs())
+    assert capsys.readouterr().err.endswith(": hello\n")
+
+
+def test_masters_and_slaves(capsys) -> None:
+    # (another port than the usual one, since there could be others around)
+    backends = [
+        run(initializeBackend("127.0.0.1", "0", initRemoteTable, ("224.0.0.99", 29_419)))
+        for _ in range(2)
+    ]
+    found = run(newEmptyMVar)
+
+    @do
+    async def master(slaves: T.Any) -> Process[Unit]:
+        await mapM_(nid => call(nid, mkClosure(introduce)()), slaves)
+        await mapM_(terminateSlave, slaves)
+        return liftIO(putMVar(found, len(slaves)))
+
+    @do
+    async def both() -> IO[T.Any]:
+        done = await newEmptyMVar
+        await forkIO(startSlave(backends[1]).__bind__(_ => putMVar(done, ())))
+        await threadDelay(200_000)
+        await startMaster(backends[0], master)
+        n = await takeMVar(found)
+        return pure(0) if n == 0 else takeMVar(done).__fmap__(const(n))
+
+    slaves = run(both())
+    consume(map(b => run(b.closeBackend), backends))
+    if slaves == 0:
+        pytest.skip("there's no multicast here")
+    assert slaves == 1 and "I'm a slave" in capsys.readouterr().err
+
+
+@remotable
+def introduce() -> Process[Unit] = say("I'm a slave")

@@ -1,0 +1,199 @@
+"""
+Foreign.JavaScript.Marshal (the threepenny-gui package): values from here in
+code for a browser, and the other way around.
+
+    ffi("$(%1).prop('checked', %2)", "#subscribe", True)   # the code $("#subscribe").prop('checked', true)
+
+What can be an argument is anything that Data.Aeson has a toJSON for, a
+JSObject, and anything with a __toJS__ method that gives code. What can be a
+result is anything that it has a fromJSON for, a JSObject, or a JSObject[]:
+which of them is the type that a call is given.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import _is_plain_tuple
+from prelude.base.foldable import mapM
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.types import Just
+from prelude.Data.Aeson import encode, fromJSON, toJSON
+from prelude.Data.Aeson.Types import Error, Success
+from prelude.Foreign.JavaScript.Types import (
+    HsEvent, JSObject, JSPtr, Window,
+)
+from prelude.Foreign.RemotePtr import (
+    addFinalizer, Coupon, \lookup, newCoupon, RemotePtr,
+)
+from prelude.typevars import TypeForm
+from prelude.util import type_parts, unalias
+
+
+case def render:
+    """
+    render :: ToJS a => a -> JSCode
+    -- code for a value
+    """
+    type(x: T.Any) -> str
+    case(x `isinstance` JSObject) = f"Haskell.deRefStablePtr({render(x.coupon)})"
+    case(x `isinstance` RemotePtr) = render(x.coupon)
+    case(x if x `defines` "__toJS__") = method(x, "__toJS__")()
+    case(xs if xs `isinstance` list or _is_plain_tuple(xs)) = (
+        "[" + ",".join(map(render, xs)) + "]"
+    )
+    case(x) = encode(x).decode("utf-8")
+
+
+data JSFunction(macro: str, arguments: T.Any[]):
+    """
+    data JSFunction a
+    -- a call of something in the browser, from ffi. What type its result has
+    --  is an argument of callFunction here
+    """
+
+
+def ffi(macro: str, *args: T.Any) -> JSFunction =
+    """
+    ffi :: FFI a => String -> a
+    -- code in which %1, %2, ... stand for the arguments, and %% for a percent sign
+    """
+    JSFunction(macro, args)
+
+
+def toCode(func: JSFunction) -> str =
+    """
+    toCode :: JSFunction a -> IO String
+    """
+    _re.sub(
+        r"%(%|[1-9])",
+        (found => _argument(func, found[1])),
+        func.macro,
+    )
+
+
+case def _argument:
+    type(func: JSFunction, which: str) -> str
+    case(_, "%") = "%"
+    case(func, which if int(which) <= len(func.arguments)) = render(
+        func.arguments[int(which) - 1]
+    )
+    case(func, _):
+        raise ValueError(f"Foreign.JavaScript.ffi: too few arguments for {func.macro!r}")
+
+
+def _is_objects(tp: T.Any) -> bool =
+    """Whether a type is one of sequences of JSObjects."""
+    origin `isinstance` type and origin is not tuple and list(args) == [JSObject] where:
+        origin, args = type_parts(tp)
+
+
+def _is_unit(tp: T.Any) -> bool =
+    tp in (None, type(None)) or (origin is tuple and tuple(args) in ((), ((),))) where:
+        origin, args = type_parts(tp)
+
+
+def wrapCode(tp: T.Any, code: str) -> str =
+    """The code whose result can be sent as JSON, for a value of type tp."""
+    _wrap(unalias(tp), code)
+
+
+case def _wrap:
+    type(tp: T.Any, code: str) -> str
+    case(tp, code if tp is JSObject) = f"Haskell.getStablePtr({code})"
+    case(tp, code if tp is str) = f"({code}).toString()"
+    case(tp, code if _is_objects(tp)) = f"Haskell.map(Haskell.getStablePtr, {code})"
+    case(_, code) = code
+
+
+def marshal[A](tp: TypeForm[A], window: Window, value: T.Any) -> IO[A] =
+    """The value of type tp that some JSON from the browser stands for."""
+    T.cast(T.Any, _marshalled(unalias(tp), window, value))
+
+
+case def _marshalled:
+    type(tp: T.Any, window: Window, value: T.Any) -> IO[T.Any]
+    case(tp, window, value if tp is JSObject) = fromJSStablePtr(value, window)
+    case(tp, window, value if _is_objects(tp)) = mapM(
+        fromJSStablePtr$(?, window), list(value)
+    )
+    case(tp, _, _ if _is_unit(tp)) = IO.__pure__(())
+    case(tp, _, value if tp in (T.Any, object)) = IO.__pure__(value)
+    case(tp, _, value) = IO(() => _converted(tp, value))
+
+
+def _converted(tp: T.Any, value: T.Any) -> T.Any:
+    match fromJSON(tp, toJSON(value)):
+        case Success(x):
+            return x
+        case Error(msg):
+            raise ValueError("Foreign.JavaScript: " + msg)
+
+
+def fromJSStablePtr(value: T.Any, window: Window) -> IO[JSObject] =
+    """
+    fromJSStablePtr :: Value -> Window -> IO JSObject
+    -- the object with some coupon
+    """
+    \lookup(str(value), window.wJSObjects).__bind__(found => (
+        IO.__pure__(T.cast(T.Any, found.x)) if found `isinstance` Just
+        else newJSObjectFromCoupon(window, str(value))
+    ))
+
+
+def newJSObjectFromCoupon(window: Window, coupon: Coupon) -> IO[JSObject] =
+    """
+    newJSObjectFromCoupon :: Window -> Coupon -> IO JSObject
+    """
+    IO(() => JSObject(coupon, JSPtr(coupon), window.wJSObjects)).__bind__(ptr => (
+        addFinalizer(ptr, IO(window.wUnused.append$(coupon))).__fmap__(const(ptr))
+    ))
+
+
+def newHandler(window: Window, handler: T.Any[] -> IO[T.Any]) -> IO[HsEvent] =
+    """
+    newHandler :: Window -> ([Value] -> IO ()) -> IO HsEvent
+    """
+    newCoupon(window.wEventHandlers).__fmap__(coupon => RemotePtr(
+        coupon, handler, window.wEventHandlers
+    ))
+
+
+def convertArguments(types: T.Any[]) -> str =
+    """
+    convertArguments :: IsHandler a => a -> String
+    -- code for an array of a function's arguments, which are of these types
+    """
+    "[" + ",".join(
+        wrapCode(tp, f"arguments[{n}]") for n, tp in enumerate(types)
+    ) + "]"
+
+
+def handle(
+    func: T.Any,
+    types: T.Any[],
+    window: Window,
+    args: T.Any[],
+) -> IO[T.Any] =
+    """
+    handle :: IsHandler a => a -> Window -> [Value] -> IO ()
+    -- run a function, or just an action if there are no types
+    """
+    mapM(tp_x => marshal(tp_x[0], window, tp_x[1]), list(zip(types, args))).__bind__(
+        xs => func(*xs) if types else func
+    )
+
+
+__all__ = [
+    "render",
+    "JSFunction",
+    "ffi",
+    "toCode",
+    "wrapCode",
+    "marshal",
+    "fromJSStablePtr",
+    "newJSObjectFromCoupon",
+    "newHandler",
+    "convertArguments",
+    "handle",
+]

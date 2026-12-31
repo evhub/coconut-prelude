@@ -1,0 +1,1043 @@
+"""
+Control.Distributed.Process.Internal.Primitives: what processes do.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, userError
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Right, Unit
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Concurrent.STM.TQueue import newTQueue, readTQueue
+from prelude.Control.Distributed.Process.Internal.CQueue import dequeue, MatchOn
+from prelude.Control.Distributed.Process.Internal.Messaging import (
+    disconnect, sendCtrlMsg, sendMessage, tellNode,
+)
+from prelude.Control.Distributed.Process.Internal.Types import (
+    createMessage,
+    DidUnlink,
+    DidUnmonitor,
+    DiedReason,
+    Exit,
+    GetInfo,
+    GetNodeStats,
+    Identifier,
+    Kill,
+    Link,
+    LocalPortSend,
+    LocalProcess,
+    LocalSend,
+    Message,
+    Monitor,
+    MonitorRef,
+    NamedSend,
+    NCMsg,
+    NodeId,
+    NodeMonitorNotification,
+    payloadToMessage,
+    EncodedMessage,
+    Process,
+    ProcessExitException,
+    ProcessId,
+    ProcessInfo,
+    ProcessInfoNone,
+    ProcessRegistrationException,
+    ProcessTerminationException,
+    NodeStats,
+    ReceivePort,
+    Register,
+    RegisterReply,
+    SayMessage,
+    SendPort,
+    SendPortId,
+    UnencodedMessage,
+    Unlink,
+    Unmonitor,
+    WhereIs,
+    WhereIsReply,
+    withProcess,
+)
+from prelude.Control.Distributed.Process.Serializable import fits
+from prelude.Control.Distributed.Static import Closure, Static, unclosure, unstatic
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad.Catch import bracket, catch, mask, onException, try_
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Monad.STM import (
+    atomically,
+    newTVarIO,
+    readTVar,
+    STM,
+    TVar,
+    writeTVar,
+)
+from prelude.Data.Time.Clock import getCurrentTime
+from prelude.typevars import TypeForm
+
+
+# Sending:
+
+
+def send(them: ProcessId, x: T.Any) -> Process[Unit] =
+    """
+    send :: Serializable a => ProcessId -> a -> Process ()
+    -- messages from one process to another arrive in order. Once the connection
+    --  to another node is lost, further ones don't, until reconnect(them)
+    """
+    _send_to(them, createMessage(x))
+
+
+def unsafeSend(them: ProcessId, x: T.Any) -> Process[Unit] =
+    """
+    unsafeSend :: Serializable a => ProcessId -> a -> Process ()
+    -- doesn't make sure that x can be sent, if they're on this node
+    """
+    _send_to(them, UnencodedMessage(x))
+
+
+def forward(msg: Message, them: ProcessId) -> Process[Unit] =
+    """
+    forward :: Message -> ProcessId -> Process ()
+    """
+    _send_to(them, msg)
+
+
+def _send_to(them: ProcessId, msg: Message) -> Process[Unit] = withProcess(lproc => (
+    # (by way of the controller, so that it comes before the news that this process has ended)
+    tellNode(lproc.processNode, NCMsg(lproc.processId, LocalSend(them, msg)))
+    if them.processNodeId == lproc.processNode.localNodeId
+    else sendMessage(lproc.processNode, lproc.processId, them, False, msg)
+))
+
+
+def usend(them: ProcessId, x: T.Any) -> Process[Unit] =
+    """
+    usend :: Serializable a => ProcessId -> a -> Process ()
+    -- connects again by itself, so messages can be missing between others
+    """
+    uforward(createMessage(x), them)
+
+
+def unsafeUSend(them: ProcessId, x: T.Any) -> Process[Unit] =
+    """
+    unsafeUSend :: Serializable a => ProcessId -> a -> Process ()
+    """
+    uforward(UnencodedMessage(x), them)
+
+
+def uforward(msg: Message, them: ProcessId) -> Process[Unit] =
+    """
+    uforward :: Message -> ProcessId -> Process ()
+    """
+    withProcess(lproc => (
+        tellNode(lproc.processNode, NCMsg(lproc.processId, LocalSend(them, msg)))
+        if them.processNodeId == lproc.processNode.localNodeId
+        else sendMessage(
+            lproc.processNode, lproc.processNode.localNodeId, them, True, msg
+        )
+    ))
+
+
+def nsend(label: str, x: T.Any) -> Process[Unit] =
+    """
+    nsend :: Serializable a => String -> a -> Process ()
+    -- to whatever has a name on this node
+    """
+    sendCtrlMsg(nothing, NamedSend(label, createMessage(x)))
+
+
+def unsafeNSend(label: str, x: T.Any) -> Process[Unit] =
+    """
+    unsafeNSend :: Serializable a => String -> a -> Process ()
+    """
+    sendCtrlMsg(nothing, NamedSend(label, UnencodedMessage(x)))
+
+
+def nsendRemote(nid: NodeId, label: str, x: T.Any) -> Process[Unit] =
+    """
+    nsendRemote :: Serializable a => NodeId -> String -> a -> Process ()
+    """
+    sendCtrlMsg(Just(nid), NamedSend(label, createMessage(x)))
+
+
+def unsafeNSendRemote(nid: NodeId, label: str, x: T.Any) -> Process[Unit] =
+    """
+    unsafeNSendRemote :: Serializable a => NodeId -> String -> a -> Process ()
+    """
+    sendCtrlMsg(Just(nid), NamedSend(label, UnencodedMessage(x)))
+
+
+def wrapMessage(x: T.Any) -> Message =
+    """
+    wrapMessage :: Serializable a => a -> Message
+    """
+    createMessage(x)
+
+
+def unsafeWrapMessage(x: T.Any) -> Message =
+    """
+    unsafeWrapMessage :: Serializable a => a -> Message
+    """
+    UnencodedMessage(x)
+
+
+def reconnect(them: ProcessId) -> Process[Unit] =
+    """
+    reconnect :: ProcessId -> Process ()
+    -- so that messages can get to them again, though some may be lost
+    """
+    withProcess(lproc => disconnect(lproc.processNode, lproc.processId, them))
+
+
+def reconnectPort(port: SendPort[T.Any]) -> Process[Unit] =
+    """
+    reconnectPort :: SendPort a -> Process ()
+    """
+    withProcess(lproc => disconnect(lproc.processNode, lproc.processId, port.sendPortId))
+
+
+# Receiving:
+
+
+data Match[A](matchOn: MatchOn[Process[A]]):
+    """
+    newtype Match b
+    -- messages that a process wants, and what it does with one
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Match[B] = _mapped(
+        self.matchOn, .__fmap__(func)
+    )
+
+    def __repr__(self) -> str = "<Match>"
+
+
+case def _mapped:
+    type(on: T.Any, func: T.Any -> T.Any) -> Match[T.Any]
+    case(stm `isinstance` STM, func) = Match(stm.__fmap__(func))
+    case(want, func) = Match(msg => want(msg).__fmap__(func))
+
+
+def receiveWait[A](matches: Match[A][]) -> Process[A] =
+    """
+    receiveWait :: [Match b] -> Process b
+    -- the first message that one of these wants, and leaves others where they are
+    """
+    withProcess(lproc => dequeue(lproc, nothing, [m.matchOn for m in matches])).__bind__(
+        found => T.cast(Just[Process[A]], found).x
+    )
+
+
+def receiveTimeout[A](us: int, matches: Match[A][]) -> Process[Maybe[A]] =
+    """
+    receiveTimeout :: Int -> [Match b] -> Process (Maybe b)
+    -- waits for some microseconds at most. With 0, looks at what's there already
+    """
+    withProcess(lproc => dequeue(lproc, Just(us), [m.matchOn for m in matches])).__bind__(
+        found => found.x.__fmap__(Just) if found `isinstance` Just else Process.__pure__(
+            nothing
+        )
+    )
+
+
+def expect[A](tp: TypeForm[A]) -> Process[A] =
+    """
+    expect :: Serializable a => Process a
+    -- the next message of some type
+    """
+    receiveWait([match(tp, pure)])
+
+
+def expectTimeout[A](us: int, tp: TypeForm[A]) -> Process[Maybe[A]] =
+    """
+    expectTimeout :: Serializable a => Int -> Process (Maybe a)
+    """
+    receiveTimeout(us, [match(tp, pure)])
+
+
+def match[A, B](tp: TypeForm[A], handler: A -> Process[B]) -> Match[B] =
+    """
+    match :: Serializable a => (a -> Process b) -> Match b
+    """
+    matchIf(tp, const(True), handler)
+
+
+def matchIf[A, B](
+    tp: TypeForm[A],
+    cond: A -> bool,
+    handler: A -> Process[B],
+) -> Match[B] =
+    """
+    matchIf :: Serializable a => (a -> Bool) -> (a -> Process b) -> Match b
+    """
+    Match(msg => _payload(tp, msg).__bind__(
+        x => Just(_resolved(handler(x))) if cond(x) else nothing
+    ))
+
+
+def _resolved(proc: T.Any) -> T.Any = Process.resolve(proc)
+
+
+def matchAny[B](handler: Message -> Process[B]) -> Match[B] =
+    """
+    matchAny :: (Message -> Process b) -> Match b
+    """
+    Match(msg => Just(_resolved(handler(msg))))
+
+
+def matchAnyIf[A, B](
+    tp: TypeForm[A],
+    cond: A -> bool,
+    handler: Message -> Process[B],
+) -> Match[B] =
+    """
+    matchAnyIf :: Serializable a => (a -> Bool) -> (Message -> Process b) -> Match b
+    """
+    Match(msg => _payload(tp, msg).__bind__(
+        x => Just(_resolved(handler(msg))) if cond(x) else nothing
+    ))
+
+
+def matchMessage(handler: Message -> Process[Message]) -> Match[Message] =
+    """
+    matchMessage :: (Message -> Process Message) -> Match Message
+    """
+    matchAny(handler)
+
+
+def matchMessageIf(
+    cond: Message -> bool,
+    handler: Message -> Process[Message],
+) -> Match[Message] =
+    """
+    matchMessageIf :: (Message -> Bool) -> (Message -> Process Message) -> Match Message
+    """
+    Match(msg => Just(_resolved(handler(msg))) if cond(msg) else nothing)
+
+
+def matchUnknown[B](proc: Process[B]) -> Match[B] =
+    """
+    matchUnknown :: Process b -> Match b
+    -- any message, which is thrown away
+    """
+    matchAny(const(proc))
+
+
+def matchSTM[A, B](stm: STM[A], handler: A -> Process[B]) -> Match[B] =
+    """
+    matchSTM :: STM a -> (a -> Process b) -> Match b
+    """
+    Match(stm.__fmap__(handler ..> _resolved))
+
+
+def matchChan[A, B](port: ReceivePort[A], handler: A -> Process[B]) -> Match[B] =
+    """
+    matchChan :: ReceivePort a -> (a -> Process b) -> Match b
+    """
+    matchSTM(port.receiveSTM, handler)
+
+
+case def _read:
+    """What's in a message, which can be read now if it couldn't be when it came."""
+    type(msg: Message) -> Maybe[T.Any]
+    case(UnencodedMessage(x)) = Just(x)
+    case(EncodedMessage(bs)) = (
+        Just(again.messagePayload)
+        if again `isinstance` UnencodedMessage
+        else nothing
+    ) where:
+        again = payloadToMessage(bs)
+
+
+def _payload[A](tp: TypeForm[A], msg: Message) -> Maybe[A] =
+    _read(msg).__bind__(x => Just(x) if fits(tp, x) else nothing)
+
+
+def unwrapMessage[A](tp: TypeForm[A], msg: Message) -> Maybe[A] =
+    """
+    unwrapMessage :: (Monad m, Serializable a) => Message -> m (Maybe a)
+    -- what's in a message, if it's of some type
+    """
+    _payload(tp, msg)
+
+
+def handleMessage[A, B](
+    tp: TypeForm[A],
+    msg: Message,
+    handler: A -> Process[B],
+) -> Process[Maybe[B]] =
+    """
+    handleMessage :: (Monad m, Serializable a) => Message -> (a -> m b) -> m (Maybe b)
+    """
+    handleMessageIf(tp, msg, const(True), handler)
+
+
+def handleMessageIf[A, B](
+    tp: TypeForm[A],
+    msg: Message,
+    cond: A -> bool,
+    handler: A -> Process[B],
+) -> Process[Maybe[B]] =
+    """
+    handleMessageIf :: (Monad m, Serializable a) => Message -> (a -> Bool) -> (a -> m b) -> m (Maybe b)
+    """
+    Process.__pure__(nothing) if not found `isinstance` Just or not cond(found.x) else (
+        _resolved(handler(found.x)).__fmap__(Just)
+    ) where:
+        found = _payload(tp, msg)
+
+
+def handleMessage_[A](
+    tp: TypeForm[A],
+    msg: Message,
+    handler: A -> Process[Unit],
+) -> Process[Unit] =
+    """
+    handleMessage_ :: (Monad m, Serializable a) => Message -> (a -> m ()) -> m ()
+    """
+    handleMessage(tp, msg, handler).__fmap__(const(()))
+
+
+def handleMessageIf_[A](
+    tp: TypeForm[A],
+    msg: Message,
+    cond: A -> bool,
+    handler: A -> Process[Unit],
+) -> Process[Unit] =
+    """
+    handleMessageIf_ :: (Monad m, Serializable a) => Message -> (a -> Bool) -> (a -> m ()) -> m ()
+    """
+    handleMessageIf(tp, msg, cond, handler).__fmap__(const(()))
+
+
+# Passing messages on:
+
+
+def delegate(them: ProcessId, cond: Message -> bool) -> Process[T.Any] =
+    """
+    delegate :: ProcessId -> (Message -> Bool) -> Process ()
+    -- forwards some messages, and throws the others away, forever
+    """
+    receiveWait([matchAny(msg => forward(msg, them) if cond(msg) else pure(()))]).__bind__(
+        _ => delegate(them, cond)
+    )
+
+
+def relay(them: ProcessId) -> Process[T.Any] =
+    """
+    relay :: ProcessId -> Process ()
+    -- forwards every message, forever
+    """
+    delegate(them, const(True))
+
+
+def proxy[A](
+    tp: TypeForm[A],
+    them: ProcessId,
+    cond: A -> Process[bool],
+) -> Process[T.Any] =
+    """
+    proxy :: Serializable a => ProcessId -> (a -> Process Bool) -> Process ()
+    -- forwards messages of some type for which the action gives True, and
+    --  throws the others away, forever
+    """
+    receiveWait([
+        matchAny(msg => handleMessage(tp, msg, cond).__bind__(
+            yes => forward(msg, them) if yes == Just(True) else pure(())
+        )),
+    ]).__bind__(_ => proxy(tp, them, cond))
+
+
+# Channels:
+
+
+def newChan[A](tp: TypeForm[A]) -> Process[(SendPort[A]; ReceivePort[A])] =
+    """
+    newChan :: Serializable a => Process (SendPort a, ReceivePort a)
+    -- one that carries things of only one type. The SendPort can be sent to others
+    """
+    withProcess(_new_chan)
+
+
+@do
+async def _new_chan(lproc: LocalProcess) -> IO[(SendPort[T.Any]; ReceivePort[T.Any])]:
+    queue = await atomically(newTQueue)
+    number = await _next_number(lproc)
+    # (once nothing can read from it, nothing needs to be sent there)
+    lproc.processChannels[number] = queue.back  # NOQA (only this process adds to it)
+    return pure(
+        (SendPort(SendPortId(lproc.processId, number)), ReceivePort(readTQueue(queue)))
+    )
+
+
+def _next_number(lproc: LocalProcess) -> IO[int] =
+    atomically(readTVar(lproc.processCounter).__bind__(
+        n => writeTVar(lproc.processCounter, n + 1).__fmap__(const(n + 1))
+    ))
+
+
+def sendChan[A](port: SendPort[A], x: A) -> Process[Unit] =
+    """
+    sendChan :: Serializable a => SendPort a -> a -> Process ()
+    """
+    _send_chan(port, createMessage(x))
+
+
+def unsafeSendChan[A](port: SendPort[A], x: A) -> Process[Unit] =
+    """
+    unsafeSendChan :: Serializable a => SendPort a -> a -> Process ()
+    """
+    _send_chan(port, UnencodedMessage(x))
+
+
+def _send_chan(port: SendPort[T.Any], msg: Message) -> Process[Unit] =
+    withProcess(lproc => (
+        tellNode(lproc.processNode, NCMsg(lproc.processId, LocalPortSend(cid, msg)))
+        if cid.sendPortProcessId.processNodeId == lproc.processNode.localNodeId
+        else sendMessage(lproc.processNode, lproc.processId, cid, False, msg)
+    )) where:
+        cid = port.sendPortId
+
+
+def receiveChan[A](port: ReceivePort[A]) -> Process[A] =
+    """
+    receiveChan :: Serializable a => ReceivePort a -> Process a
+    """
+    withProcess(const(atomically(port.receiveSTM)))
+
+
+def receiveChanTimeout[A](us: int, port: ReceivePort[A]) -> Process[Maybe[A]] =
+    """
+    receiveChanTimeout :: Serializable a => Int -> ReceivePort a -> Process (Maybe a)
+    """
+    receiveTimeout(us, [matchChan(port, pure)])
+
+
+def mergePortsBiased[A](ports: ReceivePort[A][]) -> Process[ReceivePort[A]] =
+    """
+    mergePortsBiased :: Serializable a => [ReceivePort a] -> Process (ReceivePort a)
+    -- one that receives from any of them, and from the first of those that
+    --  have something
+    """
+    Process.__pure__(_either_of(ports))
+
+
+def _either_of(ports: ReceivePort[T.Any][]) -> ReceivePort[T.Any] =
+    reduce(((x, y) => x.__alt__(y)), ports, ReceivePort.__empty__())
+
+
+def mergePortsRR[A](ports: ReceivePort[A][]) -> Process[ReceivePort[A]] =
+    """
+    mergePortsRR :: Serializable a => [ReceivePort a] -> Process (ReceivePort a)
+    -- one that gives each of them its turn
+    """
+    withProcess(_ => newTVarIO(0).__fmap__(turn => ReceivePort(readTVar(turn).__bind__(
+        n => _either_of([
+            port.__bind__(_with_next_turn$(turn, (i + 1) % len(ports)))
+            for i, port in [*enumerate(ports)][n:] + [*enumerate(ports)][:n]
+        ]).receiveSTM
+    ))))
+
+
+def _with_next_turn[A](turn: TVar[int], n: int, x: A) -> ReceivePort[A] =
+    ReceivePort(writeTVar(turn, n).__fmap__(const(x)))
+
+
+# Ending processes:
+
+
+#: terminate :: Process a
+terminate: Process[T.Any] = withProcess(_ => throwIO(ProcessTerminationException()))
+
+
+def die(reason: T.Any) -> Process[T.Any] =
+    """
+    die :: Serializable a => a -> Process b
+    """
+    withProcess(
+        lproc => throwIO(ProcessExitException(lproc.processId, createMessage(reason)))
+    )
+
+
+def kill(them: ProcessId, reason: str) -> Process[Unit] =
+    """
+    kill :: ProcessId -> String -> Process ()
+    """
+    sendCtrlMsg(nothing, Kill(them, reason))
+
+
+def exit(them: ProcessId, reason: T.Any) -> Process[Unit] =
+    """
+    exit :: Serializable a => ProcessId -> a -> Process ()
+    -- asks a process to end, which it does unless it catches that
+    """
+    sendCtrlMsg(nothing, Exit(them, createMessage(reason)))
+
+
+def catchExit[A, B](
+    tp: TypeForm[A],
+    action: Process[B],
+    handler: (ProcessId, A) -> Process[B],
+) -> Process[B] =
+    """
+    catchExit :: (Show a, Serializable a) => Process b -> (ProcessId -> a -> Process b) -> Process b
+    """
+    catchesExit(action, [(them, msg) => handleMessage(tp, msg, handler$(them))])
+
+
+def catchesExit[B](
+    action: Process[B],
+    handlers: ((ProcessId, Message) -> Process[Maybe[B]])[],
+) -> Process[B] =
+    """
+    catchesExit :: Process b -> [ProcessId -> Message -> Process (Maybe b)] -> Process b
+    """
+    catch(action, _handle_exit$(list(handlers)))
+
+
+def _handle_exit(handlers: T.List[T.Any], exc: ProcessExitException) -> Process[T.Any] =
+    _try_handlers(handlers, exc)
+
+
+case def _try_handlers:
+    type(handlers: T.List[T.Any], exc: ProcessExitException) -> Process[T.Any]
+    case([], exc) = withProcess(const(throwIO(exc)))
+    case([handler] + rest, exc) = _resolved(handler(exc.sender, exc.message)).__bind__(
+        found => pure(found.x) if found `isinstance` Just else _try_handlers(rest, exc)
+    )
+
+
+# Watching others:
+
+
+def link(them: ProcessId) -> Process[Unit] =
+    """
+    link :: ProcessId -> Process ()
+    -- if they end, this process gets a ProcessLinkException, even if they end
+    --  normally (but not the other way around)
+    """
+    sendCtrlMsg(nothing, Link(them))
+
+
+def linkNode(nid: NodeId) -> Process[Unit] =
+    """
+    linkNode :: NodeId -> Process ()
+    """
+    sendCtrlMsg(nothing, Link(nid))
+
+
+def linkPort(port: SendPort[T.Any]) -> Process[Unit] =
+    """
+    linkPort :: SendPort a -> Process ()
+    """
+    sendCtrlMsg(nothing, Link(port.sendPortId))
+
+
+def _unlink(them: Identifier) -> Process[Unit] =
+    sendCtrlMsg(nothing, Unlink(them)).__bind__(_ => receiveWait([
+        matchIf(DidUnlink, did => did.ident == them, _ => pure(())),
+    ]))
+
+
+def unlink(them: ProcessId) -> Process[Unit] =
+    """
+    unlink :: ProcessId -> Process ()
+    -- once this is done, there won't be an exception any more
+    """
+    _unlink(them)
+
+
+def unlinkNode(nid: NodeId) -> Process[Unit] =
+    """
+    unlinkNode :: NodeId -> Process ()
+    """
+    _unlink(nid)
+
+
+def unlinkPort(port: SendPort[T.Any]) -> Process[Unit] =
+    """
+    unlinkPort :: SendPort a -> Process ()
+    """
+    _unlink(port.sendPortId)
+
+
+def _monitor(them: Identifier) -> Process[MonitorRef] =
+    withProcess(_next_number).__bind__(n => (
+        sendCtrlMsg(nothing, Monitor(MonitorRef(them, n))).__fmap__(
+            const(MonitorRef(them, n))
+        )
+    ))
+
+
+def monitor(them: ProcessId) -> Process[MonitorRef] =
+    """
+    monitor :: ProcessId -> Process MonitorRef
+    -- when they end, this process gets a ProcessMonitorNotification
+    """
+    _monitor(them)
+
+
+def monitorNode(nid: NodeId) -> Process[MonitorRef] =
+    """
+    monitorNode :: NodeId -> Process MonitorRef
+    -- a NodeMonitorNotification, when it can't be reached any more
+    """
+    _monitor(nid)
+
+
+def monitorPort(port: SendPort[T.Any]) -> Process[MonitorRef] =
+    """
+    monitorPort :: Serializable a => SendPort a -> Process MonitorRef
+    -- a PortMonitorNotification
+    """
+    _monitor(port.sendPortId)
+
+
+def unmonitorAsync(ref: MonitorRef) -> Process[Unit] =
+    """
+    unmonitorAsync :: MonitorRef -> Process ()
+    -- a DidUnmonitor says when that's been done
+    """
+    sendCtrlMsg(nothing, Unmonitor(ref))
+
+
+def unmonitor(ref: MonitorRef) -> Process[Unit] =
+    """
+    unmonitor :: MonitorRef -> Process ()
+    -- once this is done, there won't be a notification, unless there is already
+    """
+    unmonitorAsync(ref).__bind__(_ => receiveWait([
+        matchIf(DidUnmonitor, did => did.ref == ref, _ => pure(())),
+    ]))
+
+
+def withMonitor[A](them: ProcessId, use: MonitorRef -> Process[A]) -> Process[A] =
+    """
+    withMonitor :: ProcessId -> (MonitorRef -> Process a) -> Process a
+    """
+    bracket(monitor(them), unmonitor, use)
+
+
+def withMonitor_[A](them: ProcessId, action: Process[A]) -> Process[A] =
+    """
+    withMonitor_ :: ProcessId -> Process a -> Process a
+    """
+    withMonitor(them, const(action))
+
+
+# Names:
+
+
+def _registering(label: str, pid: Maybe[ProcessId], force: bool) -> Process[Unit] =
+    getSelfNode.__bind__(
+        nid => sendCtrlMsg(nothing, Register(label, nid, pid, force))
+    ).__bind__(_ => receiveWait([
+        matchIf(RegisterReply, reply => reply.label == label, reply => (
+            pure(()) if reply.ok
+            else withProcess(
+                const(throwIO(ProcessRegistrationException(label, reply.pid)))
+            )
+        )),
+    ]))
+
+
+def register(label: str, pid: ProcessId) -> Process[Unit] =
+    """
+    register :: String -> ProcessId -> Process ()
+    -- gives a process a name on this node, that nothing else has yet (or else,
+    --  there's a ProcessRegistrationException)
+    """
+    _registering(label, Just(pid), False)
+
+
+def reregister(label: str, pid: ProcessId) -> Process[Unit] =
+    """
+    reregister :: String -> ProcessId -> Process ()
+    -- one that something has already
+    """
+    _registering(label, Just(pid), True)
+
+
+def unregister(label: str) -> Process[Unit] =
+    """
+    unregister :: String -> Process ()
+    """
+    _registering(label, nothing, False)
+
+
+def registerRemoteAsync(nid: NodeId, label: str, pid: ProcessId) -> Process[Unit] =
+    """
+    registerRemoteAsync :: NodeId -> String -> ProcessId -> Process ()
+    -- on another node, which sends a RegisterReply
+    """
+    sendCtrlMsg(Just(nid), Register(label, nid, Just(pid), False))
+
+
+def reregisterRemoteAsync(nid: NodeId, label: str, pid: ProcessId) -> Process[Unit] =
+    """
+    reregisterRemoteAsync :: NodeId -> String -> ProcessId -> Process ()
+    """
+    sendCtrlMsg(Just(nid), Register(label, nid, Just(pid), True))
+
+
+def unregisterRemoteAsync(nid: NodeId, label: str) -> Process[Unit] =
+    """
+    unregisterRemoteAsync :: NodeId -> String -> Process ()
+    """
+    sendCtrlMsg(Just(nid), Register(label, nid, nothing, False))
+
+
+def whereis(label: str) -> Process[Maybe[ProcessId]] =
+    """
+    whereis :: String -> Process (Maybe ProcessId)
+    """
+    sendCtrlMsg(nothing, WhereIs(label)).__bind__(_ => receiveWait([
+        matchIf(WhereIsReply, reply => reply.label == label, reply => pure(reply.pid)),
+    ]))
+
+
+def whereisRemoteAsync(nid: NodeId, label: str) -> Process[Unit] =
+    """
+    whereisRemoteAsync :: NodeId -> String -> Process ()
+    -- asks another node, which sends a WhereIsReply
+    """
+    sendCtrlMsg(Just(nid), WhereIs(label))
+
+
+# Questions:
+
+
+#: getSelfPid :: Process ProcessId
+getSelfPid: Process[ProcessId] = withProcess(lproc => pure(lproc.processId))
+
+#: getSelfNode :: Process NodeId
+getSelfNode: Process[NodeId] = withProcess(lproc => pure(lproc.processNode.localNodeId))
+
+
+def getProcessInfo(pid: ProcessId) -> Process[Maybe[ProcessInfo]] =
+    """
+    getProcessInfo :: ProcessId -> Process (Maybe ProcessInfo)
+    """
+    sendCtrlMsg(nothing, GetInfo(pid)).__bind__(_ => receiveWait([
+        match(ProcessInfo, info => pure(Just(info))),
+        match(ProcessInfoNone, _ => pure(nothing)),
+    ]))
+
+
+@do
+async def getNodeStats(nid: NodeId) -> Process[Either[DiedReason, NodeStats]]:
+    """
+    getNodeStats :: NodeId -> Process (Either DiedReason NodeStats)
+    """
+    ref = await monitorNode(nid)
+    await sendCtrlMsg(nothing, GetNodeStats(nid))
+    return bracket(pure(ref), unmonitor, _ => receiveWait([
+        match(NodeStats, stats => pure(Right(stats))),
+        matchIf(
+            NodeMonitorNotification,
+            gone => gone.ref == ref,
+            gone => pure(Left(gone.reason)),
+        ),
+    ]))
+
+
+#: getLocalNodeStats :: Process NodeStats
+getLocalNodeStats: Process[NodeStats] = getSelfNode.__bind__(
+    nid => sendCtrlMsg(nothing, GetNodeStats(nid))
+).__bind__(_ => expect(NodeStats))
+
+
+# Logging:
+
+
+def say(message: str) -> Process[Unit] =
+    """
+    say :: String -> Process ()
+    -- to whatever's registered as "logger", which, unless you change that,
+    --  writes it to stderr
+    """
+    withProcess(lproc => getCurrentTime.__fmap__(
+        now => SayMessage(now, lproc.processId, message)
+    )).__bind__(nsend$("logger"))
+
+
+# Closures:
+
+
+def _found[A](what: Either[str, A]) -> Process[A] =
+    withProcess(_ => (
+        pure(what.x)
+        if what `isinstance` Right
+        else throwIO(userError(str(T.cast(T.Any, what).x)))
+    ))
+
+
+def unStatic[A](static: Static[A]) -> Process[A] =
+    """
+    unStatic :: Typeable a => Static a -> Process a
+    """
+    withProcess(lproc => pure(lproc.processNode.remoteTable)).__bind__(
+        table => _found(unstatic(table, static))
+    )
+
+
+def unClosure[A](clos: Closure[A]) -> Process[A] =
+    """
+    unClosure :: Typeable a => Closure a -> Process a
+    """
+    withProcess(lproc => pure(lproc.processNode.remoteTable)).__bind__(
+        table => _found(unclosure(table, clos))
+    )
+
+
+# Other threads:
+
+
+def spawnLocal(proc: Process[T.Any]) -> Process[ProcessId] =
+    """
+    spawnLocal :: Process () -> Process ProcessId
+    -- starts a process on this node
+    """
+    withProcess(lproc => _node().forkProcess(lproc.processNode, proc))
+
+
+def _node() -> T.Any:
+    # (which imports this module)
+    import prelude.Control.Distributed.Process.Node as Node
+    return Node
+
+
+def spawnChannelLocal[A](
+    tp: TypeForm[A],
+    proc: ReceivePort[A] -> Process[T.Any],
+) -> Process[SendPort[A]] =
+    """
+    spawnChannelLocal :: Serializable a => (ReceivePort a -> Process ()) -> Process (SendPort a)
+    -- a process that receives from a channel, which this one can send to
+    """
+    _spawn_channel_local(tp, proc)
+
+
+@do
+async def _spawn_channel_local(tp: T.Any, proc: T.Any) -> Process[SendPort[T.Any]]:
+    made: MVar[SendPort[T.Any]] = await liftIO(newEmptyMVar)
+
+    @do
+    async def run() -> Process[T.Any]:
+        there, here = await newChan(tp)
+        await liftIO(putMVar(made, there))
+        return proc(here)
+
+    await spawnLocal(run())
+    return liftIO(takeMVar(made))
+
+
+def callLocal[A](proc: Process[A]) -> Process[A] =
+    """
+    callLocal :: Process a -> Process a
+    -- does something in a process of its own, with a mailbox of its own. If this
+    --  process is interrupted, so is that one
+    """
+    _call_local(proc)
+
+
+@do
+async def _call_local(proc: T.Any) -> Process[T.Any]:
+    done: MVar[T.Any] = await liftIO(newEmptyMVar)
+    return mask(restore => spawnLocal(
+        try_(restore(proc), Exception).__bind__(x => liftIO(putMVar(done, x)))
+    ).__bind__(child => (
+        restore(liftIO(takeMVar(done))) `onException` (
+            # (and wait until it has ended)
+            kill(child, "callLocal was interrupted").__bind__(
+                _ => liftIO(takeMVar(done))
+            )
+        )
+    ))).__bind__(x => (
+        pure(x.x) if x `isinstance` Right else withProcess(const(throwIO(x.x)))
+    ))
+
+
+__all__ = [
+    "send",
+    "unsafeSend",
+    "forward",
+    "usend",
+    "unsafeUSend",
+    "uforward",
+    "nsend",
+    "unsafeNSend",
+    "nsendRemote",
+    "unsafeNSendRemote",
+    "wrapMessage",
+    "unsafeWrapMessage",
+    "reconnect",
+    "reconnectPort",
+    "Match",
+    "receiveWait",
+    "receiveTimeout",
+    "expect",
+    "expectTimeout",
+    "match",
+    "matchIf",
+    "matchAny",
+    "matchAnyIf",
+    "matchMessage",
+    "matchMessageIf",
+    "matchUnknown",
+    "matchSTM",
+    "matchChan",
+    "unwrapMessage",
+    "handleMessage",
+    "handleMessageIf",
+    "handleMessage_",
+    "handleMessageIf_",
+    "delegate",
+    "relay",
+    "proxy",
+    "newChan",
+    "sendChan",
+    "unsafeSendChan",
+    "receiveChan",
+    "receiveChanTimeout",
+    "mergePortsBiased",
+    "mergePortsRR",
+    "terminate",
+    "die",
+    "kill",
+    "exit",
+    "catchExit",
+    "catchesExit",
+    "link",
+    "linkNode",
+    "linkPort",
+    "unlink",
+    "unlinkNode",
+    "unlinkPort",
+    "monitor",
+    "monitorNode",
+    "monitorPort",
+    "unmonitorAsync",
+    "unmonitor",
+    "withMonitor",
+    "withMonitor_",
+    "register",
+    "reregister",
+    "unregister",
+    "registerRemoteAsync",
+    "reregisterRemoteAsync",
+    "unregisterRemoteAsync",
+    "whereis",
+    "whereisRemoteAsync",
+    "getSelfPid",
+    "getSelfNode",
+    "getProcessInfo",
+    "getNodeStats",
+    "getLocalNodeStats",
+    "say",
+    "unStatic",
+    "unClosure",
+    "spawnLocal",
+    "spawnChannelLocal",
+    "callLocal",
+]

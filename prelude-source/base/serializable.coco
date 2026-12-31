@@ -1,0 +1,171 @@
+"""
+How values are written for other programs (Control.Distributed.Process.Serializable).
+
+    x = [Just(1), {"a": (1, 2.5)}]
+    decode(encode(x)) == x
+
+In Haskell, a type that can be sent has instances of Binary and Typeable. Here,
+what's written says what it is, so that whoever gets it doesn't have to know:
+numbers, strs, bytes, lists, tuples, sets, mappings, data types (which go by
+their modules and names, so that both programs need to have imported them),
+enums, and types that define Data.Binary's __putBinary__ and
+__getBinary__. Reading never imports or runs anything: something that names
+anything but such a type is an error. Functions can't be sent, except as a
+Closure (Control.Distributed.Process.Closure).
+"""
+
+import enum as _enum
+import sys as _sys
+import typing as T
+from decimal import Decimal as _Decimal
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import _is_data, _is_plain_tuple
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import error, Just, Left, Right
+from prelude.Codec.CBOR.Term import decodeTerm, encodeTerm, Term, TTagged
+from prelude.Data.Binary.Get import runGet
+from prelude.Data.Binary.Put import runPut
+from prelude.Data.Typeable import cast as _cast
+from prelude.util import type_parts, unalias
+
+
+# (CBOR's first come, first served tags; there's no need for these to be registered)
+_TUPLE, _SET, _MAPPING, _DATA, _NUMBER, _ENUM, _BINARY, _FRACTION, _DECIMAL = range(
+    80_000, 80_009
+)
+
+
+def encode(x: T.Any) -> bytes =
+    """
+    encode :: Binary a => a -> ByteString
+    """
+    encodeTerm(_term(x))
+
+
+case def _term:
+    type(x: T.Any) -> Term
+    case(x if x is None or type(x) in (bool, int, float, str, bytes)) = x
+    case(x if type(x) is list) = list(map(_term, x))
+    case(x if type(x) is tuple) = TTagged(_TUPLE, list(map(_term, x)))
+    case(x if x `defines` "__putBinary__") =
+        TTagged(_BINARY, [_name(type(x)), runPut(method(x, "__putBinary__")())])
+    case(x if x `_is_data`) = TTagged(
+        _DATA, [_name(type(x)), *map(_term, tuple.__iter__(x))]
+    )
+    case(x `isinstance` _enum.Enum) = TTagged(_ENUM, [_name(type(x)), x.name])
+    case(x `isinstance` int) = TTagged(_NUMBER, [_name(type(x)), int(x)])
+    case(x `isinstance` _Fraction) = TTagged(_FRACTION, [x.numerator, x.denominator])
+    case(x `isinstance` _Decimal) = TTagged(_DECIMAL, str(x))
+    case(x `isinstance` (set, frozenset)) = TTagged(_SET, list(map(_term, x)))
+    case(x `isinstance` (dict, frozendict)) =
+        TTagged(_MAPPING, [_term(y) for pair in x.items() for y in pair])
+    case(x) = noInstance("Serializable", x)
+
+
+def module_name(module: str) -> str:
+    """A module's name, also for the one that's being run, which is called something else then."""
+    spec = getattr(_sys.modules.get("__main__"), "__spec__", None)
+    return spec.name if module == "__main__" and spec is not None else module
+
+
+def _name(cls: type) -> str:
+    """What a type is called, if it can be found by that."""
+    name = f"{module_name(cls.__module__)}:{cls.__qualname__}"
+    if _named(name) is not cls:
+        raise TypeError(
+            f"can't send a {cls.__qualname__}: it isn't in its module, {cls.__module__}"
+        )
+    return name
+
+
+def _named(name: str) -> T.Any:
+    """What has a name in a module that has already been imported."""
+    module, _, path = name.partition(":")
+    main = module_name("__main__") == module
+    found = _sys.modules.get("__main__" if main else module)
+    return reduce(((x, part) => getattr(x, part, None)), path.split("."), found)
+
+
+def decode(bs: bytes) -> T.Any:
+    """
+    decode :: Binary a => ByteString -> a
+    """
+    match decodeTerm(bs):
+        case Right(term):
+            return _value(term)
+        case Left(message):
+            return error("decode: " + message)
+
+
+case def _value:
+    type(term: Term) -> T.Any
+    case(x `isinstance` list) = list(map(_value, x))
+    case(TTagged(==_TUPLE, xs)) = tuple(map(_value, xs))
+    case(TTagged(==_SET, xs)) = frozenset(map(_value, xs))
+    case(TTagged(==_MAPPING, xs)) = frozendict(groupsof(2, map(_value, xs)))
+    case(TTagged(==_DATA, (name, *fields))) = _data(name, list(map(_value, fields)))
+    case(TTagged(==_ENUM, (name, member))) = _class(name, _enum.Enum)[member]
+    case(TTagged(==_NUMBER, (name, n))) = _class(name, int)(n)
+    case(TTagged(==_BINARY, (name, bs))) = _read(_class(name, object), bs)
+    case(TTagged(==_FRACTION, (n, d))) = _Fraction(n, d)
+    case(TTagged(==_DECIMAL, s)) = _Decimal(s)
+    case(TTagged(tag, _)) = error(f"decode: there's no value with the tag {tag}")
+    case(x) = x
+
+
+def _class(name: str, base: type) -> T.Any:
+    cls = _named(name)
+    if not cls `isinstance` type or not cls `issubclass` base:
+        return error(f"decode: there's no type {name} (has its module been imported?)")
+    return cls
+
+
+def _data(name: str, fields: T.List[T.Any]) -> T.Any:
+    cls = _class(name, tuple)
+    if cls is tuple or len(getattr(cls, "_fields", ())) != len(fields):
+        return error(f"decode: {name} doesn't have {len(fields)} fields")
+    return makedata(cls, *fields)
+
+
+def _read(cls: type, bs: bytes) -> T.Any:
+    if not cls `hasattr` "__getBinary__":
+        return error(f"decode: {cls.__qualname__} doesn't define __getBinary__")
+    return runGet(T.cast(T.Any, cls).__getBinary__(), bs)
+
+
+def fits(tp: T.Any, x: T.Any) -> bool =
+    """
+    Whether x is a tp, which in Haskell is whether their fingerprints are the
+    same. A constructor is a type too: a union Request with a variant Ping has
+    values that fit both.
+    """
+    _fits(x, tp, origin, args) where:
+        origin, args = type_parts(unalias(tp))
+
+
+case def _fits:
+    type(x: T.Any, tp: T.Any, origin: T.Any, args: T.Any[]) -> bool
+    case(_, _, origin, _ if origin in (T.Any, object)) = True
+    # (Unit, unlike any tuple)
+    case(x, tp, ==tuple, () if tp not in (tuple, T.Tuple)) = x == ()
+    case(x, _, origin, args if _is_union(origin) and args) = any(
+        fits(arg, x) for arg in args
+    )
+    case(
+        x,
+        tp,
+        origin,
+        _,
+        if x `_is_data` and not x `_is_plain_tuple` and origin `isinstance` type
+    ) = (
+        x `isinstance` origin and (tp is origin or _cast(tp, x) `isinstance` Just)
+    )
+    case(x, tp, _, _) = _cast(tp, x) `isinstance` Just
+
+
+def _is_union(origin: T.Any) -> bool =
+    origin is T.Union or getattr(origin, "__name__", "") == "UnionType"
+
+
+__all__ = ["encode", "decode", "fits", "module_name"]

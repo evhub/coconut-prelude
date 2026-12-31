@@ -3,6 +3,8 @@
 import io
 import os
 import re
+import subprocess
+import sys
 import typing as T
 from itertools import islice, repeat
 
@@ -29,6 +31,7 @@ from prelude.examples import (
     canon,
     chat,
     checks,
+    counting,
     drawing,
     essays,
     fleet,
@@ -675,3 +678,39 @@ def test_sudokus_that_arent() -> None:
     assert "This isn't the only solution" in unIO(sudoku.report(empty))
     twice = [[1, 1] + [0] * 7] + empty[1:]
     assert unIO(sudoku.report(twice)) == "There's no solution.\n"
+
+
+# A worker whose first text is its last:
+_DYING = """
+import os, sys
+import prelude.examples.counting as counting
+from prelude.base.io import unIO
+from prelude.Control.Distributed.Static import remotable
+
+def count_words(text):
+    os._exit(1)
+
+count_words.__module__ = "prelude.examples.counting"
+remotable(count_words)
+unIO(counting.worker_program(sys.argv[1]))
+"""
+
+
+@pytest.mark.parametrize("dying", [0, 1, 2])
+def test_counting(dying: int) -> None:
+    texts = ["a b", "b c", "c d e", "a", ""] * 3
+    started: T.List[T.Any] = []
+
+    def start(there: T.Any) -> T.Any:
+        address = there.nodeAddress.endPointAddressToByteString.decode()
+        started.append(subprocess.Popen(
+            [sys.executable, "-c", _DYING, address] if len(started) < dying
+            else [sys.executable, "-m", "prelude.examples.counting", "--worker", address]
+        ))
+        return started
+
+    counts = unIO(counting.with_node(counting.master(
+        dying + 1, texts, there => IO(() => start(there))
+    )))
+    assert counts == {"a": 6, "b": 6, "c": 6, "d": 3, "e": 3}
+    assert sorted(program.wait(timeout=60) for program in started) == [0] + [1] * dying

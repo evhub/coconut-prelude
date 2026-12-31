@@ -8,10 +8,11 @@ import typing as T
 from prelude import operator <$>
 from prelude.base.classes import pure
 from prelude.base.do_notation import do
-from prelude.base.io import IO, readFile, unIO
+from prelude.base.io import IO, unIO
 from prelude.base.types import Either, Just, Left, Nothing, Right
 from prelude.Control.Monad import foldM
 from prelude.Control.Monad.Trans.Except import ExceptT, except_, runExceptT
+from prelude.Data.Text.IO.Utf8 import readFile
 from prelude.System.Directory import findFile
 from prelude.Text.Mustache.Parser import parse
 from prelude.Text.Mustache.Types import (

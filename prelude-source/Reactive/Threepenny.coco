@@ -1,0 +1,480 @@
+"""
+Reactive.Threepenny (the threepenny-gui package): events and behaviors, which
+Graphics.UI.Threepenny makes user interfaces from.
+
+    @do
+    async def counter() -> IO[Unit]:
+        clicks, click = await newEvent
+        count = await accumB(0, clicks.__fmap__(_ => (. + 1)))
+        await onChange(count, print)
+        return click(())          # prints 1
+
+An event is something that happens now and then, with a value each time, and a
+behavior has a value all the time. When an event happens, everything that's
+made from it does too, at once, and behaviors change after that: during an
+event, a behavior still has the value from before it.
+
+What makes a behavior or an event that remembers something (accumB, stepper,
+accumE, and mapAccum) is an action, for IO as well as for monads that can do
+IO. To use a behavior before it's defined, for what refer to each other (in
+Haskell, with mdo), write laterB(() => behavior), or laterE(() => event).
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.base.foldable import foldr
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, maybe, nothing
+from prelude.Data.IORef import IORef, atomicModifyIORef_, newIORef, readIORef, writeIORef
+
+operator <@>
+operator <@
+
+
+#: type Handler a = a -> IO ()
+#: -- what's done when an event happens
+type Handler[A] = A -> IO[T.Any]
+
+
+# While something happens: what each event turned out to be, by its identity (so that each is only worked out once).
+type _Step = T.Dict[int, Maybe[T.Any]]
+
+# What to do at each step, given the step, which gives an action to do when everything is known.
+type _Watcher = _Step -> IO[T.Any]
+
+
+class _Source:
+    """Where events come from: its watchers are in the order that they were added."""
+
+    def __init__(self) -> None:
+        self.latches: IORef[T.Any] = unIO(newIORef(_no_watchers))  # NOQA (initialization)
+        self.actions: IORef[T.Any] = unIO(newIORef(_no_watchers))  # NOQA (initialization)
+
+    @staticmethod
+    def add(watchers: IORef[T.Any], key: T.Any, watcher: _Watcher) -> None =
+        unIO(atomicModifyIORef_(watchers, known => (known | {key: watcher}, None)))
+
+    @staticmethod
+    def remove(watchers: IORef[T.Any], key: T.Any) -> None =
+        unIO(atomicModifyIORef_(watchers, known => (_without(key, known), None)))
+
+    def fire(self, x: T.Any) -> None:
+        step: _Step = {id(self): Just(x)}
+        # Behaviors change first, but only once everything that depends on what they were is known:
+        watching = [
+            *unIO(readIORef(self.latches)).values(),
+            *unIO(readIORef(self.actions)).values(),
+        ]
+        consume(map(unIO, [watcher(step) for watcher in watching]))
+
+
+_no_watchers: T.Any = frozendict()
+
+
+def _without(key: T.Any, known: T.Any) -> T.Any = frozendict(
+    (k, v) for k, v in known.items() if k is not key
+)
+
+
+class Event[A]:
+    """
+    data Event a
+    -- things that happen, each with a value
+    """
+
+    def __init__(self, sources: () -> _Source$[], occurrence: _Step -> Maybe[A]) -> None:
+        self.sources = sources  # NOQA (initialization)
+        self._occurrence = occurrence  # NOQA (initialization)
+
+    def at(self, step: _Step) -> Maybe[A]:
+        """What this is while something is happening."""
+        known = step.get(id(self))
+        if known is not None:
+            return known
+        found = self._occurrence(step)
+        step[id(self)] = found  # NOQA (remembering it)
+        return found
+
+    def watch(
+        self,
+        kind: _Source -> IORef[T.Any],
+        action: A -> IO[T.Any],
+    ) -> () -> None:
+        """Do action whenever this happens, until the function that's returned is called."""
+        key = object()
+        sources = {id(source): source for source in self.sources()}.values() |> list
+        watcher = step => maybe(_nothing_to_do, action, self.at(step))
+        consume(map((source => source.add(kind(source), key, watcher)), sources))
+        return () => _stop(sources, kind, key)
+
+    def __fmap__[B](self, func: A -> B) -> Event[B] = Event(
+        self.sources, step => self.at(step).__fmap__(func)
+    )
+
+    def __repr__(self) -> str = "<Event>"
+
+
+_nothing_to_do: IO[T.Any] = IO.__pure__(None)
+
+
+def _stop(sources: _Source$[], kind: _Source -> IORef[T.Any], key: T.Any) -> None =
+    consume(map((source => source.remove(kind(source), key)), sources)) |> const(None)
+
+
+def _new_event() -> (Event[T.Any]; Handler[T.Any]):
+    source = _Source()
+    event = Event(() => [source], .get(id(source), nothing))
+    return event, x => IO(() => source.fire(x)) `_then` ()
+
+
+def _then(io: IO[T.Any], x: T.Any) -> IO[T.Any] = io.__fmap__(const(x))
+
+
+#: newEvent :: IO (Event a, Handler a)
+#: -- an event, and what makes it happen
+newEvent: IO[(Event[T.Any]; Handler[T.Any])] = IO(_new_event)
+
+
+def newEventsNamed[Name](
+    initialize: ((Name; Event[T.Any]; Handler[T.Any])) -> IO[T.Any],
+) -> IO[Name -> Event[T.Any]] =
+    """
+    newEventsNamed :: Ord name => Handler (name, Event a, Handler a) -> IO (name -> Event a)
+    -- an event for each name, which is only made, and given to initialize,
+    --  once something is done with it
+    """
+    newIORef(frozendict()).__fmap__(known => (name => _named(known, initialize, name)))
+
+
+def _named(known: IORef[T.Any], initialize: T.Any, name: T.Any) -> Event[T.Any]:
+    def event() -> Event[T.Any]:
+        events = unIO(readIORef(known))
+        if name in events:
+            return events[name]
+        made, fire = _new_event()
+        unIO(writeIORef(known, events | {name: made}))
+        unIO(initialize((name, made, fire)))
+        return made
+
+    return laterE(event)
+
+
+def register[A](event: Event[A], handler: Handler[A]) -> IO[IO[Unit]] =
+    """
+    register :: Event a -> Handler a -> IO (IO ())
+    -- do handler whenever event happens; the result stops that
+    """
+    IO(() => event.watch(.actions, handler)).__fmap__(stop => IO(stop) `_then` ())
+
+
+class Behavior[A]:
+    """
+    data Behavior a
+    -- a value that changes over time: an Applicative
+    """
+
+    def __init__(self, value: () -> A, changes: Event[T.Any]) -> None:
+        self.value = value  # NOQA (initialization)
+        self.changes = changes  # NOQA (initialization)
+
+    def __fmap__[B](self, func: A -> B) -> Behavior[B] = Behavior(
+        () => func(self.value()), self.changes
+    )
+
+    @staticmethod
+    def __pure__[B](x: B) -> Behavior[B] = Behavior(const(x), never)
+
+    def __ap__(self, other: Behavior[T.Any]) -> Behavior[T.Any] = Behavior(
+        () => T.cast(T.Any, self.value())(other.value()),
+        unionWith(_first, self.changes, other.changes),
+    )
+
+    def __repr__(self) -> str = "<Behavior>"
+
+
+def _first(x: T.Any, _: T.Any) -> T.Any = x
+
+
+def onChange[A](behavior: Behavior[A], handler: Handler[A]) -> IO[Unit] =
+    """
+    onChange :: Behavior a -> Handler a -> IO ()
+    -- do handler with the new value whenever behavior may have changed
+    """
+    IO(() => behavior.changes.watch(
+        .actions, _ => IO(behavior.value).__bind__(handler)
+    )) `_then` ()
+
+
+def currentValue[A](behavior: Behavior[A]) -> IO[A] =
+    """
+    currentValue :: MonadIO m => Behavior a -> m a
+    """
+    _lifted(IO(behavior.value))
+
+
+def _lifted[A](io: IO[A]) -> IO[A] =
+    """For any monad that can do IO (its type says IO, which pyright takes in a do block of another one)."""
+    liftIO(io)
+
+
+def unsafeMapIO[A, B](func: A -> IO[B], event: Event[A]) -> Event[B] =
+    """
+    unsafeMapIO :: (a -> IO b) -> Event a -> Event b
+    -- the values from doing something when the event happens (only once each
+    --  time, and not at all if nothing uses it)
+    """
+    event.__fmap__(func ..> unIO)
+
+
+#: never :: Event a
+#: -- an event that doesn't happen
+never: Event[T.Any] = Event(() => [], const(nothing))
+
+
+def laterE[A](event: () -> Event[A]) -> Event[A] =
+    """An event that's defined further down: laterE(() => e)."""
+    Event(() => event().sources(), step => event().at(step))
+
+
+def laterB[A](behavior: () -> Behavior[A]) -> Behavior[A] =
+    """A behavior that's defined further down: laterB(() => b)."""
+    Behavior(() => behavior().value(), laterE(() => behavior().changes))
+
+
+def filterJust[A](event: Event[Maybe[A]]) -> Event[A] =
+    """
+    filterJust :: Event (Maybe a) -> Event a
+    """
+    Event(event.sources, step => event.at(step).__bind__(ident))
+
+
+def unionWith[A](func: (A, A) -> A, one: Event[A], other: Event[A]) -> Event[A] =
+    """
+    unionWith :: (a -> a -> a) -> Event a -> Event a -> Event a
+    -- both events, with func for the values of what happens at the same time
+    """
+    Event(
+        () => [*one.sources(), *other.sources()],
+        step => _both(func, one.at(step), other.at(step)),
+    )
+
+
+case def _both:
+    type(func: (T.Any, T.Any) -> T.Any, x: Maybe[T.Any], y: Maybe[T.Any]) -> Maybe[T.Any]
+    case(func, Just(x), Just(y)) = Just(func(x, y))
+    case(_, Just(x), _) = Just(x)
+    case(_, _, y) = y
+
+
+def apply[A, B](behavior: Behavior[A -> B], event: Event[A]) -> Event[B] =
+    """
+    apply :: Behavior (a -> b) -> Event a -> Event b
+    -- the behavior's function, as it is when the event happens, of its value; also <@>
+    """
+    event.__fmap__(x => behavior.value()(x))
+
+
+def (behavior: Behavior[T.Any]) <@> (event: Event[T.Any]) -> Event[T.Any] =
+    """
+    (<@>) :: Behavior (a -> b) -> Event a -> Event b
+    """
+    apply(behavior, event)
+
+
+def (behavior: Behavior[T.Any]) <@ (event: Event[T.Any]) -> Event[T.Any] =
+    """
+    (<@) :: Behavior a -> Event b -> Event a
+    -- the behavior's value whenever the event happens
+    """
+    event.__fmap__(_ => behavior.value())
+
+
+def _accumulate[A](start: A, event: Event[A -> A]) -> (Behavior[A]; Event[A]):
+    latch = unIO(newIORef(start))
+    changed = event.__fmap__(func => func(unIO(readIORef(latch))))
+    changed.watch(.latches, writeIORef$(latch))
+    return Behavior(() => unIO(readIORef(latch)), changed), changed
+
+
+def accumB[A](start: A, event: Event[A -> A]) -> IO[Behavior[A]] =
+    """
+    accumB :: MonadIO m => a -> Event (a -> a) -> m (Behavior a)
+    -- a behavior that each of the event's functions changes
+    """
+    _lifted(IO(() => _accumulate(start, event)[0]))
+
+
+def accumE[A](start: A, event: Event[A -> A]) -> IO[Event[A]] =
+    """
+    accumE :: MonadIO m => a -> Event (a -> a) -> m (Event a)
+    -- the results of applying the event's functions one after another
+    """
+    _lifted(IO(() => _accumulate(start, event)[1]))
+
+
+def stepper[A](start: A, event: Event[A]) -> IO[Behavior[A]] =
+    """
+    stepper :: MonadIO m => a -> Event a -> m (Behavior a)
+    -- a behavior that has the value of what happened last
+    """
+    accumB(start, event.__fmap__(const))
+
+
+def mapAccum[S, A](start: S, event: Event[S -> (A; S)]) -> IO[(Event[A]; Behavior[S])] =
+    """
+    mapAccum :: MonadIO m => acc -> Event (acc -> (x, acc)) -> m (Event x, Behavior acc)
+    """
+    _lifted(IO(() => _map_accum(start, event)))
+
+
+def _of_state(func: T.Any) -> T.Any = state => func(state[1])
+
+
+def _map_accum(start: T.Any, event: Event[T.Any]) -> (Event[T.Any]; Behavior[T.Any]):
+    both, changed = _accumulate((None, start), event.__fmap__(_of_state))
+    return changed.__fmap__(.[0]), both.__fmap__(.[1])
+
+
+def filterE[A](keep: A -> bool, event: Event[A]) -> Event[A] =
+    """
+    filterE :: (a -> Bool) -> Event a -> Event a
+    """
+    filterJust(event.__fmap__(x => Just(x) if keep(x) else nothing))
+
+
+def filterApply[A](keep: Behavior[A -> bool], event: Event[A]) -> Event[A] =
+    """
+    filterApply :: Behavior (a -> Bool) -> Event a -> Event a
+    """
+    filterE(x => keep.value()(x), event)
+
+
+def whenE[A](when: Behavior[bool], event: Event[A]) -> Event[A] =
+    """
+    whenE :: Behavior Bool -> Event a -> Event a
+    """
+    filterE(_ => when.value(), event)
+
+
+def \split[A, B](event: Event[Either[A, B]]) -> (Event[A]; Event[B]) =
+    """
+    split :: Event (Either a b) -> (Event a, Event b)
+    """
+    (filterJust(event.__fmap__(_left)), filterJust(event.__fmap__(_right)))
+
+
+case def _left[A]:
+    type(x: Either[A, T.Any]) -> Maybe[A]
+    case(Left(x)) = Just(x)
+    case(Right(_)) = nothing
+
+
+case def _right[B]:
+    type(x: Either[T.Any, B]) -> Maybe[B]
+    case(Right(x)) = Just(x)
+    case(Left(_)) = nothing
+
+
+def unions[A](events: Event[A]$[]) -> Event[T.List[A]] =
+    """
+    unions :: [Event a] -> Event [a]
+    -- with a list of all of what happens at the same time, in the order of the events
+    """
+    foldr(unionWith$((+)), never, [event.__fmap__(x => [x]) for event in events])
+
+
+def concatenate[A](funcs: (A -> A)$[]) -> A -> A =
+    """
+    concatenate :: [a -> a] -> (a -> a)
+    -- all of the functions, starting with the last one: for accumB(x, unions([...]).__fmap__(concatenate))
+    """
+    x => foldr((func, y) => func(y), x, funcs)
+
+
+data Tidings[A](facts: Behavior[A], rumors: Event[A]):
+    """
+    data Tidings a = T {facts :: Behavior a, rumors :: Event a}
+    -- a behavior, and an event for when a user wants it to change, which it
+    --  doesn't necessarily do then: an Applicative
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Tidings[B] = Tidings(
+        self.facts.__fmap__(func), self.rumors.__fmap__(func)
+    )
+
+    @staticmethod
+    def __pure__[B](x: B) -> Tidings[B] = Tidings(Behavior.__pure__(x), never)
+
+    def __ap__(self, other: Tidings[T.Any]) -> Tidings[T.Any] = (
+        _paired(self, other).__fmap__(pair => T.cast(T.Any, pair[0])(pair[1]))
+    )
+
+
+def _paired[A, B](one: Tidings[A], other: Tidings[B]) -> Tidings[(A; B)] = Tidings(
+    Behavior(
+        () => (one.facts.value(), other.facts.value()),
+        unionWith(_first, one.facts.changes, other.facts.changes),
+    ),
+    unionWith(
+        (x, y) => (x[0], y[1]),
+        one.rumors.__fmap__(x => (x, other.facts.value())),
+        other.rumors.__fmap__(y => (one.facts.value(), y)),
+    ),
+)
+
+
+def tidings[A](behavior: Behavior[A], event: Event[A]) -> Tidings[A] =
+    """
+    tidings :: Behavior a -> Event a -> Tidings a
+    """
+    Tidings(behavior, event)
+
+
+def facts[A](t: Tidings[A]) -> Behavior[A] =
+    """
+    facts :: Tidings a -> Behavior a
+    """
+    t.facts
+
+
+def rumors[A](t: Tidings[A]) -> Event[A] =
+    """
+    rumors :: Tidings a -> Event a
+    """
+    t.rumors
+
+
+__all__ = [
+    "Event",
+    "Behavior",
+    "Handler",
+    "newEvent",
+    "newEventsNamed",
+    "register",
+    "onChange",
+    "currentValue",
+    "unsafeMapIO",
+    "never",
+    "laterE",
+    "laterB",
+    "filterJust",
+    "unionWith",
+    "accumE",
+    "apply",
+    "stepper",
+    (<@>).__name__,
+    (<@).__name__,
+    "filterE",
+    "filterApply",
+    "whenE",
+    "split",
+    "unions",
+    "concatenate",
+    "accumB",
+    "mapAccum",
+    "Tidings",
+    "tidings",
+    "facts",
+    "rumors",
+]

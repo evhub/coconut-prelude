@@ -1,0 +1,187 @@
+"""
+Graphics.UI.Threepenny.Elements (the threepenny-gui package): an action for
+each kind of HTML element, which makes a new one each time that it's done.
+
+    UI.div |> set$(text, "Hello!")
+    UI.ul +> [UI.li +> [string("one")], UI.li +> [string("two")]]
+"""
+
+from prelude.base.types import Unit
+from prelude.Graphics.UI.Threepenny.Core import (
+    attr, element, getHead, operator +>, \set,
+)
+from prelude.Graphics.UI.Threepenny.Internal import Element, mkElement, UI, Window
+
+
+def addStyleSheet(window: Window, filename: str) -> UI[Unit] =
+    """
+    addStyleSheet :: Window -> FilePath -> UI ()
+    -- use a file in the folder css of the folder that's served at /static
+    """
+    (
+        mkElement("link")
+        |> set$(attr("rel"), "stylesheet")
+        |> set$(attr("type"), "text/css")
+        |> set$(attr("href"), "/static/css/" + filename)
+    ).__bind__(link => getHead(window) +> [element(link)]).__fmap__(const(()))
+
+
+address: UI[Element] = mkElement("address")
+anchor: UI[Element] = mkElement("a")
+a = anchor
+applet: UI[Element] = mkElement("applet")
+area: UI[Element] = mkElement("area")
+audio: UI[Element] = mkElement("audio")
+basefont: UI[Element] = mkElement("basefont")
+big: UI[Element] = mkElement("big")
+blockquote: UI[Element] = mkElement("blockquote")
+body: UI[Element] = mkElement("body")
+bold: UI[Element] = mkElement("b")
+br: UI[Element] = mkElement("br")
+button: UI[Element] = mkElement("button")
+canvas: UI[Element] = mkElement("canvas")
+caption: UI[Element] = mkElement("caption")
+center: UI[Element] = mkElement("center")
+cite: UI[Element] = mkElement("cite")
+code: UI[Element] = mkElement("code")
+ddef: UI[Element] = mkElement("dd")
+define: UI[Element] = mkElement("dfn")
+div: UI[Element] = mkElement("div")
+new = div
+dlist: UI[Element] = mkElement("dl")
+dterm: UI[Element] = mkElement("dt")
+emphasize: UI[Element] = mkElement("em")
+fieldset: UI[Element] = mkElement("fieldset")
+font: UI[Element] = mkElement("font")
+form: UI[Element] = mkElement("form")
+frame: UI[Element] = mkElement("frame")
+frameset: UI[Element] = mkElement("frameset")
+h1: UI[Element] = mkElement("h1")
+h2: UI[Element] = mkElement("h2")
+h3: UI[Element] = mkElement("h3")
+h4: UI[Element] = mkElement("h4")
+h5: UI[Element] = mkElement("h5")
+h6: UI[Element] = mkElement("h6")
+header: UI[Element] = mkElement("head")
+hr: UI[Element] = mkElement("hr")
+image: UI[Element] = mkElement("img")
+img = image
+\input: UI[Element] = mkElement("input")
+italics: UI[Element] = mkElement("i")
+keyboard: UI[Element] = mkElement("kbd")
+label: UI[Element] = mkElement("label")
+legend: UI[Element] = mkElement("legend")
+li: UI[Element] = mkElement("li")
+link: UI[Element] = mkElement("link")
+\map: UI[Element] = mkElement("map")
+meta: UI[Element] = mkElement("meta")
+noframes: UI[Element] = mkElement("noframes")
+olist: UI[Element] = mkElement("ol")
+option: UI[Element] = mkElement("option")
+p: UI[Element] = mkElement("p")
+paragraph: UI[Element] = mkElement("p")
+param: UI[Element] = mkElement("param")
+pre: UI[Element] = mkElement("pre")
+sample: UI[Element] = mkElement("samp")
+select: UI[Element] = mkElement("select")
+small: UI[Element] = mkElement("small")
+source: UI[Element] = mkElement("source")
+strong: UI[Element] = mkElement("strong")
+sub: UI[Element] = mkElement("sub")
+sup: UI[Element] = mkElement("sup")
+table: UI[Element] = mkElement("table")
+td: UI[Element] = mkElement("td")
+textarea: UI[Element] = mkElement("textarea")
+th: UI[Element] = mkElement("th")
+thebase: UI[Element] = mkElement("base")
+thehtml: UI[Element] = mkElement("html")
+span: UI[Element] = mkElement("span")
+title_: UI[Element] = mkElement("title")
+tr: UI[Element] = mkElement("tr")
+tt: UI[Element] = mkElement("tt")
+ul: UI[Element] = mkElement("ul")
+underline: UI[Element] = mkElement("u")
+variable: UI[Element] = mkElement("var")
+video: UI[Element] = mkElement("video")
+
+
+__all__ = [
+    "addStyleSheet",
+    "address",
+    "anchor",
+    "a",
+    "applet",
+    "area",
+    "audio",
+    "basefont",
+    "big",
+    "blockquote",
+    "body",
+    "bold",
+    "br",
+    "button",
+    "canvas",
+    "caption",
+    "center",
+    "cite",
+    "code",
+    "ddef",
+    "define",
+    "div",
+    "new",
+    "dlist",
+    "dterm",
+    "emphasize",
+    "fieldset",
+    "font",
+    "form",
+    "frame",
+    "frameset",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "header",
+    "hr",
+    "image",
+    "img",
+    "input",
+    "italics",
+    "keyboard",
+    "label",
+    "legend",
+    "li",
+    "link",
+    "map",
+    "meta",
+    "noframes",
+    "olist",
+    "option",
+    "p",
+    "paragraph",
+    "param",
+    "pre",
+    "sample",
+    "select",
+    "small",
+    "source",
+    "strong",
+    "sub",
+    "sup",
+    "table",
+    "td",
+    "textarea",
+    "th",
+    "thebase",
+    "thehtml",
+    "span",
+    "title_",
+    "tr",
+    "tt",
+    "ul",
+    "underline",
+    "variable",
+    "video",
+]

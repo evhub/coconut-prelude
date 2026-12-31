@@ -1,0 +1,259 @@
+"""
+Network.Transport.InMemory (the network-transport-inmemory package): end points
+that are all in this program, for tests, and for processes on one machine.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.foldable import mapM_
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Control.Concurrent.STM.TQueue import (
+    newTQueue, readTQueue, TQueue, writeTQueue,
+)
+from prelude.Control.Monad.STM import (
+    atomically, newTVar, newTVarIO, orElse, readTVar, STM, throwSTM, TVar, writeTVar,
+)
+from prelude.Network.Transport import (
+    Connection,
+    ConnectErrorCode,
+    ConnectFailed,
+    ConnectHints,
+    ConnectionClosed,
+    ConnectionId,
+    ConnectionOpened,
+    ConnectNotFound,
+    EndPoint,
+    EndPointAddress,
+    EndPointClosed,
+    ErrorEvent,
+    Event,
+    EventConnectionLost,
+    NewEndPointErrorCode,
+    NewEndPointFailed,
+    Received,
+    Reliability,
+    ReliableOrdered,
+    SendClosed,
+    SendErrorCode,
+    SendFailed,
+    Transport,
+    TransportError,
+)
+
+
+union _Status:
+    data _Open()
+    data _Closed()
+    data _Failed()
+
+
+data _Conn(number: ConnectionId, theirs: _End, status: TVar[_Status])
+
+
+# (is_open, the connections that this end made, and the number of the last one made to it)
+data _End(
+    address: EndPointAddress,
+    events: TQueue[Event],
+    is_open: TVar[bool],
+    outgoing: TVar[T.Tuple[_Conn, ...]],
+    last: TVar[int],
+):
+    def __eq__(self, other: object) -> bool = self is other
+    def __hash__(self) -> int = id(self)
+
+
+# (the end points, by their addresses, or None once the transport is closed)
+type _Ends = TVar[T.Mapping[EndPointAddress, _End]?]
+
+
+data TransportInternals(ends: _Ends, last: TVar[int]):
+    """
+    newtype TransportInternals
+    """
+
+
+#: createTransport :: IO Transport
+createTransport: IO[Transport] = newTVarIO(frozendict()).__bind__(
+    ends => newTVarIO(0).__fmap__(last => _transport(ends, last))
+)
+
+
+#: createTransportExposeInternals :: IO (Transport, TransportInternals)
+#: -- with what breakConnection needs, to see what a program does about it
+createTransportExposeInternals: IO[(Transport; TransportInternals)] = (
+    newTVarIO(frozendict()).__bind__(
+        ends => newTVarIO(0).__fmap__(
+            last => (_transport(ends, last), TransportInternals(ends, last))
+        )
+    )
+)
+
+
+def _transport(ends: _Ends, last: TVar[int]) -> Transport = Transport(
+    newEndPoint=atomically(_new_end(ends, last)),
+    closeTransport=atomically(_close_all(ends)),
+)
+
+
+@do
+async def _close_all(ends: _Ends) -> STM[Unit]:
+    known = await readTVar(ends)
+    await mapM_(_close_end$(ends), (known ?? {}).values())
+    return writeTVar(ends, None)
+
+
+@do
+async def _new_end(
+    ends: _Ends,
+    last: TVar[int],
+) -> STM[Either[TransportError[NewEndPointErrorCode], EndPoint]]:
+    known = await readTVar(ends)
+    if known is None:
+        return STM.__pure__(
+            Left(TransportError(NewEndPointFailed(), "Transport closed"))
+        )
+    number = await readTVar(last)
+    await writeTVar(last, number + 1)
+    end = _End(
+        EndPointAddress(str(number + 1).encode()),
+        await newTQueue,
+        await newTVar(True),
+        await newTVar(()),
+        await newTVar(0),
+    )
+    await writeTVar(ends, frozendict({**known, end.address: end}))
+    return STM.__pure__(Right(EndPoint(
+        receive=atomically(readTQueue(end.events) `orElse` _if_closed(end)),
+        address=end.address,
+        connect=(address, reliability, hints) => (
+            atomically(_connect(ends, end, address, reliability, hints))
+        ),
+        closeEndPoint=atomically(_close_end(ends, end)),
+    )))
+
+
+@do
+async def _if_closed(end: _End) -> STM[T.Any]:
+    is_open = await readTVar(end.is_open)
+    return STM.__empty__() if is_open else throwSTM(OSError("Channel is closed."))
+
+
+@do
+async def _close_end(ends: _Ends, end: _End) -> STM[Unit]:
+    if not await readTVar(end.is_open):
+        return STM.__pure__(())
+    await writeTVar(end.is_open, False)
+    await mapM_(_close, await readTVar(end.outgoing))
+    await writeTQueue(end.events, EndPointClosed())
+    known = await readTVar(ends)
+    return writeTVar(ends, frozendict(
+        (address, e) for address, e in (known ?? {}).items() if e is not end
+    ))
+
+
+@do
+async def _connect(
+    ends: _Ends,
+    ours: _End,
+    address: EndPointAddress,
+    _reliability: Reliability,
+    _hints: ConnectHints,
+) -> STM[Either[TransportError[ConnectErrorCode], Connection]]:
+    known = await readTVar(ends)
+    if known is None or not await readTVar(ours.is_open):
+        return STM.__pure__(Left(TransportError(ConnectFailed(), "Endpoint closed")))
+    theirs = known.get(address)
+    if theirs is None:
+        return STM.__pure__(
+            Left(TransportError(ConnectNotFound(), "Endpoint not found"))
+        )
+    number = (await readTVar(theirs.last)) + 1
+    await writeTVar(theirs.last, number)
+    conn = _Conn(number, theirs, await newTVar(_Open()))
+    await writeTVar(ours.outgoing, (*await readTVar(ours.outgoing), conn))
+    await writeTQueue(
+        theirs.events, ConnectionOpened(number, ReliableOrdered(), ours.address)
+    )
+    return STM.__pure__(Right(Connection(
+        send=payload => atomically(_send(conn, list(payload))),
+        close=atomically(_close_one(ours, conn)),
+    )))
+
+
+@do
+async def _send(
+    conn: _Conn,
+    payload: bytes[],
+) -> STM[Either[TransportError[SendErrorCode], Unit]]:
+    status = await readTVar(conn.status)
+    if status == _Closed():
+        return STM.__pure__(Left(TransportError(SendClosed(), "Connection closed")))
+    if status == _Failed() or not await readTVar(conn.theirs.is_open):
+        return STM.__pure__(Left(TransportError(SendFailed(), "Endpoint closed")))
+    return writeTQueue(conn.theirs.events, Received(conn.number, payload)).__fmap__(
+        Right
+    )
+
+
+@do
+async def _close(conn: _Conn) -> STM[Unit]:
+    if await readTVar(conn.status) != _Open():
+        return STM.__pure__(())
+    await writeTVar(conn.status, _Closed())
+    return writeTQueue(conn.theirs.events, ConnectionClosed(conn.number))
+
+
+@do
+async def _close_one(ours: _End, conn: _Conn) -> STM[Unit]:
+    await _close(conn)
+    known = await readTVar(ours.outgoing)
+    return writeTVar(ours.outgoing, tuple(c for c in known if c is not conn))
+
+
+def breakConnection(
+    internals: TransportInternals,
+    us: EndPointAddress,
+    them: EndPointAddress,
+    message: str,
+) -> IO[Unit] =
+    """
+    breakConnection :: TransportInternals -> EndPointAddress -> EndPointAddress -> String -> IO ()
+    -- lose the connections between two end points, as a network might
+    """
+    atomically(_break(internals, us, them, message))
+
+
+@do
+async def _break(
+    internals: TransportInternals,
+    us: EndPointAddress,
+    them: EndPointAddress,
+    message: str,
+) -> STM[Unit]:
+    known = (await readTVar(internals.ends)) ?? {}
+    return mapM_(pair => _break_one(known[pair[0]], pair[1], message), [
+        (a, b) for a, b in [(us, them), (them, us)] if a in known and us != them
+    ])
+
+
+@do
+async def _break_one(end: _End, them: EndPointAddress, message: str) -> STM[Unit]:
+    outgoing = await readTVar(end.outgoing)
+    await mapM_(
+        conn => writeTVar(conn.status, _Failed()),
+        [conn for conn in outgoing if conn.theirs.address == them],
+    )
+    await writeTVar(end.outgoing, tuple(c for c in outgoing if c.theirs.address != them))
+    return writeTQueue(
+        end.events, ErrorEvent(TransportError(EventConnectionLost(them), message))
+    )
+
+
+__all__ = [
+    "createTransport",
+    "createTransportExposeInternals",
+    "breakConnection",
+    "TransportInternals",
+]

@@ -1,0 +1,172 @@
+"""
+Graphics.UI.Threepenny.Attributes (the threepenny-gui package): an attribute
+for each of HTML's, and some of what's only in a browser.
+
+    UI.input |> set$(UI.type_, "checkbox") |> set$(UI.checked, True)
+"""
+
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Graphics.UI.Threepenny.Core import (
+    Attr, attr, bimapAttr, fromJQueryProp, WriteAttr,
+)
+from prelude.Graphics.UI.Threepenny.Internal import Element
+
+
+#: checked :: Attr Element Bool
+#: -- whether a checkbox is
+checked: Attr[Element, bool] = fromJQueryProp("checked", (. is True), ident)
+
+#: enabled :: Attr Element Bool
+enabled: Attr[Element, bool] = fromJQueryProp("disabled", (. is False), (not))
+
+#: selection :: Attr Element (Maybe Int)
+#: -- which option of a select is selected
+selection: Attr[Element, Maybe[int]] = fromJQueryProp(
+    "selectedIndex", (n => nothing if n in (-1, None) else Just(n)), maybe$(-1, ident)
+)
+
+
+def _int_attr(name: str) -> WriteAttr[Element, int] = bimapAttr(str, ident, attr(name))
+
+
+def _empty_attr(name: str) -> WriteAttr[Element, bool] =
+    bimapAttr((on => "1" if on else "0"), ident, attr(name))
+
+
+action: WriteAttr[Element, str] = attr("action")
+align: WriteAttr[Element, str] = attr("align")
+alink: WriteAttr[Element, str] = attr("alink")
+alt: WriteAttr[Element, str] = attr("alt")
+altcode: WriteAttr[Element, str] = attr("altcode")
+archive: WriteAttr[Element, str] = attr("archive")
+background: WriteAttr[Element, str] = attr("background")
+base: WriteAttr[Element, str] = attr("base")
+bgcolor: WriteAttr[Element, str] = attr("bgcolor")
+border: WriteAttr[Element, int] = _int_attr("border")
+bordercolor: WriteAttr[Element, str] = attr("bordercolor")
+cellpadding: WriteAttr[Element, int] = _int_attr("cellpadding")
+cellspacing: WriteAttr[Element, int] = _int_attr("cellspacing")
+checked_: WriteAttr[Element, bool] = _empty_attr("checked")
+clear_: WriteAttr[Element, str] = attr("clear")
+code_: WriteAttr[Element, str] = attr("code")
+codebase: WriteAttr[Element, str] = attr("codebase")
+color: WriteAttr[Element, str] = attr("color")
+cols: WriteAttr[Element, str] = attr("cols")
+colspan: WriteAttr[Element, int] = _int_attr("colspan")
+compact: WriteAttr[Element, bool] = _empty_attr("compact")
+content: WriteAttr[Element, str] = attr("content")
+coords: WriteAttr[Element, str] = attr("coords")
+enctype: WriteAttr[Element, str] = attr("enctype")
+face: WriteAttr[Element, str] = attr("face")
+for_: WriteAttr[Element, str] = attr("for")
+frameborder: WriteAttr[Element, int] = _int_attr("frameborder")
+height: WriteAttr[Element, int] = _int_attr("height")
+href: WriteAttr[Element, str] = attr("href")
+hspace: WriteAttr[Element, int] = _int_attr("hspace")
+httpequiv: WriteAttr[Element, str] = attr("http-equiv")
+id_: WriteAttr[Element, str] = attr("id")
+ismap: WriteAttr[Element, bool] = _empty_attr("ismap")
+lang: WriteAttr[Element, str] = attr("lang")
+marginheight: WriteAttr[Element, int] = _int_attr("marginheight")
+marginwidth: WriteAttr[Element, int] = _int_attr("marginwidth")
+maxlength: WriteAttr[Element, int] = _int_attr("maxlength")
+method: WriteAttr[Element, str] = attr("method")
+multiple: WriteAttr[Element, bool] = _empty_attr("multiple")
+name: WriteAttr[Element, str] = attr("name")
+nohref: WriteAttr[Element, bool] = _empty_attr("nohref")
+noresize: WriteAttr[Element, bool] = _empty_attr("noresize")
+noshade: WriteAttr[Element, bool] = _empty_attr("noshade")
+nowrap: WriteAttr[Element, bool] = _empty_attr("nowrap")
+rel: WriteAttr[Element, str] = attr("rel")
+rev: WriteAttr[Element, str] = attr("rev")
+rows: WriteAttr[Element, str] = attr("rows")
+rowspan: WriteAttr[Element, int] = _int_attr("rowspan")
+rules: WriteAttr[Element, str] = attr("rules")
+scrolling: WriteAttr[Element, str] = attr("scrolling")
+selected: WriteAttr[Element, bool] = _empty_attr("selected")
+shape: WriteAttr[Element, str] = attr("shape")
+size: WriteAttr[Element, str] = attr("size")
+src: WriteAttr[Element, str] = attr("src")
+target: WriteAttr[Element, str] = attr("target")
+text_: WriteAttr[Element, str] = attr("text")
+class_: WriteAttr[Element, str] = attr("class")
+type_: WriteAttr[Element, str] = attr("type")
+title__: WriteAttr[Element, str] = attr("title")
+usemap: WriteAttr[Element, str] = attr("usemap")
+valign: WriteAttr[Element, str] = attr("valign")
+version: WriteAttr[Element, str] = attr("version")
+vlink: WriteAttr[Element, str] = attr("vlink")
+vspace: WriteAttr[Element, int] = _int_attr("vspace")
+width: WriteAttr[Element, int] = _int_attr("width")
+
+
+__all__ = [
+    "checked",
+    "enabled",
+    "selection",
+    "action",
+    "align",
+    "alink",
+    "alt",
+    "altcode",
+    "archive",
+    "background",
+    "base",
+    "bgcolor",
+    "border",
+    "bordercolor",
+    "cellpadding",
+    "cellspacing",
+    "checked_",
+    "clear_",
+    "code_",
+    "codebase",
+    "color",
+    "cols",
+    "colspan",
+    "compact",
+    "content",
+    "coords",
+    "enctype",
+    "face",
+    "for_",
+    "frameborder",
+    "height",
+    "href",
+    "hspace",
+    "httpequiv",
+    "id_",
+    "ismap",
+    "lang",
+    "marginheight",
+    "marginwidth",
+    "maxlength",
+    "method",
+    "multiple",
+    "name",
+    "nohref",
+    "noresize",
+    "noshade",
+    "nowrap",
+    "rel",
+    "rev",
+    "rows",
+    "rowspan",
+    "rules",
+    "scrolling",
+    "selected",
+    "shape",
+    "size",
+    "src",
+    "target",
+    "text_",
+    "class_",
+    "type_",
+    "title__",
+    "usemap",
+    "valign",
+    "version",
+    "vlink",
+    "vspace",
+    "width",
+]

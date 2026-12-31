@@ -1,0 +1,3 @@
+"""
+Foreign: calling JavaScript that runs in a browser, from Foreign.JavaScript.
+"""

@@ -1,0 +1,144 @@
+"""
+Graphics.UI.Threepenny.Widgets (the threepenny-gui package): inputs that show a
+behavior, and say what a user wants it to be.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.Graphics.UI.Threepenny.Attributes import selection
+from prelude.Graphics.UI.Threepenny.Core import (
+    children, mkWriteAttr, operator +>, sink, value, WriteAttr,
+)
+from prelude.Graphics.UI.Threepenny.Elements import \input as _input, option, select
+from prelude.Graphics.UI.Threepenny.Events import (
+    blur,
+    focus,
+    selectionChange,
+    valueChange,
+)
+from prelude.Graphics.UI.Threepenny.Internal import (
+    askWindow, Element, liftIOLater, runUI, UI, Window,
+)
+from prelude.Reactive.Threepenny import (
+    Behavior,
+    facts,
+    onChange,
+    rumors,
+    stepper,
+    Tidings,
+    tidings,
+    unionWith,
+)
+
+
+data TextEntry(elementTE: Element, userTE: Tidings[str]):
+    """
+    data TextEntry
+    -- an input with one line of text
+    """
+    def __element__(self) -> Element = self.elementTE
+
+
+def userText(entry: TextEntry) -> Tidings[str] =
+    """
+    userText :: TextEntry -> Tidings String
+    -- its text, and an event for when a user changes that
+    """
+    entry.userTE
+
+
+@do
+async def entry(text: Behavior[str]) -> UI[TextEntry]:
+    """
+    entry :: Behavior String -> UI TextEntry
+    -- an input that shows a behavior, except for while someone is typing in it
+    """
+    el = await _input
+    is_editing = await stepper(False, unionWith(
+        ((_, now) => now),
+        focus(el).__fmap__(const(True)),
+        blur(el).__fmap__(const(False)),
+    ))
+    window = await askWindow
+    await liftIOLater(IO(text.changes.sources).__bind__(_ => onChange(
+        text, s => _show_unless$(window, el, s)(is_editing.value())
+    )))
+    return UI.__pure__(TextEntry(el, tidings(text, valueChange(el))))
+
+
+case def _show_unless:
+    type(window: Window, el: Element, s: str, is_editing: bool) -> IO[T.Any]
+    case(_, _, _, True) = IO.__pure__(())
+    case(window, el, s, _) = runUI(window, value.set_(s, el))
+
+
+data ListBox[A](elementLB: Element, selectionLB: Tidings[Maybe[A]]):
+    """
+    data ListBox a
+    -- a list of things, one of which can be selected
+    """
+    def __element__(self) -> Element = self.elementLB
+
+
+def userSelection[A](box: ListBox[A]) -> Tidings[Maybe[A]] =
+    """
+    userSelection :: ListBox a -> Tidings (Maybe a)
+    -- what's selected, and an event for when a user selects something else
+    """
+    box.selectionLB
+
+
+@do
+async def listBox[A](
+    items: Behavior[A[]],
+    selected: Behavior[Maybe[A]],
+    display: Behavior[A -> UI[Element]],
+) -> UI[ListBox[A]]:
+    """
+    listBox :: Ord a => Behavior [a] -> Behavior (Maybe a) -> Behavior (a -> UI Element) -> UI (ListBox a)
+    -- given what's in the list, which of that is selected, and how to show each
+    """
+    box = await select
+    await sink(
+        _options,
+        items.__fmap__(xs => show_all => [show_all(x) for x in xs]).__ap__(display),
+        box,
+    )
+    await sink(selection, items.__fmap__(_index_of).__ap__(selected), box)
+    chosen = selectionChange(box).__fmap__(found => _item_at(items.value(), found))
+    return UI.__pure__(ListBox(box, tidings(selected, chosen)))
+
+
+def _index_of[A](items: A[]) -> Maybe[A] -> Maybe[int] =
+    """Where something is in a list."""
+    found => found.__bind__(x => Just(list(items).index(x)) if x in items else nothing)
+
+
+case def _item_at[A]:
+    type(items: A[], index: Maybe[int]) -> Maybe[A]
+    case(items, Just(n) if 0 <= n < len(items)) = Just(items[n])
+    case(_, _) = nothing
+
+
+_options: WriteAttr[Element, UI[Element][]] = mkWriteAttr((shown, el) => (
+    children.set_([], el)
+    .__bind__(_ => el +> [option +> [x] for x in shown])
+    .__fmap__(const(()))
+))
+
+
+__all__ = [
+    "Tidings",
+    "rumors",
+    "facts",
+    "tidings",
+    "TextEntry",
+    "entry",
+    "userText",
+    "ListBox",
+    "listBox",
+    "userSelection",
+]

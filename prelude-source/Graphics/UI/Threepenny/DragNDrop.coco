@@ -1,0 +1,97 @@
+"""
+Graphics.UI.Threepenny.DragNDrop (the threepenny-gui package): elements that can
+be dragged with the mouse, and dropped onto others.
+
+    await (card |> set$(UI.draggable, True) |> set$(UI.dragData, "ace"))
+    await set(UI.droppable, True, pile)
+    await on(UI.drop, pile, data => ...)     # data is "ace"
+"""
+
+import json as _json
+
+from prelude.base.types import Unit
+from prelude.Graphics.UI.Threepenny.Core import attr, bimapAttr, mkWriteAttr, WriteAttr
+from prelude.Graphics.UI.Threepenny.Internal import (
+    domEvent, Element, UI, unsafeFromJSON,
+)
+from prelude.Reactive.Threepenny import Event
+
+
+#: type DragData = String
+#: -- what a dragged element says to the one that it's dropped on
+type DragData = str
+
+
+#: draggable :: WriteAttr Element Bool
+draggable: WriteAttr[Element, bool] = bimapAttr(
+    (on => "true" if on else "false"), ident, attr("draggable")
+)
+
+#: dragData :: WriteAttr Element DragData
+dragData: WriteAttr[Element, DragData] = bimapAttr(
+    (data => f"event.dataTransfer.setData('dragData', {_json.dumps(data)})"),
+    ident,
+    attr("ondragstart"),
+)
+
+
+def _set_droppable(on: bool, el: Element) -> UI[Unit]:
+    handler = "event.preventDefault()" if on else ""
+    return attr("ondragover").set_(handler, el).__bind__(
+        _ => attr("ondrop").set_(handler, el)
+    )
+
+
+#: droppable :: WriteAttr Element Bool
+droppable: WriteAttr[Element, bool] = mkWriteAttr(_set_droppable)
+
+
+case def _dragged:
+    type(x: str[]) -> DragData
+    case([s]) = s
+    case(_) = ""
+
+
+def _dragging(name: str) -> Element -> Event[DragData] =
+    el => domEvent(name, el).__fmap__(unsafeFromJSON$(type str[]) ..> _dragged)
+
+
+#: drag :: Element -> Event DragData
+#: -- while an element is dragged. (Only drop has its data: browsers don't say it before that)
+drag: Element -> Event[DragData] = _dragging("drag")
+
+#: dragStart :: Element -> Event DragData
+dragStart: Element -> Event[DragData] = _dragging("dragstart")
+
+#: dragEnd :: Element -> Event DragData
+dragEnd: Element -> Event[DragData] = _dragging("dragend")
+
+#: dragEnter :: Element -> Event DragData
+#: -- when a dragged element gets to this one
+dragEnter: Element -> Event[DragData] = _dragging("dragenter")
+
+#: dragOver :: Element -> Event DragData
+#: -- again and again while one is over this one
+dragOver: Element -> Event[DragData] = _dragging("dragover")
+
+#: dragLeave :: Element -> Event DragData
+dragLeave: Element -> Event[DragData] = _dragging("dragleave")
+
+#: drop :: Element -> Event DragData
+#: -- when one is dropped on this one, which has to be droppable
+drop: Element -> Event[DragData] = _dragging("drop")
+
+
+__all__ = [
+    "DragData",
+    "draggable",
+    "dragData",
+    "droppable",
+    "drag",
+    "dragStart",
+    "dragEnd",
+    "dragEnter",
+    "dragOver",
+    "dragLeave",
+    "drop",
+]

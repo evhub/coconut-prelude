@@ -267,3 +267,12 @@ def test_files(tmp_path: T.Any) -> None:
         embedSingleTemplate(str(tmp_path / "head.mustache")).ast
         == mustache("<{{title}}>").ast
     )
+
+
+def test_templates_are_utf8(tmp_path) -> None:
+    # (also where that isn't what files usually are, as on Windows)
+    (tmp_path / "hello.mustache").write_bytes("Zoë: {{>name.mustache}}".encode("utf-8"))
+    (tmp_path / "name.mustache").write_bytes("{{name}} ✓".encode("utf-8"))
+    found = unIO(automaticCompile([str(tmp_path)], "hello.mustache"))
+    template = fromRight(mustache(""), found)
+    assert substitute(template, {"name": "é"}) == "Zoë: é ✓"

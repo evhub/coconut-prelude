@@ -1,0 +1,392 @@
+"""
+Foreign.JavaScript.Resources (the threepenny-gui package): what a browser gets
+first, which connects to the server and does what it says.
+
+It has a $ function of its own, with the parts of jQuery that are used here and
+by most programs: $(element) or $(selector), and html, text, val, attr, prop,
+css, append, prepend, detach, remove, empty, contents, find, parent, children,
+addClass, removeClass, toggleClass, hasClass, show, hide, on, off, trigger,
+click, focus, blur, scrollTop, offset, animate, and each. A page that loads
+jQuery itself (see jsCustomHTML) uses that instead.
+"""
+
+
+#: jsDriverCode :: Text
+jsDriverCode: str = r"""// Selecting and changing elements, if there's no jQuery on the page.
+(function () {
+  if (window.$) { return; }
+
+  function nodesOf(what) {
+    if (what === undefined || what === null) { return []; }
+    if (what instanceof Query) { return what.nodes; }
+    if (typeof what === 'string') {
+      if (/^\s*</.test(what)) {
+        var template = document.createElement('template');
+        template.innerHTML = what.trim();
+        return Array.from(template.content.childNodes);
+      }
+      return Array.from(document.querySelectorAll(what));
+    }
+    if (what.nodeType || what === window) { return [what]; }
+    return Array.from(what);
+  }
+
+  function Query(what) {
+    this.nodes = nodesOf(what);
+    this.length = this.nodes.length;
+    for (var i = 0; i < this.length; i++) { this[i] = this.nodes[i]; }
+  }
+
+  var $ = function (what) { return new Query(what); };
+  $.fn = Query.prototype;
+
+  $.fn.each = function (func) {
+    this.nodes.forEach(function (node, i) { func.call(node, i, node); });
+    return this;
+  };
+  $.fn.get = function (i) { return i === undefined ? this.nodes : this.nodes[i]; };
+
+  // What gives the first element's value, or sets that of all of them:
+  function accessor(get, set) {
+    return function (value) {
+      if (value === undefined) { return this.length ? get(this.nodes[0]) : undefined; }
+      return this.each(function () { set(this, value); });
+    };
+  }
+  function namedAccessor(get, set) {
+    return function (name, value) {
+      if (typeof name === 'object') {
+        for (var key in name) { this.each(function () { set(this, key, name[key]); }); }
+        return this;
+      }
+      if (value === undefined) { return this.length ? get(this.nodes[0], name) : undefined; }
+      return this.each(function () { set(this, name, value); });
+    };
+  }
+
+  $.fn.html = accessor(
+    function (el) { return el.innerHTML; },
+    function (el, x) { el.innerHTML = x; });
+  $.fn.text = accessor(
+    function (el) { return el.textContent; },
+    function (el, x) { el.textContent = x; });
+  $.fn.val = accessor(
+    function (el) { return el.value; },
+    function (el, x) { el.value = x; });
+  $.fn.scrollTop = accessor(
+    function (el) { return el.scrollTop; },
+    function (el, x) { el.scrollTop = x; });
+  $.fn.attr = namedAccessor(
+    function (el, name) { var x = el.getAttribute(name); return x === null ? undefined : x; },
+    function (el, name, x) {
+      if (x === null) { el.removeAttribute(name); } else { el.setAttribute(name, x); }
+    });
+  $.fn.prop = namedAccessor(
+    function (el, name) { return el[name]; },
+    function (el, name, x) { el[name] = x; });
+  $.fn.css = namedAccessor(
+    function (el, name) { return window.getComputedStyle(el).getPropertyValue(name); },
+    function (el, name, x) { el.style.setProperty(name, x); });
+
+  function eachNode(func) {
+    return function () {
+      var args = arguments;
+      return this.each(function () { func.apply(this, args); });
+    };
+  }
+  $.fn.append = eachNode(function (what) {
+    var el = this;
+    nodesOf(typeof what === 'string' && !/^\s*</.test(what) ? document.createTextNode(what) : what)
+      .forEach(function (node) { el.appendChild(node); });
+  });
+  $.fn.prepend = eachNode(function (what) {
+    var el = this, first = el.firstChild;
+    nodesOf(what).forEach(function (node) { el.insertBefore(node, first); });
+  });
+  $.fn.detach = $.fn.remove = eachNode(function () {
+    if (this.parentNode) { this.parentNode.removeChild(this); }
+  });
+  $.fn.empty = eachNode(function () { this.textContent = ''; });
+  $.fn.show = eachNode(function () { this.style.display = ''; });
+  $.fn.hide = eachNode(function () { this.style.display = 'none'; });
+  function changeClasses(change) {
+    return eachNode(function (names) {
+      var el = this;
+      names.split(/\s+/).filter(Boolean).forEach(function (name) { el.classList[change](name); });
+    });
+  }
+  $.fn.addClass = changeClasses('add');
+  $.fn.removeClass = changeClasses('remove');
+  $.fn.toggleClass = changeClasses('toggle');
+  $.fn.hasClass = function (name) {
+    return this.nodes.some(function (el) { return el.classList.contains(name); });
+  };
+
+  function gather(func) {
+    return function (what) {
+      var found = [];
+      this.each(function () {
+        Array.from(func(this, what)).forEach(function (node) {
+          if (node && found.indexOf(node) < 0) { found.push(node); }
+        });
+      });
+      return $(found);
+    };
+  }
+  $.fn.contents = gather(function (el) { return el.childNodes; });
+  $.fn.children = gather(function (el) { return el.children; });
+  $.fn.parent = gather(function (el) { return [el.parentNode]; });
+  $.fn.find = gather(function (el, selector) { return el.querySelectorAll(selector); });
+
+  $.fn.on = eachNode(function (names, handler) {
+    var el = this;
+    names.split(/\s+/).forEach(function (name) {
+      el.addEventListener(name, function (e) {
+        if (handler.call(el, e) === false) { e.preventDefault(); e.stopPropagation(); }
+      });
+    });
+  });
+  $.fn.trigger = eachNode(function (name) {
+    if (typeof this[name] === 'function') { this[name](); }
+    else { this.dispatchEvent(new Event(name, { bubbles: true })); }
+  });
+  ['click', 'focus', 'blur', 'change', 'keydown', 'keyup', 'keypress'].forEach(function (name) {
+    $.fn[name] = function (handler) {
+      return handler ? this.on(name, handler) : this.trigger(name);
+    };
+  });
+  $.fn.offset = function () {
+    if (!this.length) { return undefined; }
+    var box = this.nodes[0].getBoundingClientRect();
+    return { top: box.top + window.pageYOffset, left: box.left + window.pageXOffset };
+  };
+
+  // Changes styles that are numbers gradually.
+  $.fn.animate = function (styles, duration, easing, complete) {
+    var ease = easing === 'linear'
+      ? function (t) { return t; }
+      : function (t) { return 0.5 - Math.cos(t * Math.PI) / 2; };
+    return this.each(function () {
+      var el = this, now = window.getComputedStyle(el), begin = window.performance.now();
+      var steps = Object.keys(styles).map(function (name) {
+        var from = parseFloat(now.getPropertyValue(name)) || 0;
+        var unit = name === 'opacity' ? '' : (String(styles[name]).replace(/^[-+.\de]+/, '') || 'px');
+        return function (t) {
+          el.style.setProperty(name, from + (parseFloat(styles[name]) - from) * t + unit);
+        };
+      });
+      (function step() {
+        var t = duration > 0 ? Math.min((window.performance.now() - begin) / duration, 1) : 1;
+        steps.forEach(function (set) { set(ease(t)); });
+        if (t < 1) { window.setTimeout(step, 13); } else if (complete) { complete.call(el); }
+      })();
+    });
+  };
+
+  window.$ = $;
+})();
+
+window.Haskell = {};
+
+// Logging, which Haskell.log.enable(true) turns on for this tab.
+Haskell.log = function () {
+  if (window.sessionStorage.getItem('Haskell.log.enabled') === 'true') {
+    window.console.log.apply(window.console, arguments);
+  }
+};
+Haskell.log.enable = function (bool) {
+  window.sessionStorage.setItem('Haskell.log.enabled', String(bool));
+};
+Haskell.performance = (function () {
+  var last = 0, now = 0;
+  return {
+    now: function () { last = now; now = window.performance.now(); return now; },
+    diff: function () { return now - last; }
+  };
+})();
+
+// A connection to the server, over which both sides send JSON.
+Haskell.createWebSocket = function (url0, receive) {
+  var reloadOnDisconnect = false;
+  var url = new URL('websocket/', url0);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  var ws = new WebSocket(url);
+
+  window.addEventListener('pagehide', function () { ws.close(); });
+
+  // Messages now and then keep the connection from being closed for doing nothing.
+  var ping = function () {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send('ping');
+      window.setTimeout(ping, 2000);
+    }
+  };
+
+  ws.onmessage = function (msg) {
+    if (msg.data !== 'pong') { receive(JSON.parse(msg.data)); }
+  };
+  ws.onopen = ping;
+  ws.onclose = function (e) {
+    Haskell.log('WebSocket closed: %o', e);
+    if (reloadOnDisconnect) { window.location.reload(); }
+  };
+  ws.onerror = function (e) { Haskell.log('WebSocket error: %o', e); };
+
+  return {
+    send: function (json) {
+      if (ws.readyState === WebSocket.OPEN) { ws.send(JSON.stringify(json)); }
+    },
+    close: function () { ws.send('quit'); },
+    setReloadOnDisconnect: function (bool) { reloadOnDisconnect = bool; }
+  };
+};
+
+// Doing what the server says, and telling it about events.
+Haskell.initFFI = function (url) {
+  // (what the server sends can use this name too)
+  var connection = Haskell.createWebSocket(url || window.location.href.replace(/[?#].*/, ''), receive);
+
+  function receive(msg) {
+    Haskell.log('Server message: %o', msg);
+    switch (msg.tag) {
+      case 'RunEval':
+        try { eval(msg.contents); } catch (err) { connection.close(); throw err; }
+        break;
+      case 'CallEval':
+        var reply;
+        try {
+          var result = eval(msg.contents);
+          reply = { tag: 'Result', contents: result === undefined ? null : result };
+        } catch (err) {
+          reply = { tag: 'Exception', contents: String(err) };
+        }
+        connection.send(reply);
+        break;
+      case 'Debug':
+        Haskell.log('Server debug: %o', msg.contents);
+        break;
+      case 'Timestamp':
+        Haskell.log('Timestamp: %f ms', Haskell.performance.now());
+        Haskell.log('Elapsed since last timestamp: %f ms', Haskell.performance.diff());
+        break;
+    }
+  }
+
+  // A function that runs one of the server's. args is code for an array made from the arguments.
+  Haskell.newEvent = function (name, args) {
+    return function () {
+      connection.send({
+        tag: 'Event',
+        name: name,
+        arguments: args ? eval(args) : Array.prototype.slice.call(arguments)
+      });
+    };
+  };
+
+  // Objects that the server has a pointer to, by the pointer's coupon. Each has at most one.
+  var stablePtrs = {}, counter = 0;
+
+  Haskell.imposeStablePtr = function (object, ptr) {
+    object.stablePtr = ptr;
+    stablePtrs[ptr] = object;
+  };
+  Haskell.getStablePtr = function (object) {
+    if (!object.stablePtr) { Haskell.imposeStablePtr(object, 'js-' + counter++); }
+    return object.stablePtr;
+  };
+  Haskell.deRefStablePtr = function (ptr) { return stablePtrs[ptr]; };
+  Haskell.freeStablePtr = function (ptr) {
+    if (stablePtrs[ptr]) {
+      delete stablePtrs[ptr].stablePtr;
+      delete stablePtrs[ptr];
+    }
+  };
+};
+
+Haskell.map = function (func, array) {
+  return Array.from(array, function (x) { return func(x); });
+};
+
+// What a handler gets depends on the kind of event.
+Haskell.on = function (el, name, func) {
+  if (name === 'livechange') {
+    $(el).livechange(300, function () { func([$(el).val()]); });
+  } else if (name === 'sendvalue') {
+    $(el).sendvalue(function (x) { func(String(x)); });
+  } else if (/^(drag|dragstart|dragenter|dragover|dragleave|dragend|drop)$/.test(name)) {
+    $(el).on(name, function (e) {
+      var data = (e.originalEvent || e).dataTransfer;
+      func(data ? [data.getData('dragData')] : []);
+    });
+  } else if (/^(contextmenu|mousemove|mousedown|mouseup)$/.test(name)) {
+    $(el).on(name, function (e) {
+      var offset = $(el).offset();
+      func([e.pageX - offset.left, e.pageY - offset.top]);
+    });
+  } else if (name === 'keydown' || name === 'keyup') {
+    $(el).on(name, function (e) { func(e.keyCode); });
+  } else {
+    $(el).on(name, function (e) { func(e.which ? [String(e.which)] : e.detail || []); });
+  }
+};
+
+$.fn.sendvalue = function (trigger) {
+  return this.each(function () {
+    var el = this;
+    $(el).on('keydown', function (e) {
+      if (e.which === 13) { trigger.call(el, $(el).val()); return false; }
+      return true;
+    });
+  });
+};
+
+$.fn.livechange = function (ms, trigger) {
+  return this.each(function () {
+    var el = this, last = $(el).val();
+    window.setInterval(function () {
+      var now = $(el).val();
+      if (now !== last) { last = now; trigger.call(el); }
+    }, ms);
+  });
+};
+
+window.jquery_scrollToBottom = function (el) { $(el).scrollTop(el.scrollHeight); };
+
+CanvasRenderingContext2D.prototype.clear = CanvasRenderingContext2D.prototype.clear || function () {
+  this.save();
+  this.setTransform(1, 0, 0, 1, 0, 0);
+  this.clearRect(0, 0, this.canvas.width, this.canvas.height);
+  this.restore();
+};
+"""
+
+
+#: cssDriverCode :: Text
+cssDriverCode: str = """.table { display: table; }
+.table-row { display: table-row; }
+.table-cell { display: table-cell; }
+"""
+
+
+#: defaultHtmlFile :: Text
+defaultHtmlFile: str = """<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title></title>
+  <link rel="stylesheet" type="text/css" href="haskell.css"/>
+  <script src="haskell.js"></script>
+  <script>Haskell.initFFI();</script>
+</head>
+<body>
+  <noscript>Please enable JavaScript.</noscript>
+</body>
+</html>
+"""
+
+
+__all__ = [
+    "jsDriverCode",
+    "cssDriverCode",
+    "defaultHtmlFile",
+]

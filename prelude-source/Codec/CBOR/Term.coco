@@ -123,7 +123,7 @@ def decodeTerm(encoded: bytes) -> Either[str, Term]:
     -- the only term in some bytes
     """
     try:
-        term, end = _decoded(encoded, 0)
+        term, end = _whole(encoded, 0)
     except (ValueError, IndexError, _struct.error, TypeError, RecursionError) as err:
         return Left(
             str(err)
@@ -162,8 +162,16 @@ def _decoded(data_: bytes, start: int) -> (Term; int):
         else (_slice(data_, end, n).decode("utf-8"), end + n) if major == 3
         else _items(data_, end, n) if major == 4
         else _mapping(*_items(data_, end, 2 * n)) if major == 5
-        else _tagged(n, *_decoded(data_, end))
+        else _tagged(n, *_whole(data_, end))
     )
+
+
+def _whole(data_: bytes, start: int) -> (Term; int):
+    """The term at an index, where there has to be one."""
+    term, end = _decoded(data_, start)
+    if term is _break:
+        raise ValueError("a break that doesn't end anything")
+    return (term, end)
 
 
 def _number(data_: bytes, info: int, start: int) -> (int; int):

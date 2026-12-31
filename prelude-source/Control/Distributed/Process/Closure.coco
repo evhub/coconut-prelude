@@ -1,0 +1,240 @@
+"""
+Control.Distributed.Process.Closure (the distributed-process package): programs
+that can be sent to other nodes.
+
+    @remotable
+    def greet(them: ProcessId, name: str) -> Process[Unit] = send(them, "Hello, " + name)
+
+    spawn(nid, mkClosure(greet)(us, "Ada"))
+
+A closure is a function that's defined in a module, by its name, and its
+arguments, which are sent. (So both nodes' programs have to import the module.)
+Those here make bigger ones from others: they can also be made by a function
+that takes closures as its arguments, and uses unClosure.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Unit
+from prelude.Control.Distributed.Process.Internal.Primitives import (
+    getSelfPid,
+    link,
+    match,
+    matchIf,
+    monitor,
+    newChan,
+    receiveWait,
+    relay,
+    send,
+    unClosure,
+    unlink,
+    unmonitor,
+    usend,
+)
+from prelude.Control.Distributed.Process.Internal.Types import (
+    Process, ProcessId, ProcessMonitorNotification,
+)
+from prelude.Control.Distributed.Static import (
+    Closure,
+    mkClosure,
+    mkStatic,
+    mkStaticClosure,
+    remotable,
+)
+
+
+# (what a process that was spawned waits for, and what comes back from a call)
+data Go()
+data Answer(pid: ProcessId, value: T.Any)
+
+
+@remotable
+def _returning(x: T.Any) -> Process[T.Any] = Process.__pure__(x)
+
+
+@remotable
+def _identity(x: T.Any) -> Process[T.Any] = Process.__pure__(x)
+
+
+@remotable
+@do
+async def _binding(m: Closure[Process[T.Any]], func: Closure[T.Any]) -> Process[T.Any]:
+    x = await (await unClosure(m))
+    return (await unClosure(func))(x)
+
+
+@remotable
+@do
+async def _in_order(
+    m: Closure[Process[T.Any]],
+    n: Closure[Process[T.Any]],
+) -> Process[T.Any]:
+    await (await unClosure(m))
+    return await unClosure(n)
+
+
+@remotable
+def _splitting(f: Closure[T.Any], g: Closure[T.Any]) -> T.Any =
+    pair => _split(f, g, pair)
+
+
+@do
+async def _split(f: Closure[T.Any], g: Closure[T.Any], pair: T.Any) -> Process[T.Any]:
+    x = await (await unClosure(f))(pair[0])
+    y = await (await unClosure(g))(pair[1])
+    return pure((x, y))
+
+
+@remotable
+def _sending(them: ProcessId) -> T.Any = send$(them)
+
+
+@remotable
+def _linking(them: ProcessId) -> Process[Unit] = link(them)
+
+
+@remotable
+def _unlinking(them: ProcessId) -> Process[Unit] = unlink(them)
+
+
+@remotable
+def _relaying(them: ProcessId) -> Process[T.Any] = relay(them)
+
+
+def returnCP(x: T.Any) -> Closure[Process[T.Any]] =
+    """
+    returnCP :: Static (SerializableDict a) -> a -> Closure (Process a)
+    """
+    mkClosure(_returning)(x)
+
+
+#: idCP :: Closure (CP a a)
+#: -- a CP is a function to a Process
+idCP: Closure[T.Any] = mkStaticClosure(_identity)
+
+
+def bindCP(m: Closure[Process[T.Any]], func: Closure[T.Any]) -> Closure[Process[T.Any]] =
+    """
+    bindCP :: Closure (Process a) -> CP a b -> Closure (Process b)
+    """
+    mkClosure(_binding)(m, func)
+
+
+def seqCP(
+    m: Closure[Process[T.Any]],
+    n: Closure[Process[T.Any]],
+) -> Closure[Process[T.Any]] =
+    """
+    seqCP :: Closure (Process a) -> Closure (Process b) -> Closure (Process b)
+    """
+    mkClosure(_in_order)(m, n)
+
+
+def splitCP(f: Closure[T.Any], g: Closure[T.Any]) -> Closure[T.Any] =
+    """
+    splitCP :: CP a c -> CP b d -> CP (a, b) (c, d)
+    """
+    mkClosure(_splitting)(f, g)
+
+
+def cpSend(them: ProcessId) -> Closure[T.Any] =
+    """
+    cpSend :: Static (SerializableDict a) -> ProcessId -> CP a ()
+    """
+    mkClosure(_sending)(them)
+
+
+def cpLink(them: ProcessId) -> Closure[Process[Unit]] =
+    """
+    cpLink :: ProcessId -> Closure (Process ())
+    """
+    mkClosure(_linking)(them)
+
+
+def cpUnlink(them: ProcessId) -> Closure[Process[Unit]] =
+    """
+    cpUnlink :: ProcessId -> Closure (Process ())
+    """
+    mkClosure(_unlinking)(them)
+
+
+def cpRelay(them: ProcessId) -> Closure[Process[T.Any]] =
+    """
+    cpRelay :: ProcessId -> Closure (Process ())
+    """
+    mkClosure(_relaying)(them)
+
+
+@remotable
+@do
+async def _delayed(them: ProcessId, proc: Closure[Process[T.Any]]) -> Process[T.Any]:
+    """Run something once a process says so, unless that ends before it does."""
+    ref = await monitor(them)
+    go = await receiveWait([
+        match(Go, _ => pure(True)),
+        matchIf(ProcessMonitorNotification, gone => gone.ref == ref, _ => pure(False)),
+    ])
+    await unmonitor(ref)
+    return await unClosure(proc) if go else pure(())
+
+
+def cpDelayed(
+    them: ProcessId,
+    proc: Closure[Process[T.Any]],
+) -> Closure[Process[T.Any]] =
+    """
+    cpDelayed :: ProcessId -> Closure (Process ()) -> Closure (Process ())
+    -- waits until them sends Go()
+    """
+    mkClosure(_delayed)(them, proc)
+
+
+@remotable
+@do
+async def _answering(them: ProcessId, proc: Closure[Process[T.Any]]) -> Process[T.Any]:
+    x = await (await unClosure(proc))
+    await usend(them, Answer(await getSelfPid, x))
+    # (or else, that this has ended could be known before the answer)
+    ref = await monitor(them)
+    return receiveWait([
+        match(Go, _ => pure(())),
+        matchIf(ProcessMonitorNotification, gone => gone.ref == ref, _ => pure(())),
+    ])
+
+
+def cpAnswer(them: ProcessId, proc: Closure[Process[T.Any]]) -> Closure[Process[T.Any]] =
+    """What a call does on the other node."""
+    mkClosure(_answering)(them, proc)
+
+
+@remotable
+@do
+async def _on_channel(them: ProcessId, proc: Closure[T.Any]) -> Process[T.Any]:
+    there, here = await newChan(T.Any)
+    await usend(them, Answer(await getSelfPid, there))
+    return (await unClosure(proc))(here)
+
+
+def cpChannel(them: ProcessId, proc: Closure[T.Any]) -> Closure[Process[T.Any]] =
+    """What spawnChannel does on the other node."""
+    mkClosure(_on_channel)(them, proc)
+
+
+__all__ = [
+    "remotable",
+    "mkStatic",
+    "mkClosure",
+    "mkStaticClosure",
+    "returnCP",
+    "idCP",
+    "bindCP",
+    "seqCP",
+    "splitCP",
+    "cpSend",
+    "cpLink",
+    "cpUnlink",
+    "cpRelay",
+    "cpDelayed",
+]

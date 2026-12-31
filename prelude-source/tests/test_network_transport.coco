@@ -1,0 +1,248 @@
+"""Tests for Network.Transport, in memory and over TCP."""
+
+import typing as T
+
+import pytest
+
+from prelude import *  # NOQA (all of it is tested)
+from prelude.Network.Transport import *  # NOQA (all of it is tested)
+import prelude.Network.Transport.InMemory as InMemory
+import prelude.Network.Transport.TCP as TCP
+from prelude.Network.Transport.Util import spawn
+from prelude.System.Timeout import timeout
+from prelude.tests.helpers import raised
+
+
+def _right(x: T.Any) -> T.Any =
+    """What's in a Right, for a test."""
+    either(exc => error(str(exc)), ident, x)
+
+
+def _tcp(**params: T.Any) -> IO[Transport] = TCP.createTransport(
+    TCP.defaultTCPAddr("127.0.0.1", "0"), TCP.defaultTCPParameters._replace(**params)
+).__fmap__(_right)
+
+
+transports = pytest.mark.parametrize(
+    "transport_io", [InMemory.createTransport, _tcp()], ids=["memory", "tcp"]
+)
+
+
+def run(action: IO[T.Any]) -> T.Any:
+    """What an action does, unless that takes too long."""
+    done = unIO(timeout(20_000_000, action))
+    assert done `isinstance` Just, "waited for too long"
+    return done.x
+
+
+def ends(transport: Transport, n: int) -> T.List[EndPoint] = [
+    _right(run(transport.newEndPoint)) for _ in range(n)
+]
+
+
+def connected(here: EndPoint, there: EndPoint) -> Connection = _right(
+    run(here.connect(there.address, ReliableOrdered(), defaultConnectHints))
+)
+
+
+def lost(event: T.Any) -> bool =
+    event `isinstance` ErrorEvent and event.error.error `isinstance` EventConnectionLost
+
+
+@transports
+def test_messages(transport_io) -> None:
+    transport = run(transport_io)
+    here, there = ends(transport, 2)
+    first, second = connected(here, there), connected(here, there)
+    run(first.send([b"a", b"bc"]))
+    run(second.send([]))
+    run(first.close)
+    assert run(first.send([b"d"])) == Left(TransportError(SendClosed()))
+    run(second.send([b"x" * 100_000]))
+    run(here.closeEndPoint)
+    events = [run(there.receive) for _ in range(7)]
+    one, two = events[0].connection, events[1].connection
+    assert one != two
+    assert events[:2] == [
+        ConnectionOpened(n, ReliableOrdered(), here.address) for n in (one, two)
+    ]
+    assert b"".join(events[2].payload) == b"abc" and events[2].connection == one
+    assert b"".join(events[3].payload) == b"" and events[3].connection == two
+    assert events[4] == ConnectionClosed(one)
+    assert b"".join(events[5].payload) == b"x" * 100_000
+    assert events[6] == ConnectionClosed(two)
+    assert run(here.receive) == EndPointClosed()
+    run(transport.closeTransport)
+    assert run(there.receive) == EndPointClosed()
+
+
+@transports
+def test_both_ways_at_once(transport_io) -> None:
+    transport = run(transport_io)
+    here, there = ends(transport, 2)
+
+    def talk(end: EndPoint, other: EndPoint) -> IO[T.List[bytes]] =
+        IO(() => connected(end, other)).__bind__(
+            conn => mapM_(i => conn.send([str(i).encode()]), range(50))
+        ).__bind__(_ => IO(() => heard(end, 50)))
+
+    def heard(end: EndPoint, n: int) -> T.List[bytes]:
+        event = run(end.receive)
+        got = [b"".join(event.payload)] if event `isinstance` Received else []
+        return got + heard(end, n - len(got)) if n > len(got) else got
+
+    from prelude.Control.Concurrent.Async import concurrently
+    expected = [str(i).encode() for i in range(50)]
+    assert run(concurrently(talk(here, there), talk(there, here))) == (
+        expected,
+        expected,
+    )
+    run(transport.closeTransport)
+
+
+@transports
+def test_what_cannot_be_reached(transport_io) -> None:
+    transport = run(transport_io)
+    here, there = ends(transport, 2)
+    conn = connected(here, there)
+    run(there.closeEndPoint)
+    # (over TCP, it can take a moment until it's known)
+    assert any(run(conn.send([b"x"])) `isinstance` Left for _ in range(100_000))
+    gone = run(here.connect(there.address, ReliableOrdered(), defaultConnectHints))
+    assert gone in [
+        Left(TransportError(e)) for e in (ConnectNotFound(), ConnectFailed())
+    ]
+    assert (
+        run(here.connect(EndPointAddress(b"?"), ReliableOrdered(), defaultConnectHints))
+        `isinstance` Left
+    )
+    run(transport.closeTransport)
+    assert run(transport.newEndPoint) == Left(TransportError(NewEndPointFailed()))
+    assert (
+        run(here.connect(here.address, ReliableOrdered(), defaultConnectHints))
+        `isinstance` Left
+    )
+
+
+@transports
+def test_an_end_point_connects_to_itself(transport_io) -> None:
+    transport = run(transport_io)
+    here, = ends(transport, 1)
+    run(connected(here, here).send([b"me"]))
+    assert run(here.receive).address == here.address
+    assert b"".join(run(here.receive).payload) == b"me"
+    run(transport.closeTransport)
+
+
+@transports
+def test_spawn(transport_io) -> None:
+    transport = run(transport_io)
+    here, = ends(transport, 1)
+
+    @do
+    async def echo(end: T.Any) -> IO[Unit]:
+        opened = await end.receive
+        got = await end.receive
+        back = _right(
+            await end.connect(opened.address, ReliableOrdered(), defaultConnectHints)
+        )
+        await back.send(got.payload)
+        return back.close
+
+    there = run(spawn(transport, echo))
+    conn = _right(run(here.connect(there, ReliableOrdered(), defaultConnectHints)))
+    run(conn.send([b"hi"]))
+    opened, got, closed = [run(here.receive) for _ in range(3)]
+    assert opened.address == there and b"".join(got.payload) == b"hi"
+    assert closed == ConnectionClosed(opened.connection)
+    run(transport.closeTransport)
+
+
+def test_losing_connections() -> None:
+    transport, internals = run(InMemory.createTransportExposeInternals)
+    here, there = ends(transport, 2)
+    conn = connected(here, there)
+    run(InMemory.breakConnection(internals, here.address, there.address, "a mouse"))
+    assert lost(run(here.receive))
+    assert run(there.receive) `isinstance` ConnectionOpened and lost(run(there.receive))
+    assert run(conn.send([b"x"])) == Left(TransportError(SendFailed()))
+    run(connected(here, there).send([b"again"]))
+    assert run(there.receive) `isinstance` ConnectionOpened
+    assert run(there.receive).payload == [b"again"]
+    assert raised(() => run(run(InMemory.createTransport).closeTransport)) is None
+
+
+def test_tcp_loses_connections_when_the_other_side_goes() -> None:
+    transport, other = run(_tcp()), run(_tcp())
+    here, = ends(transport, 1)
+    there, = ends(other, 1)
+    conn = connected(here, there)
+    run(other.closeTransport)
+    event = run(here.receive)
+    assert lost(event) and event.error.error.address == there.address
+    assert run(conn.send([b"x"])) == Left(TransportError(SendFailed()))
+    run(transport.closeTransport)
+
+
+def test_tcp_limits() -> None:
+    transport = run(_tcp(tcpMaxReceiveLength=1000, tcpCheckPeerHost=True))
+    here, there = ends(transport, 2)
+    conn = connected(here, there)
+    run(conn.send([b"x" * 1000]))
+    run(conn.send([b"x" * 1001]))
+    events = [run(there.receive) for _ in range(3)]
+    assert events[1] `isinstance` Received and lost(events[2])
+    assert lost(run(here.receive))
+    run(transport.closeTransport)
+    liar = _right(run(TCP.createTransport(
+        TCP.TCPAddr("127.0.0.1", "0", port => ("127.0.0.2", port)),
+        TCP.defaultTCPParameters,
+    )))
+    checking = run(_tcp(tcpCheckPeerHost=True))
+    assert run(ends(liar, 1)[0].connect(
+        ends(checking, 1)[0].address, ReliableOrdered(), defaultConnectHints
+    )) == Left(TransportError(ConnectFailed()))
+    consume(map(run, [liar.closeTransport, checking.closeTransport]))
+
+
+def test_tcp_strangers_are_ignored() -> None:
+    import socket
+    errors: T.List[T.Any] = []
+    transport = run(_tcp(
+        tcpServerExceptionHandler=exc => IO(() => errors.append(exc)),
+        transportConnectTimeout=Just(300_000),
+    ))
+    here, there = ends(transport, 2)
+    _, port, _ = here.address.endPointAddressToByteString.decode().split(":")
+
+    def says(data_: bytes) -> bytes:
+        with socket.create_connection(("127.0.0.1", int(port)), timeout=20) as sock:
+            sock.sendall(data_)
+            return b"" if raised(() => sock.recv(10)) else b"?"
+
+    says(b"GET / HTTP/1.1\r\n\r\n")
+    says(b"nt-tcp 1" + b"\xff" * 8)
+    says(b"")
+    run(connected(here, there).send([b"still here"]))
+    assert run(there.receive) `isinstance` ConnectionOpened
+    assert run(there.receive).payload == [b"still here"] and not errors
+    run(transport.closeTransport)
+
+
+def test_addresses() -> None:
+    address = TCP.encodeEndPointAddress("::1", "80", 7)
+    assert show(address) == "::1:80:7"
+    assert TCP.decodeEndPointAddress(address) == Just(("::1", "80", 7))
+    assert TCP.decodeEndPointAddress(EndPointAddress(b"x:y")) == nothing
+    assert run(TCP.createTransport(
+        TCP.defaultTCPAddr("no such host.invalid", "1"), TCP.defaultTCPParameters
+    )) `isinstance` Left
+
+
+def test_errors() -> None:
+    assert TransportError(SendFailed(), "a") == TransportError(SendFailed(), "b")
+    assert str(TransportError(SendClosed(), "x")) == "SendClosed(): x"
+    end, = ends(run(InMemory.createTransport), 1)
+    assert run(end.newMulticastGroup) == Left(
+        TransportError(NewMulticastGroupUnsupported())
+    )

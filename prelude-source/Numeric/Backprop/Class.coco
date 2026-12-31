@@ -1,0 +1,124 @@
+"""
+Numeric.Backprop.Class: the types that can have gradients. The gradient by a
+value of a type is another value of that type, with what each of its parts
+contributes.
+
+Numbers, vectors, lists, mappings, Maybes, and data types whose fields are such
+types all have this already. Anything else can define __bpZero__, __bpAdd__,
+and __bpOne__, and what doesn't is treated as a number with + and *.
+"""
+
+import typing as T
+from fractions import Fraction
+
+from prelude.base.classes import _is_data, \fmap, rebuild  # NOQA (private)
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Newtype
+from prelude.base.num import ExactNumber
+from prelude.base.types import Just, Nothing
+from prelude.Numeric.AD.Internal import ADNumber, value
+
+
+def elements(xs: T.Any) -> T.List[T.Any] =
+    """toList, as a list."""
+    list(toList(xs))
+
+
+def _is_plain(x: T.Any) -> bool =
+    x `isinstance` (int, float, complex, Fraction, ExactNumber)
+
+
+case def _filled:
+    """A value with the same number in place of all of its numbers."""
+    type(name: str, n: int, x: T.Any) -> T.Any
+    case(name, _, x if x `defines` name) = method(x, name)()
+    case(name, n, x `isinstance` ADNumber) = _filled(name, n, value(x))
+    case(_, n, x `isinstance` bool) = n
+    case(_, n, x `_is_plain`) = type(x)(n)
+    case(_, _, None) = None
+    case(name, n, x `isinstance` T.Mapping) =
+        type(x)({key: _filled(name, n, y) for key, y in x.items()})  # type: ignore
+    case(name, n, x `_is_data`) = makedata(type(x), *(_filled(name, n, y) for y in x))
+    case(name, n, x if x `hasattr` "__iter__" and not x `hasattr` "__mul__") = (
+        fmap(_filled$(name, n), x)
+    )
+    case(name, n, x `isinstance` (list, tuple)) = rebuild(
+        x, [_filled(name, n, y) for y in x]
+    )
+    case(_, n, x) = x * 0 + n if n else x * 0
+
+
+def zero[A](x: A) -> A =
+    """
+    class Backprop a where
+        zero :: a -> a
+    -- a value like this one (as long, for a list) that's all zeros
+    """
+    _filled("__bpZero__", 0, x)
+
+
+def one[A](x: A) -> A =
+    """
+    class Backprop a where
+        one :: a -> a
+    -- a value like this one that's all ones
+    """
+    _filled("__bpOne__", 1, x)
+
+
+case def add[A]:
+    """
+    class Backprop a where
+        add :: a -> a -> a
+    -- the sum of two gradients. If one of two lists is shorter, it's zeros after its end
+    """
+    type(x: A, y: A) -> A
+    case(x, y if x `defines` "__bpAdd__") = method(x, "__bpAdd__")(y)
+    case(x, y if x `isinstance` ADNumber or y `isinstance` ADNumber) = x + y  # type: ignore
+    case(None, y) = y
+    case(x, None) = x
+    case(Just(x), Just(y)) = T.cast(T.Any, Just(add(x, y)))
+    case(Nothing(), y) = y
+    case(x, Nothing()) = x
+    case(x `isinstance` T.Mapping, y `isinstance` T.Mapping) = type(x)(  # type: ignore
+        {**x, **{key: add(x[key], d) if key in x else d for key, d in y.items()}}
+    )
+    case(x `_is_data`, y) = _fieldwise(x, y)
+    case(x `isinstance` (list, tuple), y) = rebuild(x, _longest(x, y))
+    case(x, y if x `hasattr` "__iter__" and not x `hasattr` "__mul__") = (
+        rebuild(x, _longest(elements(x), elements(y)))
+    )
+    case(x, y) = x + y  # type: ignore
+
+
+def _fieldwise(x: T.Any, y: T.Any) -> T.Any:
+    if type(x) is not type(y):
+        raise TypeError(f"there's no sum of the gradients {x!r} and {y!r}")
+    return makedata(type(x), *map(add, x, y))
+
+
+def _longest(xs: T.Any$[], ys: T.Any$[]) -> T.List[T.Any] =
+    [
+        x if y is _END else y if x is _END else add(x, y)
+        for x, y in zip_longest(xs, ys, fillvalue=_END)
+    ]
+
+
+_END: T.Any = object()
+
+
+data NumBP[A](runNumBP: A) from Newtype:
+    """
+    newtype NumBP a = NumBP {runNumBP :: a}
+    -- whatever is in it, its gradients are made with + and *, not part by part
+    """
+    def __bpZero__(self) -> NumBP[T.Any] = NumBP(self.runNumBP * 0)  # type: ignore
+
+    def __bpOne__(self) -> NumBP[T.Any] = NumBP(self.runNumBP * 0 + 1)  # type: ignore
+
+    def __bpAdd__(self, other: NumBP[T.Any]) -> NumBP[T.Any] =
+        NumBP(self.runNumBP + other.runNumBP)
+
+
+__all__ = ["zero", "add", "one", "NumBP", "elements"]

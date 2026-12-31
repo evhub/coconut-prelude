@@ -1,0 +1,179 @@
+"""
+Counting words with Cloud Haskell: a master, and workers that are programs of
+their own, which could as well be on other computers. Each worker has a
+foreman, a process next to the master's that has it count one text after
+another. If a worker dies, what it was doing goes to somebody else.
+
+    python -m prelude.examples.counting 3 README.md docs/*.md
+
+The workers start with the address of the master's node, and tell it theirs.
+"""
+
+import subprocess
+import sys
+import typing as T
+from collections import Counter
+
+from prelude import do, Either, either, IO, Left, Right, Unit, mapM, mapM_, pure, unIO
+from prelude.Control.Distributed.Process import (
+    \call,
+    expect,
+    getSelfNode,
+    getSelfPid,
+    liftIO,
+    link,
+    linkNode,
+    match,
+    NodeId,
+    NodeLinkException,
+    nsendRemote,
+    Process,
+    ProcessId,
+    receiveWait,
+    register,
+    send,
+    spawnLocal,
+    try_,
+)
+from prelude.Control.Distributed.Process.Closure import mkClosure, remotable
+from prelude.Control.Distributed.Process.Node import (
+    closeLocalNode, initRemoteTable, newLocalNode, runProcess,
+)
+from prelude.Control.Exception import finally_, throwIO, try_ as try_io
+from prelude.Control.Monad import replicateM, replicateM_
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.Data.Text.IO.Utf8 import putStrLn, readFile
+from prelude.Network.Transport import EndPointAddress
+from prelude.Network.Transport.TCP import (
+    createTransport,
+    defaultTCPAddr,
+    defaultTCPParameters,
+)
+
+type Counts = T.Mapping[str, int]
+
+data Joined(worker: NodeId)
+data Idle(foreman: ProcessId)
+data Work(text: str)
+data Counted(counts: Counts)
+data Failed(text: str)
+
+
+@remotable
+def count_words(text: str) -> Process[Counts] =
+    Process.__pure__(dict(Counter(text.lower().split())))
+
+
+@do
+async def foreman(master: ProcessId, worker: NodeId) -> Process[Unit]:
+    await link(master)
+    await send(master, Idle(await getSelfPid))
+    work = await expect(Work)
+    result = await try_(call(worker, mkClosure(count_words)(work.text)), OSError)
+    return after(result, master, worker, work)
+
+
+case def after:
+    type(
+        result: Either[OSError, Counts],
+        master: ProcessId,
+        worker: NodeId,
+        work: Work,
+    ) -> Process[Unit]
+    case(Right(counts), master, worker, _) =
+        send(master, Counted(counts)).__bind__(_ => foreman(master, worker))
+    case(Left(_), master, _, work) = send(master, Failed(work.text))
+
+
+# (the texts that nobody has yet, foremen without anything to do, and how many
+#  texts and foremen there are in all)
+data Job(texts: str[], idle: ProcessId[], unfinished: int, foremen: int, counts: Counts)
+
+
+@do
+async def supervise(job: Job) -> Process[Counts]:
+    """Hand out texts until all of them are counted."""
+    if not job.unfinished:
+        return pure(job.counts)
+    if not job.foremen:
+        return liftIO(throwIO(OSError("every worker is gone")))
+    if job.texts and job.idle:
+        await send(job.idle[0], Work(job.texts[0]))
+        return supervise(job._replace(texts=job.texts[1:], idle=job.idle[1:]))
+    return receiveWait([
+        match(Idle, msg => pure(job._replace(idle=[*job.idle, msg.foreman]))),
+        match(Counted, msg => pure(job._replace(
+            unfinished=job.unfinished - 1,
+            counts=Counter(job.counts) + Counter(msg.counts),
+        ))),
+        match(Failed, msg => pure(job._replace(
+            texts=[*job.texts, msg.text], foremen=job.foremen - 1
+        ))),
+    ]).__bind__(supervise)
+
+
+@do
+async def master(n: int, texts: str[], start: NodeId -> IO[T.Any]) -> Process[Counts]:
+    """Start n workers and count the words of some texts."""
+    us, here = await getSelfPid, await getSelfNode
+    await register("master", us)
+    await replicateM_(n, liftIO(start(here)))
+    workers = await replicateM(n, expect(Joined))
+    await mapM_(joined => spawnLocal(foreman(us, joined.worker)), workers)
+    return supervise(Job(texts, [], len(texts), n, {}))
+
+
+@do
+async def work_for(there: NodeId) -> Process[T.Any]:
+    """What a worker does: it waits, while processes are started on its node, until the master's is gone."""
+    await linkNode(there)
+    await nsendRemote(there, "master", Joined(await getSelfNode))
+    return expect(Unit)
+
+
+# The programs:
+
+
+@do
+async def with_node(proc: Process[T.Any]) -> IO[T.Any]:
+    """What a process gives, on a node of its own."""
+    made = await createTransport(defaultTCPAddr("127.0.0.1", "0"), defaultTCPParameters)
+    transport = await either(throwIO, pure, made)
+    node = await newLocalNode(transport, initRemoteTable)
+    result: IORef[T.Any] = await newIORef(None)
+    await (
+        runProcess(node, proc.__bind__(x => liftIO(writeIORef(result, x))))
+        `finally_` closeLocalNode(node)
+        `finally_` transport.closeTransport
+    )
+    return readIORef(result)
+
+
+def worker_program(address: str) -> IO[T.Any] = try_io(
+    with_node(work_for(NodeId(EndPointAddress(address.encode())))), NodeLinkException
+)
+
+
+def start_program(there: NodeId) -> IO[T.Any] = IO(() => subprocess.Popen([
+    sys.executable, "-m", "prelude.examples.counting", "--worker",
+    there.nodeAddress.endPointAddressToByteString.decode(),
+]))
+
+
+@do
+async def main(n: int, paths: str[]) -> IO[Unit]:
+    texts = await mapM(readFile, paths)
+    counts = await with_node(master(n, list(texts), start_program))
+    return mapM_(
+        (def ((word, m)) => putStrLn(f"{m:6} {word}")), Counter(counts).most_common(10)
+    )
+
+
+if __name__ == "__main__":
+    match sys.argv[1:]:
+        case ["--worker", address]:
+            unIO(worker_program(address))
+        case [n] + paths:
+            unIO(main(int(n), paths))
+        case _:
+            sys.exit("usage: counting WORKERS TEXT...")

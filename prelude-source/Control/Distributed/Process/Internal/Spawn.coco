@@ -1,0 +1,193 @@
+"""
+Control.Distributed.Process.Internal.Spawn: starting processes on other nodes.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import userError
+from prelude.base.types import Just, Left, nothing, Right
+from prelude.Control.Distributed.Process.Closure import (
+    Answer,
+    cpAnswer,
+    cpChannel,
+    cpDelayed,
+    cpLink,
+    Go,
+    seqCP,
+)
+from prelude.Control.Distributed.Process.Internal.Messaging import sendCtrlMsg
+from prelude.Control.Distributed.Process.Internal.Primitives import (
+    _next_number,
+    getSelfPid,
+    link,
+    matchIf,
+    monitor,
+    monitorNode,
+    receiveWait,
+    reconnect,
+    unmonitor,
+    usend,
+)
+from prelude.Control.Distributed.Process.Internal.Types import (
+    createMessage,
+    DidSpawn,
+    LocalSend,
+    MonitorRef,
+    NodeId,
+    NodeMonitorNotification,
+    nullProcessId,
+    Process,
+    ProcessId,
+    ProcessMonitorNotification,
+    SendPort,
+    Spawn,
+    SpawnRef,
+    withProcess,
+)
+from prelude.Control.Distributed.Static import Closure
+from prelude.Control.Exception import throwIO
+
+
+def spawnAsync(nid: NodeId, proc: Closure[Process[T.Any]]) -> Process[SpawnRef] =
+    """
+    spawnAsync :: NodeId -> Closure (Process ()) -> Process SpawnRef
+    -- starts a process on some node, which sends a DidSpawn
+    """
+    _next_ref.__bind__(
+        ref => sendCtrlMsg(Just(nid), Spawn(proc, ref)).__fmap__(const(ref))
+    )
+
+
+_next_ref: Process[SpawnRef] = withProcess(_next_number).__fmap__(SpawnRef)
+
+
+def spawn(nid: NodeId, proc: Closure[Process[T.Any]]) -> Process[ProcessId] =
+    """
+    spawn :: NodeId -> Closure (Process ()) -> Process ProcessId
+    -- starts a process on some node. If that can't be reached, the result is
+    --  the ID of no process, which can be monitored to find out
+    """
+    _spawn(nid, proc, const(pure(()))).__fmap__(.[0])
+
+
+@do
+async def _spawn(
+    nid: NodeId,
+    proc: Closure[Process[T.Any]],
+    first: ProcessId -> Process[T.Any],
+) -> Process[(ProcessId; T.Any)]:
+    """Start a process, and do something first, before it does anything."""
+    us = await getSelfPid
+    watching = await monitorNode(nid)
+    ref = await spawnAsync(nid, cpDelayed(us, proc))
+    pid = await receiveWait([
+        matchIf(DidSpawn, did => did.ref == ref, did => pure(did.pid)),
+        matchIf(
+            NodeMonitorNotification,
+            gone => gone.ref == watching,
+            _ => pure(nullProcessId(nid)),
+        ),
+    ])
+    x = await first(pid)
+    if pid == nullProcessId(nid):
+        return pure((pid, x))
+    await unmonitor(watching)
+    # (this goes the same way as a link or monitor, so it's there after that)
+    await sendCtrlMsg(nothing, LocalSend(pid, createMessage(Go())))
+    return pure((pid, x))
+
+
+def spawnLink(nid: NodeId, proc: Closure[Process[T.Any]]) -> Process[ProcessId] =
+    """
+    spawnLink :: NodeId -> Closure (Process ()) -> Process ProcessId
+    """
+    _spawn(nid, proc, link).__fmap__(.[0])
+
+
+def spawnMonitor(
+    nid: NodeId,
+    proc: Closure[Process[T.Any]],
+) -> Process[(ProcessId; MonitorRef)] =
+    """
+    spawnMonitor :: NodeId -> Closure (Process ()) -> Process (ProcessId, MonitorRef)
+    -- (it can't end before it's monitored, which in Haskell it can)
+    """
+    _spawn(nid, proc, monitor)
+
+
+@do
+async def spawnSupervised(
+    nid: NodeId,
+    proc: Closure[Process[T.Any]],
+) -> Process[(ProcessId; MonitorRef)]:
+    """
+    spawnSupervised :: NodeId -> Closure (Process ()) -> Process (ProcessId, MonitorRef)
+    -- a process that's linked to this one, which monitors it
+    """
+    us = await getSelfPid
+    return spawnMonitor(nid, seqCP(cpLink(us), proc))
+
+
+@do
+async def _answer_of(pid: ProcessId, ref: MonitorRef, what: str) -> Process[T.Any]:
+    """What a process that was spawned answers, if it doesn't end first."""
+    answer = await receiveWait([
+        matchIf(
+            Answer, answer => answer.pid == pid, answer => pure(Right(answer.value))
+        ),
+        matchIf(
+            ProcessMonitorNotification,
+            gone => gone.ref == ref,
+            gone => pure(Left(gone.reason)),
+        ),
+    ])
+    return withProcess(_ => (
+        pure(answer.x) if answer `isinstance` Right
+        else throwIO(userError(f"{what}: remote process died: {answer.x}"))
+    ))
+
+
+@do
+async def \call[A](nid: NodeId, proc: Closure[Process[A]]) -> Process[A]:
+    """
+    call :: Serializable a => Static (SerializableDict a) -> NodeId -> Closure (Process a) -> Process a
+    -- what something gives on some node. Fails if it can't be found out
+    """
+    us = await getSelfPid
+    pid, ref = await spawnMonitor(nid, cpAnswer(us, proc))
+    x = await _answer_of(pid, ref, "call")
+    await usend(pid, Go())
+    await receiveWait([
+        matchIf(ProcessMonitorNotification, gone => gone.ref == ref, _ => pure(())),
+    ])
+    await reconnect(pid)
+    return pure(x)
+
+
+@do
+async def spawnChannel(
+    nid: NodeId,
+    proc: Closure[T.Any],
+) -> Process[SendPort[T.Any]]:
+    """
+    spawnChannel :: Serializable a => Static (SerializableDict a) -> NodeId -> Closure (ReceivePort a -> Process ()) -> Process (SendPort a)
+    -- starts a process on some node that receives from a channel
+    """
+    us = await getSelfPid
+    pid, ref = await spawnMonitor(nid, cpChannel(us, proc))
+    port = await _answer_of(pid, ref, "spawnChannel")
+    await unmonitor(ref)
+    return pure(port)
+
+
+__all__ = [
+    "spawnAsync",
+    "spawn",
+    "spawnLink",
+    "spawnMonitor",
+    "spawnSupervised",
+    "call",
+    "spawnChannel",
+]

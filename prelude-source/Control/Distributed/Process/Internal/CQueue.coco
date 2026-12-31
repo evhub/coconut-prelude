@@ -1,0 +1,141 @@
+"""
+Control.Distributed.Process.Internal.CQueue: the mailbox of a process.
+
+Messages that a process doesn't want yet stay where they are, in the order
+they came in, until it asks for something else.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Left, Maybe, nothing, Right, Unit
+from prelude.Control.Concurrent.STM.Delay import cancelDelay, newDelay, waitDelay
+from prelude.Control.Concurrent.STM.TQueue import flushTQueue, readTQueue
+from prelude.Control.Distributed.Process.Internal.Types import LocalProcess, Message
+from prelude.Control.Exception import finally_, mask_
+from prelude.Control.Monad.STM import atomically, STM
+
+#: what a match does with a message, if it wants it, or an STM action that has
+#: something once it stops retrying
+type MatchOn[A] = (Message -> Maybe[A]) | STM[A]
+
+
+def _first[A](matches: MatchOn[A]$[], msg: Message) -> Maybe[A] =
+    """What the first match that wants a message does with it."""
+    next(
+        (found for m in matches if not m `isinstance` STM
+         for found in (m(msg),) if found `isinstance` Just),
+        nothing,
+    )
+
+
+def _from_old[A](old: T.List[Message], matches: MatchOn[A][]) -> Maybe[A]:
+    """The oldest message that some match wants, taken out."""
+    found = next(
+        ((i, got) for i, msg in enumerate(old) for got in (_first(matches, msg),)
+         if got `isinstance` Just),
+        None,
+    )
+    if found is None:
+        return nothing
+    old.pop(found[0])  # NOQA (only this process has it)
+    return found[1]
+
+
+def _chunks[A](matches: MatchOn[A][]) -> T.List[MatchOn[A][]] =
+    """Neighbouring matches of messages together, and each of the others by itself."""
+    reduce(((chunks, m) => (
+        chunks[:-1] + [[*chunks[-1], m]]
+        if chunks and not m `isinstance` STM and not chunks[-1][0] `isinstance` STM
+        else chunks + [[m]]
+    )), matches, [])
+
+
+def dequeue[A](
+    lproc: LocalProcess,
+    limit: Maybe[int],
+    matches: MatchOn[A][],
+) -> IO[Maybe[A]] =
+    """
+    dequeue :: CQueue m -> BlockSpec -> [MatchOn m a] -> IO (Maybe a)
+    -- waits for something that one of the matches wants (or for some
+    --  microseconds, at most). If several do, the first of them has it
+    """
+    mask_(_dequeue(lproc, limit, matches, _chunks(matches)))
+
+
+@do
+async def _dequeue(
+    lproc: LocalProcess,
+    limit: Maybe[int],
+    matches: T.Any,
+    chunks: T.Any,
+) -> IO[Maybe[T.Any]]:
+    found = await _at_hand(lproc, chunks)
+    if found `isinstance` Just or limit == Just(0):
+        return pure(found)
+    if limit `isinstance` Just:
+        delay = await newDelay(limit.x)
+        return _wait(lproc, matches, chunks, [waitDelay(delay)]) `finally_` cancelDelay(
+            delay
+        )
+    return _wait(lproc, matches, chunks, [])
+
+
+@do
+async def _at_hand(lproc: LocalProcess, chunks: T.Any) -> IO[Maybe[T.Any]]:
+    """What there is already, chunk by chunk."""
+    arrived = await atomically(flushTQueue(lproc.processQueue))
+    lproc.processOld.extend(arrived)  # NOQA (only this process has it)
+    return _try_chunks(lproc, chunks)
+
+
+case def _try_chunks:
+    type(lproc: LocalProcess, chunks: T.Any) -> IO[Maybe[T.Any]]
+    case(_, []) = pure(nothing)
+    case(lproc, [chunk] + rest) = (
+        atomically(chunk[0].__fmap__(Just).__alt__(STM.__pure__(nothing)))
+        if chunk[0] `isinstance` STM
+        else IO(() => _from_old(lproc.processOld, chunk))
+    ).__bind__(found => pure(found) if found `isinstance` Just else _try_chunks(lproc, rest))
+
+
+@do
+async def _wait(
+    lproc: LocalProcess,
+    matches: T.Any,
+    chunks: T.Any,
+    late: STM[Unit][],
+) -> IO[Maybe[T.Any]]:
+    """What comes next, given that nothing that's here already is wanted."""
+    came = await atomically(reduce(((acc, x) => acc.__alt__(x)), [
+        *(
+            chunk[0].__fmap__(Just ..> Right) if chunk[0] `isinstance` STM
+            else readTQueue(lproc.processQueue).__fmap__(Left)
+            for chunk in chunks
+        ),
+        *(stop.__fmap__(const(Right(nothing))) for stop in late),
+    ], STM.__empty__()))
+    return _look_at(lproc, matches, chunks, late, came)
+
+
+case def _look_at:
+    type(
+        lproc: LocalProcess,
+        matches: T.Any,
+        chunks: T.Any,
+        late: STM[Unit][],
+        came: T.Any,
+    ) -> IO[Maybe[T.Any]]
+    case(_, _, _, _, Right(found)) = pure(found)
+    case(lproc, matches, chunks, late, Left(msg)):
+        found = _first(matches, msg)
+        if found `isinstance` Just:
+            return pure(found)
+        lproc.processOld.append(msg)  # NOQA (only this process has it)
+        return _wait(lproc, matches, chunks, late)
+
+
+__all__ = ["dequeue", "MatchOn"]

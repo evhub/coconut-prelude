@@ -1,0 +1,557 @@
+"""
+Graphics.UI.Threepenny.SVG.Attributes (the threepenny-gui package): an
+attribute for each of SVG's.
+"""
+
+from prelude.Graphics.UI.Threepenny.Core import attr, bimapAttr, WriteAttr
+from prelude.Graphics.UI.Threepenny.Internal import Element
+
+
+def _int_attr(name: str) -> WriteAttr[Element, int] = bimapAttr(str, ident, attr(name))
+
+
+def _float_attr(name: str) -> WriteAttr[Element, float] = bimapAttr(
+    str, ident, attr(name)
+)
+
+
+accent_height: WriteAttr[Element, float] = _float_attr("accent-height")
+accumulate: WriteAttr[Element, str] = attr("accumulate")
+additive: WriteAttr[Element, str] = attr("additive")
+alignment_baseline: WriteAttr[Element, str] = attr("alignment-baseline")
+alphabetic: WriteAttr[Element, float] = _float_attr("alphabetic")
+amplitude: WriteAttr[Element, float] = _float_attr("amplitude")
+arabic_form: WriteAttr[Element, str] = attr("arabic-form")
+ascent: WriteAttr[Element, float] = _float_attr("ascent")
+attributeName: WriteAttr[Element, str] = attr("attributeName")
+attributeType: WriteAttr[Element, str] = attr("attributeType")
+azimuth: WriteAttr[Element, float] = _float_attr("azimuth")
+baseFrequency: WriteAttr[Element, str] = attr("baseFrequency")
+baseProfile: WriteAttr[Element, str] = attr("baseProfile")
+baseline_shift: WriteAttr[Element, str] = attr("baseline-shift")
+bbox: WriteAttr[Element, str] = attr("bbox")
+begin: WriteAttr[Element, str] = attr("begin")
+bias: WriteAttr[Element, float] = _float_attr("bias")
+by: WriteAttr[Element, float] = _float_attr("by")
+calcMode: WriteAttr[Element, str] = attr("calcMode")
+cap_height: WriteAttr[Element, float] = _float_attr("cap-height")
+class_: WriteAttr[Element, str] = attr("class")
+clip: WriteAttr[Element, str] = attr("clip")
+clip_path: WriteAttr[Element, str] = attr("clip-path")
+clip_rule: WriteAttr[Element, str] = attr("clip-rule")
+clipPathUnits: WriteAttr[Element, str] = attr("clipPathUnits")
+color: WriteAttr[Element, str] = attr("color")
+color_interpolation: WriteAttr[Element, str] = attr("color-interpolation")
+color_interpolation_filters: WriteAttr[Element, str] = attr(
+    "color-interpolation-filters"
+)
+color_profile: WriteAttr[Element, str] = attr("color-profile")
+color_rendering: WriteAttr[Element, str] = attr("color-rendering")
+contentScriptType: WriteAttr[Element, str] = attr("contentScriptType")
+contentStyleType: WriteAttr[Element, str] = attr("contentStyleType")
+cursor: WriteAttr[Element, str] = attr("cursor")
+cx: WriteAttr[Element, str] = attr("cx")
+cy: WriteAttr[Element, str] = attr("cy")
+d: WriteAttr[Element, str] = attr("d")
+descent: WriteAttr[Element, float] = _float_attr("descent")
+diffuseConstant: WriteAttr[Element, float] = _float_attr("diffuseConstant")
+direction: WriteAttr[Element, str] = attr("direction")
+display: WriteAttr[Element, str] = attr("display")
+divisor: WriteAttr[Element, float] = _float_attr("divisor")
+dominant_baseline: WriteAttr[Element, str] = attr("dominant-baseline")
+dur: WriteAttr[Element, str] = attr("dur")
+dx: WriteAttr[Element, str] = attr("dx")
+dy: WriteAttr[Element, str] = attr("dy")
+edgeMode: WriteAttr[Element, str] = attr("edgeMode")
+elevation: WriteAttr[Element, float] = _float_attr("elevation")
+enable_background: WriteAttr[Element, str] = attr("enable-background")
+end: WriteAttr[Element, str] = attr("end")
+exponent: WriteAttr[Element, float] = _float_attr("exponent")
+externalResourcesRequired: WriteAttr[Element, str] = attr("externalResourcesRequired")
+fill: WriteAttr[Element, str] = attr("fill")
+fill_opacity: WriteAttr[Element, str] = attr("fill-opacity")
+fill_rule: WriteAttr[Element, str] = attr("fill-rule")
+\filter: WriteAttr[Element, str] = attr("filter")
+filterRes: WriteAttr[Element, str] = attr("filterRes")
+filterUnits: WriteAttr[Element, str] = attr("filterUnits")
+flood_color: WriteAttr[Element, str] = attr("flood-color")
+flood_opacity: WriteAttr[Element, str] = attr("flood-opacity")
+font_family: WriteAttr[Element, str] = attr("font-family")
+font_size: WriteAttr[Element, str] = attr("font-size")
+font_size_adjust: WriteAttr[Element, str] = attr("font-size-adjust")
+font_stretch: WriteAttr[Element, str] = attr("font-stretch")
+font_style: WriteAttr[Element, str] = attr("font-style")
+font_variant: WriteAttr[Element, str] = attr("font-variant")
+font_weight: WriteAttr[Element, str] = attr("font-weight")
+\format: WriteAttr[Element, str] = attr("format")
+from_: WriteAttr[Element, float] = _float_attr("from")
+fx: WriteAttr[Element, str] = attr("fx")
+fy: WriteAttr[Element, str] = attr("fy")
+g1: WriteAttr[Element, str] = attr("g1")
+g2: WriteAttr[Element, str] = attr("g2")
+glyph_name: WriteAttr[Element, str] = attr("glyph-name")
+glyph_orientation_horizontal: WriteAttr[Element, str] = attr(
+    "glyph-orientation-horizontal"
+)
+glyph_orientation_vertical: WriteAttr[Element, str] = attr("glyph-orientation-vertical")
+glyphRef: WriteAttr[Element, str] = attr("glyphRef")
+gradientTransform: WriteAttr[Element, str] = attr("gradientTransform")
+gradientUnits: WriteAttr[Element, str] = attr("gradientUnits")
+hanging: WriteAttr[Element, float] = _float_attr("hanging")
+height: WriteAttr[Element, str] = attr("height")
+horiz_adv_x: WriteAttr[Element, float] = _float_attr("horiz-adv-x")
+horiz_origin_x: WriteAttr[Element, float] = _float_attr("horiz-origin-x")
+horiz_origin_y: WriteAttr[Element, float] = _float_attr("horiz-origin-y")
+\id: WriteAttr[Element, str] = attr("id")
+ideographic: WriteAttr[Element, float] = _float_attr("ideographic")
+image_rendering: WriteAttr[Element, str] = attr("image-rendering")
+in_: WriteAttr[Element, str] = attr("in")
+in2: WriteAttr[Element, str] = attr("in2")
+intercept: WriteAttr[Element, float] = _float_attr("intercept")
+k: WriteAttr[Element, float] = _float_attr("k")
+k1: WriteAttr[Element, float] = _float_attr("k1")
+k2: WriteAttr[Element, float] = _float_attr("k2")
+k3: WriteAttr[Element, float] = _float_attr("k3")
+k4: WriteAttr[Element, float] = _float_attr("k4")
+kernelMatrix: WriteAttr[Element, str] = attr("kernelMatrix")
+kernelUnitLength: WriteAttr[Element, str] = attr("kernelUnitLength")
+kerning: WriteAttr[Element, str] = attr("kerning")
+keyPoints: WriteAttr[Element, str] = attr("keyPoints")
+keySplines: WriteAttr[Element, str] = attr("keySplines")
+keyTimes: WriteAttr[Element, str] = attr("keyTimes")
+lang: WriteAttr[Element, str] = attr("lang")
+lengthAdjust: WriteAttr[Element, str] = attr("lengthAdjust")
+letter_spacing: WriteAttr[Element, str] = attr("letter-spacing")
+lighting_color: WriteAttr[Element, str] = attr("lighting-color")
+limitingConeAngle: WriteAttr[Element, float] = _float_attr("limitingConeAngle")
+local: WriteAttr[Element, str] = attr("local")
+marker_end: WriteAttr[Element, str] = attr("marker-end")
+marker_mid: WriteAttr[Element, str] = attr("marker-mid")
+marker_start: WriteAttr[Element, str] = attr("marker-start")
+markerHeight: WriteAttr[Element, str] = attr("markerHeight")
+markerUnits: WriteAttr[Element, str] = attr("markerUnits")
+markerWidth: WriteAttr[Element, str] = attr("markerWidth")
+mask: WriteAttr[Element, str] = attr("mask")
+maskContentUnits: WriteAttr[Element, str] = attr("maskContentUnits")
+maskUnits: WriteAttr[Element, str] = attr("maskUnits")
+mathematical: WriteAttr[Element, float] = _float_attr("mathematical")
+\max: WriteAttr[Element, str] = attr("max")
+media: WriteAttr[Element, str] = attr("media")
+method: WriteAttr[Element, str] = attr("method")
+\min: WriteAttr[Element, str] = attr("min")
+mode: WriteAttr[Element, str] = attr("mode")
+name: WriteAttr[Element, str] = attr("name")
+numOctaves: WriteAttr[Element, int] = _int_attr("numOctaves")
+offset: WriteAttr[Element, float] = _float_attr("offset")
+onabort: WriteAttr[Element, str] = attr("onabort")
+onactivate: WriteAttr[Element, str] = attr("onactivate")
+onbegin: WriteAttr[Element, str] = attr("onbegin")
+onclick: WriteAttr[Element, str] = attr("onclick")
+onend: WriteAttr[Element, str] = attr("onend")
+onerror: WriteAttr[Element, str] = attr("onerror")
+onfocusin: WriteAttr[Element, str] = attr("onfocusin")
+onfocusout: WriteAttr[Element, str] = attr("onfocusout")
+onload: WriteAttr[Element, str] = attr("onload")
+onmousedown: WriteAttr[Element, str] = attr("onmousedown")
+onmousemove: WriteAttr[Element, str] = attr("onmousemove")
+onmouseout: WriteAttr[Element, str] = attr("onmouseout")
+onmouseover: WriteAttr[Element, str] = attr("onmouseover")
+onmouseup: WriteAttr[Element, str] = attr("onmouseup")
+onrepeat: WriteAttr[Element, str] = attr("onrepeat")
+onresize: WriteAttr[Element, str] = attr("onresize")
+onscroll: WriteAttr[Element, str] = attr("onscroll")
+onunload: WriteAttr[Element, str] = attr("onunload")
+onzoom: WriteAttr[Element, str] = attr("onzoom")
+opacity: WriteAttr[Element, str] = attr("opacity")
+\operator: WriteAttr[Element, str] = attr("operator")
+order: WriteAttr[Element, str] = attr("order")
+orient: WriteAttr[Element, str] = attr("orient")
+orientation: WriteAttr[Element, str] = attr("orientation")
+origin: WriteAttr[Element, str] = attr("origin")
+overflow: WriteAttr[Element, str] = attr("overflow")
+overline_position: WriteAttr[Element, float] = _float_attr("overline-position")
+overline_thickness: WriteAttr[Element, float] = _float_attr("overline-thickness")
+panose_1: WriteAttr[Element, int] = _int_attr("panose-1")
+pathLength: WriteAttr[Element, float] = _float_attr("pathLength")
+patternContentUnits: WriteAttr[Element, str] = attr("patternContentUnits")
+patternTransform: WriteAttr[Element, str] = attr("patternTransform")
+patternUnits: WriteAttr[Element, str] = attr("patternUnits")
+pointer_events: WriteAttr[Element, str] = attr("pointer-events")
+points: WriteAttr[Element, str] = attr("points")
+pointsAtX: WriteAttr[Element, float] = _float_attr("pointsAtX")
+pointsAtY: WriteAttr[Element, float] = _float_attr("pointsAtY")
+pointsAtZ: WriteAttr[Element, float] = _float_attr("pointsAtZ")
+preserveAlpha: WriteAttr[Element, str] = attr("preserveAlpha")
+preserveAspectRatio: WriteAttr[Element, str] = attr("preserveAspectRatio")
+primitiveUnits: WriteAttr[Element, str] = attr("primitiveUnits")
+r: WriteAttr[Element, str] = attr("r")
+radius: WriteAttr[Element, str] = attr("radius")
+refX: WriteAttr[Element, str] = attr("refX")
+refY: WriteAttr[Element, str] = attr("refY")
+rendering_intent: WriteAttr[Element, str] = attr("rendering-intent")
+repeatCount: WriteAttr[Element, str] = attr("repeatCount")
+repeatDur: WriteAttr[Element, str] = attr("repeatDur")
+requiredExtensions: WriteAttr[Element, str] = attr("requiredExtensions")
+requiredFeatures: WriteAttr[Element, str] = attr("requiredFeatures")
+restart: WriteAttr[Element, str] = attr("restart")
+result: WriteAttr[Element, str] = attr("result")
+rotate: WriteAttr[Element, str] = attr("rotate")
+rx: WriteAttr[Element, str] = attr("rx")
+ry: WriteAttr[Element, str] = attr("ry")
+scale: WriteAttr[Element, float] = _float_attr("scale")
+seed: WriteAttr[Element, float] = _float_attr("seed")
+shape_rendering: WriteAttr[Element, str] = attr("shape-rendering")
+slope: WriteAttr[Element, float] = _float_attr("slope")
+spacing: WriteAttr[Element, str] = attr("spacing")
+specularConstant: WriteAttr[Element, float] = _float_attr("specularConstant")
+specularExponent: WriteAttr[Element, float] = _float_attr("specularExponent")
+spreadMethod: WriteAttr[Element, str] = attr("spreadMethod")
+startOffset: WriteAttr[Element, str] = attr("startOffset")
+stdDeviation: WriteAttr[Element, str] = attr("stdDeviation")
+stemh: WriteAttr[Element, float] = _float_attr("stemh")
+stemv: WriteAttr[Element, float] = _float_attr("stemv")
+stitchTiles: WriteAttr[Element, str] = attr("stitchTiles")
+stop_color: WriteAttr[Element, str] = attr("stop-color")
+stop_opacity: WriteAttr[Element, str] = attr("stop-opacity")
+strikethrough_position: WriteAttr[Element, float] = _float_attr("strikethrough-position")
+strikethrough_thickness: WriteAttr[Element, float] = _float_attr(
+    "strikethrough-thickness"
+)
+string: WriteAttr[Element, str] = attr("string")
+stroke: WriteAttr[Element, str] = attr("stroke")
+stroke_dasharray: WriteAttr[Element, str] = attr("stroke-dasharray")
+stroke_dashoffset: WriteAttr[Element, str] = attr("stroke-dashoffset")
+stroke_linecap: WriteAttr[Element, str] = attr("stroke-linecap")
+stroke_linejoin: WriteAttr[Element, str] = attr("stroke-linejoin")
+stroke_miterlimit: WriteAttr[Element, str] = attr("stroke-miterlimit")
+stroke_opacity: WriteAttr[Element, str] = attr("stroke-opacity")
+stroke_width: WriteAttr[Element, str] = attr("stroke-width")
+style: WriteAttr[Element, str] = attr("style")
+surfaceScale: WriteAttr[Element, float] = _float_attr("surfaceScale")
+systemLanguage: WriteAttr[Element, str] = attr("systemLanguage")
+tableValues: WriteAttr[Element, str] = attr("tableValues")
+target: WriteAttr[Element, str] = attr("target")
+targetX: WriteAttr[Element, float] = _float_attr("targetX")
+targetY: WriteAttr[Element, float] = _float_attr("targetY")
+text_anchor: WriteAttr[Element, str] = attr("text-anchor")
+text_decoration: WriteAttr[Element, str] = attr("text-decoration")
+text_rendering: WriteAttr[Element, str] = attr("text-rendering")
+textLength: WriteAttr[Element, str] = attr("textLength")
+title: WriteAttr[Element, str] = attr("title")
+to: WriteAttr[Element, float] = _float_attr("to")
+transform: WriteAttr[Element, str] = attr("transform")
+type_: WriteAttr[Element, str] = attr("type")
+u1: WriteAttr[Element, str] = attr("u1")
+u2: WriteAttr[Element, str] = attr("u2")
+underline_position: WriteAttr[Element, float] = _float_attr("underline-position")
+underline_thickness: WriteAttr[Element, float] = _float_attr("underline-thickness")
+unicode: WriteAttr[Element, str] = attr("unicode")
+unicode_bidi: WriteAttr[Element, str] = attr("unicode-bidi")
+unicode_range: WriteAttr[Element, str] = attr("unicode-range")
+units_per_em: WriteAttr[Element, float] = _float_attr("units-per-em")
+v_alphabetic: WriteAttr[Element, float] = _float_attr("v-alphabetic")
+v_hanging: WriteAttr[Element, float] = _float_attr("v-hanging")
+v_ideographic: WriteAttr[Element, float] = _float_attr("v-ideographic")
+v_mathematical: WriteAttr[Element, float] = _float_attr("v-mathematical")
+values: WriteAttr[Element, str] = attr("values")
+version: WriteAttr[Element, float] = _float_attr("version")
+vert_adv_y: WriteAttr[Element, float] = _float_attr("vert-adv-y")
+vert_origin_x: WriteAttr[Element, float] = _float_attr("vert-origin-x")
+vert_origin_y: WriteAttr[Element, float] = _float_attr("vert-origin-y")
+viewBox: WriteAttr[Element, str] = attr("viewBox")
+viewTarget: WriteAttr[Element, str] = attr("viewTarget")
+visibility: WriteAttr[Element, str] = attr("visibility")
+width: WriteAttr[Element, str] = attr("width")
+widths: WriteAttr[Element, str] = attr("widths")
+word_spacing: WriteAttr[Element, str] = attr("word-spacing")
+writing_mode: WriteAttr[Element, str] = attr("writing-mode")
+x: WriteAttr[Element, str] = attr("x")
+x_height: WriteAttr[Element, float] = _float_attr("x-height")
+x1: WriteAttr[Element, str] = attr("x1")
+x2: WriteAttr[Element, str] = attr("x2")
+xChannelSelector: WriteAttr[Element, str] = attr("xChannelSelector")
+xlink_actuate: WriteAttr[Element, str] = attr("xlink:actuate")
+xlink_arcrole: WriteAttr[Element, str] = attr("xlink:arcrole")
+xlink_href: WriteAttr[Element, str] = attr("xlink:href")
+xlink_role: WriteAttr[Element, str] = attr("xlink:role")
+xlink_show: WriteAttr[Element, str] = attr("xlink:show")
+xlink_title: WriteAttr[Element, str] = attr("xlink:title")
+xlink_type: WriteAttr[Element, str] = attr("xlink:type")
+xml_base: WriteAttr[Element, str] = attr("xml:base")
+xml_lang: WriteAttr[Element, str] = attr("xml:lang")
+xml_space: WriteAttr[Element, str] = attr("xml:space")
+y: WriteAttr[Element, str] = attr("y")
+y1: WriteAttr[Element, str] = attr("y1")
+y2: WriteAttr[Element, str] = attr("y2")
+yChannelSelector: WriteAttr[Element, str] = attr("yChannelSelector")
+z: WriteAttr[Element, float] = _float_attr("z")
+zoomAndPan: WriteAttr[Element, str] = attr("zoomAndPan")
+
+
+__all__ = [
+    "accent_height",
+    "accumulate",
+    "additive",
+    "alignment_baseline",
+    "alphabetic",
+    "amplitude",
+    "arabic_form",
+    "ascent",
+    "attributeName",
+    "attributeType",
+    "azimuth",
+    "baseFrequency",
+    "baseProfile",
+    "baseline_shift",
+    "bbox",
+    "begin",
+    "bias",
+    "by",
+    "calcMode",
+    "cap_height",
+    "class_",
+    "clip",
+    "clip_path",
+    "clip_rule",
+    "clipPathUnits",
+    "color",
+    "color_interpolation",
+    "color_interpolation_filters",
+    "color_profile",
+    "color_rendering",
+    "contentScriptType",
+    "contentStyleType",
+    "cursor",
+    "cx",
+    "cy",
+    "d",
+    "descent",
+    "diffuseConstant",
+    "direction",
+    "display",
+    "divisor",
+    "dominant_baseline",
+    "dur",
+    "dx",
+    "dy",
+    "edgeMode",
+    "elevation",
+    "enable_background",
+    "end",
+    "exponent",
+    "externalResourcesRequired",
+    "fill",
+    "fill_opacity",
+    "fill_rule",
+    "filter",
+    "filterRes",
+    "filterUnits",
+    "flood_color",
+    "flood_opacity",
+    "font_family",
+    "font_size",
+    "font_size_adjust",
+    "font_stretch",
+    "font_style",
+    "font_variant",
+    "font_weight",
+    "format",
+    "from_",
+    "fx",
+    "fy",
+    "g1",
+    "g2",
+    "glyph_name",
+    "glyph_orientation_horizontal",
+    "glyph_orientation_vertical",
+    "glyphRef",
+    "gradientTransform",
+    "gradientUnits",
+    "hanging",
+    "height",
+    "horiz_adv_x",
+    "horiz_origin_x",
+    "horiz_origin_y",
+    "id",
+    "ideographic",
+    "image_rendering",
+    "in_",
+    "in2",
+    "intercept",
+    "k",
+    "k1",
+    "k2",
+    "k3",
+    "k4",
+    "kernelMatrix",
+    "kernelUnitLength",
+    "kerning",
+    "keyPoints",
+    "keySplines",
+    "keyTimes",
+    "lang",
+    "lengthAdjust",
+    "letter_spacing",
+    "lighting_color",
+    "limitingConeAngle",
+    "local",
+    "marker_end",
+    "marker_mid",
+    "marker_start",
+    "markerHeight",
+    "markerUnits",
+    "markerWidth",
+    "mask",
+    "maskContentUnits",
+    "maskUnits",
+    "mathematical",
+    "max",
+    "media",
+    "method",
+    "min",
+    "mode",
+    "name",
+    "numOctaves",
+    "offset",
+    "onabort",
+    "onactivate",
+    "onbegin",
+    "onclick",
+    "onend",
+    "onerror",
+    "onfocusin",
+    "onfocusout",
+    "onload",
+    "onmousedown",
+    "onmousemove",
+    "onmouseout",
+    "onmouseover",
+    "onmouseup",
+    "onrepeat",
+    "onresize",
+    "onscroll",
+    "onunload",
+    "onzoom",
+    "opacity",
+    "operator",
+    "order",
+    "orient",
+    "orientation",
+    "origin",
+    "overflow",
+    "overline_position",
+    "overline_thickness",
+    "panose_1",
+    "pathLength",
+    "patternContentUnits",
+    "patternTransform",
+    "patternUnits",
+    "pointer_events",
+    "points",
+    "pointsAtX",
+    "pointsAtY",
+    "pointsAtZ",
+    "preserveAlpha",
+    "preserveAspectRatio",
+    "primitiveUnits",
+    "r",
+    "radius",
+    "refX",
+    "refY",
+    "rendering_intent",
+    "repeatCount",
+    "repeatDur",
+    "requiredExtensions",
+    "requiredFeatures",
+    "restart",
+    "result",
+    "rotate",
+    "rx",
+    "ry",
+    "scale",
+    "seed",
+    "shape_rendering",
+    "slope",
+    "spacing",
+    "specularConstant",
+    "specularExponent",
+    "spreadMethod",
+    "startOffset",
+    "stdDeviation",
+    "stemh",
+    "stemv",
+    "stitchTiles",
+    "stop_color",
+    "stop_opacity",
+    "strikethrough_position",
+    "strikethrough_thickness",
+    "string",
+    "stroke",
+    "stroke_dasharray",
+    "stroke_dashoffset",
+    "stroke_linecap",
+    "stroke_linejoin",
+    "stroke_miterlimit",
+    "stroke_opacity",
+    "stroke_width",
+    "style",
+    "surfaceScale",
+    "systemLanguage",
+    "tableValues",
+    "target",
+    "targetX",
+    "targetY",
+    "text_anchor",
+    "text_decoration",
+    "text_rendering",
+    "textLength",
+    "title",
+    "to",
+    "transform",
+    "type_",
+    "u1",
+    "u2",
+    "underline_position",
+    "underline_thickness",
+    "unicode",
+    "unicode_bidi",
+    "unicode_range",
+    "units_per_em",
+    "v_alphabetic",
+    "v_hanging",
+    "v_ideographic",
+    "v_mathematical",
+    "values",
+    "version",
+    "vert_adv_y",
+    "vert_origin_x",
+    "vert_origin_y",
+    "viewBox",
+    "viewTarget",
+    "visibility",
+    "width",
+    "widths",
+    "word_spacing",
+    "writing_mode",
+    "x",
+    "x_height",
+    "x1",
+    "x2",
+    "xChannelSelector",
+    "xlink_actuate",
+    "xlink_arcrole",
+    "xlink_href",
+    "xlink_role",
+    "xlink_show",
+    "xlink_title",
+    "xlink_type",
+    "xml_base",
+    "xml_lang",
+    "xml_space",
+    "y",
+    "y1",
+    "y2",
+    "yChannelSelector",
+    "z",
+    "zoomAndPan",
+]

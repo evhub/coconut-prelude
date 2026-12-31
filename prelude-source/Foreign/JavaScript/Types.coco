@@ -1,0 +1,328 @@
+"""
+Foreign.JavaScript.Types (the threepenny-gui package): the settings of a
+server, what it and a browser say to each other, and what's known about a
+browser's window.
+"""
+
+import typing as T
+from collections import deque as _deque
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Maybe, Unit, nothing
+from prelude.Control.Concurrent.MVar import MVar, newMVar
+from prelude.Control.Concurrent.STM.TQueue import (
+    TQueue, newTQueueIO, readTQueue, writeTQueue,
+)
+from prelude.Control.Concurrent.STM.TVar import TVar, newTVarIO
+from prelude.Control.Monad.STM import STM
+from prelude.Foreign.RemotePtr import Coupon, newVendor, RemotePtr, Vendor
+from prelude.System.IO import hPutStrLn, stderr
+from prelude.Web.Cookie import Cookies
+
+
+union CallBufferMode:
+    """
+    data CallBufferMode
+    -- when what runFunction does is sent to the browser: right away; when
+    --  flushCallBuffer or callFunction is called; also after each event is
+    --  dealt with; or only every 300 ms (as the others are too)
+    """
+    data NoBuffering()
+    data BufferRun()
+    data FlushOften()
+    data FlushPeriodically()
+
+
+data ConfigSSL(
+    jsSSLBind: str,
+    jsSSLCert: str,
+    jsSSLChainCert: bool,
+    jsSSLKey: str,
+    jsSSLPort: int,
+):
+    """
+    data ConfigSSL = ConfigSSL {jsSSLBind :: ByteString, jsSSLCert :: FilePath, jsSSLChainCert :: Bool, jsSSLKey :: FilePath, jsSSLPort :: Int}
+    -- (a file with a certificate can always have a chain of them here)
+    """
+
+
+#: defaultPort :: Int
+defaultPort = 8023
+
+#: defaultAddr :: ByteString
+defaultAddr = "127.0.0.1"
+
+
+data Config(
+    jsPort: Maybe[int] = nothing,
+    jsAddr: Maybe[str] = nothing,
+    jsCustomHTML: Maybe[str] = nothing,
+    jsStatic: Maybe[str] = nothing,
+    jsLog: str -> IO[T.Any] = hPutStrLn$(stderr),
+    jsWindowReloadOnDisconnect: bool = True,
+    jsCallBufferMode: CallBufferMode = FlushOften(),
+    jsUseSSL: Maybe[ConfigSSL] = nothing,
+    jsCheckOrigin: bool = True,
+):
+    """
+    data Config = Config {jsPort :: Maybe Int, jsAddr :: Maybe ByteString, jsCustomHTML :: Maybe FilePath, jsStatic :: Maybe FilePath, jsLog :: ByteString -> IO (), jsWindowReloadOnDisconnect :: Bool, jsCallBufferMode :: CallBufferMode, jsUseSSL :: Maybe ConfigSSL}
+    -- how to serve a user interface:
+    --  * jsPort, jsAddr: where. If they're Nothing, that's the PORT and ADDR
+    --    environment variables, or 8023 and 127.0.0.1
+    --  * jsStatic: a folder to serve at /static
+    --  * jsCustomHTML: a file in that folder to have as the page
+    --  * jsLog: what to do with messages
+    --  * jsWindowReloadOnDisconnect: whether browsers load the page again if
+    --    the connection is lost
+    --  * jsCheckOrigin, which only the prelude has: whether to refuse a page
+    --    of some other website that tries to use this one
+    """
+
+
+#: defaultConfig :: Config
+defaultConfig = Config()
+
+
+#: type URI = String
+type URI = str
+
+#: type MimeType = String
+type MimeType = str
+
+
+#: type Filepaths = (Integer, Map ByteString (FilePath, MimeType))
+type Filepaths = (int; T.Mapping[str, (str; MimeType)])
+
+
+data Server(
+    sFiles: MVar[Filepaths],
+    sDirs: MVar[Filepaths],
+    sLog: str -> IO[T.Any],
+):
+    """
+    data Server = Server {sFiles :: MVar Filepaths, sDirs :: MVar Filepaths, sLog :: ByteString -> IO ()}
+    -- the files and folders that it serves
+    """
+
+
+def newServer(log: str -> IO[T.Any]) -> IO[Server] =
+    """A server that doesn't serve any files yet."""
+    newMVar(_nothing_served).__bind__(files => newMVar(_nothing_served).__fmap__(
+        dirs => Server(files, dirs, log)
+    ))
+
+
+_nothing_served: Filepaths = (0, frozendict())
+
+
+# Messages:
+
+
+data Comm(
+    commIn: TQueue[T.Any],
+    commOut: TQueue[T.Any],
+    commOpen: TVar[bool],
+    commClose: IO[Unit],
+):
+    """
+    data Comm = Comm {commIn :: TQueue Value, commOut :: TQueue Value, commOpen :: TVar Bool, commClose :: IO ()}
+    -- a connection, over which both sides send JSON
+    """
+
+
+def writeComm(comm: Comm, value: T.Any) -> STM[Unit] =
+    """
+    writeComm :: Comm -> Value -> STM ()
+    """
+    writeTQueue(comm.commOut, value)
+
+
+def readComm(comm: Comm) -> STM[T.Any] =
+    """
+    readComm :: Comm -> STM Value
+    """
+    readTQueue(comm.commIn)
+
+
+union ClientMsg:
+    """
+    data ClientMsg
+    -- what a browser says
+    """
+    data Event(name: Coupon, arguments: T.Any)
+    data Result(contents: T.Any)
+    data Exception_(error: str)
+    data Quit()
+
+
+case def clientMsg:
+    """What some JSON from a browser says."""
+    type(value: T.Any) -> ClientMsg
+    case({"tag": "Event", "name": name, "arguments": arguments, **_}) = Event(
+        str(name), arguments
+    )
+    case({"tag": "Result", "contents": contents, **_}) = Result(contents)
+    case({"tag": "Exception", "contents": contents, **_}) = Exception_(str(contents))
+    case({"tag": "Quit", **_}) = Quit()
+    case(value):
+        raise ValueError(f"Foreign.JavaScript: Error parsing client message {value!r}")
+
+
+union ServerMsg:
+    """
+    data ServerMsg
+    -- what the server says: code to run, code whose value to send back, a
+    --  message for the browser's log, or to put the time into that
+    """
+    data RunEval(code: str)
+    data CallEval(code: str)
+    data Debug(message: str)
+    data Timestamp()
+
+    with:
+        case def __toJSON__:
+            type(self) -> T.Any
+            case(Timestamp()) = {"tag": "Timestamp"}
+            case(msg) = {"tag": type(msg).__name__, "contents": T.cast(T.Any, msg)[0]}
+
+
+def writeServer(comm: Comm, msg: ServerMsg) -> STM[Unit] =
+    """
+    writeServer :: Comm -> ServerMsg -> STM ()
+    """
+    writeComm(comm, msg.__toJSON__())
+
+
+class JavaScriptException(Exception):
+    """
+    data JavaScriptException = JavaScriptException String
+    -- what goes wrong in the browser
+    """
+
+    def __str__(self) -> str = "JavaScript error: " + super().__str__()
+
+
+class WindowClosed(ConnectionError):
+    """What's thrown by trying to do something in a window that's closed already."""
+
+
+# Windows:
+
+
+data JSPtr(unsJSPtr: Coupon):
+    """
+    newtype JSPtr = JSPtr {unsJSPtr :: Coupon}
+    """
+
+
+class JSObject(RemotePtr[JSPtr]):
+    """
+    type JSObject = RemotePtr JSPtr
+    -- an object in the browser, which can be an argument in an ffi call, and
+    --  is let go of there once nothing here uses it any more
+    """
+
+    def __repr__(self) -> str = f"<JSObject {self.coupon}>"
+
+
+#: type HsEvent = RemotePtr (Value -> IO ())
+#: -- a function here that the browser can call
+type HsEvent = RemotePtr[T.Any -> IO[T.Any]]
+
+
+#: type RequestInfo = [Cookie]
+type RequestInfo = Cookies
+
+
+data Window(
+    getServer: Server,
+    getCookies: RequestInfo,
+    runEval: str -> IO[T.Any],
+    callEval: str -> IO[T.Any],
+    timestamp: IO[T.Any],
+    debug: str -> IO[T.Any],
+    onDisconnect: IO[T.Any] -> IO[T.Any],
+    wCallBuffer: TQueue[str],
+    wCallBufferMode: TVar[CallBufferMode],
+    wFlushing: MVar[Unit],
+    wUnused: T.Any,
+    root: RemotePtr[Unit],
+    wEventHandlers: Vendor[T.Any -> IO[T.Any]],
+    wJSObjects: Vendor[JSPtr],
+):
+    """
+    data Window
+    -- a browser's window that's connected to this program: root is a pointer
+    --  that lasts as long as it does, and getCookies are the cookies that its
+    --  request had
+    """
+    def __repr__(self) -> str = "<Window>"
+
+
+def _new_partial_window() -> Window:
+    nop = const(IO.__pure__(()))
+    return Window(
+        unIO(newServer(nop)),
+        [],
+        nop,
+        nop,
+        IO.__pure__(()),
+        nop,
+        nop,
+        unIO(newTQueueIO),
+        unIO(newTVarIO(NoBuffering())),
+        unIO(newMVar(())),
+        # The coupons of objects that nothing uses any more. (Whatever is going on when that's
+        # noticed could be holding a lock, so nothing but this is done with them then.)
+        _deque(),
+        RemotePtr("", (), unIO(newVendor)),
+        unIO(newVendor),
+        unIO(newVendor),
+    )
+
+
+#: newPartialWindow :: IO Window
+#: -- one that isn't connected to anything, whose functions do nothing
+newPartialWindow: IO[Window] = IO(_new_partial_window)
+
+
+__all__ = [
+    "CallBufferMode",
+    "NoBuffering",
+    "BufferRun",
+    "FlushOften",
+    "FlushPeriodically",
+    "ConfigSSL",
+    "defaultPort",
+    "defaultAddr",
+    "Config",
+    "defaultConfig",
+    "URI",
+    "MimeType",
+    "Filepaths",
+    "Server",
+    "newServer",
+    "Comm",
+    "writeComm",
+    "readComm",
+    "ClientMsg",
+    "clientMsg",
+    "Event",
+    "Result",
+    "Exception_",
+    "Quit",
+    "ServerMsg",
+    "RunEval",
+    "CallEval",
+    "Debug",
+    "Timestamp",
+    "writeServer",
+    "JavaScriptException",
+    "WindowClosed",
+    "JSPtr",
+    "JSObject",
+    "HsEvent",
+    "RequestInfo",
+    "Window",
+    "newPartialWindow",
+]

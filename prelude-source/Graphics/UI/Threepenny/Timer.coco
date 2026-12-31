@@ -1,0 +1,97 @@
+"""
+Graphics.UI.Threepenny.Timer (the threepenny-gui package): something that
+happens again and again.
+
+    timer = await (UI.timer |> set$(UI.interval, 50))
+    await onEvent(UI.tick(timer), _ => ...)
+    await UI.start(timer)
+"""
+
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent import forkIO, killThread, threadDelay
+from prelude.Control.Concurrent.STM.TVar import newTVarIO, readTVar, TVar, writeTVar
+from prelude.Control.Monad import forever
+from prelude.Control.Monad.STM import atomically, check
+from prelude.Graphics.UI.Threepenny.Core import Attr, mkReadWriteAttr
+from prelude.Graphics.UI.Threepenny.Internal import (
+    askWindow, disconnect, liftJSWindow, UI, Window,
+)
+from prelude.Reactive.Threepenny import Event, newEvent, register
+
+
+data Timer(tRunning: TVar[bool], tInterval: TVar[int], tTick: Event[Unit]):
+    """
+    data Timer
+    """
+    def __repr__(self) -> str = "<Timer>"
+
+
+@do
+async def _new_timer(window: Window) -> IO[Timer]:
+    is_running: TVar[bool] = await newTVarIO(False)
+    every: TVar[int] = await newTVarIO(1000)
+    ticks, fire = await newEvent
+    thread = await forkIO(forever(
+        atomically(readTVar(is_running).__bind__(check))
+        .__bind__(_ => fire(()))
+        .__bind__(_ => atomically(readTVar(every)))
+        .__bind__(ms => threadDelay(ms * 1000))
+    ))
+    # (it's of no use to anyone once the window is gone)
+    await register(disconnect(window), _ => killThread(thread))
+    return IO.__pure__(Timer(is_running, every, ticks))
+
+
+#: timer :: UI Timer
+#: -- a new timer, which isn't running, for once a second
+timer: UI[Timer] = askWindow.__bind__(window => liftJSWindow(_ => _new_timer(window)))
+
+
+def _setting[A](var: Timer -> TVar[A]) -> Attr[Timer, A] = mkReadWriteAttr(
+    t => liftJSWindow(_ => atomically(readTVar(var(t)))),
+    (x, t) => liftJSWindow(_ => atomically(writeTVar(var(t), x))),
+)
+
+
+#: interval :: Attr Timer Int
+#: -- in milliseconds
+interval: Attr[Timer, int] = _setting(.tInterval)
+
+#: running :: Attr Timer Bool
+running: Attr[Timer, bool] = _setting(.tRunning)
+
+
+def tick(t: Timer) -> Event[Unit] =
+    """
+    tick :: Timer -> Event ()
+    -- happens as soon as the timer starts, and then once each interval
+    """
+    t.tTick
+
+
+def start(t: Timer) -> UI[Unit] =
+    """
+    start :: Timer -> UI ()
+    """
+    running.set_(True, t)
+
+
+def stop(t: Timer) -> UI[Unit] =
+    """
+    stop :: Timer -> UI ()
+    """
+    running.set_(False, t)
+
+
+__all__ = [
+    "Timer",
+    "timer",
+    "interval",
+    "running",
+    "tick",
+    "start",
+    "stop",
+]
