@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb1f79ba5
+# __coconut_hash__ = 0xc8064253
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_criterion.coco by the Coconut compiler; edit that file rather than this one.
@@ -569,7 +569,7 @@ def test_json(tmp_path) -> None:  #332 (line in Coconut source)
     path = str(tmp_path / "x.json")  #335 (line in Coconut source)
     unIO(writeJSONReports(path, [report,]))  #336 (line in Coconut source)
     assert unIO(readJSONReports(path)) == Right(("criterion", "1.6.5.0", [report,]))  #337 (line in Coconut source)
-    root = json.loads((tmp_path / "x.json").read_text())  #338 (line in Coconut source)
+    root = json.loads((tmp_path / "x.json").read_text("utf-8"))  #338 (line in Coconut source)
     assert root[2][0]["reportMeasured"][0][:4] == [  #339 (line in Coconut source)
         report.reportMeasured[0].measTime, 0.002, None, 1]  #340 (line in Coconut source)
     assert root[2][0]["reportKeys"] == measureKeys, TYPE_CHECKING or _coconut_assert_msg('root[2][0]["reportKeys"] == measureKeys', 'root[2][0]["reportKeys"]', root[2][0]["reportKeys"], 'measureKeys', measureKeys)  #342 (line in Coconut source)
@@ -661,7 +661,7 @@ def test_program(tmp_path, capsys) -> None:  #385 (line in Coconut source)
         "iters",  #427 (line in Coconut source)
         "y"]  #428 (line in Coconut source)
     assert unIO(readIORef(cleaned)) == 0  #430 (line in Coconut source)
-    rows = (tmp_path / "a.csv").read_text().splitlines()  #431 (line in Coconut source)
+    rows = (tmp_path / "a.csv").read_text("utf-8").splitlines()  #431 (line in Coconut source)
     assert (  #432 (line in Coconut source)
         rows[0] == "Name,Mean,MeanLB,MeanUB,Stddev,StddevLB,StddevUB"  #433 (line in Coconut source)
         and [row.split(",")[0] for row in rows[1:]] == ["sums/10", "sums/1000"])  #434 (line in Coconut source)
@@ -696,8 +696,8 @@ def test_program(tmp_path, capsys) -> None:  #385 (line in Coconut source)
             _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #440 (line in Coconut source)
         other = _coconut_case_match_to_3  #440 (line in Coconut source)
         assert False, other  #441 (line in Coconut source)
-    assert '<testcase name="sums/10" time="0.000' in (tmp_path / "a.xml").read_text()  #442 (line in Coconut source)
-    assert "sums/1000" in (tmp_path / "a.html").read_text()  #443 (line in Coconut source)
+    assert '<testcase name="sums/10" time="0.000' in (tmp_path / "a.xml").read_text("utf-8")  #442 (line in Coconut source)
+    assert "sums/1000" in (tmp_path / "a.html").read_text("utf-8")  #443 (line in Coconut source)
     # only running them:
     assert (  #445 (line in Coconut source)
         main("-n", "5", "-v1", "sort") == "benchmarking sort\n"  #446 (line in Coconut source)

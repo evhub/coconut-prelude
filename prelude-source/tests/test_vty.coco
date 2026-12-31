@@ -425,7 +425,13 @@ def test_vty():
     import termios
     outside, inside = _os.openpty()
     fcntl.ioctl(inside, termios.TIOCSWINSZ, struct.pack("HHHH", 4, 20, 0, 0))
-    before = termios.tcgetattr(inside)
+
+    def settings() -> T.List[T.Any]:
+        iflag, oflag, cflag, lflag, *rest = termios.tcgetattr(inside)
+        # (PENDIN says that there's input to go through again, which a Mac sets by itself)
+        return [iflag, oflag, cflag, lflag & ~getattr(termios, "PENDIN", 0), *rest]
+
+    before = settings()
     config = defaultConfig._replace(configPreferredColorMode=Just(ColorMode16()))
     vty = unIO(mkVtyWithSettings(config, UnixSettings(inside, inside, "xterm")))
     try:
@@ -456,7 +462,7 @@ def test_vty():
     finally:
         unIO(vty.shutdown)
     assert unIO(vty.isShutdown)
-    assert termios.tcgetattr(inside) == before
+    assert settings() == before
     assert b"\x1b[?1049l" in _read(outside, b"\x1b[?1049l")
     _os.close(inside)
     _os.close(outside)

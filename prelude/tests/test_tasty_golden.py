@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9a4d3ab1
+# __coconut_hash__ = 0x443054f2
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_tasty_golden.coco by the Coconut compiler; edit that file rather than this one.
@@ -209,7 +209,7 @@ def test_diffs(capsys: T.Any, tmp_path: T.Any) -> None:  #98 (line in Coconut so
     in_file = lambda text: G.goldenVsFileDiff(  #100 (line in Coconut source)
         "file", diff, str(golden), str(actual), writing(actual, text))  #101 (line in Coconut source)
     check(capsys, in_file("a\nb\n"), [], 0, "did not exist; created")  #103 (line in Coconut source)
-    assert golden.read_text() == "a\nb\n"  #104 (line in Coconut source)
+    assert golden.read_text("utf-8") == "a\nb\n"  #104 (line in Coconut source)
     check(capsys, in_file("a\nb\n"), [], 0)  #105 (line in Coconut source)
     check(capsys, in_file("a\nc\n"), [], 1, "-b", "+c")  #106 (line in Coconut source)
     in_string = lambda text: G.goldenVsStringDiff(  #107 (line in Coconut source)
@@ -223,7 +223,7 @@ def test_diffs(capsys: T.Any, tmp_path: T.Any) -> None:  #98 (line in Coconut so
         "Output of ['diff', '-u'",  #117 (line in Coconut source)
         "+c")  #118 (line in Coconut source)
     check(capsys, in_string("a\nc\n"), ["--accept",], 0)  #120 (line in Coconut source)
-    assert golden.read_text() == "a\nc\n"  #121 (line in Coconut source)
+    assert golden.read_text("utf-8") == "a\nc\n"  #121 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_diffs)  #98 (line in Coconut source)

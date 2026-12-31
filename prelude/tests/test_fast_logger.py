@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf4132311
+# __coconut_hash__ = 0xeec95543
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_fast_logger.coco by the Coconut compiler; edit that file rather than this one.
@@ -189,7 +189,7 @@ def test_logger_set(tmp_path: Path) -> None:  #80 (line in Coconut source)
     sizes = [1, 10, 100, 100000]  #83 (line in Coconut source)
     unIO(mapM_(lambda n: pushLogStrLn(logs, "x" * n), sizes))  #84 (line in Coconut source)
     unIO(flushLogStr(logs))  #85 (line in Coconut source)
-    assert path.read_text().split("\n") == ["x" * n for n in sizes] + ["",]  #86 (line in Coconut source)
+    assert path.read_text("utf-8").split("\n") == ["x" * n for n in sizes] + ["",]  #86 (line in Coconut source)
     # renaming the file, and then opening it again
     unIO((seqM)(pushLogStr(logs, "old"), flushLogStr(logs)))  #88 (line in Coconut source)
     path.rename(tmp_path / "old")  #89 (line in Coconut source)
@@ -202,7 +202,7 @@ def test_logger_set(tmp_path: Path) -> None:  #80 (line in Coconut source)
         rmLoggerSet(logs)),  #93 (line in Coconut source)
         flushLogStr(logs)),  #94 (line in Coconut source)
         renewLoggerSet(logs)))  #95 (line in Coconut source)
-    assert path.read_text() == "new" and (tmp_path / "old").read_text().endswith("\nold")  #97 (line in Coconut source)
+    assert path.read_text("utf-8") == "new" and (tmp_path / "old").read_text("utf-8").endswith("\nold")  #97 (line in Coconut source)
     err = raised(lambda: unIO(pushLogStr(logs, "more")))  #98 (line in Coconut source)
     assert (isinstance)(err, OSError) and "LoggerSet already removed" in show(err)  #99 (line in Coconut source)
     other, before = replaceLoggerSet(logs, "elsewhere")  #100 (line in Coconut source)
@@ -216,7 +216,7 @@ def test_flushes_soon(tmp_path: Path) -> None:  #104 (line in Coconut source)
     path = tmp_path / "log"  #105 (line in Coconut source)
     logs = unIO(newFileLoggerSet(defaultBufSize, str(path)))  #106 (line in Coconut source)
     unIO(pushLogStr(logs, "a"))  #107 (line in Coconut source)
-    assert _soon(lambda: path.read_text() == "a")  #108 (line in Coconut source)
+    assert _soon(lambda: path.read_text("utf-8") == "a")  #108 (line in Coconut source)
     unIO(rmLoggerSet(logs))  #109 (line in Coconut source)
 
 
@@ -268,7 +268,7 @@ def test_order(tmp_path: Path) -> None:  #132 (line in Coconut source)
         forConcurrently_(range(20), lambda t: mapM_(lambda i: log(f"{t} {i}\n"), range(50))))))  #135 (line in Coconut source)
     lines = [  #137 (line in Coconut source)
         (int(t), int(i))  #138 (line in Coconut source)
-        for line in path.read_text().splitlines()  #139 (line in Coconut source)
+        for line in path.read_text("utf-8").splitlines()  #139 (line in Coconut source)
         for t, i in [line.split(),]]  #140 (line in Coconut source)
     assert sorted(lines) == [(t, i) for t in range(20) for i in range(50)]  #142 (line in Coconut source)
     assert [[i for u, i in lines if u == t] for t in range(20)] == [list(range(50)),] * 20  #143 (line in Coconut source)
@@ -308,7 +308,7 @@ def test_logging_t(tmp_path: Path) -> None:  #167 (line in Coconut source)
         runLoggingT(  #170 (line in Coconut source)
             logInfo("hi"),  #171 (line in Coconut source)
             lambda loc, source, level, msg: log(defaultLogStr(loc, source, level, msg))))))  #172 (line in Coconut source)
-    assert path.read_text().startswith("[Info] hi @(")  #175 (line in Coconut source)
+    assert path.read_text("utf-8").startswith("[Info] hi @(")  #175 (line in Coconut source)
 
 
 # Files that are replaced:
@@ -318,7 +318,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_logging_t)  #167 (line in 
 
 
 def _contents(directory: Path) -> T.Dict[str, str]:  #181 (line in Coconut source)
-    return {p.name: p.read_text() for p in directory.iterdir()}  #182 (line in Coconut source)
+    return {p.name: p.read_text("utf-8") for p in directory.iterdir()}  #182 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contents)  #181 (line in Coconut source)

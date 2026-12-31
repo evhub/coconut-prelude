@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x99a0a128
+# __coconut_hash__ = 0xd194bf09
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_typed_process.coco by the Coconut compiler; edit that file rather than this one.
@@ -346,7 +346,7 @@ def test_configs(tmp_path: T.Any) -> None:  #205 (line in Coconut source)
             runProcess_((setStdout)(useHandleClose(f), py("print('to a file')"))),  #226 (line in Coconut source)
             pure(())))  #227 (line in Coconut source)
         assert f.closed  #229 (line in Coconut source)
-    assert (tmp_path / "out").read_text() == "to a file\n"  #230 (line in Coconut source)
+    assert (tmp_path / "out").read_text("utf-8") == "to a file\n"  #230 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_configs)  #205 (line in Coconut source)

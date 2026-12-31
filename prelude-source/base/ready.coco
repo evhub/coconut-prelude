@@ -1,0 +1,54 @@
+"""
+Waiting for a file descriptor to have something to read, or its end. Windows'
+select only takes sockets, so pipes and consoles are looked at again and again there.
+"""
+
+import importlib as _importlib
+import os as _os
+import select as _select
+import stat as _stat
+import time as _time
+import typing as T
+
+from prelude.base.masking import _interruptible_point
+
+
+def is_pipe(fd: int) -> bool = _stat.S_ISFIFO(_os.fstat(fd).st_mode)
+
+
+def can_read(fd: int, seconds: float?) -> bool:
+    """Whether there's something to read, or the end, within some seconds (or at some time)."""
+    if _os.name != "nt":
+        return bool(_select.select([fd], [], [], seconds)[0])
+    start = _time.monotonic()
+    while not _has_arrived(fd):
+        if seconds is not None and _time.monotonic() - start >= seconds:
+            return False
+        _interruptible_point()
+        _time.sleep(0.005)
+    return True
+
+
+def _has_arrived(fd: int) -> bool:
+    """can_read(fd, 0), on Windows."""
+    # (Pyright only knows about these there)
+    msvcrt: T.Any = _importlib.import_module("msvcrt")
+    ctypes: T.Any = _importlib.import_module("ctypes")
+    if not is_pipe(fd):
+        return not _os.isatty(fd) or bool(msvcrt.kbhit())
+    available = ctypes.c_ulong(0)
+    is_open = ctypes.windll.kernel32.PeekNamedPipe(
+        ctypes.c_void_p(msvcrt.get_osfhandle(fd)),
+        None,
+        0,
+        None,
+        ctypes.byref(available),
+        None,
+    )
+    return available.value > 0 or not is_open
+
+
+__all__ = [
+    "is_pipe",
+    "can_read",
+]

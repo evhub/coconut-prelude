@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb02fcee9
+# __coconut_hash__ = 0x4bb519f1
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_colour_ansi.coco by the Coconut compiler; edit that file rather than this one.
@@ -299,7 +299,7 @@ def test_not_a_terminal(tmp_path: T.Any) -> None:  #194 (line in Coconut source)
             == nothing  #201 (line in Coconut source)
             == unIO(A.hGetLayerColor(f, Foreground())))  #202 (line in Coconut source)
         unIO(A.hCursorUp(f, 3))  #204 (line in Coconut source)
-    assert (tmp_path / "x").read_text() == "\x1b[3A"  #205 (line in Coconut source)
+    assert (tmp_path / "x").read_text("utf-8") == "\x1b[3A"  #205 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_not_a_terminal)  #194 (line in Coconut source)

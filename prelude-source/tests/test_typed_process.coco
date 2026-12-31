@@ -227,7 +227,7 @@ def test_configs(tmp_path: T.Any) -> None:
             `seqM` pure(())
         )
         assert f.closed
-    assert (tmp_path / "out").read_text() == "to a file\n"
+    assert (tmp_path / "out").read_text("utf-8") == "to a file\n"
 
 
 def test_mapping_streams() -> None:

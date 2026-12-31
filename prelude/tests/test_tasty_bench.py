@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb4b6d77
+# __coconut_hash__ = 0x258e3d86
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_tasty_bench.coco by the Coconut compiler; edit that file rather than this one.
@@ -173,10 +173,10 @@ def test_reports(capsys: T.Any, tmp_path: T.Any) -> None:  #54 (line in Coconut 
         str(csv),  #62 (line in Coconut source)
         "--svg",  #63 (line in Coconut source)
         str(svg))  #64 (line in Coconut source)
-    lines = csv.read_text().splitlines()  #66 (line in Coconut source)
+    lines = csv.read_text("utf-8").splitlines()  #66 (line in Coconut source)
     assert (code, lines[0], len(lines)) == (0, "Name,Mean (ps),2*Stdev (ps)", 3)  #67 (line in Coconut source)
     assert re.fullmatch(r'"All.a, <b>",\d+,\d+', lines[2])  #68 (line in Coconut source)
-    assert "a, &lt;b&gt; " in svg.read_text()  #69 (line in Coconut source)
+    assert "a, &lt;b&gt; " in svg.read_text("utf-8")  #69 (line in Coconut source)
     # against a baseline that's far too slow, and one that's far too fast
     def _coconut_lambda_0(mean: int):  #71 (line in Coconut source)
         return ident(  #71 (line in Coconut source)

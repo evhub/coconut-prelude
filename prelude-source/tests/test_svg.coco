@@ -55,7 +55,7 @@ def test_documents(tmp_path) -> None:
   </g>
 </svg>""")
     unsafePerformIO(renderToFile(str(tmp_path / "x.svg"), document))
-    assert (tmp_path / "x.svg").read_text() == text
+    assert (tmp_path / "x.svg").read_text("utf-8") == text
     deep = reduce((x, _) => g_([], x), range(5000), toElement(""))
     assert renderText(deep) == "<g>" * 5000 + "</g>" * 5000
     wide = reduce((x, _) => x <> circle_(), range(5000), Element.__mempty__())

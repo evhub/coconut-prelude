@@ -250,7 +250,7 @@ def test_interactive_processes(tmp_path: T.Any) -> None:
         )
     )
     consume(unIO(hClose(h)) for h in (source, sink))
-    assert (tmp_path / "out").read_text() == "ABC"
+    assert (tmp_path / "out").read_text("utf-8") == "ABC"
 
 
 def test_process_gaps() -> None:

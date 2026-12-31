@@ -14,7 +14,6 @@ import typing as T
 import importlib as _importlib
 import locale as _locale
 import os as _os
-import select as _select
 import tempfile as _tempfile
 
 from prelude.base.io import (
@@ -52,6 +51,7 @@ from prelude.base.io import (
     _throw_eof,
     _write,
 )
+from prelude.base.ready import can_read, is_pipe
 from prelude.base.show import show
 from prelude.base.ioerror import (
     _make,
@@ -183,10 +183,23 @@ def hGetChar(handle: T.Any) -> IO[str] =
     IO(() => _read_char(handle, "hGetChar"))
 
 
+def _is_pipe(file: T.Any) -> bool:
+    try:
+        return is_pipe(file.fileno())
+    except (OSError, ValueError):
+        # (such as a file in memory)
+        return False
+
+
+def _can_seek(file: T.Any) -> bool =
+    """Whether file can go back to where it was (on Windows, pipes only say that they can)."""
+    file.seekable() and not (_os.name == "nt" and _is_pipe(file))
+
+
 case def _peek_char:
     """The next character (or byte) of file, or "" at its end, leaving it to be read."""
     type(file: T.Any) -> T.Any
-    case(file if file.seekable()) =
+    case(file if _can_seek(file)) =
         pos = file.tell()
         c = file.read(1)
         file.seek(pos)
@@ -205,7 +218,7 @@ case def _is_eof:
     type(file: T.Any) -> bool
     case(
         file,
-        if not file.seekable() and file `hasattr` "buffer" and file not in _ahead
+        if not _can_seek(file) and file `hasattr` "buffer" and file not in _ahead
     ) = not file.buffer.peek(1)
     case(file) = not _peek_char(file)
 
@@ -232,26 +245,27 @@ def hLookAhead(handle: T.Any) -> IO[str] =
 
 def _probe(file: T.Any) -> bool:
     """Whether a pipe has input that's already been read into its buffers, which select can't see."""
+    if not _os `hasattr` "set_blocking":
+        # (there isn't a way to tell on Windows before Python 3.12)
+        return False
     _os.set_blocking(file.fileno(), False)
     try:
         return bool(_peek_char(file))
+    except OSError:
+        # (what reading an empty pipe is on Windows)
+        return False
     finally:
         _os.set_blocking(file.fileno(), True)
-
-
-def _selects(file: T.Any, timeout: float?) -> bool = bool(
-    _select.select([file.fileno()], [], [], timeout)[0]
-)
 
 
 def _wait_for_input(handle: T.Any, timeout: float?) -> bool:
     file = _file(handle, "hWaitForInput")
     if (
-        not file.seekable()
+        not _can_seek(file)
         and not _ahead.get(file)
-        and not _selects(file, 0)
+        and not can_read(file.fileno(), 0)
         and not _probe(file)
-        and not _selects(file, timeout)
+        and not can_read(file.fileno(), timeout)
     ):
         return False
     if _is_eof(file):
@@ -495,7 +509,7 @@ def hIsSeekable(handle: T.Any) -> IO[bool] =
     """
     hIsSeekable :: Handle -> IO Bool
     """
-    IO(() => _file(handle, "hIsSeekable").seekable())
+    IO(() => _can_seek(_file(handle, "hIsSeekable")))
 
 
 def hIsTerminalDevice(handle: T.Any) -> IO[bool] =

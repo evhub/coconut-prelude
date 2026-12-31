@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x97869855
+# __coconut_hash__ = 0x5e909000
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Development/Shake/Util.coco by the Coconut compiler; edit that file rather than this one.
@@ -167,7 +167,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dependencies)  #43 (line in Co
 
 
 def _read(path: str) -> str:  #48 (line in Coconut source)
-    with open(path) as file:  #49 (line in Coconut source)
+    with open(path, encoding="utf-8") as file:  #49 (line in Coconut source)
         return file.read()  #50 (line in Coconut source)
 
 

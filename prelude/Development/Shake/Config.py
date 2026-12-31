@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x243f31ef
+# __coconut_hash__ = 0xdaa74be5
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Development/Shake/Config.coco by the Coconut compiler; edit that file rather than this one.
@@ -301,7 +301,7 @@ else:  #45 (line in Coconut source)
 
 
 def _parse(env: frozendict[str, str], path: str) -> frozendict[str, str]:  #51 (line in Coconut source)
-    with open(path) as file:  #52 (line in Coconut source)
+    with open(path, encoding="utf-8") as file:  #52 (line in Coconut source)
         return reduce(_define, _line.findall(file.read()), env)  #53 (line in Coconut source)
 
 

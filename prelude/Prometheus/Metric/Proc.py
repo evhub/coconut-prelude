@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7492bce9
+# __coconut_hash__ = 0xf0ebec9b
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Prometheus/Metric/Proc.coco by the Coconut compiler; edit that file rather than this one.
@@ -95,58 +95,58 @@ if not TYPE_CHECKING:
 
 
 import os as _os  #10 (line in Coconut source)
-import resource as _resource  #11 (line in Coconut source)
 
-from prelude.base.io import IO  #13 (line in Coconut source)
-from prelude.base.show import show  #14 (line in Coconut source)
-from prelude.base.types import Unit  #15 (line in Coconut source)
-from prelude.Prometheus.Info import Info  #16 (line in Coconut source)
-from prelude.Prometheus.Metric import CounterType  #17 (line in Coconut source)
-from prelude.Prometheus.Metric import GaugeType  #17 (line in Coconut source)
-from prelude.Prometheus.Metric import Metric  #17 (line in Coconut source)
-from prelude.Prometheus.Metric import Sample  #17 (line in Coconut source)
-from prelude.Prometheus.Metric import SampleGroup  #17 (line in Coconut source)
-from prelude.Prometheus.Metric import SampleType  #17 (line in Coconut source)
-
-
-@_coconut_tco  #22 (line in Coconut source)
-def _number(name: str, help_text: str, tp: SampleType, value: float) -> SampleGroup:  #22 (line in Coconut source)
-    return _coconut_tail_call_of(SampleGroup)(Info(name, help_text), tp, [Sample(name, [], show(value).encode()),])  #23 (line in Coconut source)
+from prelude.base.io import IO  #12 (line in Coconut source)
+from prelude.base.show import show  #13 (line in Coconut source)
+from prelude.base.types import Unit  #14 (line in Coconut source)
+from prelude.Prometheus.Info import Info  #15 (line in Coconut source)
+from prelude.Prometheus.Metric import CounterType  #16 (line in Coconut source)
+from prelude.Prometheus.Metric import GaugeType  #16 (line in Coconut source)
+from prelude.Prometheus.Metric import Metric  #16 (line in Coconut source)
+from prelude.Prometheus.Metric import Sample  #16 (line in Coconut source)
+from prelude.Prometheus.Metric import SampleGroup  #16 (line in Coconut source)
+from prelude.Prometheus.Metric import SampleType  #16 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #22 (line in Coconut source)
+@_coconut_tco  #21 (line in Coconut source)
+def _number(name: str, help_text: str, tp: SampleType, value: float) -> SampleGroup:  #21 (line in Coconut source)
+    return _coconut_tail_call_of(SampleGroup)(Info(name, help_text), tp, [Sample(name, [], show(value).encode()),])  #22 (line in Coconut source)
 
 
-def _read(path: str) -> str:  #26 (line in Coconut source)
-    with open(path) as file:  #27 (line in Coconut source)
-        return file.read()  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #21 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #26 (line in Coconut source)
+def _read(path: str) -> str:  #25 (line in Coconut source)
+    with open(path, encoding="utf-8") as file:  #26 (line in Coconut source)
+        return file.read()  #27 (line in Coconut source)
 
 
-@_coconut_tco  #31 (line in Coconut source)
-def _cpu() -> SampleGroup:  #31 (line in Coconut source)
-    times = _os.times()  #32 (line in Coconut source)
-    return _coconut_tail_call_of(_number)(  #33 (line in Coconut source)
-        "process_cpu_seconds_total",  #34 (line in Coconut source)
-        "Total user and system CPU time spent in seconds.",  #35 (line in Coconut source)
-        CounterType(),  #36 (line in Coconut source)
-        times.user + times.system)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #25 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cpu)  #31 (line in Coconut source)
+@_coconut_tco  #30 (line in Coconut source)
+def _cpu() -> SampleGroup:  #30 (line in Coconut source)
+    times = _os.times()  #31 (line in Coconut source)
+    return _coconut_tail_call_of(_number)(  #32 (line in Coconut source)
+        "process_cpu_seconds_total",  #33 (line in Coconut source)
+        "Total user and system CPU time spent in seconds.",  #34 (line in Coconut source)
+        CounterType(),  #35 (line in Coconut source)
+        times.user + times.system)  #36 (line in Coconut source)
 
 
-def _from_proc() -> _coconut.typing.Sequence[SampleGroup]:  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cpu)  #30 (line in Coconut source)
+
+
+def _from_proc() -> _coconut.typing.Sequence[SampleGroup]:  #40 (line in Coconut source)
     # (the program's name, which is second, is in parentheses, and can have
     # anything in it)
-    fields = _read("/proc/self/stat").rpartition(")")[2].split()  #44 (line in Coconut source)
-    booted = next(  #45 (line in Coconut source)
-        (int(line.split()[1])  #46 (line in Coconut source)
-        for line in _read("/proc/stat").splitlines()  #47 (line in Coconut source)
-        if line.startswith("btime ")))  #48 (line in Coconut source)
-    max_fds, _ = _resource.getrlimit(_resource.RLIMIT_NOFILE)  #50 (line in Coconut source)
+    fields = _read("/proc/self/stat").rpartition(")")[2].split()  #43 (line in Coconut source)
+    booted = next(  #44 (line in Coconut source)
+        (int(line.split()[1])  #45 (line in Coconut source)
+        for line in _read("/proc/stat").splitlines()  #46 (line in Coconut source)
+        if line.startswith("btime ")))  #47 (line in Coconut source)
+    import resource  #49 (line in Coconut source)
+    max_fds, _ = resource.getrlimit(resource.RLIMIT_NOFILE)  #50 (line in Coconut source)
     return [  #51 (line in Coconut source)
         _number(name, about, GaugeType(), value) for name, about, value in ((  #52 (line in Coconut source)
                 "process_open_fds",  #54 (line in Coconut source)
@@ -158,14 +158,14 @@ def _from_proc() -> _coconut.typing.Sequence[SampleGroup]:  #41 (line in Coconut
                 int(fields[20])), (  #62 (line in Coconut source)
                 "process_resident_memory_bytes",  #65 (line in Coconut source)
                 "Resident memory size in bytes.",  #66 (line in Coconut source)
-                int(fields[21]) * _resource.getpagesize()), (  #67 (line in Coconut source)
+                int(fields[21]) * resource.getpagesize()), (  #67 (line in Coconut source)
                 "process_start_time_seconds",  #70 (line in Coconut source)
                 "Start time of the process since unix epoch in seconds.",  #71 (line in Coconut source)
                 booted + int(fields[19]) / _os.sysconf("SC_CLK_TCK")))]  #72 (line in Coconut source)
 
 
 #: procMetrics :: Metric ()
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_proc)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_proc)  #40 (line in Coconut source)
 
 
 procMetrics: Metric[Unit] = Metric(IO.__pure__(((), IO(  #79 (line in Coconut source)

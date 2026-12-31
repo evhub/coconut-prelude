@@ -197,7 +197,7 @@ def _debug_output(
 
 
 def _append(path: str, text: str) -> (;):
-    with open(path, "a") as file:
+    with open(path, "a", encoding="utf-8") as file:
         file.write(text)
     return ()
 

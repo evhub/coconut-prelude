@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8e578f67
+# __coconut_hash__ = 0x7235218c
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_graphviz.coco by the Coconut compiler; edit that file rather than this one.
@@ -694,7 +694,7 @@ def test_drawing(tmp_path: T.Any) -> None:  #516 (line in Coconut source)
     dot = graphToDot(quickParams, _colors)  #518 (line in Coconut source)
     assert unIO(isGraphvizInstalled)  #519 (line in Coconut source)
     assert unIO(addExtension(_coconut_partial(runGraphviz, dot), Svg(), path)) == f"{path}.svg"  #520 (line in Coconut source)
-    assert ">green</text>" in (tmp_path / "graph.svg").read_text()  #521 (line in Coconut source)
+    assert ">green</text>" in (tmp_path / "graph.svg").read_text("utf-8")  #521 (line in Coconut source)
     assert (  #522 (line in Coconut source)
         unIO(addExtension(_coconut_partial(runGraphvizCommand, Circo(), dot), Png(), path))  #523 (line in Coconut source)
         == f"{path}.png")  #524 (line in Coconut source)
@@ -737,7 +737,7 @@ def test_graphviz_reads_every_kind_of_label(tmp_path: T.Any) -> None:  #548 (lin
                             [V.FlipFields([V.FieldLabel("a|b"), V.PortName(PN("p"))]),])])], []))  #564 (line in Coconut source)
     path = str(tmp_path / "labels.svg")  #572 (line in Coconut source)
     unIO(runGraphviz(dot, Svg(), path))  #573 (line in Coconut source)
-    svg = (tmp_path / "labels.svg").read_text()  #574 (line in Coconut source)
+    svg = (tmp_path / "labels.svg").read_text("utf-8")  #574 (line in Coconut source)
     assert all((s in svg for s in ("quotes", "é", "a &lt; b &amp; c", ">a|b<")))  #575 (line in Coconut source)
 
 

@@ -101,7 +101,7 @@ def test_diffs(capsys: T.Any, tmp_path: T.Any) -> None:
         "file", diff, str(golden), str(actual), writing(actual, text)
     )
     check(capsys, in_file("a\nb\n"), [], 0, "did not exist; created")
-    assert golden.read_text() == "a\nb\n"
+    assert golden.read_text("utf-8") == "a\nb\n"
     check(capsys, in_file("a\nb\n"), [], 0)
     check(capsys, in_file("a\nc\n"), [], 1, "-b", "+c")
     in_string = text => G.goldenVsStringDiff(
@@ -118,7 +118,7 @@ def test_diffs(capsys: T.Any, tmp_path: T.Any) -> None:
         "+c",
     )
     check(capsys, in_string("a\nc\n"), ["--accept"], 0)
-    assert golden.read_text() == "a\nc\n"
+    assert golden.read_text("utf-8") == "a\nc\n"
 
 
 def test_any_value(capsys: T.Any) -> None:

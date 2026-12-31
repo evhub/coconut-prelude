@@ -518,7 +518,7 @@ def test_drawing(tmp_path: T.Any) -> None:
     dot = graphToDot(quickParams, _colors)
     assert unIO(isGraphvizInstalled)
     assert unIO(addExtension(runGraphviz$(dot), Svg(), path)) == f"{path}.svg"
-    assert ">green</text>" in (tmp_path / "graph.svg").read_text()
+    assert ">green</text>" in (tmp_path / "graph.svg").read_text("utf-8")
     assert (
         unIO(addExtension(runGraphvizCommand$(Circo(), dot), Png(), path))
         == f"{path}.png"
@@ -571,7 +571,7 @@ def test_graphviz_reads_every_kind_of_label(tmp_path: T.Any) -> None:
     )
     path = str(tmp_path / "labels.svg")
     unIO(runGraphviz(dot, Svg(), path))
-    svg = (tmp_path / "labels.svg").read_text()
+    svg = (tmp_path / "labels.svg").read_text("utf-8")
     assert all(s in svg for s in ("quotes", "é", "a &lt; b &amp; c", ">a|b<"))
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfbab1460
+# __coconut_hash__ = 0xb66922bf
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_system2.coco by the Coconut compiler; edit that file rather than this one.
@@ -329,7 +329,7 @@ def test_interactive_processes(tmp_path: T.Any) -> None:  #212 (line in Coconut 
                     Just(sink),  #246 (line in Coconut source)
                     nothing))))  #247 (line in Coconut source)
     consume((unIO(hClose(h)) for h in (source, sink)))  #252 (line in Coconut source)
-    assert (tmp_path / "out").read_text() == "ABC"  #253 (line in Coconut source)
+    assert (tmp_path / "out").read_text("utf-8") == "ABC"  #253 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interactive_processes)  #212 (line in Coconut source)

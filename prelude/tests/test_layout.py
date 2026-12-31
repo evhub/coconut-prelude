@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd0b4be7e
+# __coconut_hash__ = 0xb36ed35f
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_layout.coco by the Coconut compiler; edit that file rather than this one.
@@ -155,7 +155,7 @@ def test_submodules_hide_nothing() -> None:  #57 (line in Coconut source)
             module,  #64 (line in Coconut source)
             alias)  #65 (line in Coconut source)
         for path in root.rglob("*/__init__.py")  #67 (line in Coconut source)
-        for node in ast.parse(path.read_text()).body  #68 (line in Coconut source)
+        for node in ast.parse(path.read_text("utf-8")).body  #68 (line in Coconut source)
         if (isinstance)(node, ast.ImportFrom)  #69 (line in Coconut source)
         for module in [node.module or "",]  #70 (line in Coconut source)
         if module.startswith("prelude.")  #71 (line in Coconut source)
@@ -226,7 +226,7 @@ def test_continued_lines_are_in_parentheses() -> None:  #120 (line in Coconut so
     found = [  #132 (line in Coconut source)
         f"{path.relative_to(source)}:{i}"  #133 (line in Coconut source)
         for path in source.rglob("*.coco")  #134 (line in Coconut source)
-        for i in unparenthesized(path.read_text())]  #135 (line in Coconut source)
+        for i in unparenthesized(path.read_text("utf-8"))]  #135 (line in Coconut source)
     assert found == []  #137 (line in Coconut source)
 
 

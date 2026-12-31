@@ -66,8 +66,10 @@ def _is_ready(sock: T.Any, writing: bool, seconds: float) -> bool:
         poll = _select.poll()
         poll.register(sock, _select.POLLOUT if writing else _select.POLLIN)
         return bool(poll.poll(seconds * 1000))
+    # (a connection that fails is only in the last list on Windows)
     return any(
-        _select.select([] if writing else [sock], [sock] if writing else [], [], seconds)
+        _select.select([], [sock], [sock], seconds) if writing
+        else _select.select([sock], [], [], seconds)
     )
 
 

@@ -335,7 +335,7 @@ def test_json(tmp_path) -> None:
     path = str(tmp_path / "x.json")
     unIO(writeJSONReports(path, [report]))
     assert unIO(readJSONReports(path)) == Right(("criterion", "1.6.5.0", [report]))
-    root = json.loads((tmp_path / "x.json").read_text())
+    root = json.loads((tmp_path / "x.json").read_text("utf-8"))
     assert root[2][0]["reportMeasured"][0][:4] == [
         report.reportMeasured[0].measTime, 0.002, None, 1
     ]
@@ -428,7 +428,7 @@ def test_program(tmp_path, capsys) -> None:
         "y",
     ]
     assert unIO(readIORef(cleaned)) == 0
-    rows = (tmp_path / "a.csv").read_text().splitlines()
+    rows = (tmp_path / "a.csv").read_text("utf-8").splitlines()
     assert (
         rows[0] == "Name,Mean,MeanLB,MeanUB,Stddev,StddevLB,StddevUB"
         and [row.split(",")[0] for row in rows[1:]] == ["sums/10", "sums/1000"]
@@ -439,8 +439,10 @@ def test_program(tmp_path, capsys) -> None:
             assert unIO(readRecords(Report, files["a.raw"])) == Right([small, large])
         case other:
             assert False, other
-    assert '<testcase name="sums/10" time="0.000' in (tmp_path / "a.xml").read_text()
-    assert "sums/1000" in (tmp_path / "a.html").read_text()
+    assert '<testcase name="sums/10" time="0.000' in (tmp_path / "a.xml").read_text(
+        "utf-8"
+    )
+    assert "sums/1000" in (tmp_path / "a.html").read_text("utf-8")
     # only running them:
     assert (
         main("-n", "5", "-v1", "sort") == "benchmarking sort\n"

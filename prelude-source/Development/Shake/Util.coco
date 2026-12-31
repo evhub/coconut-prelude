@@ -46,7 +46,7 @@ def _dependencies(path: str) -> IO[T.List[str]] = IO(() => _read(path)) |> fmap$
 
 
 def _read(path: str) -> str:
-    with open(path) as file:
+    with open(path, encoding="utf-8") as file:
         return file.read()
 
 

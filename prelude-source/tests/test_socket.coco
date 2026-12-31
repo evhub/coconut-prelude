@@ -2,6 +2,8 @@
 
 import os
 import socket as _socket
+import sys
+import tempfile
 
 import pytest
 
@@ -95,6 +97,7 @@ from prelude.Network.Socket import (
     isClosedSocketError,
     isPortUnreachableError,
     isSupportedFamily,
+    isUnixDomainSocketAvailable,
     isSupportedSocketOption,
     listen,
     lookupCmsg,
@@ -136,6 +139,9 @@ from prelude.System.IO import ReadWriteMode, hClose, hFlush, hGetLine, hPutStrLn
 from prelude.System.Timeout import timeout
 from prelude.tests.helpers import raised
 
+needs_unix_sockets = pytest.mark.skipif(
+    not isUnixDomainSocketAvailable, reason="there are no Unix sockets here"
+)
 localhost = tupleToHostAddress((127, 0, 0, 1))
 
 
@@ -143,7 +149,11 @@ def with_pair[A](func: (Socket, Socket) -> IO[A]) -> A =
     """The result of an action with two sockets that are connected to each other."""
     unIO(
         bracket(
-            socketPair(AF_UNIX, Stream, defaultProtocol),
+            socketPair(
+                AF_UNIX if isUnixDomainSocketAvailable else AF_INET,
+                Stream,
+                defaultProtocol,
+            ),
             (def ((a, b)) => close(a) `seqM` close(b)),
             (def ((a, b)) => func(a, b)),
         )
@@ -279,6 +289,7 @@ def test_refused(tmp_path) -> None:
     unIO(close(d))
 
 
+@needs_unix_sockets
 def test_short_unix_paths(tmp_path, monkeypatch) -> None:
     # (as long as the tuples that are IP addresses)
     monkeypatch.chdir(tmp_path)
@@ -295,9 +306,14 @@ def test_short_unix_paths(tmp_path, monkeypatch) -> None:
     assert [unIO(name_of(path)) for path in paths] == [*map(SockAddrUnix, paths)]
 
 
-def test_unix_sockets(tmp_path) -> None:
-    path = str(tmp_path / "s")
+@needs_unix_sockets
+def test_unix_sockets() -> None:
+    # (pytest's own temporary directories have names that are too long for a socket on a Mac)
+    with tempfile.TemporaryDirectory() as directory:
+        _use_unix_socket(os.path.join(directory, "s"))
 
+
+def _use_unix_socket(path: str) -> None:
     @do
     async def once() -> IO[Unit]:
         server = await socket(AF_UNIX, Stream, defaultProtocol)
@@ -310,7 +326,9 @@ def test_unix_sockets(tmp_path) -> None:
         await connect(client, SockAddrUnix(path))
         s, _ = await accept(server)
         assert await getPeerCredential(s) == (
-            Just(os.getpid()), Just(os.getuid()), Just(os.getgid())
+            (Just(os.getpid()), Just(os.getuid()), Just(os.getgid()))
+            if _socket `hasattr` "SO_PEERCRED"
+            else (nothing, nothing, nothing)
         )
         other = await socket(AF_UNIX, Stream, defaultProtocol)
         assert raised(() => unIO(bind(other, SockAddrUnix(path)))) `isinstance` OSError
@@ -382,6 +400,7 @@ def test_control_messages() -> None:
     )
 
 
+@needs_unix_sockets
 def test_file_descriptors(tmp_path) -> None:
     @do
     async def pass_on(a: Socket, b: Socket) -> IO[(str; int)]:
@@ -415,7 +434,10 @@ def test_options() -> None:
     assert unIO(getSocketOption(s, Linger)) == 0
     unIO(setSocketOption(s, RecvTimeOut, 1_500_000))
     assert unIO(getSockOpt(SocketTimeout, s, RecvTimeOut)) == SocketTimeout(1_500_000)
-    assert unIO(getSocketType(s)) == Stream and unIO(getSocketOption(s, AcceptConn)) == 0
+    assert unIO(getSocketType(s)) == Stream
+    if sys.platform != "darwin":
+        # (which a Mac has a number for, but can't tell)
+        assert unIO(getSocketOption(s, AcceptConn)) == 0
     assert isSupportedSocketOption(Broadcast) and not isSupportedSocketOption(
         UnsupportedSocketOption
     )

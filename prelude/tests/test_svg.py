@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb3c809a
+# __coconut_hash__ = 0xb02a4eb0
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_svg.coco by the Coconut compiler; edit that file rather than this one.
@@ -145,7 +145,7 @@ def test_documents(tmp_path) -> None:  #42 (line in Coconut source)
   </g>
 </svg>""")  #56 (line in Coconut source)
     unsafePerformIO(renderToFile(str(tmp_path / "x.svg"), document))  #57 (line in Coconut source)
-    assert (tmp_path / "x.svg").read_text() == text  #58 (line in Coconut source)
+    assert (tmp_path / "x.svg").read_text("utf-8") == text  #58 (line in Coconut source)
     deep = reduce(lambda x, _: g_([], x), range(5000), toElement(""))  #59 (line in Coconut source)
     assert renderText(deep) == "<g>" * 5000 + "</g>" * 5000  #60 (line in Coconut source)
     wide = reduce(lambda x, _: (_coconut_op_U3c_U3e)(x, circle_()), range(5000), Element.__mempty__())  #61 (line in Coconut source)

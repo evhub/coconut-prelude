@@ -133,7 +133,7 @@ def test_report(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
         and "<td>R&amp;D</td><td>10.00</td></tr><tr><td>North</td><td>5.50</td>" in page
     )
     unIO(withArgs([str(sales), "-o", str(tmp_path / "out.html")], report_main))
-    assert "<h1>Report</h1>" in (tmp_path / "out.html").read_text()
+    assert "<h1>Report</h1>" in (tmp_path / "out.html").read_text("utf-8")
     sales.write_text("region,product,amount\nNorth,Tea,lots\n")
     assert (
         raised(() => unIO(withArgs([str(sales)], report_main))) `isinstance` SystemExit
@@ -149,7 +149,7 @@ def test_weather(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     )
     drawn = tmp_path / "weather.svg"
     unIO(withArgs([str(days), "-o", str(drawn)], weather.main))
-    texts = re.findall(r"<text[^>]*>([^<]*)<", drawn.read_text())
+    texts = re.findall(r"<text[^>]*>([^<]*)<", drawn.read_text("utf-8"))
     assert {"Temperature", "Rain", "each day", "mean of the week", "°C", "mm"} <= {
         *texts
     }
@@ -565,7 +565,7 @@ def test_drawing(tmp_path: T.Any) -> None:
     def drawn(name: str) -> str:
         path = tmp_path / f"{name}.svg"
         unIO(withArgs(["-o", str(path), "-w", "300", "-S", name], drawing.main))
-        return path.read_text()
+        return path.read_text("utf-8")
 
     # 11 nodes, each of which but the first has an arrow to it (a shaft, a head, and their joint)
     tree = drawn("tree")
@@ -592,7 +592,7 @@ def test_essays(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
         assert ended `isinstance` SystemExit and ended.code in (0, None), out
         return out
 
-    made = name => (tmp_path / "_site" / name).read_text()
+    made = name => (tmp_path / "_site" / name).read_text("utf-8")
     said("build")
     assert "<p>It’s <em>hot</em>.</p>" in made("2024-05-01-on-tea.html")
     assert 'May 1, 2024, about <a title="' in made("2024-05-01-on-tea.html")
@@ -627,7 +627,7 @@ def test_imports(tmp_path: T.Any) -> None:
     unIO(withArgs([str(package), str(output)], imports.main()))
     edges = [
         line.strip().split(" [")[0]
-        for line in output.read_text().splitlines()
+        for line in output.read_text("utf-8").splitlines()
         if "->" in line
     ]
     assert edges == [
@@ -635,5 +635,5 @@ def test_imports(tmp_path: T.Any) -> None:
         "\"shop.pages.home\" -> \"shop.stock\";",
         "\"shop.stock\" -> \"shop.money\";",
     ]
-    assert "subgraph \"cluster_shop.pages\"" in output.read_text()
+    assert "subgraph \"cluster_shop.pages\"" in output.read_text("utf-8")
     assert raised(() => unIO(withArgs([], imports.main()))) `isinstance` SystemExit

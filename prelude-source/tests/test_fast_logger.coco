@@ -83,7 +83,7 @@ def test_logger_set(tmp_path: Path) -> None:
     sizes = [1, 10, 100, 100000]
     unIO(mapM_(n => pushLogStrLn(logs, "x" * n), sizes))
     unIO(flushLogStr(logs))
-    assert path.read_text().split("\n") == ["x" * n for n in sizes] + [""]
+    assert path.read_text("utf-8").split("\n") == ["x" * n for n in sizes] + [""]
     # renaming the file, and then opening it again
     unIO(pushLogStr(logs, "old") `seqM` flushLogStr(logs))
     path.rename(tmp_path / "old")
@@ -94,7 +94,10 @@ def test_logger_set(tmp_path: Path) -> None:
         `seqM` flushLogStr(logs)
         `seqM` renewLoggerSet(logs)
     )
-    assert path.read_text() == "new" and (tmp_path / "old").read_text().endswith("\nold")
+    assert (
+        path.read_text("utf-8") == "new"
+        and (tmp_path / "old").read_text("utf-8").endswith("\nold")
+    )
     err = raised(() => unIO(pushLogStr(logs, "more")))
     assert err `isinstance` OSError and "LoggerSet already removed" in show(err)
     other, before = replaceLoggerSet(logs, "elsewhere")
@@ -105,7 +108,7 @@ def test_flushes_soon(tmp_path: Path) -> None:
     path = tmp_path / "log"
     logs = unIO(newFileLoggerSet(defaultBufSize, str(path)))
     unIO(pushLogStr(logs, "a"))
-    assert _soon(() => path.read_text() == "a")
+    assert _soon(() => path.read_text("utf-8") == "a")
     unIO(rmLoggerSet(logs))
 
 
@@ -136,7 +139,7 @@ def test_order(tmp_path: Path) -> None:
     )))
     lines = [
         (int(t), int(i))
-        for line in path.read_text().splitlines()
+        for line in path.read_text("utf-8").splitlines()
         for t, i in [line.split()]
     ]
     assert sorted(lines) == [(t, i) for t in range(20) for i in range(50)]
@@ -172,14 +175,14 @@ def test_logging_t(tmp_path: Path) -> None:
             (loc, source, level, msg) => \log(defaultLogStr(loc, source, level, msg)),
         )
     )))
-    assert path.read_text().startswith("[Info] hi @(")
+    assert path.read_text("utf-8").startswith("[Info] hi @(")
 
 
 # Files that are replaced:
 
 
 def _contents(directory: Path) -> T.Dict[str, str] = {
-    p.name: p.read_text() for p in directory.iterdir()
+    p.name: p.read_text("utf-8") for p in directory.iterdir()
 }
 
 

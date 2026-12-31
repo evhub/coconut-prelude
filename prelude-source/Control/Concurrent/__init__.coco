@@ -10,6 +10,7 @@ import sys as _sys
 import threading as _threading
 import time as _time
 
+from prelude.base.ready import can_read
 from prelude.base.types import Either, Unit, nothing
 from prelude.base.io import IO, unIO
 from prelude.base.classes import bind, seqM
@@ -232,9 +233,22 @@ def threadCapability(tid: ThreadId) -> IO[(int; bool)] =
 
 
 def _wait_for_fd(reading: T.List[T.Any], writing: T.List[T.Any]) -> Unit:
-    while not any(_select.select(reading, writing, [], 0.05)):
+    while not _is_ready(reading, writing):
         _interruptible_point()
     return ()
+
+
+def _is_ready(reading: T.List[T.Any], writing: T.List[T.Any]) -> bool:
+    try:
+        return any(_select.select(reading, writing, [], 0.05))
+    except OSError:
+        if _os.name != "nt":
+            raise
+    # (it isn't a socket, which is all that select takes on Windows; what can
+    #  be written to there always says that it's ready)
+    return bool(writing) or all(
+        can_read(fd if fd `isinstance` int else fd.fileno(), 0.05) for fd in reading
+    )
 
 
 def threadWaitRead(fd: T.Any) -> IO[Unit] =

@@ -1347,6 +1347,11 @@ case def _from_cache:
         raise OSError(f"cache: Invalid data stored in {show(file)}")
 
 
+def _cached_lines(file: str) -> T.List[str]:
+    with open(file, encoding="utf-8") as f:
+        return f.read().splitlines()
+
+
 def cache[A](file: str, s: Shell[A]) -> Shell[A]:
     """
     cache :: (Read a, Show a) => FilePath -> Shell a -> Shell a
@@ -1356,11 +1361,11 @@ def cache[A](file: str, s: Shell[A]) -> Shell[A]:
 
     def feed(step: A -> bool) -> bool:
         cached: T.List[Maybe[A]] = [
-            _from_cache(file, reads(line)) for line in open(file).read().splitlines()
+            _from_cache(file, reads(line)) for line in _cached_lines(file)
         ] if _os.path.isfile(file) else []
         if cached[-1:] == [nothing]:
             return select([m.x for m in cached if m `isinstance` Just]).feed(step)
-        with open(file, "w") as f:
+        with open(file, "w", encoding="utf-8") as f:
             finished = asShell(s).feed(x => (f.write(show(Just(x)) + "\n"), step(x))[1])
             if finished:
                 f.write(show(nothing) + "\n")

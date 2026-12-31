@@ -152,10 +152,10 @@ def test_images() -> None:
 def test_files(tmp_path: T.Any) -> None:
     path = tmp_path / "d.svg"
     unsafePerformIO(renderSVG(str(path), mkWidth(50), circle(1)))
-    contents = path.read_text()
+    contents = path.read_text("utf-8")
     assert contents.startswith("<?xml") and contents.endswith("</svg>")
     unsafePerformIO(renderPretty(str(path), mkWidth(50), circle(1) ||| circle(2)))
-    assert len(path.read_text().splitlines()) > len(contents.splitlines())
+    assert len(path.read_text("utf-8").splitlines()) > len(contents.splitlines())
 
 
 def test_colours_from_text() -> None:

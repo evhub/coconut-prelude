@@ -65,7 +65,7 @@ def test_submodules_hide_nothing() -> None:
             alias,
         )
         for path in root.rglob("*/__init__.py")
-        for node in ast.parse(path.read_text()).body
+        for node in ast.parse(path.read_text("utf-8")).body
         if node `isinstance` ast.ImportFrom
         for module in [node.module or ""]
         if module.startswith("prelude.")
@@ -132,7 +132,7 @@ def test_continued_lines_are_in_parentheses() -> None:
     found = [
         f"{path.relative_to(source)}:{i}"
         for path in source.rglob("*.coco")
-        for i in unparenthesized(path.read_text())
+        for i in unparenthesized(path.read_text("utf-8"))
     ]
     assert found == []
 

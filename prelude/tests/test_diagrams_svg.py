@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d8fd8d0
+# __coconut_hash__ = 0xefe45f18
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_diagrams_svg.coco by the Coconut compiler; edit that file rather than this one.
@@ -271,10 +271,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_images)  #137 (line in Coc
 def test_files(tmp_path: T.Any) -> None:  #152 (line in Coconut source)
     path = tmp_path / "d.svg"  #153 (line in Coconut source)
     unsafePerformIO(renderSVG(str(path), mkWidth(50), circle(1)))  #154 (line in Coconut source)
-    contents = path.read_text()  #155 (line in Coconut source)
+    contents = path.read_text("utf-8")  #155 (line in Coconut source)
     assert contents.startswith("<?xml") and contents.endswith("</svg>")  #156 (line in Coconut source)
     unsafePerformIO(renderPretty(str(path), mkWidth(50), (_coconut_op_U7c_U7c_U7c)(circle(1), circle(2))))  #157 (line in Coconut source)
-    assert len(path.read_text().splitlines()) > len(contents.splitlines())  #158 (line in Coconut source)
+    assert len(path.read_text("utf-8").splitlines()) > len(contents.splitlines())  #158 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #152 (line in Coconut source)

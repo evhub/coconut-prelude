@@ -190,11 +190,13 @@ class Session:
         fcntl.ioctl(self.main, termios.TIOCSWINSZ, struct.pack("HHHH", 24, width, 0, 0))
 
     def read(self) -> None:
+        # (once the other side is closed, reading is an error on Linux, but gives nothing on a Mac)
         try:
-            self.shown += os.read(self.main, 4096).decode("utf-8")  # NOQA (a session's state)
+            chunk = os.read(self.main, 4096)
         except OSError:
             return None
-        return self.read()
+        self.shown += chunk.decode("utf-8")  # NOQA (a session's state)
+        return self.read() if chunk else None
 
     def expect(self, text: str) -> None:
         """Wait until something has been shown."""
@@ -603,7 +605,7 @@ def test_history_file(tmp_path) -> None:
     assert historyLines(addHistoryUnlessConsecutiveDupe("c", kept)) == ["c", "b"]
     assert historyLines(addHistoryRemovingAllDupes("b", kept)) == ["b", "c"]
     unsafePerformIO(writeHistory(path, kept))
-    assert (tmp_path / "history").read_text() == "c\nb\n"
+    assert (tmp_path / "history").read_text("utf-8") == "c\nb\n"
 
 
 def test_preferences(tmp_path) -> None:

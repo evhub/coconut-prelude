@@ -79,7 +79,7 @@ def imports(found: T.Mapping[str, Path], name: str) -> T.Set[str] =
     """The other modules that a module imports."""
     {
         target
-        for node in ast.walk(ast.parse(found[name].read_text()))
+        for node in ast.walk(ast.parse(found[name].read_text("utf-8")))
         for names in imported(package, node)
         for target in [n for n in names if n in found][:1]
         if target != name

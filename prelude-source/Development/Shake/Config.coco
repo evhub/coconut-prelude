@@ -49,7 +49,7 @@ case def _bind:
 
 
 def _parse(env: frozendict[str, str], path: str) -> frozendict[str, str]:
-    with open(path) as file:
+    with open(path, encoding="utf-8") as file:
         return reduce(_define, _line.findall(file.read()), env)
 
 

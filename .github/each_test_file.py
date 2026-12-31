@@ -33,7 +33,8 @@ def run(path, skipped=()):
         code, output = done.returncode, done.stdout.decode("utf-8", "replace")
     except subprocess.TimeoutExpired as err:
         code, output = -1, (err.stdout or b"").decode("utf-8", "replace")
-    started = re.findall(r"^(prelude/tests/\S+::.*?) *(PASSED|FAILED|SKIPPED|ERROR|XFAIL)?(?: +\[ *\d+%\])?\r?$", output, re.M)
+    # (what faulthandler says is on the same line as the name of the test)
+    started = re.findall(r"^(prelude/tests/\S+::.*?) *(?:Timeout \(.*|(PASSED|FAILED|SKIPPED|ERROR|XFAIL)?(?: +\[ *\d+%\])?)\r?$", output, re.M)
     if "Timeout (" in output and started and not started[-1][1] and len(skipped) < 12:
         name = started[-1][0].strip()
         rest, hung = run(path, (*skipped, name))

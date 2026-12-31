@@ -41,7 +41,7 @@ data SocketOption(level: int, name: int):
 SockOpt = SocketOption
 
 # (some that Python's module doesn't have, or only has in later versions)
-_LINUX: T.Dict[str, int] = {
+_OTHERS: T.Dict[str, int] = {
     "SO_ACCEPTCONN": 30,
     "SO_DOMAIN": 39,
     "SO_PROTOCOL": 38,
@@ -49,10 +49,12 @@ _LINUX: T.Dict[str, int] = {
     "TCP_USER_TIMEOUT": 18,
     "IP_PKTINFO": 8,
     "IP_RECVTTL": 12, "IP_RECVTOS": 13, "IP_MTU_DISCOVER": 10,
-} if _sys.platform == "linux" else {}
+} if _sys.platform == "linux" else {
+    "IP_PKTINFO": 26, "IP_RECVTTL": 24, "IP_RECVTOS": 27, "IP_DONTFRAG": 28,
+} if _sys.platform == "darwin" else {}
 
 
-def _number(name: str) -> int = getattr(_socket, name, _LINUX.get(name, -1))
+def _number(name: str) -> int = getattr(_socket, name, _OTHERS.get(name, -1))
 
 
 def _option(level: str, *names: str) -> SocketOption:

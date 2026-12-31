@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4c3443d8
+# __coconut_hash__ = 0x15bad659
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/examples/imports.coco by the Coconut compiler; edit that file rather than this one.
@@ -270,7 +270,7 @@ def imports(found: T.Mapping[str, Path], name: str) -> T.Set[str]:  #78 (line in
 
     return {  #80 (line in Coconut source)
         target  #81 (line in Coconut source)
-        for node in ast.walk(ast.parse(found[name].read_text()))  #82 (line in Coconut source)
+        for node in ast.walk(ast.parse(found[name].read_text("utf-8")))  #82 (line in Coconut source)
         for names in imported(_coconut_where_package_0, node)  #83 (line in Coconut source)
         for target in [n for n in names if n in found][:1]  #84 (line in Coconut source)
         if target != name}  #85 (line in Coconut source)

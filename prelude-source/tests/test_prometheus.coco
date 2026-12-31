@@ -1,5 +1,6 @@
 """Tests for prometheus-client, wai-middleware-prometheus, and wai-rate-limit."""
 
+import os
 import random
 import re
 import threading
@@ -307,8 +308,10 @@ def test_runtime_metrics() -> None:
     unsafeRegister(procMetrics)
     text = _exported()
     assert 'python_gc_collections_total{generation="0"}' in text
-    assert re.search(r"^process_resident_memory_bytes [1-9]", text, re.M)
-    assert re.search(r"^process_start_time_seconds 1\.\d+e9$", text, re.M)
+    assert re.search(r"^process_cpu_seconds_total [0-9]", text, re.M)
+    if os.path.exists("/proc/self/stat"):
+        assert re.search(r"^process_resident_memory_bytes [1-9]", text, re.M)
+        assert re.search(r"^process_start_time_seconds 1\.\d+e9$", text, re.M)
     # every line is a comment, or a name, labels, and a number
     assert all(
         line.startswith("# ") or re.fullmatch(r"[a-z_]+(\{.*\})? [0-9.e+-]+", line)

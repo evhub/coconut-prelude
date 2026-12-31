@@ -116,11 +116,11 @@ data IPv4TTL(ttl: int):
     @staticmethod
     def __controlMessageId__() -> CmsgId = CmsgIdIPv4TTL
 
-    def __encodeCmsg__(self) -> bytes = pack("b" if _BSD else "i", self.ttl)
+    def __encodeCmsg__(self) -> bytes = pack("B" if _BSD else "i", self.ttl)
 
     @staticmethod
     def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv4TTL] = _decoded(
-        "b" if _BSD else "i", IPv4TTL, bs
+        "B" if _BSD else "i", IPv4TTL, bs
     )
 
 

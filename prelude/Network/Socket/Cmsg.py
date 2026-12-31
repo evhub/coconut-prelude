@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xba336515
+# __coconut_hash__ = 0x2f4d44ee
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Network/Socket/Cmsg.coco by the Coconut compiler; edit that file rather than this one.
@@ -318,14 +318,14 @@ class IPv4TTL(_coconut.NamedTuple("IPv4TTL", [("ttl", 'int')])):  #111 (line in 
 
     @_coconut_tco  #119 (line in Coconut source)
     def __encodeCmsg__(self) -> bytes:  #119 (line in Coconut source)
-        return _coconut_tail_call_of(pack)("b" if _BSD else "i", self.ttl)  #119 (line in Coconut source)
+        return _coconut_tail_call_of(pack)("B" if _BSD else "i", self.ttl)  #119 (line in Coconut source)
 
 
     @staticmethod  #121 (line in Coconut source)
     @_coconut_tco  #122 (line in Coconut source)
     def __decodeCmsg__(bs: bytes, /) -> Maybe[IPv4TTL]:  #122 (line in Coconut source)
         return _coconut_tail_call_of(_decoded)(  #122 (line in Coconut source)
-            "b" if _BSD else "i", IPv4TTL, bs)  #123 (line in Coconut source)
+            "B" if _BSD else "i", IPv4TTL, bs)  #123 (line in Coconut source)
 
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdc6ea661
+# __coconut_hash__ = 0x8e5a5115
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Args.coco by the Coconut compiler; edit that file rather than this one.
@@ -374,7 +374,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_debug_output)  #188 (line in C
 
 
 def _append(path: str, text: str) -> (_coconut.typing.Tuple[()]):  #199 (line in Coconut source)
-    with open(path, "a") as file:  #200 (line in Coconut source)
+    with open(path, "a", encoding="utf-8") as file:  #200 (line in Coconut source)
         file.write(text)  #201 (line in Coconut source)
     return ()  #202 (line in Coconut source)
 

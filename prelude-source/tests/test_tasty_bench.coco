@@ -63,10 +63,10 @@ def test_reports(capsys: T.Any, tmp_path: T.Any) -> None:
         "--svg",
         str(svg),
     )
-    lines = csv.read_text().splitlines()
+    lines = csv.read_text("utf-8").splitlines()
     assert (code, lines[0], len(lines)) == (0, "Name,Mean (ps),2*Stdev (ps)", 3)
     assert re.fullmatch(r'"All.a, <b>",\d+,\d+', lines[2])
-    assert "a, &lt;b&gt; " in svg.read_text()
+    assert "a, &lt;b&gt; " in svg.read_text("utf-8")
     # against a baseline that's far too slow, and one that's far too fast
     for_baseline = def (mean: int) => ident(
         csv, side_effect=.write_text(f"Name,Mean (ps),2*Stdev (ps)\nAll.fast,{mean},1\n")

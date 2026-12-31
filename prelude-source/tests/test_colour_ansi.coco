@@ -202,7 +202,7 @@ def test_not_a_terminal(tmp_path: T.Any) -> None:
             == unIO(A.hGetLayerColor(f, Foreground()))
         )
         unIO(A.hCursorUp(f, 3))
-    assert (tmp_path / "x").read_text() == "\x1b[3A"
+    assert (tmp_path / "x").read_text("utf-8") == "\x1b[3A"
 
 
 def test_answers() -> None:

@@ -8,7 +8,6 @@ They come from Linux's /proc, so only the CPU time is there on other systems.
 """
 
 import os as _os
-import resource as _resource
 
 from prelude.base.io import IO
 from prelude.base.show import show
@@ -24,7 +23,7 @@ def _number(name: str, help_text: str, tp: SampleType, value: float) -> SampleGr
 
 
 def _read(path: str) -> str:
-    with open(path) as file:
+    with open(path, encoding="utf-8") as file:
         return file.read()
 
 
@@ -47,7 +46,8 @@ def _from_proc() -> SampleGroup[]:
         for line in _read("/proc/stat").splitlines()
         if line.startswith("btime ")
     )
-    max_fds, _ = _resource.getrlimit(_resource.RLIMIT_NOFILE)
+    import resource
+    max_fds, _ = resource.getrlimit(resource.RLIMIT_NOFILE)
     return [
         _number(name, about, GaugeType(), value) for name, about, value in (
             (
@@ -64,7 +64,7 @@ def _from_proc() -> SampleGroup[]:
             (
                 "process_resident_memory_bytes",
                 "Resident memory size in bytes.",
-                int(fields[21]) * _resource.getpagesize(),
+                int(fields[21]) * resource.getpagesize(),
             ),
             (
                 "process_start_time_seconds",

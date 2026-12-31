@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3c11c08d
+# __coconut_hash__ = 0x12a3a450
 
 # Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_examples.coco by the Coconut compiler; edit that file rather than this one.
@@ -241,7 +241,7 @@ def test_report(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  #
         "<title>Q1</title>" in page  #132 (line in Coconut source)
         and "<td>R&amp;D</td><td>10.00</td></tr><tr><td>North</td><td>5.50</td>" in page)  #133 (line in Coconut source)
     unIO(withArgs([str(sales), "-o", str(tmp_path / "out.html")], report_main))  #135 (line in Coconut source)
-    assert "<h1>Report</h1>" in (tmp_path / "out.html").read_text()  #136 (line in Coconut source)
+    assert "<h1>Report</h1>" in (tmp_path / "out.html").read_text("utf-8")  #136 (line in Coconut source)
     sales.write_text("region,product,amount\nNorth,Tea,lots\n")  #137 (line in Coconut source)
     assert (  #138 (line in Coconut source)
         (isinstance)(raised(lambda: unIO(withArgs([str(sales),], report_main))), SystemExit))  #139 (line in Coconut source)
@@ -258,7 +258,7 @@ def test_weather(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  
         + "".join([f"2025-03-{d:02},{d / 2},{d + 3},{d % 4}\n" for d in range(1, 29)]))  #148 (line in Coconut source)
     drawn = tmp_path / "weather.svg"  #150 (line in Coconut source)
     unIO(withArgs([str(days), "-o", str(drawn)], weather.main))  #151 (line in Coconut source)
-    texts = re.findall(r"<text[^>]*>([^<]*)<", drawn.read_text())  #152 (line in Coconut source)
+    texts = re.findall(r"<text[^>]*>([^<]*)<", drawn.read_text("utf-8"))  #152 (line in Coconut source)
     assert {"Temperature", "Rain", "each day", "mean of the week", "°C", "mm"} <= {  #153 (line in Coconut source)
         *texts}  #154 (line in Coconut source)
     assert "Mar-25" in texts or "2025" in texts, texts  #156 (line in Coconut source)
@@ -748,7 +748,7 @@ def test_drawing(tmp_path: T.Any) -> None:  #564 (line in Coconut source)
     def drawn(name: str) -> str:  #565 (line in Coconut source)
         path = tmp_path / f"{name}.svg"  #566 (line in Coconut source)
         unIO(withArgs(["-o", str(path), "-w", "300", "-S", name], drawing.main))  #567 (line in Coconut source)
-        return _coconut_tail_call_of(path.read_text)()  #568 (line in Coconut source)
+        return _coconut_tail_call_of(path.read_text)("utf-8")  #568 (line in Coconut source)
 
     # 11 nodes, each of which but the first has an arrow to it (a shaft, a head, and their joint)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawn, None, lambda: {"str": lambda: str})  #565 (line in Coconut source)
@@ -781,7 +781,7 @@ def test_essays(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  #
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(said, None, lambda: {"str": lambda: str})  #589 (line in Coconut source)
 
 
-    made = lambda name: (tmp_path / "_site" / name).read_text()  #595 (line in Coconut source)
+    made = lambda name: (tmp_path / "_site" / name).read_text("utf-8")  #595 (line in Coconut source)
     said("build")  #596 (line in Coconut source)
     assert "<p>It’s <em>hot</em>.</p>" in made("2024-05-01-on-tea.html")  #597 (line in Coconut source)
     assert 'May 1, 2024, about <a title="' in made("2024-05-01-on-tea.html")  #598 (line in Coconut source)
@@ -816,13 +816,13 @@ def test_imports(tmp_path: T.Any) -> None:  #615 (line in Coconut source)
     unIO(withArgs([str(package), str(output)], imports.main()))  #627 (line in Coconut source)
     edges = [  #628 (line in Coconut source)
         line.strip().split(" [")[0]  #629 (line in Coconut source)
-        for line in output.read_text().splitlines()  #630 (line in Coconut source)
+        for line in output.read_text("utf-8").splitlines()  #630 (line in Coconut source)
         if "->" in line]  #631 (line in Coconut source)
     assert edges == [  #633 (line in Coconut source)
         "shop -> \"shop.pages.home\";",  #634 (line in Coconut source)
         "\"shop.pages.home\" -> \"shop.stock\";",  #635 (line in Coconut source)
         "\"shop.stock\" -> \"shop.money\";"]  #636 (line in Coconut source)
-    assert "subgraph \"cluster_shop.pages\"" in output.read_text()  #638 (line in Coconut source)
+    assert "subgraph \"cluster_shop.pages\"" in output.read_text("utf-8")  #638 (line in Coconut source)
     assert (isinstance)(raised(lambda: unIO(withArgs([], imports.main()))), SystemExit)  #639 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_imports)  #615 (line in Coconut source)
