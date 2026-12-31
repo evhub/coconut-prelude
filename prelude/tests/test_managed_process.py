@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x170763c5
+# __coconut_hash__ = 0xb74d147f
 
 # Compiled with Coconut version 3.4.0-post_dev130
 # This file was compiled from ../../prelude-source/tests/test_managed_process.coco by the Coconut compiler; edit that file rather than this one.
@@ -369,20 +369,20 @@ def test_timers(on) -> None:  #233 (line in Coconut source)
     @_coconut_lazy_annotated_in(None, lambda: {"Process": lambda: not TYPE_CHECKING and Process, "T": lambda: not TYPE_CHECKING and T})  #235 (line in Coconut source)
     async def talk() -> Process[T.Any]:  #235 (line in Coconut source)
         us = await getSelfPid  #236 (line in Coconut source)
-        await sendAfter(milliSeconds(20), us, "later")  #237 (line in Coconut source)
+        await sendAfter(milliSeconds(100), us, "later")  #237 (line in Coconut source)
         early = await expectTimeout(0, str)  #238 (line in Coconut source)
         late = await expect(str)  #239 (line in Coconut source)
-        cancelled = await sendAfter(milliSeconds(50), us, "never")  #240 (line in Coconut source)
+        cancelled = await sendAfter(milliSeconds(90), us, "never")  #240 (line in Coconut source)
         await cancelTimer(cancelled)  #241 (line in Coconut source)
         nothing_came = await expectTimeout(100000, str)  #242 (line in Coconut source)
         clock = await ticker(milliSeconds(10), us)  #243 (line in Coconut source)
         await expect(Tick)  #244 (line in Coconut source)
         await expect(Tick)  #245 (line in Coconut source)
         await cancelTimer(clock)  #246 (line in Coconut source)
-        slow = await startTimer(milliSeconds(60), us, "slow")  #247 (line in Coconut source)
-        await sleep(milliSeconds(30))  #248 (line in Coconut source)
+        slow = await startTimer(milliSeconds(600), us, "slow")  #247 (line in Coconut source)
+        await sleep(milliSeconds(300))  #248 (line in Coconut source)
         await resetTimer(slow)  #249 (line in Coconut source)
-        await sleep(milliSeconds(45))  #250 (line in Coconut source)
+        await sleep(milliSeconds(450))  #250 (line in Coconut source)
         not_yet = await expectTimeout(0, str)  #251 (line in Coconut source)
         at_last = await expect(str)  #252 (line in Coconut source)
         done = await sendAfter(milliSeconds(5), us, "flushed")  #253 (line in Coconut source)

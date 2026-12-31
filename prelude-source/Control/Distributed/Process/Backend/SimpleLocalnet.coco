@@ -69,8 +69,10 @@ from prelude.Network.Socket import (
     close,
     Datagram,
     defaultProtocol,
+    hostAddressToTuple,
     isSupportedSocketOption,
     MulticastGroup,
+    MulticastIF,
     ReuseAddr,
     ReusePort,
     setSockOpt,
@@ -122,14 +124,17 @@ async def initializeBackend(
     """
     initializeBackend :: HostName -> ServiceName -> RemoteTable -> IO Backend
     -- the address is that for the nodes to be reached by, and the port can be
-    --  "0". (The group is where they look for each other)
+    --  "0". The group is where they look for each other: for one like
+    --  127.0.0.1, only on this machine, which doesn't need any network
     """
     made = await createTransport(defaultTCPAddr(host, port), defaultTCPParameters)
     transport = await either(throwIO, pure, made)
     nodes: TVar[LocalNode[]] = await newTVarIO([])
     peers: TVar[frozenset[NodeId]] = await newTVarIO(frozenset())
     sender = await socket(AF_INET, Datagram, defaultProtocol)
-    receiver = await _join(group)
+    interface = _address(host) if host.startswith("127.") else 0
+    receiver = await _join(group, interface)
+    await when(interface != 0, setSockOpt(sender, MulticastIF, _in_bytes(interface)))
     where_ = SockAddrInet(group[1], _address(group[0]))
 
     def tell(x: T.Any) -> IO[T.Any] = sendTo(sender, encode(x), where_)
@@ -163,8 +168,11 @@ def _address(ip: str) -> T.Any =
     tupleToHostAddress(T.cast(T.Any, tuple(map(int, ip.split(".")))))
 
 
+def _in_bytes(address: int) -> bytes = bytes(hostAddressToTuple(address))
+
+
 @do
-async def _join(group: (str; int)) -> IO[Socket]:
+async def _join(group: (str; int), interface: int) -> IO[Socket]:
     sock = await socket(AF_INET, Datagram, defaultProtocol)
     await setSockOpt(sock, ReuseAddr, 1)
     # (which is what lets several sockets listen to one group on macOS and the BSDs; Linux
@@ -174,7 +182,7 @@ async def _join(group: (str; int)) -> IO[Socket]:
         setSockOpt(sock, ReusePort, 1),
     )
     await bind(sock, SockAddrInet(group[1], 0))
-    await setSockOpt(sock, AddMembership, MulticastGroup(_address(group[0])))
+    await setSockOpt(sock, AddMembership, MulticastGroup(_address(group[0]), interface))
     return pure(sock)
 
 
