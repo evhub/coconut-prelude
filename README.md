@@ -225,6 +225,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Control.Exception.Safe` | `catchAny`, `tryAny`, `bracket`, … that never swallow a `killThread` or a `timeout`, and whose cleanup can't be interrupted (the safe-exceptions package) |
 | `prelude.Effectful` (`.Dispatch.Dynamic`, `.Dispatch.Static`, `.State.Static.Local`, `.Reader.Static`, `.Writer.Static.Local`, `.Error.Static`, `.Fail`, `.NonDet`, `.Labeled`, `.Provider`) | Extensible effects (the effectful-core package): `Eff`, operations that are data (`contents = await ReadFile(path)`), handlers that can be swapped (`interpret_`, `reinterpret_`, `interpose_`), and effects that keep their state when there's an exception; `runEff` and `runPureEff` |
 | `prelude.Polysemy` (`.State`, `.Reader`, `.Writer`, `.Error`, `.Input`, `.Output`, `.Trace`, `.Resource`, `.Async`, `.NonDet`, `.Fail`, `.AtomicState`, `.Fixpoint`, `.Final`, `.Embed`, `.IO`, `.Scoped`, `.Tagged`, `.Bundle`, `.Opaque`) | Effects whose interpreters decide what they mean (the polysemy package): `Sem`, operations that are data, `interpret`/`reinterpret`/`intercept` and, for operations with actions inside them, `interpretH` with `runT`/`bindT`/`pureT`; the order of the interpreters says whether an error undoes a change of state |
+| `prelude.Barbies` (`.Bare`, `.Bi`, `.Constraints`), `prelude.Data.Functor.Barbie`, `prelude.Data.Functor.Transformer` | Records whose fields all wear the same functor (the **barbies** package): `Person[Maybe]` is a form that's being filled in, `Person[Either[str, T.Any]]` what's wrong with it, and `Person[list]` a table; `bmap`, `btraverse`, `bzipWith`, and `bpure` go between them |
 | `prelude.Data.Pool` (`.Introspection`) | Sharing connections between threads (the resource-pool package): `newPool(defaultPoolConfig(create, free, 60, 10))`, `withResource(pool, action)`, `tryWithResource`, `destroyAllResources` |
 | `prelude.Data.Cache` (`.LRU`, `.LRU.IO`) | A map in STM whose entries expire (the cache package): `fetchWithCache(cache, url, download)`; and ones that keep only what was used last (lrucache) |
 | `prelude.Validation` | An `Either` that collects every error (the validation-selective package): `validateAll([p => failureIf(len(p) < 8, "too short"), ...], password)` |
@@ -523,6 +524,11 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.56.0
+
+- New: `Barbies`, `Data.Functor.Barbie`, and `Data.Functor.Transformer` (**barbies**), for records that can change what their fields wear. With `data Person[F](name: Wear[F, str], age: Wear[F, int])`, a `Person[Maybe]` is what someone has filled in so far, `btraverse` turns it into a whole person or nothing, and `bzipWith` fills it in from defaults. Nothing needs deriving, and where Haskell's functions take a constraint, a function is given the type of each field: `bmapC((tp, text) => readMaybe(text, tp), texts)`. `Barbies.Bi` has records with two functors, and `tmap` and the others change the functor in a monad transformer.
+- `Wear[F, A]` is the type `F A` that Python can't write. The functions that work from types know what it is, so `decode(Person[Maybe], json)`, `read`, and `arbitrary` take such records as they are.
 
 ## Changes in 0.55.1
 

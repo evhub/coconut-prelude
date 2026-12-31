@@ -1,0 +1,48 @@
+"""
+Barbies.Bare: records that can also be worn bare, with plain values in their
+fields rather than ones inside a functor.
+
+    data SignUp[F](name: Wear[F, str], age: Wear[F, int])
+
+    bstrip(SignUp(Identity("Ada"), Identity(36))) == SignUp("Ada", 36)
+
+Haskell's types say which of the two a record is with a parameter of its
+own. Here that's just what it wears: a SignUp[Bare] has a str and an int.
+Any record that Data.Functor.Barbie finds its way around has these.
+"""
+
+import typing as T
+
+from prelude.base.wearing import Bare, Wear, wrapped
+from prelude.Data.Functor.Identity import Identity, runIdentity
+
+
+def bstrip(x: T.Any) -> T.Any =
+    """
+    bstrip :: BareB b => b Covered Identity -> b Bare Identity
+    """
+    wrapped(runIdentity, x)
+
+
+def bcover(x: T.Any) -> T.Any =
+    """
+    bcover :: BareB b => b Bare Identity -> b Covered Identity
+    """
+    wrapped(Identity, x)
+
+
+def bstripFrom(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bstripFrom :: BareB b => (forall a. f a -> a) -> b Covered f -> b Bare Identity
+    """
+    wrapped(func, x)
+
+
+def bcoverWith(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bcoverWith :: BareB b => (forall a. a -> f a) -> b Bare Identity -> b Covered f
+    """
+    wrapped(func, x)
+
+
+__all__ = ["Wear", "Bare", "bstrip", "bcover", "bstripFrom", "bcoverWith"]

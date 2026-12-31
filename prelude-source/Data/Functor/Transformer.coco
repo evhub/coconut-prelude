@@ -1,0 +1,525 @@
+"""
+Data.Functor.Transformer (the barbies package): Data.Functor.Barbie's
+functions, for the parameter before the last. That's the functor inside a
+monad transformer (tmap is Control.Monad.Morph's hoist), or the first of a
+record's two:
+
+    data Offer[F, G](price: Wear[F, float], notes: Wear[G, str])
+
+    tmap(f, offer)    # changes what the price wears
+    bmap(f, offer)    # changes what the notes wear
+
+A type's own methods for these are called __tmap__, __ttraverse__, …
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, alt, asTypeOf, bind, empty, liftA2, mempty, pure
+from prelude.base.foldable import traverse
+from prelude.base.instances import defines, instance, method, noInstance
+from prelude.base.wearing import (
+    Level,
+    distributed,
+    made,
+    mapped,
+    produced,
+    traversed,
+    with_types,
+)
+from prelude.Data.Distributive import distribute
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.Functor.Product import Pair
+from prelude.Data.Functor.Sum import InL, InR, Sum
+from prelude.Data.Functor.Reverse import Reverse
+from prelude.Control.Applicative.Backwards import Backwards
+from prelude.Control.Applicative.Lift import Lift, Other, Pure
+from prelude.Control.Monad.Morph import hoist  # NOQA (its instances)
+from prelude.Control.Monad.Trans.Accum import AccumT, mapAccumT, runAccumT
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT
+from prelude.Control.Monad.Trans.Identity import IdentityT, runIdentityT
+from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT
+from prelude.Control.Monad.Trans.RWS import RWST, runRWST
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Control.Monad.Trans.State import StateT, runStateT
+from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT
+
+_LEVEL = Level(2, "t")
+
+
+def tmap(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    tmap :: FunctorT b => (forall a. f a -> g a) -> b f x -> b g x
+    """
+    (
+        method(x, "__hoist__")(func)
+        if x `defines` "__hoist__" and not x `defines` "__tmap__"
+        else mapped(_LEVEL, func, x)
+    )
+
+
+def ttraverse(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    ttraverse :: (TraversableT b, Applicative e) => (forall a. f a -> e (g a)) -> b f x -> e (b g x)
+    """
+    traversed(_LEVEL, func, x)
+
+
+def tfor(x: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    tfor :: (TraversableT b, Applicative e) => b f x -> (forall a. f a -> e (g a)) -> e (b g x)
+    """
+    ttraverse(func, x)
+
+
+def ttraverse_(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    ttraverse_ :: (TraversableT b, Applicative e) => (forall a. f a -> e c) -> b f x -> e ()
+    """
+    ttraverse(func, x) |> fmap$(const(()))
+
+
+def tfor_(x: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    tfor_ :: (TraversableT b, Applicative e) => b f x -> (forall a. f a -> e c) -> e ()
+    """
+    ttraverse_(func, x)
+
+
+def tfoldMap(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    tfoldMap :: (TraversableT b, Monoid m) => (forall a. f a -> m) -> b f x -> m
+    """
+    total.getConst where:
+        total = ttraverse(func ..> Const, x) `asTypeOf` Const(mempty)
+
+
+def tsequence(x: T.Any) -> T.Any =
+    """
+    tsequence :: (Applicative e, TraversableT b) => b (Compose e f) x -> e (b f x)
+    """
+    ttraverse(.getCompose, x)
+
+
+def tsequence_(x: T.Any) -> T.Any =
+    """
+    tsequence' :: (Applicative e, TraversableT b) => b e x -> e (b Identity x)
+    """
+    ttraverse(fmap$(Identity), x)
+
+
+def tdistribute(tp: T.Any, xs: T.Any) -> T.Any =
+    """
+    tdistribute :: (DistributiveT b, Functor f) => f (b g x) -> b (Compose f g) x
+    -- of records of type tp
+    """
+    distributed(_LEVEL, tp, xs)
+
+
+def tdistribute_(tp: T.Any, xs: T.Any) -> T.Any =
+    """
+    tdistribute' :: (DistributiveT b, Functor f) => f (b Identity x) -> b f x
+    """
+    tcotraverse(tp, fmap$(runIdentity), xs)
+
+
+def tcotraverse(tp: T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    tcotraverse :: (DistributiveT b, Functor f) => (forall a. f (g a) -> f a) -> f (b g x) -> b f x
+    """
+    tdistribute(tp, xs) |> tmap$(.getCompose ..> func)
+
+
+def tdecompose(tp: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    tdecompose :: DistributiveT b => (a -> b Identity x) -> b ((->) a) x
+    -- a function that makes a record as a record of functions
+    """
+    tdistribute_(tp, func)
+
+
+def trecompose(funcs: T.Any) -> T.Any -> T.Any =
+    """
+    trecompose :: FunctorT b => b ((->) a) x -> a -> b Identity x
+    """
+    x => tmap(func => Identity(func(x)), funcs)
+
+
+def tpure(tp: T.Any, x: T.Any) -> T.Any =
+    """
+    tpure :: ApplicativeT b => (forall a. f a) -> b f x
+    -- a record of type tp, each of whose fields wears the same: tpure(Person, nothing)
+    """
+    made(_LEVEL, tp, const(x))
+
+
+def tprod(x: T.Any, y: T.Any) -> T.Any =
+    """
+    tprod :: ApplicativeT b => b f x -> b g x -> b (f `Product` g) x
+    -- fields that don't wear anything are mappended
+    """
+    produced(_LEVEL, x, y)
+
+
+#: tzip :: ApplicativeT b => b f x -> b g x -> b (f `Product` g) x
+tzip = tprod
+
+
+def tunzip(x: T.Any) -> (T.Any; T.Any) =
+    """
+    tunzip :: ApplicativeT b => b (f `Product` g) x -> (b f x, b g x)
+    """
+    (tmap(.left, x), tmap(.right, x))
+
+
+def tzipWith(func: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any =
+    """
+    tzipWith :: ApplicativeT b => (forall a. f a -> g a -> h a) -> b f x -> b g x -> b h x
+    """
+    tprod(x, y) |> tmap$(both => func(both.left, both.right))
+
+
+def tzipWith3(
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    y: T.Any,
+    z: T.Any,
+) -> T.Any =
+    """
+    tzipWith3 :: ApplicativeT b => (forall a. f a -> g a -> h a -> i a) -> b f x -> b g x -> b h x -> b i x
+    """
+    tzipWith((both, c) => func(both.left, both.right, c), tprod(x, y), z)
+
+
+def tzipWith4(
+    func: (T.Any, T.Any, T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    y: T.Any,
+    z: T.Any,
+    w: T.Any,
+) -> T.Any =
+    """
+    tzipWith4 :: ApplicativeT b => (forall a. f a -> g a -> h a -> i a -> j a) -> b f x -> ... -> b j x
+    """
+    tzipWith3((both, c, d) => func(both.left, both.right, c, d), tprod(x, y), z, w)
+
+
+def taddDicts(x: T.Any) -> T.Any =
+    """
+    taddDicts :: (ConstraintsT b, AllT c b) => b f x -> b (Dict c `Product` f) x
+    -- with the type of each field: Pair(Dict(int), x) for a Wear[F, int]
+    """
+    with_types(_LEVEL, x)
+
+
+def tmapC(func: (T.Any, T.Any) -> T.Any, x: T.Any) -> T.Any =
+    """
+    tmapC :: (AllT c b, ConstraintsT b) => (forall a. c a => f a -> g a) -> b f x -> b g x
+    -- func is given a field's type, then what it wears
+    """
+    taddDicts(x) |> tmap$(_typed(func))
+
+
+def ttraverseC(func: (T.Any, T.Any) -> T.Any, x: T.Any) -> T.Any =
+    """
+    ttraverseC :: (TraversableT b, ConstraintsT b, AllT c b, Applicative e) => (forall a. c a => f a -> e (g a)) -> b f x -> e (b g x)
+    """
+    taddDicts(x) |> ttraverse$(_typed(func))
+
+
+def tforC(x: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    tforC :: (TraversableT b, ConstraintsT b, AllT c b, Applicative e) => b f x -> (forall a. c a => f a -> e (g a)) -> e (b g x)
+    """
+    ttraverseC(func, x)
+
+
+def _typed(func: (T.Any, T.Any) -> T.Any) -> T.Any -> T.Any =
+    both => func(both.left.typ, both.right)
+
+
+# MonadT:
+
+
+def tlift(tp: T.Any, x: T.Any) -> T.Any =
+    """
+    tlift :: MonadT t => f a -> t f a
+    -- into the transformer tp: tlift(ReaderT, m)
+    """
+    method(tp, "__tlift__")(x) if tp `defines` "__tlift__" else noInstance("MonadT", tp)
+
+
+def tjoin(x: T.Any) -> T.Any =
+    """
+    tjoin :: MonadT t => t (t f) a -> t f a
+    """
+    method(x, "__tjoin__")() if x `defines` "__tjoin__" else noInstance("MonadT", x)
+
+
+def tembed(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    tembed :: MonadT t => (forall x. f x -> t g x) -> t f a -> t g a
+    """
+    tjoin(tmap(func, x))
+
+
+# Instances:
+
+
+@instance(Compose)
+class _ComposeT(Compose):
+    def __tmap__(self, func: T.Any) -> T.Any = Compose(fmap(func, self.getCompose))
+
+    def __ttraverse__(self, func: T.Any) -> T.Any =
+        traverse(func, self.getCompose) |> fmap$(Compose)
+
+    @staticmethod
+    def __tpure__(func: T.Any) -> T.Any = Compose(pure(func(T.Any)))
+
+    def __tprod__(self, other: T.Any) -> T.Any = Compose(
+        liftA2(Pair, self.getCompose, other.getCompose)
+    )
+
+    @staticmethod
+    def __tdistribute__(xs: T.Any) -> T.Any =
+        Compose(
+            distribute(fmap(.getCompose, xs)) |> fmap$(Compose)
+        )
+
+    @staticmethod
+    def __tlift__(x: T.Any) -> T.Any = Compose(pure(x))
+
+    def __tjoin__(self) -> T.Any = Compose(bind(self.getCompose, .getCompose))
+
+
+@instance(Pair)
+class _PairT(Pair):
+    def __tmap__(self, func: T.Any) -> T.Any = Pair(self.left, func(self.right))
+
+    def __ttraverse__(self, func: T.Any) -> T.Any =
+        func(self.right) |> fmap$(Pair$(self.left))
+
+    @staticmethod
+    def __tpure__(func: T.Any) -> T.Any = Pair(empty, func(T.Any))
+
+    def __tprod__(self, other: T.Any) -> T.Any = Pair(
+        alt(self.left, other.left), Pair(self.right, other.right)
+    )
+
+    @staticmethod
+    def __tlift__(x: T.Any) -> T.Any = Pair(empty, x)
+
+    def __tjoin__(self) -> T.Any = Pair(
+        alt(self.left, self.right.left), self.right.right
+    )
+
+
+@instance(InL)
+class _InLT:
+    x: T.Any
+
+    def __tmap__(self, func: T.Any) -> T.Any = self
+
+    def __ttraverse__(self, func: T.Any) -> T.Any = pure(self)
+
+    case def __tprod__:
+        type(self, other: T.Any) -> T.Any
+        case(self, InL(x)) = InL(alt(self.x, x))
+        case(self, _) = self
+
+    def __tjoin__(self) -> T.Any = self
+
+
+@instance(InR)
+class _InRT:
+    x: T.Any
+
+    def __tmap__(self, func: T.Any) -> T.Any = InR(func(self.x))
+
+    def __ttraverse__(self, func: T.Any) -> T.Any = func(self.x) |> fmap$(InR)
+
+    case def __tprod__:
+        type(self, other: T.Any) -> T.Any
+        case(self, InR(x)) = InR(Pair(self.x, x))
+        case(_, other) = other
+
+    def __tjoin__(self) -> T.Any = self.x
+
+
+@instance(Sum)
+class _SumT:
+    @staticmethod
+    def __tpure__(func: T.Any) -> T.Any = InR(func(T.Any))
+
+    @staticmethod
+    def __tlift__(x: T.Any) -> T.Any = InR(x)
+
+
+@instance(Pure)
+class _PureT:
+    def __tmap__(self, func: T.Any) -> T.Any = self
+
+    def __ttraverse__(self, func: T.Any) -> T.Any = pure(self)
+
+    def __tjoin__(self) -> T.Any = self
+
+
+@instance(Other)
+class _OtherT:
+    fx: T.Any
+
+    def __tmap__(self, func: T.Any) -> T.Any = Other(func(self.fx))
+
+    def __ttraverse__(self, func: T.Any) -> T.Any = func(self.fx) |> fmap$(Other)
+
+    def __tjoin__(self) -> T.Any = self.fx
+
+
+@instance(Lift)
+class _LiftT:
+    @staticmethod
+    def __tlift__(x: T.Any) -> T.Any = Other(x)
+
+
+@instance(Backwards, Reverse)
+class _WrapperT:
+    def __tmap__(self, func: T.Any) -> T.Any = type(self)(func(_inside(self)))  # type: ignore
+
+    def __ttraverse__(self, func: T.Any) -> T.Any =
+        func(_inside(self)) |> fmap$(type(self))
+
+    @classmethod
+    def __tdistribute__(cls, xs: T.Any) -> T.Any = _of(cls, Compose(fmap(_inside, xs)))
+
+    @classmethod
+    def __tlift__(cls, x: T.Any) -> T.Any = _of(cls, x)
+
+    def __tjoin__(self) -> T.Any = _inside(self)
+
+
+def _inside(x: T.Any) -> T.Any = x.unwrap()
+
+
+def _of(tp: T.Any, x: T.Any) -> T.Any = tp(x)
+
+
+@instance(Reverse)
+class _ReverseT(Reverse):
+    @staticmethod
+    def __tpure__(func: T.Any) -> T.Any = Reverse(func(T.Any))
+
+    def __tprod__(self, other: T.Any) -> T.Any = Reverse(
+        Pair(self.getReverse, other.getReverse)
+    )
+
+
+@instance(IdentityT)
+class _IdentityTT:
+    def __ttraverse__(self, func: T.Any) -> T.Any =
+        func(runIdentityT(self)) |> fmap$(IdentityT)
+
+    @staticmethod
+    def __tdistribute__(xs: T.Any) -> T.Any = IdentityT(Compose(fmap(runIdentityT, xs)))
+
+    @staticmethod
+    def __tlift__(x: T.Any) -> T.Any = IdentityT(x)
+
+    def __tjoin__(self) -> T.Any = runIdentityT(self)
+
+
+@instance(MaybeT)
+class _MaybeTT:
+    def __ttraverse__(self, func: T.Any) -> T.Any =
+        func(runMaybeT(self)) |> fmap$(MaybeT)
+
+    @staticmethod
+    def __tdistribute__(xs: T.Any) -> T.Any = MaybeT(Compose(fmap(runMaybeT, xs)))
+
+
+@instance(ExceptT)
+class _ExceptTT:
+    def __ttraverse__(self, func: T.Any) -> T.Any =
+        func(runExceptT(self)) |> fmap$(ExceptT)
+
+    @staticmethod
+    def __tdistribute__(xs: T.Any) -> T.Any = ExceptT(Compose(fmap(runExceptT, xs)))
+
+
+@instance(WriterT)
+class _WriterTT:
+    def __ttraverse__(self, func: T.Any) -> T.Any =
+        func(runWriterT(self)) |> fmap$(WriterT)
+
+    @staticmethod
+    def __tdistribute__(xs: T.Any) -> T.Any = WriterT(Compose(fmap(runWriterT, xs)))
+
+
+@instance(ReaderT)
+class _ReaderTT:
+    @staticmethod
+    def __tdistribute__(xs: T.Any) -> T.Any = ReaderT(
+        env => Compose(fmap(runReaderT$(?, env), xs))
+    )
+
+    @staticmethod
+    def __tlift__(x: T.Any) -> T.Any = ReaderT(const(x))
+
+    def __tjoin__(self) -> T.Any = ReaderT(env => runReaderT(runReaderT(self, env), env))
+
+
+@instance(StateT)
+class _StateTT:
+    @staticmethod
+    def __tdistribute__(xs: T.Any) -> T.Any = StateT(
+        s => Compose(fmap(runStateT$(?, s), xs))
+    )
+
+
+@instance(AccumT)
+class _AccumTT:
+    def __tmap__(self, func: T.Any) -> T.Any = mapAccumT(func, self)
+
+    @staticmethod
+    def __tdistribute__(xs: T.Any) -> T.Any = AccumT(
+        w => Compose(fmap(runAccumT$(?, w), xs))
+    )
+
+
+@instance(RWST)
+class _RWSTT:
+    @staticmethod
+    def __tdistribute__(xs: T.Any) -> T.Any = RWST(
+        (r, s) => Compose(fmap(runRWST$(?, r, s), xs))
+    )
+
+
+__all__ = [
+    "tmap",
+    "ttraverse",
+    "tfor",
+    "ttraverse_",
+    "tfor_",
+    "tfoldMap",
+    "tsequence",
+    "tsequence_",
+    "tdistribute",
+    "tdistribute_",
+    "tcotraverse",
+    "tdecompose",
+    "trecompose",
+    "tpure",
+    "tprod",
+    "tzip",
+    "tunzip",
+    "tzipWith",
+    "tzipWith3",
+    "tzipWith4",
+    "taddDicts",
+    "tmapC",
+    "ttraverseC",
+    "tforC",
+    "tlift",
+    "tjoin",
+    "tembed",
+]

@@ -126,6 +126,13 @@ def test_html_labels() -> None:
     assert _holds(html_label, _round_trips$(HTML.Label))
 
 
+def test_labels_like_records() -> None:
+    # (dot reads these in the same way, for a node whose shape is a record)
+    port = A.Label(V.RecordLabel([V.PortName(PN("oc"))]))
+    assert parseIt_(A.Attribute, 'label=" <oc>"') == port
+    assert parseIt_(A.Attribute, 'label="oc"') == A.Label(V.StrLabel("oc"))
+
+
 # Graphs:
 
 

@@ -1,0 +1,265 @@
+"""
+Barbies (the barbies package): records that can change what they wear, as
+functors from functors. Data.Functor.Barbie has the functions of records with
+one functor, Data.Functor.Transformer those of monad transformers and the
+like, and Barbies.Bi those of records with two; this module has them all.
+
+    data Person[F](name: Wear[F, str], age: Wear[F, int])
+
+    btraverse(ident, Person(getLine, readLn))    # do each field's action
+    bzipWith((x, y) => x `alt` y, given, saved)  # what's given, or else saved
+
+A Person[Maybe] is also a type to Aeson, Read, QuickCheck, and everything else
+that works from types: its age is a Maybe[int].
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, mappend, pure
+from prelude.base.newtype import Wrapper
+from prelude.base.types import either
+from prelude.Barbies.Bi import (
+    btmap,
+    btmap1,
+    bttraverse,
+    bttraverse1,
+    btfor1,
+    bttraverse_,
+    btfoldMap,
+    btpure,
+    btpure1,
+    btprod,
+    Flip,
+)
+from prelude.Data.Bifunctor import first
+from prelude.Data.Bitraversable import bitraverse
+from prelude.Data.Functor.Barbie import (
+    Wear,
+    bmap,
+    btraverse,
+    bfor,
+    btraverse_,
+    bfor_,
+    bfoldMap,
+    bsequence,
+    bsequence_,
+    bdistribute,
+    bdistribute_,
+    bcotraverse,
+    bdecompose,
+    brecompose,
+    bpure,
+    bprod,
+    bzip,
+    bunzip,
+    bzipWith,
+    bzipWith3,
+    bzipWith4,
+    baddDicts,
+    bmapC,
+    btraverseC,
+    bforC,
+    bdicts,
+    bpureC,
+    bmempty,
+    bfoldMapC,
+    bzipWithC,
+    bzipWith3C,
+    bzipWith4C,
+)
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Transformer import (
+    tmap,
+    ttraverse,
+    tfor,
+    ttraverse_,
+    tfor_,
+    tfoldMap,
+    tsequence,
+    tsequence_,
+    tdistribute,
+    tdistribute_,
+    tcotraverse,
+    tdecompose,
+    trecompose,
+    tpure,
+    tprod,
+    tzip,
+    tunzip,
+    tzipWith,
+    tzipWith3,
+    tzipWith4,
+    taddDicts,
+    tmapC,
+    ttraverseC,
+    tforC,
+    tlift,
+    tjoin,
+    tembed,
+)
+from prelude.Data.Void import Void
+
+
+data Container(getContainer: T.Any) from Wrapper:
+    """
+    newtype Container b a = Container {getContainer :: b (Const a)}
+    -- a record whose fields all have the same type, as a Functor (and a
+    --  Foldable, a Traversable, and an Applicative)
+    """
+
+    def __fmap__(self, func: T.Any) -> Container = Container(
+        bmap(first$(func), self.getContainer)
+    )
+
+    def __toList__(self) -> T.Any[] = (
+        bfoldMap((x => [x.getConst]), self.getContainer) or []
+    )
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        btraverse(bitraverse$(func, pure), self.getContainer) |> fmap$(Container)
+
+    def __pure__(self, x: T.Any) -> Container = Container(
+        bpure(type(self.getContainer), Const(x))
+    )
+
+    def __ap__(self, other: Container) -> Container = Container(
+        bzipWith(
+            (f, x) => Const(f.getConst(x.getConst)),
+            self.getContainer,
+            other.getContainer,
+        )
+    )
+
+
+data ErrorContainer(getErrorContainer: T.Any) from Wrapper:
+    """
+    newtype ErrorContainer b e = ErrorContainer {getErrorContainer :: b (Either e)}
+    -- a record whose fields wear Eithers, as a Functor of its errors
+    """
+
+    def __fmap__(self, func: T.Any) -> ErrorContainer = ErrorContainer(
+        bmap(first$(func), self.getErrorContainer)
+    )
+
+    def __toList__(self) -> T.Any[] =
+        bfoldMap(either$(e => [e], const([])), self.getErrorContainer) or []
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        btraverse(
+            bitraverse$(func, pure), self.getErrorContainer
+        ) |> fmap$(ErrorContainer)
+
+
+data Barbie(getBarbie: T.Any) from Wrapper:
+    """
+    newtype Barbie b f = Barbie {getBarbie :: b f}
+    -- a record as a Monoid, each of whose fields is mappended to the other's
+    """
+
+    def __mappend__(self, other: Barbie) -> Barbie = Barbie(
+        bzipWith(mappend, self.getBarbie, other.getBarbie)
+    )
+
+    def __mempty__(self) -> Barbie = Barbie(bmempty(type(self.getBarbie)))
+
+    def __bmap__(self, func: T.Any) -> Barbie = Barbie(bmap(func, self.getBarbie))
+
+    def __btraverse__(self, func: T.Any) -> T.Any =
+        btraverse(func, self.getBarbie) |> fmap$(Barbie)
+
+    def __bprod__(self, other: Barbie) -> Barbie = Barbie(
+        bprod(self.getBarbie, other.getBarbie)
+    )
+
+    def __baddDicts__(self) -> Barbie = Barbie(baddDicts(self.getBarbie))
+
+
+data Unit[F]():
+    """
+    data Unit f = Unit
+    -- a record with no fields
+    """
+
+    def __mappend__(self, other: Unit[T.Any]) -> Unit[T.Any] = self
+
+    @staticmethod
+    def __mempty__() -> Unit[T.Any] = Unit()
+
+
+__all__ = [
+    "Wear",
+    "bmap",
+    "btraverse",
+    "bfor",
+    "btraverse_",
+    "bfor_",
+    "bfoldMap",
+    "bsequence",
+    "bsequence_",
+    "bdistribute",
+    "bdistribute_",
+    "bcotraverse",
+    "bdecompose",
+    "brecompose",
+    "bpure",
+    "bprod",
+    "bzip",
+    "bunzip",
+    "bzipWith",
+    "bzipWith3",
+    "bzipWith4",
+    "baddDicts",
+    "bmapC",
+    "btraverseC",
+    "bforC",
+    "bdicts",
+    "bpureC",
+    "bmempty",
+    "bfoldMapC",
+    "bzipWithC",
+    "bzipWith3C",
+    "bzipWith4C",
+    "tmap",
+    "ttraverse",
+    "tfor",
+    "ttraverse_",
+    "tfor_",
+    "tfoldMap",
+    "tsequence",
+    "tsequence_",
+    "tdistribute",
+    "tdistribute_",
+    "tcotraverse",
+    "tdecompose",
+    "trecompose",
+    "tpure",
+    "tprod",
+    "tzip",
+    "tunzip",
+    "tzipWith",
+    "tzipWith3",
+    "tzipWith4",
+    "taddDicts",
+    "tmapC",
+    "ttraverseC",
+    "tforC",
+    "tlift",
+    "tjoin",
+    "tembed",
+    "btmap",
+    "btmap1",
+    "bttraverse",
+    "bttraverse1",
+    "btfor1",
+    "bttraverse_",
+    "btfoldMap",
+    "btpure",
+    "btpure1",
+    "btprod",
+    "Flip",
+    "Container",
+    "ErrorContainer",
+    "Barbie",
+    "Unit",
+    "Void",
+]

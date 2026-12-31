@@ -1,0 +1,20 @@
+"""
+Barbies.Constraints: the types of a record's fields as values, which take the
+place of Haskell's instance dictionaries. A Dict(int) says that a field is an
+int, and so which instance of any type class it has.
+"""
+
+import typing as T
+
+from prelude.base.wearing import Dict
+
+
+def requiringDict(func: T.Any -> T.Any, typed: Dict) -> T.Any =
+    """
+    requiringDict :: (c a => r) -> Dict c a -> r
+    -- gives func the type
+    """
+    func(typed.typ)
+
+
+__all__ = ["Dict", "requiringDict"]

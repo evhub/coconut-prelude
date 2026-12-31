@@ -1,0 +1,151 @@
+"""
+Barbies.Bi: records with two functors, which can both be changed at once.
+
+    data Offer[F, G](price: Wear[F, float], notes: Wear[G, str])
+
+    btmap(maybeToList, listToMaybe, Offer(Just(9.5), ["red"]))
+        == Offer([9.5], Just("red"))
+
+A record that's inside of what its own fields wear needs both to be the same,
+which the functions that end in 1 are for:
+
+    data Family[F1, F](children: Wear[F1, Person[F]])
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, mappend
+from prelude.base.newtype import Wrapper
+from prelude.Data.Functor.Barbie import (
+    baddDicts, bfoldMap, bmap, bprod, bpure, btraverse
+)
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Product import Pair
+from prelude.Data.Functor.Transformer import (
+    taddDicts, tfoldMap, tmap, tprod, ttraverse
+)
+
+
+def btmap(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    btmap :: (FunctorB (b f), FunctorT b) => (forall a. f a -> f' a) -> (forall a. g a -> g' a) -> b f g -> b f' g'
+    """
+    tmap(f, bmap(g, x))
+
+
+def btmap1(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    btmap1 :: (FunctorB (b f), FunctorT b) => (forall a. f a -> g a) -> b f f -> b g g
+    """
+    btmap(func, func, x)
+
+
+def bttraverse(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bttraverse :: (TraversableB (b f), TraversableT b, Monad t) => (forall a. f a -> t (f' a)) -> (forall a. g a -> t (g' a)) -> b f g -> t (b f' g')
+    -- the second functor's effects come first
+    """
+    btraverse(g, x) `bind` ttraverse$(f)
+
+
+def bttraverse1(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bttraverse1 :: (TraversableB (b f), TraversableT b, Monad t) => (forall a. f a -> t (g a)) -> b f f -> t (b g g)
+    """
+    bttraverse(func, func, x)
+
+
+def btfor1(x: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    btfor1 :: (TraversableB (b f), TraversableT b, Monad t) => b f f -> (forall a. f a -> t (g a)) -> t (b g g)
+    """
+    bttraverse1(func, x)
+
+
+def bttraverse_(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bttraverse_ :: (TraversableB (b f), TraversableT b, Monad e) => (forall a. f a -> e c) -> (forall a. g a -> e d) -> b f g -> e ()
+    """
+    bttraverse(f ..> neuter, g ..> neuter, x) |> fmap$(const(())) where:
+        neuter = fmap$(const(Const(())))
+
+
+def btfoldMap(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    btfoldMap :: (TraversableB (b f), TraversableT b, Monoid m) => (forall a. f a -> m) -> (forall a. g a -> m) -> b f g -> m
+    """
+    bfoldMap(g, x) `mappend` tfoldMap(f, x)
+
+
+def btpure(tp: T.Any, x: T.Any, y: T.Any) -> T.Any =
+    """
+    btpure :: (ApplicativeB (b Unit), FunctorT b) => (forall a. f a) -> (forall a. g a) -> b f g
+    -- a record of type tp
+    """
+    tmap(const(x), bpure(tp, y))
+
+
+def btpure1(tp: T.Any, x: T.Any) -> T.Any =
+    """
+    btpure1 :: (ApplicativeB (b Unit), FunctorT b) => (forall a. f a) -> b f f
+    """
+    btpure(tp, x, x)
+
+
+def btprod(x: T.Any, y: T.Any) -> T.Any =
+    """
+    btprod :: (ApplicativeB (b (Alt (Product f f'))), FunctorT b, Alternative f, Alternative f') => b f g -> b f' g' -> b (f `Product` f') (g `Product` g')
+    """
+    bprod(tmap(_OneL, x), tmap(_OneR, y)) |> tmap$(.pair)
+
+
+data _OneL(x: T.Any):
+    """What's worn on the left, until it's mappended to what's on the right."""
+
+    def __mappend__(self, other: _OneR) -> _Both = _Both(Pair(self.x, other.x))
+
+
+data _OneR(x: T.Any)
+
+
+data _Both(pair: Pair)
+
+
+data Flip(runFlip: T.Any) from Wrapper:
+    """
+    newtype Flip b l r = Flip {runFlip :: b r l}
+    -- a record with its two functors the other way round
+    """
+
+    def __bmap__(self, func: T.Any) -> Flip = Flip(tmap(func, self.runFlip))
+
+    def __btraverse__(self, func: T.Any) -> T.Any =
+        ttraverse(func, self.runFlip) |> fmap$(Flip)
+
+    def __bprod__(self, other: Flip) -> Flip = Flip(tprod(self.runFlip, other.runFlip))
+
+    def __baddDicts__(self) -> Flip = Flip(taddDicts(self.runFlip))
+
+    def __tmap__(self, func: T.Any) -> Flip = Flip(bmap(func, self.runFlip))
+
+    def __ttraverse__(self, func: T.Any) -> T.Any =
+        btraverse(func, self.runFlip) |> fmap$(Flip)
+
+    def __tprod__(self, other: Flip) -> Flip = Flip(bprod(self.runFlip, other.runFlip))
+
+    def __taddDicts__(self) -> Flip = Flip(baddDicts(self.runFlip))
+
+
+__all__ = [
+    "btmap",
+    "btmap1",
+    "bttraverse",
+    "bttraverse1",
+    "btfor1",
+    "bttraverse_",
+    "btfoldMap",
+    "btpure",
+    "btpure1",
+    "btprod",
+    "Flip",
+]

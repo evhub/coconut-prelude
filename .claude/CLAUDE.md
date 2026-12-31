@@ -76,6 +76,7 @@ prelude-source/
 │   ├── rows.coco            # types from a database's rows and to its parameters, with a Dialect for each of SQLite.Simple and PostgreSQL.Simple (whose Errors and Ok are in ok.coco)
 │   ├── inttree.coco         # persistent maps from ints, for structures that change one entry at a time
 │   ├── fields.coco          # where a type's elements are in its fields, from their annotations: deriving Functor, Foldable, and Traversable, makeFree, and makeBound
+│   ├── wearing.coco         # records whose fields wear a functor (Barbies)
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
 ├── Data/                    # Data.List (package, with NonEmpty, Split, and Extra), Text and ByteString (packages, with builders on base/builder.coco), Binary (+ Get, Put), Time (package), Maybe, Either,
@@ -130,6 +131,7 @@ prelude-source/
 ├── Hedgehog/                # the hedgehog package: Gen and Range (modules, whose types are Gen.Gen and Range.Range), Main, and Internal (Program is the interpreter that generators and properties share; Tree, Property, Runner, Report, State for state machines, Source for where things are)
 ├── Effectful/               # the effectful package: Internal (Eff, a function of an environment from effects to IORefs or Handlers, run by the trampoline; an operation is an Effect subclass's instance, and an action itself), Dispatch (Dynamic, Static), and the standard effects
 ├── Polysemy/                # the polysemy package: Internal (Sem, a program of operations, which each interpreter goes through with `stepping`; an operation is a Union of its effect's key, how many interpreters of that effect it skips, and a Weaving, which runs the actions inside it with the state of the interpreters it has gone past), Final (interpreters into IO, through Strategy), and a module for each effect
+├── Barbies/                 # the barbies package, on base/wearing.coco: Wear (a type family, by way of `util.unalias` and `__family__`), and what each field of a record is, for both Data.Functor.Barbie (its last parameter) and Data.Functor.Transformer (the one before it)
 ├── Toml/                    # the tomland package: Type (TOML, whose `nested` is the form that codecs read; Edsl is separate, since its `table` isn't Codec's), Parser (on Megaparsec; Validate puts the items together), Codec (BiMap, Combinator, Generic; a TomlState writes)
 ├── Dhall/                   # the dhall package: Syntax (Expr, whose subexpressions `_SHAPES` finds; Builtin and Op stand for Haskell's constructor of each), Parser (on Megaparsec), Eval (normalizes by evaluation: values are Exprs too, with functions for binders), TypeCheck, Import (its own cache and checks for remote imports), Binary (on Codec.CBOR), Pretty, Diff, Lint, Freeze, Format, JSON, JSONToDhall, Yaml, and Marshal (Internal's Decoders and Encoders, which `auto` and `inject` make from a type)
 ├── Validation/, Refined/    # an Either that collects errors (validation-selective); values with a predicate, which is a value that has __validate__ (refined)

@@ -1,0 +1,425 @@
+"""Barbies, Data.Functor.Barbie, and Data.Functor.Transformer: records whose fields wear a functor."""
+
+import typing as T
+
+import pytest
+
+from prelude.base.classes import alt, ap, bind, \fmap, mappend, mempty, pure
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.foldable import sequenceA, toList, traverse
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Barbies import *  # NOQA (all of it is tested)
+from prelude.Barbies.Bare import Bare, bcover, bcoverWith, bstrip, bstripFrom
+from prelude.Barbies.Constraints import Dict, requiringDict
+from prelude.Control.Applicative.Backwards import Backwards
+from prelude.Control.Applicative.Lift import Other, Pure
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT
+from prelude.Control.Monad.Trans.Identity import IdentityT, runIdentityT
+from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Control.Monad.Trans.State import StateT, runStateT
+from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT
+from prelude.Data.Aeson import decode
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.Product import Pair
+from prelude.Data.Functor.Reverse import Reverse
+from prelude.Data.Functor.Sum import InL, InR, Sum
+from prelude.Data.Maybe import fromJust, fromMaybe, listToMaybe, maybeToList
+from prelude.Data.Proxy import Proxy
+from prelude.tests.helpers import raised
+from prelude.Text.Read import readMaybe
+from prelude.util import unalias
+
+
+@deriving(Ord, Read)
+data Person[F](name: Wear[F, str], age: Wear[F, int])
+
+
+data Address[F](street: Wear[F, str], number: Wear[F, int])
+
+
+data Company[F](  # every kind of field
+    title: Wear[F, str],
+    seat: Address[F],
+    others: Address[F][],
+    owner: Maybe[Person[F]],
+    tags: str[],
+)
+
+
+union Contact[F]:
+    data ByPhone(number: Wear[F, int])
+    data ByMail(address: Address[F])
+    data Neither()
+
+
+data Named[A, F](what: Wear[F, A], inside: Tagged[A, F])
+
+
+data Tagged[A, F](tag: Wear[F, A], extra: Wear[F, A[]])
+
+
+data Offer[F, G](
+    price: Wear[F, int],
+    notes: Wear[G, str],
+    seller: Person[G],
+    tags: str[],
+)
+
+
+data Terms[F, G](cost: Wear[F, int], words: Wear[G, str], tags: str[])
+
+
+data Family[F1, F](children: Wear[F1, Person[F][]])
+
+
+ada: Person[Maybe] = Person(Just("Ada"), Just(36))
+nobody: Person[Maybe] = Person(nothing, nothing)
+acme: Company[Maybe] = Company(
+    Just("Acme"),
+    Address(Just("Main"), nothing),
+    [Address(nothing, Just(2)), Address(Just("Side"), Just(3))],
+    Just(ada),
+    ["big"],
+)
+offer: Offer[Maybe, list] = Offer(Just(9), ["red"], Person(["Bo"], [1, 2]), ["t"])
+terms: Terms[Maybe, list] = Terms(Just(9), ["red"], ["t"])
+
+
+def test_bmap() -> None:
+    assert bmap(maybeToList, ada) == Person(["Ada"], [36])
+    assert bmap(maybeToList, acme) == Company(
+        ["Acme"],
+        Address(["Main"], []),
+        [Address([], [2]), Address(["Side"], [3])],
+        Just(Person(["Ada"], [36])),
+        ["big"],
+    )
+    assert bmap(maybeToList, ByPhone(Just(5))) == ByPhone([5])
+    assert bmap(maybeToList, ByMail(acme.seat)) == ByMail(Address(["Main"], []))
+    assert bmap(maybeToList, Neither()) == Neither()
+    assert bmap(maybeToList, Named(Just(1), Tagged(nothing, Just([2])))) == Named(
+        [1], Tagged([], [[2]])
+    )
+
+
+@pytest.mark.parametrize(
+    "x",
+    [
+        ada,
+        nobody,
+        acme,
+        ByPhone(Just(1)),
+        Pair(ada, acme),
+        InR(ada),
+        Compose([ada, nobody]),
+    ],
+)
+def test_functor_laws(x: T.Any) -> None:
+    assert bmap(ident, x) == x
+    assert bmap(listToMaybe, bmap(maybeToList, x)) == x
+    assert btraverse(Identity, x) == Identity(x)
+    assert btraverse((y => [y, y]), x) |> list |> .[0] == x
+
+
+def test_btraverse() -> None:
+    assert btraverse(fmap$(Identity), ada) == Just(Person(Identity("Ada"), Identity(36)))
+    assert btraverse(fmap$(Identity), acme) == nothing
+    assert bsequence_(ada) == Just(bcover(Person("Ada", 36)))
+    assert bfor(Person([1, 2], [3]), fmap$(Just)) == [
+        Person(Just(1), Just(3)), Person(Just(2), Just(3))
+    ]
+    assert bsequence(Person(Compose(Just([1])), Compose(Just([2])))) == Just(
+        Person([1], [2])
+    )
+    assert btraverse_(ident, ada) == Just(())
+    assert bfor_(nobody, ident) == nothing
+    assert btraverse(Just, Neither()) `alt` nothing == Just(Neither())
+
+
+def test_btraverse_in_order() -> None:
+    seen: T.List[str] = []
+
+    def said(what: str) -> IO[str] = IO(() => (seen.append(what), what)[1])  # NOQA (to see the order)
+
+    people = unIO(btraverse(said, Person("a", "b")))
+    assert people == Person("a", "b")
+    assert seen == ["a", "b"]
+
+
+def test_bfoldMap() -> None:
+    assert bfoldMap(maybeToList, acme) == ["Acme", "Main", 2, "Side", 3, "Ada", 36]
+    assert bfoldMap(maybeToList, Neither()) == mempty
+
+
+def test_applicative() -> None:
+    assert bpure(Person, nothing) == nobody
+    assert bprod(ada, nobody) == Person(
+        Pair(Just("Ada"), nothing), Pair(Just(36), nothing)
+    )
+    assert bunzip(bzip(ada, nobody)) == (ada, nobody)
+    assert bzipWith(alt, Person(nothing, Just(1)), ada) == Person(Just("Ada"), Just(1))
+    assert bzipWith3((x, y, z) => [x, y, z], ada, ada, nobody).age == [
+        Just(36),
+        Just(36),
+        nothing,
+    ]
+    assert bzipWith4((*xs) => list(xs), Person(1, 2), Person(3, 4), Person(5, 6), Person(7, 8)) == Person(
+        [1, 3, 5, 7], [2, 4, 6, 8]
+    )
+    both = bzipWith(alt, acme, acme)
+    assert both.tags == ["big", "big"]
+    assert len(both.others) == 4  # (as lists' liftA2 does)
+    assert bpure(Address, []) == Address([], [])
+
+
+def test_constraints() -> None:
+    assert bdicts(Person) == Person(Dict(str), Dict(int))
+    assert (
+        bmapC((tp, x) => x `bind` (readMaybe$(?, tp)), Person(Just('"Ada"'), Just("36")))
+        == ada
+    )
+    assert bpureC(Person, tp => Identity(tp())) == Person(Identity(""), Identity(0))
+    assert bpureC(Named[int, Maybe], ident) == Named(
+        int, Tagged(int, unalias(type int[]))
+    )
+    assert bmempty(Person).name == mempty
+    assert bfoldMapC((tp, x) => [tp.__name__], acme) == ["str", *["str", "int"] * 4]
+    assert btraverseC((tp, x) => readMaybe(x, tp) |> fmap$(Identity), Person('"A"', "1")) == Just(
+        Person(Identity("A"), Identity(1))
+    )
+    assert bforC(Person('"A"', "x"), (tp, x) => readMaybe(x, tp)) == nothing
+    assert bzipWithC((tp, x, y) => (tp, x, y), Person(1, 2), Person(3, 4)) == Person(
+        (str, 1, 3), (int, 2, 4)
+    )
+    assert (
+        bzipWith3C((tp, *xs) => (tp, *xs), Person(1, 2), Person(3, 4), Person(5, 6)).age
+        == (int, 2, 4, 6)
+    )
+    assert bzipWith4C((tp, *xs) => (tp, *xs), *(Person(n, n) for n in range(4))).age == (
+        int,
+        0,
+        1,
+        2,
+        3,
+    )
+    assert requiringDict(.__name__, Dict(int)) == "int"
+    assert baddDicts(ada).age == Pair(Dict(int), Just(36))
+
+
+def test_distributive() -> None:
+    rows = [Person(Identity("Ada"), Identity(36)), Person(Identity("Bo"), Identity(7))]
+    assert bdistribute(Person, rows).age == Compose([Identity(36), Identity(7)])
+    assert bdistribute_(Person, rows) == Person(["Ada", "Bo"], [36, 7])
+    assert (
+        bcotraverse(Person, (xs => sum(len(str(x.runIdentity)) for x in xs)), rows)
+        == Person(5, 3)
+    )
+    columns = bdecompose(Address, (n => Address(Identity(str(n)), Identity(n + 1))))
+    assert columns.number(4) == 5
+    assert brecompose(columns)(4) == Address(Identity("4"), Identity(5))
+    assert raised(() => bdistribute(Company, [acme])) `isinstance` TypeError
+
+
+def test_bare() -> None:
+    plain: Person[Bare] = Person("Ada", 36)
+    assert bcover(plain) == Person(Identity("Ada"), Identity(36))
+    assert bstrip(bcover(plain)) == plain
+    assert bstripFrom(fromJust, ada) == plain
+    assert bcoverWith(Just, plain) == ada
+    assert bstripFrom(fromMaybe$("?"), acme).seat == Address("Main", "?")
+
+
+def test_wear_is_a_type() -> None:
+    assert decode(Person[Maybe], '{"name": "Ada", "age": null}') == Just(
+        Person(Just("Ada"), nothing)
+    )
+    assert decode(Person[Bare], '{"name": "Ada", "age": 36}') == Just(Person("Ada", 36))
+    assert decode(Person[list], '{"name": ["Ada"], "age": [1, 2]}') == Just(
+        Person(["Ada"], [1, 2])
+    )
+    assert decode(Person[Bare], '{"name": "Ada", "age": "x"}') == nothing
+    assert decode(Person[Either[str, T.Any]], '{"name": {"Right": "Ada"}, "age": {"Left": "?"}}') == Just(
+        Person(Right("Ada"), Left("?"))
+    )
+    assert readMaybe('Person (Just "Ada") Nothing', Person[Maybe]) == Just(
+        Person(Just("Ada"), nothing)
+    )
+    assert ada < Person(Just("Bo"), nothing)
+
+
+def test_instances() -> None:
+    assert bmap(maybeToList, Pair(ada, nobody)) == Pair(
+        Person(["Ada"], [36]), Person([], [])
+    )
+    assert bmap(maybeToList, InL(ada)) == InL(Person(["Ada"], [36]))
+    assert bmap(maybeToList, Compose([ada])) == Compose([Person(["Ada"], [36])])
+    assert bmap(maybeToList, Const(3)) == Const(3)
+    assert bmap(maybeToList, Proxy()) == Proxy()
+    assert bpure(Const, nothing) == Const(mempty)
+    assert bprod(Const([1]), Const([2])) == Const([1, 2])
+    assert bprod(Pair(ada, ada), Pair(nobody, ada)) == Pair(
+        bprod(ada, nobody), bprod(ada, ada)
+    )
+    assert bfoldMapC((tp, x) => [tp], Pair(ada, Compose([InR(ada)]))) == [
+        str,
+        int,
+        str,
+        int,
+    ]
+    assert bmap(ident, Unit()) == Unit() == bpure(Unit, nothing)
+    assert Unit() `mappend` Unit() == Unit()
+
+
+def test_containers() -> None:
+    sizes = Container(Person(Const(3), Const(2)))
+    assert fmap((.*2), sizes) == Container(Person(Const(6), Const(4)))
+    assert toList(sizes) |> list == [3, 2]
+    assert traverse(Just, sizes) == Just(sizes)
+    assert sequenceA(Container(Person(Const([1, 2]), Const([3])))) |> list |> len == 2
+    assert Container(Person(Const((.+1)), Const(-))) `ap` sizes == Container(
+        Person(Const(4), Const(-2))
+    )
+    errors = ErrorContainer(Person(Left("short"), Right(3)))
+    assert fmap(.upper(), errors) == ErrorContainer(Person(Left("SHORT"), Right(3)))
+    assert toList(errors) |> list == ["short"]
+    assert traverse(e => [e, e + "!"], errors) == [
+        errors, ErrorContainer(Person(Left("short!"), Right(3)))
+    ]
+
+
+def test_barbie_is_a_monoid() -> None:
+    assert Barbie(Person([1], [2])) `mappend` Barbie(Person([3], [])) == Barbie(
+        Person([1, 3], [2])
+    )
+    assert Barbie(Person([1], [2])) `mappend` mempty == Barbie(Person([1], [2]))
+    assert bmap(listToMaybe, Barbie(Person([1], []))) == Barbie(Person(Just(1), nothing))
+
+
+def test_types_without_a_functor() -> None:
+    data Plain(x: int)
+    data Odd[F](pair: (Person[F]; Person[F]))
+    assert raised(() => bmap(ident, Plain(1))) `isinstance` TypeError
+    assert raised(() => bmap(ident, 3)) `isinstance` TypeError
+    assert raised(() => bmap(ident, Odd((ada, ada)))) `isinstance` TypeError
+    assert raised(() => bprod(ByPhone(1), Neither())) `isinstance` TypeError
+
+
+def test_own_methods() -> None:
+    data Two[F](pair: (Person[F]; Person[F])):
+        def __bmap__(self, func: T.Any) -> Two[T.Any] =
+            Two((bmap(func, self.pair[0]), bmap(func, self.pair[1])))
+
+    data Pairs[F](two: Two[F], n: Wear[F, int])
+
+    assert bmap(maybeToList, Pairs(Two((ada, nobody)), Just(1))) == Pairs(
+        Two((Person(["Ada"], [36]), Person([], []))), [1]
+    )
+
+
+# Data.Functor.Transformer:
+
+
+def test_tmap_of_records() -> None:
+    assert tmap(maybeToList, offer) == Offer([9], *offer[1:])
+    assert bmap(listToMaybe, offer) == Offer(
+        Just(9), Just("red"), Person(Just("Bo"), Just(1)), ["t"]
+    )
+    assert ttraverse(fmap$(Identity), offer) == Just(Offer(Identity(9), *offer[1:]))
+    assert tfoldMap(maybeToList, offer) == [9]
+    assert tprod(terms, terms).cost == Pair(Just(9), Just(9))
+    assert tmapC((tp, x) => (tp, x), offer).price == (int, Just(9))
+
+
+def test_bi() -> None:
+    assert btmap(maybeToList, listToMaybe, offer) == Offer(
+        [9], Just("red"), Person(Just("Bo"), Just(1)), ["t"]
+    )
+    family = Family(Just([ada, nobody]))
+    assert btmap1(maybeToList, family) == Family(
+        [[Person(["Ada"], [36]), Person([], [])]]
+    )
+    assert bttraverse(fmap$(Identity), listToMaybe ..> fmap$(Identity), offer) == Just(
+        Offer(Identity(9), Identity("red"), Person(Identity("Bo"), Identity(1)), ["t"])
+    )
+    assert bttraverse1(Just, family) == Just(family) == btfor1(family, Just)
+    assert bttraverse_(ident, listToMaybe, offer) == Just(())
+    assert btfoldMap(maybeToList, ident, offer) == ["red", "Bo", 1, 2, 9]
+    made = btpure(Offer, nothing, [])
+    assert (made.price, made.notes, made.seller) == (nothing, [], Person([], []))
+    assert btpure1(Offer, nothing).seller == nobody
+    both = btprod(terms, terms)
+    assert both.cost == Pair(Just(9), Just(9))
+    assert both.words == Pair(["red"], ["red"])
+    assert both.tags == ["t", "t"]
+
+
+def test_flip() -> None:
+    assert bmap(maybeToList, Flip(offer)) == Flip(tmap(maybeToList, offer))
+    assert tmap(listToMaybe, Flip(offer)) == Flip(bmap(listToMaybe, offer))
+    assert btraverse(Just, Flip(offer)) == Just(Flip(offer))
+    assert bprod(Flip(terms), Flip(terms)) == Flip(tprod(terms, terms))
+    assert baddDicts(Flip(terms)) == Flip(taddDicts(terms))
+
+
+def test_functors_of_functors() -> None:
+    assert tmap(maybeToList, Compose([Just(1), nothing])) == Compose([[1], []])
+    assert tmap(maybeToList, Pair("x", Just(1))) == Pair("x", [1])
+    assert (tmap(maybeToList, InL("x")), tmap(maybeToList, InR(Just(1)))) == (
+        InL("x"),
+        InR([1]),
+    )
+    assert (tmap(maybeToList, Pure(1)), tmap(maybeToList, Other(Just(1)))) == (
+        Pure(1),
+        Other([1]),
+    )
+    assert tmap(maybeToList, Backwards(Just(1))) == Backwards([1])
+    assert ttraverse(fmap$(Just), Reverse([1, 2])) == [
+        Reverse(Just(1)),
+        Reverse(Just(2)),
+    ]
+    assert tprod(Compose([1, 2]), Compose([3])) == Compose([Pair(1, 3), Pair(2, 3)])
+    assert tprod(InR([1]), InR([2])) == InR(Pair([1], [2]))
+    assert tprod(InR([1]), InL([2])) == InL([2])
+    assert tpure(Reverse, [1]) == Reverse([1])
+
+
+def test_tmap_of_transformers() -> None:
+    assert tmap(maybeToList, MaybeT(Just(Just(1)))) |> runMaybeT == [Just(1)]
+    assert tmap(maybeToList, ReaderT(env => Just(env))) |> runReaderT$(?, 3) == [3]
+    assert tmap(maybeToList, StateT(s => Just((s, s + 1)))) |> runStateT$(?, 3) == [
+        (3, 4)
+    ]
+    assert ttraverse((m => [m]), ExceptT(Just(Right(1)))) |> fmap$(runExceptT) == [
+        Just(Right(1))
+    ]
+    assert ttraverse((m => [m]), WriterT(Just((1, "w")))) |> fmap$(runWriterT) == [
+        Just((1, "w"))
+    ]
+
+
+def test_tdistribute() -> None:
+    assert tdistribute(IdentityT, [IdentityT(Just(1)), IdentityT(nothing)]) |> runIdentityT == Compose(
+        [Just(1), nothing]
+    )
+    assert tdistribute(ReaderT, [ReaderT(Just), ReaderT(const(nothing))]) |> runReaderT$(?, 3) == Compose(
+        [Just(3), nothing]
+    )
+
+
+def test_monadT() -> None:
+    assert tlift(Compose, Just(1)) == Compose(pure(Just(1)))
+    assert tjoin(Compose([Compose([1, 2]), Compose([3])])) == Compose([1, 2, 3])
+    assert tjoin(Pair([1], Pair([2], "x"))) == Pair([1, 2], "x")
+    assert tlift(Sum, [1]) == InR([1])
+    assert (tjoin(InR(InL(1))), tjoin(InR(InR(2))), tjoin(InL(3))) == (
+        InL(1),
+        InR(2),
+        InL(3),
+    )
+    assert tembed(xs => InR(maybeToList(xs)), InR(Just(1))) == InR([1])
+    assert tlift(ReaderT, [1]) |> runReaderT$(?, "e") == [1]
+    assert tjoin(ReaderT(e => ReaderT(e2 => [e, e2]))) |> runReaderT$(?, 1) == [1, 1]

@@ -1,0 +1,419 @@
+"""
+Data.Functor.Barbie (the barbies package): records whose fields all wear the
+same functor, which can be changed for another.
+
+    data Person[F](name: Wear[F, str], age: Wear[F, int])
+
+    Person[Maybe]                 # what's been filled in so far
+    Person[Either[str, T.Any]]    # each field, or what's wrong with it
+    Person[list]                  # a table, as its columns
+    Person[Bare]                  # the plain record (see Barbies.Bare)
+
+Wear[F, str] is Haskell's f String. A field can also be another record like
+this (Address[F]), have some in a functor (Address[F][]), or wear nothing,
+and is then left as it is. Nothing needs deriving, since these functions
+look at the annotations, though a type can have methods of its own:
+__bmap__(func), __btraverse__(func), __bprod__(other), __baddDicts__(), and
+the static __bpure__(func), which makes a record of func(field's type), and
+__bdistribute__(xs).
+
+A function that needs a type class of what's in the fields takes each field's
+type first, and is given to the versions with a C, which are where Haskell's
+take a constraint:
+
+    texts = Person(Just("Ada"), Just("36"))    # Person[Maybe], all strs
+    bmapC((tp, text) => text `bind` (readMaybe$(?, tp)), texts)
+
+Functions that make a record from nothing are given its type: bpure(Person,
+nothing).
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, asTypeOf, liftA2, mappend, mempty, pure
+from prelude.base.foldable import traverse
+from prelude.base.instances import instance
+from prelude.base.wearing import (
+    Dict,
+    Level,
+    Wear,
+    distributed,
+    made,
+    mapped,
+    produced,
+    traversed,
+    with_types,
+)
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.Functor.Product import Pair
+from prelude.Data.Functor.Sum import InL, InR
+from prelude.Data.Proxy import Proxy
+
+_LEVEL = Level(1, "b")
+
+
+def bmap(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bmap :: FunctorB b => (forall a. f a -> g a) -> b f -> b g
+    """
+    mapped(_LEVEL, func, x)
+
+
+def btraverse(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    btraverse :: (TraversableB b, Applicative e) => (forall a. f a -> e (g a)) -> b f -> e (b g)
+    """
+    traversed(_LEVEL, func, x)
+
+
+def bfor(x: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    bfor :: (TraversableB b, Applicative e) => b f -> (forall a. f a -> e (g a)) -> e (b g)
+    """
+    btraverse(func, x)
+
+
+def btraverse_(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    btraverse_ :: (TraversableB b, Applicative e) => (forall a. f a -> e c) -> b f -> e ()
+    """
+    btraverse(func, x) |> fmap$(const(()))
+
+
+def bfor_(x: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    bfor_ :: (TraversableB b, Applicative e) => b f -> (forall a. f a -> e c) -> e ()
+    """
+    btraverse_(func, x)
+
+
+def bfoldMap(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bfoldMap :: (TraversableB b, Monoid m) => (forall a. f a -> m) -> b f -> m
+    """
+    total.getConst where:
+        total = btraverse(func ..> Const, x) `asTypeOf` Const(mempty)
+
+
+def bsequence(x: T.Any) -> T.Any =
+    """
+    bsequence :: (Applicative e, TraversableB b) => b (Compose e f) -> e (b f)
+    """
+    btraverse(.getCompose, x)
+
+
+def bsequence_(x: T.Any) -> T.Any =
+    """
+    bsequence' :: (Applicative e, TraversableB b) => b e -> e (b Identity)
+    """
+    btraverse(fmap$(Identity), x)
+
+
+def bdistribute(tp: T.Any, xs: T.Any) -> T.Any =
+    """
+    bdistribute :: (DistributiveB b, Functor f) => f (b g) -> b (Compose f g)
+    -- of records of type tp
+    """
+    distributed(_LEVEL, tp, xs)
+
+
+def bdistribute_(tp: T.Any, xs: T.Any) -> T.Any =
+    """
+    bdistribute' :: (DistributiveB b, Functor f) => f (b Identity) -> b f
+    """
+    bcotraverse(tp, fmap$(runIdentity), xs)
+
+
+def bcotraverse(tp: T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    bcotraverse :: (DistributiveB b, Functor f) => (forall a. f (g a) -> f a) -> f (b g) -> b f
+    """
+    bdistribute(tp, xs) |> bmap$(.getCompose ..> func)
+
+
+def bdecompose(tp: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    bdecompose :: DistributiveB b => (a -> b Identity) -> b ((->) a)
+    -- a function that makes a record as a record of functions
+    """
+    bdistribute_(tp, func)
+
+
+def brecompose(funcs: T.Any) -> T.Any -> T.Any =
+    """
+    brecompose :: FunctorB b => b ((->) a) -> a -> b Identity
+    """
+    x => bmap(func => Identity(func(x)), funcs)
+
+
+def bpure(tp: T.Any, x: T.Any) -> T.Any =
+    """
+    bpure :: ApplicativeB b => (forall a. f a) -> b f
+    -- a record of type tp, each of whose fields wears the same: bpure(Person, nothing)
+    """
+    made(_LEVEL, tp, const(x))
+
+
+def bprod(x: T.Any, y: T.Any) -> T.Any =
+    """
+    bprod :: ApplicativeB b => b f -> b g -> b (f `Product` g)
+    -- fields that don't wear anything are mappended
+    """
+    produced(_LEVEL, x, y)
+
+
+#: bzip :: ApplicativeB b => b f -> b g -> b (f `Product` g)
+bzip = bprod
+
+
+def bunzip(x: T.Any) -> (T.Any; T.Any) =
+    """
+    bunzip :: ApplicativeB b => b (f `Product` g) -> (b f, b g)
+    """
+    (bmap(.left, x), bmap(.right, x))
+
+
+def bzipWith(func: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any =
+    """
+    bzipWith :: ApplicativeB b => (forall a. f a -> g a -> h a) -> b f -> b g -> b h
+    """
+    bprod(x, y) |> bmap$(both => func(both.left, both.right))
+
+
+def bzipWith3(
+    func: (T.Any, T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    y: T.Any,
+    z: T.Any,
+) -> T.Any =
+    """
+    bzipWith3 :: ApplicativeB b => (forall a. f a -> g a -> h a -> i a) -> b f -> b g -> b h -> b i
+    """
+    bzipWith((both, c) => func(both.left, both.right, c), bprod(x, y), z)
+
+
+def bzipWith4(
+    func: (T.Any, T.Any, T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    y: T.Any,
+    z: T.Any,
+    w: T.Any,
+) -> T.Any =
+    """
+    bzipWith4 :: ApplicativeB b => (forall a. f a -> g a -> h a -> i a -> j a) -> b f -> ... -> b j
+    """
+    bzipWith3((both, c, d) => func(both.left, both.right, c, d), bprod(x, y), z, w)
+
+
+def baddDicts(x: T.Any) -> T.Any =
+    """
+    baddDicts :: (ConstraintsB b, AllB c b) => b f -> b (Dict c `Product` f)
+    -- with the type of each field: Pair(Dict(int), x) for a Wear[F, int]
+    """
+    with_types(_LEVEL, x)
+
+
+def bmapC(func: (T.Any, T.Any) -> T.Any, x: T.Any) -> T.Any =
+    """
+    bmapC :: (AllB c b, ConstraintsB b) => (forall a. c a => f a -> g a) -> b f -> b g
+    -- func is given a field's type, then what it wears
+    """
+    baddDicts(x) |> bmap$(_typed(func))
+
+
+def btraverseC(func: (T.Any, T.Any) -> T.Any, x: T.Any) -> T.Any =
+    """
+    btraverseC :: (TraversableB b, ConstraintsB b, AllB c b, Applicative e) => (forall a. c a => f a -> e (g a)) -> b f -> e (b g)
+    """
+    baddDicts(x) |> btraverse$(_typed(func))
+
+
+def bforC(x: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    bforC :: (TraversableB b, ConstraintsB b, AllB c b, Applicative e) => b f -> (forall a. c a => f a -> e (g a)) -> e (b g)
+    """
+    btraverseC(func, x)
+
+
+def _typed(func: (T.Any, T.Any) -> T.Any) -> T.Any -> T.Any =
+    both => func(both.left.typ, both.right)
+
+
+def bdicts(tp: T.Any) -> T.Any =
+    """
+    bdicts :: (ConstraintsB b, ApplicativeB b, AllB c b) => b (Dict c)
+    -- the type of each field
+    """
+    made(_LEVEL, tp, Dict)
+
+
+def bpureC(tp: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    bpureC :: (AllB c b, ConstraintsB b, ApplicativeB b) => (forall a. c a => f a) -> b f
+    -- a record of type tp, whose fields wear what func gives for their types
+    """
+    made(_LEVEL, tp, func)
+
+
+def bmempty(tp: T.Any) -> T.Any =
+    """
+    bmempty :: (AllBF Monoid f b, ConstraintsB b, ApplicativeB b) => b f
+    """
+    bpure(tp, mempty)
+
+
+def bfoldMapC(func: (T.Any, T.Any) -> T.Any, x: T.Any) -> T.Any =
+    """
+    bfoldMapC :: (TraversableB b, ConstraintsB b, AllB c b, Monoid m) => (forall a. c a => f a -> m) -> b f -> m
+    """
+    baddDicts(x) |> bfoldMap$(_typed(func))
+
+
+def bzipWithC(func: (T.Any, T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any =
+    """
+    bzipWithC :: (AllB c b, ConstraintsB b, ApplicativeB b) => (forall a. c a => f a -> g a -> h a) -> b f -> b g -> b h
+    """
+    bzipWith((typed, b) => func(typed.left.typ, typed.right, b), baddDicts(x), y)
+
+
+def bzipWith3C(
+    func: (T.Any, T.Any, T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    y: T.Any,
+    z: T.Any,
+) -> T.Any =
+    """
+    bzipWith3C :: (AllB c b, ConstraintsB b, ApplicativeB b) => (forall a. c a => f a -> g a -> h a -> i a) -> b f -> b g -> b h -> b i
+    """
+    bzipWith3(
+        (typed, b, c) => func(typed.left.typ, typed.right, b, c),
+        baddDicts(x),
+        y,
+        z,
+    )
+
+
+def bzipWith4C(
+    func: (T.Any, T.Any, T.Any, T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    y: T.Any,
+    z: T.Any,
+    w: T.Any,
+) -> T.Any =
+    """
+    bzipWith4C :: (AllB c b, ConstraintsB b, ApplicativeB b) => (forall a. c a => f a -> g a -> h a -> i a -> j a) -> b f -> ... -> b j
+    """
+    bzipWith4(
+        (typed, b, c, d) => func(typed.left.typ, typed.right, b, c, d),
+        baddDicts(x),
+        y,
+        z,
+        w,
+    )
+
+
+# Instances:
+
+
+@instance(Proxy, Const)
+class _Undressed:
+    def __bmap__(self, func: T.Any) -> T.Any = self
+
+    def __btraverse__(self, func: T.Any) -> T.Any = pure(self)
+
+    def __baddDicts__(self) -> T.Any = self
+
+    def __bprod__(self, other: T.Any) -> T.Any = mappend(self, other)
+
+
+@instance(Proxy)
+class _ProxyB:
+    @staticmethod
+    def __bpure__(func: T.Any) -> T.Any = Proxy()
+
+    @staticmethod
+    def __bdistribute__(xs: T.Any) -> T.Any = Proxy()
+
+
+@instance(Const)
+class _ConstB:
+    @staticmethod
+    def __bpure__(func: T.Any) -> T.Any = Const(mempty)
+
+
+@instance(Pair)
+class _PairB(Pair):
+    def __bmap__(self, func: T.Any) -> T.Any = Pair(
+        bmap(func, self.left), bmap(func, self.right)
+    )
+
+    def __btraverse__(self, func: T.Any) -> T.Any =
+        liftA2(Pair, btraverse(func, self.left), btraverse(func, self.right))
+
+    def __baddDicts__(self) -> T.Any = Pair(baddDicts(self.left), baddDicts(self.right))
+
+    def __bprod__(self, other: T.Any) -> T.Any = Pair(
+        bprod(self.left, other.left), bprod(self.right, other.right)
+    )
+
+
+@instance(InL, InR)
+class _SumB:
+    x: T.Any
+
+    def __bmap__(self, func: T.Any) -> T.Any = type(self)(bmap(func, self.x))  # type: ignore
+
+    def __btraverse__(self, func: T.Any) -> T.Any =
+        btraverse(func, self.x) |> fmap$(type(self))
+
+    def __baddDicts__(self) -> T.Any = type(self)(baddDicts(self.x))  # type: ignore
+
+
+@instance(Compose)
+class _ComposeB(Compose):
+    def __bmap__(self, func: T.Any) -> T.Any = Compose(
+        fmap(bmap$(func), self.getCompose)
+    )
+
+    def __btraverse__(self, func: T.Any) -> T.Any =
+        traverse(btraverse$(func), self.getCompose) |> fmap$(Compose)
+
+    def __baddDicts__(self) -> T.Any = Compose(fmap(baddDicts, self.getCompose))
+
+
+__all__ = [
+    "Wear",
+    "bmap",
+    "btraverse",
+    "bfor",
+    "btraverse_",
+    "bfor_",
+    "bfoldMap",
+    "bsequence",
+    "bsequence_",
+    "bdistribute",
+    "bdistribute_",
+    "bcotraverse",
+    "bdecompose",
+    "brecompose",
+    "bpure",
+    "bprod",
+    "bzip",
+    "bunzip",
+    "bzipWith",
+    "bzipWith3",
+    "bzipWith4",
+    "baddDicts",
+    "bmapC",
+    "btraverseC",
+    "bforC",
+    "bdicts",
+    "bpureC",
+    "bmempty",
+    "bfoldMapC",
+    "bzipWithC",
+    "bzipWith3C",
+    "bzipWith4C",
+]

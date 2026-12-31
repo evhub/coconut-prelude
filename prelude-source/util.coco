@@ -187,12 +187,18 @@ case def unalias:
     T.Tuple[int, int]); anything else is returned unchanged. This lets the
     functions that take a type as a value (coerce, typeRep, cast, random,
     decode, arbitrary, …) take types written in Coconut's type syntax.
+    A generic class is one of Haskell's type families if it has a static
+    method called __family__, which gives the type that its arguments stand
+    for, or None if they don't say (as Wear does, in base/wearing).
     """
     type(tp: T.Any) -> T.Any
     case(tp `is_alias`) = unalias(tp.__value__)
     case(tp if is_alias(T.get_origin(tp))) = unalias(
         unalias(T.get_origin(tp))[T.get_args(tp)]
     )
+    case(tp if T.get_origin(tp) `hasattr` "__family__") =
+        tp if resolved is None else unalias(resolved) where:
+            resolved = T.get_origin(tp).__family__(*T.get_args(tp))
     case(tp) = tp
 
 
@@ -229,7 +235,7 @@ def same_type(x: T.Any, y: T.Any) -> bool =
     )
 
 
-case def _substitute:
+case def substitute:
     """
     tp with its type variables replaced (with T.Any for any that aren't known).
     They're known by their names, for the reason that same_type gives.
@@ -258,7 +264,7 @@ def field_types(
     of the union, which is given as owner.
     """
     {
-        name: _substitute(unalias(hints.get(name, T.Any)), known) for name in cls._fields
+        name: substitute(unalias(hints.get(name, T.Any)), known) for name in cls._fields
     } where:
         hints = T.get_type_hints(cls) if cls `hasattr` "__annotations__" else {}
         known: T.Dict[str, T.Any] = {
@@ -270,6 +276,7 @@ def field_types(
 __all__ = [
     "field_types",
     "same_type",
+    "substitute",
     "is_alias",
     "unalias",
     "type_parts",

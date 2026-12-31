@@ -1,0 +1,404 @@
+"""
+What Data.Functor.Barbie and Data.Functor.Transformer share: finding the
+functor that a record's fields wear, from their annotations, and changing it.
+
+They differ in which of a type's parameters is the functor, the last one
+(for the functions that start with b) or the one before it (for those that
+start with t), which is what a Level says.
+"""
+
+import functools as _functools
+import typing as T
+
+from prelude.base.classes import \fmap, liftA2, mappend, mempty, pure
+from prelude.base.foldable import sequenceA, traverse
+from prelude.base.instances import defines, method, noInstance
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Product import Pair
+from prelude.util import same_type, substitute, type_parts, unalias
+
+
+# Wear:
+
+#: the built-in types of one argument, which don't say that they have a parameter
+_BUILTIN: T.Tuple[T.Any, ...] = (list, set, frozenset, type)
+
+
+def _applied(func: T.Any, tp: T.Any) -> T.Any:
+    """A type that takes a type, given one: Maybe or Either[str, T.Any] with int is Maybe[int] or Either[str, int]."""
+    origin, args = type_parts(func)
+    arity = len(getattr(origin, "__parameters__", ()))
+    match (args, arity):
+        case ((), 0 or 1):
+            return func[tp] if arity or func in _BUILTIN else func
+        case ((), _):
+            return func[(*(T.Any,) * (arity - 1), tp)]
+        case _:
+            return origin[(*args[:-1], tp)]
+
+
+class Bare:
+    """
+    data Bare
+    -- what Wear[Bare, A] is A for
+    """
+
+
+if T.TYPE_CHECKING:
+    type Wear[F, A] = T.Any
+else:
+    class \Wear[F, A]:
+        """
+        type family Wear t f a
+        -- Wear[F, A] is the type F A of a field: Wear[Maybe, int] is
+        --  Maybe[int], Wear[Either[str, T.Any], int] is Either[str, int], and
+        --  Wear[Bare, int] is int. Pyright doesn't look inside it, as Python
+        --  has no parameters that stand for a type like Maybe.
+        """
+
+        @staticmethod
+        case def __family__:
+            type(func: T.Any, tp: T.Any) -> T.Any
+            case(func `isinstance` T.TypeVar, _) = None
+            case(func, tp if func is Bare) = tp
+            case(func, _ if func is T.Any) = T.Any
+            case(func, tp) = _applied(func, tp)
+
+
+# What each field of a record is:
+
+
+data Level(which: int, letter: str):
+    """Which parameter of a type is the functor, counting from the last, and what the names of its class methods start with."""
+
+    def named(self, name: str) -> str = f"__{self.letter}{name}__"
+
+
+union Place:
+    """How a field takes part."""
+    data Worn(tp: T.Any)  # Wear[F, tp]
+    data Nested(tp: T.Any)  # another type that has the functor as a parameter
+    data Within(place: Place)  # in each of the elements of a structure
+    data Plain(tp: T.Any)  # not at all
+
+
+def _mentions(tp: T.Any, param: T.Any) -> bool =
+    """Whether a type is a parameter, or has it somewhere inside."""
+    same_type(tp, param) or any(
+        _mentions(arg, param) for arg in T.get_args(unalias(tp))
+    )
+
+
+case def _place_of:
+    """What a field is, given its type (in parts too), and the arguments of the record's that are known."""
+    type(
+        level: Level,
+        tp: T.Any,
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        param: T.Any,
+        known: T.Dict[str, T.Any],
+    ) -> Place
+    case(_, tp, _, _, param, known if not _mentions(tp, param)) =
+        Plain(substitute(tp, known))
+    case(
+        _,
+        _,
+        origin,
+        (func, tp),
+        param,
+        known,
+        if origin is Wear and same_type(func, param)
+    ) = Worn(substitute(tp, known))
+    case(
+        level,
+        tp,
+        _,
+        args,
+        param,
+        known,
+        if (
+            len(args) >= level.which
+            and same_type(args[-level.which], param)
+            and sum(_mentions(arg, param) for arg in args) == 1
+        )
+    ) = Nested(substitute(tp, known))
+    case(
+        level,
+        _,
+        origin,
+        (*others, last),
+        param,
+        known,
+        if origin is not T.Union and not any(_mentions(arg, param) for arg in others)
+    ) = Within(_place(level, last, param, known))
+    case(_, tp, _, _, param, _):
+        raise TypeError(
+            f"can't tell what to do with {param} in a field of type {tp}, so the type needs methods of its own"
+        )
+
+
+def _place(level: Level, tp: T.Any, param: T.Any, known: T.Dict[str, T.Any]) -> Place =
+    _place_of(level, u, origin, _elements(origin, args), param, known) where:
+        u = unalias(tp)
+        origin, args = type_parts(tp)
+
+
+case def _elements:
+    """A type's arguments, but just the elements' for a tuple of any length."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]
+    case(==tuple, (each, ==Ellipsis)) = (each,)
+    case(==tuple, args if len(args) > 1) = (*args, T.Any)
+    case(_, args) = args
+
+
+@_functools.lru_cache(maxsize=None)
+def _places(level: Level, con: T.Any, args: T.Tuple[T.Any, ...]) -> T.Tuple[Place, ...]:
+    """What each field of a constructor is, given the arguments of its type if they're known."""
+    owner = getattr(con, "__union__", None) ?? con
+    params = getattr(owner, "__parameters__", ())
+    if len(params) < level.which:
+        noInstance(f"Functor{level.letter.upper()}", owner)
+    hints = T.get_type_hints(con) if con `hasattr` "__annotations__" else {}
+    known = dict(zip([param.__name__ for param in params], args or params))
+    return tuple(
+        _place(level, hints.get(name, T.Any), params[-level.which], known)
+        for name in con._fields
+    )
+
+
+def _fields_of(x: T.Any) -> T.Tuple[T.Any, ...] = tuple(tuple.__iter__(x))
+
+
+def _is_record(x: T.Any) -> bool = x `isinstance` tuple and x `hasattr` "_fields"
+
+
+# FunctorB and FunctorT:
+
+
+case def mapped:
+    """A record with a function done to what each field wears."""
+    type(level: Level, func: T.Any -> T.Any, x: T.Any) -> T.Any
+    case(level, func, x if x `defines` level.named("map")) =
+        method(x, level.named("map"))(func)
+    case(level, func, x `_is_record`) = type(x)(
+        *map(
+            _map_in$((_, y) => func(y), (_, y) => mapped(level, func, y)),
+            _places(level, type(x), ()),
+            _fields_of(x),
+        )
+    )
+    case(level, _, x) = noInstance(f"Functor{level.letter.upper()}", x)
+
+
+case def _map_in:
+    """A field with one function done to what it wears, and another to records inside it, which are given their types too."""
+    type(
+        worn: (T.Any, T.Any) -> T.Any,
+        nested: (T.Any, T.Any) -> T.Any,
+        place: Place,
+        x: T.Any,
+    ) -> T.Any
+    case(worn, _, Worn(tp), x) = worn(tp, x)
+    case(_, nested, Nested(tp), x) = nested(tp, x)
+    case(worn, nested, Within(place), xs) = \fmap(_map_in$(worn, nested, place), xs)
+    case(_, _, Plain(_), x) = x
+
+
+# ConstraintsB and ConstraintsT:
+
+
+data Dict(typ: T.Any):
+    """
+    data Dict c a where Dict :: c a => Dict c a
+    -- the type of a field, which is what tells which instance of a type
+    --  class it has
+    """
+
+
+case def with_types:
+    """A record whose fields wear Pair(Dict(tp), x) for each x of a type that wears tp."""
+    type(level: Level, x: T.Any, args: T.Tuple[T.Any, ...] = ...) -> T.Any
+    case(level, x, args=() if x `defines` level.named("addDicts")) =
+        method(x, level.named("addDicts"))()
+    case(level, x `_is_record`, args=()) = type(x)(
+        *map(
+            _map_in$(
+                (tp, y) => Pair(Dict(tp), y),
+                (tp, y) => with_types(level, y, type_parts(tp)[1]),
+            ),
+            _places(level, type(x), args),
+            _fields_of(x),
+        )
+    )
+    case(level, x, args=()) = noInstance(f"Constraints{level.letter.upper()}", x)
+
+
+# TraversableB and TraversableT:
+
+
+case def traversed:
+    """The action that does a function's for what each field wears, and results in a record of their results."""
+    type(level: Level, func: T.Any -> T.Any, x: T.Any) -> T.Any
+    case(level, func, x if x `defines` level.named("traverse")) =
+        method(x, level.named("traverse"))(func)
+    case(level, func, x `_is_record`) = _rebuilt(
+        type(x),
+        _places(level, type(x), ()),
+        _fields_of(x),
+        _traverse_in$(level, func),
+    )
+    case(level, _, x) = noInstance(f"Traversable{level.letter.upper()}", x)
+
+
+def _rebuilt(
+    con: T.Any,
+    places: T.Tuple[Place, ...],
+    fields: T.Tuple[T.Any, ...],
+    action_of: (Place, T.Any) -> T.Any,
+) -> T.Any:
+    changing = [i for i, place in enumerate(places) if not place `isinstance` Plain]
+
+    def filled(results: T.Any$[]) -> T.Any =
+        con(*(new.get(i, x) for i, x in enumerate(fields))) where:
+            new = dict(zip(changing, results))
+
+    return (
+        sequenceA([action_of(places[i], fields[i]) for i in changing]) |> fmap$(filled)
+        if changing else pure(con(*fields))
+    )
+
+
+case def _traverse_in:
+    type(level: Level, func: T.Any -> T.Any, place: Place, x: T.Any) -> T.Any
+    case(_, func, Worn(_), x) = func(x)
+    case(level, func, Nested(_), x) = traversed(level, func, x)
+    case(level, func, Within(place), xs) = traverse(
+        _traverse_in$(level, func, place), xs
+    )
+    case(_, _, Plain(_), x) = pure(x)
+
+
+# ApplicativeB and ApplicativeT:
+
+
+case def produced:
+    """Two records as one, whose fields wear a Pair of what theirs did."""
+    type(level: Level, x: T.Any, y: T.Any) -> T.Any
+    case(level, x, y if x `defines` level.named("prod")) =
+        method(x, level.named("prod"))(y)
+    case(level, x `_is_record`, y if type(x) is type(y)) = type(x)(
+        *map(
+            _product_in$(level),
+            _places(level, type(x), ()),
+            _fields_of(x),
+            _fields_of(y),
+        )
+    )
+    case(level, x, _) = noInstance(f"Applicative{level.letter.upper()}", x)
+
+
+case def _product_in:
+    type(level: Level, place: Place, x: T.Any, y: T.Any) -> T.Any
+    case(_, Worn(_), x, y) = Pair(x, y)
+    case(level, Nested(_), x, y) = produced(level, x, y)
+    case(level, Within(place), xs, ys) = liftA2(_product_in$(level, place), xs, ys)
+    case(_, Plain(_), x, y) = mappend(x, y)
+
+
+case def made:
+    """The record of a type whose fields wear what a function gives for their types."""
+    type(level: Level, tp: T.Any, func: T.Any -> T.Any) -> T.Any
+    case(level, tp, func) = _made(level, *type_parts(tp), func)
+
+
+case def _made:
+    type(
+        level: Level,
+        con: T.Any,
+        args: T.Tuple[T.Any, ...],
+        func: T.Any -> T.Any,
+    ) -> T.Any
+    case(level, con, _, func if con `defines` level.named("pure")) =
+        method(con, level.named("pure"))(func)
+    case(level, con, args, func if con `hasattr` "_fields") = con(
+        *map(_made_in$(level, func), _places(level, con, args))
+    )
+    case(level, con, _, _) = noInstance(f"Applicative{level.letter.upper()}", con)
+
+
+case def _made_in:
+    type(level: Level, func: T.Any -> T.Any, place: Place) -> T.Any
+    case(_, func, Worn(tp)) = func(tp)
+    case(level, func, Nested(tp)) = made(level, tp, func)
+    case(level, func, Within(place)) = pure(_made_in(level, func, place))
+    case(_, _, Plain(_)) = mempty
+
+
+# DistributiveB and DistributiveT:
+
+
+case def distributed:
+    """A functor of records of a type as a record whose fields wear the functor around what theirs did."""
+    type(level: Level, tp: T.Any, xs: T.Any) -> T.Any
+    case(level, tp, xs) = _distributed(level, *type_parts(tp), xs)
+
+
+case def _distributed:
+    type(
+        level: Level,
+        con: T.Any,
+        args: T.Tuple[T.Any, ...],
+        xs: T.Any,
+    ) -> T.Any
+    case(level, con, _, xs if con `defines` level.named("distribute")) =
+        method(con, level.named("distribute"))(xs)
+    case(level, con, args, xs if con `hasattr` "_fields") = con(
+        *(
+            _distributed_in(level, place, \fmap(tuple.__getitem__$(?, i), xs))
+            for i, place in enumerate(_places(level, con, args))
+        )
+    )
+    case(level, con, _, _) = noInstance(f"Distributive{level.letter.upper()}", con)
+
+
+case def _distributed_in:
+    type(level: Level, place: Place, xs: T.Any) -> T.Any
+    case(_, Worn(_), xs) = Compose(xs)
+    case(level, Nested(tp), xs) = distributed(level, tp, xs)
+    case(level, Within(place), xs) =
+        from prelude.Data.Distributive import distribute
+        distribute(xs) |> fmap$(_distributed_in$(level, place))
+    case(level, Plain(tp), _):
+        raise TypeError(
+            f"there's no Distributive{level.letter.upper()} for a type with a field that's just {tp}"
+        )
+
+
+# BareB:
+
+
+def wrapped(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """mapped, for functions to or from what a record is with nothing worn, whose type can't define what to do."""
+    type(x)(
+        *map(
+            _map_in$((_, y) => func(y), (_, y) => wrapped(func, y)),
+            _places(Level(1, "b"), type(x), ()),
+            _fields_of(x),
+        )
+    )
+
+
+__all__ = [
+    "Bare",
+    "Wear",
+    "Level",
+    "Dict",
+    "mapped",
+    "with_types",
+    "traversed",
+    "produced",
+    "made",
+    "distributed",
+    "wrapped",
+]
