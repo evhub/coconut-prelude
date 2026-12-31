@@ -194,10 +194,38 @@ case def fail_as:
         raise ValueError(msg)
 
 
+case def _filled:
+    """
+    mempty for a data type, with a mempty in one of its fields resolved too, if what's in
+    the same field of example says how: Dual("") rather than Dual(mempty).
+    """
+    type(empty_value: T.Any, example: T.Any) -> T.Any
+    case(m `_is_data`, example if type(m) is type(example)) =
+        fields, examples = tuple.__iter__(m) |> tuple, tuple.__iter__(example) |> tuple
+        (
+            type(example)(*map(_filled_field, fields, examples))
+            if len(fields) == len(examples)
+            and any(x `isinstance` Mempty for x in fields)
+            else m
+        )
+    case(m, _) = m
+
+
+case def _filled_field:
+    """A field of a mempty, as in _filled."""
+    type(field: T.Any, example: T.Any) -> T.Any
+    case(m `isinstance` Mempty, example) = (
+        safe_call(mempty_as, example).expect_error(TypeError).result_or(m)
+    )
+    case(x, _) = x
+
+
 case def mempty_as:
     """Implementation of mempty at the type of example."""
     type(example: T.Any) -> T.Any
-    case(example if example `defines` "__mempty__") = method(example, "__mempty__")()
+    case(example if example `defines` "__mempty__") = (
+        method(example, "__mempty__")() `_filled` example
+    )
     case(example if example is None or example is type(None)) = None
     case(
         example,

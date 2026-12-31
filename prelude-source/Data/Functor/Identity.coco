@@ -19,6 +19,11 @@ data Identity[A](runIdentity: A) from Newtype:
         from prelude.base.classes import mappend
         Identity(mappend(self.runIdentity, other.runIdentity))
 
+    @staticmethod
+    def __mempty__() -> Identity[T.Any] =
+        from prelude.base.classes import mempty
+        Identity(mempty)
+
     def __extract__(self) -> A = self.runIdentity
 
     def __duplicate__(self) -> Identity[Identity[A]] = Identity(

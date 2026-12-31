@@ -61,7 +61,8 @@ from prelude.base.io import IO, unIO
 from prelude.base.show import show
 from prelude.base.types import Just, Left, Right, Unit, nothing
 from prelude.Control.Concurrent import killThread
-from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Concurrent.MVar import newEmptyMVar, takeMVar, tryPutMVar
+from prelude.Control.Monad import void
 from prelude.Data.Attoparsec.Text import parseOnly
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.Time.Calendar import Day, fromGregorian
@@ -373,8 +374,9 @@ def test_run_schedule(monkeypatch):
 
     @do
     async def jobs() -> Schedule[Unit]:
-        await addJob(putMVar(noon, "ran"), "0 12 * * *")
-        return addJob(putMVar(midnight, "ran"), "@daily")
+        # (more of these start before they're killed, and none should wait forever)
+        await addJob(void(tryPutMVar(noon, "ran")), "0 12 * * *")
+        return addJob(void(tryPutMVar(midnight, "ran")), "@daily")
 
     threads = unIO(execSchedule(jobs()))
     assert (unIO(takeMVar(noon)), unIO(takeMVar(noon))) == ("ran", "ran")

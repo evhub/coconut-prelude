@@ -1,0 +1,16 @@
+"""
+Data.Monoid.Null: monoids that can tell whether a value is mempty (from the
+monoid-subclasses package).
+
+Every Monoid with an == has null by default; __null__ is a faster way:
+    null("") == null(Sum(0)) == null(("", [])) == True
+"""
+
+from prelude.Data.Monoid.Internal import (
+    null,
+)
+
+
+__all__ = [
+    "null",
+]

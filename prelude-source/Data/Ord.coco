@@ -55,6 +55,11 @@ data Down[A](getDown: A) from Wrapper:
         from prelude.base.classes import mappend
         Down(mappend(self.getDown, other.getDown))
 
+    @staticmethod
+    def __mempty__() -> Down[T.Any] =
+        from prelude.base.classes import mempty
+        Down(mempty)
+
 
 def clamp[A <: Ord](bounds: (A; A), x: A) -> A =
     """

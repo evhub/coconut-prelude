@@ -1,0 +1,65 @@
+"""
+Data.Monoid.Factorial: splitting monoids between their factors (from the
+monoid-subclasses package), with Data.Semigroup.Factorial's functions.
+
+These work on a str, a list, a map, a set, a number, or a tuple of any of those:
+    splitAt(2, "abc") == ("ab", "c")
+    splitAt(1, {1: "a", 2: "b"}) == ({1: "a"}, {2: "b"})
+    span(.isdigit(), "12ab") == ("12", "ab")
+    split((. == [0]), [1, 0, 2, 3]) == [[1], [2, 3]]
+
+The functions that they take get a factor, such as [0] rather than 0.
+"""
+
+from prelude.Data.Monoid.Internal import (
+    splitPrimePrefix,
+    splitPrimeSuffix,
+    inits,
+    tails,
+    span,
+    break_,
+    split,
+    \takeWhile,
+    \dropWhile,
+    spanMaybe,
+    splitAt,
+    \drop,
+    \take,
+    factors,
+    primePrefix,
+    primeSuffix,
+    \foldl,
+    \foldr,
+    length,
+    foldMap,
+    \reverse,
+    mapM,
+    mapM_,
+)
+
+
+__all__ = [
+    "splitPrimePrefix",
+    "splitPrimeSuffix",
+    "inits",
+    "tails",
+    "span",
+    "break_",
+    "split",
+    "takeWhile",
+    "dropWhile",
+    "spanMaybe",
+    "splitAt",
+    "drop",
+    "take",
+    "factors",
+    "primePrefix",
+    "primeSuffix",
+    "foldl",
+    "foldr",
+    "length",
+    "foldMap",
+    "reverse",
+    "mapM",
+    "mapM_",
+]

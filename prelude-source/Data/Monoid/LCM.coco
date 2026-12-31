@@ -1,0 +1,15 @@
+"""
+Data.Monoid.LCM: the least value of a commutative monoid that has two others in
+it (from the monoid-subclasses package).
+    lcm(Product(4), Product(6)) == Product(12)
+    lcm(frozenset({1, 2}), frozenset({2, 3})) == frozenset({1, 2, 3})
+"""
+
+from prelude.Data.Monoid.Internal import (
+    lcm,
+)
+
+
+__all__ = [
+    "lcm",
+]

@@ -1,0 +1,38 @@
+"""
+Data.Monoid.GCD: what two values of a monoid have in common (from the
+monoid-subclasses package).
+
+commonPrefix and commonSuffix are for any monoid whose values start and end with
+others, and gcd for a commutative one:
+    commonPrefix("prelude", "prefix") == "pre"
+    stripCommonSuffix("singing", "ringing") == ("s", "r", "inging")
+    gcd(Product(12), Product(18)) == Product(6)
+    gcd(Sum(12), Sum(18)) == Sum(12)
+
+gcd of Sums and Products is only for natural numbers.
+"""
+
+from prelude.Data.Monoid.Internal import (
+    gcd,
+    commonPrefix,
+    stripCommonPrefix,
+    commonSuffix,
+    stripCommonSuffix,
+    stripOverlap,
+    overlap,
+    stripPrefixOverlap,
+    stripSuffixOverlap,
+)
+
+
+__all__ = [
+    "gcd",
+    "commonPrefix",
+    "stripCommonPrefix",
+    "commonSuffix",
+    "stripCommonSuffix",
+    "stripOverlap",
+    "overlap",
+    "stripPrefixOverlap",
+    "stripSuffixOverlap",
+]

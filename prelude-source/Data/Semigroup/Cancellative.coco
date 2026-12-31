@@ -1,0 +1,50 @@
+"""
+Data.Semigroup.Cancellative: taking away what mappend added (from the
+monoid-subclasses package).
+
+stripPrefix takes something away from the start of a value, stripSuffix from its
+end, and </> from a commutative one, if it's there:
+    from prelude.Data.Semigroup.Cancellative import operator </>
+    stripPrefix("in", "inside") == Just("side")
+    stripSuffix([2, 3], [1, 2, 3]) == Just([1])
+    Sum(7) </> Sum(3) == Just(Sum(4))
+    frozenset({1, 2}) </> frozenset({3}) == nothing
+
+The operator </> is named after Haskell's (prelude.System.FilePath has another
+one), and minusMaybe is the same function. See prelude.Data.Monoid.Internal for the
+methods that give a type these. Haskell's classes without any methods, Commutative
+and Cancellative, are only laws, so they aren't here.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.Data.Monoid.Internal import (
+    stripPrefix,
+    isPrefixOf,
+    stripSuffix,
+    isSuffixOf,
+    minusMaybe,
+    cancelAddition,
+)
+
+operator </>
+
+
+def (x: T.Any) </> (y: T.Any) -> Maybe[T.Any] =
+    """
+    (</>) :: Reductive m => m -> m -> Maybe m
+    -- what has to be mappended to y to make x, if there's anything
+    """
+    minusMaybe(x, y)
+
+
+__all__ = [
+    (</>).__name__,
+    "stripPrefix",
+    "isPrefixOf",
+    "stripSuffix",
+    "isSuffixOf",
+    "minusMaybe",
+    "cancelAddition",
+]

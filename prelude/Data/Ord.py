@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9f2e34e8
+# __coconut_hash__ = 0xab95cf97
 
-# Compiled with Coconut version 3.4.0-post_dev125
+# Compiled with Coconut version 3.4.0-post_dev127
 # This file was compiled from ../../prelude-source/Data/Ord.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev125', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev127', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -269,40 +269,47 @@ class Down(_coconut_data_fields_Down[_coconut_typevar_A_1], Wrapper, _coconut.ty
         return _coconut_tail_call_of(Down)(mappend(self.getDown, other.getDown))  #56 (line in Coconut source)
 
 
+    @staticmethod  #58 (line in Coconut source)
+    @_coconut_tco  #59 (line in Coconut source)
+    def __mempty__() -> Down[T.Any]:  #59 (line in Coconut source)
+        from prelude.base.classes import mempty  #60 (line in Coconut source)
+        return _coconut_tail_call_of(Down)(mempty)  #61 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getDown',))  #56 (line in Coconut source)
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", bound='Ord', infer_variance=True)  #59 (line in Coconut source)
 
-@_coconut_tco  #62 (line in Coconut source)
-def clamp(bounds: (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_A_2]), x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #59 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getDown',))  #61 (line in Coconut source)
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", bound='Ord', infer_variance=True)  #64 (line in Coconut source)
+
+@_coconut_tco  #67 (line in Coconut source)
+def clamp(bounds: (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_A_2]), x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #64 (line in Coconut source)
     """
     clamp :: Ord a => (a, a) -> a -> a
-    """  #62 (line in Coconut source)
-    _coconut_where_lo_0, _coconut_where_hi_0 = bounds  #64 (line in Coconut source)
+    """  #67 (line in Coconut source)
+    _coconut_where_lo_0, _coconut_where_hi_0 = bounds  #69 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(min)(_coconut_where_hi_0, max(_coconut_where_lo_0, x))  #63 (line in Coconut source)
+    return _coconut_tail_call_of(min)(_coconut_where_hi_0, max(_coconut_where_lo_0, x))  #68 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #59 (line in Coconut source)
-
-
-getDown = ((lambda _coconut_obj: _coconut_obj.getDown) if TYPE_CHECKING else _coconut.operator.attrgetter("getDown"))  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #64 (line in Coconut source)
 
 
-__all__ = [  #70 (line in Coconut source)
-    "Ord",  #71 (line in Coconut source)
-    "Ordering",  #72 (line in Coconut source)
-    "LT",  #73 (line in Coconut source)
-    "EQ",  #74 (line in Coconut source)
-    "GT",  #75 (line in Coconut source)
-    "lt",  #76 (line in Coconut source)
-    "eq",  #77 (line in Coconut source)
-    "gt",  #78 (line in Coconut source)
-    "compare",  #79 (line in Coconut source)
-    "max",  #80 (line in Coconut source)
-    "min",  #81 (line in Coconut source)
-    "comparing",  #82 (line in Coconut source)
-    "Down",  #83 (line in Coconut source)
-    "clamp",  #84 (line in Coconut source)
-    "getDown"]  #85 (line in Coconut source)
+getDown = ((lambda _coconut_obj: _coconut_obj.getDown) if TYPE_CHECKING else _coconut.operator.attrgetter("getDown"))  #72 (line in Coconut source)
+
+
+__all__ = [  #75 (line in Coconut source)
+    "Ord",  #76 (line in Coconut source)
+    "Ordering",  #77 (line in Coconut source)
+    "LT",  #78 (line in Coconut source)
+    "EQ",  #79 (line in Coconut source)
+    "GT",  #80 (line in Coconut source)
+    "lt",  #81 (line in Coconut source)
+    "eq",  #82 (line in Coconut source)
+    "gt",  #83 (line in Coconut source)
+    "compare",  #84 (line in Coconut source)
+    "max",  #85 (line in Coconut source)
+    "min",  #86 (line in Coconut source)
+    "comparing",  #87 (line in Coconut source)
+    "Down",  #88 (line in Coconut source)
+    "clamp",  #89 (line in Coconut source)
+    "getDown"]  #90 (line in Coconut source)

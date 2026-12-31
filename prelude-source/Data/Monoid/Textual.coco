@@ -1,0 +1,437 @@
+"""
+Data.Monoid.Textual: monoids of characters, possibly with other things among them
+(from the monoid-subclasses package).
+
+A str is one, and so are a list and a Seq, whose strs of one character are the
+characters, and Data.Monoid.Instances' types: ByteStringUTF8, whose bytes that aren't
+UTF-8 are the other things, and the positioned types. The functions are like
+Data.Text's, except that the ones that look at everything take two functions, for
+what isn't a character and for what is:
+    map(.upper(), "abc") == "ABC"
+    map(.upper(), ["a", 1, "b"]) == ["A", 1, "B"]
+    toString(repr, ["a", 1, "b"]) == "a[1]b"
+    foldr((x, acc) => acc, (c, acc) => c + acc, "", ["a", 1, "b"]) == "ab"
+    takeWhile(_ => True, .isalpha(), ["a", 1, "b", "2"]) == ["a", 1, "b"]
+The ones with a _ at the end take only the function for characters, and foldl_ and
+foldr_ skip everything else, while takeWhile_, dropWhile_, span_, and break__ (Haskell's
+break_; break_ is its break) take a bool first for whether it satisfies them.
+
+A type is one if it has __factors__ (see prelude.Data.Monoid.Internal), and
+__characterPrefix__, the character that it starts with, as a Maybe, and __singleton__(c),
+which makes one from a character (self is only an example of the type). __fromText__(s)
+is a faster way to make one from many.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, mconcat, mempty, rebuild
+from prelude.base.instances import defines, instance, method, noInstance
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Monoid import Internal as _Internal
+from prelude.Data.Monoid.Internal import _joined, factors  # NOQA (it's for this module)
+from prelude.Data.Sequence import Seq
+
+
+# What a type has to have:
+
+
+def _example(tp: T.Any) -> T.Any =
+    """A value of a type, or tp itself if it's a value."""
+    mempty `asTypeOf` tp if tp `isinstance` type else tp
+
+
+def fromText[M](tp: type[M] | M, text: str) -> M:
+    """
+    fromText :: TextualMonoid t => Text -> t
+    -- takes the type to make, or a value of that type, first
+    """
+    example = _example(tp)
+    if example `defines` "__fromText__":
+        return method(example, "__fromText__")(text)
+    return mconcat(singleton(example, c) for c in text) `asTypeOf` example
+
+
+def singleton[M](tp: type[M] | M, char: str) -> M:
+    """
+    singleton :: TextualMonoid t => Char -> t
+    -- takes the type to make, or a value of that type, first
+    """
+    example = _example(tp)
+    if example `defines` "__singleton__":
+        return method(example, "__singleton__")(char)
+    return noInstance("TextualMonoid", tp)
+
+
+def characterPrefix(t: T.Any) -> Maybe[str]:
+    """
+    characterPrefix :: TextualMonoid t => t -> Maybe Char
+    -- the character that something starts with, if it does start with one
+    """
+    if t `defines` "__characterPrefix__":
+        return method(t, "__characterPrefix__")()
+    return noInstance("TextualMonoid", t)
+
+
+def splitCharacterPrefix[M](t: M) -> Maybe[(str; M)] =
+    """
+    splitCharacterPrefix :: TextualMonoid t => t -> Maybe (Char, t)
+    -- the character that something starts with, and the rest
+    """
+    characterPrefix(t).__fmap__(c => (c, _Internal.drop(1, t)))
+
+
+@instance(str)
+class _Str(str):
+    def __singleton__(self, c: str) -> str = c
+
+    def __fromText__(self, text: str) -> str = text
+
+    def __characterPrefix__(self) -> Maybe[str] = Just(self[0]) if self else nothing
+
+
+@instance(list, Seq)
+class _Lists(list):
+    def __singleton__(self, c: str) -> T.Any = rebuild(self, [c])
+
+    def __characterPrefix__(self) -> Maybe[str] =
+        Just(x) if x `isinstance` str and len(x) == 1 else nothing where:
+            x = self[0] if self else None
+
+
+# Folds:
+
+
+def _either[M, B](
+    other: M -> B,
+    char: str -> B,
+    part: M,
+) -> B = match characterPrefix(part):
+    # (one function for a factor that's a character, or another for one that isn't)
+    case Just(c) = char(c)
+    case _ = other(part)
+
+
+def _characters(t: T.Any) -> T.List[str] =
+    """Only the characters."""
+    [c for part in factors(t) for c in characterPrefix(part)]
+
+
+def \foldl[A, M](other: (A, M) -> A, char: (A, str) -> A, initial: A, t: M) -> A =
+    """
+    foldl :: TextualMonoid t => (a -> t -> a) -> (a -> Char -> a) -> a -> t -> a
+    """
+    reduce(
+        (acc, part) => _either(other$(acc), char$(acc), part), factors(t), initial
+    )
+
+
+def \foldr[A, M](other: (M, A) -> A, char: (str, A) -> A, initial: A, t: M) -> A =
+    """
+    foldr :: TextualMonoid t => (t -> a -> a) -> (Char -> a -> a) -> a -> t -> a
+    """
+    reduce(
+        (acc, part) => _either(other$(?, acc), char$(?, acc), part),
+        reversed(factors(t)),
+        initial,
+    )
+
+
+def foldl_[A](char: (A, str) -> A, initial: A, t: T.Any) -> A =
+    """
+    foldl_ :: TextualMonoid t => (a -> Char -> a) -> a -> t -> a
+    -- over the characters alone
+    """
+    reduce(char, _characters(t), initial)
+
+
+def foldr_[A](char: (str, A) -> A, initial: A, t: T.Any) -> A =
+    """
+    foldr_ :: TextualMonoid t => (Char -> a -> a) -> a -> t -> a
+    -- over the characters alone
+    """
+    reduce((acc, c) => char(c, acc), reversed(_characters(t)), initial)
+
+
+def toString[M](other: M -> str, t: M) -> str =
+    """
+    toString :: TextualMonoid t => (t -> String) -> t -> String
+    -- takes a function for whatever isn't a character
+    """
+    "".join(_either(other, ident, part) for part in factors(t))
+
+
+def toText[M](other: M -> str, t: M) -> str =
+    """
+    toText :: TextualMonoid t => (t -> Text) -> t -> Text
+    toText = toString
+    """
+    toString(other, t)
+
+
+def \any(pred: str -> bool, t: T.Any) -> bool =
+    """
+    any :: TextualMonoid t => (Char -> Bool) -> t -> Bool
+    """
+    find(pred, t) `isinstance` Just
+
+
+def \all(pred: str -> bool, t: T.Any) -> bool =
+    """
+    all :: TextualMonoid t => (Char -> Bool) -> t -> Bool
+    """
+    not \any(c => not pred(c), t)
+
+
+def find(pred: str -> bool, t: T.Any) -> Maybe[str] =
+    """
+    find :: TextualMonoid t => (Char -> Bool) -> t -> Maybe Char
+    """
+    next((Just(c) for c in _characters(t) if pred(c)), nothing)
+
+
+def elem(char: str, t: T.Any) -> bool =
+    """
+    elem :: TextualMonoid t => Char -> t -> Bool
+    """
+    char in _characters(t)
+
+
+# Changing the characters:
+
+
+def \map[M](func: str -> str, t: M) -> M =
+    """
+    map :: TextualMonoid t => (Char -> Char) -> t -> t
+    """
+    concatMap(func ..> singleton$(t), t)
+
+
+def concatMap[M](func: str -> M, t: M) -> M =
+    """
+    concatMap :: TextualMonoid t => (Char -> t) -> t -> t
+    """
+    _joined(t, [_either(ident, func, part) for part in factors(t)])
+
+
+def _scanned[M](
+    func: (str, str) -> str,
+    start: str?,
+    t: M,
+    parts: T.List[M],
+) -> T.List[M] =
+    """
+    Each part, with a character replaced by what func makes of the one before it (which is
+    start, for the first, or if that's None, nothing) and itself.
+    """
+    [
+        part
+        for part, _ in scan(
+            (acc, part) => _either(
+                other => (other, acc[1]),
+                (def (c) =>
+                    new = c if acc[1] is None else func(acc[1], c);
+                    (singleton(t, new), new)
+                ),
+                part,
+            ),
+            parts,
+            (mempty, start),
+        )
+    ][1:]
+
+
+def scanl[M](func: (str, str) -> str, start: str, t: M) -> M =
+    """
+    scanl :: TextualMonoid t => (Char -> Char -> Char) -> Char -> t -> t
+    -- each character becomes the result of a left fold up to it; the start is put first
+    """
+    _joined(t, [singleton(t, start), *_scanned(func, start, t, factors(t))])
+
+
+def scanl1[M](func: (str, str) -> str, t: M) -> M =
+    """
+    scanl1 :: TextualMonoid t => (Char -> Char -> Char) -> t -> t
+    """
+    _joined(t, _scanned(func, None, t, factors(t)))
+
+
+def scanr[M](func: (str, str) -> str, start: str, t: M) -> M =
+    """
+    scanr :: TextualMonoid t => (Char -> Char -> Char) -> Char -> t -> t
+    -- each character becomes the result of a right fold from it on; the start is put last
+    """
+    _joined(t, [*reversed(scanned), singleton(t, start)]) where:
+        scanned = _scanned((acc, c) => func(c, acc), start, t, factors(t)[::-1])
+
+
+def scanr1[M](func: (str, str) -> str, t: M) -> M =
+    """
+    scanr1 :: TextualMonoid t => (Char -> Char -> Char) -> t -> t
+    """
+    _joined(t, scanned[::-1]) where:
+        scanned = _scanned((acc, c) => func(c, acc), None, t, factors(t)[::-1])
+
+
+def _accumulated[A, M](
+    func: (A, str) -> (A; str),
+    initial: A,
+    t: M,
+    parts: T.List[M],
+) -> (A; T.List[M]):
+    """The state after going through some parts, and what became of each."""
+    states = scan(
+        (acc, part) => _either(
+            other => (acc[0], other),
+            (def (c) =>
+                state, new=func(acc[0], c);
+                (state, singleton(t, new))
+            ),
+            part,
+        ),
+        parts,
+        (initial, T.cast(T.Any, None)),
+    ) |> list
+    return states[-1][0], [part for _, part in states[1:]]
+
+
+def mapAccumL[A, M](func: (A, str) -> (A; str), initial: A, t: M) -> (A; M) =
+    """
+    mapAccumL :: TextualMonoid t => (a -> Char -> (a, Char)) -> a -> t -> (a, t)
+    -- map with a state, from the start
+    """
+    (state, _joined(t, parts)) where:
+        state, parts = _accumulated(func, initial, t, factors(t))
+
+
+def mapAccumR[A, M](func: (A, str) -> (A; str), initial: A, t: M) -> (A; M) =
+    """
+    mapAccumR :: TextualMonoid t => (a -> Char -> (a, Char)) -> a -> t -> (a, t)
+    -- map with a state, from the end
+    """
+    (state, _joined(t, parts[::-1])) where:
+        state, parts = _accumulated(func, initial, t, factors(t)[::-1])
+
+
+# Splitting:
+
+
+def span[M](other: M -> bool, char: str -> bool, t: M) -> (M; M) =
+    """
+    span :: TextualMonoid t => (t -> Bool) -> (Char -> Bool) -> t -> (t, t)
+    """
+    _Internal.span(_either$(other, char), t)
+
+
+def break_[M](other: M -> bool, char: str -> bool, t: M) -> (M; M) =
+    """
+    break :: TextualMonoid t => (t -> Bool) -> (Char -> Bool) -> t -> (t, t)
+    """
+    _Internal.break_(_either$(other, char), t)
+
+
+def \takeWhile[M](other: M -> bool, char: str -> bool, t: M) -> M =
+    """
+    takeWhile :: TextualMonoid t => (t -> Bool) -> (Char -> Bool) -> t -> t
+    """
+    span(other, char, t)[0]
+
+
+def \dropWhile[M](other: M -> bool, char: str -> bool, t: M) -> M =
+    """
+    dropWhile :: TextualMonoid t => (t -> Bool) -> (Char -> Bool) -> t -> t
+    """
+    span(other, char, t)[1]
+
+
+def span_[M](others: bool, char: str -> bool, t: M) -> (M; M) =
+    """
+    span_ :: TextualMonoid t => Bool -> (Char -> Bool) -> t -> (t, t)
+    """
+    span(_ => others, char, t)
+
+
+def break__[M](others: bool, char: str -> bool, t: M) -> (M; M) =
+    """
+    break_ :: TextualMonoid t => Bool -> (Char -> Bool) -> t -> (t, t)
+    """
+    break_(_ => others, char, t)
+
+
+def takeWhile_[M](others: bool, char: str -> bool, t: M) -> M =
+    """
+    takeWhile_ :: TextualMonoid t => Bool -> (Char -> Bool) -> t -> t
+    """
+    span_(others, char, t)[0]
+
+
+def dropWhile_[M](others: bool, char: str -> bool, t: M) -> M =
+    """
+    dropWhile_ :: TextualMonoid t => Bool -> (Char -> Bool) -> t -> t
+    """
+    span_(others, char, t)[1]
+
+
+def spanMaybe[S, M](
+    state: S,
+    other: (S, M) -> Maybe[S],
+    char: (S, str) -> Maybe[S],
+    t: M,
+) -> (M; M; S) =
+    """
+    spanMaybe :: TextualMonoid t => s -> (s -> t -> Maybe s) -> (s -> Char -> Maybe s) -> t -> (t, t, s)
+    -- like span, with a state that each part changes, until it gives Nothing
+    """
+    _Internal.spanMaybe(state, (s, part) => _either(other$(s), char$(s), part), t)
+
+
+def spanMaybe_[S, M](state: S, char: (S, str) -> Maybe[S], t: M) -> (M; M; S) =
+    """
+    spanMaybe_ :: TextualMonoid t => s -> (s -> Char -> Maybe s) -> t -> (t, t, s)
+    -- goes past anything that isn't a character
+    """
+    spanMaybe(state, (s, _) => Just(s), char, t)
+
+
+def split[M](pred: str -> bool, t: M) -> T.List[M] =
+    """
+    split :: TextualMonoid t => (Char -> Bool) -> t -> [t]
+    -- what's between the characters that satisfy a predicate
+    """
+    _Internal.split(_either$(_ => False, pred), t)
+
+
+__all__ = [
+    "fromText",
+    "singleton",
+    "splitCharacterPrefix",
+    "characterPrefix",
+    "map",
+    "concatMap",
+    "toString",
+    "toText",
+    "any",
+    "all",
+    "foldl",
+    "foldr",
+    "scanl",
+    "scanl1",
+    "scanr",
+    "scanr1",
+    "mapAccumL",
+    "mapAccumR",
+    "takeWhile",
+    "dropWhile",
+    "break_",
+    "span",
+    "spanMaybe",
+    "split",
+    "find",
+    "elem",
+    "foldl_",
+    "foldr_",
+    "takeWhile_",
+    "dropWhile_",
+    "break__",
+    "span_",
+    "spanMaybe_",
+]

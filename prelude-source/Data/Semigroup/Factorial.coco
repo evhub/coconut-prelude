@@ -1,0 +1,42 @@
+"""
+Data.Semigroup.Factorial: semigroups whose values can be split into factors, the
+smallest parts there are (from the monoid-subclasses package).
+
+A str's are its characters, a map's are its items, and a number's, as a Product,
+are its prime factors:
+    factors("abc") == ["a", "b", "c"]
+    factors(Product(12)) == [Product(2), Product(2), Product(3)]
+    factors(("ab", [1])) == [("a", []), ("b", []), ("", [1])]
+
+The functions are like Data.List's, but what they give to other functions is a
+factor, which has the same type as the whole:
+    foldMap(c => [c, c], "ab") == ["a", "a", "b", "b"]
+(Haskell's foldl' is the same as foldl.) Data.Monoid.Factorial has these and more.
+"""
+
+from prelude.Data.Monoid.Internal import (
+    factors,
+    primePrefix,
+    primeSuffix,
+    \foldl,
+    \foldr,
+    length,
+    foldMap,
+    \reverse,
+    mapM,
+    mapM_,
+)
+
+
+__all__ = [
+    "factors",
+    "primePrefix",
+    "primeSuffix",
+    "foldl",
+    "foldr",
+    "length",
+    "foldMap",
+    "reverse",
+    "mapM",
+    "mapM_",
+]

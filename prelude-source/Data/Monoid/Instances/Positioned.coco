@@ -1,0 +1,266 @@
+"""
+Data.Monoid.Instances.Positioned: monoids whose values know where they came from (from
+the monoid-subclasses package), so that whatever a parser or a function from
+Data.Monoid.Factorial or Textual splits one into still does:
+    first, second = split((. == "\\n"), fromText(LinePositioned, "some\\ntext"))
+    (line(second), column(second), extract(second)) == (1, 1, "text")
+
+OffsetPositioned counts factors, and LinePositioned lines and columns too, for a
+TextualMonoid. Two values are equal if what's in them is, wherever it's from.
+"""
+
+import typing as T
+
+from prelude.base.classes import Mempty, asTypeOf, mappend, mconcat, mempty
+from prelude.base.show import showsPrec
+from prelude.base.types import Just, Maybe
+from prelude.Data.Monoid.Internal import (
+    _slice,  # NOQA (it's for these modules)
+    _slices,  # NOQA (it's for these modules)
+    commonPrefix,
+    commonSuffix,
+    factors,
+    length,
+    null,
+    stripPrefix,
+    stripSuffix,
+)
+from prelude.Data.Monoid.Textual import characterPrefix, fromText, singleton
+
+
+class Positioned[M]:
+    """
+    class Positioned p
+    -- what OffsetPositioned and LinePositioned share: values with a position, where the
+    --  first field is how many factors came before, and the last is what's there
+    """
+    __slots__ = ()
+
+    def _with(self, content: T.Any) -> T.Any =
+        """Something else in the same place."""
+        type(self)(*tuple(self)[:-1], content)  # type: ignore
+
+    def _after(self, before: T.Any, content: T.Any) -> T.Any:
+        """Something in the place after something that's in this one."""
+        raise NotImplementedError
+
+    def __null__(self) -> bool = null(extract(self))
+
+    def __length__(self) -> int = length(extract(self))
+
+    def _places(self) -> T.List[T.Any] =
+        """The places of each factor, and of what would be after the last."""
+        scan((at, part) => at._after(part, None), factors(extract(self)), self) |> list
+
+    def __factors__(self) -> T.List[T.Any] =
+        [at._with(part) for at, part in zip(self._places(), factors(extract(self)))]
+
+    def __slice__(self, i: int, j: int?) -> T.Any =
+        self._after(_slice(0, i, extract(self)), _slice(i, j, extract(self)))
+
+    def __slices__(self, bounds: (int; int?)$[]) -> T.List[T.Any] =
+        [
+            places[i]._with(content)
+            for (i, _), content in zip(pairs, _slices(pairs, extract(self)))
+        ] where:
+            pairs = list(bounds)
+            places = self._places()
+
+    def __joined__(self, parts: T.Any$[]) -> T.Any =
+        self._with(mconcat(map(extract, parts)) `asTypeOf` extract(self))
+
+    def __stripPrefix__(self, x: T.Any) -> Maybe[T.Any] =
+        stripPrefix(extract(self), extract(x)).__fmap__(x._after$(extract(self)))
+
+    def __stripSuffix__(self, x: T.Any) -> Maybe[T.Any] =
+        stripSuffix(extract(self), extract(x)).__fmap__(x._with)
+
+    def __commonPrefix__(self, y: T.Any) -> T.Any =
+        min(self, y, key=position)._with(commonPrefix(extract(self), extract(y)))
+
+    def __commonSuffix__(self, y: T.Any) -> T.Any =
+        min((_ending(suffix, x) for x in (self, y)), key=position) where:
+            suffix = commonSuffix(extract(self), extract(y))
+
+    def __singleton__(self, c: str) -> T.Any = type(self).__pure__(  # type: ignore
+        singleton(_text_in(self), c)
+    )
+
+    def __fromText__(self, text: str) -> T.Any = type(self).__pure__(  # type: ignore
+        fromText(_text_in(self), text)
+    )
+
+    def __characterPrefix__(self) -> Maybe[str] = characterPrefix(extract(self))
+
+    def __fmap__(self, func: M -> T.Any) -> T.Any = self._with(func(extract(self)))
+
+    def __ap__(self, other: T.Any) -> T.Any = other._with(
+        T.cast(T.Any, extract(self))(extract(other))
+    )
+
+    def _where(self) -> str?:
+        """What show says about the place, unless it's the start."""
+        raise NotImplementedError
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        s => ("" if place is None else place + ": ") + showsPrec(d, extract(self))(
+            s
+        ) where:
+            place = self._where()
+
+
+def extract[M](p: Positioned[M]) -> M =
+    """
+    extract :: Positioned p => p a -> a
+    -- what's in the place
+    """
+    T.cast(T.Any, p)[-1]
+
+
+def position(p: Positioned[T.Any]) -> int =
+    """
+    position :: Positioned p => p a -> Int
+    -- how many factors came before
+    """
+    T.cast(T.Any, p)[0]
+
+
+def _text_in(p: Positioned[T.Any]) -> T.Any =
+    """What's in a place, or a str if it isn't known what that is."""
+    "" if extract(p) `isinstance` Mempty else extract(p)
+
+
+def _ending(suffix: T.Any, x: T.Any) -> T.Any:
+    """A suffix of what's in x, in the place where it is."""
+    return match stripSuffix(suffix, extract(x)):
+        case Just(before) = x._after(before, suffix)
+        case _ = x._with(suffix)
+
+
+@derive_data_methods
+data OffsetPositioned[M](offset: int, extractOffset: M) from Positioned[M]:
+    """
+    data OffsetPositioned m = OffsetPositioned {offset :: Int, extractOffset :: m}
+    -- with how many factors came before
+    """
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` OffsetPositioned and self.extractOffset == other.extractOffset  # type: ignore
+
+    def __hash__(self) -> int = hash(self.extractOffset)
+
+    def __lt__(self, other: OffsetPositioned[M]) -> bool =
+        self.extractOffset < other.extractOffset  # type: ignore
+
+    @staticmethod
+    def __pure__(x: T.Any) -> OffsetPositioned[T.Any] = OffsetPositioned(0, x)
+
+    @staticmethod
+    def __mempty__() -> OffsetPositioned[T.Any] = OffsetPositioned(0, mempty)
+
+    def __mappend__(self, other: OffsetPositioned[M]) -> OffsetPositioned[M] =
+        OffsetPositioned(
+            (
+                self.offset
+                if self.offset != 0 or other.offset == 0
+                else max(0, other.offset - length(self.extractOffset))
+            ),
+            mappend(self.extractOffset, other.extractOffset),
+        )
+
+    def _after(self, before: T.Any, content: T.Any) -> T.Any =
+        OffsetPositioned(self.offset + length(before), content)
+
+    def _where(self) -> str? = str(self.offset) if self.offset else None
+
+
+_ZERO_WIDTH = "\u200b\u200c\u200d\ufeff"
+
+
+@derive_data_methods
+data LinePositioned[M](
+    fullOffset: int,
+    line: int,
+    lineStart: int,
+    extractLines: M,
+) from Positioned[M]:
+    """
+    data LinePositioned m = LinePositioned {fullOffset, line, lineStart :: Int, extractLines :: m}
+    -- with the line that something is in, counted from 0, and the offset of the character
+    --  before the line's first
+    """
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` LinePositioned and self.extractLines == other.extractLines  # type: ignore
+
+    def __hash__(self) -> int = hash(self.extractLines)
+
+    def __lt__(self, other: LinePositioned[M]) -> bool =
+        self.extractLines < other.extractLines  # type: ignore
+
+    @staticmethod
+    def __pure__(x: T.Any) -> LinePositioned[T.Any] = LinePositioned(0, 0, -1, x)
+
+    @staticmethod
+    def __mempty__() -> LinePositioned[T.Any] = LinePositioned(0, 0, -1, mempty)
+
+    def __mappend__(self, other: LinePositioned[M]) -> LinePositioned[M]:
+        content = mappend(self.extractLines, other.extractLines)
+        if self.fullOffset != 0 or other.fullOffset == 0:
+            return self._with(content)
+        # (only the second one's place is known, so go back from there)
+        end = LinePositioned.__pure__(None)._after(self.extractLines, None)
+        offset = max(0, other.fullOffset - length(self.extractLines))
+        return LinePositioned(
+            offset,
+            max(0, other.line - end.line),
+            offset - (column(other) - column(end) + 1),
+            content,
+        )
+
+    def _after(self, before: T.Any, content: T.Any) -> T.Any =
+        LinePositioned(*place, content) where:
+            place = reduce(
+                _moved,
+                map(characterPrefix, factors(before)),
+                (self.fullOffset, self.line, self.lineStart),
+            )
+
+    def _where(self) -> str? =
+        None if (self.fullOffset, self.line, self.lineStart) == (0, 0, -1) else (
+            f"Line {self.line}, column {column(self)}"
+        )
+
+
+def _moved(place: (int; int; int), char: Maybe[str]) -> (int; int; int):
+    """An offset, line, and start of the line, after one more factor."""
+    offset, line_, start = place
+    return match char:
+        case Just("\n") = (offset + 1, line_ + 1, offset)
+        case Just("\f") = (offset + 1, line_ + 1, offset)
+        case Just("\r") = (offset + 1, line_, offset)
+        case Just("\t") = (offset + 1, line_, start + (offset - start) % 8 - 8)
+        case Just(c) if c in _ZERO_WIDTH = (offset + 1, line_, start + 1)
+        case _ = (offset + 1, line_, start)
+
+
+line = .line
+
+
+def column(p: LinePositioned[T.Any]) -> int =
+    """
+    column :: LinePositioned m -> Int
+    -- counted from 1; a tab goes on to the next multiple of 8
+    """
+    p.fullOffset - p.lineStart
+
+
+__all__ = [
+    "Positioned",
+    "OffsetPositioned",
+    "LinePositioned",
+    "extract",
+    "position",
+    "line",
+    "column",
+]

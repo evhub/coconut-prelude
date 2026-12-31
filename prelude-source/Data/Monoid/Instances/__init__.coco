@@ -1,0 +1,4 @@
+"""
+Data.Monoid.Instances: monoids made for the classes of the monoid-subclasses package:
+Positioned values know where they came from, and ByteString.UTF8 is bytes as text.
+"""

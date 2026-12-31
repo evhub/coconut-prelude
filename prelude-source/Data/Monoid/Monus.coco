@@ -1,0 +1,28 @@
+"""
+Data.Monoid.Monus: taking away as much as there is (from the monoid-subclasses
+package).
+
+monus, Haskell's operator <\\>, gives the first of two values of a commutative monoid
+without whatever is in the second. For any monoid, stripOverlap finds the end of one
+value that's the start of another:
+    monus(Sum(5), Sum(3)) == Sum(2)
+    monus(Sum(3), Sum(5)) == Sum(0)
+    stripOverlap("abcd", "cdef") == ("ab", "cd", "ef")
+"""
+
+from prelude.Data.Monoid.Internal import (
+    monus,
+    stripOverlap,
+    overlap,
+    stripPrefixOverlap,
+    stripSuffixOverlap,
+)
+
+
+__all__ = [
+    "monus",
+    "stripOverlap",
+    "overlap",
+    "stripPrefixOverlap",
+    "stripSuffixOverlap",
+]

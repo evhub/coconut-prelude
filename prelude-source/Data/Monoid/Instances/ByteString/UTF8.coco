@@ -1,0 +1,103 @@
+"""
+Data.Monoid.Instances.ByteString.UTF8: bytes as a TextualMonoid (from the
+monoid-subclasses package).
+
+Its factors are the characters that the bytes stand for in UTF-8, and any bytes in
+between that don't stand for one, which stay as they are:
+    text = ByteStringUTF8("né\\n".encode() + bytes([255]))
+    length(text) == 4 and find(.isspace(), text) == Just("\\n")
+decode is for text that arrives in pieces, which might end inside of a character:
+    decode(b"n" + "é".encode()[:1]) == (ByteStringUTF8(b"n"), "é".encode()[:1])
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Monoid.Internal import commonPrefix, factors, stripPrefix
+from prelude.Data.Monoid.Textual import \foldr
+
+
+#: a character of ASCII, or a byte that isn't, with the ones after it that go on from another
+_FACTOR = _re.compile(rb"[\x00-\x7f]|[\x80-\xff][\x80-\xbf]*")
+
+
+def _decoded(bs: bytes) -> str? =
+    """The one character that some bytes stand for, or None."""
+    text if text is not None and len(text) == 1 else None where:
+        text = safe_call(bs.decode).result_or(None)
+
+
+data ByteStringUTF8(getBytes: bytes):
+    """
+    newtype ByteStringUTF8 = ByteStringUTF8 ByteString
+    -- bytes that are mostly text in UTF-8
+    """
+
+    def __mappend__(self, other: ByteStringUTF8) -> ByteStringUTF8 =
+        ByteStringUTF8(self.getBytes + other.getBytes)
+
+    @staticmethod
+    def __mempty__() -> ByteStringUTF8 = ByteStringUTF8(b"")
+
+    @staticmethod
+    def __fromString__(s: str) -> ByteStringUTF8 = ByteStringUTF8(s.encode())
+
+    def __null__(self) -> bool = not self.getBytes
+
+    def __factors__(self) -> T.List[ByteStringUTF8] =
+        [ByteStringUTF8(part) for part in _FACTOR.findall(self.getBytes)]
+
+    def __length__(self) -> int = len(_FACTOR.findall(self.getBytes))
+
+    def __stripPrefix__(self, x: ByteStringUTF8) -> Maybe[ByteStringUTF8] =
+        stripPrefix(self.getBytes, x.getBytes).__fmap__(ByteStringUTF8)
+
+    def __commonPrefix__(self, y: ByteStringUTF8) -> ByteStringUTF8 =
+        ByteStringUTF8(commonPrefix(self.getBytes, y.getBytes))
+
+    def __singleton__(self, c: str) -> ByteStringUTF8 = ByteStringUTF8(c.encode())
+
+    def __fromText__(self, text: str) -> ByteStringUTF8 = ByteStringUTF8(text.encode())
+
+    def __characterPrefix__(self) -> Maybe[str] =
+        nothing if c is None else Just(c) where:
+            first = _FACTOR.match(self.getBytes)
+            c = _decoded(first.group()) if first else None
+
+    def __show__(self) -> str =
+        """In quotes, as Haskell does it: with decimal escapes, and lists of the bytes that aren't text."""
+        '"' + \foldr(_shown_bytes, _shown_char, '"', self)
+
+
+def _shown_bytes(part: ByteStringUTF8, rest: str) -> str =
+    "\\" + show(list(part.getBytes)) + rest
+
+
+def _shown_char(c: str, rest: str) -> str = (
+    c + rest
+    if c.isprintable()
+    else f"\\{ord(c)}\\&{rest}"
+    if rest[0].isdigit()
+    else f"\\{ord(c)}{rest}"
+)
+
+
+def decode(bs: bytes) -> (ByteStringUTF8; bytes):
+    """
+    decode :: ByteString -> (ByteStringUTF8, ByteString)
+    -- the bytes that are complete, and the ones at the end that could be the start of a
+    --  character, to put before the next ones
+    """
+    parts = factors(ByteStringUTF8(bs))
+    if not parts or bs[-1] < 0x80:
+        return ByteStringUTF8(bs), b""
+    last = parts[-1].getBytes
+    # (bytes after a character that go on from nothing won't be one, whatever comes next)
+    if last[0] < 0xc0 and len(parts) > 1 or any(_decoded(last[:n]) for n in (2, 3, 4)):
+        return ByteStringUTF8(bs), b""
+    return ByteStringUTF8(bs[: len(bs) - len(last)]), last
+
+
+__all__ = ["ByteStringUTF8", "decode"]

@@ -1,0 +1,539 @@
+"""Tests for the monoid-subclasses package: its laws, on many values of each type, and examples."""
+
+import typing as T
+from fractions import Fraction
+from itertools import product as _product
+
+import pytest
+
+from prelude.base.classes import mappend, mconcat, mempty, asTypeOf
+from prelude.base.show import show
+from prelude.base.types import Just, nothing
+from prelude.Control.Monad.State import State, execState, modify
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Int import Int8
+from prelude.Data.Map.Monoidal import MonoidalMap
+from prelude.Data.Monoid import All, Any, Dual, First, Max, Min, Product, Sum
+from prelude.Data.Monoid import Factorial as F
+from prelude.Data.Monoid import Textual as X
+from prelude.Data.Monoid.GCD import (
+    commonPrefix,
+    commonSuffix,
+    gcd,
+    stripCommonPrefix,
+    stripCommonSuffix,
+)
+from prelude.Data.Monoid.Instances.ByteString.UTF8 import ByteStringUTF8, decode
+from prelude.Data.Monoid.Instances.Positioned import (
+    LinePositioned,
+    OffsetPositioned,
+    column,
+    extract,
+    line,
+    position,
+)
+from prelude.Data.Monoid.LCM import lcm
+from prelude.Data.Monoid.Monus import (
+    monus,
+    overlap,
+    stripOverlap,
+    stripPrefixOverlap,
+    stripSuffixOverlap,
+)
+from prelude.Data.Monoid.Null import null
+from prelude.Data.Ord import Down
+from prelude.Data.Semigroup.Cancellative import operator </>
+from prelude.Data.Semigroup.Cancellative import (
+    cancelAddition,
+    isPrefixOf,
+    isSuffixOf,
+    stripPrefix,
+    stripSuffix,
+)
+from prelude.Data.Sequence import Seq
+from prelude.Numeric.Natural import Natural
+from prelude.tests.helpers import raised
+
+
+# Values of each type:
+
+_STRS: T.Any[] = ["", "a", "b", "ab", "ba", "aa", "aba", "bab", "aab"]
+_LISTS = [list(map(ord, s)) for s in _STRS]
+_NATS = [Natural(n) for n in (0, 1, 2, 3, 4, 6, 12)]
+_SETS = [frozenset(xs) for xs in ([], [1], [2], [1, 2], [2, 3], [1, 2, 3])]
+_MAPS = [
+    frozendict(m)
+    for m in ({}, {1: "a"}, {1: "b"}, {2: "a"}, {1: "a", 2: "b"}, {1: "b", 3: "c"})
+]
+_UTF8 = [
+    ByteStringUTF8(b)
+    for b in (
+        b"",
+        b"a",
+        "é".encode(),
+        "aé".encode(),
+        b"\xff",
+        b"\xffa",
+        b"\x80",
+        b"a\xc3",
+        "日a".encode(),
+    )
+]
+
+_SEQUENCES: T.Any = {
+    "str": _STRS,
+    "bytes": [s.encode() for s in _STRS],
+    "list": _LISTS,
+    "Seq": [Seq(*xs) for xs in _LISTS],
+    "Dual str": list(map(Dual, _STRS)),
+    "Identity str": list(map(Identity, _STRS)),
+}
+_POSITIONED: T.Any = {
+    "OffsetPositioned": [OffsetPositioned(i, s) for i, s in enumerate(_STRS)],
+    "LinePositioned": [LinePositioned.__pure__(s) for s in _STRS],
+}
+_COMMUTATIVE: T.Any = {
+    "unit": [()],
+    "Sum": list(map(Sum, _NATS)),
+    "Product": list(map(Product, _NATS)),
+    "Const Sum": [Const(Sum(n)) for n in _NATS],
+    "Dual Sum": [Dual(Sum(n)) for n in _NATS],
+    "set": _SETS,
+    "pair of Sum and set": [(Sum(n), s) for n, s in zip(_NATS, _SETS)],
+}
+_MAYBES: T.Any = {"Maybe str": [nothing, *map(Just, _STRS)]}
+_PAIRS: T.Any = {"pair of str and list": list(_product(_STRS[:5], _LISTS[:4]))}
+_INTS: T.Any = {"Sum int": [Sum(n) for n in (0, 1, -1, 3, -4)]}
+_BOOLS: T.Any = {
+    "Any": [Any(False), Any(True)],
+    "All": [All(False), All(True)],
+    "Max": [Max(n) for n in (1, 2, 3)],
+    "Min": [Min(n) for n in (1, 2, 3)],
+}
+
+_FACTORIAL = {
+    **_SEQUENCES, **_POSITIONED, **_COMMUTATIVE, **_MAYBES, **_PAIRS, **_INTS,
+    "Product int": [Product(n) for n in (0, 1, -1, 12, -6)],
+    "map": _MAPS,
+    "ByteStringUTF8": _UTF8,
+}
+_LEFT = {
+    **_SEQUENCES,
+    **_POSITIONED,
+    **_COMMUTATIVE,
+    **_MAYBES,
+    **_PAIRS,
+    "map": _MAPS,
+    "ByteStringUTF8": _UTF8,
+}
+_RIGHT = {**_SEQUENCES, **_POSITIONED, **_COMMUTATIVE, **_MAYBES, **_PAIRS}
+_OVERLAPPING = {**_SEQUENCES, **_COMMUTATIVE, **_MAYBES, **_PAIRS, "map": _MAPS}
+_TEXTUAL: T.Any = {
+    "str": ["", "a", "1", "a1b", "ab2", "1a"],
+    "list": [[], ["a"], [1], ["a", 1, "b", "2"], [2, "1", "c"]],
+    "Seq": [Seq(), Seq("a", 1, "b"), Seq(1)],
+    "ByteStringUTF8": _UTF8,
+    **_POSITIONED,
+}
+
+
+def _types(samples: T.Dict[str, T.Any]) -> T.Any =
+    pytest.mark.parametrize("xs", list(samples.values()), ids=list(samples))
+
+
+def _same(actual: T.Any, expected: T.Any) -> bool =
+    """Whether two values are equal and of the same type."""
+    actual == expected and type(actual) is type(expected)
+
+
+def _failing(law: (...) -> bool, *samples: T.Any) -> T.Any[] =
+    """The values that a law isn't true of."""
+    [args for args in _product(*samples) if not law(*args)]
+
+
+# The laws:
+
+
+@_types({**_FACTORIAL, "First": [First(nothing), First(Just(1))], "Any": _BOOLS["Any"]})
+def test_null(xs: T.Any) -> None:
+    assert _failing(x => null(x) == (x == mempty `asTypeOf` x), xs) == []
+    assert null(mempty) and null(None)
+
+
+@_types(_FACTORIAL)
+def test_factors(xs: T.Any) -> None:
+    assert _failing(x => _same(mconcat(F.factors(x)) `asTypeOf` x, x), xs) == []
+    assert _failing(x => all(F.factors(f) == [f] for f in F.factors(x)), xs) == []
+    assert _failing(x => all(type(f) is type(x) for f in F.factors(x)), xs) == []
+    assert _failing(x => F.length(x) == len(F.factors(x)), xs) == []
+    assert (
+        _failing(x => _same(F.reverse(x), mconcat(F.factors(x)[::-1]) `asTypeOf` x), xs)
+        == []
+    )
+    assert _failing(x => F.foldl((l, f) => [*l, f], [], x) == F.factors(x), xs) == []
+    assert _failing(x => F.foldr((f, l) => [f, *l], [], x) == F.factors(x), xs) == []
+    assert _failing(x => F.foldMap(f => [f], x) `asTypeOf` [] == F.factors(x), xs) == []
+
+
+@_types(_FACTORIAL)
+def test_splitting_factors(xs: T.Any) -> None:
+    def joined(like: T.Any, parts: T.Any) -> T.Any = mconcat(parts) `asTypeOf` like
+
+    def splits(x: T.Any, i: int) -> bool =
+        F.splitAt(i, x) == (F.take(i, x), F.drop(i, x)) == (
+            joined(x, F.factors(x)[: max(i, 0)]), joined(x, F.factors(x)[max(i, 0) :])
+        )
+
+    def prefixes(x: T.Any) -> bool = match F.splitPrimePrefix(x):
+        case Just((first, rest)) = (
+            first == F.factors(x)[0] == F.primePrefix(x) and mappend(first, rest) == x
+        )
+        case _ = F.factors(x) == [] and F.primePrefix(x) == x
+
+    def suffixes(x: T.Any) -> bool = match F.splitPrimeSuffix(x):
+        case Just((rest, last)) = (
+            last == F.factors(x)[-1] == F.primeSuffix(x) and mappend(rest, last) == x
+        )
+        case _ = F.factors(x) == [] and F.primeSuffix(x) == x
+
+    def split_by(x: T.Any, prime: T.Any) -> bool =
+        parts = F.split((.==prime), x)
+        with_prime = [
+            p for i, part in enumerate(parts) for p in ([prime, part] if i else [part])
+        ]
+        (
+            all(prime not in F.factors(part) for part in parts)
+            and joined(x, with_prime) == x
+        )
+
+    assert _failing(splits, xs, range(-1, 5)) == []
+    assert _failing(prefixes, xs) == []
+    assert _failing(suffixes, xs) == []
+    assert _failing(
+        x => F.inits(x) == [F.take(i, x) for i in range(F.length(x) + 1)], xs
+    ) == []
+    assert _failing(
+        x => F.tails(x) == [F.drop(i, x) for i in range(F.length(x) + 1)], xs
+    ) == []
+    primes = [f for x in xs for f in F.factors(x)][:6]
+    assert _failing(split_by, xs, primes) == []
+    assert _failing(
+        (x, f) => F.span((.==f), x) == F.break_((.!=f), x) == (
+            F.takeWhile((.==f), x), F.dropWhile((.==f), x)
+        ),
+        xs,
+        primes,
+    ) == []
+    up_to_2 = (n, _) => Just(n + 1) if n < 2 else nothing
+    assert _failing(
+        x => F.spanMaybe(0, up_to_2, x) == (*F.splitAt(2, x), min(2, F.length(x))), xs
+    ) == []
+
+
+@_types(_LEFT)
+def test_left_reductive(xs: T.Any) -> None:
+    def strips(a: T.Any, b: T.Any) -> bool = match stripPrefix(a, b):
+        case Just(rest) = isPrefixOf(a, b) and mappend(a, rest) == b
+        case _ = not isPrefixOf(a, b) and all(mappend(a, x) != b for x in xs)
+
+    def common(a: T.Any, b: T.Any) -> bool =
+        prefix, rest_a, rest_b = stripCommonPrefix(a, b)
+        (
+            prefix == commonPrefix(a, b) == commonPrefix(b, a)
+            and mappend(prefix, rest_a) == a
+            and mappend(prefix, rest_b) == b
+            and all(
+                isPrefixOf(x, prefix)
+                for x in xs
+                if isPrefixOf(x, a) and isPrefixOf(x, b)
+            )
+        )
+
+    assert _failing(strips, xs, xs) == []
+    assert _failing((a, b) => isPrefixOf(a, mappend(a, b)), xs, xs) == []
+    assert _failing(common, xs, xs) == []
+
+
+@_types(_RIGHT)
+def test_right_reductive(xs: T.Any) -> None:
+    def strips(a: T.Any, b: T.Any) -> bool = match stripSuffix(a, b):
+        case Just(rest) = isSuffixOf(a, b) and mappend(rest, a) == b
+        case _ = not isSuffixOf(a, b) and all(mappend(x, a) != b for x in xs)
+
+    def common(a: T.Any, b: T.Any) -> bool =
+        rest_a, rest_b, suffix = stripCommonSuffix(a, b)
+        (
+            suffix == commonSuffix(a, b) == commonSuffix(b, a)
+            and mappend(rest_a, suffix) == a
+            and mappend(rest_b, suffix) == b
+            and all(
+                isSuffixOf(x, suffix)
+                for x in xs
+                if isSuffixOf(x, a) and isSuffixOf(x, b)
+            )
+        )
+
+    assert _failing(strips, xs, xs) == []
+    assert _failing((a, b) => isSuffixOf(a, mappend(b, a)), xs, xs) == []
+    assert _failing(common, xs, xs) == []
+
+
+@_types({**_COMMUTATIVE, **_BOOLS, **_INTS})
+def test_reductive(xs: T.Any) -> None:
+    def takes(a: T.Any, b: T.Any) -> bool = match a </> b:
+        case Just(rest) = (
+            mappend(rest, b) == a == mappend(b, rest)
+            and Just(rest) == stripPrefix(b, a) == stripSuffix(b, a)
+        )
+        case _ = all(mappend(x, b) != a for x in xs) and not isPrefixOf(b, a)
+
+    assert _failing(takes, xs, xs) == []
+
+
+@_types(_COMMUTATIVE)
+def test_gcd_lcm_and_monus(xs: T.Any) -> None:
+    none = mempty `asTypeOf` xs[0]
+    laws: T.Any[] = [
+        a => gcd(a, a) == a == lcm(a, a) and gcd(none, a) == none == gcd(a, none),
+        a => lcm(none, a) == a == lcm(a, none),
+        a => monus(a, a) == none and monus(none, a) == none and monus(a, none) == a,
+    ]
+    laws2: T.Any[] = [
+        (a, b) => gcd(a, b) == gcd(b, a) and lcm(a, b) == lcm(b, a),
+        (a, b) => (a </> gcd(a, b)) `isinstance` Just and (
+            lcm(a, b) </> a
+        ) `isinstance` Just,
+        (a, b) => lcm(a, gcd(a, b)) == a == gcd(a, lcm(a, b)),
+        (a, b) => mappend(a, monus(b, a)) == mappend(b, monus(a, b)),
+        (a, b) => (monus(b, a)) == stripPrefixOverlap(a, b) == stripSuffixOverlap(a, b),
+    ]
+    laws3: T.Any[] = [
+        (a, b, c) => gcd(a, gcd(b, c)) == gcd(gcd(a, b), c),
+        (a, b, c) => lcm(a, lcm(b, c)) == lcm(lcm(a, b), c),
+        (a, b, c) => mappend(a, gcd(b, c)) == gcd(mappend(a, b), mappend(a, c)),
+        (a, b, c) => gcd(a, lcm(b, c)) == lcm(gcd(a, b), gcd(a, c)),
+        (a, b, c) => monus(monus(a, b), c) == monus(a, mappend(b, c)),
+    ]
+    assert [_failing(law, xs) for law in laws] == [[]] * 3
+    assert [_failing(law, xs, xs) for law in laws2] == [[]] * 5
+    assert [_failing(law, xs, xs, xs) for law in laws3] == [[]] * 5
+
+
+@_types(_OVERLAPPING)
+def test_overlap(xs: T.Any) -> None:
+    def overlaps(a: T.Any, b: T.Any) -> bool =
+        before, both, after = stripOverlap(a, b)
+        (
+            both == overlap(a, b)
+            and after == stripPrefixOverlap(a, b)
+            and before == stripSuffixOverlap(b, a)
+            and mappend(before, both) == a
+            and mappend(both, after) == b
+        )
+
+    none = mempty `asTypeOf` xs[0]
+    assert _failing(overlaps, xs, xs) == []
+    assert _failing(
+        a => overlap(a, a) == a and overlap(a, none) == none == overlap(none, a), xs
+    ) == []
+
+
+# Textual:
+
+
+@_types(_TEXTUAL)
+def test_textual(xs: T.Any) -> None:
+    def parts(x: T.Any) -> T.List[T.Any] =
+        X.foldr((other, l) => [(0, other), *l], (c, l) => [(1, c), *l], [], x)
+
+    def chars(x: T.Any) -> T.List[str] = [c for is_char, c in parts(x) if is_char]
+
+    def others(x: T.Any) -> T.Any[] = [part for is_char, part in parts(x) if not is_char]
+
+    def made(like: T.Any, text: str) -> T.Any = X.fromText(like, text)
+
+    laws: T.Any[] = [
+        x => X.foldl((l, o) => [*l, (0, o)], (l, c) => [*l, (1, c)], [], x) == parts(x),
+        x => X.foldl(
+            mappend, (acc, c) => mappend(acc, X.singleton(x, c)), mempty `asTypeOf` x, x
+        ) == x,
+        x => X.foldl_((+), "", x) == "".join(chars(x)) == X.foldr_((+), "", x),
+        x => X.map(ident, x) == x == X.concatMap(X.singleton$(x), x) == X.scanl1(
+            (_, c) => c, x
+        ),
+        x => X.scanr1((c, _) => c, x) == x and X.mapAccumL((,), 0, x) == (0, x),
+        x => chars(X.scanl(min, "Z", x)) == list(scan(min, chars(x), "Z")),
+        x => chars(X.scanr(min, "Z", x)) == list(scan(min, chars(x)[::-1], "Z"))[::-1],
+        x => others(X.scanl(min, "Z", x)) == others(x) == others(X.scanr(max, "Z", x)),
+        x => X.toString(_ => "?", x) == "".join(p if c else "?" for c, p in parts(x)),
+        x => X.any(.isalpha(), x) == any(c.isalpha() for c in chars(x)),
+        x => X.all(.isalpha(), x) == all(c.isalpha() for c in chars(x)),
+        x => all(X.elem(c, x) for c in chars(x)) and not X.elem("z", x),
+        x => parts(X.takeWhile(_ => True, .isalpha(), x)) == (
+            parts(x) |> takewhile$((def ((c, p)) => not c or p.isalpha())) |> list
+        ),
+        x => X.span_(True, .isalpha(), x) == X.break__(False, c => not c.isalpha(), x),
+        x => X.span_(False, .isalpha(), x) == (
+            X.takeWhile_(False, .isalpha(), x), X.dropWhile_(False, .isalpha(), x)
+        ),
+        x => X.dropWhile(_ => False, _ => False, x) == x,
+        x => X.spanMaybe_(0, (n, _) => Just(n + 1), x) == (
+            x,
+            mempty `asTypeOf` x,
+            len(chars(x)),
+        ),
+        x => sum(map(F.length, X.split(.isdigit(), x))) + sum(
+            c.isdigit() for c in chars(x)
+        ) == F.length(x),
+        x => X.toString(repr, made(x, "né")) == "né" and F.length(made(x, "né")) == 2,
+        x => X.splitCharacterPrefix(made(x, "né")) == Just(("n", made(x, "é"))),
+        x => X.map(.upper(), made(x, "né")) == made(x, "NÉ"),
+    ]
+    assert [_failing(law, xs) for law in laws] == [[]] * len(laws)
+
+
+def test_textual_types() -> None:
+    assert X.fromText(str, "ab") == "ab"
+    assert X.fromText(list, "ab") == ["a", "b"]
+    assert X.fromText(Seq, "ab") == Seq("a", "b")
+    assert X.fromText(ByteStringUTF8, "é") == ByteStringUTF8("é".encode())
+    assert X.fromText(LinePositioned, "ab") == LinePositioned(0, 0, -1, "ab")
+    assert X.find(.isdigit(), ["a", 5, "7"]) == Just("7")
+    assert X.mapAccumL((n, c) => (n + 1, c * (n + 1)), 0, "abc") == (3, "abbccc")
+    assert X.mapAccumR((n, c) => (n + 1, c * (n + 1)), 0, "abc") == (3, "aaabbc")
+    assert "TextualMonoid" in str(raised(() => X.characterPrefix(5)))
+
+
+def test_utf8() -> None:
+    text = ByteStringUTF8("né\n1".encode() + bytes([255, 0xc3]))
+    assert show(text) == '"né\\10\\&1\\[255]\\[195]"'
+    assert F.length(text) == 6
+    assert F.reverse(text) == ByteStringUTF8(b"\xc3\xff1\n" + "én".encode())
+    whole = "aé日😀".encode()
+    pieces = [decode(whole[:n]) for n in range(len(whole) + 1)]
+    assert [part.getBytes + rest for part, rest in pieces] == [
+        whole[:n] for n in range(len(whole) + 1)
+    ]
+    assert [part.getBytes.decode() for part, _ in pieces] == [
+        "", "a", "a", "aé", "aé", "aé", "aé日", "aé日", "aé日", "aé日", "aé日😀",
+    ]
+
+
+# Positions:
+
+
+def test_positions() -> None:
+    text = X.fromText(LinePositioned, "ab\n\tc\r\nd")
+    assert [(line(f), column(f), extract(f)) for f in F.factors(text)] == [
+        (0, 1, "a"),
+        (0, 2, "b"),
+        (0, 3, "\n"),
+        (1, 1, "\t"),
+        (1, 9, "c"),
+        (1, 10, "\r"),
+        (1, 1, "\n"),
+        (2, 1, "d"),
+    ]
+    places = [(position(f), line(f), column(f)) for f in F.factors(text)]
+    assert [(position(t), line(t), column(t)) for t in F.tails(text)[:-1]] == places
+    assert [
+        (position(t), line(t), column(t))
+        for n in range(8)
+        for t in [F.drop(n, text)]
+    ] == places
+    lines = X.split((.=="\n"), text)
+    assert list(map(show, lines)) == [
+        '"ab"',
+        'Line 1, column 1: "\\tc\\r"',
+        'Line 2, column 1: "d"',
+    ]
+    assert [show(rest) for rest in stripPrefix(X.fromText(text, "ab"), text)] == [
+        'Line 0, column 3: "\\n\\tc\\r\\nd"'
+    ]
+    # joining pieces that were next to each other finds where they were from:
+    assert [
+        (position(whole), line(whole), column(whole))
+        for n in range(1, 8)
+        for whole in [
+            mappend(LinePositioned.__pure__("ab\n\tc\r\nd"[:n]), F.drop(n, text))
+        ]
+    ] == [(0, 0, 1)] * 7
+    offsets = OffsetPositioned(5, [1, 2, 3])
+    assert list(map(show, F.factors(offsets))) == ["5: [1]", "6: [2]", "7: [3]"]
+    assert show(mappend(OffsetPositioned.__pure__([0]), offsets)) == "4: [0,1,2,3]"
+    assert position(commonSuffix(offsets, OffsetPositioned(1, [2, 3]))) == 1
+    assert show(F.reverse(offsets)) == "5: [3,2,1]"
+
+
+# Examples, and what isn't allowed:
+
+
+def test_examples() -> None:
+    assert F.factors(Product(360)) == [Product(p) for p in (2, 2, 2, 3, 3, 5)]
+    assert F.factors(("ab", [1])) == [("a", []), ("b", []), ("", [1])]
+    assert F.splitAt(1, {2: "b", 1: "a"}) == ({1: "a"}, {2: "b"})
+    assert F.factors(Just("")) == [Just("")] and F.factors(nothing) == []
+    assert stripPrefix({1: "a"}, {1: "a", 2: "b"}) == Just({2: "b"})
+    assert stripPrefix({1: "x"}, {1: "a", 2: "b"}) == nothing
+    assert stripSuffix({1: "x"}, {1: "a", 2: "b"}) == Just({1: "a", 2: "b"})
+    assert Sum(3) </> Sum(5) == Just(Sum(-2))
+    assert Sum(Natural(3)) </> Sum(Natural(5)) == nothing
+    assert (cancelAddition(Natural(5), Natural(3)), cancelAddition(1.5, 2.0)) == (
+        Just(2),
+        Just(-0.5),
+    )
+    assert ("ab", "x") `stripCommonPrefix` ("ac", "xy") == (
+        ("a", "x"),
+        ("b", ""),
+        ("c", "y"),
+    )
+    assert stripOverlap("abcd", "cdef") == ("ab", "cd", "ef")
+    assert monus(Just(Sum(3)), Just(Sum(3))) == nothing
+    assert stripPrefix(mempty, "ab") == Just("ab") and commonPrefix("ab", mempty) == ""
+    log: State[str, T.Any] = F.mapM_(c => modify((. + (c + "."))), "abc")
+    assert execState(log, "") == "a.b.c."
+    assert F.mapM(c => Just(c * 2), "ab") == Just("aabb")
+
+
+def test_no_instances() -> None:
+    errors = [
+        str(raised(thunk))
+        for thunk in (
+            () => F.factors(3),
+            () => stripPrefix(3, 4),
+            () => gcd("a", "b"),
+            () => stripPrefix(MonoidalMap({1: "a"}), MonoidalMap({1: "ab"})),
+            () => gcd(Sum(-1), Sum(2)),
+            () => stripPrefix(("a",), ("a", "b")),
+        )
+    ]
+    assert errors == [
+        "no Factorial instance for <class 'int'>",
+        "no LeftReductive instance for <class 'int'>",
+        "no GCDMonoid instance for <class 'str'>",
+        "no LeftReductive instance for <class 'prelude.Data.Map.Monoidal.MonoidalMap'>",
+        "expected a natural number, but got -1",
+        "tuples must have the same length",
+    ]
+
+
+def test_mempty_of_wrappers() -> None:
+    """A wrapper's mempty takes what's inside it from the value that it's compared with."""
+    assert mempty `asTypeOf` Dual("a") == Dual("")
+    assert mempty `asTypeOf` Identity([1]) == Identity([])
+    assert mempty `asTypeOf` Down("a") == Down("")
+    assert mempty `asTypeOf` Const(Sum(2)) == Const(Sum(0))
+    assert mempty `asTypeOf` Dual(Dual(["a"])) == Dual(Dual([]))
+    # what's inside isn't a Monoid, so there's nothing to take:
+    assert show(mempty `asTypeOf` Sum(2)) == "Sum {getSum = 0}"
+
+
+def test_ints_with_other_types() -> None:
+    """Fixed-width ints and naturals leave arithmetic with anything but ints to the other type."""
+    assert [0] * Natural(2) == [0, 0] == Natural(2) * [0]
+    assert "ab" * Int8(2) == "abab"
+    assert Natural(1) + 0.5 == 1.5 == 0.5 + Int8(1)
+    assert Int8(3) * Fraction(1, 2) == Fraction(3, 2)
+    assert type(Int8(100) + 100) is Int8 and Int8(100) + 100 == -56
+    assert type(1 + Natural(1)) is Natural

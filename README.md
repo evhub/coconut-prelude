@@ -111,6 +111,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.List` | All of Data.List: `sortOn`, `groupBy`, `permutations`, `subsequences`, `transpose`, `isInfixOf`, `nub`, `zipWith3`, … |
 | `prelude.Data.Maybe`, `.Either`, `.Tuple`, `.Bool`, `.Function`, `.Ord` | `fromMaybe`, `catMaybes`, `partitionEithers`, `on`, `fix`, `comparing`, `Down`, `clamp`, `bool_`, … |
 | `prelude.Data.Monoid`, `.Semigroup` | `Sum`, `Product`, `Min`, `Max`, `Any`, `All`, `First`, `Last`, `Endo`, `Dual`, `Ap`, `Alt` |
+| `prelude.Data.Monoid.Factorial`, `.Null`, `.Textual`, `.GCD`, `.LCM`, `.Monus`, `prelude.Data.Semigroup.Cancellative`, `prelude.Data.Monoid.Instances.Positioned`, … | The monoid-subclasses package: functions that work on text, lists, sets, mappings, numbers, and pairs of them alike. `stripPrefix("ab", "abc") == Just("c")`, `commonPrefix("prelude", "prefix") == "pre"`, `factors(Product(12)) == [Product(2), Product(2), Product(3)]` |
 | `prelude.Data.Monoid.Action`, `.Inf`, `.Cut`, `.Split`, `.Deletable`, `.Recommend`, `.SemiDirectProduct`, `.Coproduct`, `.Endomorphism` | More monoids, and monoids that act on other types (the monoid-extras package) |
 | `prelude.Data.Semiring` (`.Tropical`, `.Directed`), `prelude.Data.Star`, `.Euclidean`, `.Field`, `.Ring.Ordered` | Semirings, rings, and fields (the semirings package): `plus`, `times`, `zero`, `one`, `power`, `Tropical` for shortest paths, `star`, `gcdExt`, … |
 | `prelude.Data.Functor` (`.Identity`, `.Const`, `.Compose`, `.Product`, `.Sum`) | Functor utilities and the standard functors |
@@ -547,6 +548,13 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.63.0
+
+- New: `Data.Monoid.Factorial`, `.Null`, `.Textual`, `.GCD`, `.LCM`, `.Monus`, and `Data.Semigroup.Cancellative` and `.Factorial` (**monoid-subclasses**), whose functions take monoids apart again: into their factors, by a prefix, a suffix, or whatever two of them share. `Data.Monoid.Instances.Positioned` has text that knows its line and column, wherever it's split.
+- `mempty` in a wrapper takes what's inside it from the value that it meets, so ``mempty `asTypeOf` Dual("a")`` is `Dual("")`, and `Identity` and `Down` have a `mempty`.
+- Fixed-width ints and `Natural`s leave arithmetic with other types to those: `[0] * Natural(2)` was an error, and `Natural(1) + 0.5` lost its half.
+- Built with a newer Coconut, which compiles faster.
 
 ## Changes in 0.62.0
 

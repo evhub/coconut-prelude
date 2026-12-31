@@ -9,6 +9,18 @@ with other ints stays in the fixed-width type.
 import typing as T
 
 
+def _on_ints[F](op: F) -> F:
+    """
+    An operation on another int, which leaves anything else to its own type: 0.5 + Int(2) is a
+    float, and [0] * Int(2) a list.
+    """
+    run = T.cast(T.Any, op)
+    return T.cast(
+        T.Any,
+        (self, other) => run(self, other) if other `isinstance` int else NotImplemented,
+    )
+
+
 class _IntBase(int):
     """
     The base class of int subclasses whose arithmetic stays in the
@@ -17,30 +29,68 @@ class _IntBase(int):
     """
     def __fromEnum__(self) -> int = int(self)
 
+    @_on_ints
     def __add__(self, other: int) -> T.Self = type(self)(int(self) + int(other))  # type: ignore[override]
+
+    @_on_ints
     def __radd__(self, other: int) -> T.Self = type(self)(int(other) + int(self))  # type: ignore[override]
+
+    @_on_ints
     def __sub__(self, other: int) -> T.Self = type(self)(int(self) - int(other))  # type: ignore[override]
+
+    @_on_ints
     def __rsub__(self, other: int) -> T.Self = type(self)(int(other) - int(self))  # type: ignore[override]
+
+    @_on_ints
     def __mul__(self, other: int) -> T.Self = type(self)(int(self) * int(other))  # type: ignore[override]
+
+    @_on_ints
     def __rmul__(self, other: int) -> T.Self = type(self)(int(other) * int(self))  # type: ignore[override]
+
+    @_on_ints
     def __floordiv__(self, other: int) -> T.Self = type(self)(int(self) // int(other))  # type: ignore[override]
+
+    @_on_ints
     def __rfloordiv__(self, other: int) -> T.Self = type(self)(int(other) // int(self))  # type: ignore[override]
+
+    @_on_ints
     def __mod__(self, other: int) -> T.Self = type(self)(int(self) % int(other))  # type: ignore[override]
+
+    @_on_ints
     def __rmod__(self, other: int) -> T.Self = type(self)(int(other) % int(self))  # type: ignore[override]
+
+    @_on_ints
     def __pow__(self, other: int) -> T.Self = type(self)(int(self) ** int(other))  # type: ignore[override]
     def __neg__(self) -> T.Self = type(self)(-int(self))
     def __pos__(self) -> T.Self = self
     def __abs__(self) -> T.Self = type(self)(abs(int(self)))
     def __invert__(self) -> T.Self = type(self)(~int(self))
+
+    @_on_ints
     def __and__(self, other: int) -> T.Self = type(self)(int(self) & int(other))  # type: ignore[override]
+
+    @_on_ints
     def __rand__(self, other: int) -> T.Self = type(self)(int(other) & int(self))  # type: ignore[override]
+
+    @_on_ints
     def __or__(self, other: int) -> T.Self = type(self)(int(self) | int(other))  # type: ignore[override]
+
+    @_on_ints
     def __ror__(self, other: int) -> T.Self = type(self)(int(other) | int(self))  # type: ignore[override]
+
+    @_on_ints
     def __xor__(self, other: int) -> T.Self = type(self)(int(self) ^ int(other))  # type: ignore[override]
+
+    @_on_ints
     def __rxor__(self, other: int) -> T.Self = type(self)(int(other) ^ int(self))  # type: ignore[override]
+
+    @_on_ints
     def __lshift__(self, other: int) -> T.Self = type(self)(int(self) << int(other))  # type: ignore[override]
+
+    @_on_ints
     def __rshift__(self, other: int) -> T.Self = type(self)(int(self) >> int(other))  # type: ignore[override]
 
+    @_on_ints
     def __divmod__(self, other: int) -> (T.Self; T.Self) =  # type: ignore[override]
         (self // other, self % other)
 
@@ -92,6 +142,7 @@ class FixedInt(_IntBase):
             raise OverflowError(f"pred: {type(self).__name__} minBound")
         return type(self)(int(self) - 1)
 
+    @_on_ints
     def __pow__(self, other: int) -> T.Self = type(self)(pow(int(self), int(other), 1 << self._bits))  # type: ignore[override]
 
     def __bitSize__(self) -> int = self._bits

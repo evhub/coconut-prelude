@@ -1,0 +1,989 @@
+"""
+Data.Monoid.Internal: the classes of Haskell's monoid-subclasses package, which
+Data.Semigroup.Cancellative and Factorial and Data.Monoid.Null, Factorial, GCD,
+LCM, and Monus share, with their instances for the prelude's types.
+
+A type gets them from a few methods:
+    __factors__          its value as a list of factors that can't be split any more
+    __stripPrefix__      (self is the prefix) what's left without it, as a Maybe
+    __stripSuffix__      (self is the suffix) the same for a suffix
+    __commonPrefix__     the longest prefix that two values share
+    __commonSuffix__     the longest suffix that two values share
+    __stripOverlap__     two values without the end of one that's the start of the other
+or, if its mappend is commutative, these instead of the ones about prefixes and suffixes:
+    __minusMaybe__       (</>)
+    __monus__            (<\\>)
+    __gcdMonoid__        the most that two values share
+    __lcmMonoid__        the least that has both values in it
+For speed, it can also have __null__, __length__, and __slice__(i, j), its factors
+from the ith to the jth, joined together (to the end if j is None), __slices__,
+which does that for a list of pairs of i and j, and __joined__(parts), which joins parts
+that were made from its value, if there's anything to keep from it.
+
+Tuples get all of the classes from their elements.
+"""
+
+import typing as T
+from math import gcd as _math_gcd
+
+from prelude.base.classes import Mempty, asTypeOf, mconcat, mempty, rebuild
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.base.foldable import mapM_ as _mapM_
+from prelude.base.instances import defines, instance, method, noInstance
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Just, Maybe, Nothing, error, nothing
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Monoid import All, Any, Dual, Max, Min, Product, Sum
+from prelude.Data.Ord import Down
+from prelude.Data.Semigroup import WrappedMonoid
+from prelude.Data.Sequence import Seq
+from prelude.Numeric.Natural import Natural
+
+
+def _is_tuple(x: T.Any) -> bool =
+    """Whether x is a Haskell tuple, rather than a data type."""
+    type(x) is tuple
+
+
+def _is_unit(x: T.Any) -> bool = x is None
+
+
+def _each[A, B](func: (A, A) -> B, x: T.Any, y: T.Any) -> T.Tuple[B, ...]:
+    """func on the elements of two tuples in the same places."""
+    if len(x) != len(y):
+        raise TypeError("tuples must have the same length")
+    return tuple(map(func, x, y))
+
+
+def _transposed(n: int, tuples: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...] =
+    """A tuple of n-tuples as an n-tuple of tuples."""
+    tuple(tuple(xs[i] for xs in tuples) for i in range(n))
+
+
+def _allJust(found: T.Tuple[Maybe[T.Any], ...]) -> Maybe[T.Any] =
+    """The values of a tuple of Justs, or Nothing."""
+    Just(tuple(m.x for m in found)) if all(m `isinstance` Just for m in found) else nothing  # type: ignore
+
+
+# Data.Monoid.Null:
+
+
+case def null:
+    """
+    null :: MonoidNull m => m -> Bool
+    -- whether something is mempty
+    """
+    type(x: T.Any) -> bool
+    case(x if x `defines` "__null__") = method(x, "__null__")()
+    case(Mempty()) = True
+    case(None) = True
+    case(x `_is_tuple`) = all(map(null, x))
+    case(x) = x == (mempty `asTypeOf` x)
+
+
+# Data.Semigroup.Cancellative:
+
+
+case def stripPrefix[M]:
+    """
+    stripPrefix :: LeftReductive m => m -> m -> Maybe m
+    -- the second argument without the first at its start, if that's what it starts with
+    """
+    type(prefix: M, x: M) -> Maybe[M]
+    case(Mempty(), x) = Just(x)
+    case(p, Mempty()) = stripPrefix(p, mempty `asTypeOf` p)
+    case(p, x if p `defines` "__stripPrefix__") = method(p, "__stripPrefix__")(x)
+    case(p, x if p `defines` "__minusMaybe__") = method(x, "__minusMaybe__")(p)
+    case(p `_is_unit`, x) = Just(x)
+    case(p `_is_tuple`, x) = _each(stripPrefix, p, x) |> _allJust
+    case(p, _) = noInstance("LeftReductive", p)
+
+
+case def stripSuffix[M]:
+    """
+    stripSuffix :: RightReductive m => m -> m -> Maybe m
+    -- the second argument without the first at its end, if that's what it ends with
+    """
+    type(suffix: M, x: M) -> Maybe[M]
+    case(Mempty(), x) = Just(x)
+    case(s, Mempty()) = stripSuffix(s, mempty `asTypeOf` s)
+    case(s, x if s `defines` "__stripSuffix__") = method(s, "__stripSuffix__")(x)
+    case(s, x if s `defines` "__minusMaybe__") = method(x, "__minusMaybe__")(s)
+    case(s `_is_unit`, x) = Just(x)
+    case(s `_is_tuple`, x) = _each(stripSuffix, s, x) |> _allJust
+    case(s, _) = noInstance("RightReductive", s)
+
+
+def isPrefixOf[M](prefix: M, x: M) -> bool =
+    """
+    isPrefixOf :: LeftReductive m => m -> m -> Bool
+    """
+    stripPrefix(prefix, x) `isinstance` Just
+
+
+def isSuffixOf[M](suffix: M, x: M) -> bool =
+    """
+    isSuffixOf :: RightReductive m => m -> m -> Bool
+    """
+    stripSuffix(suffix, x) `isinstance` Just
+
+
+case def minusMaybe[M]:
+    """
+    minusMaybe :: Reductive m => m -> m -> Maybe m
+    minusMaybe = (</>)
+    -- what has to be mappended to the second argument to make the first, if there's
+    --  anything. The operator is in Data.Semigroup.Cancellative.
+    """
+    type(x: M, y: M) -> Maybe[M]
+    case(x, Mempty()) = Just(x)
+    case(Mempty(), y) = minusMaybe(mempty `asTypeOf` y, y)
+    case(x, y if x `defines` "__minusMaybe__") = method(x, "__minusMaybe__")(y)
+    case(x `_is_unit`, _) = Just(x)
+    case(x `_is_tuple`, y) = _each(minusMaybe, x, y) |> _allJust
+    case(x, _) = noInstance("Reductive", x)
+
+
+case def cancelAddition:
+    """
+    cancelAddition :: SumCancellative a => a -> a -> Maybe a
+    -- the difference of two numbers, if they have one (a Natural might not)
+    """
+    type(x: T.Any, y: T.Any) -> Maybe[T.Any]
+    case(x `isinstance` Natural, y) = (
+        Just(Natural(int(x) - int(y))) if x >= y else nothing
+    )
+    case(x, y) = Just(x - y)
+
+
+# Data.Semigroup.Factorial:
+
+
+case def factors[M]:
+    """
+    factors :: Factorial m => m -> [m]
+    -- the parts of something that can't be split any more, such as a str's characters,
+    --  which mconcat puts together again
+    """
+    type(x: M) -> T.List[M]
+    case(x if x `defines` "__factors__") = list(method(x, "__factors__")())
+    case(Mempty()) = []
+    case(None) = []
+    case(xs `_is_tuple`) = [
+        _alone(i, factor, xs) for i, x in enumerate(xs) for factor in factors(x)
+    ]
+    case(x) = noInstance("Factorial", x)
+
+
+def _alone(i: int, part: T.Any, xs: T.Any) -> T.Any =
+    """A tuple like xs, with a part in the ith place, and mempty in the others."""
+    tuple(part if j == i else mempty `asTypeOf` x for j, x in enumerate(xs))
+
+
+case def _slice[M]:
+    """The factors of something from the ith to the jth (or all of the rest), joined."""
+    type(i: int, j: int?, x: M) -> M
+    case(i, j, x if x `defines` "__slice__") = method(x, "__slice__")(i, j)
+    case(i, j, x) = mconcat(factors(x)[i:j]) `asTypeOf` x
+
+
+def _slices[M](bounds: (int; int?)$[], x: M) -> T.List[M]:
+    """The slices of something between each of some pairs of places."""
+    if x `defines` "__slices__":
+        return method(x, "__slices__")(bounds)
+    if x `defines` "__slice__":
+        return [_slice(i, j, x) for i, j in bounds]
+    parts = factors(x)
+    return [mconcat(parts[i:j]) `asTypeOf` x for i, j in bounds]
+
+
+case def _joined[M]:
+    """Parts made from something, back together."""
+    type(x: M, parts: M$[]) -> M
+    case(x, parts if x `defines` "__joined__") = method(x, "__joined__")(parts)
+    case(x, parts) = mconcat(parts) `asTypeOf` x
+
+
+case def length:
+    """
+    length :: Factorial m => m -> Int
+    -- how many factors something has
+    """
+    type(x: T.Any) -> int
+    case(x if x `defines` "__length__") = method(x, "__length__")()
+    case(xs `_is_tuple`) = sum(map(length, xs))
+    case(x) = len(factors(x))
+
+
+def primePrefix[M](x: M) -> M =
+    """
+    primePrefix :: Factorial m => m -> m
+    -- the first factor, or mempty
+    """
+    _slice(0, 1, x) if length(x) else x
+
+
+def primeSuffix[M](x: M) -> M =
+    """
+    primeSuffix :: Factorial m => m -> m
+    -- the last factor, or mempty
+    """
+    _slice(n - 1, None, x) if n else x where:
+        n = length(x)
+
+
+def \foldl[A, M](func: (A, M) -> A, initial: A, x: M) -> A =
+    """
+    foldl :: Factorial m => (a -> m -> a) -> a -> m -> a
+    -- over the factors
+    """
+    reduce(func, factors(x), initial)
+
+
+def \foldr[A, M](func: (M, A) -> A, initial: A, x: M) -> A =
+    """
+    foldr :: Factorial m => (m -> a -> a) -> a -> m -> a
+    -- over the factors
+    """
+    reduce((acc, factor) => func(factor, acc), reversed(factors(x)), initial)
+
+
+def foldMap[M, N](func: M -> N, x: M) -> N =
+    """
+    foldMap :: (Factorial m, Monoid n) => (m -> n) -> m -> n
+    -- over the factors
+    """
+    (
+        x
+        |> factors
+        |> map$(func)
+        |> mconcat
+    )
+
+
+def \reverse[M](x: M) -> M =
+    """
+    reverse :: Factorial m => m -> m
+    -- the same factors, in the opposite order
+    """
+    _joined(x, factors(x)[::-1])
+
+
+def mapM[M](func: M -> T.Any, x: M) -> T.Any =
+    """
+    mapM :: (Factorial a, Monoid b, Monad m) => (a -> m b) -> a -> m b
+    -- does something with each factor, and joins the results
+    """
+    \fmap(mconcat, traverse(func, factors(x)))
+
+
+def mapM_[M](func: M -> T.Any, x: M) -> T.Any =
+    """
+    mapM_ :: (Factorial a, Applicative m) => (a -> m b) -> a -> m ()
+    """
+    _mapM_(func, factors(x))
+
+
+# Data.Monoid.Factorial:
+
+
+def splitAt[M](n: int, x: M) -> (M; M) =
+    """
+    splitAt :: FactorialMonoid m => Int -> m -> (m, m)
+    -- the first n factors, and the rest
+    """
+    (_slice(0, k, x), _slice(k, None, x)) where:
+        k = max(n, 0)
+
+
+def \drop[M](n: int, x: M) -> M =
+    """
+    drop :: FactorialMonoid m => Int -> m -> m
+    """
+    _slice(max(n, 0), None, x)
+
+
+def \take[M](n: int, x: M) -> M =
+    """
+    take :: FactorialMonoid m => Int -> m -> m
+    """
+    _slice(0, max(n, 0), x)
+
+
+def splitPrimePrefix[M](x: M) -> Maybe[(M; M)] =
+    """
+    splitPrimePrefix :: FactorialMonoid m => m -> Maybe (m, m)
+    -- the first factor and the rest, unless it's mempty
+    """
+    Just(splitAt(1, x)) if length(x) else nothing
+
+
+def splitPrimeSuffix[M](x: M) -> Maybe[(M; M)] =
+    """
+    splitPrimeSuffix :: FactorialMonoid m => m -> Maybe (m, m)
+    -- everything but the last factor, and the last one, unless it's mempty
+    """
+    Just(splitAt(n - 1, x)) if n else nothing where:
+        n = length(x)
+
+
+def inits[M](x: M) -> T.List[M] =
+    """
+    inits :: FactorialMonoid m => m -> [m]
+    -- everything that something starts with, the shortest first
+    """
+    _slices([(0, i) for i in range(length(x) + 1)], x)
+
+
+def tails[M](x: M) -> T.List[M] =
+    """
+    tails :: FactorialMonoid m => m -> [m]
+    -- everything that something ends with, the longest first
+    """
+    _slices([(i, None) for i in range(length(x) + 1)], x)
+
+
+def _agreeing(pred: T.Any -> bool, xs: T.Any$[]) -> int =
+    """How many of the first items satisfy a predicate."""
+    sum(1 for _ in takewhile(pred, xs))
+
+
+def span[M](pred: M -> bool, x: M) -> (M; M) =
+    """
+    span :: FactorialMonoid m => (m -> Bool) -> m -> (m, m)
+    -- the factors at the start that satisfy a predicate, and the rest
+    """
+    splitAt(_agreeing(pred, factors(x)), x)
+
+
+def break_[M](pred: M -> bool, x: M) -> (M; M) =
+    """
+    break :: FactorialMonoid m => (m -> Bool) -> m -> (m, m)
+    """
+    span(factor => not pred(factor), x)
+
+
+def \takeWhile[M](pred: M -> bool, x: M) -> M =
+    """
+    takeWhile :: FactorialMonoid m => (m -> Bool) -> m -> m
+    """
+    span(pred, x)[0]
+
+
+def \dropWhile[M](pred: M -> bool, x: M) -> M =
+    """
+    dropWhile :: FactorialMonoid m => (m -> Bool) -> m -> m
+    """
+    span(pred, x)[1]
+
+
+def _stepping[S, A](
+    step: (S, A) -> Maybe[S],
+    state: S,
+    items: T.List[A],
+    i: int = 0,
+) -> (int; S):
+    """How many items a step goes on for, and its state after them."""
+    if i == len(items):
+        return i, state
+    match step(state, items[i]):
+        case Just(after):
+            return _stepping(step, after, items, i + 1)
+        case _:
+            return i, state
+
+
+def spanMaybe[S, M](state: S, step: (S, M) -> Maybe[S], x: M) -> (M; M; S) =
+    """
+    spanMaybe :: FactorialMonoid m => s -> (s -> m -> Maybe s) -> m -> (m, m, s)
+    -- like span, with a state that each factor changes, until it gives Nothing (Haskell's
+    --  spanMaybe', which is stricter, is the same)
+    """
+    (*splitAt(n, x), after) where:
+        n, after = _stepping(step, state, factors(x))
+
+
+def split[M](pred: M -> bool, x: M) -> T.List[M] =
+    """
+    split :: FactorialMonoid m => (m -> Bool) -> m -> [m]
+    -- what's between the factors that satisfy a predicate
+    """
+    _slices(zip([0, *map((.+1), found)], [*found, None]), x) where:
+        found = [i for i, factor in enumerate(factors(x)) if pred(factor)]
+
+
+# Data.Monoid.GCD:
+
+
+case def commonPrefix[M]:
+    """
+    commonPrefix :: LeftGCDMonoid m => m -> m -> m
+    -- the longest prefix that both have
+    """
+    type(x: M, y: M) -> M
+    case(Mempty(), y) = mempty `asTypeOf` y
+    case(x, Mempty()) = mempty `asTypeOf` x
+    case(x, y if x `defines` "__commonPrefix__") = method(x, "__commonPrefix__")(y)
+    case(x, y if x `defines` "__gcdMonoid__") = method(x, "__gcdMonoid__")(y)
+    case(x `_is_unit`, _) = x
+    case(x `_is_tuple`, y) = _each(commonPrefix, x, y)
+    case(x, _) = noInstance("LeftGCDMonoid", x)
+
+
+case def commonSuffix[M]:
+    """
+    commonSuffix :: RightGCDMonoid m => m -> m -> m
+    -- the longest suffix that both have
+    """
+    type(x: M, y: M) -> M
+    case(Mempty(), y) = mempty `asTypeOf` y
+    case(x, Mempty()) = mempty `asTypeOf` x
+    case(x, y if x `defines` "__commonSuffix__") = method(x, "__commonSuffix__")(y)
+    case(x, y if x `defines` "__gcdMonoid__") = method(x, "__gcdMonoid__")(y)
+    case(x `_is_unit`, _) = x
+    case(x `_is_tuple`, y) = _each(commonSuffix, x, y)
+    case(x, _) = noInstance("RightGCDMonoid", x)
+
+
+def _stripped[M](found: Maybe[M]) -> M = match found:
+    case Just(x) = x
+    case Nothing() = error("stripPrefix or stripSuffix: a common part isn't a part")
+
+
+def stripCommonPrefix[M](x: M, y: M) -> (M; M; M) =
+    """
+    stripCommonPrefix :: LeftGCDMonoid m => m -> m -> (m, m, m)
+    -- the longest prefix that both have, and what's after it in each
+    """
+    (prefix, _stripped(stripPrefix(prefix, x)), _stripped(stripPrefix(prefix, y))) where:
+        prefix = commonPrefix(x, y)
+
+
+def stripCommonSuffix[M](x: M, y: M) -> (M; M; M) =
+    """
+    stripCommonSuffix :: RightGCDMonoid m => m -> m -> (m, m, m)
+    -- what's before the longest suffix that both have in each, and that suffix
+    """
+    (_stripped(stripSuffix(suffix, x)), _stripped(stripSuffix(suffix, y)), suffix) where:
+        suffix = commonSuffix(x, y)
+
+
+case def gcd[M]:
+    """
+    gcd :: GCDMonoid m => m -> m -> m
+    -- the most that's in both, for a commutative Monoid
+    """
+    type(x: M, y: M) -> M
+    case(Mempty(), y) = mempty `asTypeOf` y
+    case(x, Mempty()) = mempty `asTypeOf` x
+    case(x, y if x `defines` "__gcdMonoid__") = method(x, "__gcdMonoid__")(y)
+    case(x `_is_unit`, _) = x
+    case(x `_is_tuple`, y) = _each(gcd, x, y)
+    case(x, _) = noInstance("GCDMonoid", x)
+
+
+# Data.Monoid.LCM:
+
+
+case def lcm[M]:
+    """
+    lcm :: LCMMonoid m => m -> m -> m
+    -- the least that has both in it, for a commutative Monoid
+    """
+    type(x: M, y: M) -> M
+    case(Mempty(), y) = y
+    case(x, Mempty()) = x
+    case(x, y if x `defines` "__lcmMonoid__") = method(x, "__lcmMonoid__")(y)
+    case(x `_is_unit`, _) = x
+    case(x `_is_tuple`, y) = _each(lcm, x, y)
+    case(x, _) = noInstance("LCMMonoid", x)
+
+
+# Data.Monoid.Monus:
+
+
+case def monus[M]:
+    """
+    monus :: Monus m => m -> m -> m
+    monus = (<\\>)
+    -- the first argument, without whatever is in the second
+    """
+    type(x: M, y: M) -> M
+    case(x, Mempty()) = x
+    case(Mempty(), y) = mempty `asTypeOf` y
+    case(x, y if x `defines` "__monus__") = method(x, "__monus__")(y)
+    case(x `_is_unit`, _) = x
+    case(x `_is_tuple`, y) = _each(monus, x, y)
+    case(x, _) = noInstance("Monus", x)
+
+
+case def stripOverlap[M]:
+    """
+    stripOverlap :: OverlappingGCDMonoid m => m -> m -> (m, m, m)
+    -- the first argument without its overlap with the second, the longest suffix of it
+    --  that the second one starts with; that overlap; and the second without it
+    """
+    type(x: M, y: M) -> (M; M; M)
+    case(x, Mempty()) = (
+        stripOverlap(x, mempty `asTypeOf` x) if not x `isinstance` Mempty else (x, x, x)
+    )
+    case(Mempty(), y) = stripOverlap(mempty `asTypeOf` y, y)
+    case(x, y if x `defines` "__stripOverlap__") = method(x, "__stripOverlap__")(y)
+    case(x, y if x `defines` "__monus__") = (monus(x, y), gcd(x, y), monus(y, x))
+    case(x `_is_unit`, _) = (x, x, x)
+    case(x `_is_tuple`, y) = _each(stripOverlap, x, y) |> _transposed$(3)
+    case(x, _) = noInstance("OverlappingGCDMonoid", x)
+
+
+def overlap[M](x: M, y: M) -> M =
+    """
+    overlap :: OverlappingGCDMonoid m => m -> m -> m
+    -- the longest suffix of the first argument that the second one starts with
+    """
+    stripOverlap(x, y)[1]
+
+
+def stripPrefixOverlap[M](x: M, y: M) -> M =
+    """
+    stripPrefixOverlap :: OverlappingGCDMonoid m => m -> m -> m
+    -- the second argument, without what it starts with that the first one ends with
+    """
+    stripOverlap(x, y)[2]
+
+
+def stripSuffixOverlap[M](x: M, y: M) -> M =
+    """
+    stripSuffixOverlap :: OverlappingGCDMonoid m => m -> m -> m
+    -- the second argument, without what it ends with that the first one starts with
+    """
+    stripOverlap(y, x)[0]
+
+
+# Instances:
+
+
+def _cut(x: T.Any, i: int?, j: int?) -> T.Any =
+    """x[i:j], of the same type as x."""
+    part if type(part) is type(x) else rebuild(x, part) where:
+        part = x[i:j]
+
+
+def _shared(xs: T.Any$[], ys: T.Any$[]) -> int =
+    """How many of the first items of two lists are the same."""
+    _agreeing((def ((x, y)) => x == y), zip(xs, ys))
+
+
+@instance(str, bytes, list, Seq)
+class _Sequences(list):
+    """Lists: the elements are the factors."""
+    def __null__(self) -> bool = len(self) == 0
+
+    def __length__(self) -> int = len(self)
+
+    def __slice__(self, i: int, j: int?) -> T.Any = _cut(self, i, j)
+
+    def __factors__(self) -> T.Any[] = [_cut(self, i, i + 1) for i in range(len(self))]
+
+    def __stripPrefix__(self, x: T.Any) -> Maybe[T.Any] =
+        Just(_cut(x, n, None)) if n <= len(x) and x[:n] == self[:] else nothing where:
+            n = len(self)
+
+    def __stripSuffix__(self, x: T.Any) -> Maybe[T.Any] =
+        Just(_cut(x, 0, k)) if k >= 0 and x[k:] == self[:] else nothing where:
+            k = len(x) - len(self)
+
+    def __commonPrefix__(self, y: T.Any) -> T.Any =
+        _cut(self, 0, _shared(self, y))
+
+    def __commonSuffix__(self, y: T.Any) -> T.Any =
+        _cut(self, len(self) - n, None) where:
+            n = _shared(reversed(self), reversed(y))
+
+    def __stripOverlap__(self, y: T.Any) -> (T.Any; T.Any; T.Any) =
+        (_cut(self, 0, len(self) - n), _cut(y, 0, n), _cut(y, n, None)) where:
+            n = next(
+                k
+                for k in range(min(len(self), len(y)), -1, -1)
+                if self[len(self) - k :] == y[:k]
+            )
+
+
+@instance(set, frozenset)
+class _Sets(frozenset):
+    """Sets, under union: the factors are their elements, in order."""
+    def __null__(self) -> bool = not self
+
+    def __length__(self) -> int = len(self)
+
+    def __factors__(self) -> T.Any[] = [type(self)((x,)) for x in sorted(self)]
+
+    def __minusMaybe__(self, y: T.Any) -> Maybe[T.Any] =
+        Just(self - y) if y <= self else nothing
+
+    def __monus__(self, y: T.Any) -> T.Any = self - y
+
+    def __gcdMonoid__(self, y: T.Any) -> T.Any = self & y
+
+    def __lcmMonoid__(self, y: T.Any) -> T.Any = self | y
+
+
+def _left_biased(x: T.Any, y: T.Any, name: str) -> T.Any =
+    """
+    y, unless x is a type of map with its own mappend, such as MonoidalMap, since taking
+    away what a left-biased union adds isn't the opposite of any other.
+    """
+    noInstance(name, x) if x `defines` "__mappend__" else y
+
+
+@instance(dict, frozendict)
+class _Maps(dict):
+    """Maps, under left-biased union: the factors are their items, in the order of the keys."""
+    def __null__(self) -> bool = not self
+
+    def __length__(self) -> int = len(self)
+
+    def __factors__(self) -> T.Any[] = [
+        rebuild(self, [(k, self[k])]) for k in sorted(self)
+    ]
+
+    def __stripPrefix__(self, x: T.Any) -> Maybe[T.Any] = (
+        Just(_without(ys, (k, _) => k in self))
+        if all(k in ys and ys[k] == v for k, v in self.items())
+        else nothing
+    ) where:
+        ys = _left_biased(self, x, "LeftReductive")
+
+    def __stripSuffix__(self, x: T.Any) -> Maybe[T.Any] = (
+        Just(_without(ys, (k, v) => k in self and self[k] == v))
+        if all(k in ys for k in self)
+        else nothing
+    ) where:
+        ys = _left_biased(self, x, "RightReductive")
+
+    def __commonPrefix__(self, y: T.Any) -> T.Any =
+        _without(self, (k, v) => k not in ys or ys[k] != v) where:
+            ys = _left_biased(self, y, "LeftGCDMonoid")
+
+    def __stripOverlap__(self, y: T.Any) -> (T.Any; T.Any; T.Any) = (
+        _without(self, (k, v) => k in ys and ys[k] == v),
+        _without(ys, (k, _) => k not in self),
+        _without(ys, (k, _) => k in self),
+    ) where:
+        ys = _left_biased(self, y, "OverlappingGCDMonoid")
+
+
+def _without(x: T.Any, pred: (T.Any, T.Any) -> bool) -> T.Any =
+    """A map without the items that satisfy a predicate."""
+    rebuild(x, [(k, v) for k, v in x.items() if not pred(k, v)])
+
+
+def _nonnegative(x: T.Any) -> T.Any:
+    """x, if it's a natural number, which is what a Sum or Product with a gcd has to hold."""
+    if x < 0:
+        raise ValueError(f"expected a natural number, but got {x!r}")
+    return x
+
+
+def _sign(n: T.Any) -> T.Any = (n > 0) - (n < 0)
+
+
+@instance(Sum)
+class _Sum(Sum[T.Any]):
+    """
+    Sums: the factors are ones (or minus ones). For what's only for natural numbers in
+    Haskell, an int has to be one, but doesn't have to be a Natural.
+    """
+    def __null__(self) -> bool = self.getSum == 0
+
+    def __length__(self) -> int = abs(int(self.getSum))
+
+    def __factors__(self) -> T.Any[] = (
+        [Sum(_like(self.getSum, _sign(self.getSum)))] * abs(self.getSum)
+    )
+
+    def __slice__(self, i: int, j: int?) -> T.Any = Sum(
+        _like(self.getSum, _sign(self.getSum) * len(range(abs(self.getSum))[i:j]))
+    )
+
+    def __minusMaybe__(self, y: T.Any) -> Maybe[T.Any] =
+        cancelAddition(self.getSum, y.getSum).__fmap__(Sum)
+
+    def __monus__(self, y: T.Any) -> T.Any = Sum(b - b if a <= b else a - b) where:
+        a, b = _nonnegative(self.getSum), _nonnegative(y.getSum)
+
+    def __gcdMonoid__(self, y: T.Any) -> T.Any =
+        Sum(min(_nonnegative(self.getSum), _nonnegative(y.getSum)))
+
+    def __lcmMonoid__(self, y: T.Any) -> T.Any =
+        Sum(max(_nonnegative(self.getSum), _nonnegative(y.getSum)))
+
+
+def _like(x: T.Any, n: int) -> T.Any =
+    """n as a Natural, if x is one."""
+    Natural(n) if x `isinstance` Natural else n
+
+
+def _prime_factors(n: int) -> int[]:
+    """n's prime factors, after a -1 if it's negative; 0 has only itself."""
+    from prelude.Math.NumberTheory.Primes.Internal import factor_int
+    if n == 0:
+        return [0]
+    return [-1] * (n < 0) + [p for p, k in factor_int(abs(n)) for _ in range(k)]
+
+
+@instance(Product)
+class _Product(Product[T.Any]):
+    """
+    Products of ints: the factors are prime. As with Sum, only natural numbers have the
+    instances that are for those in Haskell.
+    """
+    def __null__(self) -> bool = self.getProduct == 1
+
+    def __factors__(self) -> T.Any[] =
+        [Product(_like(self.getProduct, p)) for p in _prime_factors(self.getProduct)]
+
+    def __minusMaybe__(self, y: T.Any) -> Maybe[T.Any] = match (
+        self.getProduct, y.getProduct
+    ):
+        case (a, 0) = Just(self) if a == 0 else nothing
+        case (a, b) = Just(Product(a // b)) if a % b == 0 else nothing
+
+    def __monus__(self, y: T.Any) -> T.Any = (
+        Product(_like(a, 1)) if a == b == 0 else Product(a // _math_gcd(a, b))
+    ) where:
+        a, b = _nonnegative(self.getProduct), _nonnegative(y.getProduct)
+
+    def __gcdMonoid__(self, y: T.Any) -> T.Any = Product(
+        _like(
+            self.getProduct,
+            _math_gcd(_nonnegative(self.getProduct), _nonnegative(y.getProduct)),
+        )
+    )
+
+    def __lcmMonoid__(self, y: T.Any) -> T.Any = Product(
+        a // (_math_gcd(a, b) or 1) * b
+    ) where:
+        a, b = _nonnegative(self.getProduct), _nonnegative(y.getProduct)
+
+
+@instance(Max)
+class _Max(Max[T.Any]):
+    def __minusMaybe__(self, y: T.Any) -> Maybe[T.Any] =
+        Just(self) if y.getMax <= self.getMax else nothing
+
+
+@instance(Min)
+class _Min(Min[T.Any]):
+    def __minusMaybe__(self, y: T.Any) -> Maybe[T.Any] =
+        Just(self) if self.getMin <= y.getMin else nothing
+
+
+@instance(Any)
+class _Any(Any):
+    def __minusMaybe__(self, y: T.Any) -> Maybe[T.Any] =
+        Just(self) if self.getAny or not y.getAny else nothing
+
+
+@instance(All)
+class _All(All):
+    def __minusMaybe__(self, y: T.Any) -> Maybe[T.Any] =
+        Just(self) if y.getAll or not self.getAll else nothing
+
+
+def _unless_null(x: T.Any) -> Maybe[T.Any] = nothing if null(x) else Just(x)
+
+
+@instance(Maybe)
+class _Maybe:
+    """Maybes of a Semigroup, where Nothing is mempty (and Just(mempty) isn't)."""
+
+    def __factors__(self) -> T.Any[] = match self:
+        case Just(x) = list(map(Just, factors(x) or [x]))
+        case _ = []
+
+    def __null__(self) -> bool = self `isinstance` Nothing
+
+    def __stripPrefix__(self, y: T.Any) -> Maybe[T.Any] = _strip_maybe(
+        stripPrefix, self, y
+    )
+
+    def __stripSuffix__(self, y: T.Any) -> Maybe[T.Any] = _strip_maybe(
+        stripSuffix, self, y
+    )
+
+    def __minusMaybe__(self, y: T.Any) -> Maybe[T.Any] =
+        _strip_maybe((b, a) => minusMaybe(a, b), y, self)
+
+    def __commonPrefix__(self, y: T.Any) -> T.Any = _if_both(commonPrefix, self, y)
+
+    def __commonSuffix__(self, y: T.Any) -> T.Any = _if_both(commonSuffix, self, y)
+
+    def __monus__(self, y: T.Any) -> T.Any = match (self, y):
+        case (Just(a), Just(b)) = _unless_null(monus(a, b))
+        case _ = self
+
+    def __stripOverlap__(self, y: T.Any) -> (T.Any; T.Any; T.Any):
+        match self, y:
+            case Just(a), Just(b):
+                before, both, after = stripOverlap(a, b)
+                return _unless_null(before), Just(both), _unless_null(after)
+            case _:
+                return self, nothing, y
+
+
+case def _strip_maybe:
+    """Takes the first Maybe from the second, given a function that does that to values."""
+    type(
+        strip: (T.Any, T.Any) -> Maybe[T.Any],
+        part: T.Any,
+        whole: T.Any,
+    ) -> Maybe[T.Any]
+    case(_, Nothing(), y) = Just(y)
+    case(strip, Just(x), Just(y)) = strip(x, y).__fmap__(Just)
+    case(_, _, _) = nothing
+
+
+case def _if_both:
+    """A function of two values on Maybes, if there are two."""
+    type(func: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> Maybe[T.Any]
+    case(func, Just(x), Just(y)) = Just(func(x, y))
+    case(_, _, _) = nothing
+
+
+def _mapped(self: T.Any, func: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any =
+    """func on what's in two newtypes, back in self's type."""
+    type(self)(func(x.unwrap(), y.unwrap()))
+
+
+def _mapped_maybe(
+    self: T.Any,
+    func: (T.Any, T.Any) -> Maybe[T.Any],
+    x: T.Any,
+    y: T.Any,
+) -> Maybe[T.Any] =
+    """The same for a function that might not have a result."""
+    func(x.unwrap(), y.unwrap()).__fmap__(type(self))
+
+
+@instance(Identity, Const, Down, WrappedMonoid)
+class _Wrappers(Wrapper):
+    """Newtypes with the same Monoid as what's in them."""
+    def __null__(self) -> bool = null(self.unwrap())
+
+    def __length__(self) -> int = length(self.unwrap())
+
+    def __factors__(self) -> T.Any[] = list(map(type(self), factors(self.unwrap())))  # type: ignore
+
+    def __slice__(self, i: int, j: int?) -> T.Any =
+        type(self)(_slice(i, j, self.unwrap()))  # type: ignore
+
+    def __stripPrefix__(self, y: T.Any) -> T.Any = _mapped_maybe(
+        self, stripPrefix, self, y
+    )
+
+    def __stripSuffix__(self, y: T.Any) -> T.Any = _mapped_maybe(
+        self, stripSuffix, self, y
+    )
+
+    def __minusMaybe__(self, y: T.Any) -> T.Any = _mapped_maybe(
+        self, minusMaybe, self, y
+    )
+
+    def __commonPrefix__(self, y: T.Any) -> T.Any = _mapped(self, commonPrefix, self, y)
+
+    def __commonSuffix__(self, y: T.Any) -> T.Any = _mapped(self, commonSuffix, self, y)
+
+    def __gcdMonoid__(self, y: T.Any) -> T.Any = _mapped(self, gcd, self, y)
+
+    def __lcmMonoid__(self, y: T.Any) -> T.Any = _mapped(self, lcm, self, y)
+
+    def __monus__(self, y: T.Any) -> T.Any = _mapped(self, monus, self, y)
+
+    def __stripOverlap__(self, y: T.Any) -> T.Any =
+        tuple(map(type(self), stripOverlap(self.unwrap(), y.unwrap())))  # type: ignore
+
+
+@instance(Dual)
+class _Dual(Dual[T.Any]):
+    """The other way round, so prefixes are suffixes."""
+    def __null__(self) -> bool = null(self.getDual)
+
+    def __length__(self) -> int = length(self.getDual)
+
+    def __factors__(self) -> T.Any[] = list(map(Dual, factors(self.getDual)[::-1]))
+
+    def __stripPrefix__(self, y: T.Any) -> T.Any = _mapped_maybe(
+        self, stripSuffix, self, y
+    )
+
+    def __stripSuffix__(self, y: T.Any) -> T.Any = _mapped_maybe(
+        self, stripPrefix, self, y
+    )
+
+    def __minusMaybe__(self, y: T.Any) -> T.Any = _mapped_maybe(
+        self, minusMaybe, self, y
+    )
+
+    def __commonPrefix__(self, y: T.Any) -> T.Any = _mapped(self, commonSuffix, self, y)
+
+    def __commonSuffix__(self, y: T.Any) -> T.Any = _mapped(self, commonPrefix, self, y)
+
+    def __gcdMonoid__(self, y: T.Any) -> T.Any = _mapped(self, gcd, self, y)
+
+    def __lcmMonoid__(self, y: T.Any) -> T.Any = _mapped(self, lcm, self, y)
+
+    def __monus__(self, y: T.Any) -> T.Any = _mapped(self, monus, self, y)
+
+    def __stripOverlap__(self, y: T.Any) -> T.Any = (
+        stripOverlap(y.getDual, self.getDual)
+        |> reversed
+        |> map$(Dual)
+        |> tuple
+    )
+
+
+__all__ = [
+    "null",
+    "stripPrefix",
+    "stripSuffix",
+    "isPrefixOf",
+    "isSuffixOf",
+    "minusMaybe",
+    "cancelAddition",
+    "factors",
+    "length",
+    "primePrefix",
+    "primeSuffix",
+    "foldl",
+    "foldr",
+    "foldMap",
+    "reverse",
+    "mapM",
+    "mapM_",
+    "splitAt",
+    "drop",
+    "take",
+    "splitPrimePrefix",
+    "splitPrimeSuffix",
+    "inits",
+    "tails",
+    "span",
+    "break_",
+    "takeWhile",
+    "dropWhile",
+    "spanMaybe",
+    "split",
+    "commonPrefix",
+    "commonSuffix",
+    "stripCommonPrefix",
+    "stripCommonSuffix",
+    "gcd",
+    "lcm",
+    "monus",
+    "stripOverlap",
+    "overlap",
+    "stripPrefixOverlap",
+    "stripSuffixOverlap",
+]
