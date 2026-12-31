@@ -1,0 +1,96 @@
+"""
+Math.Combinat.Tuples: tuples of ints up to a size.
+"""
+
+import math as _math
+import typing as T
+
+
+def tuples_(limits: int$[]) -> T.List[T.Tuple[int, ...]] =
+    """
+    tuples' :: [Int] -> [[Int]]
+    -- those of an int from 0 to each limit
+    """
+    (
+        [range(limit + 1) for limit in limits]
+        |*> cartesian_product
+        |> list
+    )
+
+
+def tuples1_(limits: int$[]) -> T.List[T.Tuple[int, ...]] =
+    """
+    tuples1' :: [Int] -> [[Int]]
+    -- those of an int from 1 to each limit
+    """
+    (
+        [range(1, limit + 1) for limit in limits]
+        |*> cartesian_product
+        |> list
+    )
+
+
+def countTuples_(limits: int$[]) -> int =
+    """
+    countTuples' :: [Int] -> Integer
+    """
+    (
+        limits
+        |> map$((.+1))
+        |> _math.prod
+    )
+
+
+def countTuples1_(limits: int$[]) -> int =
+    """
+    countTuples1' :: [Int] -> Integer
+    """
+    _math.prod(limits)
+
+
+def tuples(length: int, limit: int) -> T.List[T.Tuple[int, ...]] =
+    """
+    tuples :: Int -> Int -> [[Int]]
+    """
+    tuples_([limit] * length)
+
+
+def tuples1(length: int, limit: int) -> T.List[T.Tuple[int, ...]] =
+    """
+    tuples1 :: Int -> Int -> [[Int]]
+    """
+    tuples1_([limit] * length)
+
+
+def countTuples(length: int, limit: int) -> int =
+    """
+    countTuples :: Int -> Int -> Integer
+    """
+    (limit + 1) ** length
+
+
+def countTuples1(length: int, limit: int) -> int =
+    """
+    countTuples1 :: Int -> Int -> Integer
+    """
+    limit**length
+
+
+def binaryTuples(length: int) -> T.List[T.Tuple[bool, ...]] =
+    """
+    binaryTuples :: Int -> [[Bool]]
+    """
+    cartesian_product((False, True), repeat=length) |> list
+
+
+__all__ = [
+    "tuples_",
+    "tuples1_",
+    "countTuples_",
+    "countTuples1_",
+    "tuples",
+    "tuples1",
+    "countTuples",
+    "countTuples1",
+    "binaryTuples",
+]

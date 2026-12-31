@@ -1,0 +1,90 @@
+"""
+Data.BEncode (the bencode package): the format of BitTorrent's files and
+messages, which has ints, bytes, lists, and dictionaries.
+
+    from prelude.Data.BEncode import BDict, BInt, BString, bPack, bRead
+    bPack(BDict({"size": BInt(42), "name": BString(b"spam")}))  # b"d4:name4:spam4:sizei42ee"
+    bRead(b"i42e")                                              # Just(BInt(42))
+
+Data.BEncode.Reader gets values out of what was read.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import Left, Maybe, nothing, Just, Right
+from prelude.Control.Monad.Combinators import between
+from prelude.Data.Attoparsec.ByteString import many_, \take, Parser, parseOnly
+from prelude.Data.Attoparsec.ByteString.Char8 import char, decimal, signed
+
+
+@deriving(Ord)
+union BEncode:
+    """
+    data BEncode = BInt Integer | BString ByteString | BList [BEncode] | BDict (Map String BEncode)
+    -- the characters of a BDict's keys each stand for one byte
+    """
+    data BInt(number: int)
+    data BString(string: bytes)
+    data BList(elements: BEncode[])
+    data BDict(entries: T.Mapping[str, BEncode])
+
+
+case def bPack:
+    """
+    bPack :: BEncode -> ByteString
+    """
+    type(x: BEncode) -> bytes
+    case(BInt(n)) = b"i%de" % n
+    case(BString(s)) = b"%d:%s" % (len(s), s)
+    case(BList(xs)) = b"l" + b"".join(map(bPack, xs)) + b"e"
+    case(BDict(entries)) = b"d" + b"".join(
+        bPack(BString(key.encode("latin-1"))) + bPack(entries[key])
+        for key in sorted(entries)
+    ) + b"e"
+
+
+def bShow(x: BEncode) -> str -> str =
+    """
+    bShow :: BEncode -> ShowS
+    """
+    s => bPack(x).decode("latin-1") + s
+
+
+def bRead(s: bytes) -> Maybe[BEncode] =
+    """
+    bRead :: ByteString -> Maybe BEncode
+    -- the value that s starts with. A dictionary's keys have to be in order
+    """
+    match parseOnly(_value, s):
+        case Right(x) = Just(x)
+        case Left(_) = nothing
+
+
+# Data.BEncode's parsers:
+
+_string: Parser[bytes] = decimal.__bind__(n => char(":").__bind__(_ => take(n)))
+
+
+def _entries(pairs: T.List[(bytes; BEncode)]) -> Parser[BEncode] = (
+    Parser.__pure__(BDict({key.decode("latin-1"): x for key, x in pairs}))
+    if keys == sorted(keys)
+    else Parser.__fail__("dictionary not sorted")
+) where:
+    keys = [key for key, _ in pairs]
+
+
+# (a function, since values have values in them)
+_nested: Parser[BEncode] = Parser.__pure__(None).__bind__(_ => _value)
+
+_value: Parser[BEncode] = (
+    between(char("d"), char("e"), many_(
+        _string.__bind__(key => _nested.__fmap__(x => (key, x)))
+    )).__bind__(_entries)
+    .__alt__(between(char("l"), char("e"), many_(_nested)).__fmap__(BList))
+    .__alt__(_string.__fmap__(BString))
+    .__alt__(between(char("i"), char("e"), signed(decimal)).__fmap__(BInt))
+)
+
+
+__all__ = ["BEncode", "BInt", "BString", "BList", "BDict", "bRead", "bShow", "bPack"]

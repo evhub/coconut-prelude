@@ -1,0 +1,124 @@
+"""Colonnade: columns, tables as text, and headers over several columns."""
+
+from prelude.base.classes import \fmap, mconcat
+from prelude.base.types import Just, nothing
+from prelude.Colonnade import *  # NOQA (all of it is tested)
+from prelude.Colonnade.Encode import *  # NOQA (all of it is tested)
+from prelude.Colonnade.Encode import _size_of  # NOQA (private)
+from prelude.Control.Monad.Writer import runWriter, tell
+from prelude.Data.Profunctor import lmap
+from prelude.tests.helpers import raised
+
+
+data Person(name: str, age: int)
+
+people = [Person("David", 63), Person("Ava", 34)]
+person: Colonnade[Person, str] = mconcat(
+    [headed("Name", .name), headed("Age", .age ..> str)]
+)
+ages: Colonnade[Person, str] = headed("Age", .age ..> str)
+
+
+def _drawn(*rows: str) -> str = "".join(row_ + "\n" for row_ in rows)
+
+
+def test_ascii() -> None:
+    assert ascii(person, people) == _drawn(
+        "+-------+-----+",
+        "| Name  | Age |",
+        "+-------+-----+",
+        "| David | 63  |",
+        "| Ava   | 34  |",
+        "+-------+-----+",
+    )
+    assert ascii(person, []) == _drawn(
+        "+------+-----+", "| Name | Age |", "+------+-----+", "+------+-----+"
+    )
+    assert ascii(toHeadless(ages), people) == _drawn(
+        "+----+", "| 63 |", "| 34 |", "+----+"
+    )
+
+
+def test_columns() -> None:
+    assert row(ident, fromMaybe("-", person), Just(people[0])) == ["David", "63"]
+    assert row(ident, fromMaybe("-", person), nothing) == ["-", "-"]
+    letters: Colonnade[Person, str] = columns(((c, x) => c * x.age), Headed, "ab")
+    assert header(ident, letters) == ["a", "b"]
+    assert row(ident, letters, Person("", 2)) == ["aa", "bb"]
+    old = bool_(Headed("Old"), (.age ..> (.>40)), const("yes"), const("no"))
+    assert [row(ident, old, x) for x in people] == [["yes"], ["no"]]
+    young = .age ..> (.<40)
+    assert row(ident, replaceWhen("?", young, person), people[1]) == ["?", "?"]
+    assert row(ident, modifyWhen(.upper(), young, person), people[0]) == ["David", "63"]
+    assert row(ident, modifyWhen(.upper(), young, person), people[1]) == ["AVA", "34"]
+    assert header(ident, mapHeaderContent(.upper(), person)) == ["NAME", "AGE"]
+    assert row(ident, headless(.name), people[0]) == ["David"]
+    assert singleton(Headless(), len).getColonnade[0].oneColonnadeHead == Headless()
+
+
+def test_classes() -> None:
+    pairs = lmap(.[1], person)
+    assert row(ident, pairs, (0, people[0])) == ["David", "63"]
+    lengths = fmap(len, person)
+    assert header(ident, lengths) == [4, 3] and row(ident, lengths, people[0]) == [5, 2]
+
+
+def test_rows() -> None:
+    noted = (cell => tell([cell]).__fmap__(const([len(cell)])))
+    assert rowMonoidal(person, (cell => [cell]), people[0]) == ["David", "63"]
+    assert rowMonoidalHeader(person, ((h, cell) => [(h, cell)]), people[1]) == [
+        (Headed("Name"), "Ava"), (Headed("Age"), "34")
+    ]
+    assert runWriter(rowMonadic(person, noted, people[0])) == ([5, 2], ["David", "63"])
+    assert runWriter(rowMonadic_(person, noted, people[0]))[1] == ["David", "63"]
+    assert runWriter(rowMonadicWith([0], (+), person, noted, people[0]))[0] == [0, 5, 2]
+    assert runWriter(headerMonadic(person, noted)) == ([4, 3], ["Name", "Age"])
+    assert runWriter(headerMonadicGeneral_(person, noted))[1] == ["Name", "Age"]
+    assert runWriter(bothMonadic_(person, ((h, cell) => tell([h + cell])), people[0]))[1] == [
+        "NameDavid", "Age63"
+    ]
+    assert headerMonoidalGeneral(person, (h => [h])) == ["Name", "Age"]
+    assert headerMonoidalFull(toHeadless(person), (h => [h])) == [Headless(), Headless()]
+
+
+def test_caps() -> None:
+    capped = mconcat([cap("Person", person), cap("A long header", ages)])
+    assert asciiCapped(capped, people) == _drawn(
+        "+-------------+---------------+",
+        "| Person      | A long header |",
+        "+-------+-----+---------------+",
+        "| Name  | Age | Age           |",
+        "+-------+-----+---------------+",
+        "| David | 63  | 63            |",
+        "| Ava   | 34  | 34            |",
+        "+-------+-----+---------------+",
+    )
+    assert header(ident, discard(capped)) == ["Name", "Age", "Age"]
+    assert header(ident, endow((x, y) => f"{x} {y}", recap("X", capped))) == [
+        "X Person Name", "X Person Age", "X A long header Age"
+    ]
+    assert row(ident, discard(fmap(.upper(), capped)), people[1]) == ["AVA", "34", "34"]
+    assert raised(() => mconcat([capped, recap("X", capped)])) is not None
+
+
+def test_annotations() -> None:
+    capped = recap("All", mconcat([cap("Person", person), cap("A", ages)]))
+    annotated = annotate(capped)
+    assert size(annotated) == Just(3)
+    cells = ((n, content) => [(n, content)])
+    assert headersMonoidal(None, [(cells, (level => [level]))], annotated) == [
+        [(Just(3), "All")],
+        [(Just(2), "Person"), (Just(1), "A")],
+        [(Just(1), "Name"), (Just(1), "Age"), (Just(1), "Age")],
+    ]
+    numbered = headersMonoidal(
+        ([1, 2, 3], ((n, level) => [(n, len(level))])), [(cells, ident)], annotated
+    )
+    assert numbered == [(1, 1), (2, 2), (3, 3)]
+    finely = annotateFinely((+), ident, len, people, capped)
+    assert size(finely) == Just(5 + 3 + 3)
+    assert header(ident, uncapAnnotated(finely)) == ["Name", "Age", "Age"]
+    sized = sizeColumns(len, people, person)
+    assert [_size_of(column.oneColonnadeHead) for column in sized.getColonnade] == [
+        Just(5), Just(3)
+    ]

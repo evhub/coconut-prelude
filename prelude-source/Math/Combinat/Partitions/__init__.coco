@@ -1,0 +1,9 @@
+"""
+Math.Combinat.Partitions: partitions of numbers. Those of other things are in
+modules of their own.
+"""
+
+import prelude.Math.Combinat.Partitions.Integer as _Integer
+from prelude.Math.Combinat.Partitions.Integer import *  # NOQA (re-exported)
+
+__all__ = [*_Integer.__all__]

@@ -1,0 +1,674 @@
+"""
+Test.StateMachine.Parallel: running commands in several threads at once. A
+history of what they did is right if there's an order in which the commands
+could have been done, one at a time, each between when it was called and when it returned, in
+which every postcondition holds (it's linearisable). Otherwise there's a race.
+
+Haskell has functions for two threads and others for any number, such as
+runParallelCommands and runNParallelCommands. Here they're the same.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Maybe, nothing, Unit
+from prelude.Control.Concurrent.Async import forConcurrently
+from prelude.Data.Tree import Node
+from prelude.Test.QuickCheck import (
+    conjoin, cover, forAllShrinkShow, Gen, Property, tabulate,
+)
+from prelude.Test.QuickCheck.Monadic import PropertyM, run
+from prelude.Test.StateMachine.BoxDrawer import Close, exec_, Open
+from prelude.Test.StateMachine.Logic import (
+    And,
+    Annotate,
+    AnnotateC,
+    boolean,
+    Bot,
+    BotC,
+    Counterexample,
+    EitherC,
+    exists,
+    ExistsC,
+    Fst,
+    Logic,
+    logic,
+    Snd,
+    Top,
+    VFalse,
+    VTrue,
+)
+from prelude.Test.StateMachine.Sequential import (
+    CheckEverything,
+    CheckNothing,
+    commandNames,
+    coversAll,
+    executeCommands,
+    ExecutionState,
+    generateCommands,
+    getLog,
+    initValidateEnv,
+    shrinkAndValidate,
+    putLazily,
+    startingState,
+    ValidateEnv,
+    withCleanup,
+)
+from prelude.Test.StateMachine.Types import (
+    Command, Commands, completeHistory, \Exception, getUsedVars, History, HistoryEvent,
+    interleavings, Invocation, mkModel, newCounter, Ok, ParallelCommands, Pid, Reason,
+    Response, runGenSym, StateMachine,
+)
+from prelude.Test.StateMachine.Utils import (
+    DontShrink,
+    inSequence,
+    MustShrink,
+    pickOneReturnRestL,
+    ShouldShrink,
+    whenFailM,
+    withoutSome,
+)
+from prelude.Text.Show.Pretty import ppShow
+
+type _Machine = StateMachine[T.Any, T.Any, T.Any]
+type _Commands = Commands[T.Any, T.Any]
+type _Parallel = ParallelCommands[T.Any, T.Any]
+type _Ran = (History[T.Any, T.Any]; T.Any; Logic)
+
+
+# Making commands:
+
+
+def forAllParallelCommands(
+    sm: _Machine,
+    minSize: Maybe[int],
+    prop: _Parallel -> T.Any,
+) -> Property =
+    """
+    forAllParallelCommands ::
+        Testable prop =>
+            StateMachine model cmd m resp -> Maybe Int -> (ParallelCommands cmd resp -> prop) -> Property
+    -- for commands in two threads, each tried 10 times, since a race doesn't always happen
+    """
+    forAllParallelCommandsNTimes(sm, minSize, 10, prop)
+
+
+def forAllParallelCommandsNTimes(
+    sm: _Machine,
+    minSize: Maybe[int],
+    times: int,
+    prop: _Parallel -> T.Any,
+) -> Property =
+    """
+    forAllParallelCommandsNTimes ::
+        Testable prop =>
+            StateMachine model cmd m resp -> Maybe Int -> Int -> (ParallelCommands cmd resp -> prop)
+                -> Property
+    """
+    _for_all(sm, generateParallelCommands(sm, minSize), times, prop)
+
+
+def forAllNParallelCommands(
+    sm: _Machine,
+    threads: int,
+    prop: _Parallel -> T.Any,
+) -> Property =
+    """
+    forAllNParallelCommands ::
+        Testable prop =>
+            StateMachine model cmd m resp -> Int -> (NParallelCommands cmd resp -> prop) -> Property
+    -- for commands in a number of threads
+    """
+    forAllNParallelCommandsNTimes(sm, threads, 10, prop)
+
+
+def forAllNParallelCommandsNTimes(
+    sm: _Machine,
+    threads: int,
+    times: int,
+    prop: _Parallel -> T.Any,
+) -> Property =
+    """
+    forAllNParallelCommandsNTimes ::
+        Testable prop =>
+            StateMachine model cmd m resp -> Int -> Int -> (NParallelCommands cmd resp -> prop)
+                -> Property
+    """
+    _for_all(sm, generateNParallelCommands(sm, threads), times, prop)
+
+
+def _for_all(
+    sm: _Machine,
+    gen: Gen[_Parallel],
+    times: int,
+    prop: _Parallel -> T.Any,
+) -> Property =
+    forAllShrinkShow(
+        gen, shrinkParallelCommands$(sm), ppShow, cmds => conjoin([prop(cmds)] * times)
+    )
+
+
+def generateParallelCommands(
+    sm: _Machine,
+    minSize: Maybe[int] = nothing,
+) -> Gen[_Parallel] =
+    """
+    generateParallelCommands ::
+        StateMachine model cmd m resp -> Maybe Int -> Gen (ParallelCommands cmd resp)
+    """
+    _generated(sm, 2, minSize)
+
+
+def generateNParallelCommands(sm: _Machine, threads: int) -> Gen[_Parallel] =
+    """
+    generateNParallelCommands ::
+        StateMachine model cmd m resp -> Int -> Gen (NParallelCommands cmd resp)
+    """
+    _generated(sm, threads, nothing)
+
+
+def _generated(sm: _Machine, threads: int, minSize: Maybe[int]) -> Gen[_Parallel] =
+    Gen((size, rng) => _split(
+        sm,
+        threads,
+        list(generateCommands(sm, minSize).run(size, rng).unCommands),
+        rng.randint(0, size // 3),
+    ))
+
+
+def _split(
+    sm: _Machine,
+    threads: int,
+    cmds: T.List[Command[T.Any, T.Any]],
+    before: int,
+) -> _Parallel =
+    """Commands to do first, and then as many at once as can be done in any order."""
+    ParallelCommands(
+        first,
+        _suffixes(sm, threads, advanceModel(sm, sm.initModel, first), cmds[before:], []),
+    ) where:
+        first = Commands(cmds[:before])
+
+
+case def _suffixes:
+    type(
+        sm: _Machine,
+        threads: int,
+        model: T.Any,
+        cmds: T.List[Command[T.Any, T.Any]],
+        done: T.List[T.List[_Commands]],
+    ) -> T.List[T.List[_Commands]]
+    case(_, _, _, [], done) = done
+    case(sm, threads, model, cmds, done) =
+        safe = _count_safe(sm, model, cmds)
+        _suffixes(
+            sm,
+            threads,
+            advanceModel(sm, model, Commands(cmds[:safe])),
+            cmds[safe:],
+            done + [_shared(threads, cmds[:safe])],
+        )
+
+
+def _shared(threads: int, cmds: T.List[Command[T.Any, T.Any]]) -> T.List[_Commands] =
+    """The same number of commands for each thread, with those that are left over for the last."""
+    [
+        Commands(
+            cmds[i * each :] if i == threads - 1 else cmds[i * each : (i + 1) * each]
+        )
+        for i in range(threads)
+    ] where:
+        each = len(cmds) // threads
+
+
+# (Haskell also takes at most this many, since there are so many orders)
+_MOST_AT_ONCE = 6
+
+
+def _count_safe(sm: _Machine, model: T.Any, cmds: T.List[Command[T.Any, T.Any]]) -> int =
+    """How many of the first commands can be done in any order (or 1, if the first can't be done)."""
+    range(1, min(len(cmds), _MOST_AT_ONCE) + 1) |> takewhile$(
+        n => parallelSafe(sm, model, Commands(cmds[:n]))
+    ) |> reduce$((_, n) => n, ?, 1)
+
+
+def parallelSafe(sm: _Machine, model: T.Any, cmds: _Commands) -> bool =
+    """
+    parallelSafe :: StateMachine model cmd m resp -> model Symbolic -> Commands cmd resp -> Bool
+    -- whether every order of the commands is possible
+    """
+    # (orders that have the same commands left and lead to equal models go on as one)
+    reduce(
+        (states, _) => states if states is None else _after_one_more(sm, states),
+        cmds.unCommands,
+        [(tuple(cmds.unCommands), model)],
+    ) is not None
+
+
+def _after_one_more(
+    sm: _Machine,
+    states: T.List[(T.Tuple[T.Any, ...]; T.Any)],
+) -> T.List[(T.Tuple[T.Any, ...]; T.Any)]? =
+    """Where one more command leads, or None if there's one that isn't possible."""
+    reduce(_with_state, (
+        (left[:i] + left[i + 1 :], sm.transition(model, c.command, c.response))
+        for left, model in states
+        for i, c in enumerate(left)
+    ), []) if all(_possible(sm, model, c) for left, model in states for c in left) else None
+
+
+def _with_state(states: T.List[T.Any], state: T.Any) -> T.List[T.Any] =
+    states if state in states else states + [state]
+
+
+def _possible(sm: _Machine, model: T.Any, c: Command[T.Any, T.Any]) -> bool =
+    boolean(sm.precondition(model, c.command)) and (
+        len(c.vars_)
+        == len(getUsedVars(runGenSym(sm.mock(model, c.command), newCounter)[0]))
+    )
+
+
+def advanceModel(sm: _Machine, model: T.Any, cmds: _Commands) -> T.Any =
+    """
+    advanceModel :: StateMachine model cmd m resp -> model Symbolic -> Commands cmd resp -> model Symbolic
+    """
+    reduce(
+        (so_far, c) => sm.transition(so_far, c.command, c.response),
+        cmds.unCommands,
+        model,
+    )
+
+
+# Shrinking them:
+
+
+def shrinkParallelCommands(sm: _Machine, cmds: _Parallel) -> _Parallel$[] =
+    """
+    shrinkParallelCommands ::
+        StateMachine model cmd m resp -> ParallelCommands cmd resp -> [ParallelCommands cmd resp]
+    -- with fewer commands, with one that's smaller, or with one done before the threads start
+    """
+    flatten(shrinkAndValidateParallel(sm, DontShrink(), fewer) for fewer in _with_fewer(cmds)) :: (
+        shrinkAndValidateParallel(sm, MustShrink(), cmds)
+    ) :: _with_one_before(cmds)
+
+
+def _with_fewer(cmds: _Parallel) -> _Parallel$[] = (
+    cmds._replace(prefix=Commands(some))
+    for some in withoutSome(list(cmds.prefix.unCommands))
+) :: (
+    cmds._replace(suffixes=some) for some in withoutSome(list(cmds.suffixes))
+) :: (
+    cmds._replace(
+        suffixes=_replaced(cmds.suffixes, i, _replaced(suffix, j, Commands(some)))
+    )
+    for i, suffix in enumerate(cmds.suffixes)
+    for j, thread in enumerate(suffix)
+    for some in withoutSome(list(thread.unCommands))
+)
+
+
+def _replaced(
+    xs: T.Any[],
+    i: int,
+    x: T.Any,
+) -> T.List[T.Any] = [*xs[:i], x, *xs[i + 1 :]]
+
+
+case def _with_one_before:
+    type(cmds: _Parallel) -> T.List[_Parallel]
+    case(ParallelCommands(prefix, [suffix] + rest)) = [
+        ParallelCommands(
+            Commands([*prefix.unCommands, first]), [list(map(Commands, left)), *rest]
+        )
+        for first, left in pickOneReturnRestL(
+            [list(thread.unCommands) for thread in suffix]
+        )
+    ]
+    case(_) = []
+
+
+def shrinkAndValidateParallel(
+    sm: _Machine,
+    how: ShouldShrink,
+    cmds: _Parallel,
+) -> _Parallel$[] =
+    """
+    shrinkAndValidateParallel ::
+        StateMachine model cmd m resp -> ShouldShrink -> ParallelCommands cmd resp
+            -> [ParallelCommands cmd resp]
+    """
+    # the commands that are done before are like threads after which nothing goes on: only one
+    (
+        ParallelCommands(prefix, suffixes)
+        for _, ([prefix], *suffixes) in inSequence(
+            _validated_threads$(sm),
+            how,
+            initValidateEnv(sm.initModel),
+            [[cmds.prefix], *map(list, cmds.suffixes)],
+        )
+    )
+
+
+def _validated_threads(
+    sm: _Machine,
+    how: ShouldShrink,
+    env: ValidateEnv[T.Any],
+    threads: T.List[_Commands],
+) -> (ValidateEnv[T.Any]; T.List[_Commands])$[] =
+    """Threads that all start from the same environment, each with new names for what it makes."""
+    (
+        (after, found)
+        for after, found in inSequence(_validated_thread$(sm, env), how, None, threads)
+    )
+
+
+def _validated_thread(
+    sm: _Machine,
+    start: ValidateEnv[T.Any],
+    how: ShouldShrink,
+    before: ValidateEnv[T.Any]?,
+    cmds: _Commands,
+) -> (ValidateEnv[T.Any]; _Commands)$[] =
+    (
+        (after if before is None else _combined(sm, before, after, found), found)
+        for after, found in shrinkAndValidate(
+            sm,
+            how,
+            start if before is None else start._replace(veCounter=before.veCounter),
+            cmds,
+        )
+    )
+
+
+def _combined(
+    sm: _Machine,
+    left: ValidateEnv[T.Any],
+    right: ValidateEnv[T.Any],
+    cmds: _Commands,
+) -> ValidateEnv[T.Any] =
+    """The environment after two threads, of which the second did some commands."""
+    ValidateEnv(
+        advanceModel(sm, left.veModel, cmds),
+        frozendict({**right.veScope, **left.veScope}),
+        right.veCounter,
+    )
+
+
+# Running them:
+
+
+def runParallelCommands(sm: _Machine, cmds: _Parallel) -> PropertyM[_Ran] =
+    """
+    runParallelCommands ::
+        StateMachine model cmd m resp -> ParallelCommands cmd resp
+            -> PropertyM m (History cmd resp, model Concrete, Logic)
+    -- what happened, the model at the end, and that it could have happened with one command at a time
+    """
+    run(_ran(sm, cmds).__fmap__(def ((hist, (model, reason))) => (
+        hist, model, And(_expected(reason), linearise(sm, hist))
+    )))
+
+
+def runParallelCommands_(
+    sm: _Machine,
+    complete: T.Any -> T.Any,
+    cmds: _Parallel,
+) -> PropertyM[_Ran] =
+    """
+    runParallelCommands' ::
+        StateMachine model cmd m resp -> (cmd Concrete -> resp Concrete) -> ParallelCommands cmd resp
+            -> PropertyM m (History cmd resp, model Concrete, Logic)
+    -- for semantics that can raise exceptions: complete gives a response for commands that did
+    """
+    run(_ran(sm, cmds).__fmap__(_completed$(sm, complete)))
+
+
+def _completed(sm: _Machine, complete: T.Any -> T.Any, ran: T.Any) -> _Ran =
+    (completed, model, linearise(sm, completed)) where:
+        hist, (model, _) = ran
+        completed = completeHistory(complete, hist)
+
+
+def _ran(
+    sm: _Machine,
+    cmds: _Parallel,
+) -> IO[(History[T.Any, T.Any]; (T.Any; Reason))] =
+    withCleanup(sm, _executed$(sm, cmds))
+
+
+@do
+async def _executed(sm: _Machine, cmds: _Parallel, log: T.Any) -> IO[(T.Any; Reason)]:
+    reason, state = await executeCommands(
+        sm, log, Pid(0), CheckEverything(), cmds.prefix, startingState(sm)
+    )
+    problem = await (
+        _executed_suffixes(sm, log, [list(suffix) for suffix in cmds.suffixes], state)
+        if reason == Ok()
+        else pure(reason)
+    )
+    hist = await getLog(log)
+    return pure((mkModel(sm, hist), problem))
+
+
+@do
+async def _executed_suffixes(
+    sm: _Machine,
+    log: T.Any,
+    suffixes: T.List[T.List[_Commands]],
+    state: ExecutionState,
+) -> IO[Reason]:
+    """The first problem of any thread, after which the next suffixes aren't started."""
+    if not suffixes:
+        return pure(Ok())
+    first, *rest = suffixes
+    found = await forConcurrently(list(enumerate(first, 1)), (def ((i, thread)) => (
+        executeCommands(sm, log, Pid(i), CheckNothing(), thread, state)
+    )))
+    problem = next((reason for reason, _ in found if reason != Ok()), Ok())
+    env = frozendict({
+        var: x for _, after in found for var, x in after.environment.items()
+    })
+    return pure(problem) if problem != Ok() else (
+        _executed_suffixes(sm, log, rest, state._replace(environment=env))
+    )
+
+
+def _expected(reason: Reason) -> Logic = (
+    Top() if reason == Ok() else Annotate(show(reason), Bot())
+)
+
+
+def linearise(sm: _Machine, hist: History[T.Any, T.Any]) -> Logic =
+    """
+    linearise :: StateMachine model cmd m resp -> History cmd resp -> Logic
+    -- that there's an order in which the commands could have been done, one at a time
+    """
+    (
+        _some_order(sm, sm.initModel, list(interleavings(hist.unHistory)))
+        if hist.unHistory
+        else Top()
+    )
+
+
+def _some_order(sm: _Machine, model: T.Any, orders: Node[T.Any][]) -> Logic =
+    exists(orders, node => And(
+        sm.postcondition(model, node.rootLabel.command, node.rootLabel.response),
+        _later_orders(
+            sm,
+            sm.transition(model, node.rootLabel.command, node.rootLabel.response),
+            list(node.subForest),
+        ),
+    ))
+
+
+def _later_orders(sm: _Machine, model: T.Any, orders: Node[T.Any][]) -> Logic =
+    _some_order(sm, model, orders) if orders else Top()
+
+
+# Showing what happened:
+
+
+def prettyParallelCommands(cmds: _Parallel, ran: _Ran) -> PropertyM[Unit] =
+    """
+    prettyParallelCommands ::
+        MonadIO m =>
+            ParallelCommands cmd resp -> (History cmd resp, model Concrete, Logic) -> PropertyM m ()
+    -- checks what runParallelCommands gives, with a picture for when it isn't right
+    """
+    putLazily(() => _problem(cmds, hist, value)) `whenFailM` (value == VTrue()) where:
+        hist, _, l = ran
+        value = logic(l)
+
+
+case def _problem:
+    type(cmds: _Parallel, hist: History[T.Any, T.Any], value: T.Any) -> str
+    case(cmds, hist, VFalse(ce)) = (
+        f"\n{toBoxDrawings(cmds, hist)}\n{show(simplify(ce))}\n"
+    )
+    case(_, _, VTrue()) = ""
+
+
+case def simplify:
+    """
+    simplify :: Counterexample -> Counterexample
+    -- why linearise doesn't hold, without where in all of the orders that is
+    """
+    type(ce: Counterexample) -> Counterexample
+    case(Fst(AnnotateC(note, BotC()))) = AnnotateC(note, BotC())
+    case(Snd(ce)) = simplify(ce)
+    case(ExistsC(_, [])) = BotC()
+    case(ExistsC(_, [Fst(ce)])) = ce
+    case(ExistsC(over, [Fst(ce)] + rest)) = EitherC(ce, simplify(ExistsC(over, rest)))
+    case(ExistsC(_, [Snd(ce)] + _)) = simplify(ce)
+    case(ce) = ce
+
+
+def toBoxDrawings(cmds: _Parallel, hist: History[T.Any, T.Any]) -> str =
+    """
+    toBoxDrawings :: ParallelCommands cmd resp -> History cmd resp -> Doc ann
+    -- a picture of a history, with each thread's commands in a column
+    """
+    "\n".join([
+        *exec_(
+            [_told(known, event) for pid, event in numbered if pid == Pid(0)],
+            [
+                (
+                    Open() if event `isinstance` Invocation else Close(),
+                    pid.unPid,
+                    _told(known, event),
+                )
+                for pid, event in numbered
+                if pid != Pid(0)
+            ],
+            max(map(len, cmds.suffixes), default=1),
+        ),
+        "",
+        *(f"Exception {i}:\n{problem}\n" for i, problem in enumerate(problems)),
+    ]) where:
+        known = [
+            var
+            for thread in [cmds.prefix, *flatten(cmds.suffixes)]
+            for c in thread.unCommands
+            for var in getUsedVars(c.command)
+        ]
+        problems = [
+            event.thrown for _, event in hist.unHistory if event `isinstance` \Exception
+        ]
+        numbered = [
+            (
+                pid,
+                \Exception(f"Exception {_exceptions(hist.unHistory[:i])}") if (
+                    event `isinstance` \Exception
+                ) else event,
+            )
+            for i, (pid, event) in enumerate(hist.unHistory)
+        ]
+
+
+def _exceptions(events: T.Any[]) -> int =
+    sum(event `isinstance` \Exception for _, event in events)
+
+
+case def _told:
+    """What's in the box of an event. A command's references are only named if they're used later."""
+    type(known: T.List[T.Any], event: HistoryEvent[T.Any, T.Any]) -> str
+    case(known, Invocation(cmd, vars_)) = (
+        f"{show(list(vars_))} ← {show(cmd)}"
+        if all(var in known for var in vars_)
+        else show(cmd)
+    )
+    case(_, Response(resp)) = show(resp)
+    case(_, \Exception(problem)) = problem
+
+
+# Which commands there are:
+
+
+def _names(cmds: _Parallel) -> _Commands =
+    """All of the commands, one after another."""
+    Commands([
+        c for thread in [cmds.prefix, *flatten(cmds.suffixes)] for c in thread.unCommands
+    ])
+
+
+def commandNamesParallel(cmds: _Parallel) -> T.List[(str; int)] =
+    """
+    commandNamesParallel :: CommandNames cmd => ParallelCommands cmd resp -> [(String, Int)]
+    """
+    commandNames(_names(cmds))
+
+
+def checkCommandNamesParallel(cmds: _Parallel, prop: T.Any) -> Property =
+    """
+    checkCommandNamesParallel ::
+        CommandNames cmd => ParallelCommands cmd resp -> Property -> Property
+    """
+    tabulate("Commands", [name for name, _ in commandNamesParallel(cmds)], prop)
+
+
+def coverCommandNamesParallel(cmds: _Parallel, prop: T.Any) -> Property =
+    """
+    coverCommandNamesParallel ::
+        CommandNames cmd => ParallelCommands cmd resp -> Property -> Property
+    """
+    cover(1, coversAll(_names(cmds).unCommands), "coverage", prop)
+
+
+#: the functions for any number of threads
+shrinkNParallelCommands = shrinkParallelCommands
+shrinkAndValidateNParallel = shrinkAndValidateParallel
+runNParallelCommands = runParallelCommands
+runNParallelCommands_ = runParallelCommands_
+prettyNParallelCommands = prettyParallelCommands
+
+
+__all__ = [
+    "forAllParallelCommands",
+    "forAllParallelCommandsNTimes",
+    "forAllNParallelCommands",
+    "forAllNParallelCommandsNTimes",
+    "generateParallelCommands",
+    "generateNParallelCommands",
+    "parallelSafe",
+    "advanceModel",
+    "shrinkParallelCommands",
+    "shrinkAndValidateParallel",
+    "runParallelCommands",
+    "runParallelCommands_",
+    "linearise",
+    "prettyParallelCommands",
+    "simplify",
+    "toBoxDrawings",
+    "commandNamesParallel",
+    "checkCommandNamesParallel",
+    "coverCommandNamesParallel",
+    "shrinkNParallelCommands",
+    "shrinkAndValidateNParallel",
+    "runNParallelCommands",
+    "runNParallelCommands_",
+    "prettyNParallelCommands",
+]

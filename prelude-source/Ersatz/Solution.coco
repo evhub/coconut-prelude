@@ -1,0 +1,92 @@
+"""
+Ersatz.Solution: what a solver finds.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Bounded, Ord, Read
+from prelude.base.io import IO
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Ersatz.Bit import Bit
+from prelude.Ersatz.Internal.Literal import Literal
+from prelude.Ersatz.Problem import namedLiteral, sat
+from prelude.Control.Lens.Getter import view
+
+
+data Solution(
+    solutionLiteral: Literal -> Maybe[bool],
+    solutionStableName: Bit -> Maybe[bool],
+):
+    """
+    data Solution = Solution
+      { solutionLiteral    :: Literal -> Maybe Bool
+      , solutionStableName :: StableName () -> Maybe Bool }
+    -- the value of each literal, if the solver gave it one, and of each Bit that has a literal
+    """
+
+
+def solutionFrom(values: T.Mapping[int, bool], problem: T.Any) -> Solution =
+    """
+    solutionFrom :: HasSAT s => IntMap Bool -> s -> Solution
+    """
+    Solution(_literal$(values), _bit$(values, view(sat, problem)))
+
+
+def _literal(values: T.Mapping[int, bool], literal: Literal) -> Maybe[bool]:
+    found = values.get(abs(literal.literalId))
+    return nothing if found is None else Just(found == (literal.literalId > 0))
+
+
+def _bit(values: T.Mapping[int, bool], s: T.Any, x: Bit) -> Maybe[bool]:
+    known = namedLiteral(x, s)
+    return nothing if known is None else _literal(values, known)
+
+
+@deriving(Ord, Bounded, Read)
+union Result:
+    """
+    data Result = Unsolved | Unsatisfied | Satisfied
+    """
+    data Unsolved()
+    data Unsatisfied()
+    data Satisfied()
+
+    with:
+        case def __fromEnum__:
+            type(self) -> int
+            case(Unsolved()) = -1
+            case(Unsatisfied()) = 0
+            case(Satisfied()) = 1
+
+        @staticmethod
+        case def __toEnum__:
+            type(n: int) -> Result
+            case(-1) = Unsolved()
+            case(0) = Unsatisfied()
+            case(1) = Satisfied()
+            case(n) = error(f"toEnum: there's no Result {n}")
+
+
+data Solver(
+    start: T.Any,
+    solve: T.Any -> IO[(Result; T.Mapping[int, bool])],
+):
+    """
+    type Solver s m = s -> m (Result, IntMap Bool)
+    -- a function from a problem to its solution, as a map from its variables' numbers. It also
+    -- has the state that problems for it start with, SAT() or QSAT() (or one of your own)
+    """
+
+    def __call__(self, problem: T.Any) -> IO[(Result; T.Mapping[int, bool])] =
+        self.solve(problem)
+
+
+__all__ = [
+    "Solution",
+    "solutionFrom",
+    "Result",
+    "Unsolved",
+    "Unsatisfied",
+    "Satisfied",
+    "Solver",
+]

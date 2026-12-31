@@ -18,7 +18,7 @@ import typing as T
 from prelude.base.classes import pure
 from prelude.base.do_notation import do
 from prelude.base.foldable import mapM_
-from prelude.base.io import IO, ioError, putStrLn, readFile, userError
+from prelude.base.io import IO, ioError, putStrLn, userError
 from prelude.base.types import error, Just, Left, Right, Unit
 from prelude.Configuration.Dotenv.Environment import getEnvironment, lookupEnv, setEnv
 from prelude.Configuration.Dotenv.Parse import configParser
@@ -26,6 +26,7 @@ from prelude.Configuration.Dotenv.ParsedVariable import interpolateParsedVariabl
 from prelude.Configuration.Dotenv.Types import Config, defaultConfig
 from prelude.Control.Monad import mapM, when
 from prelude.Control.Monad.Catch import catchIf
+from prelude.Data.Text.IO.Utf8 import readFile
 from prelude.System.IO.Error import isDoesNotExistError
 from prelude.Text.Megaparsec import errorBundlePretty, parse
 

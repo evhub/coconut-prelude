@@ -1,0 +1,206 @@
+"""
+Math.Combinat.Partitions.Skew.Ribbon: corners of partitions, and the ribbons
+that can be taken off or put onto them: connected skew partitions with no 2x2 square.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Math.Combinat.Partitions.Integer import (
+    diffSequence, Partition, partitionHeight, partitionWidth,
+)
+from prelude.Math.Combinat.Partitions.Skew import (
+    mkSkewPartition, skewPartitionElements, SkewPartition,
+)
+
+
+type Box = (int; int)
+
+
+# Corners:
+
+
+def outerCornerBoxes(p: Partition) -> T.List[Box] =
+    """
+    outerCornerBoxes :: Partition -> [(Int, Int)]
+    -- the boxes that can be taken away, from the top
+    """
+    [
+        (row, part)
+        for row, (part, more) in enumerate(zip(p.parts, diffSequence(p)), start=1)
+        if more
+    ]
+
+
+# outerCorners :: Partition -> [(Int, Int)]
+#: the corners that stick out, as coordinates of points, which are those of boxes to the
+#: top left of them
+outerCorners = outerCornerBoxes
+
+
+def innerCornerBoxes(p: Partition) -> T.List[Box] =
+    """
+    innerCornerBoxes :: Partition -> [(Int, Int)]
+    -- the boxes with others below and to the right of them, but none to the bottom right
+    """
+    [
+        (row, after)
+        for row, (part, after) in enumerate(windowsof(2, p.parts), start=1)
+        if part > after
+    ]
+
+
+def extendedInnerCorners(p: Partition) -> T.List[Box] =
+    """
+    extendedInnerCorners :: Partition -> [(Int, Int)]
+    -- the corners that go in, as coordinates of points, from (0, the first part) to
+    -- (the number of parts, 0)
+    """
+    [(0, partitionHeight(p))] + innerCornerBoxes(Partition((*p.parts, 0)))
+
+
+def extendedCornerSequence(p: Partition) -> T.List[Box] =
+    """
+    extendedCornerSequence :: Partition -> [(Int, Int)]
+    -- the inner and outer corners in turn, starting and ending with inner ones
+    """
+    _interleave(extendedInnerCorners(p), outerCorners(p))
+
+
+def cornerBoxSequence(p: Partition) -> T.List[Box] =
+    """
+    cornerBoxSequence :: Partition -> [(Int, Int)]
+    -- the outer and inner corners' boxes in turn, starting and ending with outer ones
+    """
+    _interleave(outerCornerBoxes(p), innerCornerBoxes(p))
+
+
+def _interleave(xs: T.List[Box], ys: T.List[Box]) -> T.List[Box] =
+    [
+        box for pair in zip_longest(xs, ys) for box in pair if box is not None
+    ]
+
+
+# Ribbons:
+
+
+@deriving(Ord)
+data Ribbon(
+    rbShape: SkewPartition,
+    rbLength: int,
+    rbHeight: int,
+    rbWidth: int,
+):
+    """
+    data Ribbon =
+        Ribbon {rbShape :: SkewPartition, rbLength :: Int, rbHeight :: Int, rbWidth :: Int}
+    -- whose height and width are one less than how many rows and columns it's in
+    """
+    __record_syntax__ = True
+
+
+def isRibbon(skew: SkewPartition) -> bool =
+    """
+    isRibbon :: SkewPartition -> Bool
+    """
+    # (it has exactly one box in each of the diagonals that it goes through)
+    bool(diagonals) and diagonals == list(
+        range(diagonals[0], diagonals[0] + len(diagonals))
+    ) where:
+        diagonals = sorted(x - y for y, x in skewPartitionElements(skew))
+
+
+def toRibbon(skew: SkewPartition) -> Maybe[Ribbon] =
+    """
+    toRibbon :: SkewPartition -> Maybe Ribbon
+    """
+    Just(_measured(skew)) if isRibbon(skew) else nothing
+
+
+def _measured(skew: SkewPartition) -> Ribbon =
+    Ribbon(
+        skew, len(boxes), len(set(map(.[0], boxes))) - 1, len(set(map(.[1], boxes))) - 1
+    ) where:
+        boxes = skewPartitionElements(skew)
+
+
+# (A ribbon is taken off a partition by taking the same number away from one of the numbers
+#  part + how many parts are after it, which are all different, if that isn't one of them yet.
+#  Haskell goes along the partition's border instead, and has them in another order)
+def _beads(p: Partition, length: int) -> T.Tuple[int, ...] =
+    """Those numbers, for as many parts as there are if some that are 0 are included."""
+    tuple(
+        part + length - i
+        for i, part in zip_longest(range(1, length + 1), p.parts, fillvalue=0)
+    )
+
+
+def _from_beads(beads: int$[]) -> Partition =
+    Partition(tuple(filter(None, (
+        bead - len(found) + i for i, bead in enumerate(found, start=1)
+    )))) where:
+        found = sorted(beads, reverse=True)
+
+
+def innerRibbons(p: Partition) -> T.List[Ribbon] =
+    """
+    innerRibbons :: Partition -> [Ribbon]
+    -- all of those that can be taken off a partition
+    """
+    [
+        ribbon
+        for length in range(1, partitionHeight(p) + partitionWidth(p))
+        for ribbon in innerRibbonsOfLength(p, length)
+    ]
+
+
+def innerRibbonsOfLength(p: Partition, length: int) -> T.List[Ribbon] =
+    """
+    innerRibbonsOfLength :: Partition -> Int -> [Ribbon]
+    """
+    [
+        _measured(mkSkewPartition((p, _from_beads({*beads} - {bead} | {bead - length}))))
+        for bead in beads
+        if bead >= length and bead - length not in beads
+    ] if length > 0 else [] where:
+        beads = _beads(p, partitionWidth(p))
+
+
+def outerRibbonsOfLength(p: Partition, length: int) -> T.List[Ribbon] =
+    """
+    outerRibbonsOfLength :: Partition -> Int -> [Ribbon]
+    -- those that can be put onto a partition
+    """
+    [
+        _measured(mkSkewPartition((_from_beads({*beads} - {bead} | {bead + length}), p)))
+        for bead in beads
+        if bead + length not in beads
+    ] if length > 0 else [] where:
+        # (it can have up to its length of rows below the partition's)
+        beads = _beads(p, partitionWidth(p) + max(length, 0))
+
+
+def listHooks(n: int) -> T.List[Partition] =
+    """
+    listHooks :: Int -> [Partition]
+    -- those of n whose parts are all 1, except for the first one
+    """
+    [Partition((k,) + (1,) * (n - k)) for k in range(1, n + 1)]
+
+
+__all__ = [
+    "outerCornerBoxes",
+    "outerCorners",
+    "innerCornerBoxes",
+    "extendedInnerCorners",
+    "extendedCornerSequence",
+    "cornerBoxSequence",
+    "Ribbon",
+    "isRibbon",
+    "toRibbon",
+    "innerRibbons",
+    "innerRibbonsOfLength",
+    "outerRibbonsOfLength",
+    "listHooks",
+]

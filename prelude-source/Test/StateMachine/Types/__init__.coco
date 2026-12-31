@@ -1,0 +1,421 @@
+"""
+Test.StateMachine.Types: state machines, commands, and what happens when
+they run.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.io import IO
+from prelude.base.types import Either, error, Left, Right, Unit
+from prelude.Control.Monad import pure
+from prelude.Control.Monad.State import runState, State
+from prelude.Data.Tree import Node
+from prelude.Test.QuickCheck import Gen
+from prelude.Test.StateMachine.Logic import Logic
+from prelude.Test.StateMachine.Types.Rank2 import references, traverse
+from prelude.Test.StateMachine.Types.References import (
+    Concrete, Opaque, Reference, Symbolic, Var, concrete, opaque, reference,
+)
+
+
+# Making symbolic references:
+
+
+@deriving(Ord)
+data Counter(count_: int):
+    """
+    newtype Counter = Counter Int
+    """
+
+
+newCounter = Counter(0)
+
+
+#: newtype GenSym a = GenSym (State Counter a)
+type GenSym[A] = State[Counter, A]
+
+
+def _next_reference(c: Counter) -> (Reference[T.Any]; Counter) =
+    (Reference(Symbolic(Var(c.count_))), Counter(c.count_ + 1))
+
+
+#: genSym :: Typeable a => GenSym (Reference a Symbolic)
+genSym: GenSym[Reference[T.Any]] = State(_next_reference)
+
+
+def runGenSym[A](m: GenSym[A], counter: Counter) -> (A; Counter) =
+    """
+    runGenSym :: GenSym a -> Counter -> (a, Counter)
+    """
+    runState(m, counter)
+
+
+# State machines:
+
+
+def noCleanup(model: T.Any) -> IO[Unit] =
+    """
+    noCleanup :: Monad m => model Concrete -> m ()
+    """
+    pure(())
+
+
+def _never_shrunk(model: T.Any, cmd: T.Any) -> T.Any$[] = ()
+
+
+data StateMachine[Model, Cmd, Resp](
+    initModel: Model,
+    transition: (Model, Cmd, Resp) -> Model,
+    precondition: (Model, Cmd) -> Logic | bool,
+    postcondition: (Model, Cmd, Resp) -> Logic | bool,
+    generator: Model -> Gen[Cmd]?,
+    semantics: Cmd -> IO[Resp],
+    mock: (Model, Cmd) -> GenSym[Resp],
+    invariant: (Model -> Logic | bool)? = None,
+    shrinker: (Model, Cmd) -> Cmd$[] = _never_shrunk,
+    cleanup: Model -> IO[T.Any] = noCleanup,
+):
+    """
+    data StateMachine model cmd m resp = StateMachine
+        { initModel :: forall r. model r
+        , transition :: forall r. (Show1 r, Ord1 r) => model r -> cmd r -> resp r -> model r
+        , precondition :: model Symbolic -> cmd Symbolic -> Logic
+        , postcondition :: model Concrete -> cmd Concrete -> resp Concrete -> Logic
+        , invariant :: Maybe (model Concrete -> Logic)
+        , generator :: model Symbolic -> Maybe (Gen (cmd Symbolic))
+        , shrinker :: model Symbolic -> cmd Symbolic -> [cmd Symbolic]
+        , semantics :: cmd Concrete -> m (resp Concrete)
+        , mock :: model Symbolic -> cmd Symbolic -> GenSym (resp Symbolic)
+        , cleanup :: model Concrete -> m ()
+        }
+    -- a model of something with a state: what commands there are (generator, which can give
+    -- None for when there are no more, and precondition), what they do (semantics), how they change
+    -- the model (transition, from what the command gave), what has to be true of what they give
+    -- (postcondition), and what they could give (mock, which makes references with genSym).
+    -- The last three fields can be left out, so they're last here. Commands are run in IO
+    """
+
+
+# Commands:
+
+
+@deriving(Read)
+data Command[Cmd, Resp](command: Cmd, response: Resp, vars_: Var[]):
+    """
+    data Command cmd resp = Command (cmd Symbolic) (resp Symbolic) [Var]
+    -- with what mock says that it gives, and the references in that
+    """
+
+
+def getCommand[Cmd](c: Command[Cmd, T.Any]) -> Cmd =
+    """
+    getCommand :: Command cmd resp -> cmd Symbolic
+    """
+    c.command
+
+
+@deriving(Read)
+data Commands[Cmd, Resp](unCommands: Command[Cmd, Resp][]):
+    """
+    newtype Commands cmd resp = Commands {unCommands :: [Command cmd resp]}
+    """
+
+    def __mappend__(self, other: Commands[Cmd, Resp]) -> Commands[Cmd, Resp] =
+        Commands([*self.unCommands, *other.unCommands])
+
+    @staticmethod
+    def __mempty__() -> Commands[T.Any, T.Any] = Commands([])
+
+
+def lengthCommands(cmds: Commands[T.Any, T.Any]) -> int =
+    """
+    lengthCommands :: Commands cmd resp -> Int
+    """
+    len(cmds.unCommands)
+
+
+@deriving(Read)
+data ParallelCommands[Cmd, Resp](
+    prefix: Commands[Cmd, Resp],
+    suffixes: Commands[Cmd, Resp][][],
+):
+    """
+    data ParallelCommandsF t cmd resp = ParallelCommands
+        {prefix :: Commands cmd resp, suffixes :: [t (Commands cmd resp)]}
+    -- commands to do before, and then groups of commands, one for each thread, that are done at
+    -- the same time. (Haskell also has a type of these for exactly two threads)
+    """
+
+
+def getUsedVars(x: T.Any) -> T.List[Var] =
+    """
+    getUsedVars :: Rank2.Foldable f => f Symbolic -> [Var]
+    """
+    [r.ref.symbolicVar for r in references(x)]  # type: ignore
+
+
+# Results:
+
+
+union Reason:
+    """
+    data Reason
+        = Ok | PreconditionFailed String | PostconditionFailed String | InvariantBroken String
+        | ExceptionThrown String | MockSemanticsMismatch String
+    """
+    data Ok()
+    data PreconditionFailed(problem: str)
+    data PostconditionFailed(problem: str)
+    data InvariantBroken(problem: str)
+    data ExceptionThrown(problem: str)
+    data MockSemanticsMismatch(problem: str)
+
+
+def isOK(reason: Reason) -> bool =
+    """
+    isOK :: Reason -> Bool
+    """
+    reason `isinstance` Ok
+
+
+# What symbolic references stand for:
+
+
+type Environment = T.Mapping[Var, T.Any]
+
+
+@deriving(Ord)
+data EnvironmentValueNotFound(missing: Var):
+    """
+    data EnvironmentError = EnvironmentValueNotFound Var | …
+    -- (Haskell's other error is for a value of the wrong type)
+    """
+
+
+def reify(env: Environment, x: T.Any) -> Either[EnvironmentValueNotFound, T.Any] =
+    """
+    reify ::
+        Rank2.Traversable t => Environment -> t Symbolic -> Either EnvironmentError (t Concrete)
+    """
+    traverse(_reified$(env), x) if references(x) else Right(x)
+
+
+def _reified(
+    env: Environment,
+    r: Symbolic,
+) -> Either[EnvironmentValueNotFound, Concrete[T.Any]] =
+    Right(Concrete(env[r.symbolicVar])) if r.symbolicVar in env else (
+        Left(EnvironmentValueNotFound(r.symbolicVar))
+    )
+
+
+# What happened:
+
+
+@deriving(Ord, Read)
+data Pid(unPid: int):
+    """
+    newtype Pid = Pid {unPid :: Int}
+    -- a thread: 0 does the commands before the others, which go up from 1
+    """
+
+
+union HistoryEvent[Cmd, Resp]:
+    """
+    data HistoryEvent cmd resp
+        = Invocation (cmd Concrete) (Set Var) | Response (resp Concrete) | Exception String
+    """
+    data Invocation(invoked: Cmd, references: Var[])
+    data Response(returned: Resp)
+    data \Exception(thrown: str)
+
+
+type _Event[Cmd, Resp] = (Pid; HistoryEvent[Cmd, Resp])
+
+
+data History[Cmd, Resp](unHistory: _Event[Cmd, Resp][]):
+    """
+    newtype History cmd resp = History {unHistory :: [(Pid, HistoryEvent cmd resp)]}
+    """
+
+
+union Operation[Cmd, Resp]:
+    """
+    data Operation cmd resp
+        = Operation (cmd Concrete) (resp Concrete) Pid | Crash (cmd Concrete) String Pid
+    """
+    data Done(command: Cmd, response: Resp, thread: Pid)
+    data Crash(command: Cmd, problem: str, thread: Pid)
+
+
+case def makeOperations:
+    """
+    makeOperations :: [(Pid, HistoryEvent cmd resp)] -> [Operation cmd resp]
+    -- each command with what came of it, for a history in which only one runs at a time
+    """
+    type(events: T.Any[]) -> T.List[Operation[T.Any, T.Any]]
+    case(events) = [_operation(pid, *pair) for (pid, *pair) in (
+        (before[0], before[1], after[1]) for before, after in groupsof(2, events)
+    )]
+
+
+case def _operation:
+    type(
+        pid: Pid,
+        before: HistoryEvent[T.Any, T.Any],
+        after: HistoryEvent[T.Any, T.Any],
+    ) -> Operation[T.Any, T.Any]
+    case(pid, Invocation(cmd, _), Response(resp)) = Done(cmd, resp, pid)
+    case(pid, Invocation(cmd, _), \Exception(problem)) = Crash(cmd, problem, pid)
+    case(_, _, _) = error("makeOperations: the commands overlap")
+
+
+def interleavings(events: T.Any[]) -> Node[Operation[T.Any, T.Any]]$[] =
+    """
+    interleavings :: [(Pid, HistoryEvent cmd resp)] -> Forest (Operation cmd resp)
+    -- the orders that commands could have been done in, one at a time: each command was
+    -- done sometime between when it was called and when it returned
+    """
+    (
+        list(events)
+        |> _next_operations
+        |> map$(_interleaved)
+    )
+
+
+def _interleaved(
+    found: (Operation[T.Any, T.Any]; T.List[T.Any]),
+) -> Node[Operation[T.Any, T.Any]] =
+    # (a forest is only worked out when it's gone through, since there can be very many orders)
+    Node(found[0], T.cast(T.Any, map(_interleaved, _Lazily(found[1]))))
+
+
+class _Lazily:
+    """An iterable of _next_operations, which are found each time that it's gone through."""
+
+    def __init__(self, events: T.List[T.Any]) -> None:
+        self.events = events  # NOQA (setting a field)
+
+    def __iter__(self) -> T.Iterator[T.Any] = iter(_next_operations(self.events))
+
+
+def _next_operations(
+    events: T.List[T.Any],
+) -> T.List[(Operation[T.Any, T.Any]; T.List[T.Any])] =
+    """What could have been done first, each with the other events."""
+    [
+        (
+            Done(called.invoked, events[j][1].returned, pid),
+            [event for k, event in enumerate(events) if k not in (i, j)],
+        )
+        for i, (pid, called) in enumerate(
+            events |> takewhile$(.[1] ..> (. `isinstance` Invocation))
+        )
+        for j in _response_to(pid, events)
+    ]
+
+
+def _response_to(pid: Pid, events: T.List[T.Any]) -> T.List[int] =
+    """Where the next response in a thread is, if there is one."""
+    [
+        j for j, (other, event) in enumerate(events)
+        if other == pid and event `isinstance` Response
+    ][:1]
+
+
+case def operationsPath:
+    """
+    operationsPath :: Forest (Operation cmd resp) -> [Operation cmd resp]
+    -- the first of the orders
+    """
+    type(forest: Node[T.Any]$[], path: T.List[T.Any] = ...) -> T.List[T.Any]
+    case(forest, path=[]) =
+        first = next(iter(forest), None)
+        (
+            path
+            if first is None
+            else operationsPath(first.subForest, path + [first.rootLabel])
+        )
+
+
+def completeHistory(
+    complete: T.Any -> T.Any,
+    hist: History[T.Any, T.Any],
+) -> History[T.Any, T.Any] =
+    """
+    completeHistory :: (cmd Concrete -> resp Concrete) -> History cmd resp -> History cmd resp
+    -- with responses, at the end, for the commands that raised exceptions
+    """
+    History([*events, *(
+        (pid, Response(complete(called[-1].invoked)))
+        for i, (pid, event) in enumerate(events)
+        if event `isinstance` \Exception
+        for called in (T.cast(T.Any, [e for other, e in events[:i] if other == pid]),)
+    )]) where:
+        events = list(hist.unHistory)
+
+
+def mkModel(
+    sm: StateMachine[T.Any, T.Any, T.Any],
+    hist: History[T.Any, T.Any],
+) -> T.Any =
+    """
+    mkModel :: StateMachine model cmd m resp -> History cmd resp -> model Concrete
+    -- the model after a history, in one of the orders that its commands could have been done in
+    """
+    reduce(
+        (model, op) => sm.transition(model, op.command, op.response),
+        hist.unHistory |> interleavings |> operationsPath,
+        sm.initModel,
+    )
+
+
+__all__ = [
+    "Opaque",
+    "Reference",
+    "Symbolic",
+    "Concrete",
+    "Var",
+    "concrete",
+    "opaque",
+    "reference",
+    "Counter",
+    "newCounter",
+    "GenSym",
+    "genSym",
+    "runGenSym",
+    "noCleanup",
+    "StateMachine",
+    "Command",
+    "getCommand",
+    "Commands",
+    "lengthCommands",
+    "ParallelCommands",
+    "getUsedVars",
+    "Reason",
+    "Ok",
+    "PreconditionFailed",
+    "PostconditionFailed",
+    "InvariantBroken",
+    "ExceptionThrown",
+    "MockSemanticsMismatch",
+    "isOK",
+    "Environment",
+    "EnvironmentValueNotFound",
+    "reify",
+    "Pid",
+    "HistoryEvent",
+    "Invocation",
+    "Response",
+    "Exception",
+    "History",
+    "Operation",
+    "Done",
+    "Crash",
+    "makeOperations",
+    "interleavings",
+    "operationsPath",
+    "completeHistory",
+    "mkModel",
+]

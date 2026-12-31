@@ -1,0 +1,73 @@
+"""
+Ersatz.Solver.Minisat: MiniSat, and CryptoMiniSat.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, readFile
+from prelude.base.types import Left, Right
+from prelude.Data.ByteString import writeFile
+from prelude.Data.List import words
+from prelude.Ersatz.Problem import dimacs, SAT
+from prelude.Ersatz.Solution import Solver
+from prelude.Ersatz.Solver.Common import (
+    literals, printingSolver, resultOf, Solved, trySolvers, withTempFiles,
+)
+from prelude.System.IO.Error import tryIOError
+from prelude.System.Process import readProcessWithExitCode
+
+
+def minisatPath(path: str) -> Solver =
+    """
+    minisatPath :: MonadIO m => FilePath -> Solver SAT m
+    """
+    Solver(SAT(), problem => withTempFiles(".cnf", "", _run$(path, problem)))
+
+
+@do
+async def _run(
+    program: str,
+    problem: T.Any,
+    problemPath: str,
+    solutionPath: str,
+) -> IO[Solved]:
+    await writeFile(problemPath, dimacs(problem))
+    code, _, _ = await readProcessWithExitCode(program, [problemPath, solutionPath], "")
+    match await tryIOError(readFile(solutionPath)):
+        case Left(_):
+            return pure((resultOf(code), {}))
+        case Right(text):
+            return pure((resultOf(code), _solution(words(text))))
+
+
+case def _solution:
+    type(printed: str[]) -> T.Dict[int, bool]
+    case(["SAT"] + found) = literals(found)
+    case(_) = {}
+
+
+def cryptominisat5Path(path: str) -> Solver =
+    """
+    cryptominisat5Path :: MonadIO m => FilePath -> Solver SAT m
+    """
+    printingSolver(path)
+
+
+# minisat, cryptominisat, cryptominisat5, anyminisat :: MonadIO m => Solver SAT m
+minisat: Solver = minisatPath("minisat")
+cryptominisat: Solver = minisatPath("cryptominisat")
+cryptominisat5: Solver = cryptominisat5Path("cryptominisat5")
+#: whichever of those is installed
+anyminisat: Solver = trySolvers([cryptominisat5, cryptominisat, minisat])
+
+
+__all__ = [
+    "minisat",
+    "cryptominisat",
+    "minisatPath",
+    "cryptominisat5",
+    "cryptominisat5Path",
+    "anyminisat",
+]

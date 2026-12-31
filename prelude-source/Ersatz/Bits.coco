@@ -1,0 +1,355 @@
+"""
+Ersatz.Bits: numbers made of Bits.
+
+Bits is a natural number of any size, whose sums and products have as many
+bits as they need. Bit1 to Bit8 are numbers of a fixed size, whose results are cut off
+at it, and which are the types that exists makes numbers of:
+
+    @do
+    async def factors(n: int) -> State[SAT, (Bit4; Bit4)]:
+        x, y = await exists(type (Bit4; Bit4))
+        await assert_((bits(x) * y === n) & (1 <? x) & (1 <? y))
+        return pure((x, y))
+
+An int is encoded when it's added to or compared with one.
+"""
+
+import typing as T
+
+from prelude.base.foldable import traverse, toList
+from prelude.base.classes import asTypeOf
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import error, Maybe, nothing
+from prelude.Control.Monad.State import State
+from prelude.Data.List import repeat
+from prelude.Ersatz.Bit import and_, Bit, bool_, false, not_, or_, true
+from prelude.Ersatz.Codec import decode
+from prelude.Ersatz.Internal.Literal import Literal
+from prelude.Ersatz.Solution import Solution
+from prelude.Ersatz.Variable import literally
+
+
+class Number:
+    """
+    What Bits and Bit1 to Bit8 share: arithmetic, with each other and with
+    ints, comparisons, and codecs. They're all compared as numbers.
+    """
+    __slots__ = ()
+
+    def __bits__(self) -> Bits:
+        raise NotImplementedError
+
+    def _fit(self, x: Bits) -> T.Self:
+        """A number of this type, from any number."""
+        raise NotImplementedError
+
+    def __add__(self, other: Number | int) -> T.Self =  # type: ignore
+        self._fit(addBits(false, self, other))
+
+    def __radd__(self, other: int) -> T.Self = self + other
+
+    def __mul__(self, other: Number | int) -> T.Self =  # type: ignore
+        self._fit(_times(bits(self), bits(other)))
+
+    def __rmul__(self, other: int) -> T.Self = self * other  # type: ignore
+    def __sub__(self, other: Number | int) -> T.Self = self._minus(self, other)
+    def __rsub__(self, other: int) -> T.Self = self._minus(other, self)
+    def __abs__(self) -> T.Self = self
+    def __signum__(self) -> T.Self = self._fit(Bits([or_(unbits(self))]))
+
+    def _minus(self, x: Number | int, y: Number | int) -> T.Self:
+        raise NotImplementedError
+
+    def __equatable__(self, other: T.Any) -> Bit =
+        and_([~(x ^ y) for x, y in _aligned(unbits(self), unbits(other))])
+
+    def __below__(self, other: T.Any) -> Bit = _ordered(
+        false, unbits(self), unbits(other)
+    )
+
+    def __notAbove__(self, other: T.Any) -> Bit =
+        _ordered(true, unbits(self), unbits(other))
+
+    def __decode__(self, solution: Solution) -> Maybe[int] =
+        (traverse(decode$(solution), unbits(self)) `asTypeOf` nothing).__fmap__(
+            values => sum(int(x) << n for n, x in enumerate(values))
+        )
+
+
+def _ordered(orEqual: Bit, xs: Bit[], ys: Bit[]) -> Bit =
+    """Compare numbers whose lowest bits are first: the highest that differ decide."""
+    reduce(
+        (def (lower, (x, y)) => (lower & ~(x ^ y)) | (~x & y)), _aligned(xs, ys), orEqual
+    )
+
+
+def _aligned(xs: Bit[], ys: Bit[]) -> (Bit; Bit)[] =
+    zip_longest(xs, ys, fillvalue=false) |> list
+
+
+data Bits(getBits: Bit[]) from Number:
+    """
+    newtype Bits = Bits { _getBits :: [Bit] }
+    -- a natural number, from its lowest bit. A difference that would be negative is 0
+    """
+
+    def __bits__(self) -> Bits = self
+    def _fit(self, x: Bits) -> Bits = x
+    def _minus(self, x: Number | int, y: Number | int) -> Bits = subBits(x, y)
+
+    @staticmethod
+    def __encode__(n: int) -> Bits = (
+        Bits([bool_(bool(n >> i & 1)) for i in range(n.bit_length())])
+        if n >= 0
+        else error(f"a Bits can't be negative, like {n}")
+    )
+
+    def __showsPrec__(self, d: int) -> str -> str = showParen(
+        d > 10, showString("Bits ") <.. showsPrec(11, list(self.getBits))
+    )
+
+
+class Word(Number):
+    """The base class of Bit1 to Bit8, data types of Bits from the highest one to the lowest."""
+    __slots__ = ()
+
+    def __bits__(self) -> Bits = Bits(_fields(self)[::-1])
+
+    def _fit(self, x: Bits) -> T.Self = _word(type(self), x)
+
+    def _minus(self, x: Number | int, y: Number | int) -> T.Self =
+        """x + ~y + 1, all but its last carry."""
+        self._fit(
+            addBits(true, x, Bits([~bit for bit, _ in zip(padded, _fields(self))]))
+        ) where:
+            padded = unbits(y) :: repeat(false)
+
+    def __neg__(self) -> T.Self = self._minus(0, self)
+
+    def __and__(self, other: T.Self) -> T.Self = _bitwise((&), self, other)
+    def __or__(self, other: T.Self) -> T.Self = _bitwise((|), self, other)
+    def __xor__(self, other: T.Self) -> T.Self = _bitwise((^), self, other)
+    def __invert__(self) -> T.Self = type(self)(*map(not_, _fields(self)))
+
+    @classmethod
+    def __encode__(cls, n: int) -> T.Self = _word(cls, Bits([
+        bool_(bool(n >> i & 1)) for i in range(len(_names(cls)))
+    ]))
+
+    @classmethod
+    def __literally__(cls, one: State[T.Any, Literal]) -> T.Any =
+        traverse(_ => literally(Bit, one), _names(cls)).__fmap__(fields => cls(*fields))
+
+
+def _names(cls: T.Any) -> T.Tuple[str, ...] = cls._fields
+
+
+def _fields(x: T.Any) -> T.Tuple[Bit, ...] = tuple(x)
+
+
+def _word(cls: T.Any, x: Bits) -> T.Any =
+    """The lowest bits of a number."""
+    cls(
+        *(unbits(x) :: repeat(false))$[: len(_names(cls))]
+        |> list
+        |> reversed
+    )
+
+
+def _bitwise(op: (Bit, Bit) -> Bit, x: T.Any, y: T.Any) -> T.Any =
+    type(x)(*map(op, _fields(x), _fields(y)))
+
+
+# Haskell's Bit1 to Bit8, whose Decoded types are Word8:
+data Bit1(b0: Bit) from Word
+data Bit2(b1: Bit, b0: Bit) from Word
+data Bit3(b2: Bit, b1: Bit, b0: Bit) from Word
+data Bit4(b3: Bit, b2: Bit, b1: Bit, b0: Bit) from Word
+data Bit5(b4: Bit, b3: Bit, b2: Bit, b1: Bit, b0: Bit) from Word
+data Bit6(b5: Bit, b4: Bit, b3: Bit, b2: Bit, b1: Bit, b0: Bit) from Word
+data Bit7(b6: Bit, b5: Bit, b4: Bit, b3: Bit, b2: Bit, b1: Bit, b0: Bit) from Word
+
+
+data Bit8(
+    b7: Bit,
+    b6: Bit,
+    b5: Bit,
+    b4: Bit,
+    b3: Bit,
+    b2: Bit,
+    b1: Bit,
+    b0: Bit,
+) from Word
+
+
+case def bits:
+    """
+    bits :: HasBits a => a -> Bits
+    -- of a Bit, a number, an int, or anything with a __bits__ method
+    """
+    type(x: T.Any) -> Bits
+    case(x if x `isinstance` Bit) = Bits([x])
+    case(x if x `defines` "__bits__") = method(x, "__bits__")()
+    case(x if x `isinstance` int) = Bits.__encode__(x)
+    case(x) = noInstance("HasBits", x)
+
+
+def unbits(x: T.Any) -> Bit[] =
+    """The bits of a number, from the lowest one."""
+    bits(x).getBits
+
+
+def halfAdder(x: Bit, y: Bit) -> (Bit; Bit) =
+    """
+    halfAdder :: Bit -> Bit -> (Bit, Bit)
+    -- the sum and the carry
+    """
+    (x ^ y, x & y)
+
+
+def fullAdder(x: Bit, y: Bit, z: Bit) -> (Bit; Bit) =
+    """
+    fullAdder :: Bit -> Bit -> Bit -> (Bit, Bit)
+    -- the sum and the carry
+    """
+    (total, carry1 | carry2) where:
+        partial, carry1 = halfAdder(x, y)
+        total, carry2 = halfAdder(partial, z)
+
+
+def addBits(carry: Bit, x: T.Any, y: T.Any) -> Bits =
+    """
+    addBits :: (HasBits a, HasBits b) => Bit -> a -> b -> Bits
+    -- a sum, with a bit carried into it
+    """
+    Bits([*sums, last]) where:
+        sums, last = reduce(_add_column, _aligned(unbits(x), unbits(y)), ([], carry))
+
+
+def _add_column(above: (T.List[Bit]; Bit), column: (Bit; Bit)) -> (T.List[Bit]; Bit) =
+    ([*above[0], total], carry) where:
+        total, carry = fullAdder(*column, above[1])
+
+
+def sumBits(xs: T.Any$[]) -> Bits =
+    """
+    sumBits :: (Foldable t, HasBits a) => t a -> Bits
+    -- a sum of any amount of numbers, two by two
+    """
+    (
+        xs
+        |> toList
+        |> map$(bits)
+        |> list
+        |> _sum
+    )
+
+
+case def _sum:
+    type(xs: T.List[Bits]) -> Bits
+    case([]) = Bits([])
+    case([x]) = x
+    case(xs) = _sum([
+        addBits(false, *pair) if len(pair) == 2 else pair[0] for pair in groupsof(2, xs)
+    ])
+
+
+def sumBit(xs: Bit$[]) -> Bits =
+    """
+    sumBit :: Foldable t => t Bit -> Bits
+    -- how many of xs are true. It uses fewer clauses than sumBits, since half of xs are what's
+    -- carried into the additions
+    """
+    _merge(list(map(bits, all_[half:])), all_[:half]) where:
+        all_ = list(toList(xs))
+        half = max(0, (len(all_) - 1) // 2)
+
+
+case def _merge:
+    type(xs: T.List[Bits], spare: T.List[Bit]) -> Bits
+    case([], _) = Bits([])
+    case([x], _) = x
+    case(xs, spare) = (
+        _merge(
+            [
+                addBits(carry, *pair) if len(pair) == 2 else pair[0]
+                for pair, carry in zip(pairs, spare :: repeat(false))
+            ],
+            spare[len(xs) // 2 :],
+        )
+    ) where:
+        pairs = groupsof(2, xs) |> list
+
+
+def _times(x: Bits, y: Bits) -> Bits = sumBits([
+    Bits([*([false] * n), *(bit & other for other in y.getBits)])
+    for n, bit in enumerate(x.getBits)
+])
+
+
+def fullSubtract(borrow: Bit, x: Bit, y: Bit) -> (Bit; Bit) =
+    """
+    fullSubtract :: Bit -> Bit -> Bit -> (Bit, Bit)
+    -- a difference and what's borrowed from the next bit
+    """
+    (x ^ y ^ borrow, (x & y & borrow) | (~x & y) | (~x & borrow))
+
+
+def subBits(x: T.Any, y: T.Any) -> Bits =
+    """
+    subBits :: (HasBits a, HasBits b) => a -> b -> Bits
+    -- a difference, or 0 if it would be negative
+    """
+    Bits([~last & bit for bit in differences]) where:
+        differences, last = reduce(
+            _subtract_column, _aligned(unbits(x), unbits(y)), ([], false)
+        )
+
+
+def _subtract_column(
+    above: (T.List[Bit]; Bit),
+    column: (Bit; Bit),
+) -> (T.List[Bit]; Bit) =
+    ([*above[0], difference], borrow) where:
+        difference, borrow = fullSubtract(above[1], *column)
+
+
+def isOdd(x: T.Any) -> Bit =
+    """
+    isOdd :: HasBits b => b -> Bit
+    """
+    next(iter(unbits(x)), false)
+
+
+def isEven(x: T.Any) -> Bit =
+    """
+    isEven :: HasBits b => b -> Bit
+    """
+    ~isOdd(x)
+
+
+__all__ = [
+    "Number",
+    "Bits",
+    "Word",
+    "Bit1",
+    "Bit2",
+    "Bit3",
+    "Bit4",
+    "Bit5",
+    "Bit6",
+    "Bit7",
+    "Bit8",
+    "bits",
+    "unbits",
+    "halfAdder",
+    "fullAdder",
+    "addBits",
+    "sumBits",
+    "sumBit",
+    "fullSubtract",
+    "subBits",
+    "isOdd",
+    "isEven",
+]

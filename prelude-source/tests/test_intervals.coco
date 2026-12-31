@@ -1,0 +1,308 @@
+"""
+Tests for Numeric.Interval and Numeric.Interval.NonEmpty.
+"""
+
+import math
+import random
+import typing as T
+from fractions import Fraction
+
+import prelude.Numeric.Interval.NonEmpty as NE
+from prelude import (
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    log,
+    signum,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)
+from prelude.base.classes import mconcat
+from prelude.base.show import show
+from prelude.base.types import Just, nothing
+from prelude.Control.Exception import DivideByZero
+from prelude.Numeric.Interval import *  # NOQA (all of it is tested)
+from prelude.Numeric.Interval import (
+    operator +/-,
+    operator <!,
+    operator <=!,
+    operator ==!,
+    operator /=!,
+    operator >=!,
+    operator >!,
+    operator <?,
+    operator <=?,
+    operator ==?,
+    operator /=?,
+    operator >=?,
+    operator >?,
+)
+from prelude.tests.helpers import raised
+
+
+def test_making() -> None:
+    assert 1 `through` 3 == I(1, 3) and 3 `through` 1 == empty
+    assert interval(1, 3) == Just(I(1, 3)) and interval(3, 1) == nothing
+    assert 10 +/- 2 == I(8, 12) and singleton(5) == I(5, 5)
+    assert symmetric(-2) == I(-2, 2)
+    assert show(1 `through` 3) == "1 ... 3" and show(empty) == "Empty"
+    assert show(Just(-1 `through` 3)) == "Just (-1 ... 3)"
+    assert empty > I(5, 6) > I(1, 7)
+
+
+def test_parts() -> None:
+    x = 1 `through` 4
+    assert (inf(x), sup(x), width(x), midpoint(x)) == (1, 4, 3, 2.5)
+    assert (null(x), null(empty), width(empty)) == (False, True, 0)
+    assert (singular(x), singular(singleton(2)), singular(empty)) == (False, True, False)
+    assert [n `member` x for n in range(6)] == [False, True, True, True, True, False]
+    assert 1 `notMember` empty
+    excs = [
+        raised(() => inf(empty)),
+        raised(() => sup(empty)),
+        raised(() => midpoint(empty)),
+    ]
+    assert [type(exc) for exc in excs] == [EmptyInterval] * 3
+    assert magnitude(-5 `through` 3) == 5 and mignitude(-5 `through` 3) == 0
+    assert mignitude(-5 `through` -3) == 3
+    assert (
+        distance(1 `through` 2, 5 `through` 9)
+        == 3
+        == distance(5 `through` 9, 1 `through` 2)
+    )
+
+
+def test_making_others() -> None:
+    x = 0 `through` 10
+    assert bisect(x) == (I(0, 5), I(5, 10)) and bisect(empty) == (empty, empty)
+    assert bisectIntegral(0 `through` 5) == (I(0, 2), I(2, 5))
+    assert bisectIntegral(4 `through` 5) == (I(4, 4), I(5, 5))
+    assert intersection(x, 5 `through` 15) == I(5, 10)
+    assert intersection(x, 11 `through` 15) == empty == intersection(x, empty)
+    assert hull(x, 15 `through` 20) == I(0, 20) and hull(empty, x) == x == hull(x, empty)
+    assert mconcat([x, I(-1, 0), empty]) == I(-1, 10)
+    assert inflate(3, -1 `through` 7) == I(-4, 10) and inflate(-2, I(0, 4)) == I(-2, 6)
+    assert deflate(3.0, -4.0 `through` 10.0) == I(-1.0, 7.0)
+    assert deflate(2.0, -1.0 `through` 1.0) == empty
+    assert scale(1.1, -6.0 `through` 4.0) == I(-6.5, 4.5) and scale(2, empty) == empty
+
+
+def test_arithmetic() -> None:
+    x, y = 1 `through` 2, -3 `through` 4
+    assert (x + y, x - y, x * y, -y, abs(y)) == (
+        I(-2, 6),
+        I(-3, 5),
+        I(-6, 8),
+        I(-4, 3),
+        I(0, 4),
+    )
+    assert (x + 1, 1 + x, 1 - x, x * -2, -2 * x) == (
+        I(2, 3),
+        I(2, 3),
+        I(-1, 0),
+        I(-4, -2),
+        I(-4, -2),
+    )
+    assert (y**2, y**3, x**0, x**-1) == (I(0, 16), I(-27, 64), I(1, 1), I(0.5, 1))
+    assert abs(I(-3, -2)) == I(2, 3) and signum(y) == I(-1, 1)
+    assert (x + empty, empty + x, empty * 2, 2 * empty, -empty) == (empty,) * 5
+    assert whole * 0 == I(0, 0) and whole + whole == whole
+
+
+def test_division() -> None:
+    inf_ = math.inf
+    x = 1 `through` 2
+    assert x / (4 `through` 8) == I(0.125, 0.5) and x / 2 == I(0.5, 1)
+    assert 1 / (0 `through` 4) == I(0.25, inf_)
+    assert x / (-4 `through` 0) == I(-inf_, -0.25)
+    assert -x / (0 `through` 4) == I(-inf_, -0.25)
+    assert -x / (-4 `through` 0) == I(0.25, inf_)
+    assert x / (-1 `through` 1) == whole and I(-1, 1) / I(0, 1) == whole
+    assert I(0, 0) / I(-1, 1) == I(0, 0)
+    assert x / 0 == empty and x / empty == empty
+    assert I(Fraction(1), Fraction(2)) / 3 == I(Fraction(1, 3), Fraction(2, 3))
+
+
+def test_rounding() -> None:
+    x = 1.2 `through` 3.9
+    assert (math.floor(x), math.ceil(x), round(x), math.trunc(x)) == (1, 4, 3, 2)
+    assert float(I(1, 2)) == 1.5
+
+
+_functions = {
+    "exp": exp,
+    "log": log,
+    "sin": sin,
+    "cos": cos,
+    "tan": tan,
+    "asin": asin,
+    "acos": acos,
+    "atan": atan,
+    "sinh": sinh,
+    "cosh": cosh,
+    "tanh": tanh,
+    "asinh": asinh,
+    "acosh": acosh,
+    "atanh": atanh,
+    "cube": (.**3),
+    "square": (.**2),
+    "root": sqrt,
+    "fourth": (.**-4),
+}
+
+
+def _value(func: T.Any, x: float) -> float?:
+    try:
+        return func(x)
+    except (ValueError, ZeroDivisionError):
+        return None
+
+
+def _missed(func: T.Any, xs: T.Any) -> T.Any =
+    """The numbers in an interval whose results aren't in the interval's."""
+    [
+        (x, y)
+        for n in range(41)
+        for x in (inf(xs) + width(xs) * n / 40,)
+        for y in (_value(func, x),)
+        if y is not None and not y `member` NE.inflate(1e-9, func(xs))
+    ]
+
+
+def _random_intervals() -> T.List[(float; float)] =
+    [
+        (low, low + rng.choice([0, 0.1, 1, 3, 7]) * rng.random())
+        for _ in range(150)
+        for low in (rng.uniform(-8, 8),)
+    ] where:
+        rng = random.Random(7)
+
+
+def test_functions_enclose() -> None:
+    cases = _random_intervals()
+    assert {
+        name: [pair for pair in cases if not null(func(I(*pair))) and _missed(func, I(*pair))]
+        for name, func in _functions.items()
+    } == {name: [] for name in _functions}
+    assert {
+        name: [pair for pair in cases if _missed(func, NE.Interval(*pair))]
+        for name, func in _functions.items()
+    } == {name: [] for name in _functions}
+
+
+def test_functions_are_tight() -> None:
+    assert sin(0.0 `through` 1.0) == I(0.0, math.sin(1))
+    assert sin(0.0 `through` 2.0) == I(0.0, 1) and cos(1.0 `through` 2.0) == I(
+        math.cos(2), math.cos(1)
+    )
+    assert cos(3.0 `through` 4.0) == I(-1, math.cos(4))
+    assert sin(0.0 `through` 7.0) == I(-1, 1) and sin(1.0 `through` 6.0) == I(-1, 1)
+    assert (
+        tan(0.0 `through` 1.0) == I(0.0, math.tan(1)) and tan(1.0 `through` 2.0) == whole
+    )
+    assert exp(0.0 `through` 1000.0) == I(1.0, math.inf) and exp(empty) == empty
+    assert log(0 `through` 1) == I(-math.inf, 0.0) and log(-2 `through` -1) == empty
+    assert asin(2 `through` 3) == empty and acos(-3 `through` 0) == I(
+        math.pi / 2, math.pi
+    )
+    assert atanh(0 `through` 5) == I(0.0, math.inf) and acosh(0 `through` 1) == I(
+        0.0, 0.0
+    )
+    assert cosh(-1.0 `through` 2.0) == I(1.0, math.cosh(2)) and cosh(empty) == empty
+    assert asin(NE.Interval(2, 3)) == NE.singleton(math.pi / 2)
+
+
+def test_comparisons() -> None:
+    x, y, z = 5 `through` 10, 20 `through` 30, 5 `through` 20
+    assert (x <! y, z <! y, y >! x, y >! z) == (True, False, True, False)
+    assert (z <=! y, y >=! z, x <=! z) == (True, True, False)
+    assert (singleton(5) ==! singleton(5), x ==! x) == (True, False)
+    assert (x /=! y, z /=! y) == (True, False)
+    assert (x <? z, y <? x, z >? x, x >? y) == (True, False, True, False)
+    assert (z >=? y, x >=? y, y <=? z) == (True, False, True)
+    assert (x ==? z, x ==? y, x /=? x, singleton(1) /=? singleton(1)) == (
+        True,
+        False,
+        True,
+        False,
+    )
+    assert (empty <! x, empty <? x) == (True, False)
+
+
+def test_any_comparison() -> None:
+    ops = [(<), (<=), (==), (!=), (>=), (>), (x, y) => True, (x, y) => False]
+    pairs = [
+        (5 `through` 10, 20 `through` 30),
+        (singleton(3), singleton(3)),
+        (I(1, 3), I(2, 4)),
+    ]
+    assert [[certainly(op, x, y) for op in ops] for x, y in pairs] == [
+        [True, True, False, True, False, False, True, False],
+        [False, True, True, False, True, False, True, False],
+        [False, False, False, False, False, False, True, False],
+    ]
+    assert [[possibly(op, x, y) for op in ops] for x, y in pairs] == [
+        [True, True, False, True, False, False, True, False],
+        [False, True, True, False, True, False, True, False],
+        [True, True, True, True, True, True, True, False],
+    ]
+
+
+def test_subsets() -> None:
+    assert contains(20 `through` 40, 25 `through` 35) and not contains(
+        I(20, 40), I(15, 35)
+    )
+    assert (
+        contains(empty, empty)
+        and contains(I(1, 2), empty)
+        and not contains(empty, I(1, 2))
+    )
+    assert (25 `through` 35) `isSubsetOf` (20 `through` 40)
+
+
+def test_integer_division() -> None:
+    ints = [I(a, b) for a in range(-7, 8, 2) for b in range(a, 8, 3)]
+    divisors = [
+        I(c, d) for c in (-5, -3, -1, 1, 2, 4) for d in range(c, c + 3) if c * d > 0
+    ]
+    ops = [
+        (iquot, (a, b) => int(a / b)),
+        (irem, math.fmod),
+        (idiv, (//)),
+        (imod, (%)),
+    ]
+    assert [
+        (x, y, m, n)
+        for enclosed, op in ops
+        for x in ints
+        for y in divisors
+        for m in range(inf(x), sup(x) + 1)
+        for n in range(inf(y), sup(y) + 1)
+        if not op(m, n) `member` enclosed(x, y)
+    ] == []
+    assert idiv(I(-7, 7), I(2, 3)) == I(-4, 3) and iquot(I(-7, 7), 2) == I(-3, 3)
+    assert raised(() => idiv(I(1, 2), I(-1, 1))) `isinstance` DivideByZero
+    assert idiv(empty, 2) == empty
+
+
+def test_nonempty() -> None:
+    assert NE.through(3, 1) == NE.Interval(1, 3) == NE.symmetric(1) + 2
+    assert NE.interval(3, 1) == nothing
+    assert NE.intersection(NE.Interval(1, 3), NE.Interval(2, 5)) == Just(
+        NE.Interval(2, 3)
+    )
+    assert NE.intersection(NE.Interval(1, 3), NE.Interval(4, 5)) == nothing
+    assert NE.deflate(2.0, NE.Interval(-1.0, 1.0)) == NE.singleton(0.0)
+    assert [NE.clamp(NE.Interval(-10, 5), n) for n in (-12, -4, 11)] == [-10, -4, 5]
+    assert raised(() => NE.Interval(1, 2) / 0) `isinstance` DivideByZero
+    assert log(NE.Interval(-2, -1)) == NE.singleton(-math.inf)
+    assert show(NE.plusMinus(5, 2)) == "3 ... 7"

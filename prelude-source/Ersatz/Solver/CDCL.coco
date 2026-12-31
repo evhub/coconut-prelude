@@ -1,0 +1,316 @@
+"""
+Ersatz.Solver.CDCL: a SAT solver of the prelude's own, so that problems can be solved
+without installing one.
+
+It works as MiniSat does (conflict-driven clause learning): it guesses a
+variable's value, follows what that implies, and when that ends in a
+conflict, finds out which guesses were to blame, and learns a clause that rules them out
+together. That takes milliseconds for puzzles, but programs written in C are a hundred
+times faster, so use one of those (see Ersatz.Solver) for problems with more than some ten
+thousands of clauses.
+"""
+
+import typing as T
+from heapq import heapify, heappop, heappush
+
+from prelude.base.io import IO
+from prelude.Ersatz.Problem import SAT
+from prelude.Ersatz.Solution import Result, Satisfied, Solver, Unsatisfied
+
+
+#: a clause, whose first two literals are the ones that are watched
+type _Clause = T.List[int]
+
+
+class _Search:
+    """
+    The state of a search. What's indexed by literal is a list that has twice as many
+    places as there are variables, so that a negative literal counts from its end.
+    """
+
+    __slots__ = (
+        "size",
+        "values",
+        "watches",
+        "levels",
+        "reasons",
+        "trail",
+        "starts",
+        "head",
+        "conflict",
+        "activity",
+        "increment",
+        "order",
+        "phase",
+        "learned",
+        "limit",
+        "conflicts",
+        "restarts",
+        "until",
+        "result",
+    )
+
+    def __init__(self, size: int, clauses: int$[]$[]) -> None:
+        self.size = size  # NOQA (initialization)
+        #: whether each literal is true, or None
+        self.values: T.List[bool?] = [None] * (2 * size + 1)  # NOQA (initialization)
+        #: the clauses that watch each literal, to look at when it becomes false
+        self.watches: T.List[T.List[_Clause]] = [  # NOQA (initialization)
+            [] for _ in range(2 * size + 1)
+        ]
+        #: how many guesses there were when each variable got its value, and the clause that implied it
+        self.levels: T.List[int] = [0] * (size + 1)  # NOQA (initialization)
+        self.reasons: T.List[_Clause?] = [None] * (size + 1)  # NOQA (initialization)
+        #: the literals that are true, in order, and where in it each guess is
+        self.trail: T.List[int] = []  # NOQA (initialization)
+        self.starts: T.List[int] = []  # NOQA (initialization)
+        #: how many of the trail's literals have been followed, and the clause that turned out false
+        self.head = 0  # NOQA (initialization)
+        self.conflict: _Clause? = None  # NOQA (initialization)
+        #: how often each variable has been in conflicts lately, and a heap of the most active
+        self.activity: T.List[float] = [0.0] * (size + 1)  # NOQA (initialization)
+        self.increment = 1.0  # NOQA (initialization)
+        self.order: T.List[(float; int)] = [  # NOQA (initialization)
+            (0.0, atom) for atom in range(1, size + 1)
+        ]
+        #: the last value of each variable, which is guessed again
+        self.phase: T.List[bool] = [False] * (size + 1)  # NOQA (initialization)
+        #: the clauses that were learned, and how many of them to keep
+        self.learned: T.List[_Clause] = []  # NOQA (initialization)
+        self.limit = 2000  # NOQA (initialization)
+        self.conflicts = 0  # NOQA (initialization)
+        self.restarts = 0  # NOQA (initialization)
+        self.until = 100  # NOQA (initialization)
+        self.result: bool? = None  # NOQA (initialization)
+        consume(map(self.add, clauses))
+
+    def add(self, literals: int$[]) -> None:
+        """Add a clause of the problem, before the search starts."""
+        clause = sorted(set(literals), key=abs)
+        if any(-literal in clause for literal in clause):
+            return
+        if len(clause) >= 2:
+            self.watch(clause)
+        elif not clause or self.values[clause[0]] is False:
+            self.result = False  # NOQA (a search is mutable)
+        elif self.values[clause[0]] is None:
+            self.assign(clause[0], None)
+
+    def watch(self, clause: _Clause) -> None:
+        self.watches[clause[0]].append(clause)
+        self.watches[clause[1]].append(clause)
+
+    def assign(self, literal: int, reason: _Clause?) -> None:
+        self.values[literal] = True  # NOQA (a search is mutable)
+        self.values[-literal] = False  # NOQA (a search is mutable)
+        self.levels[abs(literal)] = len(self.starts)  # NOQA (a search is mutable)
+        self.reasons[abs(literal)] = reason  # NOQA (a search is mutable)
+        self.trail.append(literal)
+
+    def propagate(self) -> None:
+        """Follow what the newest literals imply, until there's nothing more or a conflict."""
+        while self.conflict is None and self.head < len(self.trail):
+            self.falsify(-self.trail[self.head])
+            self.head += 1  # NOQA (a search is mutable)
+
+    def falsify(self, literal: int) -> None:
+        self.watches[literal] = [  # NOQA (a search is mutable)
+            clause for clause in self.watches[literal] if self.keeps(clause, literal)
+        ]
+
+    def keeps(self, clause: _Clause, literal: int) -> bool:
+        """
+        Whether a clause goes on watching a literal that has become false,
+        rather than another one of its literals.
+        """
+        if self.conflict is not None:
+            return True
+        if clause[0] == literal:
+            clause[0], clause[1] = clause[1], literal  # NOQA (a search is mutable)
+        if self.values[clause[0]]:
+            return True
+        found = next(
+            (n for n in range(2, len(clause)) if self.values[clause[n]] is not False), 0
+        )
+        if found:
+            clause[1], clause[found] = clause[found], literal  # NOQA (a search is mutable)
+            self.watches[clause[1]].append(clause)
+            return False
+        if self.values[clause[0]] is None:
+            self.assign(clause[0], clause)
+        else:
+            self.conflict = clause  # NOQA (a search is mutable)
+        return True
+
+    def blamed(
+        self,
+        position: int,
+        here: T.FrozenSet[int],
+        earlier: T.FrozenSet[int],
+    ) -> (int; T.FrozenSet[int]):
+        """
+        Go back over the literals that led to a conflict (here has the
+        variables of the last guess's level, and earlier the false literals
+        from before it), up to the first one that all of it went through.
+        """
+        literal = self.trail[position]
+        atom = abs(literal)
+        if atom not in here:
+            return self.blamed(position - 1, here, earlier)
+        if len(here) == 1:
+            return (literal, earlier)
+        now, before = self.split(self.reasons[atom] ?? [])
+        return self.blamed(position - 1, (here | now) - {atom}, earlier | before)
+
+    def split(self, clause: _Clause) -> (T.FrozenSet[int]; T.FrozenSet[int]):
+        """The variables of a clause that are of the last guess's level, and its earlier literals."""
+        consume(map(self.bump, clause))
+        level = len(self.starts)
+        return (
+            frozenset(abs(x) for x in clause if self.levels[abs(x)] == level),
+            frozenset(x for x in clause if 0 < self.levels[abs(x)] < level),
+        )
+
+    def bump(self, literal: int) -> None:
+        self.activity[abs(literal)] += self.increment  # NOQA (a search is mutable)
+
+    def learn(self, clause: _Clause) -> None:
+        """Find out why there's a conflict, and go back to where that would have been noticed."""
+        self.conflict = None  # NOQA (a search is mutable)
+        self.conflicts += 1  # NOQA (a search is mutable)
+        now, before = self.split(clause)
+        literal, blamed = self.blamed(len(self.trail) - 1, now, before)
+        # (a literal that the others already imply isn't needed)
+        needed = sorted(
+            (x for x in blamed if not self.implied(x, blamed)),
+            key=(x => self.levels[abs(x)]),
+            reverse=True,
+        )
+        new = [-literal, *needed]
+        self.backtrack(self.levels[abs(new[1])] if needed else 0)
+        if needed:
+            self.watch(new)
+            self.learned.append(new)
+        self.assign(-literal, new if needed else None)
+        self.decay()
+
+    def implied(self, literal: int, others: T.FrozenSet[int]) -> bool:
+        reason = self.reasons[abs(literal)]
+        return reason is not None and all(
+            x == -literal or x in others or self.levels[abs(x)] == 0 for x in reason
+        )
+
+    def decay(self) -> None:
+        """Make the conflicts so far size less than the ones to come."""
+        self.increment *= 1.05  # NOQA (a search is mutable)
+        if self.increment > 1e100:
+            self.increment *= 1e-100  # NOQA (a search is mutable)
+            self.activity = [x * 1e-100 for x in self.activity]  # NOQA (a search is mutable)
+            self.reorder()
+
+    def reorder(self) -> None:
+        self.order = [  # NOQA (a search is mutable)
+            (-self.activity[atom], atom) for atom in range(1, self.size + 1)
+        ]
+        heapify(self.order)
+
+    def backtrack(self, level: int) -> None:
+        """Take back the guesses after the first few, and what came of them."""
+        if level < len(self.starts):
+            undone = self.trail[self.starts[level] :]
+            del self.trail[self.starts[level] :]  # NOQA (a search is mutable)
+            del self.starts[level:]  # NOQA (a search is mutable)
+            self.head = len(self.trail)  # NOQA (a search is mutable)
+            consume(map(self.undo, undone))
+
+    def undo(self, literal: int) -> None:
+        atom = abs(literal)
+        self.phase[atom] = literal > 0  # NOQA (a search is mutable)
+        self.values[literal] = None  # NOQA (a search is mutable)
+        self.values[-literal] = None  # NOQA (a search is mutable)
+        self.reasons[atom] = None  # NOQA (a search is mutable)
+        heappush(self.order, (-self.activity[atom], atom))
+
+    def restart(self) -> None:
+        """Start guessing again, with what has been learned."""
+        self.restarts += 1  # NOQA (a search is mutable)
+        self.until = self.conflicts + 100 * _luby(self.restarts)  # NOQA (a search is mutable)
+        self.backtrack(0)
+        self.reorder()
+        if len(self.learned) > self.limit:
+            self.forget()
+
+    def forget(self) -> None:
+        """Forget the longer half of the learned clauses."""
+        kept = sorted(self.learned, key=len)$[: len(self.learned) // 2] |> list
+        gone = {id(clause) for clause in self.learned} - {id(clause) for clause in kept}
+        self.watches = [  # NOQA (a search is mutable)
+            [clause for clause in clauses if id(clause) not in gone]
+            for clauses in self.watches
+        ]
+        self.learned = kept  # NOQA (a search is mutable)
+        self.limit += 500  # NOQA (a search is mutable)
+
+    def guess(self) -> None:
+        """Give the most active variable that has no value its last one."""
+        atom = heappop(self.order)[1]
+        if self.values[atom] is None:
+            self.starts.append(len(self.trail))
+            self.assign(atom if self.phase[atom] else -atom, None)
+
+    def step(self) -> None:
+        self.propagate()
+        if self.conflict is not None:
+            if self.starts:
+                self.learn(self.conflict)
+            else:
+                self.result = False  # NOQA (a search is mutable)
+        elif len(self.trail) == self.size:
+            self.result = True  # NOQA (a search is mutable)
+        elif self.conflicts >= self.until:
+            self.restart()
+        else:
+            self.guess()
+
+    def run(self) -> bool:
+        while self.result is None:
+            self.step()
+        return bool(self.result)
+
+
+def _luby(n: int) -> int =
+    """The nth of 1, 1, 2, 1, 1, 2, 4, 1, …, which is how long to go on before each restart."""
+    (n + 1) // 2 if n & (n + 1) == 0 else _luby(n - (1 << (n + 1).bit_length() - 1) + 1)
+
+
+def solveClauses(
+    size: int,
+    clauses: int$[]$[],
+) -> T.Dict[int, bool]? =
+    """
+    Values for the variables from 1 to size, of which each clause has a literal that's true
+    (a number, or the negative one for a variable that's false), or None if there aren't any:
+
+        from prelude.Ersatz.Solver.CDCL import solveClauses
+        solveClauses(2, [[1, 2], [-1]])  # {1: False, 2: True}
+    """
+    (
+        {atom: bool(search.values[atom]) for atom in range(1, size + 1)}
+        if search.run()
+        else None
+    ) where:
+        search = _Search(size, clauses)
+
+
+def _solve(problem: T.Any) -> (Result; T.Mapping[int, bool]):
+    values = solveClauses(
+        problem.__dimacsNumVariables__(), problem.__dimacsClauses__()
+    )
+    return (Unsatisfied(), {}) if values is None else (Satisfied(), values)
+
+
+#: cdcl :: MonadIO m => Solver SAT m
+cdcl: Solver = Solver(SAT(), problem => IO(() => _solve(problem)))
+
+
+__all__ = ["cdcl", "solveClauses"]

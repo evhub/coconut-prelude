@@ -1,0 +1,136 @@
+"""
+A solver of sudokus (Ersatz), which says what's true of a solution, rather
+than how to find it, and checks that there's only one.
+
+    python -m prelude.examples.sudoku puzzle.txt
+
+A puzzle is 81 digits, with a dot or a 0 for each empty cell. Spaces, new lines, and
+the lines between boxes don't matter.
+"""
+
+from itertools import combinations
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.Control.Monad.State import State
+from prelude.Ersatz import (
+    assert_, Bit, cdcl, exists, \or_, SAT, solveWith,
+)
+from prelude.System.Environment import getArgs, getProgName
+from prelude.System.Exit import die
+
+type Grid = int[][]
+
+
+def parse(text: str) -> Grid? =
+    """The puzzle in a text, whose empty cells are 0s, or None if it isn't one."""
+    cells = [int(c) if c.isdecimal() else 0 for c in text if c.isdecimal() or c == "."]
+    list(map(list, groupsof(9, cells))) if len(cells) == 81 else None
+
+
+def pretty(grid: Grid) -> str =
+    "".join(line + "\n" for i, row in enumerate(grid) for line in (
+        *(["------+-------+------"] if i in (3, 6) else []),
+        " | ".join(" ".join(map(str, part)) for part in groupsof(3, row)),
+    ))
+
+
+# The cells that have to be different from each other: rows, columns, and boxes.
+_GROUPS = [
+    *([(i, j) for j in range(9)] for i in range(9)),
+    *([(i, j) for i in range(9)] for j in range(9)),
+    *(
+        [(3 * i + k, 3 * j + m) for k in range(3) for m in range(3)]
+        for i in range(3)
+        for j in range(3)
+    ),
+]
+
+
+@do
+async def solutions(puzzle: Grid) -> State[SAT, Bit[][][]]:
+    """What's true of a solution. Each cell has a Bit for each digit that it could have."""
+    bits = await mapM(const(exists(Bit)), range(9**3))
+    grid = [list(groupsof(9, row)) for row in groupsof(9**2, bits)]
+    await mapM_(or_ ..> assert_, [cell for row in grid for cell in row])
+    await mapM_(assert_, [
+        ~(x & y)
+        for group in _GROUPS
+        for (i, j), (k, m) in combinations(group, 2)
+        for x, y in zip(grid[i][j], grid[k][m])
+    ])
+    await mapM_(assert_, [
+        cell[digit - 1]
+        for row, digits in zip(grid, puzzle)
+        for cell, digit in zip(row, digits)
+        if digit
+    ])
+    return pure(grid)
+
+
+@do
+async def another(puzzle: Grid, known: Grid) -> State[SAT, Bit[][][]]:
+    """A solution that isn't the one that we know."""
+    grid = await solutions(puzzle)
+    await assert_(or_([
+        ~cell[digit - 1]
+        for row, digits in zip(grid, known)
+        for cell, digit in zip(row, digits)
+    ]))
+    return pure(grid)
+
+
+@do
+async def solved(problem: State[SAT, Bit[][][]]) -> IO[Maybe[Grid]]:
+    _, found = await solveWith(cdcl, problem)
+    return pure(
+        found.__fmap__(grid => [[cell.index(True) + 1 for cell in row] for row in grid])
+    )
+
+
+case def verdict:
+    """What to say about a solution and another one."""
+    type(found: Maybe[Grid], other: Maybe[Grid]) -> str
+    case(Just(grid), Just(other)) = (
+        pretty(grid)
+        + "\nThis isn't the only solution. Another one is\n\n"
+        + pretty(other)
+    )
+    case(Just(grid), Nothing()) = pretty(grid)
+    case(Nothing(), _) = "There's no solution.\n"
+
+
+@do
+async def report(puzzle: Grid) -> IO[str]:
+    """What to say about a puzzle."""
+    match await solved(solutions(puzzle)):
+        case Just(grid):
+            return solved(another(puzzle, grid)).__fmap__(verdict$(Just(grid)))
+        case Nothing():
+            return pure(verdict(nothing, nothing))
+
+
+@do
+async def main() -> IO[Unit]:
+    args = await getArgs
+    name = await getProgName
+    path = await (pure(args[0]) if len(args) == 1 else die(f"usage: {name} puzzle.txt"))
+    puzzle = parse(await readFile(path))
+    return putStr(await report(puzzle)) if puzzle is not None else (
+        die("a puzzle has 81 cells: digits, and dots for the empty ones")
+    )
+
+
+if __name__ == "__main__":
+    unIO(main())
+
+
+__all__ = [
+    "parse",
+    "pretty",
+    "solutions",
+    "another",
+    "solved",
+    "verdict",
+    "report",
+    "main",
+]

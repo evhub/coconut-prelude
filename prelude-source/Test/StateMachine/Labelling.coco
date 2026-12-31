@@ -1,0 +1,138 @@
+"""
+Test.StateMachine.Labelling: what kinds of things sequences of commands do.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, either, Just, Left, Maybe, Nothing, nothing, Right
+from prelude.Data.Either import partitionEithers
+from prelude.Data.Maybe import catMaybes
+from prelude.Test.StateMachine.Types import (
+    Commands, Done, History, makeOperations, StateMachine,
+)
+
+
+data Predicate[A, B](
+    predApply: A -> Either[B, Predicate[A, B]],
+    predFinish: Maybe[B] = nothing,
+):
+    """
+    data Predicate a b = Predicate
+        {predApply :: a -> Either b (Predicate a b), predFinish :: Maybe b}
+    -- looks at one event after another until it knows what they are, or makes up its mind at the end
+    """
+
+    def __fmap__[C](self, func: B -> C) -> Predicate[A, C] = Predicate(
+        self.predApply ..> either$(func ..> Left, .__fmap__(func) ..> Right),
+        self.predFinish.__fmap__(func),
+    )
+
+
+def predicate[A, B](func: A -> Either[B, Predicate[A, B]]) -> Predicate[A, B] =
+    """
+    predicate :: (a -> Either b (Predicate a b)) -> Predicate a b
+    """
+    Predicate(func)
+
+
+def maximum[A, B](func: A -> Maybe[B]) -> Predicate[A, B] =
+    """
+    maximum :: Ord b => (a -> Maybe b) -> Predicate a b
+    -- the greatest of what the function gives
+    """
+    _greatest(func, nothing)
+
+
+def _greatest(
+    func: T.Any -> Maybe[T.Any],
+    so_far: Maybe[T.Any],
+) -> Predicate[T.Any, T.Any] =
+    Predicate(x => Right(_greatest(func, _greater(so_far, func(x)))), so_far)
+
+
+case def _greater:
+    type(x: Maybe[T.Any], y: Maybe[T.Any]) -> Maybe[T.Any]
+    case(Just(x), Just(y)) = Just(max(x, y))
+    case(Nothing(), y) = y
+    case(x, _) = x
+
+
+case def classify[A, B]:
+    """
+    classify :: [Predicate a b] -> [a] -> [b]
+    """
+    type(predicates: Predicate[A, B]$[], xs: A$[]) -> T.List[B]
+    case(predicates, xs) = found + list(catMaybes(map(.predFinish, left))) where:
+        found, left = reduce(_classified, xs, ([], list(predicates)))
+
+
+def _classified(
+    so_far: (T.List[T.Any]; T.List[T.Any]),
+    x: T.Any,
+) -> (T.List[T.Any]; T.List[T.Any]) =
+    (found + list(more), list(left)) where:
+        found, predicates = so_far
+        more, left = partitionEithers([p.predApply(x) for p in predicates])
+
+
+data Event[Model, Cmd, Resp](
+    eventBefore: Model,
+    eventCmd: Cmd,
+    eventAfter: Model,
+    eventResp: Resp,
+):
+    """
+    data Event model cmd resp r = Event
+        {eventBefore :: model r, eventCmd :: cmd r, eventAfter :: model r, eventResp :: resp r}
+    """
+
+
+def _events(
+    sm: StateMachine[T.Any, T.Any, T.Any],
+    done: (T.Any; T.Any)$[],
+) -> T.List[Event[T.Any, T.Any, T.Any]] =
+    """The changes to a model that commands and what they gave make."""
+    [
+        Event(before, cmd, after, resp)
+        for (before, after), (cmd, resp) in zip(windowsof(2, models), steps)
+    ] where:
+        steps = list(done)
+        models = scan((model, step) => sm.transition(model, *step), steps, sm.initModel)
+
+
+def execCmds(
+    sm: StateMachine[T.Any, T.Any, T.Any],
+    cmds: Commands[T.Any, T.Any],
+) -> T.List[Event[T.Any, T.Any, T.Any]] =
+    """
+    execCmds :: StateMachine model cmd m resp -> Commands cmd resp -> [Event model cmd resp Symbolic]
+    -- what commands should do, without running them
+    """
+    _events(sm, [(c.command, c.response) for c in cmds.unCommands])
+
+
+def execHistory(
+    sm: StateMachine[T.Any, T.Any, T.Any],
+    hist: History[T.Any, T.Any],
+) -> T.List[Event[T.Any, T.Any, T.Any]] =
+    """
+    execHistory ::
+        StateMachine model cmd m resp -> History cmd resp -> [Event model cmd resp Concrete]
+    -- what commands did, for a history in which only one runs at a time
+    """
+    _events(sm, [
+        (op.command, op.response)
+        for op in makeOperations(hist.unHistory)
+        if op `isinstance` Done
+    ])
+
+
+__all__ = [
+    "Predicate",
+    "predicate",
+    "maximum",
+    "classify",
+    "Event",
+    "execCmds",
+    "execHistory",
+]

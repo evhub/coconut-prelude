@@ -1,0 +1,827 @@
+"""
+Test.StateMachine.Sequential: running commands one after another.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method
+from prelude.base.io import IO, putStr, putStrLn
+from prelude.base.read import read
+from prelude.base.show import show
+from prelude.base.types import (
+    Either,
+    either,
+    error,
+    Just,
+    Left,
+    Maybe,
+    maybe,
+    nothing,
+    Right,
+    Unit,
+)
+from prelude.base.deriving import constructors_of, _union_of  # NOQA (private)
+from prelude.Control.Exception import displayException, mask, onException
+from prelude.Control.Exception.Safe import tryAny
+from prelude.Data.Algorithm.Diff import Both, First, getDiff, Second
+from prelude.Data.IORef import atomicModifyIORef, IORef, newIORef, readIORef
+from prelude.Data.List import replicate
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Text.IO.Utf8 import readFile, writeFile
+from prelude.Data.Time import defaultTimeLocale, formatTime, getZonedTime
+from prelude.System.Directory import createDirectoryIfMissing
+from prelude.System.FilePath import operator </>
+from prelude.System.Random import randomRIO
+from prelude.Test.QuickCheck import (
+    asGen,
+    cover,
+    forAllShrinkShow,
+    Gen,
+    labelledExamplesWith,
+    once,
+    Property,
+    stdArgs,
+    tabulate,
+    whenFail,
+)
+from prelude.Test.QuickCheck.Monadic import PropertyM, run
+from prelude.Test.StateMachine.Labelling import Event, execCmds
+from prelude.Test.StateMachine.Logic import boolean, Logic, logic, VFalse, VTrue
+from prelude.Test.StateMachine.Types import (
+    Command, Commands, Counter, Crash, Done, Environment, \Exception, ExceptionThrown,
+    getUsedVars, History, InvariantBroken, Invocation, makeOperations, mkModel,
+    MockSemanticsMismatch, newCounter, Ok, Operation, Pid, PostconditionFailed,
+    PreconditionFailed, Reason, reify, Response, runGenSym, StateMachine, Symbolic, Var,
+)
+from prelude.Test.StateMachine.Types.Rank2 import references, traverse
+from prelude.Test.StateMachine.Utils import (
+    collects,
+    DontShrink,
+    inSequence,
+    MustShrink,
+    ShouldShrink,
+    suchThatEither,
+    whenFailM,
+    withoutSome,
+)
+from prelude.Text.Show.Pretty import ppShow
+from prelude.typevars import TypeForm
+
+type _Machine = StateMachine[T.Any, T.Any, T.Any]
+type _Commands = Commands[T.Any, T.Any]
+
+
+# Making commands:
+
+
+def forAllCommands(
+    sm: _Machine,
+    minSize: Maybe[int],
+    prop: _Commands -> T.Any,
+) -> Property =
+    """
+    forAllCommands ::
+        Testable prop =>
+            StateMachine model cmd m resp -> Maybe Int -> (Commands cmd resp -> prop) -> Property
+    -- for sequences of commands, with at least some number of them
+    """
+    forAllShrinkShow(generateCommands(sm, minSize), shrinkCommands$(sm), ppShow, prop)
+
+
+def existsCommands(
+    sm: _Machine,
+    gens: (T.Any -> Gen[T.Any])$[],
+    prop: _Commands -> T.Any,
+) -> Property =
+    """
+    existsCommands ::
+        Testable prop =>
+            StateMachine model cmd m resp -> [model Symbolic -> Gen (cmd Symbolic)]
+                -> (Commands cmd resp -> prop) -> Property
+    -- for one sequence of commands, made by these generators
+    """
+    once(forAllShrinkShow(_commands_from(sm, list(gens)), const(()), ppShow, prop))
+
+
+def generateCommands(sm: _Machine, minSize: Maybe[int] = nothing) -> Gen[_Commands] =
+    """
+    generateCommands :: StateMachine model cmd m resp -> Maybe Int -> Gen (Commands cmd resp)
+    """
+    Gen((size, rng) => _commands_from(
+        sm, replicate(rng.randint(least, size + least), sm.generator)
+    ).run(size, rng)) where:
+        least = fromMaybe(0, minSize)
+
+
+def _commands_from(sm: _Machine, gens: T.Any[]) -> Gen[_Commands] =
+    Gen(
+        (size, rng) => Commands(
+            _generated(sm, gens, size, rng, sm.initModel, newCounter, [])
+        )
+    )
+
+
+def _generated(
+    sm: _Machine,
+    gens: T.Any[],
+    size: int,
+    rng: T.Any,
+    model: T.Any,
+    counter: Counter,
+    done: T.List[Command[T.Any, T.Any]],
+) -> T.List[Command[T.Any, T.Any]]:
+    """The commands so far, and one from each generator, unless one gives None instead."""
+    gen = gens[len(done)](model) if len(done) < len(gens) else None
+    if gen is None:
+        return done
+    cmd = either(
+        deadlockError$(model, done),
+        ident,
+        suchThatEither(asGen(gen), sm.precondition$(model) ..> boolean).run(size, rng),
+    )
+    resp, after = runGenSym(sm.mock(model, cmd), counter)
+    return _generated(
+        sm,
+        gens,
+        size,
+        rng,
+        sm.transition(model, cmd, resp),
+        after,
+        done + [Command(cmd, resp, getUsedVars(resp))],
+    )
+
+
+def deadlockError(model: T.Any, generated: T.Any, examples: T.Any) -> T.Any =
+    """
+    deadlockError :: model Symbolic -> [Command cmd resp] -> String -> b
+    -- the error for when there's no command to go on with
+    """
+    error(f"""
+A deadlock occurred while generating commands.
+No precondition holds in the following model:
+
+{_indented(model)}
+
+The following commands have been generated so far:
+
+{_indented(generated)}
+
+Example commands generated whose precondition doesn't hold:
+
+{_indented(examples)}
+""")
+
+
+def _indented(x: T.Any) -> str = "\n".join(
+    "    " + line for line in ppShow(x).splitlines()
+)
+
+
+# Shrinking them:
+
+
+def shrinkCommands(sm: _Machine, cmds: _Commands) -> _Commands$[] =
+    """
+    shrinkCommands :: StateMachine model cmd m resp -> Commands cmd resp -> [Commands cmd resp]
+    -- first with fewer commands, and then with one that's smaller, if they're still possible
+    """
+    (
+        found
+        for how, tried in [
+            *((DontShrink(), some) for some in withoutSome(list(cmds.unCommands))),
+            (MustShrink(), cmds.unCommands),
+        ]
+        for _, found in shrinkAndValidate(
+            sm, how, initValidateEnv(sm.initModel), Commands(tried)
+        )
+    )
+
+
+data ValidateEnv[Model](
+    veModel: Model,
+    veScope: T.Mapping[Var, Var],
+    veCounter: Counter,
+):
+    """
+    data ValidateEnv model = ValidateEnv
+        {veModel :: model Symbolic, veScope :: Map Var Var, veCounter :: Counter}
+    -- the model after the commands that have been looked at, and the new names of references
+    """
+
+
+def initValidateEnv[Model](model: Model) -> ValidateEnv[Model] =
+    """
+    initValidateEnv :: model Symbolic -> ValidateEnv model
+    """
+    ValidateEnv(model, frozendict(), newCounter)
+
+
+def shrinkAndValidate(
+    sm: _Machine,
+    how: ShouldShrink,
+    env: ValidateEnv[T.Any],
+    cmds: _Commands,
+) -> (ValidateEnv[T.Any]; _Commands)$[] =
+    """
+    shrinkAndValidate ::
+        StateMachine model cmd m resp -> ShouldShrink -> ValidateEnv model -> Commands cmd resp
+            -> [(ValidateEnv model, Commands cmd resp)]
+    -- commands whose references have the names that they get in an environment, if there are such
+    -- references and all of the preconditions hold
+    """
+    (
+        (after, Commands(found))
+        for after, found in inSequence(_validated$(sm), how, env, list(cmds.unCommands))
+    )
+
+
+def _validated(
+    sm: _Machine,
+    how: ShouldShrink,
+    env: ValidateEnv[T.Any],
+    c: Command[T.Any, T.Any],
+) -> (ValidateEnv[T.Any]; Command[T.Any, T.Any])$[] =
+    (
+        _after(sm, env, c, cmd)
+        for renamed in toList(_renamed(env.veScope, c.command))
+        for cmd in (
+            sm.shrinker(env.veModel, renamed) if how == MustShrink() else (renamed,)
+        )
+        if boolean(sm.precondition(env.veModel, cmd))
+    )
+
+
+def _renamed(scope: T.Mapping[Var, Var], cmd: T.Any) -> Maybe[T.Any] =
+    """A command with other names for its references, if they all have one."""
+    traverse(
+        r => Just(Symbolic(scope[r.symbolicVar])) if r.symbolicVar in scope else nothing,
+        cmd,
+    ) if references(cmd) else Just(cmd)
+
+
+def _after(
+    sm: _Machine,
+    env: ValidateEnv[T.Any],
+    old: Command[T.Any, T.Any],
+    cmd: T.Any,
+) -> (ValidateEnv[T.Any]; Command[T.Any, T.Any]) =
+    """What a command leaves, in place of an old one, whose references now have the names of its own."""
+    (
+        ValidateEnv(
+            sm.transition(env.veModel, cmd, resp),
+            frozendict({**env.veScope, **dict(zip(old.vars_, found))}),
+            counter,
+        ),
+        Command(cmd, resp, found),
+    ) where:
+        resp, counter = runGenSym(sm.mock(env.veModel, cmd), env.veCounter)
+        found = getUsedVars(resp)
+
+
+# Running them:
+
+
+#: the events so far, as nested pairs, with the last one first
+type _Log = IORef[T.Any]
+
+
+newLog: IO[_Log] = newIORef(())
+
+
+def _logged(log: _Log, pid: Pid, event: T.Any) -> IO[Unit] =
+    atomicModifyIORef(log, events => (((pid, event), events), ()))
+
+
+def getLog(log: _Log) -> IO[History[T.Any, T.Any]] =
+    """The history in a log."""
+    readIORef(log).__fmap__(events => History([
+        found[0] for found in iterate(.[1], events) |> takewhile$(bool)
+    ][::-1]))
+
+
+def runCommands(
+    sm: _Machine,
+    cmds: _Commands,
+) -> PropertyM[(History[T.Any, T.Any]; T.Any; Reason)] =
+    """
+    runCommands ::
+        StateMachine model cmd m resp -> Commands cmd resp
+            -> PropertyM m (History cmd resp, model Concrete, Reason)
+    -- what happened, the model at the end, and Ok() or what went wrong
+    """
+    run(runCommands_(sm, cmds))
+
+
+def runCommands_(
+    sm: _Machine,
+    cmds: _Commands,
+) -> IO[(History[T.Any, T.Any]; T.Any; Reason)] =
+    """
+    runCommands' ::
+        StateMachine model cmd m resp -> Commands cmd resp
+            -> m (History cmd resp, model Concrete, Reason)
+    """
+    withCleanup(sm, log => (
+        executeCommands(sm, log, Pid(0), CheckEverything(), cmds, startingState(sm))
+        .__fmap__(def ((reason, state)) => (state.concreteModel, reason))
+    )).__fmap__(def ((hist, (model, reason))) => (hist, model, reason))
+
+
+@do
+async def withCleanup(
+    sm: _Machine,
+    body: _Log -> IO[(T.Any; T.Any)],
+) -> IO[(History[T.Any, T.Any]; (T.Any; T.Any))]:
+    """What body gives, whose first part is a model, after cleaning up, also if it's interrupted."""
+    log = await newLog
+    found = await mask(restore => _then(
+        restore(body(log)) `onException` getLog(log).__bind__(
+            mkModel$(sm) ..> sm.cleanup
+        ),
+        .[0] ..> sm.cleanup,
+    ))
+    return getLog(log).__fmap__(hist => (hist, found))
+
+
+def _then[A](action: IO[A], func: A -> IO[T.Any]) -> IO[A] =
+    """An action's result, once func has done something with it."""
+    action.__bind__(x => func(x).__fmap__(const(x)))
+
+
+union Check:
+    """
+    data Check = CheckPrecondition | CheckEverything | CheckNothing
+    """
+    data CheckEverything()
+    data CheckNothing()
+
+
+data ExecutionState(
+    environment: Environment,
+    symbolicModel: T.Any,
+    counter: Counter,
+    concreteModel: T.Any,
+):
+    """What running commands goes on from: Haskell's (Environment, model Symbolic, Counter, model Concrete)."""
+
+
+def startingState(sm: _Machine) -> ExecutionState =
+    """The state before any commands."""
+    ExecutionState(frozendict(), sm.initModel, newCounter, sm.initModel)
+
+
+@do
+async def executeCommands(
+    sm: _Machine,
+    log: _Log,
+    pid: Pid,
+    check: Check,
+    cmds: _Commands,
+    state: ExecutionState,
+) -> IO[(Reason; ExecutionState)]:
+    """
+    executeCommands ::
+        StateMachine model cmd m resp -> TChan (Pid, HistoryEvent cmd resp) -> Pid -> Check
+            -> Commands cmd resp
+            -> StateT (Environment, model Symbolic, Counter, model Concrete) m Reason
+    -- runs commands in one thread. The models are only kept up to date if everything is checked,
+    -- since other threads change what they're of otherwise
+    """
+    if not cmds.unCommands:
+        return pure((Ok(), state))
+    first, *rest = cmds.unCommands
+    checking = check == CheckEverything()
+    allowed = _reason(
+        PreconditionFailed,
+        sm.precondition(state.symbolicModel, first.command) if checking else True,
+    )
+    if allowed != Ok():
+        return pure((allowed, state))
+    cmd = either(
+        missing => error(f"executeCommands: {show(missing)}"),
+        ident,
+        reify(state.environment, first.command),
+    )
+    await _logged(log, pid, Invocation(cmd, first.vars_))
+    given = await tryAny(pure(cmd).__bind__(sm.semantics))
+    return _went_on(sm, log, pid, check, Commands(rest), state, first, cmd, given)
+
+
+case def _went_on:
+    """What comes after a command, from what it gave or raised."""
+    type(
+        sm: _Machine,
+        log: _Log,
+        pid: Pid,
+        check: Check,
+        rest: _Commands,
+        state: ExecutionState,
+        c: Command[T.Any, T.Any],
+        cmd: T.Any,
+        given: Either[T.Any, T.Any],
+    ) -> IO[(Reason; ExecutionState)]
+    case(_, log, pid, _, _, state, _, _, Left(exc)) =
+        problem = displayException(exc)
+        _logged(log, pid, \Exception(problem)).__fmap__(
+            const((ExceptionThrown(problem), state))
+        )
+    case(sm, log, pid, check, rest, state, c, cmd, Right(resp)) =
+        checking = check == CheckEverything()
+        problem = _checked(sm, checking, state, c, cmd, resp)
+        _logged(log, pid, Response(resp)) `seqM` (
+            executeCommands(
+                sm, log, pid, check, rest, _gone_on(sm, checking, state, c, cmd, resp)
+            )
+            if problem == Ok() else pure((problem, state))
+        )
+
+
+def _values(resp: T.Any) -> T.List[T.Any] =
+    [r.ref.concreteValue for r in references(resp)]  # type: ignore
+
+
+def _checked(
+    sm: _Machine,
+    checking: bool,
+    state: ExecutionState,
+    c: Command[T.Any, T.Any],
+    cmd: T.Any,
+    resp: T.Any,
+) -> Reason:
+    """What's wrong with what a command gave, or Ok()."""
+    if len(c.vars_) != len(_values(resp)):
+        return MockSemanticsMismatch(_mismatch(cmd, c.vars_, resp))
+    if not checking:
+        return Ok()
+    after = _reason(
+        PostconditionFailed, sm.postcondition(state.concreteModel, cmd, resp)
+    )
+    return after if after != Ok() or sm.invariant is None else _reason(
+        InvariantBroken, sm.invariant(state.concreteModel)
+    )
+
+
+def _reason(
+    failed: str -> Reason,
+    condition: Logic | bool,
+) -> Reason = match logic(condition):
+    case VFalse(ce) = failed(show(ce))
+    case VTrue() = Ok()
+
+
+def _gone_on(
+    sm: _Machine,
+    checking: bool,
+    state: ExecutionState,
+    c: Command[T.Any, T.Any],
+    cmd: T.Any,
+    resp: T.Any,
+) -> ExecutionState:
+    env = frozendict({**state.environment, **dict(zip(c.vars_, _values(resp)))})
+    if not checking:
+        return state._replace(environment=env)
+    mocked, counter = runGenSym(sm.mock(state.symbolicModel, c.command), state.counter)
+    return ExecutionState(
+        env,
+        sm.transition(state.symbolicModel, c.command, mocked),
+        counter,
+        sm.transition(state.concreteModel, cmd, resp),
+    )
+
+
+def _mismatch(cmd: T.Any, names: Var[], resp: T.Any) -> str = f"""
+Mismatch between `mock` and `semantics`.
+
+The definition of `mock` for the command:
+
+{_indented(cmd)}
+
+returns the following references:
+
+{_indented(list(names))}
+
+while the response from `semantics`:
+
+{_indented(resp)}
+
+returns the following references:
+
+{_indented([type(x).__name__ for x in _values(resp)])}
+
+Continuing to execute commands at this point could result in scope
+errors, because we might have commands that use references (returned
+by `mock`) that are not available (returned by `semantics`).
+"""
+
+
+# Showing what happened:
+
+
+def showHistory(
+    sm: _Machine,
+    hist: History[T.Any, T.Any],
+    tags: T.Any[][]? = None,
+) -> str =
+    """What prettyPrintHistory prints."""
+    "".join([
+        "\n",
+        *(
+            f"{_difference(before, model)}\n\n   == {_shown_operation(op)} [ {op.thread.unPid} ]\n"
+            + _tagged(old, new) + "\n"
+            for (before, model), op, (old, new) in zip(
+                windowsof(2, [models[0], *models]), ops, noted
+            )
+        ),
+        *([_difference(*[models[0], *models][-2:]) + "\n\n"] if finished else []),
+    ]) where:
+        ops = makeOperations(hist.unHistory)
+        finished = not (ops and ops[-1] `isinstance` Crash)
+        models = scan(
+            (model, op) => sm.transition(model, op.command, op.response),
+            [op for op in ops if op `isinstance` Done],
+            sm.initModel,
+        ) |> list
+        noted = windowsof(2, [[], *(tags ?? [[] for _ in ops])])
+
+
+case def _shown_operation:
+    type(op: Operation[T.Any, T.Any]) -> str
+    case(Crash(cmd, problem, _)) = f"{ppShow(cmd)} ==> {problem}"
+    case(Done(cmd, resp, _)) = f"{ppShow(cmd)} ==> {ppShow(resp)}"
+
+
+def _tagged(old: T.Any[], new: T.Any[]) -> str =
+    "\n   " + _difference(list(old), list(new)) + "\n" if new else ""
+
+
+def _difference(before: T.Any, after: T.Any) -> str =
+    """What a value looks like, with a - before what isn't there any more, and a + before what's new."""
+    "\n".join(
+        _marked(change)
+        for change in getDiff(ppShow(before).splitlines(), ppShow(after).splitlines())
+    )
+
+
+case def _marked:
+    type(change: T.Any) -> str
+    case(First(line)) = "-" + line
+    case(Second(line)) = "+" + line
+    case(Both(line, _)) = line
+
+
+def putLazily(text: () -> str) -> IO[Unit] =
+    """Prints a text that takes a while to make, and is only made if it's printed."""
+    IO(text).__bind__(putStr)
+
+
+def prettyPrintHistory(sm: _Machine, hist: History[T.Any, T.Any]) -> IO[Unit] =
+    """
+    prettyPrintHistory :: StateMachine model cmd m resp -> History cmd resp -> IO ()
+    -- the commands, what they gave, and how the model changed
+    """
+    putLazily(() => showHistory(sm, hist))
+
+
+def prettyCommands(
+    sm: _Machine,
+    hist: History[T.Any, T.Any],
+    prop: T.Any,
+) -> PropertyM[Unit] =
+    """
+    prettyCommands ::
+        StateMachine model cmd m resp -> History cmd resp -> Property -> PropertyM m ()
+    -- a property, with prettyPrintHistory for when it doesn't hold
+    """
+    prettyPrintHistory(sm, hist) `whenFailM` prop
+
+
+def prettyPrintHistory_(
+    sm: _Machine,
+    tag: T.List[Event[T.Any, T.Any, T.Any]] -> T.Any[],
+    cmds: _Commands,
+    hist: History[T.Any, T.Any],
+) -> IO[Unit] =
+    """
+    prettyPrintHistory' ::
+        StateMachine model cmd m resp -> ([Event model cmd resp Symbolic] -> [tag])
+            -> Commands cmd resp -> History cmd resp -> IO ()
+    -- also with the tags of the commands up to each one
+    """
+    putLazily(() => showHistory(sm, hist, _all_tags(tag, execCmds(sm, cmds))))
+
+
+def _all_tags(tag: T.Any, events: T.List[T.Any]) -> T.List[T.Any] =
+    """The tags of the first event, of the first two, and so on."""
+    [tag(events[: i + 1]) for i in range(len(events))]
+
+
+def prettyCommands_(
+    sm: _Machine,
+    tag: T.List[Event[T.Any, T.Any, T.Any]] -> T.Any[],
+    cmds: _Commands,
+    hist: History[T.Any, T.Any],
+    prop: T.Any,
+) -> PropertyM[Unit] =
+    """
+    prettyCommands' ::
+        StateMachine model cmd m resp -> ([Event model cmd resp Symbolic] -> [tag])
+            -> Commands cmd resp -> History cmd resp -> Property -> PropertyM m ()
+    """
+    prettyPrintHistory_(sm, tag, cmds, hist) `whenFailM` prop
+
+
+# Keeping counterexamples:
+
+
+def saveCommands(folder: str, cmds: _Commands, prop: T.Any) -> Property =
+    """
+    saveCommands :: FilePath -> Commands cmd resp -> Property -> Property
+    -- writes the commands into a file named after the time, if the property doesn't hold
+    """
+    whenFail(_saved(folder, cmds), prop)
+
+
+@do
+async def _saved(folder: str, cmds: _Commands) -> IO[Unit]:
+    await createDirectoryIfMissing(True, folder)
+    now = await getZonedTime
+    # (Haskell's names have colons, which Windows doesn't allow)
+    path = folder </> formatTime(defaultTimeLocale, "%Y-%m-%d_%H-%M-%S", now)
+    await writeFile(path, ppShow(cmds))
+    return putStrLn(f"Saved counterexample in: {path}\n")
+
+
+@do
+async def runSavedCommands(
+    sm: _Machine,
+    path: str,
+    tp: TypeForm[_Commands] = Commands,
+) -> PropertyM[(_Commands; History[T.Any, T.Any]; T.Any; Reason)]:
+    """
+    runSavedCommands ::
+        StateMachine model cmd m resp -> FilePath
+            -> PropertyM m (Commands cmd resp, History cmd resp, model Concrete, Reason)
+    -- the types of the commands and responses have to derive Read. Give them, as in
+    -- Commands[MyCommand, MyResponse], if other types have constructors with the same names
+    """
+    cmds: _Commands = read(await run(readFile(path)), tp)
+    hist, model, reason = await runCommands(sm, cmds)
+    return pure((cmds, hist, model, reason))
+
+
+# Which commands there are:
+
+
+def commandName(c: Command[T.Any, T.Any]) -> str =
+    """
+    commandName :: CommandNames cmd => Command cmd resp -> String
+    -- a type can define __cmdName__ and a static __cmdNames__, for names other than its constructors'
+    """
+    cmdName(c.command)
+
+
+def cmdName(cmd: T.Any) -> str =
+    """
+    class CommandNames cmd where
+        cmdName :: cmd r -> String
+    """
+    method(cmd, "__cmdName__")() if cmd `defines` "__cmdName__" else type(cmd).__name__
+
+
+def cmdNames(cmd: T.Any) -> T.List[str] =
+    """
+    class CommandNames cmd where
+        cmdNames :: Proxy (cmd r) -> [String]
+    -- of the type of a command
+    """
+    list(method(cmd, "__cmdNames__")()) if cmd `defines` "__cmdNames__" else [
+        con.__name__ for con in constructors_of(_union_of(type(cmd)) ?? type(cmd))
+    ]
+
+
+def commandNamesInOrder(cmds: _Commands) -> T.List[str] =
+    """
+    commandNamesInOrder :: CommandNames cmd => Commands cmd resp -> [String]
+    """
+    [commandName(c) for c in cmds.unCommands]
+
+
+def commandNames(cmds: _Commands) -> T.List[(str; int)] =
+    """
+    commandNames :: CommandNames cmd => Commands cmd resp -> [(String, Int)]
+    -- how many there are of each
+    """
+    sorted(
+        mapreduce(name => (name, 1), commandNamesInOrder(cmds), reduce_func=(+)).items()
+    )
+
+
+def checkCommandNames(cmds: _Commands, prop: T.Any) -> Property =
+    """
+    checkCommandNames :: CommandNames cmd => Commands cmd resp -> Property -> Property
+    -- with a table of how often each kind of command is there
+    """
+    tabulate("Commands", [name for name, _ in commandNames(cmds)], prop)
+
+
+def coverCommandNames(cmds: _Commands, prop: T.Any) -> Property =
+    """
+    coverCommandNames :: CommandNames cmd => Commands cmd resp -> Property -> Property
+    -- expects at least 1% of the tests to have every kind of command
+    """
+    cover(1, coversAll(cmds.unCommands), "coverage", prop)
+
+
+def coversAll(cmds: Command[T.Any, T.Any][]) -> bool =
+    """Whether there's a command of every kind."""
+    bool(cmds) and set(map(commandName, cmds)) == set(cmdNames(cmds[0].command))
+
+
+def showLabelledExamples_(
+    sm: _Machine,
+    seed: Maybe[int],
+    tests: int,
+    tag: T.List[Event[T.Any, T.Any, T.Any]] -> T.Any$[],
+    focus: T.Any -> bool,
+) -> IO[Unit] =
+    """
+    showLabelledExamples' ::
+        StateMachine model cmd m resp -> Maybe Int -> Int
+            -> ([Event model cmd resp Symbolic] -> [tag]) -> (tag -> Bool) -> IO ()
+    """
+    maybe(randomRIO((1, 999999)), pure, seed).__bind__(
+        _examples$(sm, ?, tests, tag, focus)
+    )
+
+
+@do
+async def _examples(
+    sm: _Machine,
+    seed: int,
+    tests: int,
+    tag: T.Any,
+    focus: T.Any,
+) -> IO[Unit]:
+    await labelledExamplesWith(
+        stdArgs._replace(seed=seed, maxSuccess=tests),
+        forAllShrinkShow(generateCommands(sm), shrinkCommands$(sm), ppShow, cmds => (
+            collects(filter(focus, tag(execCmds(sm, cmds))), True)
+        )),
+    )
+    return putStrLn(f"Used replaySeed {seed}")
+
+
+def showLabelledExamples(
+    sm: _Machine,
+    tag: T.List[Event[T.Any, T.Any, T.Any]] -> T.Any$[],
+) -> IO[Unit] =
+    """
+    showLabelledExamples ::
+        StateMachine model cmd m resp -> ([Event model cmd resp Symbolic] -> [tag]) -> IO ()
+    -- the smallest sequence of commands that has each tag
+    """
+    showLabelledExamples_(sm, nothing, 1000, tag, const(True))
+
+
+__all__ = [
+    "forAllCommands",
+    "existsCommands",
+    "generateCommands",
+    "deadlockError",
+    "shrinkCommands",
+    "ValidateEnv",
+    "initValidateEnv",
+    "shrinkAndValidate",
+    "newLog",
+    "getLog",
+    "runCommands",
+    "runCommands_",
+    "withCleanup",
+    "Check",
+    "CheckEverything",
+    "CheckNothing",
+    "ExecutionState",
+    "startingState",
+    "executeCommands",
+    "showHistory",
+    "putLazily",
+    "prettyPrintHistory",
+    "prettyCommands",
+    "prettyPrintHistory_",
+    "prettyCommands_",
+    "saveCommands",
+    "runSavedCommands",
+    "commandName",
+    "cmdName",
+    "cmdNames",
+    "commandNamesInOrder",
+    "commandNames",
+    "checkCommandNames",
+    "coverCommandNames",
+    "coversAll",
+    "showLabelledExamples_",
+    "showLabelledExamples",
+]

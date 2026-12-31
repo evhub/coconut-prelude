@@ -1,0 +1,55 @@
+"""
+Math.Combinat: things to count and enumerate, and pictures of them (the combinat
+package).
+
+    from prelude.Math.Combinat import Partition, partitions, permuteList, toPermutation
+    [p.parts for p in partitions(4)]     # [(1, 1, 1, 1), (2, 1, 1), (2, 2), (3, 1), (4,)]
+    permuteList(toPermutation([3, 1, 2]), ["a", "b", "c"])     # ["c", "a", "b"]
+
+A list of things to enumerate (a composition, a choice, a permutation of a multiset, …) is a
+tuple here, so that it can be in a set. Haskell's names that end in a prime end in an underscore
+(partitions', of those that fit into a box, is partitions_), and those that end in two in 2_.
+Functions that make something random take a generator last, and return the next one with it.
+
+The modules that aren't exported here are Math.Combinat.Classes, Partitions.Multiset,
+Partitions.NonCrossing, Partitions.Plane, Partitions.Set, Partitions.Skew (+ Ribbon),
+Partitions.Vector, Sets.VennDiagrams, Tableaux.GelfandTsetlin, Tableaux.LittlewoodRichardson, and
+Tableaux.Skew.
+"""
+
+import prelude.Math.Combinat.ASCII as _ASCII
+import prelude.Math.Combinat.Compositions as _Compositions
+import prelude.Math.Combinat.LatticePaths as _LatticePaths
+import prelude.Math.Combinat.Numbers as _Numbers
+import prelude.Math.Combinat.Partitions as _Partitions
+import prelude.Math.Combinat.Permutations as _Permutations
+import prelude.Math.Combinat.Sets as _Sets
+import prelude.Math.Combinat.Sign as _Sign
+import prelude.Math.Combinat.Tableaux as _Tableaux
+import prelude.Math.Combinat.Trees as _Trees
+import prelude.Math.Combinat.Tuples as _Tuples
+from prelude.Math.Combinat.ASCII import *  # NOQA (re-exported)
+from prelude.Math.Combinat.Compositions import *  # NOQA (re-exported)
+from prelude.Math.Combinat.LatticePaths import *  # NOQA (re-exported)
+from prelude.Math.Combinat.Numbers import *  # NOQA (re-exported)
+from prelude.Math.Combinat.Partitions import *  # NOQA (re-exported)
+from prelude.Math.Combinat.Permutations import *  # NOQA (re-exported)
+from prelude.Math.Combinat.Sets import *  # NOQA (re-exported)
+from prelude.Math.Combinat.Sign import *  # NOQA (re-exported)
+from prelude.Math.Combinat.Tableaux import *  # NOQA (re-exported)
+from prelude.Math.Combinat.Trees import *  # NOQA (re-exported)
+from prelude.Math.Combinat.Tuples import *  # NOQA (re-exported)
+
+__all__ = [
+    *_ASCII.__all__,
+    *_Compositions.__all__,
+    *_LatticePaths.__all__,
+    *_Numbers.__all__,
+    *_Partitions.__all__,
+    *_Permutations.__all__,
+    *_Sets.__all__,
+    *_Sign.__all__,
+    *_Tableaux.__all__,
+    *_Trees.__all__,
+    *_Tuples.__all__,
+]

@@ -1,0 +1,54 @@
+"""
+Ersatz.BitChar: characters, and strings of them, that a solver finds.
+"""
+
+import typing as T
+
+from prelude.base.foldable import traverse
+from prelude.base.types import Maybe
+from prelude.Control.Monad.State import State
+from prelude.Ersatz.Bit import Bit, nor
+from prelude.Ersatz.Bits import Bits
+from prelude.Ersatz.Internal.Literal import Literal
+from prelude.Ersatz.Solution import Solution
+from prelude.Ersatz.Variable import literally
+
+
+data BitChar(getBits: Bits):
+    """
+    newtype BitChar = BitChar Bits
+    -- a character, by its code point. It can be compared with a str
+    """
+
+    @staticmethod
+    def __encode__(c: str) -> BitChar = BitChar(Bits.__encode__(ord(c)))
+
+    def __decode__(self, solution: Solution) -> Maybe[str] =
+        self.getBits.__decode__(solution).__fmap__(chr)
+
+    @staticmethod
+    def __literally__(one: State[T.Any, Literal]) -> T.Any =
+        """Any of the code points up to the highest one, 0x10ffff."""
+        traverse(_ => literally(Bit, one), range(21)).__fmap__(
+            xs => BitChar(Bits([*xs[:0:-1], xs[0] & nor(xs[1:5])]))
+        )
+
+    def __equatable__(self, other: BitChar | str) -> Bit =
+        self.getBits.__equatable__(_bits_of(other))
+
+    def __below__(self, other: BitChar | str) -> Bit =
+        self.getBits.__below__(_bits_of(other))
+
+    def __notAbove__(self, other: BitChar | str) -> Bit =
+        self.getBits.__notAbove__(_bits_of(other))
+
+
+# type BitString = [BitChar]
+type BitString = BitChar[]
+
+
+def _bits_of(c: BitChar | str) -> Bits =
+    c.getBits if c `isinstance` BitChar else Bits.__encode__(ord(c))
+
+
+__all__ = ["BitChar", "BitString"]

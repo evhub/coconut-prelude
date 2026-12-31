@@ -1,0 +1,73 @@
+"""
+Tests for Data.Group.
+"""
+
+from fractions import Fraction
+
+from prelude.base.classes import mappend, mempty_as
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Contravariant import Op
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Group import *  # NOQA (all of it is tested)
+from prelude.Data.Group import operator ~~
+from prelude.Data.Monoid import Dual, Product, Sum
+from prelude.Data.Ord import Down
+from prelude.Data.Proxy import Proxy
+
+
+data Turn(quarters: int):
+    """Rotations by quarter turns, a cyclic group."""
+
+    def __mappend__(self, other: Turn) -> Turn = Turn(
+        (self.quarters + other.quarters) % 4
+    )
+
+    @staticmethod
+    def __mempty__() -> Turn = Turn(0)
+
+    def __inverse__(self) -> Turn = Turn(-self.quarters % 4)
+
+    @staticmethod
+    def __generator__() -> Turn = Turn(1)
+
+
+_values = [
+    Sum(5),
+    Product(Fraction(2, 3)),
+    Dual(Sum(2)),
+    Identity(Sum(7)),
+    Const(Sum(1)),
+    Down(Sum(4)),
+    Proxy(),
+    (),
+    (Sum(1), Product(Fraction(4))),
+    Turn(3),
+]
+
+
+def test_inverses() -> None:
+    assert [x `mappend` invert(x) for x in _values] == [mempty_as(x) for x in _values]
+    assert [x ~~ x for x in _values] == [mempty_as(x) for x in _values]
+
+
+def test_powers() -> None:
+    assert [pow(x, 0) for x in _values] == [mempty_as(x) for x in _values]
+    assert [pow(x, 3) for x in _values] == [x `mappend` x `mappend` x for x in _values]
+    assert [pow(x, -2) for x in _values] == [invert(x `mappend` x) for x in _values]
+
+
+def test_functions() -> None:
+    func = (x => Sum(x * 2))
+    assert (invert(func)(4), pow(func, 3)(4), (func ~~ func)(4)) == (
+        Sum(-8),
+        Sum(24),
+        Sum(0),
+    )
+    assert invert(Op(func)).getOp(1) == Sum(-2) and pow(Op(func), 2).getOp(1) == Sum(4)
+
+
+def test_cyclic() -> None:
+    assert list(generated(Sum)$[:4]) == [Sum(0), Sum(1), Sum(2), Sum(3)]
+    assert list(generated_(Turn)) == [Turn(1), Turn(2), Turn(3), Turn(0)]
+    assert generator(Identity[Sum[int]]) == Identity(Sum(1))
+    assert list(generated_(Proxy)) == [Proxy()]

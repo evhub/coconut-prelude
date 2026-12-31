@@ -1,0 +1,483 @@
+"""
+Math.Combinat.Numbers.Series: power series, as the infinite iterators of
+their coefficients.
+
+    from prelude.Math.Combinat.Numbers.Series import coinSeries, expSeries, mulSeries
+    coinSeries([1, 5, 10, 25])$[100]                   # 242 ways to change a dollar
+    list(mulSeries(expSeries(), expSeries())$[:4])     # 1, 2, 2, 4/3
+
+A series can be given as any iterable, which goes on with zeros if it ends. In
+Haskell the names of particular series are values; here they're functions, since
+an iterator is used up when it's gone through. Dividing ints gives Fractions.
+"""
+
+import typing as T
+from fractions import Fraction
+
+from prelude.base.types import ErrorCall
+from prelude.Data.List import \repeat
+from prelude.Math.Combinat.Numbers.Sequences import catalan
+from prelude.Math.Combinat.Sign import Sign, signValue
+
+
+type Series = T.Any$[]
+
+
+def _endless(series: Series) -> Series = series :: repeat(0)
+
+
+def unitSeries() -> Series =
+    """
+    unitSeries :: Num a => [a]
+    -- 1
+    """
+    constSeries(1)
+
+
+def zeroSeries() -> Series =
+    """
+    zeroSeries :: Num a => [a]
+    -- 0
+    """
+    repeat(0)
+
+
+def constSeries(x: T.Any) -> Series =
+    """
+    constSeries :: Num a => a -> [a]
+    """
+    _endless([x])
+
+
+def idSeries() -> Series =
+    """
+    idSeries :: Num a => [a]
+    -- x
+    """
+    powerTerm(1)
+
+
+def powerTerm(n: int) -> Series =
+    """
+    powerTerm :: Num a => Int -> [a]
+    -- x^n
+    """
+    _endless([*[0] * n, 1])
+
+
+# Arithmetic:
+
+
+def _over(x: T.Any, y: T.Any) -> T.Any =
+    Fraction(x, y) if x `isinstance` int and y `isinstance` int else x / y
+
+
+def addSeries(xs: Series, ys: Series) -> Series =
+    """
+    addSeries :: Num a => [a] -> [a] -> [a]
+    -- (this and subSeries end when both do)
+    """
+    (x + y for x, y in zip_longest(xs, ys, fillvalue=0))
+
+
+def sumSeries(series: Series$[]) -> Series =
+    """
+    sumSeries :: Num a => [[a]] -> [a]
+    """
+    map(sum, zip_longest(*series, fillvalue=0))
+
+
+def subSeries(xs: Series, ys: Series) -> Series =
+    """
+    subSeries :: Num a => [a] -> [a] -> [a]
+    """
+    (x - y for x, y in zip_longest(xs, ys, fillvalue=0))
+
+
+def negateSeries(xs: Series) -> Series =
+    """
+    negateSeries :: Num a => [a] -> [a]
+    """
+    map((-), xs)
+
+
+def scaleSeries(n: T.Any, xs: Series) -> Series =
+    """
+    scaleSeries :: Num a => a -> [a] -> [a]
+    """
+    map((.*n), xs)
+
+
+def _recurrence(next_: (int, T.List[T.Any]) -> T.Any) -> Series:
+    """A series whose coefficients each come from a function of their position and all those before."""
+    done: T.List[T.Any] = []
+    # (an iterator, since getting the nth item of Coconut's map skips the ones before it)
+    return iter(map((n => _appended(done, next_(n, done))), count()))
+
+
+def _appended(done: T.List[T.Any], x: T.Any) -> T.Any:
+    done.append(x)  # NOQA (it's the series' own list, and copying it for each would take quadratic time)
+    return x
+
+
+def _seen(series: Series) -> int -> T.Any:
+    """A function to get any coefficient of a series, each of which is only worked out once."""
+    left = iter(_endless(series))
+    done: T.List[T.Any] = []
+    return _coefficient$(left, done)
+
+
+def _coefficient(left: T.Iterator[T.Any], done: T.List[T.Any], n: int) -> T.Any:
+    done.extend(left$[: max(n + 1 - len(done), 0)])  # NOQA (as in _appended)
+    return done[n]
+
+
+def mulSeries(xs: Series, ys: Series) -> Series =
+    """
+    mulSeries :: Num a => [a] -> [a] -> [a]
+    """
+    _recurrence((n, _) => sum(map((i => x(i) * y(n - i)), range(n + 1)))) where:
+        x, y = _seen(xs), _seen(ys)
+
+
+def productOfSeries(series: Series$[]) -> Series =
+    """
+    productOfSeries :: Num a => [[a]] -> [a]
+    """
+    reduce(mulSeries, series, unitSeries())
+
+
+def divSeries(xs: Series, ys: Series) -> Series =
+    """
+    divSeries :: (Eq a, Fractional a) => [a] -> [a] -> [a]
+    -- if both start with zeros, those cancel out
+    """
+    _recurrence(
+        (n, done) => _over(x(n + zeros) - _convolved(y, zeros, done, n), y(zeros))
+    ) where:
+        x, y = _seen(xs), _seen(ys)
+        zeros = (
+            count()
+            |> filter$(n => x(n) != 0 or y(n) != 0)
+            |> .$[0]
+        )
+
+
+def _convolved(y: int -> T.Any, offset: int, done: T.List[T.Any], n: int) -> T.Any =
+    """The part of the nth coefficient of done * y that comes from what's done."""
+    sum(done[i] * y(n - i + offset) for i in range(n))
+
+
+def reciprocalSeries(series: Series) -> Series =
+    """
+    reciprocalSeries :: (Eq a, Fractional a) => [a] -> [a]
+    """
+    divSeries(
+        unitSeries(), _starting("reciprocalSeries", "other than 0", (!=)$(0), series)
+    )
+
+
+def _starting(name: str, what: str, wanted: T.Any -> bool, series: Series) -> Series:
+    """A series whose first coefficient has been checked."""
+    coefficient = _seen(series)
+    if not wanted(coefficient(0)):
+        raise ErrorCall(
+            f"{name}: the series must start with a coefficient that is {what}"
+        )
+    return map(coefficient, count())
+
+
+def integralReciprocalSeries(series: Series) -> Series =
+    """
+    integralReciprocalSeries :: (Eq a, Num a) => [a] -> [a]
+    -- of a series that starts with 1, without dividing anything
+    """
+    _recurrence((n, done) => int(n == 0) - _convolved(x, 0, done, n)) where:
+        x = _seen(_starting("integralReciprocalSeries", "1", (.==1), series))
+
+
+def composeSeries(xs: Series, ys: Series) -> Series =
+    """
+    composeSeries :: (Eq a, Num a) => [a] -> [a] -> [a]
+    -- the first function of the second, which has to be 0 at 0
+    """
+    _recurrence((n, _) => sum(map((k => f(k) * power(k, n)), range(n + 1)))) where:
+        f = _seen(xs)
+        g = _seen(_starting("composeSeries", "0 for the inner series", (.==0), ys))
+
+        @memoize()
+        def power(k, n) = (
+            # (those with a smaller n are known by the time that they're needed)
+            sum(g(i) * power(k - 1, n - i) for i in range(1, n - k + 2))
+            if k
+            else int(n == 0)
+        )
+
+
+def substitute(xs: Series, ys: Series) -> Series =
+    """
+    substitute :: (Eq a, Num a) => [a] -> [a] -> [a]
+    -- composeSeries the other way around
+    """
+    composeSeries(ys, xs)
+
+
+def lagrangeInversion(series: Series) -> Series =
+    """
+    lagrangeInversion :: (Eq a, Fractional a) => [a] -> [a]
+    -- the inverse function of one that's 0 at 0, but whose derivative isn't
+    """
+    # Lagrange's formula: the inverse's nth coefficient is the one of x^(n - 1) in (x / f(x))^n / n
+    [0] :: (_over(_power_coefficient(h, n, n - 1), n) for n in count(1)) where:
+        starting = _seen(_starting("lagrangeInversion", "0", (.==0), series))
+        h = _seen(reciprocalSeries(starting(n) for n in count(1)))
+
+
+def _power_coefficient(h: int -> T.Any, n: int, last: int) -> T.Any =
+    """The coefficient of x^last in h^n."""
+    _recurrence((m, done) => (
+        _over(
+            sum(((n + 1) * k - m) * h(k) * done[m - k] for k in range(1, m + 1)),
+            m * h(0),
+        ) if m else h(0) ** n
+    ))$[last]
+
+
+def differentiateSeries(series: Series) -> Series =
+    """
+    differentiateSeries :: Num a => [a] -> [a]
+    """
+    map((*), count(1), series$[1:])
+
+
+def integrateSeries(series: Series) -> Series =
+    """
+    integrateSeries :: Fractional a => [a] -> [a]
+    """
+    [0] :: map(_over, series, count(1))
+
+
+# Particular functions:
+
+
+def expSeries() -> Series =
+    """
+    expSeries :: Fractional a => [a]
+    """
+    scan((/), count(1), Fraction(1))
+
+
+def _every_other(first: int, sign: int) -> Series =
+    """The coefficients of exp's series at every other power, whose signs can alternate."""
+    (
+        x * sign ** (n // 2) if n % 2 == first else 0
+        for n, x in enumerate(expSeries())
+    )
+
+
+def cosSeries() -> Series =
+    """
+    cosSeries :: Fractional a => [a]
+    """
+    _every_other(0, -1)
+
+
+def sinSeries() -> Series =
+    """
+    sinSeries :: Fractional a => [a]
+    """
+    _every_other(1, -1)
+
+
+def coshSeries() -> Series =
+    """
+    coshSeries :: Fractional a => [a]
+    """
+    _every_other(0, 1)
+
+
+def sinhSeries() -> Series =
+    """
+    sinhSeries :: Fractional a => [a]
+    """
+    _every_other(1, 1)
+
+
+def log1Series() -> Series =
+    """
+    log1Series :: Fractional a => [a]
+    -- of log(1 + x)
+    """
+    [0] :: (Fraction(1 if n % 2 else -1, n) for n in count(1))
+
+
+def dyckSeries() -> Series =
+    """
+    dyckSeries :: Num a => [a]
+    -- the Catalan numbers
+    """
+    map(catalan, count())
+
+
+# Generating functions:
+
+
+def _feedback(terms: T.List[(T.Any; int)], series: Series) -> Series =
+    """A series divided by 1 - the sum of a * x^k for each (a, k)."""
+    _recurrence(
+        (n, done) => x(n) + sum(a * done[n - k] for a, k in terms if k <= n)
+    ) where:
+        x = _seen(series)
+
+
+def _ones(ks: int$[]) -> T.List[(T.Any; int)] = [(1, k) for k in ks]
+
+
+def coinSeries(ks: int$[]) -> Series =
+    """
+    coinSeries :: [Int] -> [Integer]
+    -- how many ways there are to pay each amount with coins of these sizes, which is the
+    -- product of 1 / (1 - x^k)
+    """
+    convolveWithCoinSeries(ks, unitSeries())
+
+
+def coinSeries_(terms: (T.Any; int)$[]) -> Series =
+    """
+    coinSeries' :: Num a => [(a, Int)] -> [a]
+    -- the product of 1 / (1 - a * x^k)
+    """
+    convolveWithCoinSeries_(terms, unitSeries())
+
+
+def convolveWithCoinSeries(ks: int$[], series: Series) -> Series =
+    """
+    convolveWithCoinSeries :: [Int] -> [Integer] -> [Integer]
+    """
+    convolveWithCoinSeries_(_ones(ks), series)
+
+
+def convolveWithCoinSeries_(terms: (T.Any; int)$[], series: Series) -> Series =
+    """
+    convolveWithCoinSeries' :: Num a => [(a, Int)] -> [a] -> [a]
+    """
+    reduce((xs, term) => _feedback([term], xs), terms, series)
+
+
+def pseries(ks: int$[]) -> Series =
+    """
+    pseries :: [Int] -> [Integer]
+    -- 1 / (1 - x^k1 - x^k2 - …): how many ways there are to pay with coins in some order
+    """
+    convolveWithPSeries(ks, unitSeries())
+
+
+def pseries_(terms: (T.Any; int)$[]) -> Series =
+    """
+    pseries' :: Num a => [(a, Int)] -> [a]
+    -- 1 / (1 - a1 * x^k1 - a2 * x^k2 - …)
+    """
+    convolveWithPSeries_(terms, unitSeries())
+
+
+def convolveWithPSeries(ks: int$[], series: Series) -> Series =
+    """
+    convolveWithPSeries :: [Int] -> [Integer] -> [Integer]
+    """
+    convolveWithPSeries_(_ones(ks), series)
+
+
+def convolveWithPSeries_(terms: (T.Any; int)$[], series: Series) -> Series =
+    """
+    convolveWithPSeries' :: Num a => [(a, Int)] -> [a] -> [a]
+    """
+    _feedback(list(terms), series)
+
+
+def signedPSeries(terms: (Sign; int)$[]) -> Series =
+    """
+    signedPSeries :: [(Sign, Int)] -> [Integer]
+    -- 1 / (1 ± x^k1 ± x^k2 ± …), with these signs
+    """
+    convolveWithSignedPSeries(terms, unitSeries())
+
+
+def convolveWithSignedPSeries(terms: (Sign; int)$[], series: Series) -> Series =
+    """
+    convolveWithSignedPSeries :: [(Sign, Int)] -> [Integer] -> [Integer]
+    """
+    convolveWithPSeries_([(-signValue(sign), k) for sign, k in terms], series)
+
+
+def productPSeries(kss: int$[]$[]) -> Series =
+    """
+    productPSeries :: [[Int]] -> [Integer]
+    """
+    convolveWithProductPSeries(kss, unitSeries())
+
+
+def productPSeries_(terms: (T.Any; int)$[]$[]) -> Series =
+    """
+    productPSeries' :: Num a => [[(a, Int)]] -> [a]
+    """
+    convolveWithProductPSeries_(terms, unitSeries())
+
+
+def convolveWithProductPSeries(kss: int$[]$[], series: Series) -> Series =
+    """
+    convolveWithProductPSeries :: [[Int]] -> [Integer] -> [Integer]
+    """
+    convolveWithProductPSeries_(map(_ones, kss), series)
+
+
+def convolveWithProductPSeries_(terms: (T.Any; int)$[]$[], series: Series) -> Series =
+    """
+    convolveWithProductPSeries' :: Num a => [[(a, Int)]] -> [a] -> [a]
+    """
+    reduce(flip(convolveWithPSeries_), terms, series)
+
+
+__all__ = [
+    "Series",
+    "unitSeries",
+    "zeroSeries",
+    "constSeries",
+    "idSeries",
+    "powerTerm",
+    "addSeries",
+    "sumSeries",
+    "subSeries",
+    "negateSeries",
+    "scaleSeries",
+    "mulSeries",
+    "productOfSeries",
+    "divSeries",
+    "reciprocalSeries",
+    "integralReciprocalSeries",
+    "composeSeries",
+    "substitute",
+    "lagrangeInversion",
+    "differentiateSeries",
+    "integrateSeries",
+    "expSeries",
+    "cosSeries",
+    "sinSeries",
+    "coshSeries",
+    "sinhSeries",
+    "log1Series",
+    "dyckSeries",
+    "coinSeries",
+    "coinSeries_",
+    "convolveWithCoinSeries",
+    "convolveWithCoinSeries_",
+    "pseries",
+    "pseries_",
+    "convolveWithPSeries",
+    "convolveWithPSeries_",
+    "signedPSeries",
+    "convolveWithSignedPSeries",
+    "productPSeries",
+    "productPSeries_",
+    "convolveWithProductPSeries",
+    "convolveWithProductPSeries_",
+]

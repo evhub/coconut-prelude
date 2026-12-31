@@ -1,0 +1,69 @@
+"""
+Ersatz.Variable: making variables that a solver finds the values of.
+
+exists and forall_ take the type to make: Bit, one of Ersatz.Bits' numbers, a
+tuple type of those (type (Bit; Bit4)), or a data type whose fields are. For
+another type, define a static __literally__ method, which takes an action that
+makes one literal, and returns an action that makes your type.
+"""
+
+import typing as T
+
+from prelude.base.foldable import traverse
+from prelude.base.instances import defines, method, noInstance
+from prelude.Control.Monad.State import State
+from prelude.Ersatz.Bit import Bit, Var
+from prelude.Ersatz.Internal.Literal import Literal
+from prelude.Ersatz.Problem import literalExists, literalForall
+from prelude.typevars import TypeForm
+from prelude.util import field_types, type_parts
+
+
+def literally[A](tp: TypeForm[A], one: State[T.Any, Literal]) -> State[T.Any, A] =
+    """
+    literally :: (Variable t, MonadSAT s m) => m Literal -> m t
+    -- a tp, whose literals are each made by an action
+    """
+    _literally(origin, args, one) where:
+        origin, args = type_parts(tp)
+
+
+case def _literally:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], one: State[T.Any, Literal]) -> T.Any
+    case(tp, _, one if tp is Literal) = one
+    case(tp, _, one if tp is Bit) = one.__fmap__(Var)
+    case(tp, _, one if tp `defines` "__literally__") = method(tp, "__literally__")(one)
+    case(tp, args, one if tp is tuple) = _several(one, args, (*fields) => fields)
+    case(tp, args, one if tp `hasattr` "_fields") = _several(
+        one, tuple(field_types(tp, args).values()), tp
+    )
+    case(tp, _, _) = noInstance("Variable", tp)
+
+
+def _several(
+    one: State[T.Any, Literal],
+    types: T.Tuple[T.Any, ...],
+    func: (...) -> T.Any,
+) -> State[T.Any, T.Any] =
+    State.__pure__(func()) if not types else (
+        traverse(literally$(?, one), types).__fmap__(fields => func(*fields))
+    )
+
+
+def exists[A](tp: TypeForm[A]) -> State[T.Any, A] =
+    """
+    exists :: (Variable a, MonadSAT s m) => m a
+    """
+    literally(tp, literalExists)
+
+
+def forall_[A](tp: TypeForm[A]) -> State[T.Any, A] =
+    """
+    forall_ :: (Variable a, MonadQSAT s m) => m a
+    -- a value that isn't the solver's to choose: whichever one it is, there have to be values
+    -- of the variables that are made after it
+    """
+    literally(tp, literalForall)
+
+
+__all__ = ["literally", "exists", "forall_"]

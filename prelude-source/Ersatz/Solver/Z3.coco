@@ -1,0 +1,31 @@
+"""
+Ersatz.Solver.Z3: the Z3 theorem prover, as a SAT solver.
+"""
+
+from prelude.Data.List import lines
+from prelude.Ersatz.Solution import Result, Satisfied, Solver, Unsatisfied, Unsolved
+from prelude.Ersatz.Solver.Common import parseSolution5, satSolver
+from prelude.System.Process import readProcessWithExitCode
+
+
+def z3Path(path: str) -> Solver =
+    """
+    z3Path :: MonadIO m => FilePath -> Solver SAT m
+    """
+    satSolver(file => readProcessWithExitCode(path, ["-dimacs", file], "").__fmap__(
+        (def ((_, out, _)) => (_status(lines(out)), parseSolution5(out)))
+    ))
+
+
+case def _status:
+    type(printed: str[]) -> Result
+    case(["s SATISFIABLE"] + _) = Satisfied()
+    case(["s UNSATISFIABLE"] + _) = Unsatisfied()
+    case(_) = Unsolved()
+
+
+# z3 :: MonadIO m => Solver SAT m
+z3: Solver = z3Path("z3")
+
+
+__all__ = ["z3", "z3Path"]

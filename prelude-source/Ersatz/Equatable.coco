@@ -1,0 +1,77 @@
+"""
+Ersatz.Equatable: whether things are equal, as a Bit.
+
+=== works on Bits, tuples, lists, dicts, and data types whose fields it works on, and on
+ordinary values, which are equal or aren't. For a type of yours that has another
+kind of equality, define __equatable__, which takes another value and returns a Bit.
+"""
+
+import typing as T
+
+from prelude.base.classes import _is_plain_tuple
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method
+from prelude.base.types import Either
+from prelude.Ersatz.Bit import and_, asBit, Bit, bool_, false, not_, xor
+from prelude.Data.Tree import Tree
+
+
+operator ===
+operator /==
+
+
+def fieldsOf(x: T.Any) -> T.Tuple[T.Any, ...] =
+    """What a tuple or a data type holds."""
+    tuple(tuple.__iter__(x))
+
+
+def isRecord(x: T.Any) -> bool =
+    """Whether something is compared field by field, rather than as a list of elements."""
+    x `isinstance` tuple and (
+        x `_is_plain_tuple`
+        or x `isinstance` (Either, Tree)
+        or not x `defines` "__toList__"
+    )
+
+
+def isList(x: T.Any) -> bool = not x `isinstance` (str, bytes) and (
+    x `isinstance` list or x `defines` "__toList__"
+)
+
+
+case def equals:
+    """
+    (===) :: Equatable t => t -> t -> Bit
+    """
+    type(x: T.Any, y: T.Any) -> Bit
+    case(x, y if x `isinstance` Bit or y `isinstance` Bit) = ~(asBit(x) ^ asBit(y))
+    case(x, y if x `defines` "__equatable__") = method(x, "__equatable__")(y)
+    case(x, y if y `defines` "__equatable__") = method(y, "__equatable__")(x)
+    case(x, y if x `isinstance` T.Mapping) = (
+        and_([x[key] === y[key] for key in x]) if x.keys() == y.keys() else false
+    )
+    case(x, y if x `isRecord`) = (
+        _all_equal(fieldsOf(x), fieldsOf(y)) if type(x) is type(y) else false
+    )
+    case(x, y if x `isList`) = _all_equal(list(toList(x)), list(toList(y)))
+    case(x, y) = bool_(x == y)
+
+
+def _all_equal(xs: T.Any[], ys: T.Any[]) -> Bit =
+    and_([x === y for x, y in zip(xs, ys)]) if len(xs) == len(ys) else false
+
+
+case def differs:
+    """
+    (/==) :: Equatable t => t -> t -> Bit
+    """
+    type(x: T.Any, y: T.Any) -> Bit
+    case(x, y if x `isinstance` Bit) = xor(x, asBit(y))
+    case(x, y) = not_(x === y)
+
+
+(===) = equals
+(/==) = differs
+
+
+__all__ = [(===).__name__, (/==).__name__, "equals", "differs"]

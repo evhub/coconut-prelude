@@ -1,0 +1,146 @@
+"""
+Math.Combinat.Tableaux.LittlewoodRichardson: products of Schur functions, and
+those of skew partitions, as sums of others.
+
+    from prelude.Math.Combinat.Partitions import Partition
+    from prelude.Math.Combinat.Tableaux.LittlewoodRichardson import lrMult
+    lrMult(Partition((1,)), Partition((1,)))     # s[1] * s[1] is s[2] + s[1, 1]
+"""
+
+import typing as T
+
+from prelude.Math.Combinat.Partitions.Integer import (
+    emptyPartition,
+    isSubPartitionOf,
+    Partition,
+)
+from prelude.Math.Combinat.Partitions.Skew import (
+    fromSkewPartition,
+    mkSkewPartition,
+    SkewPartition,
+)
+
+
+type Parts = T.Tuple[int, ...]
+# (the letters in the row above, by their column)
+type Row = T.Tuple[(int; int), ...]
+
+
+def _contents(
+    rows: T.Tuple[(int; int), ...],
+    start: Parts,
+    most: Parts?,
+) -> T.Mapping[Parts, int] =
+    """
+    How often each partition is a start with one more box in row i for each letter i, over the
+    semistandard tableaux of a skew shape for which it's a partition (inside of the most that it
+    can be) after every letter, of a row backwards and then of the next one.
+    """
+    collectby(
+        (def (((content, _), _)) => content),
+        reduce(_next_row$(most), rows, {(start, ()): 1}).items(),
+        value_func=.[1],
+        reduce_func=(+),
+    )
+
+
+def _next_row(
+    most: Parts?,
+    counts: T.Mapping[(Parts; Row), int],
+    cut_and_size: (int; int),
+) -> T.Mapping[(Parts; Row), int] =
+    cut, size = cut_and_size
+    collectby(
+        .[0],
+        (
+            (found, n)
+            for (content, above), n in counts.items()
+            for found in _filled(most, content, dict(above), cut + size, cut, None)
+        ),
+        value_func=.[1],
+        reduce_func=(+),
+    )
+
+
+def _filled(
+    most: Parts?,
+    content: Parts,
+    above: T.Mapping[int, int],
+    column: int,
+    cut: int,
+    right: int?,
+) -> T.List[(Parts; Row)] =
+    """Every way to fill a row, from a column to the left."""
+    [
+        (after, ((column, letter), *rest))
+        for letter in range(
+            above.get(column, 0) + 1,
+            min(len(content) + 1, len(content) + 1 if right is None else right) + 1,
+        )
+        for having in (sum(content[letter - 1 : letter]),)
+        if letter == 1 or content[letter - 2] > having
+        if most is None or having < sum(most[letter - 1 : letter])
+        for after, rest in _filled(
+            most,
+            (*content[: letter - 1], having + 1, *content[letter:]),
+            above,
+            column - 1,
+            cut,
+            letter,
+        )
+    ] if column > cut else [(content, ())]
+
+
+def _partitions(counts: T.Mapping[Parts, int]) -> T.Mapping[Partition, int] =
+    frozendict({Partition(parts): n for parts, n in counts.items()})
+
+
+def lrRule(skew: SkewPartition) -> T.Mapping[Partition, int] =
+    """
+    lrRule :: SkewPartition -> Map Partition Int
+    -- the Schur functions whose sum is a skew one, s[lambda/mu]
+    """
+    _partitions(_contents(skew.rows, (), None))
+
+
+def lrMult(p: Partition, q: Partition) -> T.Mapping[Partition, int] =
+    """
+    lrMult :: Partition -> Partition -> Map Partition Int
+    -- the Schur functions whose sum is s[p] * s[q]
+    """
+    _partitions(_contents(tuple((0, part) for part in p.parts), q.parts, None))
+
+
+def lrScalar(skew1: SkewPartition, skew2: SkewPartition) -> int =
+    """
+    lrScalar :: SkewPartition -> SkewPartition -> Int
+    -- the Hall inner product of two skew Schur functions
+    """
+    outer, inner = fromSkewPartition(skew2)
+    _contents(skew1.rows, inner.parts, outer.parts).get(outer.parts, 0)
+
+
+def lrCoeff(p: Partition, factors: (Partition; Partition)) -> int =
+    """
+    lrCoeff :: Partition -> (Partition, Partition) -> Int
+    -- how often s[p] is in the product of two others
+    """
+    q, r = factors
+    lrCoeff_(mkSkewPartition((p, r)), q) if isSubPartitionOf(r, p) else 0
+
+
+def lrCoeff_(skew: SkewPartition, p: Partition) -> int =
+    """
+    lrCoeff' :: SkewPartition -> Partition -> Int
+    -- how often s[p] is in a skew Schur function
+    """
+    lrScalar(skew, mkSkewPartition((p, emptyPartition)))
+
+
+__all__ = [
+    "lrRule",
+    "lrMult",
+    "lrScalar",
+    "lrCoeff",
+    "lrCoeff_",
+]

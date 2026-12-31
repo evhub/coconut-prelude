@@ -1,0 +1,766 @@
+"""
+Tests for Ersatz: solving SAT problems, with solvers of the prelude's own.
+"""
+
+import random
+import typing as T
+from builtins import all as every, any as some
+
+from prelude.base.do_notation import do
+from prelude.base.classes import pure
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Nothing, nothing, Right
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Monad.State import State
+from prelude.Control.Monad.Trans.State import StateT
+from prelude.Data.Array import elems as array_elems
+from prelude.Ersatz import *  # NOQA (all of it is tested)
+from prelude.Ersatz import (
+    operator &&,
+    operator ||,
+    operator ==>,
+    operator ===,
+    operator /==,
+    operator <?,
+    operator <=?,
+    operator >=?,
+    operator >?,
+)
+from prelude.Ersatz.BitChar import BitChar
+from prelude.Ersatz.Counting import atleast, atmost, exactly
+from prelude.Ersatz.Internal.Formula import (
+    Clause,
+    formulaFAC,
+    formulaFAS,
+    formulaOr,
+    formulaNot,
+)
+from prelude.Ersatz.Internal.Literal import Literal
+from prelude.Ersatz.Solver.CDCL import solveClauses
+from prelude.Ersatz.Solver.Common import NoSolvers, parseSolution5, trySolvers
+import prelude.Ersatz.Relation as R
+from prelude.tests.helpers import needs_sh, raised
+
+
+def solved(m: T.Any, solver: Solver = cdcl) -> T.Any =
+    """A problem's decoded result, or None if there's no solution."""
+    match unIO(solveWith(solver, m)):
+        case (Satisfied(), Just(result)) = result
+        case (Unsatisfied(), Nothing()) = None
+
+
+def holds(x: Bit) -> bool =
+    """Whether a formula without variables is true."""
+    solved(assert_(x)) is not None
+
+
+@do
+async def constrained(tp: T.Any, pred: T.Any -> Bit) -> State[SAT, T.Any]:
+    x = await exists(tp)
+    await assert_(pred(x))
+    return pure(x)
+
+
+# The solver, by itself:
+
+
+def _satisfies(values: T.Mapping[int, bool], clauses: int[][]) -> bool =
+    every(some(values[abs(x)] == (x > 0) for x in clause) for clause in clauses)
+
+
+def _random_clauses(seed: int, size: int, amount: int) -> int[][] =
+    [
+        [atom * rng.choice([1, -1]) for atom in rng.sample(range(1, size + 1), 3)]
+        for _ in range(amount)
+    ] where:
+        rng = random.Random(seed)
+
+
+def _brute(size: int, clauses: int[][]) -> bool =
+    some(
+        _satisfies(dict(enumerate(values, 1)), clauses)
+        for values in cartesian_product((False, True), repeat=size)
+    )
+
+
+def test_solver_random() -> None:
+    problems = [_random_clauses(seed, 9, 38) for seed in range(80)]
+    answers = [solveClauses(9, clauses) for clauses in problems]
+    assert [x is not None for x in answers] == [
+        _brute(9, clauses) for clauses in problems
+    ]
+    assert None in answers and some(answers)
+    assert every(
+        x is None or _satisfies(x, clauses) for x, clauses in zip(answers, problems)
+    )
+
+
+def test_solver_large() -> None:
+    clauses = _random_clauses(1, 120, 480)
+    values = solveClauses(120, clauses)
+    assert values is not None and _satisfies(values, clauses)
+
+
+def test_solver_edges() -> None:
+    assert solveClauses(0, []) == {}
+    assert solveClauses(1, [[]]) is None
+    assert solveClauses(1, [[1], [-1]]) is None
+    assert solveClauses(2, [[1, -1], [2, 2]]) == {1: False, 2: True}
+
+
+def pigeons(n: int) -> int[][] =
+    """That n + 1 pigeons are in n holes, alone, which is hard to refute."""
+    [[_at(p, h, n) for h in range(n)] for p in range(n + 1)] + [
+        [-_at(p, h, n), -_at(q, h, n)]
+        for h in range(n)
+        for p in range(n + 1)
+        for q in range(p)
+    ]
+
+
+def _at(pigeon: int, hole: int, n: int) -> int = pigeon * n + hole + 1
+
+
+def test_solver_restarts() -> None:
+    assert solveClauses(42, pigeons(6)) is None
+
+
+# Bits:
+
+
+def test_simplification() -> None:
+    x, y = Var(Literal(2)), Var(Literal(3))
+    assert (x & true, x & false, true & x, x | true, x | false) == (x, false, x, true, x)
+    assert (x ^ false, x ^ true, ~~x) == (x, ~x, x)
+    assert ~x == Var(Literal(-2))
+    assert (x & True, True & x, x | False, False | x) == (x, x, x, x)
+    assert (x & y) & x == And((x, y, x))
+    assert and_([]) == true and or_([]) == false
+    assert and_([x, y & x, true]) == And((x, y, x))
+    assert and_([x, false]) == false
+    assert choose(x, y, true) == y and choose(x, y, false) == x
+    assert choose(x, y, x & y) == Mux(x, y, x & y)
+
+
+def test_show() -> None:
+    x, y = Var(Literal(2)), Var(Literal(-3))
+    assert show(x) == "Var 2"
+    assert show(x & y) == "And [Var 2,Var (-3)]"
+    assert show(~(x ^ (x & y))) == "Not (Xor (Var 2) (And [Var 2,Var (-3)]))"
+    assert show(Run(pure(true))) == "Run ..."
+    assert show(Bits([true, false])) == "Bits [Var 1,Var (-1)]"
+    assert show(Bit2(true, x)) == "Bit2 (Var 1) (Var 2)"
+
+
+def test_not_a_bool() -> None:
+    assert isinstance(raised(() => bool(true)), TypeError)
+
+
+def test_other_booleans() -> None:
+    assert and_([True, False]) is False and or_([True, False]) is True
+    assert not_(True) is False and nand([True, True]) is False and nor([False]) is True
+    assert (True ==> False) is False
+    assert not_((true, False)) == (false, True)
+    assert xor((true, False), (true, True)) == (false, True)
+    assert or2((false, False), (true, False)) == (true, False)
+    assert choose(1 > 2, True, True) is True
+    assert choose((true, false), (false, false), true) == (false, false)
+    assert all((x => x), [true, true]) == true and any((x => x), [false]) == false
+
+
+def test_operators_semantics() -> None:
+    bools = (False, True)
+    rows = [
+        (
+            holds((bool_(a) && bool_(b)) === (a and b)),
+            holds((bool_(a) || bool_(b)) === (a or b)),
+            holds((bool_(a) ==> bool_(b)) === (not a or b)),
+            holds((bool_(a) <? bool_(b)) === (a < b)),
+            holds((bool_(a) <=? bool_(b)) === (a <= b)),
+            holds((bool_(a) /== bool_(b)) === (a != b)),
+        ) for a in bools for b in bools
+    ]
+    assert rows == [(True,) * 6] * 4
+
+
+@do
+async def truth_table(op: (Bit, Bit) -> Bit, a: bool, b: bool) -> State[SAT, Bit]:
+    """What op gives, found by the solver rather than by simplification."""
+    x, y, z = await exists(type (Bit; Bit; Bit))
+    await assert_((x === a) & (y === b) & (z === op(x, y)))
+    return pure(z)
+
+
+def test_clauses_of_operators() -> None:
+    ops = [(&), (|), (^), (==>), (x, y) => choose(x, y, x), (x, y) => choose(y, ~x, y)]
+    bools = [(a, b) for a in (False, True) for b in (False, True)]
+    assert [[solved(truth_table(op, a, b)) for a, b in bools] for op in ops] == [
+        [a and b for a, b in bools],
+        [a or b for a, b in bools],
+        [a != b for a, b in bools],
+        [not a or b for a, b in bools],
+        [b if a else a for a, b in bools],
+        [(not a) if b else b for a, b in bools],
+    ]
+
+
+def test_sharing() -> None:
+    x, y, z = Var(Literal(2)), Var(Literal(3)), Var(Literal(4))
+    shared = x & y
+    _, s = runSAT_(assert_((shared ^ z) | (shared ^ ~z)))
+    # one new variable for the shared part, one or two for the xors, and one for the or
+    assert s.lastAtom <= 1 + 4
+    deep = reduce((acc, _) => (acc ^ z) & x, range(3000), y)
+    assert runSAT_(assert_(deep))[1].lastAtom == 6000
+
+
+def test_run() -> None:
+    @do
+    async def problem() -> State[SAT, (Bit; Bit)]:
+        x = Run(exists(Bit))
+        await assert_(x & x)
+        return pure((x, ~x))
+
+    assert solved(problem()) == (True, False)
+
+
+# Problems as text:
+
+
+def test_dimacs() -> None:
+    @do
+    async def problem() -> State[SAT, T.Any]:
+        a, b = await exists(type (Bit; Bit))
+        await assert_(a | b)
+        return assert_(~a)
+
+    assert dimacsSAT(problem()) == (
+        b"p cnf 4 6\n1 0\n4 3 2 0\n-2 -4 0\n-3 -4 0\n-4 0\n-2 0\n"
+    )
+    assert show(runSAT_(assert_(Var(Literal(-2))))[1]) == "SAT 1 ((1) & (-2)) mempty"
+
+
+def test_qdimacs() -> None:
+    @do
+    async def problem() -> State[QSAT, T.Any]:
+        await exists(Bit)
+        x = await forall_(Bit)
+        y = await exists(Bit)
+        return assert_(x === y)
+
+    printed = qdimacsQSAT(problem()).decode().splitlines()
+    assert printed[:3] == ["p cnf 5 6", "a 3 0", "e 4 5 0"]
+    # a universal variable can't be the last one
+    assert qdimacsQSAT(forall_(Bit)) == b"p cnf 3 1\na 2 0\ne 3 0\n1 0\n"
+
+
+data Weighted():
+    def __wdimacsComments__(self) -> str[] = ["made by hand"]
+    def __wdimacsNumVariables__(self) -> int = 2
+    def __wdimacsTopWeight__(self) -> int = 10
+
+    def __wdimacsClauses__(self) -> T.Any =
+        [(10, frozenset([1, -2])), (3, frozenset([2]))]
+
+
+def test_wdimacs() -> None:
+    assert wdimacs(Weighted()) == b"c made by hand\np wcnf 2 2 10\n10 -2 1 0\n3 2 0\n"
+
+
+def _models(clauses: T.Any, size: int) -> T.Any =
+    [
+        values
+        for values in cartesian_product((False, True), repeat=size)
+        if _satisfies(
+            dict(enumerate(values, 1)), [list(c.clauseSet) for c in clauses.formulaSet]
+        )
+    ]
+
+
+def test_formulas() -> None:
+    a, b, c, d = map(Literal, range(1, 5))
+    assert _models(formulaNot(a, b), 2) == [(False, True), (True, False)]
+    assert _models(formulaOr(a, [b, c]), 3) == [
+        (False, False, False),
+        (True, False, True),
+        (True, True, False),
+        (True, True, True),
+    ]
+    rows = _models(formulaFAS(a, b, c, d), 4)
+    assert len(rows) == 8 and all((r => r[0] == (sum(r[1:]) % 2 == 1)), rows)
+    carries = _models(formulaFAC(a, b, c, d), 4)
+    assert len(carries) == 8 and all((r => r[0] == (sum(r[1:]) >= 2)), carries)
+    assert show(Clause(frozenset([2, -1]))) == "-1 | 2"
+
+
+def test_lenses() -> None:
+    _, s = runQSAT_(forall_(Bit))
+    assert view(lastAtom, s) == 2 and view(universals, s) == {2}
+    assert show(view(formula, s)) == "(1)"
+
+
+# Codecs:
+
+
+def test_unconstrained() -> None:
+    # (ersatz's own regression test)
+    sol = solutionFrom({1: True}, SAT())
+    b1, b2 = Var(Literal(2)), Var(Literal(3))
+    assert decode(sol, [b1, ~b1, b2, ~b2, b1 | b2, b1 & b2]) == Just(
+        [False, True, False, True, False, False]
+    )
+
+
+def test_decode_containers() -> None:
+    sol = solutionFrom({1: True}, SAT())
+    assert decode(sol, (true, [false], {"a": true})) == Just(
+        (True, [False], {"a": True})
+    )
+    assert decode(sol, Just(true)) == Just(Just(True))
+    assert decode(sol, nothing) == Just(nothing)
+    assert decode(sol, [Left(true), Right(false)]) == Just([Left(True), Right(False)])
+    assert decode(sol, []) == Just([])
+    assert decode(sol, ()) == Just(())
+
+
+def test_encode() -> None:
+    assert encode(Bit, True) == true
+    assert encode(Bits, 6) == Bits([false, true, true])
+    assert encode(Bit4, 6) == Bit4(false, true, true, false)
+    assert encode(type (Bit; Bits), (False, 1)) == (false, Bits([true]))
+    assert encode(type Bit[], [True, False]) == [true, false]
+    assert raised(() => encode(Bits, -1)) is not None
+
+
+# Numbers:
+
+
+def _run_numbers(op: T.Any, tp: T.Any) -> T.Any =
+    [
+        [solved(_computed(op, tp, x, y)) for x in range(0, 16, 5)]
+        for y in range(0, 16, 3)
+    ]
+
+
+@do
+async def _computed(op: T.Any, tp: T.Any, x: int, y: int) -> State[SAT, T.Any]:
+    a = await exists(tp)
+    b = await exists(tp)
+    await assert_((a === x) & (b === y))
+    return pure(op(a, b))
+
+
+def _expected(op: T.Any) -> T.Any =
+    [[op(x, y) for x in range(0, 16, 5)] for y in range(0, 16, 3)]
+
+
+def test_arithmetic() -> None:
+    assert _run_numbers((x, y) => bits(x) + y, Bit4) == _expected((+))
+    assert _run_numbers((x, y) => bits(x) * bits(y), Bit4) == _expected((*))
+    assert _run_numbers((x, y) => bits(x) - y, Bit4) == _expected(
+        (x, y) => max(0, x - y)
+    )
+    assert _run_numbers((x, y) => x + y, Bit4) == _expected((x, y) => (x + y) % 16)
+    assert _run_numbers((x, y) => x - y, Bit4) == _expected((x, y) => (x - y) % 16)
+    assert _run_numbers((x, y) => x * y, Bit4) == _expected((x, y) => x * y % 16)
+    assert _run_numbers((x, y) => (x <? y, x <=? y, x >? y, x >=? y, x === y), Bit4) == (
+        _expected((x, y) => (x < y, x <= y, x > y, x >= y, x == y))
+    )
+    assert _run_numbers((x, y) => (x & y, x | y, x ^ y, ~x, -y), Bit4) == (
+        _expected((x, y) => (x & y, x | y, x ^ y, 15 - x, -y % 16))
+    )
+
+
+def test_parity() -> None:
+    assert solved(_computed((x, y) => (isOdd(x), isEven(y)), Bit4, 5, 5)) == (
+        True,
+        False,
+    )
+    assert isOdd(Bits([])) == false
+
+
+def test_subtraction_solves() -> None:
+    assert solved(constrained(Bit8, x => bits(x) * 3 + 4 === 100)) == 32
+    assert solved(constrained(Bit8, x => 100 - bits(x) === 58)) == 42
+    assert solved(constrained(Bit4, x => bits(x) * 2 === 7)) is None
+
+
+@do
+async def factors(n: int) -> State[SAT, (Bit4; Bit4)]:
+    x = await exists(Bit4)
+    y = await exists(Bit4)
+    await assert_(1 <? x)
+    await assert_(x <=? y)
+    await assert_(bits(x) * bits(y) === n)
+    return pure((x, y))
+
+
+def test_factors() -> None:
+    assert solved(factors(143)) == (11, 13)
+    assert solved(factors(127)) is None
+
+
+@do
+async def _counted(n: int, pred: T.Any) -> State[SAT, T.Any]:
+    xs = [await exists(Bit) for _ in range(n)]
+    await assert_(pred(xs))
+    return pure(xs)
+
+
+def test_counting() -> None:
+    assert [sum(solved(_counted(9, exactly$(k)))) for k in range(10)] == list(range(10))
+    assert solved(_counted(4, exactly$(5))) is None
+    assert sum(solved(_counted(9, xs => atleast(7, xs) & atmost(7, xs)))) == 7
+    assert solved(_counted(4, xs => atmost(1, xs) & xs[0] & xs[3])) is None
+
+
+# Comparing structures:
+
+
+def test_equatable_structures() -> None:
+    assert holds([1, 2] === [1, 2]) and not holds([1] === [1, 2])
+    assert holds({"a": true} === {"a": true}) and not holds({"a": true} === {"b": true})
+    assert holds(Just(true) === Just(true)) and holds(Just(true) /== nothing)
+    assert holds((1, "x") === (1, "x")) and holds("x" /== "y")
+
+
+def test_orderable_structures() -> None:
+    assert holds([1] <? [1, 2]) and holds([2] >? [1, 5]) and not holds([1] <? [1])
+    assert holds([1] <=? [1])
+    assert holds((1, 2) <? (1, 3)) and holds(nothing <? Just(0))
+    assert holds(Left(5) <? Right(0)) and not holds(Right(0) <=? Left(5))
+    assert holds({"a": 1} <? {"a": 1, "b": 0}) and holds({"a": 2} >? {"a": 1, "b": 0})
+
+
+@do
+async def two_words() -> State[SAT, T.Any]:
+    """Two words of three letters, with one between them."""
+    chars = [await exists(BitChar) for _ in range(3)]
+    await assert_(all((c => ("a" <=? c) & (c <=? "z")), chars))
+    await assert_(["c", "a", "t"] <? chars)
+    await assert_(chars <? ["c", "a", "v"])
+    return pure(chars)
+
+
+def test_characters() -> None:
+    assert solved(two_words()) == ["c", "a", "u"]
+    assert solved(constrained(BitChar, c => c >? "\U0010ffff")) is None
+    assert encode(BitChar, "a").getBits == encode(Bits, 97)
+
+
+# Types of your own:
+
+
+data Cell(row: Bit3, column: Bit3)
+
+
+def test_records() -> None:
+    @do
+    async def problem() -> State[SAT, T.List[Cell]]:
+        a = await exists(Cell)
+        b = await exists(Cell)
+        await assert_(a === Cell(encode(Bit3, 5), encode(Bit3, 2)))
+        await assert_((b <? a) & (b.row === 5) & (b.column >? 0))
+        return pure([a, b])
+
+    assert solved(problem()) == [Cell(5, 2), Cell(5, 1)]  # type: ignore
+
+
+# Puzzles:
+
+
+def queens(n: int) -> State[SAT, T.List[T.List[Bit]]]:
+    @do
+    async def problem() -> State[SAT, T.List[T.List[Bit]]]:
+        board = [[await exists(Bit) for _ in range(n)] for _ in range(n)]
+        squares = [(x, y) for x in range(n) for y in range(n)]
+        lines = [
+            collectby(line, squares).values()
+            for line in (.[0], .[1], (def ((x, y)) => x + y), (def ((x, y)) => x - y))
+        ]
+        await mapM_(row => assert_(or_(row)), board)
+        await mapM_(assert_, [
+            ~(board[x][y] & board[u][v])
+            for group in lines
+            for line in group
+            for (x, y) in line
+            for (u, v) in line
+            if (x, y) < (u, v)
+        ])
+        return pure(board)
+
+    return problem()
+
+
+def test_queens() -> None:
+    board = solved(queens(8))
+    places = [row.index(True) for row in board]
+    assert [sum(row) for row in board] == [1] * 8
+    assert len({*places}) == 8
+    assert len({x + y for x, y in enumerate(places)}) == 8
+    assert len({x - y for x, y in enumerate(places)}) == 8
+    assert solved(queens(3)) is None
+
+
+_sudoku = """
+53..7....
+6..195...
+.98....6.
+8...6...3
+4..8.3..1
+7...2...6
+.6....28.
+...419..5
+....8..79
+""".split()
+
+
+@do
+async def sudoku(given: str[]) -> State[SAT, T.List[T.List[Bit4]]]:
+    grid = [[await exists(Bit4) for _ in range(9)] for _ in range(9)]
+    groups = (
+        grid
+        + list(zip(*grid))
+        + [
+            [grid[y + i][x + j] for i in range(3) for j in range(3)]
+            for x in (0, 3, 6)
+            for y in (0, 3, 6)
+        ]
+    )
+    await mapM_(assert_, [
+        any((digit => cell === digit), range(1, 10)) for row in grid for cell in row
+    ])
+    await mapM_(assert_, [
+        a /== b for group in groups for n, a in enumerate(group) for b in group[:n]
+    ])
+    await mapM_(assert_, [
+        cell === int(char)
+        for row, chars in zip(grid, given)
+        for cell, char in zip(row, chars)
+        if char != "."
+    ])
+    return pure(grid)
+
+
+def test_sudoku() -> None:
+    assert ["".join(map(str, row)) for row in solved(sudoku(_sudoku))] == [
+        "534678912",
+        "672195348",
+        "198342567",
+        "859761423",
+        "426853791",
+        "713924856",
+        "961537284",
+        "287419635",
+        "345286179",
+    ]
+
+
+# Quantifiers:
+
+
+def test_forall() -> None:
+    @do
+    async def problem(ok: (T.Any, T.Any, T.Any) -> Bit) -> State[QSAT, T.Any]:
+        x = await exists(Bit2)
+        y = await forall_(Bit2)
+        z = await exists(Bit2)
+        await assert_(ok(x, y, z))
+        return pure(x)
+
+    assert solved(problem((x, y, _) => x <=? y), expansion) == 0
+    assert solved(problem((x, y, _) => x >=? y), expansion) == 3
+    assert solved(problem((x, y, _) => x === y), expansion) is None
+    # z is chosen after y
+    assert solved(problem((x, y, z) => (z === y) & (x === 2)), expansion) == 2
+
+
+# In other monads:
+
+
+def test_over_io() -> None:
+    @do
+    async def problem() -> StateT[SAT, IO, T.Any]:
+        limit = await liftIO(IO(() => 5))
+        x = await exists(Bit4)
+        await assert_((x >? limit) & (x <? limit + 2))
+        return pure(x)
+
+    assert solved(problem()) == 6
+
+
+# Relations:
+
+
+def test_relations() -> None:
+    bnds = ((0, 0), (3, 3))
+
+    @do
+    async def problem() -> State[SAT, T.Any]:
+        r = await R.relation(bnds)
+        await assert_(R.irreflexive(r) & R.regular(1, r) & R.at(r, (0, 2)))
+        await assert_(R.connected(r) & R.at(r, (2, 1)))
+        return pure(r)
+
+    arr = solved(problem())
+    assert R.table(arr) == ". . * .\n. . . *\n. * . .\n* . . .\n"
+
+
+def _fixed(size: int, pairs: T.Any) -> R.Relation =
+    R.buildFrom(((0, 0), (size - 1, size - 1)), pair => bool_(pair in pairs))
+
+
+def _pairs(r: R.Relation) -> T.Any =
+    """The pairs in a relation without variables."""
+    [pair for pair, x in zip(R.indices(r), array_elems(solved(State.__pure__(r)))) if x]
+
+
+def test_relation_operations() -> None:
+    r = _fixed(4, [(0, 1), (1, 2)])
+    assert _pairs(R.mirror(r)) == [(1, 0), (2, 1)]
+    assert _pairs(R.product(r, r)) == [(0, 2)]
+    assert _pairs(R.power(2, r)) == [(0, 2)]
+    assert _pairs(R.transitive_closure(r)) == [(0, 1), (0, 2), (1, 2)]
+    assert len(_pairs(R.equivalence_closure(r))) == 10
+    assert len(_pairs(R.complement(r))) == 14
+    assert _pairs(R.difference(r, _fixed(4, [(1, 2)]))) == [(0, 1)]
+    assert solved(State.__pure__(R.card(r))) == 2
+    assert raised(() => R.union(r, _fixed(3, []))) is not None
+
+
+def test_relation_properties() -> None:
+    r = _fixed(4, [(0, 1), (1, 2), (0, 2)])
+    assert holds(R.transitive(r)) and not holds(
+        R.transitive(_fixed(4, [(0, 1), (1, 2)]))
+    )
+    assert holds(R.anti_symmetric(r)) and not holds(R.symmetric(r))
+    assert (
+        holds(R.irreflexive(r)) and not holds(R.reflexive(r)) and not holds(R.total(r))
+    )
+    assert holds(R.max_out_degree(2, r)) and not holds(R.max_out_degree(1, r))
+    assert holds(R.min_in_degree(0, r)) and not holds(R.min_in_degree(1, r))
+    assert holds(R.empty(_fixed(2, []))) and holds(
+        R.complete(R.complement(_fixed(2, [])))
+    )
+
+
+def test_rewriting() -> None:
+    diamond = _fixed(4, [(0, 1), (0, 2), (1, 3), (2, 3)])
+    fork = _fixed(3, [(0, 1), (0, 2)])
+    loop = _fixed(2, [(0, 1), (1, 0)])
+    rows = [
+        [holds(f(r)) for r in (diamond, fork, loop)]
+        for f in (
+            R.terminating,
+            R.locally_confluent,
+            R.confluent,
+            R.semiconfluent,
+            R.convergent,
+            R.nf_property,
+            R.unique_nfs,
+            R.unique_nfs_reduction,
+        )
+    ]
+    assert rows == [
+        [True, True, False],
+        [True, False, True],
+        [True, False, True],
+        [True, False, True],
+        [True, False, False],
+        [True, False, True],
+        [True, False, True],
+        [True, False, True],
+    ]
+    assert [solved(R.assert_terminating(r)) is not None for r in (diamond, fork, loop)] == [
+        True, True, False
+    ]
+    assert [solved(R.assert_convergent(r)) is not None for r in (diamond, fork, loop)] == [
+        True, False, False
+    ]
+
+
+def test_symmetric_relation() -> None:
+    @do
+    async def problem() -> State[SAT, T.Any]:
+        r = await R.symmetric_relation(((0, 0), (4, 4)))
+        await assert_(R.irreflexive(r) & R.regular(2, r))
+        return pure(r)
+
+    _, s = runSAT_(R.symmetric_relation(((0, 0), (4, 4))))
+    assert s.lastAtom == 16
+    rows = R.table(solved(problem())).split("\n")[:-1]
+    assert [row.count("*") for row in rows] == [2] * 5
+    assert ["".join(col) for col in zip(*rows)][::2] == [
+        row.replace(" ", "") for row in rows
+    ]
+
+
+# Solvers that are programs:
+
+
+def test_parse_solution() -> None:
+    assert parseSolution5("c hello\ns SATISFIABLE\nv 1 -2\nv 3 0\n") == {
+        1: True,
+        2: False,
+        3: True,
+    }
+
+
+def test_no_solvers() -> None:
+    missing = trySolvers(
+        [minisatPath("no-such-solver"), kissatPath("no-such-solver-either")]
+    )
+    exc = raised(() => unIO(solveWith(missing, factors(6))))
+    assert isinstance(exc, NoSolvers) and len(exc.errors) == 2
+
+
+def _script(tmp_path: T.Any, body: str) -> str:
+    path = tmp_path / "solver"
+    path.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+    path.chmod(0o755)
+    return str(path)
+
+
+@needs_sh
+def test_solver_programs(tmp_path: T.Any) -> None:
+    printing = _script(
+        tmp_path,
+        "grep -q '^p cnf 2 ' $1 && echo 's SATISFIABLE' && echo 'v 1 2 0'\nexit 10\n",
+    )
+    found = [
+        unIO(solveWith(solver(printing), exists(Bit)))
+        for solver in (kissatPath, lingelingPath, cryptominisat5Path)
+    ]
+    assert found == [(Satisfied(), Just(True))] * 3
+    writing = _script(tmp_path, "printf 'SAT\\n1 2 0\\n' > $2; exit 10\n")
+    assert unIO(solveWith(minisatPath(writing), exists(Bit))) == (
+        Satisfied(),
+        Just(True),
+    )
+    refuting = _script(tmp_path, "echo UNSAT > $2; exit 20\n")
+    assert unIO(solveWith(minisatPath(refuting), exists(Bit))) == (
+        Unsatisfied(),
+        nothing,
+    )
+    z3_like = _script(
+        tmp_path, "[ $1 = -dimacs ] && echo 's SATISFIABLE' && echo 'v 1 2 0'\n"
+    )
+    assert unIO(solveWith(z3Path(z3_like), exists(Bit))) == (Satisfied(), Just(True))
+
+
+@needs_sh
+def test_depqbf(tmp_path: T.Any) -> None:
+    program = _script(
+        tmp_path,
+        "if [ $1 = --version ]; then echo 'DepQBF 6.03' >&2; exit 0; fi\n"
+        + "[ \"$2 $3\" = '--qdo --no-dynamic-nenofex' ] || exit 1\n"
+        + "echo 's cnf 1 3 2'; echo 'V 2 0'; exit 10\n",
+    )
+    assert unIO(solveWith(depqbfPath(program), exists(Bit))) == (Satisfied(), Just(True))
+
+
+def test_results() -> None:
+    assert Unsolved() < Unsatisfied() < Satisfied()

@@ -1,0 +1,143 @@
+"""
+Data.Group (the groups package): monoids in which everything has an inverse.
+
+A Group is a Monoid with an __inverse__ method, such that x <> invert(x) is
+mempty. Sums, Products (of numbers that can be divided), functions to groups, and
+tuples of groups are Groups. Haskell's class of Abelian ones, in which x <> y is
+always y <> x, has no methods, so there's nothing for it here.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    _is_function,
+    _is_plain_tuple,
+    mappend,
+    mempty_as,
+    stimes,
+)
+from prelude.base.instances import defines, method, noInstance
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Contravariant import Op
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Monoid import Dual, Product, Sum
+from prelude.Data.Ord import Down
+from prelude.Data.Proxy import Proxy
+from prelude.util import type_parts
+
+
+class Group(T.Protocol):
+    """
+    class Monoid m => Group m where
+        invert :: m -> m
+        (~~) :: m -> m -> m
+        pow :: Integral x => m -> x -> m
+    -- only __inverse__ is needed. pow uses __stimes__, if there is one
+    """
+    def __inverse__(self) -> T.Any: ...
+
+
+operator ~~
+
+#: newtypes of something that's a group itself
+_wrappers = (Dual, Down, Const, Identity)
+
+
+case def invert[G]:
+    """
+    invert :: Group m => m -> m
+    """
+    type(x: G) -> G
+    case(x if x `defines` "__inverse__") = method(x, "__inverse__")()
+    case(Sum(x)) = T.cast(T.Any, Sum(-T.cast(T.Any, x)))
+    case(Product(x)) = T.cast(T.Any, Product(1 / T.cast(T.Any, x)))
+    case(x if x `isinstance` _wrappers) = (
+        T.cast(T.Any, type(x))(invert(T.cast(T.Any, x)[0]))
+    )
+    case(Op(func)) = T.cast(T.Any, Op(func ..> invert))
+    case(x if x `isinstance` Proxy) = T.cast(T.Any, x)
+    case(x if x `_is_plain_tuple`) = T.cast(T.Any, tuple(map(invert, T.cast(T.Any, x))))
+    case(x if x `_is_function`) = T.cast(T.Any, T.cast(T.Any, x) ..> invert)
+    case(x) = noInstance("Group", x)
+
+
+def minus[G](x: G, y: G) -> G =
+    """
+    (~~) :: Group m => m -> m -> m
+    -- x <> invert(y)
+    """
+    x `mappend` invert(y)
+
+
+(~~) = minus
+
+
+case def \pow[G]:
+    """
+    pow :: (Group m, Integral x) => m -> x -> m
+    -- x <> x <> … n times, or the inverse of that if n is negative
+    """
+    type(x: G, n: int) -> G
+    case(Sum(x), n) = T.cast(T.Any, Sum(T.cast(T.Any, x) * n))
+    case(Product(x), n) = T.cast(T.Any, Product(T.cast(T.Any, x) ** n))
+    case(x `_is_plain_tuple`, n) = T.cast(
+        T.Any, tuple(pow(y, n) for y in T.cast(T.Any, x))
+    )
+    case(x `isinstance` _wrappers, n) = (
+        T.cast(T.Any, type(x))(pow(T.cast(T.Any, x)[0], n))
+    )
+    case(Op(func), n) = T.cast(T.Any, Op(func ..> pow$(?, n)))
+    case(x, n if x `_is_function` and not x `defines` "__inverse__") = (
+        T.cast(T.Any, T.cast(T.Any, x) ..> pow$(?, n))
+    )
+    case(x, 0) = mempty_as(x)
+    case(x, n) = stimes(n, x) if n > 0 else invert(stimes(-n, x))
+
+
+def generator(tp: T.Any) -> T.Any =
+    """
+    generator :: Cyclic a => a
+    -- a value that gives every other one when it's combined with itself, given the type: Sum's
+    -- is Sum(1). A Cyclic defines a static __generator__ method
+    """
+    _generator(*type_parts(tp))
+
+
+case def _generator:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any
+    case(tp, _ if tp `defines` "__generator__") = method(tp, "__generator__")()
+    case(tp, _ if tp is Sum) = Sum(1)
+    case(tp, args if tp in _wrappers and args) = tp(generator(args[0]))
+    case(tp, _ if tp is Proxy) = Proxy()
+    case(tp, args if tp is tuple and not args) = ()
+    case(tp, _) = noInstance("Cyclic", tp)
+
+
+def generated(tp: T.Any) -> T.Any$[] =
+    """
+    generated :: Cyclic a => [a]
+    -- mempty, the generator, twice the generator, …, forever
+    """
+    iterate(mappend$(start), mempty_as(start)) where:
+        start = generator(tp)
+
+
+def generated_(tp: T.Any) -> T.Any$[] =
+    """
+    generated' :: (Eq a, Cyclic a) => [a]
+    -- the generator, twice the generator, …, until it's the generator again
+    """
+    (start,) :: takewhile((.!=start), iterate(mappend$(start), start)$[1:]) where:
+        start = generator(tp)
+
+
+__all__ = [
+    (~~).__name__,
+    "Group",
+    "invert",
+    "minus",
+    "pow",
+    "generator",
+    "generated",
+    "generated_",
+]

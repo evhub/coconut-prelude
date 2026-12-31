@@ -1,0 +1,79 @@
+"""
+Ersatz.Solver: solving problems, with the prelude's own solvers (cdcl, and
+expansion for problems with forall_) or with a program that's installed.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.types import nothing
+from prelude.Control.Monad.State import runState, State
+from prelude.Control.Monad.Trans.State import runStateT
+from prelude.Ersatz.Codec import decode
+from prelude.Ersatz.Problem import SAT
+from prelude.Ersatz.Solution import Result, Satisfied, solutionFrom, Solver
+from prelude.Ersatz.Solver.CDCL import cdcl
+from prelude.Ersatz.Solver.Expansion import expansion
+from prelude.Ersatz.Solver.DepQBF import depqbf, depqbfPath, depqbfPathArgs
+from prelude.Ersatz.Solver.Kissat import kissat, kissatPath
+from prelude.Ersatz.Solver.Lingeling import (
+    lingeling, lingelingPath, plingeling, plingelingPath, treengeling, treengelingPath,
+)
+from prelude.Ersatz.Solver.Minisat import (
+    anyminisat, cryptominisat, cryptominisat5, cryptominisat5Path, minisat, minisatPath,
+)
+from prelude.Ersatz.Solver.Z3 import z3, z3Path
+
+
+def solveWith(solver: T.Any, m: T.Any) -> T.Any =
+    """
+    solveWith :: (Monad m, HasSAT s, Default s, Codec a) => Solver s m -> StateT s m a -> m (Result, Maybe (Decoded a))
+    -- what a problem's result is in a solution, if there is one. The problem is an action of a
+    -- State, or of a StateT over IO
+    """
+    started(m) `bind` (built => solver(built[1]) `bind` (_solved$(*built))) where:
+        start = getattr(solver, "start", SAT())
+        started = (
+            action => pure(runState(action, start))
+            if action `isinstance` State
+            else runStateT(action, start)
+        )
+
+
+def _solved(x: T.Any, problem: T.Any, found: (Result; T.Mapping[int, bool])) -> T.Any =
+    pure(
+        (
+            result,
+            decode(
+                solutionFrom(values, problem), x
+            ) if result == Satisfied() else nothing,
+        )
+    ) where:
+        result, values = found
+
+
+__all__ = [
+    "solveWith",
+    "Solver",
+    "cdcl",
+    "expansion",
+    "depqbf",
+    "depqbfPath",
+    "depqbfPathArgs",
+    "kissat",
+    "kissatPath",
+    "lingeling",
+    "lingelingPath",
+    "plingeling",
+    "plingelingPath",
+    "treengeling",
+    "treengelingPath",
+    "minisat",
+    "minisatPath",
+    "cryptominisat",
+    "cryptominisat5",
+    "cryptominisat5Path",
+    "anyminisat",
+    "z3",
+    "z3Path",
+]

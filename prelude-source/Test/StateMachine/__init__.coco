@@ -1,0 +1,117 @@
+"""
+Test.StateMachine: tests of things that have a state, by one thread or several
+at once (the quickcheck-state-machine package).
+
+A StateMachine says what a model of something is: what commands there are, how
+each one changes the model, and what has to be true of what it gives. Commands
+are made at random, run, and compared with the model:
+
+    from prelude import nothing, pure
+    from prelude.Test.QuickCheck import elements, quickCheck
+    from prelude.Test.QuickCheck.Monadic import monadicIO
+    from prelude.Test.StateMachine import *
+
+    items = []
+
+    def semantics(cmd) = pure(items.append("x") if cmd == "push" else len(items))
+
+    sm = StateMachine(
+        initModel=0,
+        transition=(n, cmd, resp) => n + 1 if cmd == "push" else n,
+        precondition=(n, cmd) => True,
+        postcondition=(n, cmd, resp) => cmd == "push" or (resp .== n),
+        generator=n => elements(["push", "size"]),
+        semantics=semantics,
+        mock=(n, cmd) => pure(None if cmd == "push" else n),
+        cleanup=n => pure(items.clear()),
+    )
+
+    def prop_size(cmds) = monadicIO(runCommands(sm, cmds).__bind__(
+        def ((hist, model, reason)) => prettyCommands(sm, hist, isOK(reason))
+    ))
+
+    quickCheck(forAllCommands(sm, nothing, prop_size))
+
+With forAllParallelCommands and runParallelCommands, the commands are done by two threads at once,
+which finds races. A command that makes something that later ones use (such as a
+file's handle) gives a Reference to it, which mock makes with genSym.
+"""
+
+import prelude.Test.StateMachine.Logic as _Logic
+from prelude.Test.StateMachine.Logic import *  # NOQA (re-exported)
+from prelude.Test.StateMachine.Logic import (  # NOQA (re-exported)
+    operator .==, operator ./=, operator .<, operator .<=, operator .>, operator .>=, operator .//,
+    operator .&&, operator .||, operator .=>,
+)
+from prelude.Test.StateMachine.Parallel import (
+    forAllParallelCommands, forAllNParallelCommands, forAllParallelCommandsNTimes,
+    forAllNParallelCommandsNTimes, runNParallelCommands, runParallelCommands,
+    runParallelCommands_, runNParallelCommands_, prettyNParallelCommands,
+    prettyParallelCommands, checkCommandNamesParallel, coverCommandNamesParallel,
+    commandNamesParallel,
+)
+from prelude.Test.StateMachine.Sequential import (
+    forAllCommands, existsCommands, generateCommands, runCommands, runCommands_,
+    prettyCommands, prettyCommands_, checkCommandNames, coverCommandNames, commandNames,
+    commandNamesInOrder, saveCommands, runSavedCommands, showLabelledExamples,
+    showLabelledExamples_,
+)
+from prelude.Test.StateMachine.Types import (
+    StateMachine, Commands, ParallelCommands, noCleanup, Concrete, Symbolic, Reference,
+    concrete, reference, Opaque, opaque, Reason, Ok, PreconditionFailed,
+    PostconditionFailed, InvariantBroken, ExceptionThrown, MockSemanticsMismatch, isOK,
+    GenSym, genSym,
+)
+
+__all__ = [
+    *_Logic.__all__,
+    "StateMachine",
+    "Commands",
+    "ParallelCommands",
+    "noCleanup",
+    "Concrete",
+    "Symbolic",
+    "Reference",
+    "concrete",
+    "reference",
+    "Opaque",
+    "opaque",
+    "Reason",
+    "Ok",
+    "PreconditionFailed",
+    "PostconditionFailed",
+    "InvariantBroken",
+    "ExceptionThrown",
+    "MockSemanticsMismatch",
+    "isOK",
+    "GenSym",
+    "genSym",
+    "forAllCommands",
+    "existsCommands",
+    "generateCommands",
+    "runCommands",
+    "runCommands_",
+    "prettyCommands",
+    "prettyCommands_",
+    "checkCommandNames",
+    "coverCommandNames",
+    "commandNames",
+    "commandNamesInOrder",
+    "saveCommands",
+    "runSavedCommands",
+    "showLabelledExamples",
+    "showLabelledExamples_",
+    "forAllParallelCommands",
+    "forAllNParallelCommands",
+    "forAllParallelCommandsNTimes",
+    "forAllNParallelCommandsNTimes",
+    "runNParallelCommands",
+    "runParallelCommands",
+    "runParallelCommands_",
+    "runNParallelCommands_",
+    "prettyNParallelCommands",
+    "prettyParallelCommands",
+    "checkCommandNamesParallel",
+    "coverCommandNamesParallel",
+    "commandNamesParallel",
+]

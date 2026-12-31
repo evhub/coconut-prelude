@@ -1,0 +1,384 @@
+"""
+Data.Decimal (the Decimal package): decimal numbers that know how many places
+they have, as for money.
+
+    from prelude.Data.Decimal import allocate, Decimal, divide, roundTo
+    price = Decimal(2, 1999)                 # 19.99
+    price * 3                                # 59.97
+    str(Decimal(2, 150))                     # "1.50", which is equal to Decimal(1, 15)
+    roundTo(1, Decimal(2, 125))              # 1.2: halves go to the even digit
+    divide(Decimal(2, 1000), 3)              # [(2, 3.33), (1, 3.34)]: nothing gets lost
+    allocate(Decimal(2, 1000), [1, 2, 4])    # [1.43, 2.86, 5.71]
+
+A sum has as many places as whichever number had more, and a product or
+quotient as many as it needs, up to 255: 1 / 3 is rounded to that many. In arithmetic
+and comparisons, ints, Rationals, and floats can be mixed in. A float counts as the number it's
+written as in arithmetic (so 0.1 is a tenth), but not in comparisons.
+
+Haskell's DecimalRaw has a parameter for the type of its int, and decimalConvert
+changes that; ints have no limits here, so there's only Decimal.
+"""
+
+import math as _math
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.num import ExactNumber
+from prelude.base.show import ShowS, showString
+from prelude.base.types import Either, either, error, Left, Right
+from prelude.Text.ParserCombinators.ReadP import (
+    ReadP,
+    char,
+    munch1,
+    option,
+    pfail,
+    readP_to_S,
+    satisfy,
+    skipSpaces,
+)
+
+_MOST_PLACES = 255
+
+
+data Decimal(decimalPlaces: int, decimalMantissa: int) from ExactNumber:  # type: ignore
+    """
+    data DecimalRaw i = Decimal {decimalPlaces :: Word8, decimalMantissa :: i}
+    type Decimal = DecimalRaw Integer
+    -- Decimal(places, mantissa) is mantissa / 10^places
+    """
+
+    @staticmethod
+    def __fromRational__(x: _Fraction) -> Decimal = _nearest(x)
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (Decimal; str)[] = readP_to_S(_decimal(), s)
+
+    def __showsPrec__(self, d: int) -> ShowS = showString(str(self))
+
+    def __str__(self) -> str =
+        sign + (
+            digits[:-places] + "." + digits[-places:] if places else digits
+        ) where:
+            places = self.decimalPlaces
+            sign = "-" if self.decimalMantissa < 0 else ""
+            digits = str(abs(self.decimalMantissa)).rjust(places + 1, "0")
+
+    # As a Rational, and other Python numbers:
+
+    @property
+    def numerator(self) -> int = _rational(self).numerator
+
+    @property
+    def denominator(self) -> int = _rational(self).denominator
+
+    def __float__(self) -> float = float(_rational(self))
+
+    def __bool__(self) -> bool = self.decimalMantissa != 0
+
+    def __trunc__(self) -> int = _math.trunc(_rational(self))
+
+    def __int__(self) -> int = _math.trunc(self)
+
+    def __floor__(self) -> int = _math.floor(_rational(self))
+
+    def __ceil__(self) -> int = _math.ceil(_rational(self))
+
+    def __round__(self, ndigits: int? = None) -> T.Any =
+        round(_rational(self)) if ndigits is None else roundTo(ndigits, self)
+
+    def __hash__(self) -> int = hash(_rational(self))
+
+    # Comparisons:
+
+    def __eq__(self, other: T.Any) -> bool = _compared((==), self, other)
+
+    def __ne__(self, other: T.Any) -> bool = _compared((!=), self, other)
+
+    def __lt__(self, other: T.Any) -> bool = _compared((<), self, other)
+
+    def __le__(self, other: T.Any) -> bool = _compared((<=), self, other)
+
+    def __gt__(self, other: T.Any) -> bool = _compared((>), self, other)
+
+    def __ge__(self, other: T.Any) -> bool = _compared((>=), self, other)
+
+    # Arithmetic:
+
+    def __pos__(self) -> Decimal = self
+
+    def __neg__(self) -> Decimal = Decimal(self.decimalPlaces, -self.decimalMantissa)
+
+    def __abs__(self) -> Decimal = Decimal(self.decimalPlaces, abs(self.decimalMantissa))
+
+    def __add__(self, other: T.Any) -> T.Any = _with(_plus, self, other)
+
+    def __radd__(self, other: T.Any) -> T.Any = _with(flip(_plus), self, other)
+
+    def __sub__(self, other: T.Any) -> T.Any = _with((x, y) => _plus(x, -y), self, other)
+
+    def __rsub__(self, other: T.Any) -> T.Any = _with(
+        (x, y) => _plus(y, -x), self, other
+    )
+
+    def __mul__(self, other: T.Any) -> T.Any = _with(_exactly((*)), self, other)
+
+    def __rmul__(self, other: T.Any) -> T.Any = _with(_exactly((*)), self, other)
+
+    def __truediv__(self, other: T.Any) -> T.Any = _with(_exactly((/)), self, other)
+
+    def __rtruediv__(self, other: T.Any) -> T.Any = _with(
+        flip(_exactly((/))), self, other
+    )
+
+    def __floordiv__(self, other: T.Any) -> T.Any = _with(_floored, self, other)
+
+    def __rfloordiv__(self, other: T.Any) -> T.Any = _with(flip(_floored), self, other)
+
+    def __mod__(self, other: T.Any) -> T.Any = _with(_exactly((%)), self, other)
+
+    def __rmod__(self, other: T.Any) -> T.Any = _with(flip(_exactly((%))), self, other)
+
+    def __pow__(self, n: T.Any) -> T.Any =
+        _nearest(_rational(self) ** n) if n `isinstance` int else float(self) ** n
+
+    def __rpow__(self, x: T.Any) -> T.Any = x ** _rational(self)
+
+    # Enumerations, which go up by 1, and not past their end:
+
+    def __fromEnum__(self) -> int = round(self)
+
+    @staticmethod
+    def __toEnum__(n: int) -> Decimal = Decimal(0, n)
+
+    def __enumFrom__(self) -> Decimal$[] = iterate((.+1), self)
+
+    def __enumFromThen__(self, second: Decimal) -> Decimal$[] =
+        iterate((. + (second - self)), self)
+
+    def __enumFromTo__(self, last: Decimal) -> Decimal$[] =
+        takewhile((.<=last), self.__enumFrom__())
+
+    def __enumFromThenTo__(self, second: Decimal, last: Decimal) -> Decimal$[] =
+        takewhile((.<=last), self.__enumFromThen__(second))
+
+
+def _rational(d: Decimal) -> _Fraction =
+    _Fraction(d.decimalMantissa, 10**d.decimalPlaces)
+
+
+case def _compared:
+    """op(x, y), for a comparison op."""
+    type(op: (T.Any, T.Any) -> bool, x: Decimal, y: T.Any) -> T.Any
+    case(op, x, y `isinstance` Decimal) = op(_rational(x), _rational(y))
+    case(op, x, y `isinstance` (int, float, _Fraction)) = op(_rational(x), y)
+    case(_, _, _) = NotImplemented
+
+
+case def _with:
+    """op(x, y), with y as a Decimal."""
+    type(op: (Decimal, Decimal) -> T.Any, x: Decimal, y: T.Any) -> T.Any
+    case(op, x, y `isinstance` Decimal) = op(x, y)
+    case(op, x, y `isinstance` (int, float, _Fraction)) = op(x, toDecimal(y))
+    case(_, _, _) = NotImplemented
+
+
+case def _plus:
+    type(x: Decimal, y: Decimal) -> Decimal
+    case(Decimal(_, 0), y) = y
+    case(x, Decimal(_, 0)) = x
+    case(x, y) =
+        places = max(x.decimalPlaces, y.decimalPlaces)
+        Decimal(
+            places,
+            roundTo(places, x).decimalMantissa + roundTo(places, y).decimalMantissa,
+        )
+
+
+def _exactly(
+    op: (_Fraction, _Fraction) -> _Fraction,
+) -> (Decimal, Decimal) -> Decimal =
+    (x, y) => _nearest(op(_rational(x), _rational(y)))
+
+
+def _floored(x: Decimal, y: Decimal) -> int = _rational(x) // _rational(y)
+
+
+def _nearest(x: _Fraction) -> Decimal =
+    """The Decimal with no more places than it needs that's closest to x."""
+    either(
+        const(normalizeDecimal(realFracToDecimal(_MOST_PLACES, x))),
+        ident,
+        eitherFromRational(x),
+    )
+
+
+def toDecimal(x: int | float | _Fraction | ExactNumber) -> Decimal =
+    """
+    Haskell's fromInteger, fromRational, and realToFrac: x with as many
+    places as it needs. (A Decimal stays as it is.)
+    """
+    x if x `isinstance` Decimal else _nearest(_written(x))
+
+
+case def _written:
+    """A number as a Rational: for a float, the one that it's written as."""
+    type(x: T.Any) -> _Fraction
+    case(x `isinstance` float) = _Fraction(repr(x))
+    case(x) = _Fraction(x)
+
+
+def realFracToDecimal(places: int, x: int | float | _Fraction | ExactNumber) -> Decimal =
+    """
+    realFracToDecimal :: (Integral i, RealFrac r) => Word8 -> r -> DecimalRaw i
+    -- x, rounded to a number of places
+    """
+    Decimal(_checked(places), round(_written(x) * 10**places))
+
+
+def _checked(places: int) -> int = (
+    places if 0 <= places <= _MOST_PLACES else error(
+        f"Data.Decimal: a number can have from 0 to {_MOST_PLACES} places, not {places}"
+    )
+)
+
+
+def roundTo(places: int, d: Decimal) -> Decimal =
+    """
+    roundTo :: Integral i => Word8 -> DecimalRaw i -> DecimalRaw i
+    -- d with a number of places. If that's fewer than it had, it's rounded to the nearest, and
+    -- a half to whichever is even (Bankers' Rounding)
+    """
+    roundTo_(round, places, d)
+
+
+def roundTo_(func: _Fraction -> int, places: int, d: Decimal) -> Decimal =
+    """
+    roundTo' :: Integral i => (Rational -> i) -> Word8 -> DecimalRaw i -> DecimalRaw i
+    -- with another way to round, such as floor, ceiling, or truncate
+    """
+    Decimal(_checked(places), func(_rational(d) * 10**places))
+
+
+operator *.
+
+
+def (d: Decimal) *. (x: int | float | _Fraction | ExactNumber) -> Decimal =
+    """
+    (*.) :: (Integral i, RealFrac r) => DecimalRaw i -> r -> DecimalRaw i
+    -- a product with as many places as d has
+    """
+    realFracToDecimal(d.decimalPlaces, _rational(d) * _written(x))
+
+
+def divide(d: Decimal, parts: int) -> (int; Decimal)[] =
+    """
+    divide :: Decimal -> Int -> [(Int, Decimal)]
+    -- d in parts that are as equal as they can be, whose sum is d: how many there are of each size
+    """
+    error("Data.Decimal.divide: Divisor must be > 0.") if parts <= 0 else [
+        (n, Decimal(d.decimalPlaces, mantissa))
+        for n, mantissa in ((parts - rest, each), (rest, each + 1))
+        if n
+    ] where:
+        each, rest = divmod(d.decimalMantissa, max(parts, 1))
+
+
+def allocate(d: Decimal, shares: int$[]) -> Decimal[] =
+    """
+    allocate :: Decimal -> [Integer] -> [Decimal]
+    -- d in parts that are in proportion to some numbers, and whose sum is d
+    """
+    error("Data.Decimal.allocate: allocation list must not sum to zero.") if not total else [
+        Decimal(d.decimalPlaces, before - after)
+        for (before, _), (after, _) in windowsof(2, left)
+    ] where:
+        listed = list(shares)
+        total = sum(listed)
+        left = scan(_without, listed, (d.decimalMantissa, total))
+
+
+def _without(left: (int; int), share: int) -> (int; int) =
+    """What's left of a mantissa, and of the total of the shares, after one of them."""
+    (
+        mantissa - (round(_Fraction(mantissa * share, total)) if total else 0),
+        total - share,
+    ) where:
+        mantissa, total = left
+
+
+def eitherFromRational(x: _Fraction) -> Either[str, Decimal] =
+    """
+    eitherFromRational :: Integral i => Rational -> Either String (DecimalRaw i)
+    -- Left if x would need more than 255 places
+    """
+    (
+        Left(f"{x} has no decimal denominator") if rest != 1
+        else Left(
+            f"{places} is too big ten power to represent as Decimal"
+        ) if places > _MOST_PLACES
+        else Right(Decimal(places, x.numerator * (10**places // x.denominator)))
+    ) where:
+        twos, odd = _times_divided(2, x.denominator)
+        fives, rest = _times_divided(5, odd)
+        places = max(twos, fives)
+
+
+def _times_divided(d: int, n: int, times: int = 0) -> (int; int) =
+    """How many times d divides n, and what's left then."""
+    (times, n) if n % d else _times_divided(d, n // d, times + 1)
+
+
+def normalizeDecimal(d: Decimal) -> Decimal =
+    """
+    normalizeDecimal :: Integral i => DecimalRaw i -> DecimalRaw i
+    -- d with as few places as it needs
+    """
+    either(error, ident, eitherFromRational(_rational(d)))
+
+
+# Reading:
+
+
+_sign = option("+", satisfy((in)$(?, "+-")))
+
+
+def _signed(sign: str, digits: str) -> int = int(sign + digits)
+
+
+@do
+async def _decimal() -> ReadP[Decimal]:
+    await skipSpaces
+    sign = await _sign
+    whole = await munch1(.isdigit())
+    part = await option("", char(".") `seqM` munch1(.isdigit()))
+    power = await option(0, _power())
+    places = len(part) - power
+    mantissa = _signed(sign, whole + part)
+    return (
+        pure(Decimal(0, mantissa * 10 ** (-places))) if places < 0
+        else pure(Decimal(places, mantissa)) if places <= _MOST_PLACES
+        else pfail
+    )
+
+
+@do
+async def _power() -> ReadP[int]:
+    await satisfy((in)$(?, "eE"))
+    sign = await _sign
+    return munch1(.isdigit()).__fmap__(_signed$(sign))
+
+
+__all__ = [
+    "Decimal",
+    "toDecimal",
+    "realFracToDecimal",
+    (*.).__name__,
+    "divide",
+    "allocate",
+    "eitherFromRational",
+    "normalizeDecimal",
+    "roundTo",
+    "roundTo_",
+]

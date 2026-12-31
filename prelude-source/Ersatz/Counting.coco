@@ -1,0 +1,32 @@
+"""
+Ersatz.Counting: how many of some Bits are true.
+"""
+
+from prelude.Ersatz.Bit import Bit
+from prelude.Ersatz.Bits import sumBit, sumBits
+from prelude.Ersatz.Equatable import operator ===
+from prelude.Ersatz.Orderable import operator <=?
+
+
+def exactly(k: int, xs: Bit$[]) -> Bit =
+    """
+    exactly :: Int -> [Bit] -> Bit
+    """
+    sumBit(xs) === k
+
+
+def atmost(k: int, xs: Bit$[]) -> Bit =
+    """
+    atmost :: Int -> [Bit] -> Bit
+    """
+    sumBits(xs) <=? k
+
+
+def atleast(k: int, xs: Bit$[]) -> Bit =
+    """
+    atleast :: Int -> [Bit] -> Bit
+    """
+    k <=? sumBits(xs)
+
+
+__all__ = ["exactly", "atmost", "atleast"]

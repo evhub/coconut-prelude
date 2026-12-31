@@ -1,0 +1,431 @@
+"""
+Test.StateMachine.Logic: conditions that can say why they don't hold.
+
+    from prelude.Test.StateMachine.Logic import boolean, logic, operator .==, operator .//
+    condition = (2 + 2 .== 5) .// "arithmetic"
+    boolean(condition)                 # False
+    logic(condition)                   # VFalse(AnnotateC("arithmetic", PredicateC(4 :/= 5)))
+
+A condition is made with .==, ./=, .<, .<=, .>, .>=, member, and notMember, and
+conditions are put together with .&&, .||, .=>, forAll, and exists. All of
+Haskell's operators have the same precedence in Coconut, so they need parentheses;
+&, |, and ~ do the same as .&&, .||, and Not. A bool can be used as a condition too.
+"""
+
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.show import showParen, ShowS, showsPrec, showString
+
+
+data LogicPredicate[A, B](name: str, left: A, right: B):
+    """
+    data LogicPredicate = forall a. (Eq a, Show a) => a :== a | … | a :>= a | Member a (t a) | …
+    -- LogicPredicate(":==", x, y), or whichever other of Haskell's constructors
+    """
+
+    def __showsPrec__(self, d: int) -> ShowS =
+        showParen(d > 9, (
+            showsPrec(10, self.left)
+            <.. showString(f" {self.name} ")
+            <.. showsPrec(10, self.right)
+        )) if self.name.startswith(":") else showParen(d > 10, (
+            showString(self.name + " ")
+            <.. showsPrec(11, self.left)
+            <.. showString(" ")
+            <.. showsPrec(11, self.right)
+        ))
+
+
+def _is_in(x: T.Any, xs: T.Any) -> bool = any(x == y for y in toList(xs))
+
+
+def _is_not_in(x: T.Any, xs: T.Any) -> bool = not _is_in(x, xs)
+
+
+#: what each predicate checks, and the name of its opposite
+_PREDICATES: T.Dict[str, (((T.Any, T.Any) -> bool); str)] = {
+    ":==": ((==), ":/="),
+    ":/=": ((!=), ":=="),
+    ":<": ((<), ":>="),
+    ":<=": ((<=), ":>"),
+    ":>": ((>), ":<="),
+    ":>=": ((>=), ":<"),
+    "Member": (_is_in, "NotMember"),
+    "NotMember": (_is_not_in, "Member"),
+}
+
+
+def dual(p: LogicPredicate[T.Any, T.Any]) -> LogicPredicate[T.Any, T.Any] =
+    """
+    dual :: LogicPredicate -> LogicPredicate
+    -- the predicate that holds when this one doesn't
+    """
+    p._replace(name=_PREDICATES[p.name][1])
+
+
+union Logic:
+    """
+    data Logic
+        = Bot | Top | Logic :&& Logic | Logic :|| Logic | Logic :=> Logic | Not Logic
+        | LogicPredicate LogicPredicate | forall a. Show a => Forall [a] (a -> Logic)
+        | forall a. Show a => Exists [a] (a -> Logic) | Boolean Bool | Annotate String Logic
+    """
+    data Bot()
+    data Top()
+    data And(left: T.Any, right: T.Any)
+    data Or(left: T.Any, right: T.Any)
+    data Implies(left: T.Any, right: T.Any)
+    data Not(negated: T.Any)
+    data Predicate(predicate: LogicPredicate[T.Any, T.Any])
+    data Forall(over: T.Any$[], condition: T.Any -> T.Any)
+    data Exists(over: T.Any$[], condition: T.Any -> T.Any)
+    data Boolean(holds: bool)
+    data Annotate(annotation: str, annotated: T.Any)
+
+    with:
+        def __and__(self, other: Logic | bool) -> Logic = And(self, _condition(other))
+
+        def __rand__(self, other: bool) -> Logic = And(_condition(other), self)
+
+        def __or__(self, other: Logic | bool) -> Logic = Or(self, _condition(other))
+
+        def __ror__(self, other: bool) -> Logic = Or(_condition(other), self)
+
+        def __invert__(self) -> Logic = Not(self)
+
+
+case def _condition:
+    type(x: Logic | bool) -> Logic
+    case(x `isinstance` bool) = Boolean(x)
+    case(x) = x
+
+
+case def strongNeg:
+    """
+    strongNeg :: Logic -> Logic
+    -- the opposite of a condition, with its negations as far inside as they go
+    """
+    type(l: Logic | bool) -> Logic
+    case(l `isinstance` bool) = Boolean(not l)
+    case(Bot()) = Top()
+    case(Top()) = Bot()
+    case(And(l, r)) = Or(strongNeg(l), strongNeg(r))
+    case(Or(l, r)) = And(strongNeg(l), strongNeg(r))
+    case(Implies(l, r)) = And(_condition(l), strongNeg(r))
+    case(Not(l)) = _condition(l)
+    case(Predicate(p)) = Predicate(dual(p))
+    case(Forall(xs, p)) = Exists(xs, p ..> strongNeg)
+    case(Exists(xs, p)) = Forall(xs, p ..> strongNeg)
+    case(Boolean(b)) = Boolean(not b)
+    case(Annotate(s, l)) = Annotate(s, strongNeg(l))
+
+
+union Counterexample:
+    """
+    data Counterexample
+        = BotC | Fst Counterexample | Snd Counterexample | EitherC Counterexample Counterexample
+        | ImpliesC Counterexample | NotC Counterexample | PredicateC LogicPredicate
+        | forall a. Show a => ForallC a Counterexample
+        | forall a. Show a => ExistsC [a] [Counterexample] | BooleanC
+        | AnnotateC String Counterexample
+    -- why a Logic doesn't hold
+    """
+    data BotC()
+    data Fst(because: T.Any)
+    data Snd(because: T.Any)
+    data EitherC(left: T.Any, right: T.Any)
+    data ImpliesC(because: T.Any)
+    data NotC(because: T.Any)
+    data PredicateC(predicate: LogicPredicate[T.Any, T.Any])
+    data ForallC(example: T.Any, because: T.Any)
+    data ExistsC(over: T.Any[], because: T.Any[])
+    data BooleanC()
+    data AnnotateC(annotation: str, because: T.Any)
+
+
+union Value:
+    """
+    data Value = VFalse Counterexample | VTrue
+    """
+    data VFalse(counterexample: Counterexample)
+    data VTrue()
+
+
+def boolean(l: Logic | bool) -> bool =
+    """
+    boolean :: Logic -> Bool
+    """
+    logic(l) == VTrue()
+
+
+def logic(l: Logic | bool) -> Value =
+    """
+    logic :: Logic -> Value
+    -- whether a condition holds, or why it doesn't
+    """
+    _evaluated(l, ())
+
+
+# What's left to do after a part of a condition is known. These are kept in a stack (nested
+# pairs) rather than in calls, since linearise nests as many conditions as there are operations.
+
+
+union _Frame:
+    data _After(right: T.Any)
+    data _Unless(right: T.Any)
+    data _Either(because: Counterexample)
+    data _Then(right: T.Any)
+    data _Because(wrap: Counterexample -> Counterexample)
+    data _All(example: T.Any, rest: T.Any, condition: T.Any)
+    data _Some(over: T.List[T.Any], position: int, because: T.Any, condition: T.Any)
+
+
+case def _evaluated:
+    type(l: T.Any, frames: T.Any) -> Value
+    case(l `isinstance` bool, frames) = _known(
+        VTrue() if l else VFalse(BooleanC()), frames
+    )
+    case(Boolean(b), frames) = _known(VTrue() if b else VFalse(BooleanC()), frames)
+    case(Bot(), frames) = _known(VFalse(BotC()), frames)
+    case(Top(), frames) = _known(VTrue(), frames)
+    case(And(l, r), frames) = _evaluated(l, (_After(r), frames))
+    case(Or(l, r), frames) = _evaluated(l, (_Unless(r), frames))
+    case(Implies(l, r), frames) = _evaluated(l, (_Then(r), frames))
+    case(Not(l), frames) = _evaluated(strongNeg(l), (_Because(NotC), frames))
+    case(Predicate(p), frames) = _known(evalLogicPredicate(p), frames)
+    case(Forall(xs, p), frames) = _all(iter(xs), p, frames)
+    case(Exists(xs, p), frames) = _some(list(xs), 0, (), p, frames)
+    case(Annotate(s, l), frames) = _evaluated(l, (_Because(AnnotateC$(s)), frames))
+
+
+case def _known:
+    """What the frames make of a value."""
+    type(value: Value, frames: T.Any) -> Value
+    case(value, ()) = value
+    case(VTrue(), (_After(r), frames)) = _evaluated(r, (_Because(Snd), frames))
+    case(VTrue(), (_Then(r), frames)) = _evaluated(r, (_Because(ImpliesC), frames))
+    case(VTrue(), (_All(_, rest, p), frames)) = _all(rest, p, frames)
+    case(VTrue(), (_, frames)) = _known(VTrue(), frames)
+    case(VFalse(ce), (_After(_), frames)) = _known(VFalse(Fst(ce)), frames)
+    case(VFalse(ce), (_Unless(r), frames)) = _evaluated(r, (_Either(ce), frames))
+    case(VFalse(ce), (_Either(first), frames)) = _known(
+        VFalse(EitherC(first, ce)), frames
+    )
+    case(VFalse(_), (_Then(_), frames)) = _known(VTrue(), frames)
+    case(VFalse(ce), (_Because(wrap), frames)) = _known(VFalse(wrap(ce)), frames)
+    case(VFalse(ce), (_All(x, _, _), frames)) = _known(VFalse(ForallC(x, ce)), frames)
+    case(VFalse(ce), (_Some(xs, i, because, p), frames)) = _some(
+        xs, i + 1, (ce, because), p, frames
+    )
+
+
+_NONE: T.Any = object()
+
+
+def _all(rest: T.Any, p: T.Any, frames: T.Any) -> Value = (
+    _known(VTrue(), frames)
+    if x is _NONE
+    else _evaluated(p(x), (_All(x, rest, p), frames))
+) where:
+    x = next(rest, _NONE)
+
+
+def _some(xs: T.List[T.Any], i: int, because: T.Any, p: T.Any, frames: T.Any) -> Value =
+    _evaluated(p(xs[i]), (_Some(xs, i, because, p), frames)) if i < len(xs) else _known(
+        VFalse(ExistsC(xs, _unlinked(because))), frames
+    )
+
+
+def _unlinked(linked: T.Any) -> T.List[T.Any] =
+    """The items of nested pairs, from the innermost."""
+    [found[0] for found in iterate(.[1], linked) |> takewhile$(bool)][::-1]
+
+
+def evalLogicPredicate(p: LogicPredicate[T.Any, T.Any]) -> Value =
+    """
+    evalLogicPredicate :: LogicPredicate -> Value
+    """
+    VTrue() if _PREDICATES[p.name][0](p.left, p.right) else VFalse(PredicateC(dual(p)))
+
+
+def gatherAnnotations(l: Logic) -> T.List[str] =
+    """
+    gatherAnnotations :: Logic -> [String]
+    -- the annotations of the parts of a condition that made it hold
+    """
+    _gathered(l) if boolean(l) else []
+
+
+case def _gathered:
+    type(l: T.Any) -> T.List[str]
+    case(And(l, r)) = _gathered(l) + _gathered(r)
+    case(Or(l, r)) = gatherAnnotations(l) if boolean(l) else gatherAnnotations(r)
+    case(Implies(l, r)) = gatherAnnotations(l) + gatherAnnotations(r)
+    case(Forall(xs, p)) = [s for x in xs for s in gatherAnnotations(p(x))]
+    case(Exists(xs, p)) = next((_gathered(p(x)) for x in xs if boolean(p(x))), [])
+    case(Annotate(s, l)) = [s] + gatherAnnotations(l)
+    case(_) = []
+
+
+operator .==
+operator ./=
+operator .<
+operator .<=
+operator .>
+operator .>=
+operator .//
+operator .&&
+operator .||
+operator .=>
+
+
+def (x: T.Any) .== (y: T.Any) -> Logic =
+    """
+    (.==) :: (Eq a, Show a) => a -> a -> Logic
+    """
+    Predicate(LogicPredicate(":==", x, y))
+
+
+def (x: T.Any) ./= (y: T.Any) -> Logic =
+    """
+    (./=) :: (Eq a, Show a) => a -> a -> Logic
+    """
+    Predicate(LogicPredicate(":/=", x, y))
+
+
+def (x: T.Any) .< (y: T.Any) -> Logic =
+    """
+    (.<) :: (Ord a, Show a) => a -> a -> Logic
+    """
+    Predicate(LogicPredicate(":<", x, y))
+
+
+def (x: T.Any) .<= (y: T.Any) -> Logic =
+    """
+    (.<=) :: (Ord a, Show a) => a -> a -> Logic
+    """
+    Predicate(LogicPredicate(":<=", x, y))
+
+
+def (x: T.Any) .> (y: T.Any) -> Logic =
+    """
+    (.>) :: (Ord a, Show a) => a -> a -> Logic
+    """
+    Predicate(LogicPredicate(":>", x, y))
+
+
+def (x: T.Any) .>= (y: T.Any) -> Logic =
+    """
+    (.>=) :: (Ord a, Show a) => a -> a -> Logic
+    """
+    Predicate(LogicPredicate(":>=", x, y))
+
+
+def member(x: T.Any, xs: T.Any) -> Logic =
+    """
+    member :: (Foldable t, Eq a, Show a, Show (t a)) => a -> t a -> Logic
+    """
+    Predicate(LogicPredicate("Member", x, xs))
+
+
+def notMember(x: T.Any, xs: T.Any) -> Logic =
+    """
+    notMember :: (Foldable t, Eq a, Show a, Show (t a)) => a -> t a -> Logic
+    """
+    Predicate(LogicPredicate("NotMember", x, xs))
+
+
+def (l: Logic | bool) .// (s: str) -> Logic =
+    """
+    (.//) :: Logic -> String -> Logic
+    -- a condition with a note for when it doesn't hold
+    """
+    Annotate(s, l)
+
+
+def (l: Logic | bool) .&& (r: Logic | bool) -> Logic =
+    """
+    (.&&) :: Logic -> Logic -> Logic
+    """
+    And(l, r)
+
+
+def (l: Logic | bool) .|| (r: Logic | bool) -> Logic =
+    """
+    (.||) :: Logic -> Logic -> Logic
+    """
+    Or(l, r)
+
+
+def (l: Logic | bool) .=> (r: Logic | bool) -> Logic =
+    """
+    (.=>) :: Logic -> Logic -> Logic
+    """
+    Implies(l, r)
+
+
+def forAll[A](xs: A$[], condition: A -> Logic | bool) -> Logic =
+    """
+    forAll :: Show a => [a] -> (a -> Logic) -> Logic
+    """
+    Forall(xs, condition)
+
+
+def exists[A](xs: A$[], condition: A -> Logic | bool) -> Logic =
+    """
+    exists :: Show a => [a] -> (a -> Logic) -> Logic
+    """
+    Exists(xs, condition)
+
+
+__all__ = [
+    "Logic",
+    "Bot",
+    "Top",
+    "And",
+    "Or",
+    "Implies",
+    "Not",
+    "Predicate",
+    "Forall",
+    "Exists",
+    "Boolean",
+    "Annotate",
+    "LogicPredicate",
+    "dual",
+    "strongNeg",
+    "Counterexample",
+    "BotC",
+    "Fst",
+    "Snd",
+    "EitherC",
+    "ImpliesC",
+    "NotC",
+    "PredicateC",
+    "ForallC",
+    "ExistsC",
+    "BooleanC",
+    "AnnotateC",
+    "Value",
+    "VFalse",
+    "VTrue",
+    "boolean",
+    "logic",
+    "evalLogicPredicate",
+    "gatherAnnotations",
+    (.==).__name__,
+    (./=).__name__,
+    (.<).__name__,
+    (.<=).__name__,
+    (.>).__name__,
+    (.>=).__name__,
+    "member",
+    "notMember",
+    (.//).__name__,
+    (.&&).__name__,
+    (.||).__name__,
+    (.=>).__name__,
+    "forAll",
+    "exists",
+]

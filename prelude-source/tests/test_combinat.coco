@@ -1,0 +1,994 @@
+"""
+Tests for Math.Combinat, which compare its algorithms with definitions, and have
+the package's own properties.
+"""
+
+import itertools
+import math
+import random as pyrandom
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.show import show
+from prelude.base.types import EQ, Just, Left, nothing, Right
+from prelude.base.io import unIO
+from prelude.Data.Tree import Node
+from prelude.Math.Combinat import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.Classes import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.Partitions.Multiset import partitionMultiset
+from prelude.Math.Combinat.Partitions.NonCrossing import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.Partitions.Plane import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.Partitions.Set import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.Partitions.Skew import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.Partitions.Skew.Ribbon import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.Partitions.Vector import vectorPartitions
+from prelude.Math.Combinat.Sets.VennDiagrams import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.Tableaux.GelfandTsetlin import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.Tableaux.LittlewoodRichardson import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.Tableaux.Skew import *  # NOQA (all of it is tested)
+from prelude.System.Random import mkStdGen
+from prelude.tests.helpers import raised
+
+
+def drawn(x: T.Any) -> str = (x if x `isinstance` ASCII else ascii(x)) |> str
+
+
+small: Partition[] = allPartitions(8)
+
+
+# Partitions:
+
+
+def test_partitions() -> None:
+    assert [p.parts for p in partitions(4)] == [
+        (1, 1, 1, 1), (2, 1, 1), (2, 2), (3, 1), (4,)
+    ]
+    assert [len(partitions(n)) for n in range(12)] == [
+        countPartitions(n) for n in range(12)
+    ]
+    assert partitions(9) == sorted(partitions(9)) and len(small) == countAllPartitions(8)
+    assert countPartitions(100) == 190569292 and countPartitions(-1) == 0
+    assert countPartitions(5000) % 10**6 == 144349
+    assert partitions(0) == [emptyPartition] and partitions(-1) == []
+
+
+def test_boxes() -> None:
+    boxes = [(3, 4), (4, 3), (0, 2), (2, 0), (5, 1)]
+    assert [
+        partitions_(box, n) for box in boxes for n in range(10)
+    ] == [
+        [
+            p
+            for p in partitions(n)
+            if partitionHeight(p) <= height and partitionWidth(p) <= width
+        ]
+        for height, width in boxes
+        for n in range(10)
+    ]
+    assert [countPartitions_((3, 4), n) for n in range(14)] == [
+        len(partitions_((3, 4), n)) for n in range(14)
+    ]
+    assert [len(allPartitions_(box)) for box in boxes] == [
+        countAllPartitions_(box) for box in boxes
+    ]
+
+
+def test_kinds_of_partitions() -> None:
+    assert [partitionsWithKParts(k, n) for n in range(9) for k in range(10)] == [
+        [p for p in partitions(n) if numberOfParts(p) == k]
+        for n in range(9)
+        for k in range(10)
+    ]
+    assert [countPartitionsWithKParts(k, n) for n in range(9) for k in range(10)] == [
+        len(partitionsWithKParts(k, n)) for n in range(9) for k in range(10)
+    ]
+    assert partitionsWithOddParts(9) == [
+        p for p in partitions(9) if all(x % 2 for x in p.parts)
+    ]
+    assert partitionsWithDistinctParts(9) == [
+        p for p in partitions(9) if len(set(p.parts)) == len(p.parts)
+    ]
+
+
+def test_parts_of_a_partition() -> None:
+    p = Partition((5, 4, 1))
+    assert (dualPartition(p), diffSequence(p), heightWidth(p), weight(p)) == (
+        Partition((3, 2, 2, 2, 1)), (1, 3, 1), (5, 3), 10
+    )
+    assert all(dual(dual(q)) == q and weight(dual(q)) == weight(q) for q in small)
+    assert all(
+        sorted((j, i) for i, j in elements(q)) == elements(dual(q)) for q in small
+    )
+    assert all(
+        fromExponentialForm(toExponentialForm(q)) == q
+        and fromExponentVector(toExponentVector(q)) == q
+        for q in small
+    )
+    assert toExponentialForm(Partition((3, 3, 1))) == [(1, 1), (3, 2)]
+    assert toExponentVector(Partition((3, 3, 1))) == [1, 0, 2]
+    assert dropTailingZeros([0, 1, 0, 0]) == [0, 1] and dropTailingZeros([0]) == []
+    assert unionOfPartitions(p, Partition((4, 2))) == Partition((5, 4, 4, 2, 1))
+    assert sumOfPartitions(p, Partition((4, 2))) == Partition((9, 6, 1))
+    assert mkPartition([1, 0, 3]) == Partition((3, 1)) == toPartition([3, 1])
+    assert (
+        isEmpty(emptyPartition) and not isEmpty(p) and height(p) == 5 and width(p) == 3
+    )
+    assert raised(() => toPartition([1, 3])) and raised(() => toPartition([1, 0]))
+    assert fromPartition(p) == (5, 4, 1)
+
+
+def test_orders_of_partitions() -> None:
+    def naive(p, q) = all(
+        sum(p.parts[:i]) >= sum(q.parts[:i]) for i in range(1, len(q.parts) + 1)
+    )
+
+    assert all(dominates(p, q) == naive(p, q) for p in small for q in small)
+    assert all(
+        dominatedPartitions(p) == [q for q in partitions(weight(p)) if naive(p, q)]
+        and dominatingPartitions(p) == [q for q in partitions(weight(p)) if naive(q, p)]
+        for p in small
+    )
+    p, q = Partition((3, 3)), Partition((4, 1, 1))
+    assert dominanceCompare(p, q) == nothing and dominanceCompare(p, p) == Just(EQ())
+    assert [conj.fromConjLex for conj in sorted(map(ConjLex, partitions(4)))] == sorted(
+        partitions(4), key=(r => dual(r).parts), reverse=True
+    )
+    assert conjugateLexicographicCompare(p, p) == EQ()
+
+
+def test_partitions_inside_others() -> None:
+    def naive(p, q) = {*elements(p)} <= {*elements(q)}
+    assert all(isSubPartitionOf(p, q) == naive(p, q) for p in small for q in small)
+    assert all(isSuperPartitionOf(q, p) == naive(p, q) for p in small for q in small)
+    assert all(
+        subPartitions(n, p) == [q for q in partitions(n) if naive(q, p)]
+        for p in small
+        for n in range(9)
+    )
+    assert all(sorted(allSubPartitions(p)) == [
+        q for q in sorted(small) if naive(q, p)
+    ] for p in small)
+    assert all(
+        superPartitions(n, p) == [q for q in partitions(n) if naive(p, q)]
+        for p in allPartitions(5)
+        for n in range(9)
+    )
+
+
+def test_pieri_rules() -> None:
+    def strip(p, q) = all(
+        x >= y >= z for (x, z), y in zip(
+            windowsof(2, (*p.parts, 0)), (*q.parts, *(0,) * len(p.parts))
+        )
+    ) and isSubPartitionOf(q, p)
+
+    cases = [(p, n) for p in allPartitions(5) for n in range(5)]
+    assert all(
+        sorted(pieriRule(p, n)) == [q for q in partitions(weight(p) + n) if strip(q, p)]
+        for p, n in cases
+    )
+    assert all(
+        sorted(dualPieriRule(p, n)) == sorted(map(dual, pieriRule(dual(p), n)))
+        for p, n in cases
+    )
+    assert pieriRule(emptyPartition, -1) == []
+
+
+def test_random_partitions() -> None:
+    found, _ = randomPartitions(2000, 5, mkStdGen(3))
+    counts = [found.count(p) for p in partitions(5)]
+    assert sum(counts) == 2000 and min(counts) > 220
+    assert weight(randomPartition(60, mkStdGen(1))[0]) == 60
+
+
+def test_ferrers_diagrams() -> None:
+    p = Partition((5, 4, 1))
+    assert drawn(p) == "@@@@@\n@@@@ \n@    "
+    assert drawn(asciiFerrersDiagram_(FrenchNotation(), "#", p)) == "#    \n#### \n#####"
+    assert drawn(asciiFerrersDiagram_(EnglishNotationCCW(), "@", p)) == (
+        "@  \n@@ \n@@ \n@@ \n@@@"
+    )
+
+
+def test_set_partitions() -> None:
+    assert [p.sets for p in setPartitions(3)] == [
+        ((1,), (2,), (3,)), ((1,), (2, 3)), ((1, 2), (3,)), ((1, 3), (2,)), ((1, 2, 3),)
+    ]
+    assert [len(set(setPartitions(n))) for n in range(8)] == [
+        countSetPartitions(n) for n in range(8)
+    ]
+    assert all(
+        sorted(setPartitionsWithKParts(k, 6)) == sorted(
+            p for p in setPartitions(6) if numberOfParts(p) == k
+        )
+        and len(setPartitionsWithKParts(k, 6)) == countSetPartitionsWithKParts(k, 6)
+        for k in range(8)
+    )
+    p = toSetPartition([[3, 1], [2], [5, 4]])
+    assert fromSetPartition(p) == ((1, 3), (2,), (4, 5)) == toSetPartition(p.sets).sets
+    assert setPartitionShape(p) == Partition((2, 2, 1))
+    assert raised(() => toSetPartition([[1], [3]])) and raised(
+        () => toSetPartition([[1], []])
+    )
+
+
+def test_vector_and_multiset_partitions() -> None:
+    assert vectorPartitions([1, 2]) == [
+        [(1, 2)], [(1, 1), (0, 1)], [(1, 0), (0, 2)], [(1, 0), (0, 1), (0, 1)]
+    ]
+    assert [len(vectorPartitions([n])) for n in range(8)] == [
+        countPartitions(n) for n in range(8)
+    ]
+    assert len(vectorPartitions([1] * 5)) == countSetPartitions(5)
+    assert partitionMultiset("abb") == [
+        [["a", "b", "b"]],
+        [["a", "b"], ["b"]],
+        [["a"], ["b", "b"]],
+        [["a"], ["b"], ["b"]],
+    ]
+
+
+def test_non_crossing_partitions() -> None:
+    def crosses(sets) = any(
+        a < b < c < d
+        for s, t in itertools.permutations(sets, 2)
+        for a, c in itertools.combinations(sorted(s), 2)
+        for b, d in itertools.combinations(sorted(t), 2)
+    )
+
+    assert all(
+        {p for p in map(setPartitionToNonCrossing, setPartitions(n)) if p != nothing}
+        == set(map(Just, nonCrossingPartitions(n)))
+        and len(nonCrossingPartitions(n)) == countNonCrossingPartitions(n)
+        for n in range(7)
+    )
+    assert all(
+        (setPartitionToNonCrossing(p) == nothing) == crosses(p.sets)
+        for p in setPartitions(6)
+    )
+    assert all(
+        sorted(nonCrossingPartitionsWithKParts(k, 6)) == sorted(
+            p for p in nonCrossingPartitions(6) if numberOfParts(p) == k
+        ) and countNonCrossingPartitionsWithKParts(k, 6) == len(
+            nonCrossingPartitionsWithKParts(k, 6)
+        )
+        for k in range(8)
+    )
+    p = toNonCrossing([[1, 4, 2], [3], [5]])
+    assert fromNonCrossing(p) == ((3,), (4, 2, 1), (5,))
+    assert dyckPathToNonCrossingPartition(nonCrossingPartitionToDyckPath(p)) == p
+    assert raised(() => toNonCrossing([[1, 3], [2, 4]])) and raised(
+        () => toNonCrossing([[2]])
+    )
+    assert raised(() => dyckPathToNonCrossingPartition((UpStep(),)))
+    q, _ = randomNonCrossingPartition(20, mkStdGen(5))
+    assert toNonCrossing(q.sets) == q
+
+
+def test_plane_partitions() -> None:
+    assert [len(set(planePartitions(n))) for n in range(9)] == [
+        1,
+        1,
+        3,
+        6,
+        13,
+        24,
+        48,
+        86,
+        160,
+    ]
+    assert all(
+        weight(p) == 6 and isValidPlanePart(p.rows) and stackLayers(
+            planePartLayers(p)
+        ) == p
+        for p in planePartitions(6)
+    )
+    p = toPlanePart([[5, 4, 3, 3, 1], [4, 4, 2, 1], [3, 2], [2, 1], [1], [1], [0]])
+    assert (
+        planePartShape(p) == Partition((5, 4, 2, 2, 1, 1)) and planePartZHeight(p) == 5
+    )
+    assert planePartWeight(p) == 37 and fromPlanePart(p)[2] == (3, 2)
+    assert planePartLayers(p)[-1] == Partition((1,))
+    assert singleLayer(Partition((2, 1))) == PlanePart(((1, 1), (1,)))
+    assert isEmpty(PlanePart(())) and planePartLayers(PlanePart(())) == []
+    assert not isValidPlanePart([[1, 2]]) and not isValidPlanePart([[1], [2]])
+    assert not isValidPlanePart([[1], [1, 1]])
+    assert raised(() => stackLayers([Partition((1,)), Partition((2,))]))
+
+
+# Skew partitions and ribbons:
+
+
+skews: SkewPartition[] = [
+    skew for p in allPartitions(6) for skew in allSkewPartitionsWithOuterShape(p)
+]
+
+
+def test_skew_partitions() -> None:
+    skew = mkSkewPartition((Partition((9, 7, 3, 2, 2, 1)), Partition((5, 3, 2, 1))))
+    assert (
+        skew.rows == ((5, 4), (3, 4), (2, 1), (1, 1), (0, 2), (0, 1))
+        and weight(skew) == 13
+    )
+    assert all(
+        mkSkewPartition(fromSkewPartition(s)) == s and dual(dual(s)) == s for s in skews
+    )
+    assert all(
+        {(j, i) for i, j in skewPartitionElements(s)} == {
+            *skewPartitionElements(dual(s))
+        }
+        for s in skews
+    )
+    assert outerPartition(skew).parts[0] == 9 and innerPartition(skew).parts[0] == 5
+    assert safeSkewPartition((Partition((1,)), Partition((2,)))) == nothing
+    assert raised(() => mkSkewPartition((Partition((1,)), Partition((2,)))))
+    assert all(
+        skewPartitionsWithOuterShape(p, n) == [
+            mkSkewPartition((p, q))
+            for q in partitions(weight(p) - n)
+            if isSubPartitionOf(q, p)
+        ]
+        for p in allPartitions(5)
+        for n in range(weight(p) + 1)
+    )
+    assert all(
+        innerPartition(s) == p and weight(s) == n
+        for p in allPartitions(4)
+        for n in range(4)
+        for s in skewPartitionsWithInnerShape(p, n)
+    )
+    assert normalizeSkewPartition(SkewPartition(((3, 0), (3, 1), (1, 2)))) == SkewPartition(
+        ((2, 1), (0, 2))
+    )
+    other = mkSkewPartition((Partition((4, 3)), Partition((2, 1))))
+    assert drawn(other) == "..@@\n.@@ "
+    assert (
+        drawn(asciiSkewFerrersDiagram_(("#", " "), FrenchNotation(), other))
+        == " ## \n  ##"
+    )
+    assert drawn(asciiSkewFerrersDiagram_(("@", "."), EnglishNotationCCW(), other)) == (
+        "@ \n@@\n.@\n.."
+    )
+
+
+def test_corners() -> None:
+    def without(p, box) = tuple(
+        n - (i == box[0] and n == box[1]) for i, n in enumerate(p.parts, start=1)
+    ) |> dropTailingZeros
+
+    assert all(
+        {
+            isPartition(without(p, (i, p.parts[i - 1]))) and i
+            for i in range(1, len(p.parts) + 1)
+        }
+        - {False} == {i for i, _ in outerCornerBoxes(p)}
+        for p in small
+    )
+    p = Partition((5, 3, 3, 1))
+    assert outerCorners(p) == [(1, 5), (3, 3), (4, 1)]
+    assert innerCornerBoxes(p) == [(1, 3), (3, 1)]
+    assert extendedInnerCorners(p) == [(0, 5), (1, 3), (3, 1), (4, 0)]
+    assert extendedCornerSequence(p) == [
+        (0, 5), (1, 5), (1, 3), (3, 3), (3, 1), (4, 1), (4, 0)
+    ]
+    assert cornerBoxSequence(p) == [(1, 5), (1, 3), (3, 3), (3, 1), (4, 1)]
+    assert extendedCornerSequence(emptyPartition) == [(0, 0)]
+
+
+def test_ribbons() -> None:
+    def connected(boxes) =
+        reached = reduce(
+            (seen, _) => seen | {
+                (i + a, j + b)
+                for i, j in seen
+                for a, b in ((0, 1), (1, 0), (0, -1), (-1, 0))
+            } & boxes,
+            boxes,
+            {min(boxes)},
+        )
+        reached == boxes
+
+    def naive(skew) =
+        boxes = {*skewPartitionElements(skew)}
+        bool(boxes) and connected(boxes) and not any(
+            {(i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)} <= boxes for i, j in boxes
+        )
+
+    assert all(isRibbon(s) == naive(s) for s in skews)
+    assert all(
+        sorted(ribbon.rbShape for ribbon in innerRibbons(p)) == sorted(
+            filter(naive, allSkewPartitionsWithOuterShape(p))
+        )
+        for p in allPartitions(7)
+    )
+    assert all(
+        sorted(ribbon.rbShape for ribbon in outerRibbonsOfLength(p, n)) == sorted(
+            filter(naive, skewPartitionsWithInnerShape(p, n))
+        )
+        for p in allPartitions(5)
+        for n in range(6)
+    )
+    assert toRibbon(mkSkewPartition((Partition((4, 3, 1)), Partition((2,))))) == Just(
+        Ribbon(SkewPartition(((2, 2), (0, 3), (0, 1))), 6, 2, 3)
+    )
+    assert toRibbon(mkSkewPartition((Partition((2, 2)), emptyPartition))) == nothing
+    assert set(listHooks(4)) == {
+        p for p in partitions(4) if isRibbon(mkSkewPartition((p, emptyPartition)))
+    }
+
+
+# Permutations:
+
+
+perms: Permutation[] = [p for n in range(6) for p in permutations(n)]
+g = mkStdGen(12345)
+big: Permutation[] = [randomPermutation(n, mkStdGen(n))[0] for n in range(1, 100, 7)]
+pairs: (Permutation; Permutation)[] = [
+    (p, randomPermutation(permutationSize(p), mkStdGen(i))[0]) for i, p in enumerate(big)
+]
+
+
+def test_permutations() -> None:
+    assert [p.images for p in permutations(3)] == [
+        (1, 2, 3), (1, 3, 2), (2, 1, 3), (2, 3, 1), (3, 1, 2), (3, 2, 1)
+    ]
+    assert len(perms) == sum(countPermutations(n) for n in range(6))
+    p = toPermutation([2, 3, 1])
+    assert (
+        show(p) == "toPermutation [2,3,1]"
+        and show(Just(p)) == "Just (toPermutation [2,3,1])"
+    )
+    assert (p(1), lookupPermutation(p, 3), width(p), numberOfCycles(p)) == (2, 1, 3, 1)
+    assert raised(() => p(0)) and raised(() => toPermutation([1, 3]))
+    assert maybePermutation([1, 1]) == nothing and maybePermutation([1]) == Just(
+        Permutation((1,))
+    )
+    assert not isPermutation([0, 1]) and isPermutation(fromPermutation(p))
+    assert isIdentityPermutation(identityPermutation(4)) and isReversePermutation(
+        reversePermutation(4)
+    )
+    assert permuteList(cycleLeft(5), "abcde") == "bcdea"
+    assert permuteList(cycleRight(5), "abcde") == "eabcd"
+    assert cycleLeft(0) == identityPermutation(0) == cycleRight(0)
+    assert transposition(4, (2, 4)) == Permutation((1, 4, 3, 2))
+    assert (
+        transpositions(3, [(1, 2), (2, 3)])
+        == transposition(3, (1, 2)) * transposition(3, (2, 3))
+    )
+    assert raised(() => transposition(3, (0, 1)))
+    assert raised(() => p * identityPermutation(2)) and raised(
+        () => productOfPermutations([])
+    )
+
+
+def test_laws_of_permutations() -> None:
+    assert all(
+        permuteList(q, permuteList(p, xs)) == permuteList(p * q, xs)
+        and permuteListLeft(q, permuteListLeft(p, xs)) == permuteListLeft(q * p, xs)
+        and permuteListLeft(p, permuteListRight(p, xs)) == xs
+        and (p * q)(1) == p(q(1))
+        and inversePermutation(q) * inversePermutation(p) == inversePermutation(p * q)
+        and signValueOfPermutation(p) * signValueOfPermutation(
+            q
+        ) == signValueOfPermutation(p * q)
+        and productOfPermutations([p, q, p]) == p * q * p
+        for p, q in pairs
+        for xs in (list(range(100, 100 + permutationSize(p))),)
+    )
+    assert all(
+        permuteList(concatPermutations(p, q), xs + ys) == permuteList(
+            p, xs
+        ) + permuteList(q, ys)
+        for p, q in windowsof(2, big)
+        for xs, ys in (
+            (list(range(permutationSize(p))), list(range(permutationSize(q)))),
+        )
+    )
+    assert raised(() => permuteList(cycleLeft(3), "ab"))
+
+
+def test_cycles() -> None:
+    images = [
+        12, 15, 5, 6, 2, 7, 17, 9, 20, 3, 11, 18, 22, 21, 8, 10, 4, 19, 14, 16, 23, 1, 13
+    ]
+    cycles = DisjointCycles(
+        (
+            (1, 12, 18, 19, 14, 21, 23, 13, 22),
+            (2, 15, 8, 9, 20, 16, 10, 3, 5),
+            (4, 6, 7, 17),
+        )
+    )
+    assert permutationToDisjointCycles(toPermutation(images)) == cycles
+    assert disjointCyclesToPermutation(23, cycles).images == tuple(images)
+    assert numberOfCycles(cycles) == 3 == len(fromDisjointCycles(cycles))
+    assert all(
+        disjointCyclesToPermutation(
+            permutationSize(p), permutationToDisjointCycles(p)
+        ) == p
+        for p in (*perms, *big)
+    )
+    assert [p.images for p in permutations(3) if isCyclicPermutation(p)] == [
+        (2, 3, 1),
+        (3, 1, 2),
+    ]
+    assert all(isCyclicPermutation(randomCyclicPermutation(n, g)[0]) for n in range(40))
+
+
+def test_inversions_and_sorting() -> None:
+    assert all(
+        len(inversions(p)) == numberOfInversions(p) == len(bubbleSort(p))
+        == numberOfInversions(inversePermutation(p))
+        and signOfPermutation(p) == paritySign(numberOfInversions(p))
+        and isEvenPermutation(p) == (not isOddPermutation(p))
+        and adjacentTranspositions(permutationSize(p), bubbleSort(p)) == p
+        and transpositions(permutationSize(p), bubbleSort2(p)) == p
+        for p in (*perms, *big)
+    )
+    xs = [3, 1, 4, 1, 5, 9, 2, 6]
+    assert permuteList(sortingPermutationAsc(xs), xs) == sorted(xs)
+    assert permuteList(sortingPermutationDesc(xs), xs) == sorted(xs, reverse=True)
+    assert sortingPermutationDesc([1, 1, 1]) == identityPermutation(3)
+
+
+def test_multiset_permutations() -> None:
+    assert permuteMultiset("aba") == [("a", "a", "b"), ("a", "b", "a"), ("b", "a", "a")]
+    assert [len(permuteMultiset(xs)) for xs in ("", "aabbc", "aaaa")] == [
+        countPermuteMultiset(xs) for xs in ("", "aabbc", "aaaa")
+    ] == [1, 30, 1]
+
+
+def test_random_permutations() -> None:
+    found = [randomPermutation(3, mkStdGen(i))[0] for i in range(3000)]
+    assert (
+        min(collectby(ident, found, reduce_func=(+), value_func=const(1)).values()) > 420
+    )
+
+
+def test_pictures_of_permutations() -> None:
+    p = toPermutation([2, 4, 1, 3, 10, 5, 6, 7, 8, 9])
+    assert drawn(p) == "( 1 2 3 4  5 6 7 8 9 10 )\n( 2 4 1 3 10 5 6 7 8  9 )"
+    assert (
+        drawn(inverseTwoLineNotation(toPermutation([2, 3, 1]))) == "( 3 1 2 )\n( 1 2 3 )"
+    )
+    assert drawn(permutationToDisjointCycles(toPermutation([2, 1, 3, 5, 4]))) == (
+        "( 1 2 ) ( 4 5 )\n( 2 1 ) ( 5 4 )"
+    )
+
+
+# Trees and paths:
+
+
+def test_nested_parentheses() -> None:
+    assert list(map(parenthesesToString, nestedParentheses(3))) == [
+        "()()()", "()(())", "(())()", "(()())", "((()))"
+    ]
+    assert all(
+        [nthNestedParentheses(n, i) for i in range(1, countNestedParentheses(n) + 1)]
+        == nestedParentheses(n)
+        and len(nestedParentheses(n)) == countNestedParentheses(n)
+        for n in range(8)
+    )
+    assert raised(() => nthNestedParentheses(3, 6)) and raised(
+        () => nthNestedParentheses(3, 0)
+    )
+    assert raised(() => stringToParentheses("a")) and raised(
+        () => nestedParenthesesToForestUnsafe(stringToParentheses(")("))
+    )
+    assert nestedParenthesesToForest(stringToParentheses("(")) == nothing
+    parens = stringToParentheses("(()())()")
+    forest = [Node((), [Node((), []), Node((), [])]), Node((), [])]
+    assert nestedParenthesesToForestUnsafe(parens) == forest
+    assert forestToNestedParentheses(forest) == parens
+    assert all(
+        binaryTreeToNestedParentheses(nestedParenthesesToBinaryTreeUnsafe(p)) == p
+        and forestToNestedParentheses(
+            binaryTreeToForest(nestedParenthesesToBinaryTreeUnsafe(p))
+        ) == p
+        for p in nestedParentheses(6)
+    )
+    assert nestedParenthesesToBinaryTree(parens) == Just(forestToBinaryTree(forest))
+    random_, _ = randomNestedParentheses(50, g)
+    assert isDyckPath(nestedParensToDyckPath(random_)) and len(random_) == 100
+
+
+def test_binary_trees() -> None:
+    assert [len(set(binaryTrees(n))) for n in range(8)] == [
+        countBinaryTrees(n) for n in range(8)
+    ]
+    tree: BinTree[str] = Branch(Branch(Leaf("a"), Leaf("b")), Leaf("c"))
+    assert numberOfNodes(tree) == 2 and numberOfLeaves(tree) == 3
+    assert list(toList(enumerateLeaves(tree))) == [("a", 0), ("b", 1), ("c", 2)]
+    assert enumerateLeaves1_(tree)[0] == 3
+    assert enumerateLeaves_(tree) == Branch(Branch(Leaf(0), Leaf(1)), Leaf(2))
+
+    def doubled(x: str) -> BinTree[str] = (
+        Branch(Leaf(x), Leaf(x)) if x == "a" else Leaf(x)
+    )
+
+    assert graft(tree.__fmap__(doubled)) == tree.__bind__(doubled) == Branch(
+        Branch(Branch(Leaf("a"), Leaf("a")), Leaf("b")), Leaf("c")
+    )
+    assert toRoseTree(tree).subForest[1] == Node(Just("c"), [])
+    labelled: BinTree_[str, int] = Branch_(Leaf_("a"), 7, Leaf_("b"))
+    assert toRoseTree_(labelled).rootLabel == Left(7)
+    assert toRoseTree_(labelled).subForest == [
+        Node(Right("a"), []),
+        Node(Right("b"), []),
+    ]
+    assert forgetNodeDecorations(labelled) == Branch(Leaf("a"), Leaf("b"))
+    assert numberOfNodes(labelled) == 1 and numberOfLeaves(labelled) == 2
+    assert numberOfNodes(randomBinaryTree(30, g)[0]) == 30
+
+
+def test_pictures_of_binary_trees() -> None:
+    # (every line continues a branch, and the bottom of each is where its children start)
+    assert drawn(Branch(leaf, leaf)) == "/\\"
+    assert drawn(Branch(Branch(leaf, leaf), leaf)).split("\n") |> map$(.rstrip()) |> list == [
+        " /\\", "/\\"
+    ]
+    assert all(
+        drawn(tree).count("/") == drawn(tree).count("\\") >= 5 for tree in binaryTrees(5)
+    )
+
+
+def test_nary_trees() -> None:
+    assert [len(regularNaryTrees(3, n)) for n in range(6)] == [
+        countTernaryTrees(n) for n in range(6)
+    ]
+    assert len(ternaryTrees(4)) == countRegularNaryTrees(3, 4) == 55
+    assert [len(semiRegularTrees([1, 2], n)) for n in range(6)] == [1, 2, 6, 22, 90, 394]
+    assert all(
+        countTreeNodes(tree) == 3 and set(labelNChildrenTree_(tree) |> toList) <= {
+            0,
+            2,
+            3,
+        }
+        for tree in semiRegularTrees([2, 3], 3)
+    )
+    assert raised(() => semiRegularTrees([0], 2))
+    # (those with n leaves at height 2 are the partitions of n, by how the leaves are together)
+    assert [len(derivTrees([2] * n)) for n in range(1, 8)] == [
+        countPartitions(n) for n in range(1, 8)
+    ]
+    assert derivTrees([1, 2]) == [Node((), [Node((), []), Node((), [Node((), [])])])]
+    assert derivTrees([0, 1]) == [] == derivTrees([])
+
+
+def test_parts_of_trees() -> None:
+    tree = Node(
+        1, [Node(2, [Node(3, []), Node(4, [])]), Node(5, []), Node(6, [Node(7, [])])]
+    )
+    assert numberOfNodes(tree) == 3 and numberOfLeaves(tree) == 4
+    assert classifyTreeNode(tree) == Right(1) and classifyTreeNode(Node(1, [])) == Left(
+        1
+    )
+    assert isTreeLeaf(tree) == nothing and isTreeNode(tree) == Just(1)
+    assert isTreeLeaf(Node(1, [])) == Just(1) and isTreeNode(Node(1, [])) == nothing
+    assert treeNodeNumberOfChildren(tree) == 3 and countTreeLabelsWith((.>2), tree) == 5
+    assert (leftSpine(tree), rightSpine(tree)) == (([1, 2], 3), ([1, 6], 7))
+    assert (leftSpine_(tree), rightSpine_(tree)) == ([1, 2], [1, 6])
+    assert (leftSpineLength(tree), rightSpineLength(Node(1, []))) == (2, 0)
+    assert toList(labelDepthTree_(tree)) == [0, 1, 2, 2, 1, 1, 2]
+    assert toList(labelNChildrenTree_(tree)) == [3, 2, 0, 0, 0, 1, 0]
+    assert toList(addUniqueLabelsTree_(tree)) == [1, 2, 3, 4, 5, 6, 7]
+    two = [tree, tree]
+    assert addUniqueLabelsForest(two)[1].rootLabel == (1, 8)
+    assert addUniqueLabelsForest_(two)[1].rootLabel == 8
+    assert labelDepthForest(two)[1] == labelDepthTree(tree)
+    assert labelDepthForest_(two)[1] == labelDepthTree_(tree)
+    assert labelNChildrenForest(two)[1] == labelNChildrenTree(tree)
+    assert labelNChildrenForest_(two)[1] == labelNChildrenTree_(tree)
+    assert addUniqueLabelsTree(tree) == addUniqueLabelsForest([tree])[0]
+
+
+def test_pictures_of_trees() -> None:
+    tree = Node(1, [Node(22, [Node(3, [])]), Node(4, []), Node(5, [])])
+    assert drawn(tree).split("\n") |> map$(.rstrip()) |> list == [
+        "@-@--*", "|", "+--*", "|", "\\--*"
+    ]
+    assert drawn(asciiTreeVertical(tree)).split("\n") |> map$(.rstrip()) |> list == [
+        "-(1)--(22)--- 3", " |", " +----- 4", " |", " \\----- 5"
+    ]
+    assert drawn(asciiTreeVerticalLeavesOnly(tree)).split("\n")[0] == "@-@-- 3"
+
+
+paths: LatticePath[] = dyckPaths(6)
+
+
+def test_dyck_paths() -> None:
+    assert sorted(paths) == paths[::-1] and len(paths) == countDyckPaths(6)
+    assert all(isDyckPath(p) and dyckPaths(6)[0].count(UpStep()) == 6 for p in paths)
+    assert all(nestedParensToDyckPath(dyckPathToNestedParens(p)) == p for p in paths)
+    assert all(
+        sorted(boundedDyckPaths(h, 6)) == sorted(p for p in paths if pathHeight(p) <= h)
+        and sorted(touchingDyckPaths(h, 6)) == sorted(
+            p for p in paths if pathNumberOfZeroTouches(p) == h
+        )
+        and countTouchingDyckPaths(h, 6) == len(touchingDyckPaths(h, 6))
+        and sorted(peakingDyckPaths(h, 6)) == sorted(
+            p for p in paths if pathNumberOfPeaks(p) == h
+        )
+        and countPeakingDyckPaths(h, 6) == len(peakingDyckPaths(h, 6))
+        for h in range(8)
+    )
+    assert (
+        [f(0, 0) for f in (boundedDyckPaths, touchingDyckPaths, peakingDyckPaths)]
+        == [[()]] * 3
+    )
+    assert isDyckPath(randomDyckPath(40, g)[0])
+
+
+def test_lattice_paths() -> None:
+    def naive(x, y) = [
+        p for p in cartesian_product((UpStep(), DownStep()), repeat=x)
+        if isValidPath(p) and pathEndpoint(p) == (x, y)
+    ]
+
+    assert all(
+        sorted(latticePaths((x, y))) == sorted(naive(x, y))
+        and countLatticePaths((x, y)) == len(naive(x, y))
+        for x in range(9)
+        for y in range(-1, 10)
+    )
+    path = (UpStep(), UpStep(), DownStep(), UpStep(), DownStep(), DownStep())
+    assert drawn(asciiPath(path)) == " /\\/\\ \n/    \\"
+    assert pathCoordinates(path) == [(1, 1), (2, 2), (3, 1), (4, 2), (5, 1), (6, 0)]
+    assert pathNumberOfUpDownSteps(path) == (3, 3) and pathNumberOfTouches_(2, path) == 2
+    assert not isValidPath((DownStep(), UpStep())) and not isDyckPath((UpStep(),))
+
+
+# Tableaux:
+
+
+def test_tableaux() -> None:
+    p = Partition((5, 4, 1))
+    assert hookLengths(p) == [[7, 5, 4, 3, 1], [5, 3, 2, 1], [1]] and hooks(p)[0][0] == (
+        5,
+        3,
+    )
+    assert standardYoungTableaux(Partition((2, 1))) == [[[1, 3], [2]], [[1, 2], [3]]]
+    assert all(
+        len(found) == countStandardYoungTableaux(q) and all(
+            map(isStandardTableau, found)
+        )
+        and len(set(map(str, found))) == len(found)
+        for q in small
+        for found in (standardYoungTableaux(q),)
+    )
+    assert all(
+        len(found) == countSemiStandardYoungTableaux(n, q)
+        and all(map(isSemiStandardTableau, found))
+        for q in allPartitions(5)
+        for n in range(4)
+        for found in (semiStandardYoungTableaux(n, q),)
+    )
+    # (as many pairs of standard tableaux of the same shape as permutations)
+    assert (
+        sum(countStandardYoungTableaux(q) ** 2 for q in partitions(9))
+        == math.factorial(9)
+    )
+    t = [[1, 1, 2], [3, 4], [10]]
+    assert tableauShape(t) == Partition((3, 2, 1)) and tableauWeight(t) == 6
+    assert dualTableau(t) == [[1, 3, 10], [1, 4], [2]] and tableauContent(t) == [
+        1,
+        1,
+        2,
+        3,
+        4,
+        10,
+    ]
+    assert rowWord(t) == [10, 3, 4, 1, 1, 2] and columnWord(t) == [2, 1, 4, 1, 3, 10]
+    assert rowWordToTableau(rowWord(t)) == t and columnWordToTableau(columnWord(t)) == t
+    assert drawn(asciiTableau(t)) == " 1 1 2\n 3 4  \n10    "
+    assert isLatticeWord([1, 1, 2, 1, 3, 2]) and not isLatticeWord([1, 2, 2])
+    assert not isLatticeWord([2]) and not isStandardTableau([[2, 1]])
+
+
+def test_skew_tableaux() -> None:
+    rng = pyrandom.Random(5)
+    ts = [
+        fillSkewPartitionWithRowWord(
+            s, [rng.randrange(1, 1000) for _ in range(weight(s))]
+        )
+        for s in skews
+    ]
+    assert all(
+        dual(dual(t)) == t
+        and shape(t) == s
+        and weight(t) == weight(s)
+        and shape(dual(t)) == dual(s)
+        and fillSkewPartitionWithRowWord(s, skewTableauRowWord(t)) == t
+        and fillSkewPartitionWithColumnWord(s, skewTableauColumnWord(t)) == t
+        for s, t in zip(skews, ts)
+    )
+    assert raised(() => fillSkewPartitionWithRowWord(skews[-1], []))
+    straight = mkSkewPartition((Partition((2, 1)), emptyPartition))
+    assert [
+        [list(row) for _, row in t.rows] for t in semiStandardSkewTableaux(3, straight)
+    ] == semiStandardYoungTableaux(3, Partition((2, 1)))
+    skew = mkSkewPartition((Partition((3, 2)), Partition((1,))))
+    found = semiStandardSkewTableaux(4, skew)
+    assert all(map(isSemiStandardSkewTableau, found)) and len(set(found)) == len(found)
+    assert len(found) == sum(
+        isSemiStandardSkewTableau(fillSkewPartitionWithRowWord(skew, xs))
+        for xs in cartesian_product(range(1, 5), repeat=4)
+    )
+    # (as many as there are fillings of a 2x2 square's halves that are off by one)
+    assert sum(map(isStandardSkewTableau, found)) == 5
+    t = SkewTableau(((1, (1, 1)), (0, (10, 2))))
+    assert drawn(t) == " . 1 1\n10 2  "
+    assert drawn(asciiSkewTableau_("x", FrenchNotation(), t)) == "10 2  \n x 1 1"
+    assert skewTableauRowContent(SkewTableau(((1, (1, 1)), (0, (1, 2))))) == Just(
+        Partition((3, 1))
+    )
+    assert skewTableauRowContent(t) == nothing
+    assert t.__fmap__((.+1)).rows[1] == (0, (11, 3))
+
+
+def test_kostka_numbers() -> None:
+    def naive(p, q) = sum(
+        sorted(tableauContent(t)) == [
+            i for i, n in enumerate(q.parts, start=1) for _ in range(n)
+        ]
+        for t in semiStandardYoungTableaux(len(q.parts), p)
+    )
+
+    table = {
+        (p, q): naive(p, q)
+        for n in range(6)
+        for p in partitions(n)
+        for q in partitions(n)
+    }
+    assert all(kostkaNumber(p, q) == n for (p, q), n in table.items())
+    assert all(
+        len(kostkaGelfandTsetlinPatterns(p, q)) == n for (p, q), n in table.items()
+    )
+    assert all(
+        kostkaNumbersWithGivenLambda(p) == {
+            q: table[p, q] for q in partitions(n) if table[p, q]
+        } and kostkaNumbersWithGivenMu(p) == {
+            q: table[q, p] for q in partitions(n) if table[q, p]
+        }
+        for n in range(6)
+        for p in partitions(n)
+    )
+    assert kostkaNumber(Partition((1,)), Partition((2,))) == 0
+    assert kostkaNumber(Partition((6, 4, 2)), Partition((1,) * 12)) == countStandardYoungTableaux(
+        Partition((6, 4, 2))
+    )
+
+
+def test_gelfand_tsetlin_patterns() -> None:
+    p = Partition((3, 2))
+    found = kostkaGelfandTsetlinPatterns(p, Partition((2, 1, 1, 1)))
+    assert [[3], [3, 2], [3, 1, 0], [2, 0, 0, 0]] in found
+    assert all(
+        [row[-1] for row in gt] == [3, 2, 0, 0]
+        and [sum(gt[i + k][i] for i in range(4 - k)) for k in range(4)] == [5, 4, 3, 2]
+        and all(
+            x >= y
+            for row in (*gt, *dualTableau(gt[::-1]))
+            for x, y in windowsof(2, row[:1])
+        )
+        for gt in found
+    )
+    assert found == sorted(found, key=.[::-1])
+    assert len(kostkaGelfandTsetlinPatterns_(p, [1, 2, 0, 1, 1])) == len(found)
+    assert drawn(asciiGT(found[0])).startswith("3")
+    assert kostkaGelfandTsetlinPatterns(p, Partition((3, 1))) == []
+
+
+def test_iterated_pieri_rules() -> None:
+    one = Partition((1,))
+    assert iteratedPieriRule([1] * 6) == {
+        p: countStandardYoungTableaux(p) for p in partitions(6)
+    } == iteratedDualPieriRule([1] * 6)
+    assert iteratedPieriRule_(one, [2]) == dict.fromkeys(pieriRule(one, 2), 1)
+    assert iteratedDualPieriRule_(one, [2]) == dict.fromkeys(dualPieriRule(one, 2), 1)
+    assert iteratedPieriRule2_((one, 5), [1]) == {
+        Partition((2,)): 5,
+        Partition((1, 1)): 5,
+    }
+    assert iteratedDualPieriRule2_((one, 5), []) == {one: 5}
+
+
+def test_littlewood_richardson() -> None:
+    def naive(skew) = collectby(
+        ident,
+        [
+            found
+            for t in semiStandardSkewTableaux(weight(skew), skew)
+            for found in skewTableauRowContent(t) |> toList
+        ],
+        value_func=const(1),
+        reduce_func=(+),
+    )
+
+    chosen = [skew for skew in skews if weight(skew) <= 4]
+    assert all(lrRule(skew) == naive(skew) for skew in chosen)
+    factors = [(p, q) for p in allPartitions(4) for q in allPartitions(4)]
+    assert all(
+        product == lrMult(q, p) and all(
+            lrCoeff(r, (p, q)) == product.get(r, 0)
+            for r in partitions(weight(p) + weight(q))
+        )
+        for p, q in factors
+        for product in (lrMult(p, q),)
+    )
+    p, q = Partition((4, 3, 2, 1)), Partition((3, 2, 1))
+    assert sum(
+        n * countStandardYoungTableaux(r) for r, n in lrMult(p, q).items()
+    ) == math.comb(16, 6) * countStandardYoungTableaux(p) * countStandardYoungTableaux(q)
+    assert all(
+        lrScalar(s, t) == sum(n * lrRule(t).get(r, 0) for r, n in lrRule(s).items())
+        for s in chosen[::7]
+        for t in chosen[::5]
+    )
+    assert lrCoeff_(mkSkewPartition((p, q)), Partition((2, 2))) == 2
+    assert lrCoeff(Partition((2,)), (Partition((1,)), Partition((1, 1)))) == 0
+
+
+# Choosing, and Venn diagrams:
+
+
+def test_sets_and_tuples() -> None:
+    assert choose_(2, 3) == [(1, 2), (1, 3), (2, 3)] and choose(0, "ab") == [()]
+    assert choose1_(1, "abc")[1] == (("b",), ("a", "c"))
+    assert choose2_(1, [(1, "a"), (2, "b")]) == [((1,), ("b",)), ((2,), ("a",))]
+    assert chooseTagged(1, "ab") == [(Right("a"), Left("b")), (Left("a"), Right("b"))]
+    assert combine(2, "ab") == [("a", "a"), ("a", "b"), ("b", "b")] == compose(2, "ab")
+    assert tuplesFromList(2, "ab") == [("a", "a"), ("b", "a"), ("a", "b"), ("b", "b")]
+    assert listTensor([[1, 2], [3]]) == [(1, 3), (2, 3)] and listTensor([]) == [()]
+    assert len(kSublists(3, range(7))) == countKSublists(3, 7)
+    assert sorted(sublists("abc")) == sorted(
+        found for k in range(4) for found in choose(k, "abc")
+    ) and countSublists(3) == 8
+    picked = [randomChoice(2, 4, mkStdGen(i))[0] for i in range(1200)]
+    assert all(picked.count(pair) > 130 for pair in choose_(2, 4))
+    assert raised(() => randomChoice(3, 2, g)) and raised(() => choose_(-1, 2))
+    assert tuples_([1, 2]) == [(i, j) for i in range(2) for j in range(3)]
+    assert tuples1_([1, 2]) == [(1, 1), (1, 2)]
+    assert (countTuples_([1, 2]), countTuples1_([1, 2])) == (6, 2)
+    assert len(tuples(3, 2)) == countTuples(3, 2) == 27
+    assert len(tuples1(3, 2)) == countTuples1(3, 2) == 8 and len(binaryTuples(3)) == 8
+
+
+def test_compositions() -> None:
+    assert compositions(2, 2) == [(0, 2), (1, 1), (2, 0)] and compositions1(2, 3) == [
+        (1, 2),
+        (2, 1),
+    ]
+    assert all(
+        len(compositions(k, n)) == countCompositions(k, n)
+        and len(compositions1(k, n)) == countCompositions1(k, n)
+        for k in range(5)
+        for n in range(6)
+    )
+    assert (
+        compositions_([1, 3], 3) == [(0, 3), (1, 2)]
+        and countCompositions_([1, 3], 3) == 2
+    )
+    assert sum(map(len, allCompositions1(5))) == 16
+    assert [len(found) for found in allCompositions_([1, 2])] == [1, 2, 2, 1]
+    found = [randomComposition(3, 2, mkStdGen(i))[0] for i in range(1200)]
+    assert all(found.count(xs) > 140 for xs in compositions(3, 2))
+    xs, _ = randomComposition1(4, 9, g)
+    assert sum(xs) == 9 and min(xs) >= 1 and raised(() => randomComposition1(3, 2, g))
+
+
+def test_venn_diagrams(capsys: T.Any) -> None:
+    found = enumerateVennDiagrams([2, 1])
+    assert len(found) == 2 and all(
+        vennDiagramSetCardinalities(venn) == [2, 1] for venn in found
+    )
+    assert list(map(isTrivialVennDiagram, found)) == [True, False]
+    unIO(printVennDiagram(found[1]))
+    assert capsys.readouterr().out == "{ B} -> 0\n{A } -> 1\n{AB} -> 1\n"
+    assert (
+        vennDiagramNumberOfZones(found[1]) == 4
+        and vennDiagramNumberOfNonemptyZones(found[1]) == 2
+    )
+    many = enumerateVennDiagrams([3, 2, 2])
+    assert all(vennDiagramSetCardinalities(venn) == [3, 2, 2] for venn in many)
+    assert len({str(venn) for venn in many}) == len(many)
+    assert drawn(unsafeMakeVennDiagram([((True,), 1)]).__fmap__((.+1))) == "{A} -> 2"

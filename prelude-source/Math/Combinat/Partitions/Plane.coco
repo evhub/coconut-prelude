@@ -1,0 +1,157 @@
+"""
+Math.Combinat.Partitions.Plane: partitions in two dimensions: rows of
+positive numbers that don't increase to the right or downwards, like a pile of cubes in a corner.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import error
+from prelude.Math.Combinat.Partitions.Integer import (
+    isSubPartitionOf, mkPartition, Partition, partitions, subPartitions,
+)
+
+
+type Rows = T.Tuple[T.Tuple[int, ...], ...]
+
+
+@deriving(Ord)
+data PlanePart(rows: Rows):
+    """
+    newtype PlanePart = PlanePart [[Int]]
+    """
+    def __isEmpty__(self) -> bool = not self.rows
+    def __weight__(self) -> int = planePartWeight(self)
+
+
+def fromPlanePart(p: PlanePart) -> Rows =
+    """
+    fromPlanePart :: PlanePart -> [[Int]]
+    """
+    p.rows
+
+
+def isValidPlanePart(rows: int$[]$[]) -> bool =
+    """
+    isValidPlanePart :: [[Int]] -> Bool
+    """
+    all(
+        x >= y
+        for table in (found, zip_longest(*found, fillvalue=0))
+        for row in table
+        for x, y in windowsof(2, (*row, 0))
+    ) where:
+        found = [tuple(row) for row in rows]
+
+
+def toPlanePart(rows: int$[]$[]) -> PlanePart =
+    """
+    toPlanePart :: [[Int]] -> PlanePart
+    """
+    PlanePart(tuple(
+        kept for row in found for kept in (tuple(filter((.>0), row)),) if kept
+    )) if isValidPlanePart(found) else error("toPlanePart: not a plane partition") where:
+        found = [tuple(row) for row in rows]
+
+
+def planePartShape(p: PlanePart) -> Partition =
+    """
+    planePartShape :: PlanePart -> Partition
+    -- how long its rows are
+    """
+    (
+        p.rows
+        |> map$(len)
+        |> mkPartition
+    )
+
+
+def planePartZHeight(p: PlanePart) -> int =
+    """
+    planePartZHeight :: PlanePart -> Int
+    -- its greatest number
+    """
+    p.rows[0][0] if p.rows else 0
+
+
+def planePartWeight(p: PlanePart) -> int =
+    """
+    planePartWeight :: PlanePart -> Int
+    """
+    sum(map(sum, p.rows))
+
+
+def singleLayer(p: Partition) -> PlanePart =
+    """
+    singleLayer :: Partition -> PlanePart
+    """
+    PlanePart(tuple((1,) * part for part in p.parts))
+
+
+def stackLayers(layers: Partition$[]) -> PlanePart =
+    """
+    stackLayers :: [Partition] -> PlanePart
+    -- from the bottom one, which all of those above it have to be inside of
+    """
+    _stacked(found) if all(
+        isSubPartitionOf(above, below) for below, above in windowsof(2, found)
+    ) else error("stackLayers: the layers do not form a plane partition") where:
+        found = tuple(layers)
+
+
+def _stacked(layers: T.Tuple[Partition, ...]) -> PlanePart =
+    PlanePart(tuple(
+        # (above each box, there are as many as there are layers with a row that long)
+        tuple(sum(map((>)$(?, column), row)) for column in range(row[0]))
+        for row in zip_longest(*(layer.parts for layer in layers), fillvalue=0)
+    ))
+
+
+def planePartLayers(p: PlanePart) -> T.List[Partition] =
+    """
+    planePartLayers :: PlanePart -> [Partition]
+    """
+    [
+        mkPartition(sum(map((>=)$(?, height), row)) for row in p.rows)
+        for height in range(1, planePartZHeight(p) + 1)
+    ]
+
+
+def planePartitions(n: int) -> T.List[PlanePart] =
+    """
+    planePartitions :: Int -> [PlanePart]
+    """
+    [PlanePart(())] if n == 0 else [
+        _stacked(layers)
+        for size in range(1, n + 1)
+        for bottom in partitions(size)
+        for layers in _layered(n - size, (bottom,))
+    ]
+
+
+def _layered(
+    left: int,
+    layers: T.Tuple[Partition, ...],
+) -> T.List[T.Tuple[Partition, ...]] =
+    """Every way to put layers with this many boxes onto others."""
+    [
+        found
+        for size in range(1, left + 1)
+        for layer in subPartitions(size, layers[-1])
+        for found in _layered(left - size, (*layers, layer))
+    ] if left else [layers]
+
+
+__all__ = [
+    "PlanePart",
+    "fromPlanePart",
+    "isValidPlanePart",
+    "toPlanePart",
+    "planePartShape",
+    "planePartZHeight",
+    "planePartWeight",
+    "singleLayer",
+    "stackLayers",
+    "planePartLayers",
+    "planePartitions",
+]

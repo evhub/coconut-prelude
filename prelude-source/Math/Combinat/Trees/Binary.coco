@@ -1,0 +1,420 @@
+"""
+Math.Combinat.Trees.Binary: binary trees, and sequences of nested
+parentheses, of which there are as many.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.base.deriving import deriving, Foldable, Ord, Read, Traversable
+from prelude.base.types import Either, error, Just, Left, Maybe, nothing, Right, Unit
+from prelude.Data.Traversable import mapAccumL
+from prelude.Data.Tree import Forest, Node
+from prelude.Math.Combinat.ASCII import (
+    ASCII,
+    asciiFromLines,
+    hCatTop,
+    HLeft,
+    vCatWith,
+    VSepEmpty,
+)
+from prelude.Math.Combinat.Classes import numberOfLeaves, numberOfNodes
+from prelude.Math.Combinat.Numbers.Sequences import catalan, catalanTriangle
+from prelude.System.Random import randomR
+
+
+@deriving(Ord, Read, Foldable, Traversable)
+union BinTree[A] from Monadic[A]:
+    """
+    data BinTree a = Branch (BinTree a) (BinTree a) | Leaf a
+    -- a binary tree with values in its leaves, whose bind puts trees in their places
+    """
+    data Branch(left: BinTree[A], right: BinTree[A])
+    data Leaf(decoration: A)
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> BinTree[B]
+            case(Branch(l, r), func) = Branch(l.__fmap__(func), r.__fmap__(func))
+            case(Leaf(x), func) = Leaf(func(x))
+
+        case def __bind__[B]:
+            type(self, func: A -> BinTree[B]) -> BinTree[B]
+            case(Branch(l, r), func) = Branch(l.__bind__(func), r.__bind__(func))
+            case(Leaf(x), func) = func(x)
+
+        @staticmethod
+        def __pure__[B](x: B) -> BinTree[B] = Leaf(x)
+
+        def __numberOfNodes__(self) -> int = match self:
+            case Branch(l, r) = numberOfNodes(l) + numberOfNodes(r) + 1
+            case Leaf(_) = 0
+
+        def __numberOfLeaves__(self) -> int = numberOfNodes(self) + 1
+        def __ascii__(self) -> ASCII = asciiBinaryTree_(self)
+
+
+@deriving(Ord, Read)
+union BinTree_[A, B]:
+    """
+    data BinTree' a b = Branch' (BinTree' a b) b (BinTree' a b) | Leaf' a
+    -- a binary tree with values in its branches too
+    """
+    data Branch_(left: BinTree_[A, B], decoration: B, right: BinTree_[A, B])
+    data Leaf_(decoration: A)
+
+    with:
+        def __numberOfNodes__(self) -> int = (
+            self
+            |> forgetNodeDecorations
+            |> numberOfNodes
+        )
+
+        def __numberOfLeaves__(self) -> int = numberOfNodes(self) + 1
+
+
+# leaf :: BinTree ()
+leaf: BinTree[Unit] = Leaf(())
+
+
+def graft[A](tree: BinTree[BinTree[A]]) -> BinTree[A] =
+    """
+    graft :: BinTree (BinTree a) -> BinTree a
+    """
+    tree.__bind__(ident)
+
+
+case def forgetNodeDecorations[A, B]:
+    """
+    forgetNodeDecorations :: BinTree' a b -> BinTree a
+    """
+    type(tree: BinTree_[A, B]) -> BinTree[A]
+    case(Branch_(l, _, r)) = Branch(forgetNodeDecorations(l), forgetNodeDecorations(r))
+    case(Leaf_(x)) = Leaf(x)
+
+
+def enumerateLeaves_(tree: BinTree[T.Any]) -> BinTree[int] =
+    """
+    enumerateLeaves_ :: BinTree a -> BinTree Int
+    -- with the leaves' numbers, from 0 at the left
+    """
+    enumerateLeaves(tree).__fmap__(.[1])
+
+
+def enumerateLeaves[A](tree: BinTree[A]) -> BinTree[(A; int)] =
+    """
+    enumerateLeaves :: BinTree a -> BinTree (a, Int)
+    """
+    enumerateLeaves1_(tree)[1]
+
+
+def enumerateLeaves1_[A](tree: BinTree[A]) -> (int; BinTree[(A; int)]) =
+    """
+    enumerateLeaves' :: BinTree a -> (Int, BinTree (a, Int))
+    -- and how many there are
+    """
+    T.cast(T.Any, mapAccumL((n, x) => (n + 1, (x, n)), 0, tree))
+
+
+case def toRoseTree[A]:
+    """
+    toRoseTree :: BinTree a -> Tree (Maybe a)
+    """
+    type(tree: BinTree[A]) -> Node[Maybe[A]]
+    case(Branch(l, r)) = Node(nothing, [toRoseTree(l), toRoseTree(r)])
+    case(Leaf(x)) = Node(Just(x), [])
+
+
+case def toRoseTree_[A, B]:
+    """
+    toRoseTree' :: BinTree' a b -> Tree (Either b a)
+    """
+    type(tree: BinTree_[A, B]) -> Node[Either[B, A]]
+    case(Branch_(l, x, r)) = Node(Left(x), [toRoseTree_(l), toRoseTree_(r)])
+    case(Leaf_(x)) = Node(Right(x), [])
+
+
+# Parentheses:
+
+
+@deriving(Ord, Read)
+union Paren:
+    """
+    data Paren = LeftParen | RightParen
+    """
+    data LeftParen()
+    data RightParen()
+
+
+type Parens = T.Tuple[Paren, ...]
+
+
+def parenthesesToString(parens: Paren$[]) -> str =
+    """
+    parenthesesToString :: [Paren] -> String
+    """
+    "".join("(" if paren `isinstance` LeftParen else ")" for paren in parens)
+
+
+def stringToParentheses(s: str) -> Parens =
+    """
+    stringToParentheses :: String -> [Paren]
+    """
+    (
+        s
+        |> map$(_to_paren)
+        |> tuple
+    )
+
+
+case def _to_paren:
+    type(c: str) -> Paren
+    case("(") = LeftParen()
+    case(")") = RightParen()
+    case(_) = error("stringToParentheses: invalid character")
+
+
+def forestToNestedParentheses(forest: Forest) -> Parens =
+    """
+    forestToNestedParentheses :: Forest a -> [Paren]
+    """
+    tuple(
+        paren
+        for tree in forest
+        for paren in (
+            LeftParen(),
+            *forestToNestedParentheses(tree.subForest),
+            RightParen(),
+        )
+    )
+
+
+def forestToBinaryTree(forest: Forest) -> BinTree[Unit] =
+    """
+    forestToBinaryTree :: Forest a -> BinTree ()
+    -- whose branches have a tree's children to the left, and the trees after it to the right
+    """
+    reduce(
+        (after, tree) => Branch(forestToBinaryTree(tree.subForest), after),
+        reversed(forest),
+        leaf,
+    )
+
+
+def nestedParenthesesToForest(parens: Paren$[]) -> Maybe[T.List[Node[Unit]]] =
+    """
+    nestedParenthesesToForest :: [Paren] -> Maybe (Forest ())
+    -- Nothing if they don't match
+    """
+    _grown(tuple(parens), ([], None))
+
+
+case def _grown:
+    """Reads parentheses, with the trees so far where we are and in each place around it."""
+    type(parens: Parens, stack: T.Any) -> Maybe[T.List[Node[Unit]]]
+    case((), (trees, None)) = Just(trees)
+    case((LeftParen(),) + rest, stack) = _grown(rest, ([], stack))
+    case((RightParen(),) + rest, (trees, (around, outer))) = _grown(
+        rest, (around + [Node((), trees)], outer)
+    )
+    case(_, _) = nothing
+
+
+def nestedParenthesesToForestUnsafe(parens: Paren$[]) -> T.List[Node[Unit]] =
+    """
+    nestedParenthesesToForestUnsafe :: [Paren] -> Forest ()
+    """
+    match nestedParenthesesToForest(parens):
+        case Just(forest) = forest
+        case _ = error("nestedParenthesesToForestUnsafe: the parentheses don't match")
+
+
+def nestedParenthesesToBinaryTree(parens: Paren$[]) -> Maybe[BinTree[Unit]] =
+    """
+    nestedParenthesesToBinaryTree :: [Paren] -> Maybe (BinTree ())
+    """
+    nestedParenthesesToForest(parens).__fmap__(forestToBinaryTree)
+
+
+def nestedParenthesesToBinaryTreeUnsafe(parens: Paren$[]) -> BinTree[Unit] =
+    """
+    nestedParenthesesToBinaryTreeUnsafe :: [Paren] -> BinTree ()
+    """
+    (
+        parens
+        |> nestedParenthesesToForestUnsafe
+        |> forestToBinaryTree
+    )
+
+
+case def binaryTreeToNestedParentheses:
+    """
+    binaryTreeToNestedParentheses :: BinTree a -> [Paren]
+    """
+    type(tree: BinTree[T.Any]) -> Parens
+    case(Branch(l, r)) = (
+        LeftParen(),
+        *binaryTreeToNestedParentheses(l),
+        RightParen(),
+        *binaryTreeToNestedParentheses(r),
+    )
+    case(Leaf(_)) = ()
+
+
+case def binaryTreeToForest:
+    """
+    binaryTreeToForest :: BinTree a -> Forest ()
+    """
+    type(tree: BinTree[T.Any]) -> T.List[Node[Unit]]
+    case(Branch(l, r)) = [Node((), binaryTreeToForest(l)), *binaryTreeToForest(r)]
+    case(Leaf(_)) = []
+
+
+def nestedParentheses(n: int) -> T.List[Parens] =
+    """
+    nestedParentheses :: Int -> [[Paren]]
+    -- every way to nest n pairs, from ()()() to ((()))
+    """
+    _nested(n, 0) if n >= 0 else []
+
+
+def _nested(left: int, depth: int) -> T.List[Parens] =
+    [
+        *((RightParen(), *rest) for rest in (_nested(left, depth - 1) if depth else [])),
+        *(
+            (LeftParen(), *rest)
+            for rest in (_nested(left - 1, depth + 1) if left else [])
+        ),
+    ] if left or depth else [()]
+
+
+def nthNestedParentheses(n: int, index: int) -> Parens =
+    """
+    nthNestedParentheses :: Int -> Integer -> [Paren]
+    -- one of nestedParentheses, counted from 1
+    """
+    _nth(n, 0, index, ()) if 1 <= index <= countNestedParentheses(n) else error(
+        "nthNestedParentheses: index out of range"
+    )
+
+
+def _nth(left: int, depth: int, index: int, parens: Parens) -> Parens:
+    if not left and not depth:
+        return parens
+    # (paths from here to the end are, backwards, those that never go below where they start)
+    closing = catalanTriangle(left + depth - 1, left) if depth else 0
+    return (
+        _nth(left, depth - 1, index, (*parens, RightParen()))
+        if index <= closing
+        else _nth(left - 1, depth + 1, index - closing, (*parens, LeftParen()))
+    )
+
+
+# countNestedParentheses :: Int -> Integer
+countNestedParentheses = catalan
+
+
+def randomNestedParentheses(n: int, g: T.Any) -> (Parens; T.Any) =
+    """
+    randomNestedParentheses :: RandomGen g => Int -> g -> ([Paren], g)
+    -- in which every way to nest them is equally likely
+    """
+    (nthNestedParentheses(n, index), rest) where:
+        index, rest = randomR((1, countNestedParentheses(n)), g)
+
+
+# Trees:
+
+
+def binaryTrees(n: int) -> T.List[BinTree[Unit]] =
+    """
+    binaryTrees :: Int -> [BinTree ()]
+    -- all of those with n branches
+    """
+    [
+        Branch(l, r)
+        for i in range(n)
+        for l in binaryTrees(i)
+        for r in binaryTrees(n - 1 - i)
+    ] if n else [leaf]
+
+
+# countBinaryTrees :: Int -> Integer
+countBinaryTrees = catalan
+
+
+def randomBinaryTree(n: int, g: T.Any) -> (BinTree[Unit]; T.Any) =
+    """
+    randomBinaryTree :: RandomGen g => Int -> g -> (BinTree (), g)
+    """
+    (nestedParenthesesToBinaryTreeUnsafe(parens), rest) where:
+        parens, rest = randomNestedParentheses(n, g)
+
+
+def asciiBinaryTree_(tree: BinTree[T.Any]) -> ASCII =
+    """
+    asciiBinaryTree_ :: BinTree a -> ASCII
+    """
+    _drawn(tree)[0]
+
+
+case def _drawn:
+    """A picture of a tree, and between which columns its root is."""
+    type(tree: BinTree[T.Any]) -> (ASCII; int)
+    case(Leaf(_)) = (asciiFromLines([]), 0)
+    case(Branch(l, r)) =
+        (below1, at1), (below2, at2) = _drawn(l), _drawn(r)
+        apart = below1.asciiSize[0] - at1 + at2
+        half = max(1, (apart + 2) // 2)
+        lines = [
+            " " * (at1 + half - i) + "/" + "  " * (i - 1) + "\\"
+            for i in range(1, half + 1)
+        ]
+        spaces = asciiFromLines([" " * (2 * half - apart)])
+        below = (
+            [hCatTop([below1, spaces, below2])]
+            if (below1.asciiLines or below2.asciiLines)
+            else []
+        )
+        (vCatWith(HLeft(), VSepEmpty(), [asciiFromLines(lines), *below]), at1 + half)
+
+
+__all__ = [
+    "BinTree",
+    "Branch",
+    "Leaf",
+    "BinTree_",
+    "Branch_",
+    "Leaf_",
+    "leaf",
+    "graft",
+    "forgetNodeDecorations",
+    "numberOfNodes",
+    "numberOfLeaves",
+    "enumerateLeaves_",
+    "enumerateLeaves",
+    "enumerateLeaves1_",
+    "toRoseTree",
+    "toRoseTree_",
+    "Paren",
+    "LeftParen",
+    "RightParen",
+    "parenthesesToString",
+    "stringToParentheses",
+    "forestToNestedParentheses",
+    "forestToBinaryTree",
+    "nestedParenthesesToForest",
+    "nestedParenthesesToForestUnsafe",
+    "nestedParenthesesToBinaryTree",
+    "nestedParenthesesToBinaryTreeUnsafe",
+    "binaryTreeToNestedParentheses",
+    "binaryTreeToForest",
+    "nestedParentheses",
+    "nthNestedParentheses",
+    "countNestedParentheses",
+    "randomNestedParentheses",
+    "binaryTrees",
+    "countBinaryTrees",
+    "randomBinaryTree",
+    "asciiBinaryTree_",
+]

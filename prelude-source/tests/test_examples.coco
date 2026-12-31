@@ -39,6 +39,7 @@ from prelude.examples import (
     links,
     pendulum,
     site,
+    sudoku,
     tasks,
     todo,
     weather,
@@ -637,3 +638,40 @@ def test_imports(tmp_path: T.Any) -> None:
     ]
     assert "subgraph \"cluster_shop.pages\"" in output.read_text("utf-8")
     assert raised(() => unIO(withArgs([], imports.main()))) `isinstance` SystemExit
+
+
+_SUDOKU = """
+53. .7. ...
+6.. 195 ...
+.98 ... .6.
+8.. .6. ..3
+4.. 8.3 ..1
+7.. .2. ..6
+.6. ... 28.
+... 419 ..5
+... .8. .79
+"""
+
+
+def test_sudoku(tmp_path, capsys) -> None:
+    puzzle = tmp_path / "puzzle.txt"
+    puzzle.write_text(_SUDOKU)
+    unIO(withArgs([str(puzzle)], sudoku.main()))
+    drawn = capsys.readouterr().out
+    assert drawn.startswith("5 3 4 | 6 7 8 | 9 1 2\n") and "only solution" not in drawn
+    solved = sudoku.parse(drawn)
+    digits = set(range(1, 10))
+    assert solved is not None and all(set(row) == digits for row in solved)
+    assert all(set(column) == digits for column in zip(*solved))
+    assert all(
+        a in (0, b) for row, given in zip(solved, sudoku.parse(_SUDOKU) ?? [])
+        for b, a in zip(row, given)
+    )
+
+
+def test_sudokus_that_arent() -> None:
+    assert sudoku.parse("123") is None
+    empty = [[0] * 9 for _ in range(9)]
+    assert "This isn't the only solution" in unIO(sudoku.report(empty))
+    twice = [[1, 1] + [0] * 7] + empty[1:]
+    assert unIO(sudoku.report(twice)) == "There's no solution.\n"

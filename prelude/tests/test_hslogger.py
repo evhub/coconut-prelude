@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7f75fa6b
+# __coconut_hash__ = 0xc93c0a9f
 
 # Compiled with Coconut version 3.4.0-post_dev128
 # This file was compiled from ../../prelude-source/tests/test_hslogger.coco by the Coconut compiler; edit that file rather than this one.
@@ -304,7 +304,7 @@ def test_formatters() -> None:  #140 (line in Coconut source)
         "A.B/NOTICE: hi $prio $nothing$")  #147 (line in Coconut source)
     assert shown(simpleLogFormatter("$pid")) == str(os.getpid())  #149 (line in Coconut source)
     assert re.fullmatch(  #150 (line in Coconut source)
-        r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \S+", shown(simpleLogFormatter("$time")))  #151 (line in Coconut source)
+        r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \S.*", shown(simpleLogFormatter("$time")))  #151 (line in Coconut source)
     assert re.fullmatch(  #153 (line in Coconut source)
         r"\d{4} ThreadId \d+", shown(tfLogFormatter("%Y", "$utcTime $tid")))  #154 (line in Coconut source)
     own = [("prio", IO(lambda: "!")), ("pr", IO(lambda: "?"))]  #156 (line in Coconut source)

@@ -1,0 +1,268 @@
+"""
+Math.Combinat.Tableaux: partitions' pictures with something in each box, as
+lists of rows.
+
+    from prelude.Math.Combinat.Partitions import Partition
+    from prelude.Math.Combinat.Tableaux import standardYoungTableaux
+    standardYoungTableaux(Partition((2, 1)))     # [[[1, 3], [2]], [[1, 2], [3]]]
+"""
+
+import math as _math
+import typing as T
+
+from prelude.Math.Combinat.ASCII import (
+    ASCII, asciiShow, HRight, HSepSpaces, tabulate, VSepEmpty, VTop,
+)
+from prelude.Math.Combinat.Numbers.Sequences import factorial
+from prelude.Math.Combinat.Partitions.Integer import (
+    dualPartition, elements, Partition, partitionWeight, toPartition,
+)
+
+
+type Tableau[A] = T.List[T.List[A]]
+
+
+def asciiTableau(t: Tableau[T.Any]) -> ASCII =
+    """
+    asciiTableau :: Show a => Tableau a -> ASCII
+    """
+    tabulate(
+        (HRight(), VTop()),
+        (HSepSpaces(1), VSepEmpty()),
+        [list(map(asciiShow, row)) for row in t],
+    )
+
+
+def tableauShape(t: Tableau[T.Any]) -> Partition =
+    """
+    tableauShape :: Tableau a -> Partition
+    """
+    (
+        t
+        |> map$(len)
+        |> toPartition
+    )
+
+
+def tableauWeight(t: Tableau[T.Any]) -> int =
+    """
+    tableauWeight :: Tableau a -> Int
+    """
+    sum(map(len, t))
+
+
+def dualTableau[A](t: Tableau[A]) -> Tableau[A] =
+    """
+    dualTableau :: Tableau a -> Tableau a
+    -- with rows for columns
+    """
+    [
+        [row[i] for row in t if i < len(row)] for i in range(max(map(len, t), default=0))
+    ]
+
+
+def tableauContent[A](t: Tableau[A]) -> T.List[A] =
+    """
+    tableauContent :: Tableau a -> [a]
+    """
+    (
+        t
+        |> flatten
+        |> list
+    )
+
+
+def hooks(p: Partition) -> Tableau[(int; int)] =
+    """
+    hooks :: Partition -> Tableau (Int, Int)
+    -- how many boxes there are to the right of each, and below it, both with itself
+    """
+    [
+        [(part - j, below - i) for j, below in enumerate(columns[:part])]
+        for i, part in enumerate(p.parts)
+    ] where:
+        columns = dualPartition(p).parts
+
+
+def hookLengths(p: Partition) -> Tableau[int] =
+    """
+    hookLengths :: Partition -> Tableau Int
+    """
+    [[right + down - 1 for right, down in row] for row in hooks(p)]
+
+
+# Words:
+
+
+def rowWord[A](t: Tableau[A]) -> T.List[A] =
+    """
+    rowWord :: Tableau a -> [a]
+    -- the rows, from the last
+    """
+    (
+        t[::-1]
+        |> flatten
+        |> list
+    )
+
+
+def rowWordToTableau[A](xs: A$[]) -> Tableau[A] =
+    """
+    rowWordToTableau :: Ord a => [a] -> Tableau a
+    -- with a new row wherever a word goes down
+    """
+    reduce(_add_letter, xs, [])[::-1]
+
+
+def _add_letter(rows: Tableau[T.Any], x: T.Any) -> Tableau[T.Any] =
+    [*rows[:-1], rows[-1] + [x]] if rows and rows[-1][-1] <= x else [*rows, [x]]
+
+
+def columnWord[A](t: Tableau[A]) -> T.List[A] =
+    """
+    columnWord :: Tableau a -> [a]
+    """
+    (
+        t
+        |> dualTableau
+        |> rowWord
+    )
+
+
+def columnWordToTableau[A](xs: A$[]) -> Tableau[A] =
+    """
+    columnWordToTableau :: Ord a => [a] -> Tableau a
+    """
+    (
+        xs
+        |> rowWordToTableau
+        |> dualTableau
+    )
+
+
+def isLatticeWord(xs: int$[]) -> bool =
+    """
+    isLatticeWord :: [Int] -> Bool
+    -- whether it has no more 2s than 1s, 3s than 2s, … up to any place in it
+    """
+    all(
+        x == 1 or word[: i + 1].count(x) <= word[:i].count(x - 1)
+        for i, x in enumerate(word)
+    ) where:
+        word = list(xs)
+
+
+# Semistandard tableaux:
+
+
+def isSemiStandardTableau(t: Tableau[int]) -> bool =
+    """
+    isSemiStandardTableau :: Tableau Int -> Bool
+    -- whether its rows don't decrease, and its columns increase
+    """
+    (
+        all(x <= y for row in t for x, y in windowsof(2, row))
+        and all(x < y for column in dualTableau(t) for x, y in windowsof(2, column))
+    )
+
+
+def semiStandardYoungTableaux(n: int, p: Partition) -> T.List[Tableau[int]] =
+    """
+    semiStandardYoungTableaux :: Int -> Partition -> [Tableau Int]
+    -- all of those of the numbers from 1 to n
+    """
+    _filled(n, p.parts, [0] * sum(p.parts[:1]))
+
+
+def _filled(
+    n: int,
+    parts: T.Tuple[int, ...],
+    above: T.List[int],
+) -> T.List[Tableau[int]] =
+    [
+        [row, *rest]
+        for row in _rows(n, 1, above[: parts[0]])
+        for rest in _filled(n, parts[1:], row)
+    ] if parts else [[]]
+
+
+def _rows(n: int, least: int, above: T.List[int]) -> T.List[T.List[int]] =
+    """Rows that don't decrease, of numbers that are greater than those above them."""
+    [
+        [x, *rest]
+        for x in range(max(least, above[0] + 1), n + 1)
+        for rest in _rows(n, x, above[1:])
+    ] if above else [[]]
+
+
+def countSemiStandardYoungTableaux(n: int, p: Partition) -> int =
+    """
+    countSemiStandardYoungTableaux :: Int -> Partition -> Integer
+    """
+    _math.prod(n + j - i for i, j in elements(p)) // _hook_product(p)
+
+
+def _hook_product(p: Partition) -> int = (
+    p
+    |> hookLengths
+    |> flatten
+    |> _math.prod
+)
+
+
+# Standard tableaux:
+
+
+def isStandardTableau(t: Tableau[int]) -> bool =
+    """
+    isStandardTableau :: Tableau Int -> Bool
+    -- whether it's semistandard, with each number from 1 on once
+    """
+    isSemiStandardTableau(t) and (
+        sorted(tableauContent(t)) == list(range(1, tableauWeight(t) + 1))
+    )
+
+
+def standardYoungTableaux(p: Partition) -> T.List[Tableau[int]] =
+    """
+    standardYoungTableaux :: Partition -> [Tableau Int]
+    """
+    [
+        # (the greatest number is in one of the corners)
+        [*t[:i], (t[i] if i < len(t) else []) + [partitionWeight(p)], *t[i + 1 :]]
+        for i, (part, after) in enumerate(windowsof(2, (*p.parts, 0)))
+        if part > after
+        for t in standardYoungTableaux(
+            Partition(tuple(filter(None, (*p.parts[:i], part - 1, *p.parts[i + 1 :]))))
+        )
+    ] if p.parts else [[]]
+
+
+def countStandardYoungTableaux(p: Partition) -> int =
+    """
+    countStandardYoungTableaux :: Partition -> Integer
+    """
+    factorial(partitionWeight(p)) // _hook_product(p)
+
+
+__all__ = [
+    "Tableau",
+    "asciiTableau",
+    "tableauShape",
+    "tableauWeight",
+    "dualTableau",
+    "tableauContent",
+    "hooks",
+    "hookLengths",
+    "rowWord",
+    "rowWordToTableau",
+    "columnWord",
+    "columnWordToTableau",
+    "isLatticeWord",
+    "isSemiStandardTableau",
+    "semiStandardYoungTableaux",
+    "countSemiStandardYoungTableaux",
+    "isStandardTableau",
+    "standardYoungTableaux",
+    "countStandardYoungTableaux",
+]

@@ -1,0 +1,157 @@
+"""
+Math.Combinat.Partitions.NonCrossing: ways to divide points on a circle into
+sets, so that the polygons that they're the corners of don't cross.
+"""
+
+import itertools as _itertools
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Math.Combinat.LatticePaths import (
+    countDyckPaths,
+    countPeakingDyckPaths,
+    DownStep,
+    dyckPaths,
+    isDyckPath,
+    LatticePath,
+    peakingDyckPaths,
+    randomDyckPath,
+    UpStep,
+)
+from prelude.Math.Combinat.Partitions.Set import SetPartition, Sets
+
+
+@deriving(Ord, Read)
+data NonCrossing(sets: Sets):
+    """
+    newtype NonCrossing = NonCrossing [[Int]]
+    -- each set in decreasing order, and the sets by their greatest elements
+    """
+    def __numberOfParts__(self) -> int = len(self.sets)
+
+
+def fromNonCrossing(p: NonCrossing) -> Sets =
+    """
+    fromNonCrossing :: NonCrossing -> [[Int]]
+    """
+    p.sets
+
+
+def toNonCrossingMaybe(sets: int$[]$[]) -> Maybe[NonCrossing] =
+    """
+    toNonCrossingMaybe :: [[Int]] -> Maybe NonCrossing
+    """
+    Just(found) if (
+        all(found.sets)
+        and isDyckPath(path)
+        and dyckPathToNonCrossingPartition(path) == found
+    ) else nothing where:
+        found = NonCrossing(
+            tuple(sorted(tuple(sorted(part, reverse=True)) for part in sets))
+        )
+        path = nonCrossingPartitionToDyckPath(found)
+
+
+def toNonCrossing(sets: int$[]$[]) -> NonCrossing =
+    """
+    toNonCrossing :: [[Int]] -> NonCrossing
+    """
+    match toNonCrossingMaybe(sets):
+        case Just(p) = p
+        case _ = error("toNonCrossing: not a non-crossing partition")
+
+
+def setPartitionToNonCrossing(p: SetPartition) -> Maybe[NonCrossing] =
+    """
+    setPartitionToNonCrossing :: SetPartition -> Maybe NonCrossing
+    """
+    toNonCrossingMaybe(p.sets)
+
+
+def dyckPathToNonCrossingPartition(path: LatticePath) -> NonCrossing =
+    """
+    dyckPathToNonCrossingPartition :: LatticePath -> NonCrossing
+    -- whose sets are the steps up at the other ends of the steps down after each peak
+    """
+    (NonCrossing(parts) if isDyckPath(path) else (
+        error("dyckPathToNonCrossingPartition: the input was not a Dyck path")
+    )) where:
+        runs = (
+            [len(list(run)) for _, run in _itertools.groupby(path)]
+            if isDyckPath(path)
+            else []
+        )
+        _, _, parts = reduce(_take_part, groupsof(2, runs), (0, (), ()))
+
+
+def _take_part((total, open_, parts), (up, down)) = (
+    total + up, now[: len(now) - down], (*parts, now[len(now) - down :][::-1])
+) where:
+    now = (*open_, *range(total + 1, total + up + 1))
+
+
+def nonCrossingPartitionToDyckPath(p: NonCrossing) -> LatticePath =
+    """
+    nonCrossingPartitionToDyckPath :: NonCrossing -> LatticePath
+    """
+    tuple(
+        step
+        for (before,), part in zip(((0,), *(part[:1] for part in p.sets)), p.sets)
+        for step in (UpStep(),) * (part[0] - before) + (DownStep(),) * len(part)
+    )
+
+
+def nonCrossingPartitions(n: int) -> T.List[NonCrossing] =
+    """
+    nonCrossingPartitions :: Int -> [NonCrossing]
+    """
+    (
+        n
+        |> dyckPaths
+        |> map$(dyckPathToNonCrossingPartition)
+        |> list
+    )
+
+
+def nonCrossingPartitionsWithKParts(k: int, n: int) -> T.List[NonCrossing] =
+    """
+    nonCrossingPartitionsWithKParts :: Int -> Int -> [NonCrossing]
+    """
+    (
+        peakingDyckPaths(k, n)
+        |> map$(dyckPathToNonCrossingPartition)
+        |> list
+    )
+
+
+# countNonCrossingPartitions :: Int -> Integer
+countNonCrossingPartitions = countDyckPaths
+
+
+# countNonCrossingPartitionsWithKParts :: Int -> Int -> Integer
+countNonCrossingPartitionsWithKParts = countPeakingDyckPaths
+
+
+def randomNonCrossingPartition(n: int, g: T.Any) -> (NonCrossing; T.Any) =
+    """
+    randomNonCrossingPartition :: RandomGen g => Int -> g -> (NonCrossing, g)
+    """
+    (dyckPathToNonCrossingPartition(path), rest) where:
+        path, rest = randomDyckPath(n, g)
+
+
+__all__ = [
+    "NonCrossing",
+    "fromNonCrossing",
+    "toNonCrossing",
+    "toNonCrossingMaybe",
+    "setPartitionToNonCrossing",
+    "dyckPathToNonCrossingPartition",
+    "nonCrossingPartitionToDyckPath",
+    "nonCrossingPartitions",
+    "nonCrossingPartitionsWithKParts",
+    "countNonCrossingPartitions",
+    "countNonCrossingPartitionsWithKParts",
+    "randomNonCrossingPartition",
+]

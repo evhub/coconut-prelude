@@ -1,0 +1,130 @@
+"""
+Ersatz.Codec: from a solution to values, and from values to constants.
+
+decode reads anything that's made of Bits: a tuple, a list, a dict, a Maybe, or
+another Traversable of them, or a data type, whose fields are each decoded. For
+a type of yours that stands for something else, define __decode__, a method that
+takes a Solution and returns Maybe the value, and a static __encode__ method for
+the other direction.
+"""
+
+import typing as T
+
+from prelude.base import inttree
+from prelude.base.classes import _is_plain_tuple, asTypeOf
+from prelude.base.foldable import traverse
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Either, either, Just, Left, Maybe, Nothing, nothing, Right
+from prelude.Ersatz.Bit import And, asBit, Bit, Mux, Not, Run, Var, Xor
+from prelude.Ersatz.Internal.Literal import Literal, literalFalse, literalTrue
+from prelude.Ersatz.Solution import Solution
+from prelude.typevars import TypeForm
+from prelude.util import field_types, type_parts
+
+
+case def decode:
+    """
+    decode :: Codec a => Solution -> a -> Maybe (Decoded a)
+    -- the value that a solution gives something. What it doesn't say anything about is false
+    """
+    type(solution: Solution, x: T.Any) -> Maybe[T.Any]
+    case(solution, x `isinstance` Bit) = Just(_value(solution, x))
+    case(solution, x `isinstance` Literal) = Just(_literal_value(solution, x))
+    case(solution, x if x `defines` "__decode__") = method(x, "__decode__")(solution)
+    case(_, x if x `isinstance` (bool, int, float, str)) = Just(x)
+    case(solution, x `_is_plain_tuple`) = _decode_all(solution, x).__fmap__(tuple)
+    case(solution, Left(x)) = decode(solution, x).__fmap__(Left)
+    case(solution, Right(x)) = decode(solution, x).__fmap__(Right)
+    case(solution, x if x `defines` "__traverse__" or not x `isinstance` tuple) = (
+        traverse(decode$(solution), x) `asTypeOf` nothing
+    )
+    case(solution, x) = (
+        _decode_all(solution, tuple(x)).__fmap__(fields => type(x)(*fields))
+    )
+
+
+def _decode_all(solution: Solution, xs: T.Any[]) -> Maybe[T.Any[]] =
+    traverse(decode$(solution), list(xs)) `asTypeOf` nothing
+
+
+def _literal_value(solution: Solution, literal: Literal) -> bool =
+    match solution.solutionLiteral(literal):
+        case Just(value) = value
+        case Nothing() = literal.literalId < 0
+
+
+def _value(solution: Solution, x: Bit) -> bool =
+    inttree.lookup(id(x), _evaluate(solution, (x, None), None))
+
+
+def _evaluate(solution: Solution, todo: T.Any, values: T.Any) -> T.Any:
+    """Work out the Bits in todo (a linked list), and the parts of them, by their ids."""
+    if todo is None:
+        return values
+    x, rest = todo
+    if inttree.lookup(id(x), values) is not None:
+        return _evaluate(solution, rest, values)
+    match Just(known) in solution.solutionStableName(x):
+        return _evaluate(solution, rest, inttree.insert(id(x), known, values))
+    needed = _needed(x, y => inttree.lookup(id(y), values))
+    return (
+        _evaluate(solution, rest, inttree.insert(id(x), needed, values))
+        if needed `isinstance` bool
+        else _evaluate(solution, (needed, todo), values)
+    ) if not x `isinstance` Var else (
+        _evaluate(
+            solution,
+            rest,
+            inttree.insert(id(x), _literal_value(solution, x.literal), values),
+        )
+    )
+
+
+case def _needed:
+    """A Bit's value, or else a part of it whose value is needed first."""
+    type(x: Bit, value: Bit -> bool?) -> T.Any
+    case(And(xs), value) = (
+        False
+        if any(value(y) is False for y in xs)
+        else next((y for y in xs if value(y) is None), True)
+    )
+    case(Xor(y, z), value) = (
+        y if value(y) is None else z if value(z) is None else value(y) != value(z)
+    )
+    case(Mux(y, z, s), value) = (
+        s if chosen is None else chosen if value(chosen) is None else value(chosen)
+    ) where:
+        chosen = None if value(s) is None else z if value(s) else y
+    case(Not(y), value) = y if value(y) is None else not value(y)
+    case(Run(_), _) = False
+    case(Var(_), _) = False
+
+
+def encode[A](tp: TypeForm[A], x: T.Any) -> A =
+    """
+    encode :: Codec a => Decoded a -> a
+    -- a constant of type tp: encode(Bit, True), encode(Bits, 5), or encode(type Bit[], [True])
+    """
+    _encode(origin, args, x) where:
+        origin, args = type_parts(tp)
+
+
+case def _encode:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> T.Any
+    case(tp, _, x if tp is Bit) = asBit(x)
+    case(tp, _, x if tp is Literal) = literalTrue if x else literalFalse
+    case(tp, _, x if tp `defines` "__encode__") = method(tp, "__encode__")(x)
+    case(tp, _, x if tp in (bool, int, float, str)) = x
+    case(tp, (arg, rest), x if tp is tuple and rest is ...) = tuple(map(encode$(arg), x))
+    case(tp, args, x if tp is tuple) = tuple(map(encode, args, x))
+    case(tp, (left, right), x if tp is Either) = (
+        either(encode$(left) ..> Left, encode$(right) ..> Right, x)
+    )
+    case(tp, args, x if tp `hasattr` "_fields") = tp(
+        *map(encode, field_types(tp, args).values(), tuple(x))
+    )
+    case(_, args, x if args) = fmap(encode$(args[-1]), x)
+    case(tp, _, _) = noInstance("Codec", tp)
+
+
+__all__ = ["decode", "encode", "Solution"]

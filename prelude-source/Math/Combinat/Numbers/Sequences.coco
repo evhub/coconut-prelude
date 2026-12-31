@@ -1,0 +1,191 @@
+"""
+Math.Combinat.Numbers.Sequences: numbers that count things, all exactly.
+"""
+
+import math as _math
+from fractions import Fraction
+from functools import lru_cache
+
+import typing as T
+
+from prelude.base.types import ErrorCall
+from prelude.Math.Combinat.Sign import negateIfOdd
+
+
+def _nonnegative(name: str, n: int) -> int:
+    if n < 0:
+        raise ErrorCall(f"{name}: input should be nonnegative")
+    return n
+
+
+def factorial(n: int) -> int =
+    """
+    factorial :: Integral a => a -> Integer
+    """
+    _math.factorial(_nonnegative("factorial", n))
+
+
+def doubleFactorial(n: int) -> int =
+    """
+    doubleFactorial :: Integral a => a -> Integer
+    -- n * (n - 2) * (n - 4) * …
+    """
+    _math.prod(range(_nonnegative("doubleFactorial", n), 0, -2))
+
+
+def binomial(n: int, k: int) -> int =
+    """
+    binomial :: Integral a => a -> a -> Integer
+    -- how many ways there are to choose k of n things; 0 if there are none
+    """
+    _math.comb(n, k) if 0 <= k <= n else 0
+
+
+def signedBinomial(n: int, k: int) -> int =
+    """
+    signedBinomial :: Int -> Int -> Integer
+    -- the extension of binomial to negative numbers for which Pascal's rule still holds
+    -- (except at (0, 0))
+    """
+    (
+        binomial(n, k)
+        if n >= 0
+        else negateIfOdd(k, binomial(k - n - 1, k))
+        if k >= 0
+        else negateIfOdd(n + k, binomial(-k - 1, -n - 1))
+    )
+
+
+def pascalRow(n: int) -> T.List[int] =
+    """
+    pascalRow :: Integral a => a -> [Integer]
+    -- binomial(n, k) for each k
+    """
+    list(scan((x, k) => x * (n - k) // (k + 1), range(n), 1))
+
+
+def multinomial(sizes: int$[]) -> int =
+    """
+    multinomial :: Integral a => [a] -> Integer
+    -- how many ways there are to put things into groups of these sizes
+    """
+    factorial(sum(found)) // _math.prod(map(factorial, found)) where:
+        found = list(sizes)
+
+
+def catalan(n: int) -> int =
+    """
+    catalan :: Integral a => a -> Integer
+    """
+    0 if n < 0 else binomial(2 * n, n) // (n + 1)
+
+
+def catalanTriangle(n: int, k: int) -> int =
+    """
+    catalanTriangle :: Integral a => a -> a -> Integer
+    -- the paths with n steps up and k steps down that never go below where they started
+    """
+    binomial(n + k, n) * (n - k + 1) // (n + 1) if 0 <= k <= n else 0
+
+
+@lru_cache(maxsize=256)
+def _stirling_row(n: int) -> T.Tuple[int, ...] =
+    """signedStirling1st(n, k) for each k from 0."""
+    reduce(_next_stirling_row, range(n), (1,))
+
+
+def _next_stirling_row(row: T.Tuple[int, ...], n: int) -> T.Tuple[int, ...] =
+    tuple(before - n * x for before, x in zip((0, *row), (*row, 0)))
+
+
+def signedStirling1stArray(n: int) -> T.List[int] =
+    """
+    signedStirling1stArray :: Integral a => a -> Array Int Integer
+    -- signedStirling1st(n, k) for each k from 1 to n
+    """
+    list(_stirling_row(n)[1:])
+
+
+def signedStirling1st(n: int, k: int) -> int =
+    """
+    signedStirling1st :: Integral a => a -> a -> Integer
+    -- the coefficient of x^k in x * (x - 1) * … * (x - n + 1)
+    """
+    _stirling_row(n)[k] if 0 <= k <= n else 0
+
+
+def unsignedStirling1st(n: int, k: int) -> int =
+    """
+    unsignedStirling1st :: Integral a => a -> a -> Integer
+    -- the permutations of n things with k cycles
+    """
+    abs(signedStirling1st(n, k))
+
+
+def stirling2nd(n: int, k: int) -> int =
+    """
+    stirling2nd :: Integral a => a -> a -> Integer
+    -- the ways to divide n things into k sets that aren't empty
+    """
+    (
+        sum(
+            negateIfOdd(k - i, binomial(k, i) * i**n) for i in range(k + 1)
+        ) // factorial(k)
+        if 0 <= k <= n
+        else 0
+    )
+
+
+def bernoulli(n: int) -> Fraction =
+    """
+    bernoulli :: Integral a => a -> Rational
+    -- of which bernoulli(1) is -1/2
+    """
+    sum(
+        (
+            Fraction(negateIfOdd(k, factorial(k) * stirling2nd(size, k)), k + 1)
+            for k in range(size + 1)
+        ),
+        Fraction(0),
+    ) where:
+        size = _nonnegative("bernoulli", n)
+
+
+def bellNumber(n: int) -> int =
+    """
+    bellNumber :: Integral a => a -> Integer
+    -- the ways to divide n things into sets
+    """
+    sum(stirling2nd(size, k) for k in range(size + 1)) where:
+        size = _nonnegative("bellNumber", n)
+
+
+def bellNumbersArray(n: int) -> T.List[int] =
+    """
+    bellNumbersArray :: Integral a => a -> Array Int Integer
+    -- the Bell numbers from 0 to n
+    """
+    reduce(
+        (bells, m) => bells + [sum(map((*), pascalRow(m), bells))],
+        range(n),
+        [1],
+    )
+
+
+__all__ = [
+    "factorial",
+    "doubleFactorial",
+    "binomial",
+    "signedBinomial",
+    "pascalRow",
+    "multinomial",
+    "catalan",
+    "catalanTriangle",
+    "signedStirling1stArray",
+    "signedStirling1st",
+    "unsignedStirling1st",
+    "stirling2nd",
+    "bernoulli",
+    "bellNumber",
+    "bellNumbersArray",
+]

@@ -1,0 +1,283 @@
+"""
+Colonnade: tables whose columns are described by functions (the colonnade
+package).
+
+    from prelude.base.classes import mconcat
+    from prelude.Colonnade import headed, \\ascii
+    data Person(name: str, age: int)
+    person = mconcat([headed("Name", .name), headed("Age", .age ..> str)])
+    print(ascii(person, [Person("David", 63), Person("Ava", 34)]))
+    # +-------+-----+
+    # | Name  | Age |
+    # +-------+-----+
+    # | David | 63  |
+    # | Ava   | 34  |
+    # +-------+-----+
+
+A Colonnade[A, C] has columns that are made from an A, and cells that hold a C,
+such as a str or HTML. mconcat and <> put columns next to each other, and
+Data.Profunctor's lmap makes a Colonnade of a part of something into one of the whole.
+Haskell's types also say whether there are headers, which is up to the columns here. cap
+puts a header over several columns, and Colonnade.Encode has what other kinds of output need.
+"""
+
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.types import Just, Maybe, maybe
+from prelude.Colonnade.Encode import (
+    annotateFinely,
+    AnnotatedCornice,
+    AnnotatedCorniceBase,
+    AnnotatedCorniceCap,
+    Colonnade,
+    Cornice,
+    CorniceBase,
+    CorniceCap,
+    Headed,
+    Header,
+    Headless,
+    OneColonnade,
+    OneCornice,
+    row,
+    sizeColumns,
+    uncapAnnotated,
+    _levels,  # NOQA (private)
+    _size_of,  # NOQA (private)
+)
+
+
+def singleton[A, C](head: Header[C], func: A -> C) -> Colonnade[A, C] =
+    """
+    singleton :: h c -> (a -> c) -> Colonnade h a c
+    -- a column with a Headed or Headless header
+    """
+    Colonnade((OneColonnade(head, func),))
+
+
+def headed[A, C](title: C, func: A -> C) -> Colonnade[A, C] =
+    """
+    headed :: c -> (a -> c) -> Colonnade Headed a c
+    """
+    singleton(Headed(title), func)
+
+
+def headless[A, C](func: A -> C) -> Colonnade[A, C] =
+    """
+    headless :: (a -> c) -> Colonnade Headless a c
+    """
+    singleton(Headless(), func)
+
+
+def _changed(
+    head: Header[T.Any] -> Header[T.Any],
+    func: (T.Any -> T.Any) -> (T.Any -> T.Any),
+    colonnade: Colonnade[T.Any, T.Any],
+) -> Colonnade[T.Any, T.Any] =
+    Colonnade(tuple(
+        OneColonnade(head(column.oneColonnadeHead), func(column.oneColonnadeEncode))
+        for column in colonnade.getColonnade
+    ))
+
+
+def mapHeaderContent[A, C](func: C -> C, colonnade: Colonnade[A, C]) -> Colonnade[A, C] =
+    """
+    mapHeaderContent :: Functor h => (c -> c) -> Colonnade h a c -> Colonnade h a c
+    """
+    _changed(.__fmap__(func), ident, colonnade)
+
+
+def mapHeadedness[A, C](
+    func: Header[C] -> Header[C],
+    colonnade: Colonnade[A, C],
+) -> Colonnade[A, C] =
+    """
+    mapHeadedness :: (forall x. h x -> h' x) -> Colonnade h a c -> Colonnade h' a c
+    """
+    _changed(func, ident, colonnade)
+
+
+def toHeadless[A, C](colonnade: Colonnade[A, C]) -> Colonnade[A, C] =
+    """
+    toHeadless :: Colonnade h a c -> Colonnade Headless a c
+    """
+    mapHeadedness(const(Headless()), colonnade)
+
+
+def fromMaybe[A, C](default: C, colonnade: Colonnade[A, C]) -> Colonnade[Maybe[A], C] =
+    """
+    fromMaybe :: c -> Colonnade f a c -> Colonnade f (Maybe a) c
+    -- with the default in every cell of a row that's made from Nothing
+    """
+    _changed(ident, (func => maybe$(default, func)), colonnade)
+
+
+def columns[A, B, C](
+    cell: (B, A) -> C,
+    head: B -> Header[C],
+    xs: B$[],
+) -> Colonnade[A, C] =
+    """
+    columns :: Foldable g => (b -> a -> c) -> (b -> f c) -> g b -> Colonnade f a c
+    -- a column for each of some things
+    """
+    Colonnade(tuple(OneColonnade(head(x), cell$(x)) for x in toList(xs)))
+
+
+def bool_[A, C](
+    head: Header[C],
+    test: A -> bool,
+    if_true: A -> C,
+    if_false: A -> C,
+) -> Colonnade[A, C] =
+    """
+    bool :: f c -> (a -> Bool) -> (a -> c) -> (a -> c) -> Colonnade f a c
+    -- a column of two kinds of cells
+    """
+    singleton(head, x => if_true(x) if test(x) else if_false(x))
+
+
+def modifyWhen[A, C](
+    func: C -> C,
+    test: A -> bool,
+    colonnade: Colonnade[A, C],
+) -> Colonnade[A, C] =
+    """
+    modifyWhen :: (c -> c) -> (a -> Bool) -> Colonnade f a c -> Colonnade f a c
+    -- with a change to every cell of the rows that pass a test
+    """
+    _changed(
+        ident, (encode => (x => func(encode(x)) if test(x) else encode(x))), colonnade
+    )
+
+
+def replaceWhen[A, C](
+    new: C,
+    test: A -> bool,
+    colonnade: Colonnade[A, C],
+) -> Colonnade[A, C] =
+    """
+    replaceWhen :: c -> (a -> Bool) -> Colonnade f a c -> Colonnade f a c
+    """
+    modifyWhen(const(new), test, colonnade)
+
+
+# Headers over several columns:
+
+
+def cap[A, C](title: C, colonnade: Colonnade[A, C]) -> Cornice[A, C] =
+    """
+    cap :: c -> Colonnade h a c -> Cornice h (Cap Base) a c
+    -- with a header over all of the columns' own
+    """
+    recap(title, CorniceBase(colonnade))
+
+
+def recap[A, C](title: C, cornice: Cornice[A, C]) -> Cornice[A, C] =
+    """
+    recap :: c -> Cornice h p a c -> Cornice h (Cap p) a c
+    -- with another header over the others
+    """
+    CorniceCap((OneCornice(title, cornice),))
+
+
+# Tables as text:
+
+
+def \ascii[A](colonnade: Colonnade[A, str], xs: A$[]) -> str =
+    """
+    ascii :: Foldable f => Colonnade Headed a String -> f a -> String
+    """
+    asciiCapped(CorniceBase(colonnade), xs)
+
+
+def asciiCapped[A](cornice: Cornice[A, str], xs: A$[]) -> str =
+    """
+    asciiCapped :: Foldable f => Cornice Headed p a String -> f a -> String
+    -- a column gets wider if a header over it doesn't fit (Haskell's cuts it off)
+    """
+    rows = list(toList(xs))
+    sized = _widened(0, annotateFinely((x, y) => x + y + 3, ident, len, rows, cornice))
+    colonnade = uncapAnnotated(sized)
+    sizes = [_width(_size_of(column.oneColonnadeHead)) for column in colonnade.getColonnade]  # type: ignore
+    "".join(line + "\n" for line in [
+        *(
+            line
+            for level in _levels(sized)
+            for widths in (list(map(.[0] ..> _width, level)),)
+            for line in (_divider(widths), _cells(widths, map(.[1], level)))
+        ),
+        _divider(sizes),
+        *(_cells(sizes, row(ident, colonnade, x)) for x in rows),
+        _divider(sizes),
+    ])
+
+
+def _divider(sizes: int[]) -> str =
+    "".join("+" + "-" * (n + 2) for n in sizes) + "+"
+
+
+def _cells(sizes: int[], cells: str$[]) -> str =
+    "".join(f"| {cell:<{n}} " for n, cell in zip(sizes, cells)) + "|"
+
+
+def _width(size: Maybe[int]) -> int = maybe(0, ident, size)
+
+
+case def _widened:
+    """A Cornice whose columns are wide enough for a width, and for each header over them."""
+    type(
+        least: int,
+        cornice: AnnotatedCornice[T.Any, str],
+    ) -> AnnotatedCornice[T.Any, str]
+    case(least, AnnotatedCorniceBase(size, Colonnade(columns)) if (
+        columns and _width(size) < least
+    )) = AnnotatedCorniceBase(Just(least), Colonnade((
+        *columns[:-1],
+        columns[-1]._replace(oneColonnadeHead=columns[-1].oneColonnadeHead._replace(
+            sizedSize=Just(least - sum(
+                _width(_size_of(column.oneColonnadeHead)) + 3 for column in columns[:-1]
+            ))
+        )),
+    )))
+    case(least, AnnotatedCorniceCap(_, parts) if parts) =
+        found = [_fitted(0, part) for part in parts]
+        before = sum(
+            _width(part.oneCorniceBody.annotatedSize) + 3 for part in found[:-1]
+        )
+        last = _fitted(least - before, found[-1])
+        AnnotatedCorniceCap(
+            Just(before + _width(last.oneCorniceBody.annotatedSize)), (*found[:-1], last)
+        )
+    case(_, cornice) = cornice
+
+
+def _fitted(least: int, part: OneCornice[str]) -> OneCornice[str] =
+    part._replace(
+        oneCorniceBody=_widened(
+            max(least, len(part.oneCorniceHead)), part.oneCorniceBody
+        )
+    )
+
+
+__all__ = [
+    "Colonnade",
+    "Cornice",
+    "Headed",
+    "Headless",
+    "headed",
+    "headless",
+    "singleton",
+    "fromMaybe",
+    "columns",
+    "bool_",
+    "replaceWhen",
+    "modifyWhen",
+    "mapHeaderContent",
+    "mapHeadedness",
+    "toHeadless",
+    "cap",
+    "recap",
+    "ascii",
+    "asciiCapped",
+]

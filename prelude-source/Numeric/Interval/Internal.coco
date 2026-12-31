@@ -1,0 +1,627 @@
+"""
+Numeric.Interval.Internal: what the intervals of Numeric.Interval and
+Numeric.Interval.NonEmpty share, which is nearly everything: the types only
+differ in what they do when there would be nothing in an interval.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.num import (
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atanh,
+    cos,
+    cosh,
+    div,
+    exp,
+    FloatingNumber,
+    log,
+    quot,
+    Rational,
+    signum,
+    sin,
+    sinh,
+    tan,
+    tanh,
+)
+from prelude.Control.Exception import DivideByZero
+
+
+class EmptyInterval(ArithmeticError):
+    """
+    data EmptyInterval = EmptyInterval
+    """
+
+    def __init__(self) -> None:
+        super().__init__("empty interval")
+
+
+operator <!
+operator <=!
+operator ==!
+operator /=!
+operator >=!
+operator >!
+operator <?
+operator <=?
+operator ==?
+operator /=?
+operator >=?
+operator >?
+
+
+class Enclosure(FloatingNumber):
+    """
+    The base class of intervals. What a function gives for an interval holds
+    everything that it gives for the numbers in it.
+    """
+    __slots__ = ()
+
+    def _ends(self) -> (T.Any; T.Any)?:
+        """The least and the greatest number, or None if it's empty."""
+        raise NotImplementedError
+
+    def _between(self, low: T.Any, high: T.Any) -> T.Self:
+        """An interval of the same type between two numbers, whichever way around they are."""
+        raise NotImplementedError
+
+    def _nothing(self, exc: Exception) -> T.Self:
+        """An empty interval, or an exception if there isn't one."""
+        raise exc
+
+    def _nearest(self, x: T.Any) -> T.Self:
+        """What to give when all of an argument is outside of a function's domain, and x is the closest result."""
+        raise NotImplementedError
+
+    def _map(self, func: (T.Any, T.Any) -> T.Self) -> T.Self =
+        self if ends is None else func(*ends) where:
+            ends = self._ends()
+
+    def _map2(
+        self,
+        func: (T.Any, T.Any, T.Any, T.Any) -> T.Self,
+        other: T.Any,
+    ) -> T.Self =
+        self if xs is None else other if ys is None else func(*xs, *ys) where:
+            xs, ys = self._ends(), endsOf(other)
+
+    def _corners(self, op: (T.Any, T.Any) -> T.Any, other: T.Any) -> T.Self =
+        self._map2(
+            (a, b, c, d) => self._spanning([op(a, c), op(a, d), op(b, c), op(b, d)]),
+            other,
+        )
+
+    def _spanning(self, xs: T.List[T.Any]) -> T.Self = self._between(min(xs), max(xs))
+
+    def _increasing(self, func: T.Any -> T.Any) -> T.Self =
+        self._map((a, b) => self._between(func(a), func(b)))
+
+    # Num and Fractional:
+
+    def __add__(self, other: T.Any) -> T.Self =  # type: ignore
+        self._map2((a, b, c, d) => self._between(a + c, b + d), other)
+
+    def __radd__(self, other: T.Any) -> T.Self = self + other
+
+    def __sub__(self, other: T.Any) -> T.Self =
+        self._map2((a, b, c, d) => self._between(a - d, b - c), other)
+
+    def __rsub__(self, other: T.Any) -> T.Self = -self + other
+    def __mul__(self, other: T.Any) -> T.Self = self._corners(_times, other)  # type: ignore
+    def __rmul__(self, other: T.Any) -> T.Self = self * other  # type: ignore
+    def __neg__(self) -> T.Self = self._map((a, b) => self._between(-b, -a))
+    def __signum__(self) -> T.Self = self._increasing(signum)
+
+    def __abs__(self) -> T.Self =
+        self._map(
+            (a, b) => self if a >= 0 else -self if b <= 0 else self._between(
+                0, max(-a, b)
+            )
+        )
+
+    def __truediv__(self, other: T.Any) -> T.Self:
+        ends = endsOf(other)
+        if ends is None:
+            return other
+        c, d = ends
+        if c > 0 or d < 0:
+            return self._corners((/), other)
+        if c == 0 and d == 0:
+            return self._nothing(DivideByZero("division by zero"))
+        return self._map((a, b) => self._over_zero(a, b, c, d))
+
+    def _over_zero(self, a: T.Any, b: T.Any, c: T.Any, d: T.Any) -> T.Self:
+        """a to b over c to d, which has 0 in it."""
+        if a == 0 and b == 0:
+            return self
+        if c == 0 and (b < 0 or a >= 0):
+            return self._between(-inf_, b / d) if b < 0 else self._between(a / d, inf_)
+        if d == 0 and (b < 0 or a >= 0):
+            return self._between(b / c, inf_) if b < 0 else self._between(-inf_, a / c)
+        return self._between(-inf_, inf_)
+
+    def __rtruediv__(self, other: T.Any) -> T.Self = self._between(other, other) / self
+
+    def __pow__(self, n: T.Any) -> T.Self:
+        """
+        A power. As in Haskell, that of a number that isn't an int is by way of a logarithm;
+        an even one of an interval with 0 in it is as narrow as it can be.
+        """
+        if not n `isinstance` int:
+            return exp(log(self) * n)
+        if n < 0:
+            return 1 / self**-n
+        return (abs(self) if n % 2 == 0 else self)._increasing((.**n))
+
+    def __rpow__(self, base: T.Any) -> T.Self = exp(self * log(base))
+
+    # RealFrac:
+
+    def __toRational__(self) -> Rational = midpoint(self._map(
+        (a, b) => T.cast(T.Any, type(self))(Rational(a), Rational(b))
+    ))
+
+    def __float__(self) -> float = float(midpoint(self))
+    def __floor__(self) -> int = _math.floor(inf(self))
+    def __ceil__(self) -> int = _math.ceil(sup(self))
+    def __round__(self, digits: int? = None) -> T.Any = round(midpoint(self), digits)
+    def __trunc__(self) -> int = _math.trunc(midpoint(self))
+    def __int__(self) -> int = _math.trunc(midpoint(self))
+
+    # Floating:
+
+    def _periodic(
+        self,
+        period: float,
+        whole: T.Self,
+        slope: float -> float,
+        func: float -> float,
+    ) -> T.Self:
+        """
+        A function that goes up and down between the ends of whole, once in a period, given one
+        that has the sign of its slope.
+        """
+        if width(self) > period:
+            return whole
+        return self._map(
+            (a, b) => _follow(self, whole, slope(a), slope(b), func(a), func(b))
+        )
+
+    def _symmetric(self, x: T.Any) -> T.Self = self._between(-x, x)
+
+    def __exp__(self) -> T.Self = self._increasing(_limited$(exp))
+
+    def __log__(self) -> T.Self =
+        self._map((a, b) => (
+            self._nearest(-inf_) if b < 0 else self._between(_log(a), _log(b))
+        ))
+
+    def __sqrt__(self) -> T.Self =
+        self._map((a, b) => (
+            self._nearest(0) if b < 0 else self._between(max(0, a) ** 0.5, b**0.5)
+        ))
+
+    def __sin__(self) -> T.Self = self._periodic(
+        2 * _math.pi, self._symmetric(1), cos, sin
+    )
+
+    def __cos__(self) -> T.Self = self._periodic(
+        2 * _math.pi, self._symmetric(1), x => -sin(x), cos
+    )
+
+    def __tan__(self) -> T.Self = self._periodic(
+        _math.pi, self._symmetric(inf_), x => 1, tan
+    )
+
+    def __asin__(self) -> T.Self = self._within(-1, 1, asin)
+    def __acos__(self) -> T.Self = self._within(-1, 1, acos)
+    def __atan__(self) -> T.Self = self._increasing(atan)
+    def __sinh__(self) -> T.Self = self._increasing(_limited$(sinh))
+    def __cosh__(self) -> T.Self = abs(self)._increasing(_limited$(cosh))
+    def __tanh__(self) -> T.Self = self._increasing(tanh)
+    def __asinh__(self) -> T.Self = self._increasing(asinh)
+    def __acosh__(self) -> T.Self = self._within(1, inf_, acosh)
+
+    def __atanh__(self) -> T.Self = self._within(
+        -1, 1, x => atanh(x) if abs(x) < 1 else inf_ * x
+    )
+
+    def _within(self, low: T.Any, high: T.Any, func: T.Any -> T.Any) -> T.Self =
+        """A monotonic function whose domain is from low to high."""
+        self._map((a, b) => (
+            self._nearest(func(low if b < low else high))
+            if b < low or a > high
+            else self._spanning([func(max(low, a)), func(min(high, b))])
+        ))
+
+
+inf_: float = _math.inf
+
+
+def endsOf(x: T.Any) -> (T.Any; T.Any)? =
+    """The ends of an interval, or of the one that only has a number in it."""
+    x._ends() if x `isinstance` Enclosure else (x, x)
+
+
+def _times(x: T.Any, y: T.Any) -> T.Any =
+    """A product, where 0 times infinity is 0, since an interval's ends are never infinity itself."""
+    0 if x == 0 or y == 0 else x * y
+
+
+def _limited(func: T.Any -> T.Any, x: T.Any) -> T.Any:
+    """A function whose results can be too large for a float, which are infinity in Haskell."""
+    try:
+        return func(x)
+    except OverflowError:
+        return inf_ if x > 0 else -inf_
+
+
+def _log(x: T.Any) -> T.Any = log(x) if x > 0 else -inf_
+
+
+def _follow(
+    x: T.Any,
+    whole: T.Any,
+    slope1: float,
+    slope2: float,
+    y1: float,
+    y2: float,
+) -> T.Any:
+    """What a periodic function covers, from its slopes and values at both ends of less than a period."""
+    low, high = whole._ends()
+    if slope1 * slope2 > 0:
+        # it has either only gone one way, or turned around twice
+        return x._between(min(y1, y2), max(y1, y2)) if (y2 - y1) * slope1 >= 0 else whole
+    if slope1 > 0:
+        return x._between(min(y1, y2), high)
+    if slope1 < 0:
+        return x._between(low, max(y1, y2))
+    if slope2 != 0:
+        return x._between(min(y1, y2), max(y1, y2)) if (y2 - y1) * slope2 > 0 else whole
+    return x._between(min(y1, y2), max(y1, y2))
+
+
+# Functions on any interval:
+
+
+def inf(x: T.Any) -> T.Any =
+    """
+    inf :: Interval a -> a
+    -- the least number in an interval, which can't be empty
+    """
+    _known_ends(x)[0]
+
+
+def sup(x: T.Any) -> T.Any =
+    """
+    sup :: Interval a -> a
+    -- the greatest number in an interval, which can't be empty
+    """
+    _known_ends(x)[1]
+
+
+def _known_ends(x: T.Any) -> (T.Any; T.Any):
+    ends = endsOf(x)
+    if ends is None:
+        raise EmptyInterval()
+    return ends
+
+
+def null(x: T.Any) -> bool =
+    """
+    null :: Interval a -> Bool
+    """
+    endsOf(x) is None
+
+
+def singular(x: T.Any) -> bool =
+    """
+    singular :: Ord a => Interval a -> Bool
+    -- whether there's exactly one number in it
+    """
+    not null(x) and inf(x) == sup(x)
+
+
+def width(x: T.Any) -> T.Any =
+    """
+    width :: Num a => Interval a -> a
+    """
+    0 if null(x) else sup(x) - inf(x)
+
+
+def midpoint(x: T.Any) -> T.Any =
+    """
+    midpoint :: Fractional a => Interval a -> a
+    """
+    inf(x) + (sup(x) - inf(x)) / 2
+
+
+def member(n: T.Any, x: T.Any) -> bool =
+    """
+    member :: Ord a => a -> Interval a -> Bool
+    """
+    not null(x) and inf(x) <= n <= sup(x)
+
+
+def notMember(n: T.Any, x: T.Any) -> bool =
+    """
+    notMember :: Ord a => a -> Interval a -> Bool
+    """
+    not member(n, x)
+
+
+def magnitude(x: T.Any) -> T.Any =
+    """
+    magnitude :: (Num a, Ord a) => Interval a -> a
+    -- the greatest absolute value
+    """
+    (
+        x
+        |> abs
+        |> sup
+    )
+
+
+def mignitude(x: T.Any) -> T.Any =
+    """
+    mignitude :: (Num a, Ord a) => Interval a -> a
+    -- the least absolute value
+    """
+    (
+        x
+        |> abs
+        |> inf
+    )
+
+
+def distance(x: T.Any, y: T.Any) -> T.Any =
+    """
+    distance :: (Num a, Ord a) => Interval a -> Interval a -> a
+    -- the least one between numbers in two intervals
+    """
+    mignitude(x - y)
+
+
+def bisect[I](x: I) -> (I; I) =
+    """
+    bisect :: Fractional a => Interval a -> (Interval a, Interval a)
+    """
+    _halves(x, midpoint)
+
+
+def bisectIntegral[I](x: I) -> (I; I) =
+    """
+    bisectIntegral :: Integral a => Interval a -> (Interval a, Interval a)
+    -- at an int, or into both ends if there are none between them
+    """
+    (
+        _halves(x, i => inf(i) + (sup(i) - inf(i)) // 2)
+        if null(x) or width(x) >= 2
+        else (
+            T.cast(T.Any, x)._between(*[inf(x)] * 2),
+            T.cast(T.Any, x)._between(*[sup(x)] * 2),
+        )
+    )
+
+
+def _halves(x: T.Any, middle: T.Any -> T.Any) -> (T.Any; T.Any):
+    if null(x):
+        return (x, x)
+    m = middle(x)
+    return (x._between(inf(x), m), x._between(m, sup(x)))
+
+
+def hull[I](x: I, y: I) -> I =
+    """
+    hull :: Ord a => Interval a -> Interval a -> Interval a
+    -- the smallest interval with all of both
+    """
+    y if null(x) else x if null(y) else (
+        T.cast(T.Any, x)._between(min(inf(x), inf(y)), max(sup(x), sup(y)))
+    )
+
+
+def inflate[I](n: T.Any, x: I) -> I =
+    """
+    inflate :: (Num a, Ord a) => a -> Interval a -> Interval a
+    -- with n added at both ends
+    """
+    T.cast(T.Any, x)._map((a, b) => T.cast(T.Any, x)._between(a - abs(n), b + abs(n)))
+
+
+def scale[I](n: T.Any, x: I) -> I =
+    """
+    scale :: (Fractional a, Ord a) => a -> Interval a -> Interval a
+    -- n times as wide, with the same midpoint
+    """
+    x if null(x) else T.cast(T.Any, x)._between(middle - half, middle + half) where:
+        middle = x if null(x) else midpoint(x)
+        half = n * width(x) / 2
+
+
+def contains(x: T.Any, y: T.Any) -> bool =
+    """
+    contains :: Ord a => Interval a -> Interval a -> Bool
+    -- whether all of the second is in the first
+    """
+    null(y) or not null(x) and inf(x) <= inf(y) and sup(y) <= sup(x)
+
+
+def isSubsetOf(x: T.Any, y: T.Any) -> bool =
+    """
+    isSubsetOf :: Ord a => Interval a -> Interval a -> Bool
+    """
+    contains(y, x)
+
+
+# Comparisons that hold for all of the numbers in two intervals:
+
+
+def _for_all(test: (T.Any, T.Any, T.Any, T.Any) -> bool, x: T.Any, y: T.Any) -> bool =
+    null(x) or null(y) or test(inf(x), sup(x), inf(y), sup(y))
+
+
+def _for_some(test: (T.Any, T.Any, T.Any, T.Any) -> bool, x: T.Any, y: T.Any) -> bool =
+    not null(x) and not null(y) and test(inf(x), sup(x), inf(y), sup(y))
+
+
+(<!) = _for_all$((a, b, c, d) => b < c)
+(<=!) = _for_all$((a, b, c, d) => b <= c)
+(==!) = _for_all$((a, b, c, d) => b == c and a == d)
+(/=!) = _for_all$((a, b, c, d) => b < c or a > d)
+(>=!) = _for_all$((a, b, c, d) => a >= d)
+(>!) = _for_all$((a, b, c, d) => a > d)
+
+# … and for some of them:
+
+(<?) = _for_some$((a, b, c, d) => a < d)
+(<=?) = _for_some$((a, b, c, d) => a <= d)
+(==?) = _for_some$((a, b, c, d) => a <= d and b >= c)
+(/=?) = _for_some$((a, b, c, d) => a != d or b != c)
+(>=?) = _for_some$((a, b, c, d) => b >= c)
+(>?) = _for_some$((a, b, c, d) => b > c)
+
+
+def certainly(op: (T.Any, T.Any) -> bool, x: T.Any, y: T.Any) -> bool =
+    """
+    certainly :: Ord a => (forall b. Ord b => b -> b -> Bool) -> Interval a -> Interval a -> Bool
+    -- whether a comparison such as (<) holds for every number in one interval and every
+    -- number in another
+    """
+    match (op(0, 1), op(0, 0), op(1, 0)):
+        case (True, True, True) = True
+        case (True, True, False) = x <=! y
+        case (True, False, True) = x /=! y
+        case (True, False, False) = x <! y
+        case (False, True, True) = x >=! y
+        case (False, True, False) = x ==! y
+        case (False, False, True) = x >! y
+        case _ = False
+
+
+def possibly(op: (T.Any, T.Any) -> bool, x: T.Any, y: T.Any) -> bool =
+    """
+    possibly :: Ord a => (forall b. Ord b => b -> b -> Bool) -> Interval a -> Interval a -> Bool
+    -- whether a comparison holds for some number in one interval and some number in another
+    """
+    match (op(0, 1), op(0, 0), op(1, 0)):
+        case (True, True, True) = True
+        case (True, True, False) = x <=? y
+        case (True, False, True) = x /=? y
+        case (True, False, False) = x <? y
+        case (False, True, True) = x >=? y
+        case (False, True, False) = x ==? y
+        case (False, False, True) = x >? y
+        case _ = False
+
+
+# Division of ints:
+
+
+def _divided[I](
+    func: (T.Any, T.Any, T.Any, T.Any) -> (T.Any; T.Any),
+    x: I,
+    y: T.Any,
+) -> I =
+    T.cast(T.Any, x)._map2(
+        (a, b, c, d) => T.cast(T.Any, x)._between(*_checked(func, a, b, c, d)), y
+    )
+
+
+def _checked(func: (...) -> (T.Any; T.Any), *ends: T.Any) -> (T.Any; T.Any):
+    if ends[2] <= 0 <= ends[3]:
+        raise DivideByZero("divide by zero")
+    return func(*ends)
+
+
+def iquot[I](x: I, y: T.Any) -> I =
+    """
+    iquot :: Integral a => Interval a -> Interval a -> Interval a
+    -- like Haskell's quot, which rounds towards 0
+    """
+    _divided(_quotients, x, y)
+
+
+def _quotients(a: int, b: int, c: int, d: int) -> (int; int) =
+    (min(found), max(found)) where:
+        found = [quot(m, n) for m in (a, b) for n in (c, d)]
+
+
+def irem[I](x: I, y: T.Any) -> I =
+    """
+    irem :: Integral a => Interval a -> Interval a -> Interval a
+    -- like Haskell's rem, whose sign is that of the first number
+    """
+    _divided(_remainders, x, y)
+
+
+def _remainders(a: int, b: int, c: int, d: int) -> (int; int) =
+    (min(0, signum(a) * most), max(0, signum(b) * most)) where:
+        most = max(abs(c), abs(d)) - 1
+
+
+def idiv[I](x: I, y: T.Any) -> I =
+    """
+    idiv :: Integral a => Interval a -> Interval a -> Interval a
+    -- like Haskell's div and Python's //
+    """
+    _divided(_floors, x, y)
+
+
+def _floors(a: int, b: int, c: int, d: int) -> (int; int) =
+    (min(found), max(found)) where:
+        found = [div(m, n) for m in (a, b) for n in (c, d)]
+
+
+def imod[I](x: I, y: T.Any) -> I =
+    """
+    imod :: Integral a => Interval a -> Interval a -> Interval a
+    -- like Haskell's mod and Python's %, whose sign is that of the second number
+    """
+    _divided((_, _b, c, d) => (min(c + 1, 0), max(0, d - 1)), x, y)
+
+
+__all__ = [
+    (<!).__name__,
+    (<=!).__name__,
+    (==!).__name__,
+    (/=!).__name__,
+    (>=!).__name__,
+    (>!).__name__,
+    (<?).__name__,
+    (<=?).__name__,
+    (==?).__name__,
+    (/=?).__name__,
+    (>=?).__name__,
+    (>?).__name__,
+    "EmptyInterval",
+    "Enclosure",
+    "inf",
+    "sup",
+    "null",
+    "singular",
+    "width",
+    "midpoint",
+    "member",
+    "notMember",
+    "magnitude",
+    "mignitude",
+    "distance",
+    "bisect",
+    "bisectIntegral",
+    "hull",
+    "inflate",
+    "scale",
+    "contains",
+    "isSubsetOf",
+    "certainly",
+    "possibly",
+    "iquot",
+    "irem",
+    "idiv",
+    "imod",
+]

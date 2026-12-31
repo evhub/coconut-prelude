@@ -1,0 +1,96 @@
+"""
+Math.Combinat.Classes: what the package's types have in common. Each function
+here is a method of a type, such as `__weight__` for weight.
+"""
+
+import typing as T
+
+from prelude.base.instances import method
+
+
+def _of(name: str, x: T.Any) -> T.Any = method(x, name)()
+
+
+def isEmpty(x: T.Any) -> bool =
+    """
+    isEmpty :: CanBeEmpty a => a -> Bool
+    -- (an empty value of each type has a name of its own, such as emptyPartition)
+    """
+    _of("__isEmpty__", x)
+
+
+def numberOfParts(x: T.Any) -> int =
+    """
+    numberOfParts :: HasNumberOfParts a => a -> Int
+    """
+    _of("__numberOfParts__", x)
+
+
+def width(x: T.Any) -> int =
+    """
+    width :: HasWidth a => a -> Int
+    """
+    _of("__width__", x)
+
+
+def height(x: T.Any) -> int =
+    """
+    height :: HasHeight a => a -> Int
+    """
+    _of("__height__", x)
+
+
+def weight(x: T.Any) -> int =
+    """
+    weight :: HasWeight a => a -> Int
+    """
+    _of("__weight__", x)
+
+
+def dual[A](x: A) -> A =
+    """
+    dual :: HasDuality a => a -> a
+    """
+    _of("__dual__", x)
+
+
+def shape(x: T.Any) -> T.Any =
+    """
+    shape :: HasShape a s => a -> s
+    """
+    _of("__shape__", x)
+
+
+def numberOfNodes(x: T.Any) -> int =
+    """
+    numberOfNodes :: HasNumberOfNodes t => t -> Int
+    """
+    _of("__numberOfNodes__", x)
+
+
+def numberOfLeaves(x: T.Any) -> int =
+    """
+    numberOfLeaves :: HasNumberOfLeaves t => t -> Int
+    """
+    _of("__numberOfLeaves__", x)
+
+
+def numberOfCycles(x: T.Any) -> int =
+    """
+    numberOfCycles :: HasNumberOfCycles p => p -> Int
+    """
+    _of("__numberOfCycles__", x)
+
+
+__all__ = [
+    "isEmpty",
+    "numberOfParts",
+    "width",
+    "height",
+    "weight",
+    "dual",
+    "shape",
+    "numberOfNodes",
+    "numberOfLeaves",
+    "numberOfCycles",
+]

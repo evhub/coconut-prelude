@@ -1,0 +1,297 @@
+"""
+Math.Combinat.LatticePaths: paths that go up or down by one with every step
+to the right. Dyck paths never go below where they start, and end where they started.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.Math.Combinat.ASCII import ASCII, asciiFromLines
+from prelude.Math.Combinat.Numbers.Sequences import binomial, catalan, catalanTriangle
+from prelude.Math.Combinat.Trees.Binary import (
+    LeftParen, nestedParentheses, Parens, randomNestedParentheses, RightParen,
+)
+
+
+@deriving(Ord, Read)
+union Step:
+    """
+    data Step = UpStep | DownStep
+    """
+    data UpStep()
+    data DownStep()
+
+
+type LatticePath = T.Tuple[Step, ...]
+
+
+def _heights(path: LatticePath) -> T.List[int] =
+    """How high a path is at the start and after each step."""
+    (
+        path
+        |> map$(step => 1 if step `isinstance` UpStep else -1)
+        |> scan$((+), ?, 0)
+        |> list
+    )
+
+
+def asciiPath(path: LatticePath) -> ASCII =
+    """
+    asciiPath :: LatticePath -> ASCII
+    -- a picture of a path that never goes below where it starts
+    """
+    asciiFromLines(
+        "".join(
+            ("/" if after > before else "\\") if min(before, after) == row else " "
+            for before, after in windowsof(2, _heights(path))
+        )
+        for row in range(pathHeight(path) - 1, -1, -1)
+    )
+
+
+def isValidPath(path: LatticePath) -> bool =
+    """
+    isValidPath :: LatticePath -> Bool
+    -- whether it never goes below where it starts
+    """
+    min(_heights(path)) == 0
+
+
+def isDyckPath(path: LatticePath) -> bool =
+    """
+    isDyckPath :: LatticePath -> Bool
+    """
+    isValidPath(path) and pathEndpoint(path)[1] == 0
+
+
+def pathHeight(path: LatticePath) -> int =
+    """
+    pathHeight :: LatticePath -> Int
+    """
+    max(_heights(path))
+
+
+def pathEndpoint(path: LatticePath) -> (int; int) =
+    """
+    pathEndpoint :: LatticePath -> (Int, Int)
+    """
+    (len(path), _heights(path)[-1])
+
+
+def pathCoordinates(path: LatticePath) -> T.List[(int; int)] =
+    """
+    pathCoordinates :: LatticePath -> [(Int, Int)]
+    -- of the points after the first, which is (0, 0)
+    """
+    list(enumerate(_heights(path)))[1:]
+
+
+def pathNumberOfUpSteps(path: LatticePath) -> int =
+    """
+    pathNumberOfUpSteps :: LatticePath -> Int
+    """
+    path.count(UpStep())
+
+
+def pathNumberOfDownSteps(path: LatticePath) -> int =
+    """
+    pathNumberOfDownSteps :: LatticePath -> Int
+    """
+    path.count(DownStep())
+
+
+def pathNumberOfUpDownSteps(path: LatticePath) -> (int; int) =
+    """
+    pathNumberOfUpDownSteps :: LatticePath -> (Int, Int)
+    """
+    (pathNumberOfUpSteps(path), pathNumberOfDownSteps(path))
+
+
+def pathNumberOfPeaks(path: LatticePath) -> int =
+    """
+    pathNumberOfPeaks :: LatticePath -> Int
+    -- how often a step up is followed by one down
+    """
+    list(windowsof(2, path)).count((UpStep(), DownStep()))
+
+
+def pathNumberOfZeroTouches(path: LatticePath) -> int =
+    """
+    pathNumberOfZeroTouches :: LatticePath -> Int
+    -- how often it's back at the height where it started
+    """
+    pathNumberOfTouches_(0, path)
+
+
+def pathNumberOfTouches_(height: int, path: LatticePath) -> int =
+    """
+    pathNumberOfTouches' :: Int -> LatticePath -> Int
+    -- how often it gets to a height
+    """
+    _heights(path)[1:].count(height)
+
+
+# Dyck paths:
+
+
+def dyckPaths(half: int) -> T.List[LatticePath] =
+    """
+    dyckPaths :: Int -> [LatticePath]
+    -- all of those with this many steps up (and as many down)
+    """
+    (
+        half
+        |> nestedParentheses
+        |> map$(nestedParensToDyckPath)
+        |> list
+    )
+
+
+# countDyckPaths :: Int -> Integer
+countDyckPaths = catalan
+
+
+def nestedParensToDyckPath(parens: Parens) -> LatticePath =
+    """
+    nestedParensToDyckPath :: [Paren] -> LatticePath
+    """
+    tuple(UpStep() if paren `isinstance` LeftParen else DownStep() for paren in parens)
+
+
+def dyckPathToNestedParens(path: LatticePath) -> Parens =
+    """
+    dyckPathToNestedParens :: LatticePath -> [Paren]
+    """
+    tuple(LeftParen() if step `isinstance` UpStep else RightParen() for step in path)
+
+
+def _bracket(path: LatticePath) -> LatticePath = (UpStep(), *path, DownStep())
+
+
+def boundedDyckPaths(most: int, half: int) -> T.List[LatticePath] =
+    """
+    boundedDyckPaths :: Int -> Int -> [LatticePath]
+    -- those up to a height, with this many steps up
+    """
+    [()] if half == 0 and most >= 0 else [] if half < 0 or most <= 0 else [
+        _bracket(first) + rest
+        for size in (half, *range(1, half))
+        for first in boundedDyckPaths(most - 1, size - 1)
+        for rest in boundedDyckPaths(most, half - size)
+    ]
+
+
+def latticePaths(end: (int; int)) -> T.List[LatticePath] =
+    """
+    latticePaths :: (Int, Int) -> [LatticePath]
+    -- those from (0, 0) to a point that never go below 0
+    """
+    _paths_to(*end)
+
+
+def _paths_to(x: int, y: int) -> T.List[LatticePath] =
+    [] if x < 0 or y < 0 or (x - y) % 2 else dyckPaths(x // 2) if y == 0 else [
+        *((UpStep(), *rest) for rest in _paths_to(x - 1, y - 1)),
+        *(
+            _bracket(first) + rest
+            for size in range(1, x // 2 + 1)
+            for first in dyckPaths(size - 1)
+            for rest in _paths_to(x - 2 * size, y)
+        ),
+    ]
+
+
+def countLatticePaths(end: (int; int)) -> int =
+    """
+    countLatticePaths :: (Int, Int) -> Integer
+    """
+    x, y = end
+    0 if (x + y) % 2 or y < 0 else catalanTriangle((x + y) // 2, (x - y) // 2)
+
+
+def touchingDyckPaths(touches: int, half: int) -> T.List[LatticePath] =
+    """
+    touchingDyckPaths :: Int -> Int -> [LatticePath]
+    -- those that are back at 0 this often, with this many steps up
+    """
+    [()] if touches == half == 0 else [] if touches <= 0 or half <= 0 else [
+        _bracket(first) + rest
+        for size in range(1, half + 1)
+        for first in dyckPaths(size - 1)
+        for rest in touchingDyckPaths(touches - 1, half - size)
+    ]
+
+
+def countTouchingDyckPaths(touches: int, half: int) -> int =
+    """
+    countTouchingDyckPaths :: Int -> Int -> Integer
+    """
+    (
+        1
+        if touches == half == 0
+        else countLatticePaths((2 * half - touches - 1, touches - 1))
+    )
+
+
+def peakingDyckPaths(peaks: int, half: int) -> T.List[LatticePath] =
+    """
+    peakingDyckPaths :: Int -> Int -> [LatticePath]
+    -- those with this many peaks, and this many steps up
+    """
+    [()] if peaks == half == 0 else [] if peaks <= 0 or half <= 0 else [
+        _bracket(first) + rest
+        for size in range(1, half + 1)
+        for inside in ((0,) if size == 1 else range(1, peaks + 1))
+        for first in peakingDyckPaths(inside, size - 1)
+        for rest in peakingDyckPaths(peaks - max(inside, 1), half - size)
+    ]
+
+
+def countPeakingDyckPaths(peaks: int, half: int) -> int =
+    """
+    countPeakingDyckPaths :: Int -> Int -> Integer
+    -- which are the Narayana numbers
+    """
+    1 if peaks == half == 0 else 0 if peaks <= 0 or half <= 0 else (
+        binomial(half, peaks) * binomial(half, peaks - 1) // half
+    )
+
+
+def randomDyckPath(half: int, g: T.Any) -> (LatticePath; T.Any) =
+    """
+    randomDyckPath :: RandomGen g => Int -> g -> (LatticePath, g)
+    """
+    (nestedParensToDyckPath(parens), rest) where:
+        parens, rest = randomNestedParentheses(half, g)
+
+
+__all__ = [
+    "Step",
+    "UpStep",
+    "DownStep",
+    "LatticePath",
+    "asciiPath",
+    "isValidPath",
+    "isDyckPath",
+    "pathHeight",
+    "pathEndpoint",
+    "pathCoordinates",
+    "pathNumberOfUpSteps",
+    "pathNumberOfDownSteps",
+    "pathNumberOfUpDownSteps",
+    "pathNumberOfPeaks",
+    "pathNumberOfZeroTouches",
+    "pathNumberOfTouches_",
+    "dyckPaths",
+    "countDyckPaths",
+    "nestedParensToDyckPath",
+    "dyckPathToNestedParens",
+    "boundedDyckPaths",
+    "latticePaths",
+    "countLatticePaths",
+    "touchingDyckPaths",
+    "countTouchingDyckPaths",
+    "peakingDyckPaths",
+    "countPeakingDyckPaths",
+    "randomDyckPath",
+]

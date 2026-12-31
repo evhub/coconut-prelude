@@ -1,0 +1,44 @@
+"""
+Ersatz.Solver.Lingeling: the Lingeling solver, and Plingeling and
+Treengeling, which use many threads.
+"""
+
+from prelude.Ersatz.Solution import Solver
+from prelude.Ersatz.Solver.Common import printingSolver
+
+
+def lingelingPath(path: str) -> Solver =
+    """
+    lingelingPath :: MonadIO m => FilePath -> Solver SAT m
+    """
+    printingSolver(path)
+
+
+def plingelingPath(path: str) -> Solver =
+    """
+    plingelingPath :: MonadIO m => FilePath -> Solver SAT m
+    """
+    printingSolver(path)
+
+
+def treengelingPath(path: str) -> Solver =
+    """
+    treengelingPath :: MonadIO m => FilePath -> Solver SAT m
+    """
+    printingSolver(path)
+
+
+# lingeling, plingeling, treengeling :: MonadIO m => Solver SAT m
+lingeling: Solver = lingelingPath("lingeling")
+plingeling: Solver = plingelingPath("plingeling")
+treengeling: Solver = treengelingPath("treengeling")
+
+
+__all__ = [
+    "lingeling",
+    "plingeling",
+    "treengeling",
+    "lingelingPath",
+    "plingelingPath",
+    "treengelingPath",
+]

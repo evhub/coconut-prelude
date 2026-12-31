@@ -1,0 +1,247 @@
+"""
+Ersatz.Relation.Data: relations between the values of two ranges, as an array of
+Bits. Their bounds are those of an array whose indices are pairs:
+((1, 1), (3, 4)) is for relations from 1, 2, and 3 to 1, 2, 3, and 4.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.types import error, Maybe
+from prelude.Control.Monad.State import State
+from prelude.Data.Array import (
+    Array,
+    array,
+    assocs as array_assocs,
+    elems as array_elems,
+    index,
+    indices as array_indices,
+)
+from prelude.Data.Ix import range_
+from prelude.Ersatz.Bit import Bit, bool_
+from prelude.Ersatz.Bits import Bits, sumBit
+from prelude.Ersatz.Codec import decode
+from prelude.Ersatz.Solution import Solution
+from prelude.Ersatz.Variable import exists
+
+
+#: the least and the greatest pair
+type Bounds = ((T.Any; T.Any); (T.Any; T.Any))
+
+
+data Relation(getArray: Array[Bit]):
+    """
+    newtype Relation a b = Relation (Array (a, b) Bit)
+    """
+
+    def __decode__(self, solution: Solution) -> Maybe[Array[bool]] =
+        decode(solution, self.getArray)
+
+    def __equatable__(self, other: Relation) -> Bit:
+        from prelude.Ersatz.Relation.Prop import implies
+        return implies(self, other) & implies(other, self)
+
+
+@do
+async def relation(bnds: Bounds) -> State[T.Any, Relation]:
+    """
+    relation :: (Ix a, Ix b, MonadSAT s m) => ((a, b), (a, b)) -> m (Relation a b)
+    -- one that the solver finds
+    """
+    pairs = range_(bnds)
+    bits = await _several(pairs, _ => exists(Bit))
+    return pure(build(bnds, zip(pairs, bits)))
+
+
+@do
+async def symmetric_relation(bnds: Bounds) -> State[T.Any, Relation]:
+    """
+    symmetric_relation :: (MonadSAT s m, Ix b) => ((b, b), (b, b)) -> m (Relation b b)
+    -- a symmetric one, with half as many variables
+    """
+    pairs = [(x, y) for x, y in range_(bnds) if x <= y]
+    bits = await _several(pairs, _ => exists(Bit))
+    half = dict(zip(pairs, bits))
+    return pure(
+        buildFrom(bnds, pair => half[pair] if pair in half else half[pair[::-1]])
+    )
+
+
+def _several(xs: T.List[T.Any], func: T.Any -> T.Any) -> State[T.Any, T.List[Bit]] =
+    traverse(func, xs) if xs else State.__pure__([])
+
+
+def build(bnds: Bounds, pairs: ((T.Any; T.Any); Bit)$[]) -> Relation =
+    """
+    build :: (Ix a, Ix b) => ((a, b), (a, b)) -> [((a, b), Bit)] -> Relation a b
+    """
+    Relation(array(bnds, pairs))
+
+
+def buildFrom(bnds: Bounds, func: (T.Any; T.Any) -> Bit) -> Relation =
+    """
+    buildFrom :: (Ix a, Ix b) => ((a, b), (a, b)) -> ((a, b) -> Bit) -> Relation a b
+    """
+    build(bnds, [(pair, func(pair)) for pair in range_(bnds)])
+
+
+@do
+async def buildFromM(
+    bnds: Bounds,
+    func: (T.Any; T.Any) -> State[T.Any, Bit],
+) -> State[T.Any, Relation]:
+    """
+    buildFromM :: (Ix a, Ix b, MonadSAT s m) => ((a, b), (a, b)) -> ((a, b) -> m Bit) -> m (Relation a b)
+    """
+    pairs = range_(bnds)
+    bits = await _several(pairs, func)
+    return pure(build(bnds, zip(pairs, bits)))
+
+
+def identity(bnds: Bounds) -> Relation =
+    """
+    identity :: Ix a => ((a, a), (a, a)) -> Relation a a
+    """
+    (
+        buildFrom(bnds, pair => bool_(pair[0] == pair[1]))
+        if _is_square(bnds)
+        else error("The domain must equal the codomain!")
+    )
+
+
+def _is_square(bnds: Bounds) -> bool = (
+    bnds[0][0] == bnds[0][1] and bnds[1][0] == bnds[1][1]
+)
+
+
+def bounds(r: Relation) -> Bounds =
+    """
+    bounds :: (Ix a, Ix b) => Relation a b -> ((a, b), (a, b))
+    """
+    r.getArray.arrBounds
+
+
+def at(r: Relation, pair: (T.Any; T.Any)) -> Bit =
+    """
+    (!) :: (Ix a, Ix b) => Relation a b -> (a, b) -> Bit
+    """
+    index(r.getArray, pair)
+
+
+def indices(r: Relation) -> T.List[(T.Any; T.Any)] =
+    """
+    indices :: (Ix a, Ix b) => Relation a b -> [(a, b)]
+    """
+    array_indices(r.getArray)
+
+
+def assocs(r: Relation) -> T.List[((T.Any; T.Any); Bit)] =
+    """
+    assocs :: (Ix a, Ix b) => Relation a b -> [((a, b), Bit)]
+    """
+    array_assocs(r.getArray)
+
+
+def elems(r: Relation) -> T.List[Bit] =
+    """
+    elems :: (Ix a, Ix b) => Relation a b -> [Bit]
+    """
+    array_elems(r.getArray)
+
+
+def domain(r: Relation) -> T.List[T.Any] =
+    """
+    domain :: (Ix a, Ix b) => Relation a b -> [a]
+    """
+    range_((least[0], greatest[0])) where:
+        least, greatest = bounds(r)
+
+
+def codomain(r: Relation) -> T.List[T.Any] =
+    """
+    codomain :: (Ix a, Ix b) => Relation a b -> [b]
+    """
+    range_((least[1], greatest[1])) where:
+        least, greatest = bounds(r)
+
+
+def universe(r: Relation) -> T.List[T.Any] =
+    """
+    universe :: Ix a => Relation a a -> [a]
+    """
+    domain(r) if is_homogeneous(r) else error("Relation is not homogeneous!")
+
+
+def universeSize(r: Relation) -> int =
+    """
+    universeSize :: Ix a => Relation a a -> Int
+    """
+    (
+        r
+        |> universe
+        |> len
+    )
+
+
+def is_homogeneous(r: Relation) -> bool =
+    """
+    is_homogeneous :: Ix a => Relation a a -> Bool
+    -- whether it's between the values of one range
+    """
+    (
+        r
+        |> bounds
+        |> _is_square
+    )
+
+
+def card(r: Relation) -> Bits =
+    """
+    card :: (Ix a, Ix b) => Relation a b -> Bits
+    -- how many pairs it has
+    """
+    (
+        r
+        |> elems
+        |> sumBit
+    )
+
+
+def table(arr: Array[bool]) -> str =
+    """
+    table :: (Ix a, Ix b) => Array (a, b) Bool -> String
+    -- a decoded relation, with a line for each value on its left, and a * for each pair
+    """
+    "".join(
+        " ".join(
+            "*" if index(arr, (x, y)) else "." for y in range_((left[1], right[1]))
+        ) + "\n"
+        for x in range_((left[0], right[0]))
+    ) where:
+        left, right = arr.arrBounds
+
+
+__all__ = [
+    "Bounds",
+    "Relation",
+    "relation",
+    "symmetric_relation",
+    "build",
+    "buildFrom",
+    "buildFromM",
+    "identity",
+    "bounds",
+    "at",
+    "indices",
+    "assocs",
+    "elems",
+    "domain",
+    "codomain",
+    "universe",
+    "universeSize",
+    "is_homogeneous",
+    "card",
+    "table",
+]

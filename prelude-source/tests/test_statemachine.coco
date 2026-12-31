@@ -1,0 +1,604 @@
+"""Tests for Test.StateMachine, with the examples of Haskell's package."""
+
+import random
+import re
+import time
+import typing as T
+
+import pytest
+
+from prelude import (
+    IO, Just, nothing, pure, show, unIO,
+)
+from prelude.base.deriving import deriving, Read
+from prelude.Data.IORef import atomicModifyIORef, IORef, newIORef, readIORef, writeIORef
+from prelude.Test.QuickCheck import (
+    arbitrary, asGen, elements, frequency, Gen, isSuccess, quickCheckWithResult, stdArgs,
+)
+from prelude.Test.QuickCheck.Monadic import monadicIO
+from prelude.Test.StateMachine import *  # NOQA (all of it is tested)
+from prelude.Test.StateMachine import (
+    operator .&&,
+    operator .//,
+    operator .<,
+    operator .==,
+    operator .=>,
+    operator .||,
+    operator ./=,
+)
+from prelude.Test.StateMachine.BoxDrawer import Close, exec_, Open
+from prelude.Test.StateMachine.Labelling import classify, execCmds, maximum
+from prelude.Test.StateMachine.Parallel import (
+    linearise, parallelSafe, shrinkParallelCommands, generateParallelCommands,
+)
+from prelude.Test.StateMachine.Sequential import (
+    cmdNames, shrinkCommands, showHistory,
+)
+from prelude.Test.StateMachine.Types import (
+    Command,
+    getUsedVars,
+    History,
+    interleavings,
+    Invocation,
+    operationsPath,
+    Pid,
+    Response,
+    Var,
+)
+from prelude.Test.StateMachine.Types.Rank2 import references, \fmap as fmap_
+from prelude.tests.helpers import raised
+
+
+def check(prop: T.Any, tests: int = 100, seed: int = 1) -> T.Any =
+    unIO(quickCheckWithResult(
+        stdArgs._replace(chatty=False, maxSuccess=tests, seed=seed), prop
+    ))
+
+
+# Conditions:
+
+
+def test_logic():
+    assert boolean((1 .== 1) .&& (2 .< 3))
+    assert not boolean((1 .== 2) .|| False)
+    assert show(logic((2 .== 3) .// "two")) == (
+        'VFalse (AnnotateC "two" (PredicateC (2 :/= 3)))'
+    )
+    assert show(logic(member(3, []))) == "VFalse (PredicateC (NotMember 3 []))"
+    assert logic((1 .== 2) .=> False) == VTrue()
+    assert (
+        show(logic(forAll([1, 2], x => x .< 2)))
+        == "VFalse (ForallC 2 (PredicateC (2 :>= 2)))"
+    )
+    assert boolean(exists([1, 2], x => x .== 2))
+
+
+def _conditions(n: int, r: T.Any) -> T.Any =
+    r.choice([
+        () => r.random() < 0.5,
+        () => r.randint(0, 2) .== r.randint(0, 2),
+        () => Not(_conditions(n // 2, r)),
+        () => _conditions(n // 2, r) .&& _conditions(n // 2, r),
+        () => _conditions(n // 2, r) .|| _conditions(n // 2, r),
+        () => _conditions(n // 2, r) .=> _conditions(n // 2, r),
+        () => _over(forAll, _conditions(n // 2, r)),
+        () => _over(exists, _conditions(n // 2, r)),
+    ][: 2 if n <= 0 else None])()
+
+
+def _over(quantifier: T.Any, l: T.Any) -> T.Any = quantifier(
+    [1, 2], x => l .&& (x ./= 3)
+)
+
+
+def test_negation():
+    conditions = [_conditions(20, random.Random(seed)) for seed in range(200)]
+    assert all(boolean(strongNeg(l)) != boolean(l) for l in conditions)
+
+
+def test_annotations():
+    l = ((1 .== 1) .// "a") .&& (((1 .== 2) .// "b") .|| ((2 .== 2) .// "c"))
+    assert gatherAnnotations(l) == ["a", "c"]
+    assert gatherAnnotations(l .&& False) == []
+
+
+def _deep(n: int) -> T.Any = exists([n], m => (m .== m) .&& _deep(m - 1)) if n else Top()
+
+
+def test_deep_conditions():
+    assert boolean(_deep(5000))
+
+
+# Measuring 4 liters with jugs of 3 and 5:
+
+
+union Pour:
+    data FillBig()
+    data FillSmall()
+    data EmptyBig()
+    data EmptySmall()
+    data SmallIntoBig()
+    data BigIntoSmall()
+
+
+data Jugs(big: int, small: int)
+
+
+case def poured:
+    type(m: Jugs, cmd: Pour, resp: T.Any) -> Jugs
+    case(Jugs(_, small), FillBig(), _) = Jugs(5, small)
+    case(Jugs(big, _), FillSmall(), _) = Jugs(big, 3)
+    case(Jugs(_, small), EmptyBig(), _) = Jugs(0, small)
+    case(Jugs(big, _), EmptySmall(), _) = Jugs(big, 0)
+    case(Jugs(big, small), SmallIntoBig(), _) =
+        after = min(5, big + small)
+        Jugs(after, small - (after - big))
+    case(Jugs(big, small), BigIntoSmall(), _) =
+        after = min(3, big + small)
+        Jugs(big - (after - small), after)
+
+
+_POURS: T.List[Pour] = [
+    FillBig(), FillSmall(), EmptyBig(), EmptySmall(), SmallIntoBig(), BigIntoSmall(),
+]
+
+jugs: StateMachine[Jugs, Pour, T.Any] = StateMachine(
+    initModel=Jugs(0, 0),
+    transition=poured,
+    precondition=(m, cmd) => Top(),
+    postcondition=(m, cmd, resp) => poured(m, cmd, resp).big ./= 4,
+    generator=m => elements(_POURS),
+    semantics=cmd => pure(()),
+    mock=(m, cmd) => pure(()),
+)
+
+
+def _sequential(sm: T.Any) -> T.Any = forAllCommands(sm, nothing, cmds => monadicIO(
+    runCommands(sm, cmds).__bind__(def ((hist, _, reason)) => (
+        prettyCommands(sm, hist, checkCommandNames(cmds, isOK(reason)))
+    ))
+))
+
+
+def test_die_hard(capsys):
+    result = check(_sequential(jugs), 1000)
+    assert not isSuccess(result)
+    printed = capsys.readouterr().out
+    # the shortest way takes 6 steps, which shrinking (that only leaves commands out) can miss
+    steps = re.findall(r"== (\w+) ==>", printed)
+    assert len(steps) >= 6
+    assert steps[-1] in ("BigIntoSmall", "SmallIntoBig")
+
+
+def test_shown_history():
+    hist = History([
+        (Pid(0), Invocation(FillBig(), [])),
+        (Pid(0), Response(())),
+        (Pid(0), Invocation(BigIntoSmall(), [])),
+        (Pid(0), Response(())),
+    ])
+    assert showHistory(jugs, hist) == """
+Jugs 0 0
+
+   == FillBig ==> () [ 0 ]
+
+-Jugs 0 0
++Jugs 5 0
+
+   == BigIntoSmall ==> () [ 0 ]
+
+-Jugs 5 0
++Jugs 2 3
+
+"""
+
+
+# References to memory:
+
+
+@deriving(Read)
+union Memory:
+    data Create()
+    data ReadRef(ref: Reference[Opaque[IORef[int]]])
+    data Write(ref: Reference[Opaque[IORef[int]]], x: int)
+    data Increment(ref: Reference[Opaque[IORef[int]]])
+
+
+@deriving(Read)
+union Gave:
+    data Created(ref: Reference[Opaque[IORef[int]]])
+    data ReadValue(x: int)
+    data Written()
+    data Incremented()
+
+
+data Model(refs: ((Reference[T.Any]; int))[])
+
+
+def _value(m: Model, ref: T.Any) -> int = next(x for r, x in m.refs if r == ref)
+
+
+def _updated(m: Model, ref: T.Any, x: int) -> Model =
+    Model([(ref, x), *(pair for pair in m.refs if pair[0] != ref)])
+
+
+case def memory_transition:
+    type(m: Model, cmd: Memory, resp: Gave) -> Model
+    case(m, Create(), Created(ref)) = Model([(ref, 0), *m.refs])
+    case(m, Write(ref, x), Written()) = _updated(m, ref, x)
+    case(m, Increment(ref), Incremented()) = _updated(m, ref, _value(m, ref) + 1)
+    case(m, _, _) = m
+
+
+def memory_precondition(m: Model, cmd: Memory) -> Logic | bool =
+    forAll(references(cmd), ref => member(ref, [r for r, _ in m.refs]))
+
+
+case def memory_postcondition:
+    type(m: Model, cmd: Memory, resp: Gave) -> Logic | bool
+    case(m, ReadRef(ref), ReadValue(x)) = (x .== _value(m, ref)) .// "Read"
+    case(_, _, _) = True
+
+
+type Bug = str
+
+
+case def memory_semantics:
+    type(bug: Bug, cmd: Memory) -> T.Any
+    case(_, Create()) = newIORef(0).__fmap__(Opaque ..> reference ..> Created)
+    case(_, ReadRef(ref)) = readIORef(opaque(ref)).__fmap__(ReadValue)
+    case("logic", Write(ref, x) if 5 <= x <= 10) =
+        writeIORef(opaque(ref), x + 1).__fmap__(const(Written()))
+    case("crash", Write(ref, x)) =
+        writeIORef(opaque(ref), x).__fmap__(_ => 1 // 0)
+    case(_, Write(ref, x)) = writeIORef(opaque(ref), x).__fmap__(const(Written()))
+    case("race", Increment(ref)) = readIORef(opaque(ref)).__bind__(
+        x => pure(time.sleep(0.002)).__bind__(
+            _ => writeIORef(opaque(ref), x + 1).__fmap__(const(Incremented()))
+        )
+    )
+    case(_, Increment(ref)) =
+        atomicModifyIORef(opaque(ref), x => (x + 1, Incremented()))
+
+
+case def memory_mock:
+    type(m: Model, cmd: Memory) -> T.Any
+    case(_, Create()) = genSym.__fmap__(Created)
+    case(m, ReadRef(ref)) = pure(ReadValue(_value(m, ref)))
+    case(_, Write(_, _)) = pure(Written())
+    case(_, Increment(_)) = pure(Incremented())
+
+
+def memory_generator(m: Model) -> Gen[T.Any] =
+    frequency([
+        (1, pure(Create())),
+        (4, refs.__fmap__(ReadRef)),
+        (4, refs.__bind__(ref => arbitrary(int).__fmap__(Write$(ref)))),
+        (4, refs.__fmap__(Increment)),
+    ]) if m.refs else asGen(pure(Create())) where:
+        refs = elements([ref for ref, _ in m.refs]) if m.refs else T.cast(T.Any, None)
+
+
+case def memory_shrinker:
+    type(m: Model, cmd: Memory) -> T.Any
+    case(_, Write(ref, x)) = [Write(ref, y) for y in {0, x // 2} - {x}]
+    case(_, _) = []
+
+
+def memory(bug: Bug = "none") -> StateMachine[T.Any, T.Any, T.Any] = StateMachine(
+    initModel=Model([]),
+    transition=memory_transition,
+    precondition=memory_precondition,
+    postcondition=memory_postcondition,
+    generator=memory_generator,
+    shrinker=memory_shrinker,
+    semantics=memory_semantics$(bug),
+    mock=memory_mock,
+)
+
+
+def _parallel(sm: T.Any, threads: int = 2, complete: T.Any = None) -> T.Any =
+    forAllNParallelCommands(sm, threads, cmds => monadicIO((
+        runParallelCommands(sm, cmds) if complete is None else (
+            runParallelCommands_(sm, complete, cmds)
+        )
+    ).__bind__(prettyParallelCommands$(cmds))))
+
+
+def test_memory():
+    assert isSuccess(check(_sequential(memory())))
+
+
+def test_logic_bug(capsys):
+    assert not isSuccess(check(_sequential(memory("logic")), 500))
+    printed = capsys.readouterr().out
+    assert "ReadValue 6" in printed
+    # shrunk to a reference, a write, and a read
+    assert len(re.findall("==>", printed)) == 3
+
+
+def test_crash(capsys):
+    result = check(_sequential(memory("crash")), 500)
+    assert not isSuccess(result)
+    assert "division" in capsys.readouterr().out
+
+
+def test_race():
+    # (a race isn't there each time, but it's there most of the time)
+    assert isSuccess(check(_sequential(memory("race")), 20))
+    assert not isSuccess(check(_parallel(memory("race")), 100))
+
+
+@pytest.mark.parametrize("threads", [2, 3])
+def test_parallel(threads):
+    assert isSuccess(check(_parallel(memory(), threads), 30))
+
+
+case def _completed:
+    type(cmd: T.Any) -> T.Any
+    case(Create()) = Created(reference(Opaque(None)))  # type: ignore
+    case(ReadRef(_)) = ReadValue(0)
+    case(Write(_, _)) = Written()
+    case(_) = Incremented()
+
+
+def test_parallel_crash():
+    assert not isSuccess(check(_parallel(memory("crash")), 100))
+    assert isSuccess(check(_parallel(memory("crash"), 2, _completed), 20))
+
+
+def test_precondition():
+    cmds = Commands([Command(ReadRef(Reference(Symbolic(Var(0)))), ReadValue(0), [])])
+    _, _, reason = unIO(runCommands_(memory(), cmds))
+    assert reason == PreconditionFailed(
+        "ForallC (Reference (Symbolic (Var 0)))"
+        + " (PredicateC (NotMember (Reference (Symbolic (Var 0))) []))"
+    )
+
+
+def test_exists():
+    gens = [
+        _ => pure(Create()),
+        m => pure(Write(m.refs[0][0], 3)),
+        m => pure(Increment(m.refs[0][0])),
+        m => pure(ReadRef(m.refs[0][0])),
+    ]
+    assert isSuccess(check(existsCommands(memory(), gens, cmds => monadicIO(
+        runCommands(memory(), cmds).__fmap__(def ((_, model, reason)) => (
+            isOK(reason) and [x for _, x in model.refs] == [4]
+            and commandNamesInOrder(cmds) == ["Create", "Write", "Increment", "ReadRef"]
+        ))
+    ))))
+
+
+def _many(gen: Gen[T.Any], n: int) -> T.List[T.Any] =
+    [gen.run(20, random.Random(seed)) for seed in range(n)]
+
+
+def test_shrunk_commands_are_possible():
+    sm = memory()
+    assert all(
+        _in_scope(smaller) and unIO(runCommands_(sm, smaller))[2] == Ok()
+        for cmds in _many(generateCommands(sm), 5)
+        for smaller in shrinkCommands(sm, cmds)
+    )
+
+
+def _in_scope(cmds: T.Any) -> bool =
+    all(
+        var in [v for c in cmds.unCommands[:i] for v in c.vars_]
+        for i, c in enumerate(cmds.unCommands)
+        for var in getUsedVars(c.command)
+    )
+
+
+def _everything(cmds: T.Any) -> T.Any = Commands([
+    c for thread in [cmds.prefix, *flatten(cmds.suffixes)] for c in thread.unCommands
+])
+
+
+def test_shrunk_parallel_commands():
+    sm = memory()
+    found = [
+        smaller
+        for cmds in _many(generateParallelCommands(sm), 5)
+        for smaller in shrinkParallelCommands(sm, cmds)$[:100]
+    ]
+    assert found
+    assert all(_in_scope(_everything(smaller)) for smaller in found)
+    assert all(
+        len(names) == len(set(names))
+        for smaller in found
+        for names in ([v for c in _everything(smaller).unCommands for v in c.vars_],)
+    )
+
+
+def test_saved(tmp_path, capsys):
+    prop = forAllCommands(memory("logic"), nothing, cmds => saveCommands(
+        str(tmp_path / "saved"), cmds, monadicIO(
+            runCommands(memory("logic"), cmds).__fmap__(
+                def ((_, _, reason)) => isOK(reason)
+            )
+        )
+    ))
+    assert not isSuccess(check(prop, 500))
+    path = max((tmp_path / "saved").iterdir())
+    found = check(monadicIO(runSavedCommands(
+        memory("logic"), str(path), Commands[Memory, Gave]
+    ).__fmap__(
+        def ((_, _, _, reason)) => reason `isinstance` PostconditionFailed
+    )), 1)
+    assert isSuccess(found)
+    capsys.readouterr()
+
+
+def test_names():
+    assert cmdNames(Create()) == ["Create", "ReadRef", "Write", "Increment"]
+    assert cmdNames(5) == []
+
+
+def test_mock_mismatch():
+    sm = memory()._replace(mock=(m, cmd) => pure(Written()))
+    cmds = Commands([Command(Create(), Written(), [])])
+    _, _, reason = unIO(runCommands_(sm, cmds))
+    assert reason `isinstance` MockSemanticsMismatch
+
+
+def test_invariant():
+    sm = memory()._replace(invariant=m => len(m.refs) .< 2)
+    cmds = Commands([
+        Command(Create(), Created(Reference(Symbolic(Var(i)))), [Var(i)])
+        for i in range(4)
+    ])
+    hist, _, reason = unIO(runCommands_(sm, cmds))
+    assert reason == InvariantBroken("PredicateC (2 :>= 2)")
+
+
+def test_cleanup():
+    cleaned: T.List[int] = []
+    sm = memory("crash")._replace(cleanup=m => pure(cleaned.append(len(m.refs))))
+    ref = Reference(Symbolic(Var(0)))
+    cmds = Commands([
+        Command(Create(), Created(ref), [Var(0)]), Command(Write(ref, 1), Written(), []),
+    ])
+    _, _, reason = unIO(runCommands_(sm, cmds))
+    assert reason `isinstance` ExceptionThrown
+    assert cleaned == [1]
+
+
+def test_deadlock():
+    sm = jugs._replace(precondition=(m, cmd) => False)
+    exc = raised(() => _many(generateCommands(sm, Just(1)), 1))
+    assert "A deadlock occurred" in str(exc)
+
+
+# Giving out numbered tickets, by processes that don't lock:
+
+
+def _ticket_machine(
+    take: T.Any,
+    tickets: T.List[int],
+) -> StateMachine[T.Any, T.Any, T.Any] =
+    StateMachine(
+        initModel=0,
+        transition=(n, cmd, resp) => n + 1,
+        precondition=(n, cmd) => True,
+        postcondition=(n, cmd, resp) => resp .== n + 1,
+        generator=n => elements(["take"]),
+        semantics=_ => take,
+        mock=(n, cmd) => pure(n + 1),
+        cleanup=_ => pure(tickets.clear()),
+    )
+
+
+def test_box_drawing(capsys):
+    tickets: T.List[int] = []
+
+    def take() =
+        n = len(tickets)
+        ident(n + 1, side_effect=_ => (time.sleep(0.002), tickets.append(n)))
+
+    machine = _ticket_machine(IO(take), tickets)
+    assert isSuccess(check(_sequential(machine), 20))
+    assert not isSuccess(check(_parallel(machine), 100))
+    printed = capsys.readouterr().out
+    assert "┌" in printed
+    assert "PredicateC" in printed
+
+
+def test_boxes():
+    assert "\n".join(exec_(
+        ["one", "1"],
+        [(Open(), 1, "a"), (Open(), 2, "bbbb"), (Close(), 1, "x"), (Close(), 2, "y")],
+    )) == """
+┌─────┐
+│ one │
+│ → 1 │
+└─────┘
+┌─────┐ │         
+│ a   │ │         
+│     │ │ ┌──────┐
+│     │ │ │ bbbb │
+│ → x │ │ │      │
+└─────┘ │ │      │
+        │ │  → y │
+        │ └──────┘
+"""[1:-1]
+
+
+def test_interleavings():
+    events = [
+        (Pid(1), Invocation("a", [])),
+        (Pid(2), Invocation("b", [])),
+        (Pid(1), Response(1)),
+        (Pid(1), Invocation("c", [])),
+        (Pid(2), Response(2)),
+        (Pid(1), Response(3)),
+    ]
+
+    def orders(forest) = [
+        [node.rootLabel.command, *rest]
+        for node in forest
+        for rest in orders(node.subForest) or [[]]
+    ]
+
+    assert sorted(orders(interleavings(events))) == [
+        ["a", "b", "c"], ["a", "c", "b"], ["b", "a", "c"],
+    ]
+    assert [op.command for op in operationsPath(interleavings(events))] == [
+        "a",
+        "b",
+        "c",
+    ]
+
+
+def test_linearise():
+    machine = _ticket_machine(None, [])
+    events = [
+        (Pid(1), Invocation("take", [])),
+        (Pid(2), Invocation("take", [])),
+        (Pid(1), Response(2)),
+        (Pid(2), Response(1)),
+    ]
+    assert boolean(linearise(machine, History(events)))
+    # the first was over before the second began, so it can't have come after
+    assert not boolean(
+        linearise(machine, History([events[0], events[2], events[1], events[3]]))
+    )
+
+
+def test_parallel_safe():
+    ref = Reference(Symbolic(Var(0)))
+    create = Command(Create(), Created(ref), [Var(0)])
+    write = Command(Write(ref, 1), Written(), [])
+    model = Model([(ref, 0)])
+    assert parallelSafe(memory(), model, Commands([write, write]))
+    assert not parallelSafe(memory(), Model([]), Commands([create, write]))
+
+
+def test_labels():
+    sm = memory()
+    cmds = generateCommands(sm, Just(20)).run(20, random.Random(3))
+    events = execCmds(sm, cmds)
+    assert len(events) == len(cmds.unCommands)
+    assert classify([maximum(event => Just(len(event.eventAfter.refs)))], events) == [
+        max(len(event.eventAfter.refs) for event in events)
+    ]
+
+
+def test_labelled_examples(capsys):
+    unIO(showLabelledExamples_(memory(), Just(5), 50, (
+        events => ["two"] if any(
+            len(event.eventAfter.refs) > 1 for event in events
+        ) else []
+    ), const(True)))
+    printed = capsys.readouterr().out
+    assert "two" in printed
+    assert "Used replaySeed 5" in printed
+
+
+def test_rank2():
+    x = Write(Reference(Symbolic(Var(3))), 5)
+    assert references([{"a": x}, (x, 1)]) == [Reference(Symbolic(Var(3)))] * 2
+    assert fmap_(const(Concrete("ref")), {"a": x}) == {"a": Write(reference("ref"), 5)}  # type: ignore
+    assert show(Opaque(object())) == "Opaque"

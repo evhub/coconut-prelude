@@ -1,0 +1,179 @@
+"""
+Math.Combinat.Sets: ways to choose some of a list's elements, as tuples of
+them.
+"""
+
+import itertools as _itertools
+import typing as T
+
+from prelude.base.types import Either, error, Left, Right
+from prelude.Math.Combinat.Numbers.Sequences import binomial
+from prelude.System.Random import randomR
+
+
+def choose_(k: int, n: int) -> T.List[T.Tuple[int, ...]] =
+    """
+    choose_ :: Int -> Int -> [[Int]]
+    -- k of the ints from 1 to n
+    """
+    (
+        error("choose_: n and k should nonnegative")
+        if n < 0 or k < 0
+        else choose(k, range(1, n + 1))
+    )
+
+
+def choose[A](k: int, xs: A$[]) -> T.List[T.Tuple[A, ...]] =
+    """
+    choose :: Int -> [a] -> [[a]]
+    -- every way to choose k elements of a list, in their order
+    """
+    _itertools.combinations(xs, k) |> list
+
+
+def _tagged(k: int, xs: T.Any$[]) -> T.List[T.Tuple[(T.Any; bool), ...]] =
+    """Elements and whether they're chosen, for every way to choose k of them."""
+    [
+        tuple((x, i in chosen) for i, x in enumerate(items))
+        for picked in choose(k, range(len(items)))
+        for chosen in (frozenset(picked),)
+    ] where:
+        items = list(xs)
+
+
+def choose1_[A](k: int, xs: A$[]) -> T.List[(T.Tuple[A, ...]; T.Tuple[A, ...])] =
+    """
+    choose' :: Int -> [a] -> [([a], [a])]
+    -- the elements that were chosen, and the others
+    """
+    [
+        (
+            tuple(x for x, chosen in tags if chosen),
+            tuple(x for x, chosen in tags if not chosen),
+        )
+        for tags in _tagged(k, xs)
+    ]
+
+
+def choose2_[A, B](
+    k: int,
+    xys: (A; B)$[],
+) -> T.List[(T.Tuple[A, ...]; T.Tuple[B, ...])] =
+    """
+    choose'' :: Int -> [(a, b)] -> [([a], [b])]
+    -- the first halves of those that were chosen, and the second halves of the others
+    """
+    [
+        (tuple(map(.[0], picked)), tuple(map(.[1], left)))
+        for picked, left in choose1_(k, xys)
+    ]
+
+
+def chooseTagged[A](k: int, xs: A$[]) -> T.List[T.Tuple[Either[A, A], ...]] =
+    """
+    chooseTagged :: Int -> [a] -> [[Either a a]]
+    -- all of the elements, of which the chosen ones are in a Right
+    """
+    [
+        tuple(Right(x) if chosen else Left(x) for x, chosen in tags)
+        for tags in _tagged(k, xs)
+    ]
+
+
+def combine[A](k: int, xs: A$[]) -> T.List[T.Tuple[A, ...]] =
+    """
+    combine :: Int -> [a] -> [[a]]
+    -- every way to choose k elements, each as often as you like
+    """
+    _itertools.combinations_with_replacement(xs, k) |> list
+
+
+# compose :: Int -> [a] -> [[a]]
+compose = combine
+
+
+def _last_slowest(xss: T.Any$[]$[]) -> T.List[T.Tuple[T.Any, ...]] =
+    """A product whose first element changes the fastest."""
+    [found[::-1] for found in cartesian_product(*reversed(list(xss)))]
+
+
+def tuplesFromList[A](k: int, xs: A$[]) -> T.List[T.Tuple[A, ...]] =
+    """
+    tuplesFromList :: Int -> [a] -> [[a]]
+    -- every tuple of k elements
+    """
+    _last_slowest([list(xs)] * k)
+
+
+def listTensor[A](xss: A$[]$[]) -> T.List[T.Tuple[A, ...]] =
+    """
+    listTensor :: [[a]] -> [[a]]
+    -- every way to take one element of each list
+    """
+    _last_slowest(xss)
+
+
+# kSublists :: Int -> [a] -> [[a]]
+kSublists = choose
+
+
+def countKSublists(k: int, n: int) -> int =
+    """
+    countKSublists :: Int -> Int -> Integer
+    """
+    binomial(n, k)
+
+
+def sublists[A](xs: A$[]) -> T.List[T.Tuple[A, ...]] =
+    """
+    sublists :: [a] -> [[a]]
+    """
+    [
+        tuple(x for x, chosen in zip(items, mask) if chosen)
+        for mask in cartesian_product((False, True), repeat=len(items))
+    ] where:
+        items = list(xs)
+
+
+def countSublists(n: int) -> int =
+    """
+    countSublists :: Int -> Integer
+    """
+    2**n
+
+
+def randomChoice(k: int, n: int, g: T.Any) -> (T.Tuple[int, ...]; T.Any) =
+    """
+    randomChoice :: RandomGen g => Int -> Int -> g -> ([Int], g)
+    -- k of the ints from 1 to n
+    """
+    (
+        error("randomChoice: k out of range")
+        if not 0 <= k <= n
+        else (tuple(sorted(chosen)), rest)
+    ) where:
+        # (Floyd's algorithm: each new number is in the way at most once)
+        chosen, rest = reduce(_pick, range(n - k + 1, n + 1), (frozenset(), g))
+
+
+def _pick((chosen, g), most) =
+    (chosen | {most if found in chosen else found}, rest) where:
+        found, rest = randomR((1, most), g)
+
+
+__all__ = [
+    "choose_",
+    "choose",
+    "choose1_",
+    "choose2_",
+    "chooseTagged",
+    "combine",
+    "compose",
+    "tuplesFromList",
+    "listTensor",
+    "kSublists",
+    "sublists",
+    "countKSublists",
+    "countSublists",
+    "randomChoice",
+]

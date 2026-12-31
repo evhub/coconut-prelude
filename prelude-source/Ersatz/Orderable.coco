@@ -1,0 +1,108 @@
+"""
+Ersatz.Orderable: comparisons, as Bits.
+
+They work on the same types as Ersatz.Equatable's, whose elements or fields are
+compared from the first one (false is less than true, and a union's variants are
+in order). For a type of yours that has another order, define __below__ (<?)
+and __notAbove__ (<=?), which take another value and return a Bit.
+"""
+
+import typing as T
+
+from prelude.base.deriving import constructors_of
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method
+from prelude.Ersatz.Bit import asBit, Bit, bool_, false, true
+from prelude.Ersatz.Equatable import fieldsOf, isList, isRecord, operator ===
+
+
+operator <?
+operator <=?
+operator >=?
+operator >?
+
+
+case def _compared:
+    """Whether x is less than y, or also whether they're equal if orEqual."""
+    type(orEqual: bool, x: T.Any, y: T.Any) -> Bit
+    case(orEqual, x, y if x `isinstance` Bit or y `isinstance` Bit) = (
+        ~asBit(x) | y if orEqual else ~asBit(x) & y
+    )
+    case(orEqual, x, y if x `defines` "__below__") = (
+        method(x, "__notAbove__" if orEqual else "__below__")(y)
+    )
+    case(orEqual, x, y if y `defines` "__below__") = (
+        ~method(y, "__below__" if orEqual else "__notAbove__")(x)
+    )
+    case(orEqual, x, y if x `isinstance` T.Mapping) = _lexicographic(
+        orEqual, sorted(x.items(), key=.[0]), sorted(y.items(), key=.[0])
+    )
+    case(orEqual, x, y if x `isRecord`) = (
+        _lexicographic(orEqual, fieldsOf(x), fieldsOf(y))
+        if type(x) is type(y)
+        else bool_(_constructor(x) < _constructor(y))
+    )
+    case(orEqual, x, y if x `isList`) = _lexicographic(
+        orEqual, list(toList(x)), list(toList(y))
+    )
+    case(orEqual, x, y) = bool_(x <= y if orEqual else x < y)
+
+
+def _constructor(x: T.Any) -> int =
+    """A union's variants are in order."""
+    constructors_of(getattr(type(x), "__union__", type(x))).index(type(x))
+
+
+def _lexicographic(orEqual: bool, xs: T.Any[], ys: T.Any[]) -> Bit =
+    """Compare the first elements that differ, or else the lengths."""
+    reduce(
+        (rest, pair) => (pair[0] === pair[1]) & rest | (pair[0] <? pair[1]),
+        zip(xs, ys) |> list |> reversed,
+        true if len(xs) < len(ys) or orEqual and len(xs) == len(ys) else false,
+    )
+
+
+def isLess(x: T.Any, y: T.Any) -> Bit =
+    """
+    (<?) :: Orderable t => t -> t -> Bit
+    """
+    _compared(False, x, y)
+
+
+def isAtMost(x: T.Any, y: T.Any) -> Bit =
+    """
+    (<=?) :: Orderable t => t -> t -> Bit
+    """
+    _compared(True, x, y)
+
+
+def isAtLeast(x: T.Any, y: T.Any) -> Bit =
+    """
+    (>=?) :: Orderable t => t -> t -> Bit
+    """
+    y `isAtMost` x
+
+
+def isGreater(x: T.Any, y: T.Any) -> Bit =
+    """
+    (>?) :: Orderable t => t -> t -> Bit
+    """
+    y `isLess` x
+
+
+(<?) = isLess
+(<=?) = isAtMost
+(>=?) = isAtLeast
+(>?) = isGreater
+
+
+__all__ = [
+    (<?).__name__,
+    (<=?).__name__,
+    (>=?).__name__,
+    (>?).__name__,
+    "isLess",
+    "isAtMost",
+    "isAtLeast",
+    "isGreater",
+]

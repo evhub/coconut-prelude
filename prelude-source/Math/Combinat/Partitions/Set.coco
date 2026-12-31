@@ -1,0 +1,102 @@
+"""
+Math.Combinat.Partitions.Set: ways to divide the numbers from 1 to n into sets.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.types import error
+from prelude.Math.Combinat.Numbers.Sequences import bellNumber, stirling2nd
+from prelude.Math.Combinat.Partitions.Integer import mkPartition, Partition
+from prelude.Math.Combinat.Sets import choose
+
+
+type Sets = T.Tuple[T.Tuple[int, ...], ...]
+
+
+@deriving(Ord, Read)
+data SetPartition(sets: Sets):
+    """
+    newtype SetPartition = SetPartition [[Int]]
+    -- each set in order, and the sets by their least elements
+    """
+    def __numberOfParts__(self) -> int = len(self.sets)
+
+
+def fromSetPartition(p: SetPartition) -> Sets =
+    """
+    fromSetPartition :: SetPartition -> [[Int]]
+    """
+    p.sets
+
+
+def toSetPartition(sets: int$[]$[]) -> SetPartition =
+    """
+    toSetPartition :: [[Int]] -> SetPartition
+    """
+    SetPartition(found) if (
+        all(found) and sorted(flatten(found)) == list(range(1, sum(map(len, found)) + 1))
+    ) else error("toSetPartition: not a set partition") where:
+        found = tuple(sorted(tuple(sorted(part)) for part in sets))
+
+
+def setPartitionShape(p: SetPartition) -> Partition =
+    """
+    setPartitionShape :: SetPartition -> Partition
+    -- the sets' sizes
+    """
+    (
+        p.sets
+        |> map$(len)
+        |> mkPartition
+    )
+
+
+def _divided(items: T.Tuple[int, ...], parts: int?) -> T.List[Sets] =
+    """Every way to divide items into sets, or into a number of them."""
+    [
+        ((items[0], *others), *rest)
+        for size in range(len(items))
+        for others in choose(size, items[1:])
+        for left in (tuple(i for i in items[1:] if i not in others),)
+        for rest in _divided(left, None if parts is None else parts - 1)
+    ] if items and (parts is None or 0 < parts <= len(items)) else [()] if (
+        not items and not parts
+    ) else []
+
+
+def setPartitions(n: int) -> T.List[SetPartition] =
+    """
+    setPartitions :: Int -> [SetPartition]
+    """
+    list(map(SetPartition, _divided(tuple(range(1, n + 1)), None)))
+
+
+def setPartitionsWithKParts(k: int, n: int) -> T.List[SetPartition] =
+    """
+    setPartitionsWithKParts :: Int -> Int -> [SetPartition]
+    """
+    list(map(SetPartition, _divided(tuple(range(1, n + 1)), k)))
+
+
+# countSetPartitions :: Int -> Integer
+countSetPartitions = bellNumber
+
+
+def countSetPartitionsWithKParts(k: int, n: int) -> int =
+    """
+    countSetPartitionsWithKParts :: Int -> Int -> Integer
+    """
+    stirling2nd(n, k)
+
+
+__all__ = [
+    "SetPartition",
+    "fromSetPartition",
+    "toSetPartition",
+    "setPartitionShape",
+    "setPartitions",
+    "setPartitionsWithKParts",
+    "countSetPartitions",
+    "countSetPartitionsWithKParts",
+]

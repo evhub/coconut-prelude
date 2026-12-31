@@ -1,0 +1,139 @@
+"""
+Math.Combinat.Compositions: ways to write a number as a sum of a number of
+others, in some order.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Math.Combinat.Numbers.Sequences import binomial
+from prelude.Math.Combinat.Numbers.Series import mulSeries, unitSeries
+from prelude.Math.Combinat.Sets import randomChoice
+
+
+type Composition = T.Tuple[int, ...]
+
+
+def compositions_(limits: int$[], total: int) -> T.List[Composition] =
+    """
+    compositions' :: [Int] -> Int -> [[Int]]
+    -- those of a number from 0 to each limit
+    """
+    _bounded(tuple(limits), total)
+
+
+case def _bounded:
+    type(limits: Composition, total: int) -> T.List[Composition]
+    case((), 0) = [()]
+    case((), _) = []
+    case((limit,) + rest, total) = [
+        (x, *xs)
+        for x in range(min(limit, total) + 1)
+        for xs in _bounded(rest, total - x)
+    ]
+
+
+def countCompositions_(limits: int$[], total: int) -> int =
+    """
+    countCompositions' :: [Int] -> Int -> Integer
+    """
+    (
+        reduce(mulSeries, [[1] * (limit + 1) for limit in limits], unitSeries())$[total]
+        if total >= 0
+        else 0
+    )
+
+
+def allCompositions1(total: int) -> T.List[T.List[Composition]] =
+    """
+    allCompositions1 :: Int -> [[Composition]]
+    -- those into positive numbers, by how many there are
+    """
+    [compositions1(length, total) for length in range(1, total + 1)]
+
+
+def allCompositions_(limits: int$[]) -> T.List[T.List[Composition]] =
+    """
+    allCompositions' :: [Int] -> [[Composition]]
+    -- those of a number from 0 to each limit, by their sum
+    """
+    [compositions_(found, total) for total in range(sum(found) + 1)] where:
+        found = tuple(limits)
+
+
+def compositions(length: int, total: int) -> T.List[Composition] =
+    """
+    compositions :: Integral a => a -> a -> [[Int]]
+    """
+    compositions_([total] * length, total)
+
+
+def countCompositions(length: int, total: int) -> int =
+    """
+    countCompositions :: Integral a => a -> a -> Integer
+    """
+    binomial(length + total - 1, length - 1) if length else int(total == 0)
+
+
+def compositions1(length: int, total: int) -> T.List[Composition] =
+    """
+    compositions1 :: Integral a => a -> a -> [[Int]]
+    -- those into positive numbers
+    """
+    (
+        [tuple(map((.+1), xs)) for xs in compositions(length, total - length)]
+        if length <= total
+        else []
+    )
+
+
+def countCompositions1(length: int, total: int) -> int =
+    """
+    countCompositions1 :: Integral a => a -> a -> Integer
+    """
+    countCompositions(length, total - length)
+
+
+def randomComposition(length: int, total: int, g: T.Any) -> (Composition; T.Any) =
+    """
+    randomComposition :: RandomGen g => Int -> Int -> g -> ([Int], g)
+    """
+    (
+        error(
+            "randomComposition: k should be positive, and n should be nonnegative"
+        ) if length < 1 or total < 0 else (
+            # (the numbers that weren't chosen are between those that were)
+            tuple(y - x - 1 for x, y in windowsof(2, (0, *bars, total + length))), rest
+        )
+    ) where:
+        bars, rest = (
+            randomChoice(length - 1, total + length - 1, g)
+            if length > 0 and total >= 0
+            else ((), g)
+        )
+
+
+def randomComposition1(length: int, total: int, g: T.Any) -> (Composition; T.Any) =
+    """
+    randomComposition1 :: RandomGen g => Int -> Int -> g -> ([Int], g)
+    -- into positive numbers
+    """
+    error("randomComposition1: we require 0 < k <= n") if not 0 < length <= total else (
+        tuple(map((.+1), found)), rest
+    ) where:
+        found, rest = randomComposition(length, max(total - length, 0), g)
+
+
+__all__ = [
+    "Composition",
+    "compositions_",
+    "countCompositions_",
+    "allCompositions1",
+    "allCompositions_",
+    "compositions",
+    "countCompositions",
+    "compositions1",
+    "countCompositions1",
+    "randomComposition",
+    "randomComposition1",
+]

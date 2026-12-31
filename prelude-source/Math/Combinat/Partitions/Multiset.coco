@@ -1,0 +1,26 @@
+"""
+Math.Combinat.Partitions.Multiset: ways to divide things, some of which can be
+equal, into groups.
+"""
+
+import typing as T
+
+from prelude.Math.Combinat.Partitions.Vector import vectorPartitions
+
+
+def partitionMultiset[A](xs: A$[]) -> T.List[T.List[T.List[A]]] =
+    """
+    partitionMultiset :: (Eq a, Ord a) => [a] -> [[[a]]]
+    """
+    [
+        [
+            [x for x, n in zip(different, vector) for _ in range(n)]
+            for vector in found
+        ]
+        for found in vectorPartitions(map(items.count, different))
+    ] where:
+        items = sorted(xs)  # type: ignore
+        different = [x for i, x in enumerate(items) if not i or items[i - 1] != x]
+
+
+__all__ = ["partitionMultiset"]

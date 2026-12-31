@@ -1,0 +1,647 @@
+"""
+Math.Combinat.ASCII: rectangles of text, to draw combinatorial objects with.
+
+    print(hCatTop([ascii(Partition((3, 1))), transparentBox((2, 0)), asciiBox((4, 3))]))
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.instances import method
+from prelude.base.io import IO, putStrLn
+from prelude.base.show import show
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Data.List import transpose
+
+
+data ASCII(asciiSize: (int; int), asciiLines: T.List[str]):
+    """
+    data ASCII = ASCII {asciiSize :: (Int, Int), asciiLines :: [String]}
+    -- some lines that are all of the same width
+    """
+
+    def __show__(self) -> str = asciiString(self)
+    def __str__(self) -> str = "\n".join(self.asciiLines)
+
+
+def \ascii(x: T.Any) -> ASCII =
+    """
+    ascii :: DrawASCII a => a -> ASCII
+    -- a type defines this with a method named __ascii__
+    """
+    method(x, "__ascii__")()
+
+
+# emptyRect :: ASCII
+emptyRect = ASCII((0, 0), [])
+
+
+def asciiXSize(picture: ASCII) -> int =
+    """
+    asciiXSize :: ASCII -> Int
+    """
+    picture.asciiSize[0]
+
+
+def asciiYSize(picture: ASCII) -> int =
+    """
+    asciiYSize :: ASCII -> Int
+    """
+    picture.asciiSize[1]
+
+
+def asciiString(picture: ASCII) -> str =
+    """
+    asciiString :: ASCII -> String
+    """
+    "".join(line + "\n" for line in picture.asciiLines)
+
+
+def printASCII(picture: ASCII) -> IO[Unit] =
+    """
+    printASCII :: ASCII -> IO ()
+    """
+    putStrLn(asciiString(picture))
+
+
+def asciiFromLines(lines: str$[]) -> ASCII =
+    """
+    asciiFromLines :: [String] -> ASCII
+    """
+    ASCII((width, len(found)), [line.ljust(width) for line in found]) where:
+        found = list(lines)
+        width = max(map(len, found), default=0)
+
+
+def asciiFromString(s: str) -> ASCII =
+    """
+    asciiFromString :: String -> ASCII
+    """
+    asciiFromLines(s.splitlines())
+
+
+# Alignment:
+
+
+@deriving(Ord, Read)
+union HAlign:
+    """
+    data HAlign = HLeft | HCenter | HRight
+    """
+    data HLeft()
+    data HCenter()
+    data HRight()
+
+
+@deriving(Ord, Read)
+union VAlign:
+    """
+    data VAlign = VTop | VCenter | VBottom
+    """
+    data VTop()
+    data VCenter()
+    data VBottom()
+
+
+union HSep:
+    """
+    data HSep = HSepEmpty | HSepSpaces Int | HSepString String
+    -- what's between things side by side
+    """
+    data HSepEmpty()
+    data HSepSpaces(number: int)
+    data HSepString(string: str)
+
+
+union VSep:
+    """
+    data VSep = VSepEmpty | VSepSpaces Int | VSepString [Char]
+    -- what's between things above each other. The characters of a VSepString are too
+    """
+    data VSepEmpty()
+    data VSepSpaces(number: int)
+    data VSepString(string: str)
+
+
+case def hSepString:
+    """
+    hSepString :: HSep -> String
+    """
+    type(sep: HSep) -> str
+    case(HSepEmpty()) = ""
+    case(HSepSpaces(n)) = " " * n
+    case(HSepString(s)) = s
+
+
+def hSepSize(sep: HSep) -> int =
+    """
+    hSepSize :: HSep -> Int
+    """
+    (
+        sep
+        |> hSepString
+        |> len
+    )
+
+
+case def vSepString:
+    """
+    vSepString :: VSep -> [Char]
+    """
+    type(sep: VSep) -> str
+    case(VSepEmpty()) = ""
+    case(VSepSpaces(n)) = " " * n
+    case(VSepString(s)) = s
+
+
+def vSepSize(sep: VSep) -> int =
+    """
+    vSepSize :: VSep -> Int
+    """
+    (
+        sep
+        |> vSepString
+        |> len
+    )
+
+
+# Concatenation:
+
+
+def hCatWith(align: VAlign, sep: HSep, pictures: ASCII$[]) -> ASCII =
+    """
+    hCatWith :: VAlign -> HSep -> [ASCII] -> ASCII
+    -- side by side
+    """
+    ASCII(
+        (sum(map(asciiXSize, found)) + max(len(found) - 1, 0) * len(between), height),
+        rows,
+    ) where:
+        found = list(pictures)
+        between = hSepString(sep)
+        height = max(map(asciiYSize, found), default=0)
+        columns = [vExtendTo(align, height, picture).asciiLines for picture in found]
+        rows = [between.join(row) for row in zip(*columns)]
+
+
+def vCatWith(align: HAlign, sep: VSep, pictures: ASCII$[]) -> ASCII =
+    """
+    vCatWith :: HAlign -> VSep -> [ASCII] -> ASCII
+    -- above each other
+    """
+    ASCII((width, len(rows)), rows) where:
+        found = list(pictures)
+        width = max(map(asciiXSize, found), default=0)
+        between = [c * width for c in vSepString(sep)]
+        rows = [
+            line
+            for i, picture in enumerate(found)
+            for line in (
+                (between if i else []) + hExtendTo(align, width, picture).asciiLines
+            )
+        ]
+
+
+operator |||
+operator ===
+
+
+def (x: ASCII) ||| (y: ASCII) -> ASCII = hCatWith(VCenter(), HSepEmpty(), [x, y])
+def (x: ASCII) === (y: ASCII) -> ASCII = vCatWith(HCenter(), VSepEmpty(), [x, y])
+
+
+def hCatTop(pictures: ASCII$[]) -> ASCII =
+    """
+    hCatTop :: [ASCII] -> ASCII
+    """
+    hCatWith(VTop(), HSepEmpty(), pictures)
+
+
+def hCatBot(pictures: ASCII$[]) -> ASCII =
+    """
+    hCatBot :: [ASCII] -> ASCII
+    """
+    hCatWith(VBottom(), HSepEmpty(), pictures)
+
+
+def vCatLeft(pictures: ASCII$[]) -> ASCII =
+    """
+    vCatLeft :: [ASCII] -> ASCII
+    """
+    vCatWith(HLeft(), VSepEmpty(), pictures)
+
+
+def vCatRight(pictures: ASCII$[]) -> ASCII =
+    """
+    vCatRight :: [ASCII] -> ASCII
+    """
+    vCatWith(HRight(), VSepEmpty(), pictures)
+
+
+# Padding:
+
+
+case def _before:
+    """How much of n goes before something (to the left of it, or above it)."""
+    type(align: HAlign | VAlign, n: int) -> int
+    case(HLeft(), _) = 0
+    case(VTop(), _) = 0
+    case(HCenter(), n) = n // 2
+    case(VCenter(), n) = n // 2
+    case(_, n) = n
+
+
+def hExtendWith(align: HAlign, n: int, picture: ASCII) -> ASCII =
+    """
+    hExtendWith :: HAlign -> Int -> ASCII -> ASCII
+    -- n more columns, which go where a picture that's aligned this way leaves space
+    """
+    ASCII((x + n, y), [left + line + right for line in picture.asciiLines]) where:
+        x, y = picture.asciiSize
+        left = " " * _before(align, n)
+        right = " " * (n - _before(align, n))
+
+
+def vExtendWith(align: VAlign, n: int, picture: ASCII) -> ASCII =
+    """
+    vExtendWith :: VAlign -> Int -> ASCII -> ASCII
+    """
+    ASCII(
+        (x, y + n), [blank] * above + picture.asciiLines + [blank] * (n - above)
+    ) where:
+        x, y = picture.asciiSize
+        blank = " " * x
+        above = _before(align, n)
+
+
+def hExtendTo(align: HAlign, n: int, picture: ASCII) -> ASCII =
+    """
+    hExtendTo :: HAlign -> Int -> ASCII -> ASCII
+    -- at least n columns
+    """
+    hExtendWith(align, max(n - asciiXSize(picture), 0), picture)
+
+
+def vExtendTo(align: VAlign, n: int, picture: ASCII) -> ASCII =
+    """
+    vExtendTo :: VAlign -> Int -> ASCII -> ASCII
+    """
+    vExtendWith(align, max(n - asciiYSize(picture), 0), picture)
+
+
+def hIndent(n: int, picture: ASCII) -> ASCII =
+    """
+    hIndent :: Int -> ASCII -> ASCII
+    -- n columns to the left
+    """
+    hExtendWith(HRight(), n, picture)
+
+
+def vIndent(n: int, picture: ASCII) -> ASCII =
+    """
+    vIndent :: Int -> ASCII -> ASCII
+    -- n lines above
+    """
+    vExtendWith(VBottom(), n, picture)
+
+
+def hPad(n: int, picture: ASCII) -> ASCII =
+    """
+    hPad :: Int -> ASCII -> ASCII
+    -- n columns on both sides
+    """
+    hExtendWith(HCenter(), 2 * n, picture)
+
+
+def vPad(n: int, picture: ASCII) -> ASCII =
+    """
+    vPad :: Int -> ASCII -> ASCII
+    -- n lines above and below
+    """
+    vExtendWith(VCenter(), 2 * n, picture)
+
+
+def pad(picture: ASCII) -> ASCII =
+    """
+    pad :: ASCII -> ASCII
+    -- one line above and below, and two columns on both sides
+    """
+    (
+        picture
+        |> hPad$(2)
+        |> vPad$(1)
+    )
+
+
+def hCut(align: HAlign, n: int, picture: ASCII) -> ASCII =
+    """
+    hCut :: HAlign -> Int -> ASCII -> ASCII
+    -- n columns fewer, the opposite of hExtendWith
+    """
+    ASCII((left, y), [line[start : start + left] for line in picture.asciiLines]) where:
+        x, y = picture.asciiSize
+        left, start = max(x - n, 0), _before(align, n)
+
+
+def vCut(align: VAlign, n: int, picture: ASCII) -> ASCII =
+    """
+    vCut :: VAlign -> Int -> ASCII -> ASCII
+    """
+    ASCII((x, left), picture.asciiLines[start : start + left]) where:
+        x, y = picture.asciiSize
+        left, start = max(y - n, 0), _before(align, n)
+
+
+# Pasting:
+
+
+def pasteOnto(offset: (int; int), small: ASCII, big: ASCII) -> ASCII =
+    """
+    pasteOnto :: (Int, Int) -> ASCII -> ASCII -> ASCII
+    -- the first picture on top of the second, whose top left corner is (0, 0). Spaces are
+    -- transparent, and what's outside of the second picture is cut off
+    """
+    pasteOnto_(.isspace(), offset, small, big)
+
+
+def pasteOnto_(
+    transparent: str -> bool,
+    offset: (int; int),
+    small: ASCII,
+    big: ASCII,
+) -> ASCII =
+    """
+    pasteOnto' :: (Char -> Bool) -> (Int, Int) -> ASCII -> ASCII -> ASCII
+    """
+    ASCII(big.asciiSize, [
+        "".join(
+            below if not over or transparent(over) else over
+            for below, over in zip_longest(line, onto[: len(line)], fillvalue="")
+        )
+        for line, onto in zip_longest(
+            big.asciiLines, moved.asciiLines[: asciiYSize(big)], fillvalue=""
+        )
+    ]) where:
+        x, y = offset
+        across = hIndent(x, small) if x >= 0 else hCut(HRight(), -x, small)
+        moved = vIndent(y, across) if y >= 0 else vCut(VBottom(), -y, across)
+
+
+def pasteOntoRel(
+    align: (HAlign; VAlign),
+    offset: (int; int),
+    small: ASCII,
+    big: ASCII,
+) -> ASCII =
+    """
+    pasteOntoRel :: (HAlign, VAlign) -> (Int, Int) -> ASCII -> ASCII -> ASCII
+    -- pasteOnto with an offset from the second picture's corner, middle, or side
+    """
+    pasteOntoRel_(.isspace(), align, offset, small, big)
+
+
+def pasteOntoRel_(
+    transparent: str -> bool,
+    align: (HAlign; VAlign),
+    offset: (int; int),
+    small: ASCII,
+    big: ASCII,
+) -> ASCII =
+    """
+    pasteOntoRel' ::
+        (Char -> Bool) -> (HAlign, VAlign) -> (Int, Int) -> ASCII -> ASCII -> ASCII
+    """
+    pasteOnto_(
+        transparent, (x + _before(h, width), y + _before(v, height)), small, big
+    ) where:
+        (h, v), (x, y), (width, height) = align, offset, big.asciiSize
+
+
+# Tables:
+
+
+def tabulate(
+    align: (HAlign; VAlign),
+    seps: (HSep; VSep),
+    rows: ASCII$[]$[],
+) -> ASCII =
+    """
+    tabulate :: (HAlign, VAlign) -> (HSep, VSep) -> [[ASCII]] -> ASCII
+    -- a table, from its rows
+    """
+    vCatWith(HLeft(), seps[1], [
+        hCatWith(VTop(), seps[0], [
+            vExtendTo(align[1], height, hExtendTo(align[0], width, cell))
+            for width, cell in zip(widths, row)
+        ])
+        for row in table
+        for height in (max(map(asciiYSize, row), default=0),)
+    ]) where:
+        # (a row that's shorter than others is filled up)
+        table = list(zip(*zip_longest(*map(list, rows), fillvalue=emptyRect)))
+        widths = [max(map(asciiXSize, column)) for column in zip(*table)]
+
+
+@deriving(Ord, Read)
+union MatrixOrder:
+    """
+    data MatrixOrder = RowMajor | ColMajor
+    """
+    data RowMajor()
+    data ColMajor()
+
+
+def autoTabulate(
+    order: MatrixOrder,
+    size: Either[int, int],
+    pictures: ASCII$[],
+) -> ASCII =
+    """
+    autoTabulate :: MatrixOrder -> Either Int Int -> [ASCII] -> ASCII
+    -- a table with a number of columns, Right(x), or of rows, Left(y)
+    """
+    tabulate(
+        (HLeft(), VBottom()),
+        (HSepSpaces(2), VSepSpaces(1)),
+        _arranged(order, size, list(pictures)),
+    )
+
+
+case def _arranged:
+    """The rows of a table. When its order is along its other lines, they're turned around."""
+    type(
+        order: MatrixOrder,
+        size: Either[int, int],
+        xs: T.List[T.Any],
+    ) -> T.List[T.List[T.Any]]
+    case(RowMajor(), Right(x), xs) = (
+        xs
+        |> groupsof$(x)
+        |> map$(list)
+        |> list
+    )
+    case(RowMajor(), Left(y), xs) = _split_into(y, xs)
+    case(ColMajor(), Right(x), xs) = _split_into(x, xs) |> _turned_around
+    case(ColMajor(), Left(y), xs) = (
+        xs
+        |> groupsof$(y)
+        |> map$(list)
+        |> _turned_around
+    )
+
+
+def _turned_around(rows: T.Any$[]) -> T.List[T.List[T.Any]] = (
+    rows
+    |> list
+    |> transpose
+    |> map$(list)
+    |> list
+)
+
+
+def _split_into(size: int, xs: T.List[T.Any]) -> T.List[T.List[T.Any]] =
+    """A number of pieces, of which the first ones can be longer by one."""
+    [
+        piece for i in range(size) for piece in (xs[start(i) : start(i + 1)],) if piece
+    ] where:
+        each, more = divmod(len(xs), size)
+        def start(i) = i * each + min(i, more)
+
+
+def caption(text: str, picture: ASCII) -> ASCII =
+    """
+    caption :: String -> ASCII -> ASCII
+    -- with text below it
+    """
+    caption_(False, HLeft(), text, picture)
+
+
+def caption_(space: bool, align: HAlign, text: str, picture: ASCII) -> ASCII =
+    """
+    caption' :: Bool -> HAlign -> String -> ASCII -> ASCII
+    -- with an empty line in between, or not
+    """
+    vCatWith(
+        align, VSepSpaces(1) if space else VSepEmpty(), [picture, asciiFromString(text)]
+    )
+
+
+# Boxes:
+
+
+def _box(corners: str, size: (int; int)) -> ASCII =
+    asciiFromLines([
+        corners[0] + "-" * (x - 2) + corners[1],
+        *["|" + " " * (x - 2) + "|"] * (y - 2),
+        corners[2] + "-" * (x - 2) + corners[3],
+    ]) where:
+        x, y = max(size[0], 2), max(size[1], 2)
+
+
+def asciiBox(size: (int; int)) -> ASCII =
+    """
+    asciiBox :: (Int, Int) -> ASCII
+    """
+    _box("++++", size)
+
+
+def roundedAsciiBox(size: (int; int)) -> ASCII =
+    """
+    roundedAsciiBox :: (Int, Int) -> ASCII
+    """
+    _box("/\\\\/", size)
+
+
+def filledBox(c: str, size: (int; int)) -> ASCII =
+    """
+    filledBox :: Char -> (Int, Int) -> ASCII
+    """
+    ASCII((x, y), [c * x] * y) where:
+        x, y = max(size[0], 0), max(size[1], 0)
+
+
+def transparentBox(size: (int; int)) -> ASCII =
+    """
+    transparentBox :: (Int, Int) -> ASCII
+    """
+    filledBox(" ", size)
+
+
+def asciiShow(x: T.Any) -> ASCII =
+    """
+    asciiShow :: Show a => a -> ASCII
+    """
+    asciiFromLines([show(x)])
+
+
+# asciiNumber :: Int -> ASCII
+asciiNumber = asciiShow
+
+
+__all__ = [
+    (|||).__name__,
+    (===).__name__,
+    "ASCII",
+    "ascii",
+    "emptyRect",
+    "asciiXSize",
+    "asciiYSize",
+    "asciiString",
+    "printASCII",
+    "asciiFromLines",
+    "asciiFromString",
+    "HAlign",
+    "HLeft",
+    "HCenter",
+    "HRight",
+    "VAlign",
+    "VTop",
+    "VCenter",
+    "VBottom",
+    "HSep",
+    "HSepEmpty",
+    "HSepSpaces",
+    "HSepString",
+    "VSep",
+    "VSepEmpty",
+    "VSepSpaces",
+    "VSepString",
+    "hSepString",
+    "hSepSize",
+    "vSepString",
+    "vSepSize",
+    "hCatWith",
+    "vCatWith",
+    "hCatTop",
+    "hCatBot",
+    "vCatLeft",
+    "vCatRight",
+    "hExtendWith",
+    "vExtendWith",
+    "hExtendTo",
+    "vExtendTo",
+    "hIndent",
+    "vIndent",
+    "hPad",
+    "vPad",
+    "pad",
+    "hCut",
+    "vCut",
+    "pasteOnto",
+    "pasteOnto_",
+    "pasteOntoRel",
+    "pasteOntoRel_",
+    "tabulate",
+    "MatrixOrder",
+    "RowMajor",
+    "ColMajor",
+    "autoTabulate",
+    "caption",
+    "caption_",
+    "asciiBox",
+    "roundedAsciiBox",
+    "filledBox",
+    "transparentBox",
+    "asciiShow",
+    "asciiNumber",
+]

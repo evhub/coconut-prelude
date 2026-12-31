@@ -1,0 +1,417 @@
+"""
+Ersatz.Bit: bools that a solver will find, and formulas of them.
+
+A Bit isn't true or false yet, so it can't be used in an if, or with and, or,
+and not. Write x & y, x | y, ~x, and x ^ y, or Haskell's operators:
+
+    from prelude.Ersatz import assert_, operator &&, operator ||, operator ==>
+    assert_((x && y) ==> (y || z))
+
+(all of Haskell's operators have the same precedence in Coconut, so they need
+parentheses). The functions here (not_, and_, or_, all, any, xor, choose, …)
+also work on Python's bools, and on tuples and data types whose fields they
+work on, one field at a time. A class of yours is a Boolean if it defines
+__and__, __or__, __xor__, and __invert__.
+"""
+
+import typing as T
+from builtins import all as _every, any as _some
+
+from prelude.base.classes import _is_plain_tuple
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import Unit
+from prelude.Control.Monad.State import runState, State
+from prelude.Ersatz.Internal.Formula import (
+    Formula, formulaAnd, formulaLiteral, formulaMux, formulaXor,
+)
+from prelude.Ersatz.Internal.Literal import (
+    Literal,
+    literalFalse,
+    literalTrue,
+    negateLiteral,
+)
+from prelude.Ersatz.Problem import namedLiteral, nameLiteral, newLiteral, SAT, withSAT
+
+
+operator &&
+operator ||
+operator ==>
+
+
+union Bit:
+    """
+    data Bit
+      = And (Seq Bit)
+      | Xor Bit Bit
+      | Mux Bit Bit Bit
+      | Not Bit
+      | Var Literal
+      | Run (forall m s. MonadSAT s m => m Bit)
+    """
+    data And(bits: T.Tuple[Bit, ...])
+    data Xor(left: Bit, right: Bit)
+    data Mux(ifFalse: Bit, ifTrue: Bit, selector: Bit)
+    data Not(bit: Bit)
+    data Var(literal: Literal)
+    data Run(action: State[T.Any, Bit])
+
+    with:
+        def __and__(self, other: Bit | bool) -> Bit = _and(self, asBit(other))
+        def __rand__(self, other: bool) -> Bit = _and(asBit(other), self)
+        def __or__(self, other: Bit | bool) -> Bit = _or(self, asBit(other))
+        def __ror__(self, other: bool) -> Bit = _or(asBit(other), self)
+        def __xor__(self, other: Bit | bool) -> Bit = _xor(self, asBit(other))
+        def __rxor__(self, other: bool) -> Bit = _xor(asBit(other), self)
+        def __invert__(self) -> Bit = _not(self)
+
+        def __bool__(self) -> bool:
+            raise TypeError(
+                "a Bit isn't true or false until its problem is solved: use &, |, and ~ rather than and, or, and not"
+            )
+
+        case def __showsPrec__:
+            type(self, d: int) -> str -> str
+            case(Run(_), d) = showParen(d > 10, showString("Run ..."))
+            case(self, d) = showParen(
+                d > 10,
+                showString(type(self).__name__ + " ") <.. reduce(
+                    (shown, field) => shown <.. showString(" ") <.. field,
+                    [
+                        showsPrec(11, list(x) if x `_is_plain_tuple` else x)
+                        for x in tuple(T.cast(T.Any, self))
+                    ],
+                ),
+            )
+
+
+# true, false :: Bit
+true: Bit = Var(literalTrue)
+false: Bit = Var(literalFalse)
+
+
+def bool_(x: bool) -> Bit =
+    """
+    bool :: Bool -> Bit
+    """
+    true if x else false
+
+
+case def asBit:
+    """A Bit from a bool, or one that already is one."""
+    type(x: Bit | bool) -> Bit
+    case(x if x is True) = true
+    case(x if x is False) = false
+    case(x) = T.cast(Bit, x)
+
+
+case def _and:
+    type(x: Bit, y: Bit) -> Bit
+    case(Var(==literalFalse), _) = false
+    case(_, Var(==literalFalse)) = false
+    case(x, Var(==literalTrue)) = x
+    case(Var(==literalTrue), y) = y
+    case(And(xs), And(ys)) = And((*xs, *ys))
+    case(And(xs), y) = And((*xs, y))
+    case(x, And(ys)) = And((x, *ys))
+    case(x, y) = And((x, y))
+
+
+def _or(x: Bit, y: Bit) -> Bit = _not(_and(_not(x), _not(y)))
+
+
+case def _not:
+    type(x: Bit) -> Bit
+    case(Not(x)) = x
+    case(Var(literal)) = Var(negateLiteral(literal))
+    case(x) = Not(x)
+
+
+case def _xor:
+    type(x: Bit, y: Bit) -> Bit
+    case(x, Var(==literalFalse)) = x
+    case(Var(==literalFalse), y) = y
+    case(x, Var(==literalTrue)) = _not(x)
+    case(Var(==literalTrue), y) = _not(y)
+    case(Not(x), Not(y)) = Xor(x, y)
+    case(x, Not(y)) = Not(Xor(x, y))
+    case(Not(x), y) = Not(Xor(x, y))
+    case(x, y) = Xor(x, y)
+
+
+# Functions on any Boolean:
+
+
+def _fieldwise(func: (...) -> T.Any, *xs: T.Any) -> T.Any =
+    """A tuple or data type's value, from a function of the fields of others."""
+    fields if xs[0] `_is_plain_tuple` else type(xs[0])(*fields) where:
+        fields = tuple(func(*ys) for ys in zip(*xs))
+
+
+def _has_fields(x: T.Any) -> bool = (
+    x `isinstance` tuple
+    and not x `isinstance` Bit
+    and not type(x) `hasattr` "__invert__"
+)
+
+
+case def not_[A]:
+    """
+    not :: Boolean b => b -> b
+    """
+    type(x: A) -> A
+    case(x if x `isinstance` bool) = T.cast(T.Any, not x)
+    case(x if x `_has_fields`) = _fieldwise(not_, x)
+    case(x) = ~T.cast(T.Any, x)
+
+
+case def and2:
+    """
+    (&&) :: Boolean b => b -> b -> b
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x, y if x `_has_fields`) = _fieldwise(and2, x, y)
+    case(x, y) = x & y
+
+
+case def or2:
+    """
+    (||) :: Boolean b => b -> b -> b
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x, y if x `_has_fields`) = _fieldwise(or2, x, y)
+    case(x, y) = x | y
+
+
+case def xor:
+    """
+    xor :: Boolean b => b -> b -> b
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x, y if x `_has_fields`) = _fieldwise(xor, x, y)
+    case(x, y) = x ^ y
+
+
+def implies(x: T.Any, y: T.Any) -> T.Any =
+    """
+    (==>) :: Boolean b => b -> b -> b
+    """
+    not_(x) `or2` y
+
+
+(&&) = and2
+(||) = or2
+(==>) = implies
+
+
+def and_(xs: T.Any$[]) -> T.Any =
+    """
+    and :: (Boolean b, Foldable t) => t b -> b
+    """
+    _conjunction(list(xs))
+
+
+case def _conjunction:
+    type(xs: T.List[T.Any]) -> T.Any
+    case(xs if len(xs) == 0) = true
+    case(xs if all_bits(xs)) = _and_all(xs)
+    case(xs) = reduce(and2, xs)
+
+
+def all_bits(xs: T.Any[]) -> bool = _every(x `isinstance` Bit for x in xs)
+
+
+def _and_all(xs: Bit[]) -> Bit =
+    """All of xs in one And, made at once rather than by adding one at a time."""
+    false if _some(x == false for x in vars_) else true if not kept else (
+        kept[0] if len(kept) == 1 else And(tuple(kept))
+    ) where:
+        flat = [y for x in xs for y in (x.bits if x `isinstance` And else (x,))]
+        vars_ = [x for x in flat if x `isinstance` Var]
+        kept = [x for x in flat if not (x `isinstance` Var and x == true)]
+
+
+def or_(xs: T.Any$[]) -> T.Any =
+    """
+    or :: (Boolean b, Foldable t) => t b -> b
+    """
+    (
+        xs
+        |> map$(not_)
+        |> and_
+        |> not_
+    )
+
+
+def nand(xs: T.Any$[]) -> T.Any =
+    """
+    nand :: (Boolean b, Foldable t) => t b -> b
+    """
+    not_(and_(xs))
+
+
+def nor(xs: T.Any$[]) -> T.Any =
+    """
+    nor :: (Boolean b, Foldable t) => t b -> b
+    """
+    not_(or_(xs))
+
+
+def \all[A](pred: A -> T.Any, xs: A$[]) -> T.Any =
+    """
+    all :: (Boolean b, Foldable t) => (a -> b) -> t a -> b
+    """
+    and_(map(pred, xs))
+
+
+def \any[A](pred: A -> T.Any, xs: A$[]) -> T.Any =
+    """
+    any :: (Boolean b, Foldable t) => (a -> b) -> t a -> b
+    """
+    or_(map(pred, xs))
+
+
+case def choose[B]:
+    """
+    choose :: Boolean b => b -> b -> b -> b
+    -- the first of two if a third is false, and the second if it's true. The selector can also
+    -- be a Bit when the others have several fields
+    """
+    type(ifFalse: B, ifTrue: B, selector: T.Any) -> B
+    case(x, y, s if s `isinstance` bool) = y if s else x
+    case(x `isinstance` Bit, y, s) = T.cast(T.Any, _mux(x, asBit(T.cast(T.Any, y)), s))
+    case(x `isinstance` bool, y, s) = T.cast(
+        T.Any, _mux(asBit(x), asBit(T.cast(T.Any, y)), s)
+    )
+    case(x, y, s if x `_has_fields` and s `isinstance` Bit) = _fieldwise(
+        choose$(?, ?, s), x, y
+    )
+    case(x, y, s if x `_has_fields`) = _fieldwise(choose, x, y, s)
+    case(x, y, s) = (x `and2` not_(s)) `or2` (y `and2` s)
+
+
+case def _mux:
+    type(ifFalse: Bit, ifTrue: Bit, selector: Bit) -> Bit
+    case(x, _, Var(==literalFalse)) = x
+    case(_, y, Var(==literalTrue)) = y
+    case(x, y, Not(s)) = _mux(y, x, s)
+    case(x, y, s) = Mux(x, y, s)
+
+
+# Turning Bits into clauses. A Bit can share parts with others and with itself, so what has been
+#  done is kept in the SAT by the parts' ids, and each part is only gone through once. It can
+#  also be nested deeply (a sum's last bit depends on all of the others), so the parts to do are
+#  on a stack, a linked list of them.
+
+
+case def _parts:
+    type(x: Bit) -> Bit[]
+    case(And(xs)) = xs
+    case(Xor(x, y)) = (x, y)
+    case(Mux(x, y, s)) = (x, y, s)
+    case(Not(x)) = (x,)
+    case(Var(_)) = ()
+    case(Run(_)) = ()
+
+
+case def _known:
+    """A Bit's literal, if it has one already."""
+    type(s: SAT, x: Bit) -> Literal?
+    case(_, Var(literal)) = literal
+    case(s, Not(x)) = None if known is None else negateLiteral(known) where:
+        known = _known(s, x)
+    case(s, x) = namedLiteral(x, s)
+
+
+def _define(todo: T.Any, s: SAT) -> SAT:
+    """Give literals to all of the Bits in todo, and to the parts of them."""
+    if todo is None:
+        return s
+    x, rest = todo
+    if _known(s, x) is not None:
+        return _define(rest, s)
+    match Run(action) in x:
+        bit, new = runState(action, s)
+        literal, newer = runBit_(bit, new)
+        return _define(rest, nameLiteral(x, literal, newer))
+    missing = [part for part in _parts(x) if _known(s, part) is None]
+    if missing:
+        return _define(reduce((others, part) => (part, others), missing, todo), s)
+    return _define(rest, _defined(x, s))
+
+
+def _defined(x: Bit, s: SAT) -> SAT:
+    """Give a Bit whose parts all have literals one of its own."""
+    parts = [T.cast(Literal, _known(s, part)) for part in _parts(x)]
+    out, new = newLiteral(s)
+    named = nameLiteral(x, out, new)
+    return named._replace(
+        formula=named.formula.__mappend__(_clauses(x, out, parts))
+    )
+
+
+case def _clauses:
+    type(x: Bit, out: Literal, parts: T.List[Literal]) -> Formula
+    case(Xor(_, _), out, parts) = formulaXor(out, *parts)
+    case(Mux(_, _, _), out, parts) = formulaMux(out, *parts)
+    case(_, out, parts) = formulaAnd(out, parts)
+
+
+def runBit_(x: Bit, s: SAT) -> (Literal; SAT) =
+    """runBit, as a function of the SAT."""
+    (T.cast(Literal, _known(new, x)), new) where:
+        new = _define((x, None), s)
+
+
+def runBit(x: Bit) -> State[T.Any, Literal] =
+    """
+    runBit :: MonadSAT s m => Bit -> m Literal
+    -- a literal that has to be the same as a Bit
+    """
+    withSAT(runBit_$(x))
+
+
+def _asserted(s: SAT, x: Bit) -> SAT:
+    if x `isinstance` And:
+        return reduce(_asserted, x.bits, s)
+    literal, new = runBit_(x, s)
+    return new._replace(formula=new.formula.__mappend__(formulaLiteral(literal)))
+
+
+def assert_(x: Bit | bool) -> State[T.Any, Unit] =
+    """
+    assert :: MonadSAT s m => Bit -> m ()
+    -- that a Bit has to be true in any solution
+    """
+    withSAT(s => ((), _asserted(s, asBit(x))))
+
+
+__all__ = [
+    (&&).__name__,
+    (||).__name__,
+    (==>).__name__,
+    "Bit",
+    "And",
+    "Xor",
+    "Mux",
+    "Not",
+    "Var",
+    "Run",
+    "assert_",
+    "runBit",
+    "asBit",
+    "bool_",
+    "true",
+    "false",
+    "and2",
+    "or2",
+    "implies",
+    "not_",
+    "and_",
+    "or_",
+    "nand",
+    "nor",
+    "all",
+    "any",
+    "xor",
+    "choose",
+]

@@ -1,0 +1,198 @@
+"""
+Ersatz.Internal.Formula: formulas in conjunctive normal form, as SAT solvers
+take them: a list of clauses, of which each has to have a literal that's true.
+"""
+
+import typing as T
+
+from prelude.base.builder import Rope
+from prelude.base.deriving import deriving, Ord
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.Ersatz.Internal.Literal import Literal
+
+
+@deriving(Ord)
+data Clause(clauseSet: T.FrozenSet[int] = frozenset()):
+    """
+    newtype Clause = Clause { clauseSet :: IntSet }
+    -- a disjunction of literals, by their numbers. <> is a clause with both's
+    """
+
+    def __mappend__(self, other: Clause) -> Clause =
+        Clause(self.clauseSet | other.clauseSet)
+
+    @staticmethod
+    def __mempty__() -> Clause = Clause()
+
+    def __showsPrec__(self, d: int) -> str -> str = _joined(
+        d > 1, " | ", [showsPrec(2, literal) for literal in sorted(self.clauseSet)]
+    )
+
+
+def _joined(parens: bool, sep: str, shown: (str -> str)[]) -> str -> str =
+    showParen(parens, showString(sep.join(one("") for one in shown)))
+
+
+def clauseLiterals(clause: Clause) -> T.List[Literal] =
+    """
+    clauseLiterals :: Clause -> [Literal]
+    """
+    (
+        clause.clauseSet
+        |> sorted
+        |> map$(Literal)
+        |> list
+    )
+
+
+def fromLiteral(literal: Literal) -> Clause =
+    """
+    fromLiteral :: Literal -> Clause
+    """
+    Clause(frozenset((literal.literalId,)))
+
+
+class Formula(Rope):
+    """
+    newtype Formula = Formula { formulaSet :: Seq Clause }
+    -- a conjunction of clauses, made from a tuple of them. <> takes the same
+    -- time however long the formulas are
+    """
+    _empty = ()
+
+    def build(self) -> T.Tuple[Clause, ...] = tuple(self.chunks() |> flatten)
+
+    @property
+    def formulaSet(self) -> T.Tuple[Clause, ...] =
+        """All of the clauses, in the order they were added."""
+        self.build()
+
+    def __showsPrec__(self, d: int) -> str -> str = _joined(
+        d > 2, " & ", [showsPrec(3, clause) for clause in self.formulaSet]
+    )
+
+
+# formulaEmpty :: Formula
+formulaEmpty: Formula = Formula(())
+
+
+def formulaLiteral(literal: Literal) -> Formula =
+    """
+    formulaLiteral :: Literal -> Formula
+    -- that a literal is true
+    """
+    (
+        literal
+        |> fromLiteral
+        |> fromClause
+    )
+
+
+def fromClause(clause: Clause) -> Formula =
+    """
+    fromClause :: Clause -> Formula
+    """
+    Formula((clause,))
+
+
+def _formula(*clauses: int[]) -> Formula =
+    Formula(tuple(Clause(frozenset(clause)) for clause in clauses))
+
+
+def formulaNot(out: Literal, x: Literal) -> Formula =
+    """
+    formulaNot :: Literal -> Literal -> Formula
+    -- that out is the opposite of x, as each function here says what its first literal is
+    """
+    _formula([-o, -i], [o, i]) where:
+        o, i = out.literalId, x.literalId
+
+
+def formulaAnd(out: Literal, xs: Literal[]) -> Formula =
+    """
+    formulaAnd :: Literal -> [Literal] -> Formula
+    """
+    _formula([o, *(-x.literalId for x in xs)], *([-o, x.literalId] for x in xs)) where:
+        o = out.literalId
+
+
+def formulaOr(out: Literal, xs: Literal[]) -> Formula =
+    """
+    formulaOr :: Literal -> [Literal] -> Formula
+    """
+    _formula([-o, *(x.literalId for x in xs)], *([o, -x.literalId] for x in xs)) where:
+        o = out.literalId
+
+
+def formulaXor(out: Literal, x: Literal, y: Literal) -> Formula =
+    """
+    formulaXor :: Literal -> Literal -> Literal -> Formula
+    """
+    _formula([-o, -a, -b], [-o, a, b], [o, -a, b], [o, a, -b]) where:
+        o, a, b = out.literalId, x.literalId, y.literalId
+
+
+def formulaMux(
+    out: Literal,
+    ifFalse: Literal,
+    ifTrue: Literal,
+    selector: Literal,
+) -> Formula =
+    """
+    formulaMux :: Literal -> Literal -> Literal -> Literal -> Formula
+    -- that out is the first of two literals if the last one is false, and the
+    -- second if it's true
+    """
+    _formula(
+        [-s, -t, o], [s, -f, o], [-t, -f, o], [-s, t, -o], [s, f, -o], [t, f, -o]
+    ) where:
+        o, f, t, s = (
+            out.literalId, ifFalse.literalId, ifTrue.literalId, selector.literalId
+        )
+
+
+def formulaFAS(out: Literal, x: Literal, y: Literal, z: Literal) -> Formula =
+    """
+    formulaFAS :: Literal -> Literal -> Literal -> Literal -> Formula
+    -- that out is the sum of three bits
+    """
+    _formula(
+        [a, b, c, -o],
+        [-a, -b, -c, o],
+        [a, -b, -c, -o],
+        [-a, b, c, o],
+        [-a, b, -c, -o],
+        [a, -b, c, o],
+        [-a, -b, c, -o],
+        [a, b, -c, o],
+    ) where:
+        o, a, b, c = out.literalId, x.literalId, y.literalId, z.literalId
+
+
+def formulaFAC(out: Literal, x: Literal, y: Literal, z: Literal) -> Formula =
+    """
+    formulaFAC :: Literal -> Literal -> Literal -> Literal -> Formula
+    -- that out is what's carried when three bits are added
+    """
+    _formula(
+        [-b, -c, o], [b, c, -o], [-a, -c, o], [a, c, -o], [-a, -b, o], [a, b, -o]
+    ) where:
+        o, a, b, c = out.literalId, x.literalId, y.literalId, z.literalId
+
+
+__all__ = [
+    "Clause",
+    "clauseLiterals",
+    "fromLiteral",
+    "Formula",
+    "formulaEmpty",
+    "formulaLiteral",
+    "fromClause",
+    "formulaNot",
+    "formulaAnd",
+    "formulaOr",
+    "formulaXor",
+    "formulaMux",
+    "formulaFAS",
+    "formulaFAC",
+]

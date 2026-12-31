@@ -1,0 +1,32 @@
+"""
+Ersatz.Internal.Literal: the variables that SAT solvers know, by number. A
+negative number is a variable's negation, and the first variable is always
+true.
+"""
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.show import showsPrec
+
+
+@deriving(Ord)
+data Literal(literalId: int):
+    """
+    newtype Literal = Literal { literalId :: Int }
+    """
+
+    def __showsPrec__(self, d: int) -> str -> str = showsPrec(d, self.literalId)
+
+
+def negateLiteral(literal: Literal) -> Literal =
+    """
+    negateLiteral :: Literal -> Literal
+    """
+    Literal(-literal.literalId)
+
+
+# literalFalse, literalTrue :: Literal
+literalFalse: Literal = Literal(-1)
+literalTrue: Literal = Literal(1)
+
+
+__all__ = ["Literal", "negateLiteral", "literalFalse", "literalTrue"]

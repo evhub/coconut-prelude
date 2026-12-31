@@ -1,0 +1,223 @@
+"""
+Math.Combinat.Tableaux.Skew: skew partitions with something in each box.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Foldable, Ord, Traversable
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Math.Combinat.ASCII import (
+    ASCII, asciiFromString, asciiShow, HRight, HSepSpaces, tabulate, VSepEmpty, VTop,
+)
+from prelude.Math.Combinat.Partitions.Integer import (
+    EnglishNotation, Partition, PartitionConvention, turned,
+)
+from prelude.Math.Combinat.Partitions.Skew import (
+    dualSkewPartition, SkewPartition, skewPartitionWeight,
+)
+from prelude.Math.Combinat.Tableaux import isLatticeWord
+
+
+@deriving(Ord, Foldable, Traversable)
+data SkewTableau[A](rows: T.Tuple[(int; T.Tuple[A, ...]), ...]):
+    """
+    newtype SkewTableau a = SkewTableau [(Int, [a])]
+    -- how many boxes of each row are cut out, and what's in the rest of it
+    """
+
+    def __fmap__[B](self, func: A -> B) -> SkewTableau[B] =
+        SkewTableau(tuple((cut, tuple(map(func, row))) for cut, row in self.rows))
+
+    def __shape__(self) -> SkewPartition = skewTableauShape(self)
+    def __weight__(self) -> int = skewTableauWeight(self)
+    def __dual__(self) -> SkewTableau[A] = dualSkewTableau(self)
+    def __ascii__(self) -> ASCII = asciiSkewTableau(self)
+
+
+def skewTableauShape(t: SkewTableau[T.Any]) -> SkewPartition =
+    """
+    skewTableauShape :: SkewTableau a -> SkewPartition
+    """
+    SkewPartition(tuple((cut, len(row)) for cut, row in t.rows))
+
+
+def skewTableauWeight(t: SkewTableau[T.Any]) -> int =
+    """
+    skewTableauWeight :: SkewTableau a -> Int
+    """
+    (
+        t
+        |> skewTableauShape
+        |> skewPartitionWeight
+    )
+
+
+def dualSkewTableau[A](t: SkewTableau[A]) -> SkewTableau[A] =
+    """
+    dualSkewTableau :: SkewTableau a -> SkewTableau a
+    -- with rows for columns
+    """
+    SkewTableau(tuple(
+        (
+            sum(cut > column for cut, _ in t.rows),
+            tuple(
+                row[column - cut]
+                for cut, row in t.rows
+                if cut <= column < cut + len(row)
+            ),
+        )
+        for column in range(max((cut + len(row) for cut, row in t.rows), default=0))
+    ))
+
+
+def isSemiStandardSkewTableau(t: SkewTableau[int]) -> bool =
+    """
+    isSemiStandardSkewTableau :: SkewTableau Int -> Bool
+    -- whether its rows don't decrease, and its columns increase
+    """
+    (
+        all(x <= y for _, row in t.rows for x, y in windowsof(2, row))
+        and all(
+            x < y
+            for _, column in dualSkewTableau(t).rows
+            for x, y in windowsof(2, column)
+        )
+    )
+
+
+def isStandardSkewTableau(t: SkewTableau[int]) -> bool =
+    """
+    isStandardSkewTableau :: SkewTableau Int -> Bool
+    """
+    isSemiStandardSkewTableau(t) and (
+        sorted(skewTableauRowWord(t)) == list(range(1, skewTableauWeight(t) + 1))
+    )
+
+
+def semiStandardSkewTableaux(n: int, skew: SkewPartition) -> T.List[SkewTableau[int]] =
+    """
+    semiStandardSkewTableaux :: Int -> SkewPartition -> [SkewTableau Int]
+    -- all of those of the numbers from 1 to n
+    """
+    [SkewTableau(rows) for rows in _filled(n, skew.rows, {})]
+
+
+def _filled(
+    n: int,
+    rows: T.Tuple[(int; int), ...],
+    above: T.Mapping[int, int],
+) -> T.List[T.Tuple[(int; T.Tuple[int, ...]), ...]] =
+    [
+        ((rows[0][0], row), *rest)
+        for row in _rows_below(n, 1, [
+            above.get(column, 0) for column in range(rows[0][0], sum(rows[0]))
+        ])
+        for rest in _filled(n, rows[1:], dict(enumerate(row, start=rows[0][0])))
+    ] if rows else [()]
+
+
+def _rows_below(n: int, least: int, above: T.List[int]) -> T.List[T.Tuple[int, ...]] =
+    [
+        (x, *rest)
+        for x in range(max(least, above[0] + 1), n + 1)
+        for rest in _rows_below(n, x, above[1:])
+    ] if above else [()]
+
+
+def asciiSkewTableau(t: SkewTableau[T.Any]) -> ASCII =
+    """
+    asciiSkewTableau :: Show a => SkewTableau a -> ASCII
+    """
+    asciiSkewTableau_(".", EnglishNotation(), t)
+
+
+def asciiSkewTableau_(
+    cut_out: str,
+    convention: PartitionConvention,
+    t: SkewTableau[T.Any],
+) -> ASCII =
+    """
+    asciiSkewTableau' ::
+        Show a => String -> PartitionConvention -> SkewTableau a -> ASCII
+    -- with a string for each box that's cut out
+    """
+    tabulate(
+        (HRight(), VTop()),
+        (HSepSpaces(1), VSepEmpty()),
+        turned(convention, [
+            [asciiFromString(cut_out)] * cut + list(map(asciiShow, row))
+            for cut, row in t.rows
+        ]),
+    )
+
+
+# Words:
+
+
+def skewTableauRowWord[A](t: SkewTableau[A]) -> T.List[A] =
+    """
+    skewTableauRowWord :: SkewTableau a -> [a]
+    -- each row backwards, from the first
+    """
+    [x for _, row in t.rows for x in row[::-1]]
+
+
+def skewTableauColumnWord[A](t: SkewTableau[A]) -> T.List[A] =
+    """
+    skewTableauColumnWord :: SkewTableau a -> [a]
+    """
+    (
+        t
+        |> dualSkewTableau
+        |> skewTableauRowWord
+    )
+
+
+def fillSkewPartitionWithRowWord[A](skew: SkewPartition, xs: A$[]) -> SkewTableau[A]:
+    """
+    fillSkewPartitionWithRowWord :: SkewPartition -> [a] -> SkewTableau a
+    -- the tableau whose skewTableauRowWord this is (which can go on after it)
+    """
+    word = iter(xs)
+    rows = tuple((cut, tuple(word$[:size])[::-1]) for cut, size in skew.rows)
+    if [len(row) for _, row in rows] != [size for _, size in skew.rows]:
+        error("fillSkewPartitionWithRowWord: the word is too short")
+    return SkewTableau(rows)
+
+
+def fillSkewPartitionWithColumnWord[A](skew: SkewPartition, xs: A$[]) -> SkewTableau[A] =
+    """
+    fillSkewPartitionWithColumnWord :: SkewPartition -> [a] -> SkewTableau a
+    """
+    fillSkewPartitionWithRowWord(dualSkewPartition(skew), xs) |> dualSkewTableau
+
+
+def skewTableauRowContent(t: SkewTableau[int]) -> Maybe[Partition] =
+    """
+    skewTableauRowContent :: SkewTableau Int -> Maybe Partition
+    -- how many there are of each number, if the row word is a lattice word
+    """
+    (
+        Just(Partition(tuple(word.count(i) for i in range(1, max(word, default=0) + 1))))
+        if isLatticeWord(word)
+        else nothing
+    ) where:
+        word = skewTableauRowWord(t)
+
+
+__all__ = [
+    "SkewTableau",
+    "skewTableauShape",
+    "skewTableauWeight",
+    "dualSkewTableau",
+    "isSemiStandardSkewTableau",
+    "isStandardSkewTableau",
+    "semiStandardSkewTableaux",
+    "asciiSkewTableau",
+    "asciiSkewTableau_",
+    "skewTableauRowWord",
+    "skewTableauColumnWord",
+    "fillSkewPartitionWithRowWord",
+    "fillSkewPartitionWithColumnWord",
+    "skewTableauRowContent",
+]

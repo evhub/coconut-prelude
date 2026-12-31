@@ -1,0 +1,130 @@
+"""
+Ersatz.Solver.Common: what the solvers that are other programs share.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Left, Right
+from prelude.Control.Exception import throwIO
+from prelude.Data.List import lines, words
+from prelude.Ersatz.Problem import dimacs, SAT
+from prelude.Ersatz.Solution import Result, Satisfied, Solver, Unsatisfied, Unsolved
+from prelude.Data.ByteString import writeFile
+from prelude.System.Exit import ExitCode, ExitFailure
+from prelude.System.IO.Error import tryIOError
+from prelude.System.IO.Temp import withSystemTempDirectory
+from prelude.System.Process import readProcessWithExitCode
+
+
+type Solved = (Result; T.Mapping[int, bool])
+
+
+def withTempFiles(
+    problemExt: str,
+    solutionExt: str,
+    func: (str, str) -> T.Any,
+) -> T.Any =
+    """
+    withTempFiles :: MonadIO m => FilePath -> FilePath -> (FilePath -> FilePath -> IO a) -> m a
+    -- with names for a problem's file and a solution's, whose extensions are given
+    """
+    withSystemTempDirectory(
+        "ersatz",
+        (directory => func(
+            f"{directory}/problem{problemExt}", f"{directory}/solution{solutionExt}"
+        )),
+    )
+
+
+case def resultOf:
+    """
+    resultOf :: ExitCode -> Result
+    """
+    type(code: ExitCode) -> Result
+    case(ExitFailure(10)) = Satisfied()
+    case(ExitFailure(20)) = Unsatisfied()
+    case(_) = Unsolved()
+
+
+class NoSolvers(Exception):
+    """
+    newtype NoSolvers = NoSolvers [IOError]
+    -- that none of the solvers could be run, with what went wrong with each
+    """
+
+    def __init__(self, errors: Exception[]) -> None:
+        super().__init__(errors)
+        self.errors = errors  # NOQA (initialization)
+
+    def __str__(self) -> str = "no ersatz solvers were found"
+
+
+def trySolvers(solvers: Solver[]) -> Solver =
+    """
+    trySolvers :: [Solver s IO] -> Solver s IO
+    -- the first of some solvers that's installed
+    """
+    Solver(solvers[0].start, problem => _try_each(solvers, problem, ()))
+
+
+@do
+async def _try_each(
+    solvers: Solver[],
+    problem: T.Any,
+    errors: T.Tuple[Exception, ...],
+) -> IO[Solved]:
+    if not solvers:
+        return throwIO(NoSolvers(errors))
+    match await tryIOError(solvers[0](problem)):
+        case Left(exc):
+            return _try_each(solvers[1:], problem, (*errors, exc))
+        case Right(solved):
+            return pure(solved)
+
+
+def parseSolution5(text: str) -> T.Dict[int, bool] =
+    """
+    parseSolution5 :: String -> IntMap Bool
+    -- from the lines that start with a v, in the output of most solvers
+    """
+    literals(
+        word for line in lines(text) if line.startswith("v") for word in words(line[1:])
+    )
+
+
+def literals(found: str$[]) -> T.Dict[int, bool] =
+    """The values of variables, from literals that are true."""
+    {abs(n): n > 0 for n in map(int, found) if n != 0}
+
+
+def satSolver(run: str -> IO[Solved]) -> Solver =
+    """A solver that's a program, given how to run it on a file."""
+    Solver(
+        SAT(),
+        (problem => withTempFiles(".cnf", "", (path, _) => (
+            writeFile(path, dimacs(problem)).__bind__(_ => run(path))
+        ))),
+    )
+
+
+def printingSolver(program: str) -> Solver =
+    """A solver that takes a file, and prints its solution."""
+    satSolver(path => readProcessWithExitCode(program, [path], "").__fmap__(
+        (def ((code, out, _)) => (resultOf(code), parseSolution5(out)))
+    ))
+
+
+__all__ = [
+    "Solved",
+    "withTempFiles",
+    "resultOf",
+    "NoSolvers",
+    "trySolvers",
+    "parseSolution5",
+    "literals",
+    "satSolver",
+    "printingSolver",
+]

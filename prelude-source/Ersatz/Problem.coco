@@ -1,0 +1,437 @@
+"""
+Ersatz.Problem: the state that a problem is built up in, and the formats that
+other solvers read it in.
+
+A problem is an action in a monad with a state that has a SAT in it, usually a
+State[SAT, A] or a StateT over IO. For problems with universally quantified
+variables (forall_), the state is a QSAT. Another type of state can have a SAT
+inside of it by defining
+
+    __sat__, a method that gives the SAT
+    __putSat__, a method that gives a copy of the state with another SAT
+
+(and __qsat__ and __putQsat__, if it has a QSAT).
+"""
+
+import typing as T
+
+from prelude.base import inttree
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import do
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import Unit
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Type import Lens
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Monad.State import runState, State
+from prelude.Control.Monad.Trans.State import runStateT
+from prelude.Data.ByteString import writeFile
+from prelude.Ersatz.Internal.Formula import Formula, formulaLiteral
+from prelude.Ersatz.Internal.Literal import Literal, literalTrue
+
+
+#: a clause, as the numbers of its literals
+type _Ints = T.FrozenSet[int]
+
+
+data SAT(
+    lastAtom: int = 1,
+    formula: Formula = formulaLiteral(literalTrue),
+    stableMap: T.Any = None,
+):
+    """
+    data SAT = SAT { _lastAtom :: Int, _formula :: Formula, _stableMap :: HashMap (StableName ()) Literal }
+    -- the number of the last variable, the clauses so far, and the literals that have been
+    -- made equal to parts of them (a map of prelude.base.inttree's from objects' ids to a
+    -- literal and the object, which can't go away as long as it's here)
+    """
+
+    @staticmethod
+    def __def__() -> SAT = SAT()
+
+    def __sat__(self) -> SAT = self
+    def __putSat__(self, new: SAT) -> SAT = new
+
+    def __showsPrec__(self, d: int) -> str -> str = showParen(
+        d > 10,
+        (
+            showString("SAT ")
+            <.. showsPrec(11, self.lastAtom)
+            <.. showString(" ")
+            <.. showsPrec(11, self.formula)
+            <.. showString(" mempty")
+        ),
+    )
+
+    def __dimacsNumVariables__(self) -> int = self.lastAtom
+    def __dimacsClauses__(self) -> _Ints[] = _sat_clauses(self)
+
+
+data QSAT(universals: _Ints = frozenset(), qsatSat: SAT = SAT()):
+    """
+    data QSAT = QSAT { _universals :: IntSet, _qsatSat :: SAT }
+    -- a SAT of which some variables are universally quantified: each of those is after all of
+    -- the variables that were made before it, which can't depend on it
+    """
+
+    @staticmethod
+    def __def__() -> QSAT = QSAT()
+
+    def __sat__(self) -> SAT = self.qsatSat
+    def __putSat__(self, new: SAT) -> QSAT = QSAT(self.universals, new)
+    def __qsat__(self) -> QSAT = self
+    def __putQsat__(self, new: QSAT) -> QSAT = new
+
+    def __qdimacsNumVariables__(self) -> int =
+        # (the innermost quantifier has to be an existential one)
+        self.qsatSat.lastAtom + int(self.qsatSat.lastAtom in self.universals)
+
+    def __qdimacsQuantified__(self) -> Quant[] =
+        [
+            (Forall if atom in self.universals else Exists)(atom)
+            for atom in range(first, self.__qdimacsNumVariables__() + 1)
+        ] where:
+            first = min(self.universals, default=self.__qdimacsNumVariables__() + 1)
+
+    def __qdimacsClauses__(self) -> _Ints[] = _sat_clauses(self.qsatSat)
+
+
+union Quant:
+    """
+    data Quant = Exists { getQuant :: Int } | Forall { getQuant :: Int }
+    """
+    data Exists(getQuant: int)
+    data Forall(getQuant: int)
+
+
+def _sat_clauses(s: SAT) -> _Ints[] = [
+    clause.clauseSet for clause in s.formula.formulaSet
+]
+
+
+def _sat_of(s: T.Any) -> SAT =
+    method(s, "__sat__")() if s `defines` "__sat__" else noInstance("HasSAT", s)
+
+
+def _qsat_of(s: T.Any) -> QSAT =
+    method(s, "__qsat__")() if s `defines` "__qsat__" else noInstance("HasQSAT", s)
+
+
+# The lenses of the state's parts: use(lastAtom), formula %= f, …
+
+#: sat :: HasSAT s => Lens' s SAT
+sat: Lens = lens(_sat_of, (s, new) => method(s, "__putSat__")(new))
+
+
+def _part(name: str) -> Lens = lens(
+    _sat_of ..> getattr$(?, name),
+    (s, new) => method(s, "__putSat__")(_sat_of(s)._replace(**{name: new})),
+)
+
+
+#: lastAtom :: HasSAT s => Lens' s Int
+lastAtom: Lens = _part("lastAtom")
+
+#: formula :: HasSAT s => Lens' s Formula
+formula: Lens = _part("formula")
+
+#: stableMap :: HasSAT s => Lens' s (HashMap (StableName ()) Literal)
+stableMap: Lens = _part("stableMap")
+
+#: qsat :: HasQSAT s => Lens' s QSAT
+qsat: Lens = lens(_qsat_of, (s, new) => method(s, "__putQsat__")(new))
+
+#: universals :: HasQSAT s => Lens' s IntSet
+universals: Lens = lens(
+    _qsat_of ..> .universals,
+    (s, new) => method(s, "__putQsat__")(_qsat_of(s)._replace(universals=new)),
+)
+
+
+def withSAT[A](func: SAT -> (A; SAT)) -> State[T.Any, A] =
+    """
+    An action from a function of the SAT, in any monad whose state has one.
+    """
+    State(_through$(func))
+
+
+def _through(func: SAT -> (T.Any; SAT), s: T.Any) -> (T.Any; T.Any) =
+    (result, method(s, "__putSat__")(new)) where:
+        result, new = func(_sat_of(s))
+
+
+def runSAT(m: T.Any) -> T.Any =
+    """
+    runSAT :: StateT SAT m a -> m (a, SAT)
+    """
+    runStateT(m, SAT())
+
+
+def runSAT_[A](m: State[SAT, A]) -> (A; SAT) =
+    """
+    runSAT' :: StateT SAT Identity a -> (a, SAT)
+    """
+    runState(m, SAT())
+
+
+def runQSAT(m: T.Any) -> T.Any =
+    """
+    runQSAT :: StateT QSAT m a -> m (a, QSAT)
+    """
+    runStateT(m, QSAT())
+
+
+def runQSAT_[A](m: State[QSAT, A]) -> (A; QSAT) =
+    """
+    runQSAT' :: StateT QSAT Identity a -> (a, QSAT)
+    """
+    runState(m, QSAT())
+
+
+def dimacsSAT(m: State[SAT, T.Any]) -> bytes =
+    """
+    dimacsSAT :: StateT SAT Identity a -> Lazy.ByteString
+    """
+    dimacs(runSAT_(m)[1])
+
+
+def qdimacsQSAT(m: State[QSAT, T.Any]) -> bytes =
+    """
+    qdimacsQSAT :: StateT QSAT Identity a -> Lazy.ByteString
+    """
+    qdimacs(runQSAT_(m)[1])
+
+
+def newLiteral(s: SAT) -> (Literal; SAT) =
+    """A new variable, and the SAT with it."""
+    (Literal(atom), SAT(atom, s.formula, s.stableMap)) where:
+        atom = s.lastAtom + 1
+
+
+# literalExists :: MonadSAT s m => m Literal
+literalExists: State[T.Any, Literal] = withSAT(newLiteral)
+
+
+def _new_universal(s: T.Any) -> (Literal; T.Any) =
+    (literal, method(s, "__putQsat__")(new)) where:
+        q = _qsat_of(s)
+        literal, inner = newLiteral(q.qsatSat)
+        new = QSAT(q.universals | {literal.literalId}, inner)
+
+
+# literalForall :: MonadQSAT s m => m Literal
+literalForall: State[T.Any, Literal] = State(_new_universal)
+
+
+def assertFormula(clauses: Formula) -> State[T.Any, Unit] =
+    """
+    assertFormula :: MonadSAT s m => Formula -> m ()
+    """
+    withSAT(s => ((), s._replace(formula=s.formula.__mappend__(clauses))))
+
+
+def namedLiteral(x: T.Any, s: SAT) -> Literal? =
+    """The literal that generateLiteral made for this very object, if it has."""
+    found[0] if found is not None else None where:
+        found = inttree.lookup(id(x), s.stableMap)
+
+
+def nameLiteral(x: T.Any, literal: Literal, s: SAT) -> SAT =
+    """Remember an object's literal."""
+    SAT(s.lastAtom, s.formula, inttree.insert(id(x), (literal, x), s.stableMap))
+
+
+def generateLiteral(x: T.Any, func: Literal -> T.Any) -> T.Any =
+    """
+    generateLiteral :: MonadSAT s m => a -> (Literal -> m ()) -> m Literal
+    -- the literal that was made for this very object (rather than an equal one), or else a
+    -- new one, which is first given to an action that says what it is
+    """
+    withSAT(_generated$(x)) `bind` (
+        found => pure(found[1]) if found[0] else _defining(func, found[1])
+    )
+
+
+def _generated(x: T.Any, s: SAT) -> ((bool; Literal); SAT):
+    known = namedLiteral(x, s)
+    if known is not None:
+        return ((True, known), s)
+    literal, new = newLiteral(s)
+    return ((False, literal), nameLiteral(x, literal, new))
+
+
+@do
+async def _defining(func: Literal -> T.Any, literal: Literal) -> T.Any:
+    await func(literal)
+    return pure(literal)
+
+
+# Printing problems for solvers:
+
+
+def _line(*parts: T.Any) -> str = " ".join(map(str, parts)) + "\n"
+
+
+def _header(comments: str[], *problem: T.Any) -> str = (
+    "".join(_line("c", comment) for comment in comments) + _line("p", *problem)
+)
+
+
+def _clause(clause: _Ints) -> str = _line(*sorted(clause, reverse=True), 0)
+
+
+def _comments(problem: T.Any, name: str) -> str[] =
+    method(problem, name)() if problem `defines` name else []
+
+
+def dimacs(problem: T.Any) -> bytes =
+    """
+    dimacs :: DIMACS t => t -> Builder
+    -- a problem in the format of the DIMACS challenge, which every solver reads. A DIMACS is
+    -- a type with __dimacsNumVariables__ and __dimacsClauses__ methods, which give the last
+    -- variable's number and the clauses as sets of ints, and a __dimacsComments__ method if
+    -- there are any
+    """
+    (
+        _header(_comments(problem, "__dimacsComments__"), "cnf", variables, len(clauses))
+        + "".join(map(_clause, clauses))
+    ).encode() where:
+        variables = method(problem, "__dimacsNumVariables__")()
+        clauses = method(problem, "__dimacsClauses__")()
+
+
+def qdimacs(problem: T.Any) -> bytes =
+    """
+    qdimacs :: QDIMACS t => t -> Builder
+    -- a problem with quantifiers. A QDIMACS has the methods of a DIMACS, with a q before
+    -- their names (__qdimacsClauses__), and __qdimacsQuantified__, which gives Quants from the
+    -- outermost one
+    """
+    (
+        _header(
+            _comments(problem, "__qdimacsComments__"), "cnf", variables, len(clauses)
+        )
+        + "".join(
+            _line(
+                "a" if quants[0] `isinstance` Forall else "e", *map(.getQuant, quants), 0
+            )
+            for quants in _runs(method(problem, "__qdimacsQuantified__")())
+        )
+        + "".join(map(_clause, clauses))
+    ).encode() where:
+        variables = method(problem, "__qdimacsNumVariables__")()
+        clauses = method(problem, "__qdimacsClauses__")()
+
+
+def _runs(quants: Quant[]) -> T.List[T.List[Quant]] = reduce(_add_quant, quants, [])
+
+
+def _add_quant(runs: T.List[T.List[Quant]], quant: Quant) -> T.List[T.List[Quant]]:
+    if runs and type(runs[-1][-1]) is type(quant):
+        runs[-1].append(quant)
+    else:
+        runs.append([quant])
+    return runs
+
+
+def wdimacs(problem: T.Any) -> bytes =
+    """
+    wdimacs :: WDIMACS t => t -> Builder
+    -- a problem of satisfying clauses with as much weight as possible. A WDIMACS has the
+    -- methods of a DIMACS, with a w before their names, and __wdimacsTopWeight__, the weight of
+    -- a clause that has to be satisfied; its clauses are pairs of a weight and a set
+    """
+    (
+        _header(
+            _comments(problem, "__wdimacsComments__"),
+            "wcnf",
+            method(problem, "__wdimacsNumVariables__")(),
+            len(clauses),
+            method(problem, "__wdimacsTopWeight__")(),
+        ) + "".join(_line(weight, *sorted(clause), 0) for weight, clause in clauses)
+    ).encode() where:
+        clauses = method(problem, "__wdimacsClauses__")()
+
+
+def writeDimacs_(path: str, problem: T.Any) -> T.Any =
+    """
+    writeDimacs' :: (MonadIO m, DIMACS t) => FilePath -> t -> m ()
+    """
+    writeFile(path, dimacs(problem)) |> liftIO
+
+
+def writeQdimacs_(path: str, problem: T.Any) -> T.Any =
+    """
+    writeQdimacs' :: (MonadIO m, QDIMACS t) => FilePath -> t -> m ()
+    """
+    writeFile(path, qdimacs(problem)) |> liftIO
+
+
+def writeWdimacs_(path: str, problem: T.Any) -> T.Any =
+    """
+    writeWdimacs' :: (MonadIO m, WDIMACS t) => FilePath -> t -> m ()
+    """
+    writeFile(path, wdimacs(problem)) |> liftIO
+
+
+def writeDimacs(path: str, m: T.Any) -> T.Any =
+    """
+    writeDimacs :: (MonadIO m, DIMACS s, Default s) => FilePath -> StateT s m a -> m ()
+    -- of a problem whose state is a SAT
+    """
+    runSAT(m) `bind` (result => writeDimacs_(path, result[1]))
+
+
+def writeQdimacs(path: str, m: T.Any) -> T.Any =
+    """
+    writeQdimacs :: (MonadIO m, QDIMACS s, Default s) => FilePath -> StateT s m a -> m ()
+    -- of a problem whose state is a QSAT
+    """
+    runQSAT(m) `bind` (result => writeQdimacs_(path, result[1]))
+
+
+def writeWdimacs(path: str, start: T.Any, m: T.Any) -> T.Any =
+    """
+    writeWdimacs :: (MonadIO m, WDIMACS s, Default s) => FilePath -> StateT s m a -> m ()
+    -- of a problem whose state is a WDIMACS, given the one to start with
+    """
+    runStateT(m, start) `bind` (result => writeWdimacs_(path, result[1]))
+
+
+__all__ = [
+    "SAT",
+    "QSAT",
+    "Quant",
+    "Exists",
+    "Forall",
+    "sat",
+    "lastAtom",
+    "formula",
+    "stableMap",
+    "qsat",
+    "universals",
+    "withSAT",
+    "runSAT",
+    "runSAT_",
+    "runQSAT",
+    "runQSAT_",
+    "dimacsSAT",
+    "qdimacsQSAT",
+    "newLiteral",
+    "literalExists",
+    "literalForall",
+    "assertFormula",
+    "namedLiteral",
+    "nameLiteral",
+    "generateLiteral",
+    "dimacs",
+    "qdimacs",
+    "wdimacs",
+    "writeDimacs",
+    "writeDimacs_",
+    "writeQdimacs",
+    "writeQdimacs_",
+    "writeWdimacs",
+    "writeWdimacs_",
+]

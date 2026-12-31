@@ -1,0 +1,146 @@
+"""
+Math.Combinat.Sets.VennDiagrams: Venn diagrams: something for each
+combination of the sets that an element can be in.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, putStr
+from prelude.base.show import show
+from prelude.base.types import Unit
+from prelude.Math.Combinat.ASCII import ASCII, asciiFromLines
+from prelude.Math.Combinat.Compositions import compositions_
+
+
+type Zone = T.Tuple[bool, ...]
+
+
+data VennDiagram[A](vennTable: T.Mapping[Zone, A]):
+    """
+    newtype VennDiagram a = VennDiagram {vennTable :: Map [Bool] a}
+    -- by whether they're in each set
+    """
+
+    def __fmap__[B](self, func: A -> B) -> VennDiagram[B] =
+        VennDiagram(frozendict({zone: func(x) for zone, x in self.vennTable.items()}))
+
+    def __ascii__(self) -> ASCII = asciiVennDiagram(self)
+
+
+def vennDiagramNumberOfSets(venn: VennDiagram[T.Any]) -> int =
+    """
+    vennDiagramNumberOfSets :: VennDiagram a -> Int
+    """
+    (
+        venn.vennTable
+        |> iter
+        |> next
+        |> len
+    )
+
+
+def vennDiagramNumberOfZones(venn: VennDiagram[T.Any]) -> int =
+    """
+    vennDiagramNumberOfZones :: VennDiagram a -> Int
+    """
+    2 ** vennDiagramNumberOfSets(venn)
+
+
+def vennDiagramNumberOfNonemptyZones(venn: VennDiagram[int]) -> int =
+    """
+    vennDiagramNumberOfNonemptyZones :: VennDiagram Int -> Int
+    """
+    sum(n != 0 for n in venn.vennTable.values())
+
+
+def unsafeMakeVennDiagram[A](zones: (Zone; A)$[]) -> VennDiagram[A] =
+    """
+    unsafeMakeVennDiagram :: [([Bool], a)] -> VennDiagram a
+    """
+    VennDiagram(frozendict(sorted(zones, key=.[0])))
+
+
+def isTrivialVennDiagram(venn: VennDiagram[int]) -> bool =
+    """
+    isTrivialVennDiagram :: VennDiagram Int -> Bool
+    -- whether no two sets have anything in common
+    """
+    not any(n for zone, n in venn.vennTable.items() if sum(zone) > 1)
+
+
+def printVennDiagram(venn: VennDiagram[T.Any]) -> IO[Unit] =
+    """
+    printVennDiagram :: Show a => VennDiagram a -> IO ()
+    """
+    putStr(prettyVennDiagram(venn))
+
+
+def prettyVennDiagram(venn: VennDiagram[T.Any]) -> str =
+    """
+    prettyVennDiagram :: Show a => VennDiagram a -> String
+    """
+    "".join(line + "\n" for line in asciiVennDiagram(venn).asciiLines)
+
+
+def asciiVennDiagram(venn: VennDiagram[T.Any]) -> ASCII =
+    """
+    asciiVennDiagram :: Show a => VennDiagram a -> ASCII
+    -- the sets are A, B, …
+    """
+    asciiFromLines(
+        "{"
+        + "".join(
+            name if inside else " "
+            for inside, name in zip(zone, map(chr, count(ord("A"))))
+        )
+        + "} -> "
+        + show(x)
+        for zone, x in venn.vennTable.items()
+    )
+
+
+def vennDiagramSetCardinalities(venn: VennDiagram[int]) -> T.List[int] =
+    """
+    vennDiagramSetCardinalities :: VennDiagram Int -> [Int]
+    -- how many elements each set has
+    """
+    [
+        sum(n for zone, n in venn.vennTable.items() if zone[i])
+        for i in range(vennDiagramNumberOfSets(venn))
+    ]
+
+
+case def enumerateVennDiagrams:
+    """
+    enumerateVennDiagrams :: [Int] -> [VennDiagram Int]
+    -- all of those of sets of these sizes
+    """
+    type(sizes: int[]) -> T.List[VennDiagram[int]]
+    case([]) = []
+    case([size]) = [unsafeMakeVennDiagram([((True,), size)])]
+    case([size] + sizes) = [
+        unsafeMakeVennDiagram([
+            *(((False, *zone), n - shared) for (zone, n), shared in zip(zones, found)),
+            *(((True, *zone), shared) for (zone, _), shared in zip(zones, found)),
+            ((True, *(False,) * len(sizes)), size - common),
+        ])
+        for venn in enumerateVennDiagrams(sizes)
+        for zones in (list(venn.vennTable.items()),)
+        for common in range(size + 1)
+        for found in compositions_(map(.[1], zones), common)
+    ]
+
+
+__all__ = [
+    "VennDiagram",
+    "vennDiagramNumberOfSets",
+    "vennDiagramNumberOfZones",
+    "vennDiagramNumberOfNonemptyZones",
+    "unsafeMakeVennDiagram",
+    "isTrivialVennDiagram",
+    "printVennDiagram",
+    "prettyVennDiagram",
+    "asciiVennDiagram",
+    "vennDiagramSetCardinalities",
+    "enumerateVennDiagrams",
+]

@@ -1,0 +1,253 @@
+"""
+Math.Combinat.Tableaux.GelfandTsetlin: Kostka numbers, which count the
+semistandard tableaux with a shape and so many of each number, and the triangles of numbers that
+stand for those tableaux.
+"""
+
+import typing as T
+
+from prelude.Math.Combinat.ASCII import ASCII
+from prelude.Math.Combinat.Partitions.Integer import (
+    dominates, dualPieriRule, mkPartition, Partition, partitionWeight, pieriRule,
+)
+from prelude.Math.Combinat.Tableaux import asciiTableau
+
+
+type Parts = T.Tuple[int, ...]
+
+
+def _counted[A](counts: (A; T.Any)$[]) -> T.Mapping[A, T.Any] =
+    """The sums of the counts for each key."""
+    frozendict(collectby(.[0], counts, value_func=.[1], reduce_func=(+)))
+
+
+# Kostka numbers:
+
+
+def kostkaNumber(shape: Partition, content: Partition) -> int =
+    """
+    kostkaNumber :: Partition -> Partition -> Int
+    """
+    countKostkaGelfandTsetlinPatterns(shape, content)
+
+
+def _without_strips(parts: Parts) -> T.List[Parts] =
+    """
+    What's left of a partition without the boxes with the greatest number, no two of which can be
+    in the same column: each part is at least the next one before.
+    """
+    [
+        tuple(filter(None, found))
+        for found in cartesian_product(
+            *(range(after, part + 1) for part, after in windowsof(2, (*parts, 0)))
+        )
+    ]
+
+
+def kostkaNumbersWithGivenLambda(shape: Partition) -> T.Mapping[Partition, int] =
+    """
+    kostkaNumbersWithGivenLambda :: Num coeff => Partition -> Map Partition coeff
+    -- those that aren't 0, by their content
+    """
+    # (each count is by what's left of the shape, and the content of what was taken from it)
+    _contents({(shape.parts, ()): 1})
+
+
+def _contents(counts: T.Mapping[(Parts; Parts), int]) -> T.Mapping[Partition, int] =
+    frozendict({Partition(content): n for (_, content), n in counts.items()}) if (
+        not any(left for left, _ in counts)
+    ) else _contents(_counted(
+        ((rest, taken), n)
+        for (left, content), n in counts.items()
+        for rest in (_without_strips(left) if left else [left])
+        for taken in (_taken(content, sum(left) - sum(rest)),)
+        if taken is not None and (taken != content or not left)
+    ))
+
+
+def _taken(content: Parts, n: int) -> Parts? =
+    """A content with another number, or None if there's more of that than of the last one."""
+    content if n == 0 else (*content, n) if not content or n <= content[-1] else None
+
+
+def kostkaNumbersWithGivenMu(content: Partition) -> T.Mapping[Partition, int] =
+    """
+    kostkaNumbersWithGivenMu :: Partition -> Map Partition Int
+    -- those that aren't 0, by their shape
+    """
+    iteratedPieriRule(content.parts)
+
+
+# Gelfand-Tsetlin patterns:
+
+
+type GT = T.List[T.List[int]]
+
+
+def asciiGT(pattern: GT) -> ASCII =
+    """
+    asciiGT :: GT -> ASCII
+    """
+    asciiTableau(pattern)
+
+
+def kostkaGelfandTsetlinPatterns(shape: Partition, content: Partition) -> T.List[GT] =
+    """
+    kostkaGelfandTsetlinPatterns :: Partition -> Partition -> [GT]
+    -- triangles whose rows and columns don't increase. The last numbers of the rows are the shape,
+    -- the ones before those the shape of the tableau without its greatest number, and so on
+    """
+    kostkaGelfandTsetlinPatterns_(shape, content.parts)
+
+
+def kostkaGelfandTsetlinPatterns_(shape: Partition, content: int$[]) -> T.List[GT] =
+    """
+    kostkaGelfandTsetlinPatterns' :: Partition -> [Int] -> [GT]
+    -- for a content that can be in any order
+    """
+    ([] if not _is_possible(shape, sizes) else [[]] if not shape.parts else sorted(
+        ([
+            [chain[size - i + j][j] for j in range(i + 1)] for i in range(size)
+        ] for chain in _chains(shape.parts + (0,) * (size - len(shape.parts)), sizes)),
+        key=.[::-1],
+    )) where:
+        sizes = tuple(content)
+        size = max(len(sizes), len(shape.parts))
+
+
+def _is_possible(shape: Partition, sizes: Parts) -> bool =
+    min(sizes, default=0) >= 0 and sum(sizes) == partitionWeight(shape) and (
+        dominates(shape, mkPartition(sizes))
+    )
+
+
+def _interlaced(parts: Parts, total: int) -> T.List[Parts] =
+    """Numbers with a sum between those of a list, and so one fewer."""
+    [
+        (x, *rest)
+        for x in range(
+            # (the others are at least all but the first two parts, and at most all but the first
+            #  and the last)
+            max(parts[1], total - sum(parts[1:-1])),
+            min(parts[0], total - sum(parts[2:])) + 1,
+        )
+        for rest in _interlaced(parts[1:], total - x)
+    ] if len(parts) > 1 else [()] if total == 0 else []
+
+
+def _chains(parts: Parts, sizes: Parts) -> T.List[T.List[Parts]] =
+    """The shapes with only the first number, the first two, … up to these parts, after an empty one."""
+    [
+        [*chain, parts]
+        for before in _interlaced(parts, sum(sizes[: len(parts) - 1]))
+        for chain in _chains(before, sizes)
+    ] if parts else [[()]]
+
+
+def countKostkaGelfandTsetlinPatterns(shape: Partition, content: Partition) -> int =
+    """
+    countKostkaGelfandTsetlinPatterns :: Partition -> Partition -> Int
+    """
+    sum(reduce(
+        _count_before$(content.parts),
+        range(size - 1, -1, -1),
+        {shape.parts + (0,) * (size - len(shape.parts)): 1},
+    ).values()) if _is_possible(shape, content.parts) else 0 where:
+        size = max(len(content.parts), len(shape.parts))
+
+
+def _count_before(
+    sizes: Parts,
+    counts: T.Mapping[Parts, int],
+    length: int,
+) -> T.Mapping[Parts, int] =
+    _counted(
+        (before, n)
+        for parts, n in counts.items()
+        for before in _interlaced(parts, sum(sizes[:length]))
+    )
+
+
+# The iterated Pieri rule:
+
+
+def _iterated(
+    rule: (Partition, int) -> T.List[Partition],
+    start: (Partition; T.Any),
+    ns: int$[],
+) -> T.Mapping[Partition, T.Any] =
+    reduce(
+        (counts, n) => _counted((q, c) for p, c in counts.items() for q in rule(p, n)),
+        ns,
+        frozendict([start]),
+    )
+
+
+def iteratedPieriRule(ns: int$[]) -> T.Mapping[Partition, int] =
+    """
+    iteratedPieriRule :: Num coeff => [Int] -> Map Partition coeff
+    -- the Schur functions whose sum is the product of h[n] for each n
+    """
+    iteratedPieriRule_(Partition(()), ns)
+
+
+def iteratedPieriRule_(p: Partition, ns: int$[]) -> T.Mapping[Partition, int] =
+    """
+    iteratedPieriRule' :: Num coeff => Partition -> [Int] -> Map Partition coeff
+    -- the same times s[p]
+    """
+    iteratedPieriRule2_((p, 1), ns)
+
+
+def iteratedPieriRule2_(
+    start: (Partition; T.Any),
+    ns: int$[],
+) -> T.Mapping[Partition, T.Any] =
+    """
+    iteratedPieriRule'' :: Num coeff => (Partition, coeff) -> [Int] -> Map Partition coeff
+    -- the same times s[p] and a coefficient
+    """
+    _iterated(pieriRule, start, ns)
+
+
+def iteratedDualPieriRule(ns: int$[]) -> T.Mapping[Partition, int] =
+    """
+    iteratedDualPieriRule :: Num coeff => [Int] -> Map Partition coeff
+    -- the Schur functions whose sum is the product of e[n] for each n
+    """
+    iteratedDualPieriRule_(Partition(()), ns)
+
+
+def iteratedDualPieriRule_(p: Partition, ns: int$[]) -> T.Mapping[Partition, int] =
+    """
+    iteratedDualPieriRule' :: Num coeff => Partition -> [Int] -> Map Partition coeff
+    """
+    iteratedDualPieriRule2_((p, 1), ns)
+
+
+def iteratedDualPieriRule2_(
+    start: (Partition; T.Any),
+    ns: int$[],
+) -> T.Mapping[Partition, T.Any] =
+    """
+    iteratedDualPieriRule'' :: Num coeff => (Partition, coeff) -> [Int] -> Map Partition coeff
+    """
+    _iterated(dualPieriRule, start, ns)
+
+
+__all__ = [
+    "kostkaNumber",
+    "kostkaNumbersWithGivenLambda",
+    "kostkaNumbersWithGivenMu",
+    "GT",
+    "asciiGT",
+    "kostkaGelfandTsetlinPatterns",
+    "kostkaGelfandTsetlinPatterns_",
+    "countKostkaGelfandTsetlinPatterns",
+    "iteratedPieriRule",
+    "iteratedPieriRule_",
+    "iteratedPieriRule2_",
+    "iteratedDualPieriRule",
+    "iteratedDualPieriRule_",
+    "iteratedDualPieriRule2_",
+]

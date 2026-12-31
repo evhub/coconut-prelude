@@ -1,0 +1,198 @@
+"""
+Math.Combinat.Partitions.Skew: partitions with another one cut out of their
+corner. Those that are one box thick are in Math.Combinat.Partitions.Skew.Ribbon.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Math.Combinat.ASCII import ASCII, asciiFromLines
+from prelude.Math.Combinat.Partitions.Integer import (
+    dualPartition,
+    EnglishNotation,
+    isSubPartitionOf,
+    Partition,
+    PartitionConvention,
+    partitionWeight,
+    subPartitions,
+    superPartitions,
+    toPartition,
+    turned,
+)
+
+
+@deriving(Ord)
+data SkewPartition(rows: T.Tuple[(int; int), ...]):
+    """
+    newtype SkewPartition = SkewPartition [(Int, Int)]
+    -- how many boxes of each row are cut out, and how many are left
+    """
+    def __weight__(self) -> int = skewPartitionWeight(self)
+    def __dual__(self) -> SkewPartition = dualSkewPartition(self)
+    def __ascii__(self) -> ASCII = asciiSkewFerrersDiagram(self)
+
+
+def safeSkewPartition(outer_and_inner: (Partition; Partition)) -> Maybe[SkewPartition] =
+    """
+    safeSkewPartition :: (Partition, Partition) -> Maybe SkewPartition
+    """
+    outer, inner = outer_and_inner
+    Just(SkewPartition(tuple(
+        (cut, whole - cut)
+        for whole, cut in zip_longest(outer.parts, inner.parts, fillvalue=0)
+    ))) if isSubPartitionOf(inner, outer) else nothing
+
+
+def mkSkewPartition(outer_and_inner: (Partition; Partition)) -> SkewPartition =
+    """
+    mkSkewPartition :: (Partition, Partition) -> SkewPartition
+    -- the first partition without the second
+    """
+    match safeSkewPartition(outer_and_inner):
+        case Just(skew) = skew
+        case _ = error("mkSkewPartition: mu should be a subpartition of lambda!")
+
+
+def fromSkewPartition(skew: SkewPartition) -> (Partition; Partition) =
+    """
+    fromSkewPartition :: SkewPartition -> (Partition, Partition)
+    """
+    (
+        toPartition(map(sum, skew.rows)),
+        toPartition(cut for cut, _ in skew.rows if cut > 0),
+    )
+
+
+def outerPartition(skew: SkewPartition) -> Partition =
+    """
+    outerPartition :: SkewPartition -> Partition
+    """
+    fromSkewPartition(skew)[0]
+
+
+def innerPartition(skew: SkewPartition) -> Partition =
+    """
+    innerPartition :: SkewPartition -> Partition
+    """
+    fromSkewPartition(skew)[1]
+
+
+def skewPartitionWeight(skew: SkewPartition) -> int =
+    """
+    skewPartitionWeight :: SkewPartition -> Int
+    -- how many boxes are left
+    """
+    sum(map(.[1], skew.rows))
+
+
+def normalizeSkewPartition(skew: SkewPartition) -> SkewPartition =
+    """
+    normalizeSkewPartition :: SkewPartition -> SkewPartition
+    -- without empty rows and columns at the top and the left
+    """
+    SkewPartition(tuple((cut - least, n) for cut, n in rows)) where:
+        rows = (
+            skew.rows
+            |> dropwhile$(row => row[1] == 0)
+            |> tuple
+        )
+        least = min(map(.[0], skew.rows), default=0)
+
+
+def dualSkewPartition(skew: SkewPartition) -> SkewPartition =
+    """
+    dualSkewPartition :: SkewPartition -> SkewPartition
+    """
+    mkSkewPartition((dualPartition(outer), dualPartition(inner))) where:
+        outer, inner = fromSkewPartition(skew)
+
+
+def skewPartitionElements(skew: SkewPartition) -> T.List[(int; int)] =
+    """
+    skewPartitionElements :: SkewPartition -> [(Int, Int)]
+    -- the row and column of each box that's left
+    """
+    [
+        (i, j)
+        for i, (cut, n) in enumerate(skew.rows, start=1)
+        for j in range(cut + 1, cut + n + 1)
+    ]
+
+
+def skewPartitionsWithOuterShape(
+    outer: Partition,
+    weight: int,
+) -> T.List[SkewPartition] =
+    """
+    skewPartitionsWithOuterShape :: Partition -> Int -> [SkewPartition]
+    """
+    [
+        mkSkewPartition((outer, inner))
+        for inner in subPartitions(partitionWeight(outer) - weight, outer)
+    ] if weight >= 0 else []
+
+
+def allSkewPartitionsWithOuterShape(outer: Partition) -> T.List[SkewPartition] =
+    """
+    allSkewPartitionsWithOuterShape :: Partition -> [SkewPartition]
+    """
+    [
+        skew
+        for weight in range(partitionWeight(outer) + 1)
+        for skew in skewPartitionsWithOuterShape(outer, weight)
+    ]
+
+
+def skewPartitionsWithInnerShape(
+    inner: Partition,
+    weight: int,
+) -> T.List[SkewPartition] =
+    """
+    skewPartitionsWithInnerShape :: Partition -> Int -> [SkewPartition]
+    """
+    [
+        mkSkewPartition((outer, inner))
+        for outer in superPartitions(partitionWeight(inner) + weight, inner)
+    ]
+
+
+def asciiSkewFerrersDiagram(skew: SkewPartition) -> ASCII =
+    """
+    asciiSkewFerrersDiagram :: SkewPartition -> ASCII
+    """
+    asciiSkewFerrersDiagram_(("@", "."), EnglishNotation(), skew)
+
+
+def asciiSkewFerrersDiagram_(
+    chars: (str; str),
+    convention: PartitionConvention,
+    skew: SkewPartition,
+) -> ASCII =
+    """
+    asciiSkewFerrersDiagram' ::
+        (Char, Char) -> PartitionConvention -> SkewPartition -> ASCII
+    """
+    ([chars[1] * cut + chars[0] * n for cut, n in skew.rows]
+    |> turned$(convention)
+    |> map$("".join)
+    |> asciiFromLines)
+
+
+__all__ = [
+    "SkewPartition",
+    "safeSkewPartition",
+    "mkSkewPartition",
+    "fromSkewPartition",
+    "outerPartition",
+    "innerPartition",
+    "skewPartitionWeight",
+    "normalizeSkewPartition",
+    "dualSkewPartition",
+    "skewPartitionElements",
+    "skewPartitionsWithOuterShape",
+    "allSkewPartitionsWithOuterShape",
+    "skewPartitionsWithInnerShape",
+    "asciiSkewFerrersDiagram",
+    "asciiSkewFerrersDiagram_",
+]

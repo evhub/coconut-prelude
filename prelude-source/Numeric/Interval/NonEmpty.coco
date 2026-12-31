@@ -1,0 +1,135 @@
+"""
+Numeric.Interval.NonEmpty: intervals that always have a number in them.
+
+It has what's in Numeric.Interval, except for empty: through puts its
+numbers in order, intersection returns a Maybe, division by exactly 0 raises
+DivideByZero, and functions that aren't defined for any number in an
+interval give the closest number that they can.
+"""
+
+import typing as T
+
+import prelude.Numeric.Interval.Internal as _Internal
+from prelude.base.deriving import deriving, Ord
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Numeric.Interval.Internal import *  # NOQA (re-exported)
+from prelude.Numeric.Interval.Internal import (
+    Enclosure,
+    inf,
+    inf_,
+    midpoint,
+    sup,
+    operator /=!,
+)
+
+
+operator +/-
+
+
+@deriving(Ord)
+data Interval[A](low: A, high: A) from Enclosure:
+    """
+    data Interval a = I a a
+    -- the numbers between two others, which are also in it. <> is hull
+    """
+
+    def _ends(self) -> (T.Any; T.Any)? = (self.low, self.high)
+    def _between(self, low: T.Any, high: T.Any) -> Interval[T.Any] = low `through` high
+    def _nearest(self, x: T.Any) -> Interval[T.Any] = singleton(x)
+
+    def __mappend__(self, other: Interval[A]) -> Interval[A] = _Internal.hull(
+        self, other
+    )
+
+    def __showsPrec__(self, d: int) -> str -> str = showParen(
+        d > 3, showsPrec(3, self.low) <.. showString(" ... ") <.. showsPrec(3, self.high)
+    )
+
+
+def through[A](x: A, y: A) -> Interval[A] =
+    """
+    (...) :: Ord a => a -> a -> Interval a
+    """
+    Interval(x, y) if T.cast(T.Any, x) <= y else Interval(y, x)
+
+
+def interval[A](low: A, high: A) -> Maybe[Interval[A]] =
+    """
+    interval :: Ord a => a -> a -> Maybe (Interval a)
+    """
+    Just(Interval(low, high)) if T.cast(T.Any, low) <= high else nothing
+
+
+def plusMinus(x: T.Any, y: T.Any) -> Interval[T.Any] =
+    """
+    (+/-) :: (Num a, Ord a) => a -> a -> Interval a
+    -- the numbers at most y away from x
+    """
+    (x - y) `through` (x + y)
+
+
+(+/-) = plusMinus
+
+# whole :: Fractional a => Interval a
+whole: Interval[float] = Interval(-inf_, inf_)
+
+
+def singleton[A](x: A) -> Interval[A] =
+    """
+    singleton :: a -> Interval a
+    """
+    Interval(x, x)
+
+
+def symmetric(x: T.Any) -> Interval[T.Any] =
+    """
+    symmetric :: (Num a, Ord a) => a -> Interval a
+    -- from -x to x, or from x to -x
+    """
+    -x `through` x
+
+
+def intersection[A](x: Interval[A], y: Interval[A]) -> Maybe[Interval[A]] =
+    """
+    intersection :: Ord a => Interval a -> Interval a -> Maybe (Interval a)
+    """
+    nothing if x /=! y else (
+        Just(Interval(max(inf(x), inf(y)), min(sup(x), sup(y))))
+    )
+
+
+def clamp[A](x: Interval[A], n: A) -> A =
+    """
+    clamp :: Ord a => Interval a -> a -> a
+    -- the number in an interval that's nearest to n
+    """
+    max(inf(x), min(sup(x), n))
+
+
+def deflate(n: T.Any, x: Interval[T.Any]) -> Interval[T.Any] =
+    """
+    deflate :: (Fractional a, Ord a) => a -> Interval a -> Interval a
+    -- with n taken away at both ends, or only the midpoint if that's more than there is
+    """
+    (
+        Interval(inf(x) + n, sup(x) - n)
+        if inf(x) + n <= sup(x) - n
+        else singleton(midpoint(x))
+    )
+
+
+__all__ = [
+    *(name for name in _Internal.__all__ if name != "null"),
+    (+/-).__name__,
+    "Interval",
+    "through",
+    "interval",
+    "plusMinus",
+    "whole",
+    "singleton",
+    "symmetric",
+    "intersection",
+    "clamp",
+    "deflate",
+]

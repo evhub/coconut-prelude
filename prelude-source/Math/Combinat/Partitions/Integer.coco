@@ -1,0 +1,712 @@
+"""
+Math.Combinat.Partitions.Integer: ways to write a number as a sum, in which
+the order doesn't matter.
+
+    from prelude.Math.Combinat.Partitions import Partition, partitions
+    len(partitions(5))              # 7
+    Partition((5, 4, 1))            # with ascii, a picture of 5, 4, and 1 @s
+
+A Partition holds a tuple of positive ints that don't increase. Its height is
+the first (greatest) one, and its width is how many there are, as in the package.
+"""
+
+import typing as T
+from functools import lru_cache
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.types import compare, error, Just, Maybe, nothing, Ordering
+from prelude.Math.Combinat.ASCII import ASCII, asciiFromLines
+from prelude.Math.Combinat.Numbers.Sequences import binomial
+from prelude.System.Random import randomR
+
+
+type Parts = T.Tuple[int, ...]
+
+
+@deriving(Ord, Read)
+data Partition(parts: Parts):
+    """
+    newtype Partition = Partition [Int]
+    -- toPartition checks what it's made from
+    """
+
+    def __isEmpty__(self) -> bool = not self.parts
+    def __numberOfParts__(self) -> int = len(self.parts)
+    def __width__(self) -> int = partitionWidth(self)
+    def __height__(self) -> int = partitionHeight(self)
+    def __weight__(self) -> int = partitionWeight(self)
+    def __dual__(self) -> Partition = dualPartition(self)
+    def __ascii__(self) -> ASCII = asciiFerrersDiagram(self)
+
+
+# emptyPartition :: Partition
+emptyPartition = Partition(())
+
+
+def isPartition(xs: int$[]) -> bool =
+    """
+    isPartition :: [Int] -> Bool
+    -- whether they're positive, and don't increase
+    """
+    all(x >= y for x, y in windowsof(2, (*parts, 1))) where:
+        parts = tuple(xs)
+
+
+def toPartition(xs: int$[]) -> Partition =
+    """
+    toPartition :: [Int] -> Partition
+    """
+    (
+        Partition(parts) if isPartition(parts) else error("toPartition: not a partition")
+    ) where:
+        parts = tuple(xs)
+
+
+def mkPartition(xs: int$[]) -> Partition =
+    """
+    mkPartition :: [Int] -> Partition
+    -- in any order, and without the zeros
+    """
+    Partition(tuple(sorted(filter((.>0), xs), reverse=True)))
+
+
+def fromPartition(p: Partition) -> Parts =
+    """
+    fromPartition :: Partition -> [Int]
+    """
+    p.parts
+
+
+def partitionHeight(p: Partition) -> int =
+    """
+    partitionHeight :: Partition -> Int
+    """
+    p.parts[0] if p.parts else 0
+
+
+def partitionWidth(p: Partition) -> int =
+    """
+    partitionWidth :: Partition -> Int
+    """
+    len(p.parts)
+
+
+def heightWidth(p: Partition) -> (int; int) =
+    """
+    heightWidth :: Partition -> (Int, Int)
+    """
+    (partitionHeight(p), partitionWidth(p))
+
+
+def partitionWeight(p: Partition) -> int =
+    """
+    partitionWeight :: Partition -> Int
+    -- the number that it's a partition of
+    """
+    sum(p.parts)
+
+
+def _dual(parts: Parts) -> Parts =
+    [
+        # (i parts are greater than each of these)
+        (i,) * n for i, n in enumerate(_differences(parts), start=1)
+    ] |> reversed |> flatten |> tuple
+
+
+def _differences(parts: Parts) -> Parts =
+    tuple(x - y for x, y in windowsof(2, (*parts, 0)))
+
+
+def dualPartition(p: Partition) -> Partition =
+    """
+    dualPartition :: Partition -> Partition
+    -- the conjugate, whose picture is this one's with rows for columns
+    """
+    (
+        p.parts
+        |> _dual
+        |> Partition
+    )
+
+
+def diffSequence(p: Partition) -> Parts =
+    """
+    diffSequence :: Partition -> [Int]
+    -- by how much each part is greater than the next
+    """
+    _differences(p.parts)
+
+
+def elements(p: Partition) -> T.List[(int; int)] =
+    """
+    elements :: Partition -> [(Int, Int)]
+    -- the row and column of each box in its picture, starting with 1
+    """
+    [(i, j) for i, n in enumerate(p.parts, start=1) for j in range(1, n + 1)]
+
+
+def toExponentialForm(p: Partition) -> T.List[(int; int)] =
+    """
+    toExponentialForm :: Partition -> [(Int, Int)]
+    -- each different part, from the least, with how many there are of it
+    """
+    sorted(collectby(ident, p.parts, value_func=const(1), reduce_func=(+)).items())
+
+
+def fromExponentialForm(counts: (int; int)$[]) -> Partition =
+    """
+    fromExponentialForm :: [(Int, Int)] -> Partition
+    """
+    mkPartition(flatten([part] * n for part, n in counts))
+
+
+def toExponentVector(p: Partition) -> T.List[int] =
+    """
+    toExponentVector :: Partition -> [Int]
+    -- how many parts there are of 1, 2, …
+    """
+    [counts.get(part, 0) for part in range(1, partitionHeight(p) + 1)] where:
+        counts = dict(toExponentialForm(p))
+
+
+def fromExponentVector(counts: int$[]) -> Partition =
+    """
+    fromExponentVector :: [Int] -> Partition
+    """
+    fromExponentialForm(enumerate(counts, start=1))
+
+
+def dropTailingZeros(xs: int$[]) -> T.List[int] =
+    """
+    dropTailingZeros :: [Int] -> [Int]
+    """
+    (
+        xs
+        |> list
+        |> reversed
+        |> dropwhile$(.==0)
+        |> list
+        |> reversed
+        |> list
+    )
+
+
+def unionOfPartitions(p: Partition, q: Partition) -> Partition =
+    """
+    unionOfPartitions :: Partition -> Partition -> Partition
+    -- all of the parts of both
+    """
+    mkPartition(p.parts + q.parts)
+
+
+def sumOfPartitions(p: Partition, q: Partition) -> Partition =
+    """
+    sumOfPartitions :: Partition -> Partition -> Partition
+    -- the sums of their first parts, of their second parts, …
+    """
+    Partition(tuple(map(sum, zip_longest(p.parts, q.parts, fillvalue=0))))
+
+
+# Generating partitions:
+
+
+def _parts(
+    limit: int,
+    total: int,
+    next_: int -> int = ident,
+    step: int = 1,
+) -> T.List[Parts] =
+    """Those with parts up to a limit (and the ones after a part x up to next_(x))."""
+    [
+        (x, *xs)
+        for x in range(1, min(limit, total) + 1, step)
+        for xs in _parts(next_(x), total - x, next_, step)
+    ] if total else [()]
+
+
+def partitions(n: int) -> T.List[Partition] =
+    """
+    partitions :: Int -> [Partition]
+    -- those of a number, in order
+    """
+    list(map(Partition, _parts(n, n)))
+
+
+def _boxed(limit: int, length: int, total: int) -> T.List[Parts] =
+    [
+        (x, *xs)
+        for x in range(1, min(limit, total) + 1)
+        for xs in _boxed(x, length - 1, total - x)
+    ] if total and length else [] if total else [()]
+
+
+def partitions_(box: (int; int), n: int) -> T.List[Partition] =
+    """
+    partitions' :: (Int, Int) -> Int -> [Partition]
+    -- those with a (height, width) that's at most this
+    """
+    list(map(Partition, _boxed(*box, n)))
+
+
+def allPartitions(n: int) -> T.List[Partition] =
+    """
+    allPartitions :: Int -> [Partition]
+    -- those of the numbers from 0 to n
+    """
+    (
+        n
+        |> allPartitionsGrouped
+        |> flatten
+        |> list
+    )
+
+
+def allPartitionsGrouped(n: int) -> T.List[T.List[Partition]] =
+    """
+    allPartitionsGrouped :: Int -> [[Partition]]
+    """
+    [partitions(i) for i in range(n + 1)]
+
+
+def allPartitions_(box: (int; int)) -> T.List[Partition] =
+    """
+    allPartitions' :: (Int, Int) -> [Partition]
+    -- all of those with a (height, width) that's at most this
+    """
+    (
+        box
+        |> allPartitionsGrouped_
+        |> flatten
+        |> list
+    )
+
+
+def allPartitionsGrouped_(box: (int; int)) -> T.List[T.List[Partition]] =
+    """
+    allPartitionsGrouped' :: (Int, Int) -> [[Partition]]
+    """
+    [partitions_(box, n) for n in range(box[0] * box[1] + 1)]
+
+
+def partitionsWithKParts(k: int, n: int) -> T.List[Partition] =
+    """
+    partitionsWithKParts :: Int -> Int -> [Partition]
+    """
+    list(map(Partition, _with_length(n, k, n)))
+
+
+case def _with_length:
+    type(limit: int, k: int, total: int) -> T.List[Parts]
+    case(_, 0, total) = [()] if total == 0 else []
+    case(_, k, total if total < k or k < 0) = []
+    case(limit, k, total) = [
+        (x, *xs)
+        for x in range(1, min(limit, total - k + 1) + 1)
+        for xs in _with_length(x, k - 1, total - x)
+    ]
+
+
+def partitionsWithOddParts(n: int) -> T.List[Partition] =
+    """
+    partitionsWithOddParts :: Int -> [Partition]
+    """
+    list(map(Partition, _parts(n, n, step=2)))
+
+
+def partitionsWithDistinctParts(n: int) -> T.List[Partition] =
+    """
+    partitionsWithDistinctParts :: Int -> [Partition]
+    -- of which there are as many as with odd parts
+    """
+    list(map(Partition, _parts(n, n, (.-1))))
+
+
+# Counting them:
+
+
+@memoize()
+def _count(n: int) -> int =
+    """Euler's recurrence, for which all smaller numbers must have been counted."""
+    int(n == 0) if n <= 0 else sum(
+        (1 if k % 2 else -1) * (
+            _count(n - k * (3 * k - 1) // 2) + _count(n - k * (3 * k + 1) // 2)
+        )
+        for k in takewhile(k => k * (3 * k - 1) // 2 <= n, count(1))
+    )
+
+
+def countPartitions(n: int) -> int =
+    """
+    countPartitions :: Int -> Integer
+    """
+    0 if n < 0 else map(_count, range(n + 1)) |> consume$(keep_last=1) |> .[0]
+
+
+def countAllPartitions(n: int) -> int =
+    """
+    countAllPartitions :: Int -> Integer
+    """
+    sum(map(countPartitions, range(n + 1)))
+
+
+@lru_cache(maxsize=None)
+def _count_boxed(limit: int, length: int, total: int) -> int =
+    """Those with a part of the limit's size, and those without."""
+    int(total == 0) if total <= 0 or not limit or not length else (
+        _count_boxed(limit, length - 1, total - limit)
+        + _count_boxed(limit - 1, length, total)
+    )
+
+
+def countPartitions_(box: (int; int), n: int) -> int =
+    """
+    countPartitions' :: (Int, Int) -> Int -> Integer
+    """
+    _count_boxed(*box, n)
+
+
+def countAllPartitions_(box: (int; int)) -> int =
+    """
+    countAllPartitions' :: (Int, Int) -> Integer
+    """
+    binomial(sum(box), min(box))
+
+
+def countPartitionsWithKParts(k: int, n: int) -> int =
+    """
+    countPartitionsWithKParts :: Int -> Int -> Integer
+    """
+    # (without 1 of each part, there are at most k of them)
+    int(n == 0) if k <= 0 else _count_boxed(n - k, k, n - k)
+
+
+# Random ones:
+
+
+def randomPartition(n: int, g: T.Any) -> (Partition; T.Any) =
+    """
+    randomPartition :: RandomGen g => Int -> g -> (Partition, g)
+    -- in which every partition of n is equally likely
+    """
+    _random_parts(n, (), g)
+
+
+def _random_parts(left: int, parts: Parts, g: T.Any) -> (Partition; T.Any):
+    # (this is the algorithm of Nijenhuis and Wilf)
+    if left <= 0:
+        return (mkPartition(parts), g)
+    picked, rest = randomR((0, left * countPartitions(left) - 1), g)
+    choices = (
+        (part, times)
+        for part in range(1, left + 1)
+        for times in range(1, left // part + 1)
+    )
+    part, times = _find_choice(left, picked, choices)
+    return _random_parts(left - part * times, parts + (part,) * times, rest)
+
+
+def _find_choice(left: int, picked: int, choices: (int; int)$[]) -> (int; int) =
+    """The choice that a number picks, if part * countPartitions(what's left) numbers pick each."""
+    choices |> scan$(
+        (def ((_, before), (part, times)) => (
+            (part, times), before - part * countPartitions(left - part * times)
+        )),
+        ?,
+        ((1, 1), picked),
+    ) |> dropwhile$((def ((_, before)) => before >= 0)) |> .$[0] |> .[0]
+
+
+def randomPartitions(size: int, n: int, g: T.Any) -> (T.List[Partition]; T.Any) =
+    """
+    randomPartitions :: RandomGen g => Int -> Int -> g -> ([Partition], g)
+    -- a number of partitions of n
+    """
+    reduce(_one_more$(n), range(size), ([], g))
+
+
+def _one_more(n, (found, g), _) =
+    (found + [p], rest) where:
+        p, rest = randomPartition(n, g)
+
+
+# Orders:
+
+
+def _prefix_sums(parts: int$[]) -> T.List[int] = list(scan((+), parts, 0))[1:]
+
+
+def dominates(p: Partition, q: Partition) -> bool =
+    """
+    dominates :: Partition -> Partition -> Bool
+    -- whether the sum of p's first i parts is at least that of q's, for every i
+    """
+    all(
+        x >= y
+        for x, y in zip(
+            _prefix_sums(p.parts + (0,) * len(q.parts)), _prefix_sums(q.parts)
+        )
+    )
+
+
+def dominanceCompare(p: Partition, q: Partition) -> Maybe[Ordering] =
+    """
+    dominanceCompare :: Partition -> Partition -> Maybe Ordering
+    -- a partial order: Nothing if neither dominates the other
+    """
+    Just(compare(above, below)) if above or below else nothing where:
+        above, below = dominates(p, q), dominates(q, p)
+
+
+def _with_sums(
+    bounds: (int, int) -> (int; int),
+    limit: int,
+    sums: T.List[int],
+    before: int,
+    left: int,
+) -> T.List[Parts] =
+    """Partitions whose next part is between bounds that come from the sum of another's parts."""
+    [
+        (x, *xs)
+        for low, high in (bounds((sums[0] if sums else before + left) - before, left),)
+        for x in range(max(low, 1), min(limit, high) + 1)
+        for xs in _with_sums(bounds, x, sums[1:], before + x, left - x)
+    ] if left else [()]
+
+
+def dominatedPartitions(p: Partition) -> T.List[Partition] =
+    """
+    dominatedPartitions :: Partition -> [Partition]
+    -- those of the same weight that p dominates, itself included
+    """
+    list(map(Partition, _with_sums(
+        (most, _) => (1, most), weight, _prefix_sums(p.parts), 0, weight
+    ))) where:
+        weight = partitionWeight(p)
+
+
+def dominatingPartitions(p: Partition) -> T.List[Partition] =
+    """
+    dominatingPartitions :: Partition -> [Partition]
+    -- those of the same weight that dominate p, itself included
+    """
+    list(map(Partition, _with_sums(
+        (least, left) => (least, left), weight, _prefix_sums(p.parts), 0, weight
+    ))) where:
+        weight = partitionWeight(p)
+
+
+def conjugateLexicographicCompare(p: Partition, q: Partition) -> Ordering =
+    """
+    conjugateLexicographicCompare :: Partition -> Partition -> Ordering
+    """
+    compare(_dual(q.parts), _dual(p.parts))
+
+
+@derive_data_methods
+data ConjLex(fromConjLex: Partition):
+    """
+    newtype ConjLex = ConjLex Partition
+    -- a Partition whose order is conjugateLexicographicCompare
+    """
+
+    def __lt__(self, other: ConjLex) -> bool =  # type: ignore
+        _dual(other.fromConjLex.parts) < _dual(self.fromConjLex.parts)
+
+
+def isSubPartitionOf(p: Partition, q: Partition) -> bool =
+    """
+    isSubPartitionOf :: Partition -> Partition -> Bool
+    -- whether p's picture is inside of q's
+    """
+    len(p.parts) <= len(q.parts) and all(map((<=), p.parts, q.parts))
+
+
+def isSuperPartitionOf(q: Partition, p: Partition) -> bool =
+    """
+    isSuperPartitionOf :: Partition -> Partition -> Bool
+    """
+    isSubPartitionOf(p, q)
+
+
+case def _inside:
+    """Partitions inside of another, of a weight if there is one."""
+    type(limit: int, parts: Parts, left: int?) -> T.List[Parts]
+    case(_, _, 0) = [()]
+    case(_, (), left) = [()] if left is None else []
+    case(limit, (part,) + rest, left) = ([()] if left is None else []) + [
+        (x, *xs)
+        for x in range(1, min(limit, part, part if left is None else left) + 1)
+        for xs in _inside(x, rest, None if left is None else left - x)
+    ]
+
+
+def subPartitions(n: int, p: Partition) -> T.List[Partition] =
+    """
+    subPartitions :: Int -> Partition -> [Partition]
+    -- those of n that are inside of p
+    """
+    list(map(Partition, _inside(partitionHeight(p), p.parts, n))) if n >= 0 else []
+
+
+def allSubPartitions(p: Partition) -> T.List[Partition] =
+    """
+    allSubPartitions :: Partition -> [Partition]
+    """
+    list(map(Partition, _inside(partitionHeight(p), p.parts, None)))
+
+
+def _outside(limit: int, parts: Parts, left: int) -> T.List[Parts] =
+    """Partitions of a weight that another is inside of, whose first part is up to a limit."""
+    [
+        (x, *xs)
+        for x in range(max(1, sum(parts[:1])), min(limit, left - sum(parts[1:])) + 1)
+        for xs in _outside(x, parts[1:], left - x)
+    ] if left > 0 else [()] if not parts else []
+
+
+def superPartitions(n: int, p: Partition) -> T.List[Partition] =
+    """
+    superPartitions :: Int -> Partition -> [Partition]
+    -- those of n that p is inside of
+    """
+    list(map(Partition, _outside(n, p.parts, n))) if n >= partitionWeight(p) else []
+
+
+def pieriRule(p: Partition, n: int) -> T.List[Partition] =
+    """
+    pieriRule :: Partition -> Int -> [Partition]
+    -- those that you get by adding n boxes to p's picture, no two in the same column. (The
+    -- product of the Schur function s[p] and h[n] is the sum of these)
+    """
+    [
+        Partition(tuple(filter(None, found)))
+        for found in _pieri(p.parts + (0,), (n,) + _differences(p.parts), n)
+    ] if n >= 0 else []
+
+
+case def _pieri:
+    """Adds n to parts, but no more than its room to each."""
+    type(parts: Parts, room: Parts, n: int) -> T.List[Parts]
+    case((part,), (most,), n) = [(part + n,)] if n <= most else []
+    case((part,) + parts, (most,) + room, n) = [
+        (part + x, *xs)
+        for x in range(max(0, n - sum(room)), min(most, n) + 1)
+        for xs in _pieri(parts, room, n - x)
+    ]
+    case(_, _, _) = []
+
+
+def dualPieriRule(p: Partition, n: int) -> T.List[Partition] =
+    """
+    dualPieriRule :: Partition -> Int -> [Partition]
+    -- those that you get by adding n boxes, no two in the same row
+    """
+    list(map(dualPartition, pieriRule(dualPartition(p), n)))
+
+
+# Pictures:
+
+
+@deriving(Ord)
+union PartitionConvention:
+    """
+    data PartitionConvention = EnglishNotation | EnglishNotationCCW | FrenchNotation
+    -- how to draw a partition: with the first part at the top, the same turned by 90 degrees
+    -- counterclockwise, or with the first part at the bottom
+    """
+    data EnglishNotation()
+    data EnglishNotationCCW()
+    data FrenchNotation()
+
+
+case def turned:
+    """The rows of a picture in English notation, drawn in another."""
+    type(convention: PartitionConvention, rows: T.List[T.Any]) -> T.List[T.Any]
+    case(EnglishNotation(), rows) = rows
+    case(FrenchNotation(), rows) = rows[::-1]
+    case(EnglishNotationCCW(), rows) = [
+        [cell for cell in column if cell is not None] for column in zip_longest(*rows)
+    ][::-1]
+
+
+def asciiFerrersDiagram(p: Partition) -> ASCII =
+    """
+    asciiFerrersDiagram :: Partition -> ASCII
+    """
+    asciiFerrersDiagram_(EnglishNotation(), "@", p)
+
+
+def asciiFerrersDiagram_(
+    convention: PartitionConvention,
+    c: str,
+    p: Partition,
+) -> ASCII =
+    """
+    asciiFerrersDiagram' :: PartitionConvention -> Char -> Partition -> ASCII
+    """
+    (
+        [c * part for part in p.parts]
+        |> turned$(convention)
+        |> map$("".join)
+        |> asciiFromLines
+    )
+
+
+__all__ = [
+    "Partition",
+    "emptyPartition",
+    "isPartition",
+    "toPartition",
+    "mkPartition",
+    "fromPartition",
+    "partitionHeight",
+    "partitionWidth",
+    "heightWidth",
+    "partitionWeight",
+    "dualPartition",
+    "diffSequence",
+    "elements",
+    "toExponentialForm",
+    "fromExponentialForm",
+    "toExponentVector",
+    "fromExponentVector",
+    "dropTailingZeros",
+    "unionOfPartitions",
+    "sumOfPartitions",
+    "partitions",
+    "partitions_",
+    "allPartitions",
+    "allPartitionsGrouped",
+    "allPartitions_",
+    "allPartitionsGrouped_",
+    "partitionsWithKParts",
+    "partitionsWithOddParts",
+    "partitionsWithDistinctParts",
+    "countPartitions",
+    "countAllPartitions",
+    "countPartitions_",
+    "countAllPartitions_",
+    "countPartitionsWithKParts",
+    "randomPartition",
+    "randomPartitions",
+    "dominates",
+    "dominanceCompare",
+    "dominatedPartitions",
+    "dominatingPartitions",
+    "conjugateLexicographicCompare",
+    "ConjLex",
+    "isSubPartitionOf",
+    "isSuperPartitionOf",
+    "subPartitions",
+    "allSubPartitions",
+    "superPartitions",
+    "pieriRule",
+    "dualPieriRule",
+    "PartitionConvention",
+    "EnglishNotation",
+    "EnglishNotationCCW",
+    "FrenchNotation",
+    "turned",
+    "asciiFerrersDiagram",
+    "asciiFerrersDiagram_",
+]

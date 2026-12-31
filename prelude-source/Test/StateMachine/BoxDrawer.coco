@@ -1,0 +1,97 @@
+"""
+Test.StateMachine.BoxDrawer: pictures of what several threads did, with a
+column for each.
+"""
+
+import typing as T
+
+
+union EventType:
+    """
+    data EventType = Open | Close
+    """
+    data Open()
+    data Close()
+
+
+# A row of a thread's column has a kind and a text.
+type _Row = (str; str)
+
+_IDLE: _Row = ("idle", "")
+
+#: what's on both sides of each kind of row, which it's filled up between
+_SIDES: T.Dict[str, (str; str; str)] = {
+    "top": ("┌", "─", "┐"),
+    "call": ("│ ", " ", " │"),
+    "busy": ("│", " ", "│"),
+    "idle": ("", " ", ""),
+    "return": ("│ ", " ", " │"),
+    "bottom": ("└", "─", "┘"),
+}
+
+
+def _width(row: _Row) -> int =
+    """How wide a column has to be for a row (with no less than Haskell's)."""
+    {"idle": 0, "busy": 2, "call": len(row[1]) + 4, "return": len(row[1]) + 6}.get(
+        row[0], 2
+    )
+
+
+def _drawn(width: int, row: _Row) -> str =
+    left + (
+        ("→ " + text).rjust(room) if kind == "return" else text.ljust(room, fill)
+    ) + right where:
+        kind, text = row
+        left, fill, right = _SIDES[kind]
+        room = width - len(left) - len(right)
+
+
+def exec_(
+    before: str[],
+    events: (EventType; int; str)$[],
+    threads: int = 2,
+) -> T.List[str] =
+    """
+    exec :: [(EventType, Pid)] -> Fork [String] -> Doc ann
+    -- the lines of a picture. The texts of the commands and responses that were there before the
+    -- threads come first, and each event is of a thread, from 1, with the text of its command or response
+    """
+    [_drawn(max(map(_width, first), default=0), row) for row in first] + [
+        " │ ".join(map(_drawn, widths, rows)) for rows in table
+    ] where:
+        first = [row for called, response in groupsof(2, before) for row in [
+            ("top", ""), ("call", called), ("return", response), ("bottom", "")
+        ]]
+        table = _table(list(events), threads)
+        widths = [max(map(_width, column)) for column in zip(*table)]
+
+
+def _table(events: T.List[(EventType; int; str)], threads: int) -> T.List[T.List[_Row]] =
+    """The rows of all of the threads' columns: two for each event."""
+    [
+        [
+            row if i == thread else (("busy", "") if i in busy else _IDLE)
+            for i in range(1, threads + 1)
+        ]
+        for k, (kind, thread, text) in enumerate(events)
+        for busy in (_busy(events[:k]),)
+        for row in (
+            [("top", ""), ("call", text)]
+            if kind == Open()
+            else [("return", text), ("bottom", "")]
+        )
+    ]
+
+
+def _busy(events: T.List[(EventType; int; str)]) -> set[int] =
+    """The threads that are in the middle of a command after some events."""
+    reduce(
+        (def (threads, (kind, thread, _)) => (
+            threads | {thread} if kind == Open() else threads - {thread}
+        )),
+        events,
+        set(),
+    )
+
+
+__all__ = ["EventType", "Open", "Close", "exec_"]

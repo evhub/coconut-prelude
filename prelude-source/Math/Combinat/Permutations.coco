@@ -1,0 +1,654 @@
+"""
+Math.Combinat.Permutations: permutations of the numbers from 1 to n.
+
+    from prelude.Math.Combinat import numberOfCycles, permuteList, toPermutation
+    p = toPermutation([2, 3, 1])
+    p(1)                              # 2
+    permuteList(p, "abc")             # "bca"
+    numberOfCycles(p)                 # 1
+
+p * q is the permutation that sends i to p(q(i)), which acts on a list from the
+right as p does, and then q.
+"""
+
+import bisect as _bisect
+import itertools as _itertools
+import typing as T
+
+from prelude.base.classes import rebuild
+from prelude.base.deriving import deriving, Ord
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Math.Combinat.ASCII import (
+    ASCII, asciiFromLines, hCatWith, HSepSpaces, VTop,
+)
+from prelude.Math.Combinat.Classes import numberOfCycles
+from prelude.Math.Combinat.Numbers.Sequences import factorial, multinomial
+from prelude.Math.Combinat.Sign import paritySign, Sign, signValue
+from prelude.System.Random import randomR
+
+
+type Images = T.Tuple[int, ...]
+
+
+@deriving(Ord)
+data Permutation(images: Images):
+    """
+    newtype Permutation = Permutation WordVec
+    -- what 1, 2, … are sent to. toPermutation checks that it's a permutation
+    """
+
+    def __call__(self, i: int) -> int = lookupPermutation(self, i)
+
+    def __mul__(self, other: Permutation) -> Permutation =  # type: ignore
+        multiplyPermutation(self, other)
+
+    def __inverse__(self) -> Permutation = inversePermutation(self)
+    def __width__(self) -> int = permutationSize(self)
+
+    def __numberOfCycles__(self) -> int = (
+        self
+        |> permutationToDisjointCycles
+        |> numberOfCycles
+    )
+
+    def __ascii__(self) -> ASCII = twoLineNotation(self)
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        showParen(
+            d > 10, showString("toPermutation ") <.. showsPrec(11, list(self.images))
+        )
+
+
+@deriving(Ord)
+data DisjointCycles(cycles: T.Tuple[Images, ...]):
+    """
+    newtype DisjointCycles = DisjointCycles [[Int]]
+    -- each one sends its numbers to the next, and the last one to the first
+    """
+    def __numberOfCycles__(self) -> int = len(self.cycles)
+    def __ascii__(self) -> ASCII = asciiDisjointCycles(self)
+
+
+# Making them:
+
+
+def isPermutation(xs: int$[]) -> bool =
+    """
+    isPermutation :: [Int] -> Bool
+    """
+    sorted(found) == list(range(1, len(found) + 1)) where:
+        found = list(xs)
+
+
+def maybePermutation(xs: int$[]) -> Maybe[Permutation] =
+    """
+    maybePermutation :: [Int] -> Maybe Permutation
+    """
+    Just(Permutation(images)) if isPermutation(images) else nothing where:
+        images = tuple(xs)
+
+
+def toPermutation(xs: int$[]) -> Permutation =
+    """
+    toPermutation :: [Int] -> Permutation
+    """
+    match maybePermutation(xs):
+        case Just(p) = p
+        case _ = error("toPermutation: not a permutation")
+
+
+def fromPermutation(p: Permutation) -> Images =
+    """
+    fromPermutation :: Permutation -> [Int]
+    """
+    p.images
+
+
+def permutationSize(p: Permutation) -> int =
+    """
+    permutationSize :: Permutation -> Int
+    """
+    len(p.images)
+
+
+def lookupPermutation(p: Permutation, i: int) -> int:
+    """
+    lookupPermutation :: Permutation -> Int -> Int
+    -- also p(i)
+    """
+    if not 1 <= i <= len(p.images):
+        raise IndexError(f"lookupPermutation: {i} is not in the permutation")
+    return p.images[i - 1]
+
+
+def identityPermutation(n: int) -> Permutation =
+    """
+    identityPermutation :: Int -> Permutation
+    """
+    Permutation(tuple(range(1, n + 1)))
+
+
+def reversePermutation(n: int) -> Permutation =
+    """
+    reversePermutation :: Int -> Permutation
+    """
+    Permutation(tuple(range(n, 0, -1)))
+
+
+def cycleLeft(n: int) -> Permutation =
+    """
+    cycleLeft :: Int -> Permutation
+    -- which moves each element of a list to the left, and the first one to its end
+    """
+    Permutation((*range(2, n + 1), 1)[:n])
+
+
+def cycleRight(n: int) -> Permutation =
+    """
+    cycleRight :: Int -> Permutation
+    """
+    Permutation((n, *range(1, n))[:n])
+
+
+def transposition(n: int, pair: (int; int)) -> Permutation =
+    """
+    transposition :: Int -> (Int, Int) -> Permutation
+    -- which swaps two numbers
+    """
+    transpositions(n, [pair])
+
+
+def adjacentTransposition(n: int, i: int) -> Permutation =
+    """
+    adjacentTransposition :: Int -> Int -> Permutation
+    -- which swaps i and i + 1
+    """
+    adjacentTranspositions(n, [i])
+
+
+def transpositions(n: int, pairs: (int; int)$[]) -> Permutation:
+    """
+    transpositions :: Int -> [(Int, Int)] -> Permutation
+    -- the product of these
+    """
+    found = list(pairs)
+    if not all(1 <= i <= n for pair in found for i in pair):
+        error("transposition: index out of range")
+    return Permutation(
+        tuple(_swapped(range(1, n + 1), ((i - 1, j - 1) for i, j in found)))
+    )
+
+
+def _swapped[A](xs: A$[], swaps: (int; int)$[]) -> T.List[A]:
+    """A list in which the elements at some pairs of positions are swapped, one pair after another."""
+    items = list(xs)
+    consume(map(_swap$(items), swaps))
+    return items
+
+
+def _swap(items: T.List[T.Any], pair: (int; int)) -> None:
+    i, j = pair
+    items[i], items[j] = items[j], items[i]  # NOQA (it's _swapped's or _shuffled's own list)
+
+
+def adjacentTranspositions(n: int, swaps: int$[]) -> Permutation =
+    """
+    adjacentTranspositions :: Int -> [Int] -> Permutation
+    """
+    transpositions(n, [(i, i + 1) for i in swaps])
+
+
+def concatPermutations(p: Permutation, q: Permutation) -> Permutation =
+    """
+    concatPermutations :: Permutation -> Permutation -> Permutation
+    -- both next to each other
+    """
+    Permutation((*p.images, *(i + permutationSize(p) for i in q.images)))
+
+
+# Testing them:
+
+
+def isIdentityPermutation(p: Permutation) -> bool =
+    """
+    isIdentityPermutation :: Permutation -> Bool
+    """
+    p == identityPermutation(permutationSize(p))
+
+
+def isReversePermutation(p: Permutation) -> bool =
+    """
+    isReversePermutation :: Permutation -> Bool
+    """
+    p == reversePermutation(permutationSize(p))
+
+
+def isCyclicPermutation(p: Permutation) -> bool =
+    """
+    isCyclicPermutation :: Permutation -> Bool
+    -- whether it's one cycle of all of its numbers
+    """
+    permutationSize(p) == 0 or len(_cycle(p.images, 1)) == permutationSize(p)
+
+
+def isEvenPermutation(p: Permutation) -> bool =
+    """
+    isEvenPermutation :: Permutation -> Bool
+    """
+    sum(len(ring) - 1 for ring in permutationToDisjointCycles(p).cycles) % 2 == 0
+
+
+def isOddPermutation(p: Permutation) -> bool =
+    """
+    isOddPermutation :: Permutation -> Bool
+    """
+    not isEvenPermutation(p)
+
+
+def signOfPermutation(p: Permutation) -> Sign =
+    """
+    signOfPermutation :: Permutation -> Sign
+    """
+    (
+        p
+        |> isOddPermutation
+        |> int
+        |> paritySign
+    )
+
+
+def signValueOfPermutation(p: Permutation) -> int =
+    """
+    signValueOfPermutation :: Num a => Permutation -> a
+    """
+    (
+        p
+        |> signOfPermutation
+        |> signValue
+    )
+
+
+# Cycles:
+
+
+def _cycle(images: Images, start: int) -> Images = (
+    (start,) :: takewhile((.!=start), iterate(i => images[i - 1], images[start - 1]))
+    |> tuple
+)
+
+
+def permutationToDisjointCycles(p: Permutation) -> DisjointCycles:
+    """
+    permutationToDisjointCycles :: Permutation -> DisjointCycles
+    -- without those of only one number
+    """
+    seen: T.Set[int] = set()
+
+    def cycle_from(start):
+        found = () if start in seen else _cycle(p.images, start)
+        seen.update(found)  # NOQA (only this function has it)
+        return found
+
+    return DisjointCycles(tuple(
+        ring
+        for ring in map(cycle_from, range(1, permutationSize(p) + 1))
+        if len(ring) > 1
+    ))
+
+
+def disjointCyclesToPermutation(n: int, cycles: DisjointCycles) -> Permutation =
+    """
+    disjointCyclesToPermutation :: Int -> DisjointCycles -> Permutation
+    """
+    Permutation(tuple(images.get(i, i) for i in range(1, n + 1))) where:
+        images = {
+            i: after
+            for ring in cycles.cycles
+            for i, after in zip(ring, ring[1:] + ring[:1])
+        }
+
+
+def fromDisjointCycles(cycles: DisjointCycles) -> T.Tuple[Images, ...] =
+    """
+    fromDisjointCycles :: DisjointCycles -> [[Int]]
+    """
+    cycles.cycles
+
+
+# The group of them:
+
+
+def multiplyPermutation(p: Permutation, q: Permutation) -> Permutation =
+    """
+    multiplyPermutation :: Permutation -> Permutation -> Permutation
+    -- also p * q
+    """
+    (
+        Permutation(tuple(p.images[i - 1] for i in q.images))
+        if permutationSize(p) == permutationSize(q)
+        else error("multiplyPermutation: permutations of different sets")
+    )
+
+
+def inversePermutation(p: Permutation) -> Permutation =
+    """
+    inversePermutation :: Permutation -> Permutation
+    """
+    sortingPermutationAsc(p.images)
+
+
+def productOfPermutations(ps: Permutation$[]) -> Permutation =
+    """
+    productOfPermutations :: [Permutation] -> Permutation
+    """
+    reduce(multiplyPermutation, found) if found else (
+        error("productOfPermutations: empty list, we don't know size of the result")
+    ) where:
+        found = list(ps)
+
+
+def productOfPermutations_(n: int, ps: Permutation$[]) -> Permutation =
+    """
+    productOfPermutations' :: Int -> [Permutation] -> Permutation
+    -- of permutations of a size, which is the identity if there are none
+    """
+    reduce(multiplyPermutation, ps, identityPermutation(n))
+
+
+# Acting on lists:
+
+
+def _checked[A](name: str, p: Permutation, xs: A$[]) -> T.List[A]:
+    items = list(xs)
+    if len(items) != permutationSize(p):
+        error(f"{name}: array bounds do not match")
+    return items
+
+
+def permuteListRight[A](p: Permutation, xs: A[]) -> T.Any =
+    """
+    permuteListRight :: Permutation -> [a] -> [a]
+    -- whose ith element is the p(i)th one of xs. Permuting by p and then by q is the same as by
+    -- p * q
+    """
+    [items[i - 1] for i in p.images] |> rebuild$(xs) where:
+        items = _checked("permuteListRight", p, xs)
+
+
+def permuteListLeft[A](p: Permutation, xs: A[]) -> T.Any =
+    """
+    permuteListLeft :: Permutation -> [a] -> [a]
+    -- whose p(i)th element is the ith one of xs. Permuting by p and then by q is the same as by
+    -- q * p
+    """
+    permuteListRight(inversePermutation(p), xs)
+
+
+# permuteList :: Permutation -> [a] -> [a]
+permuteList = permuteListRight
+
+
+def _sorting(xs: T.Any$[], descending: bool) -> Permutation =
+    Permutation(tuple(
+        # (Python's sort keeps the order of equal elements, also when it's reversed)
+        i + 1 for i in sorted(range(len(items)), key=items$[], reverse=descending)
+    )) where:
+        items = list(xs)
+
+
+def sortingPermutationAsc(xs: T.Any$[]) -> Permutation =
+    """
+    sortingPermutationAsc :: Ord a => [a] -> Permutation
+    -- the one that permuteList sorts a list with
+    """
+    _sorting(xs, False)
+
+
+def sortingPermutationDesc(xs: T.Any$[]) -> Permutation =
+    """
+    sortingPermutationDesc :: Ord a => [a] -> Permutation
+    """
+    _sorting(xs, True)
+
+
+# Inversions:
+
+
+def inversions(p: Permutation) -> T.List[(int; int)] =
+    """
+    inversions :: Permutation -> [(Int, Int)]
+    -- the pairs of positions whose numbers are in the wrong order
+    """
+    [
+        (i, j)
+        for (i, x), (j, y) in _itertools.combinations(enumerate(p.images, start=1), 2)
+        if x > y
+    ]
+
+
+def numberOfInversions(p: Permutation) -> int:
+    """
+    numberOfInversions :: Permutation -> Int
+    """
+    before: T.List[int] = []
+    return sum(map(_greater_before$(before), p.images))
+
+
+def _greater_before(before: T.List[int], x: int) -> int:
+    """How many numbers in an ordered list are greater than one, which is put into it."""
+    place = _bisect.bisect(before, x)
+    before.insert(place, x)  # NOQA (it's numberOfInversions' own list)
+    return len(before) - 1 - place
+
+
+def bubbleSort(p: Permutation) -> T.List[int] =
+    """
+    bubbleSort :: Permutation -> [Int]
+    -- the adjacent transpositions, by their first number, whose product is p
+    """
+    reduce(
+        _bubble,
+        enumerate(p.images),
+        ([], identityPermutation(permutationSize(p)).images),
+    )[0]
+
+
+def _bubble((swaps, now), (to, x)) =
+    """Moves a number to the left to its position."""
+    (
+        swaps + list(range(at, to, -1)), (*now[:to], x, *now[to:at], *now[at + 1 :])
+    ) where:
+        at = now.index(x)
+
+
+def bubbleSort2(p: Permutation) -> T.List[(int; int)] =
+    """
+    bubbleSort2 :: Permutation -> [(Int, Int)]
+    -- the same as pairs
+    """
+    [(i, i + 1) for i in bubbleSort(p)]
+
+
+# Pictures:
+
+
+def genericTwoLineNotation(pairs: (int; int)$[]) -> ASCII =
+    """
+    genericTwoLineNotation :: [(Int, Int)] -> ASCII
+    """
+    asciiFromLines(
+        "( " + "".join(row[i].rjust(max(map(len, row))) + " " for row in cells) + ")"
+        for i in (0, 1)
+    ) where:
+        cells = [(str(x), str(y)) for x, y in pairs]
+
+
+def twoLineNotation(p: Permutation) -> ASCII =
+    """
+    twoLineNotation :: Permutation -> ASCII
+    -- what each number is sent to below it
+    """
+    enumerate(p.images, start=1) |> genericTwoLineNotation
+
+
+def inverseTwoLineNotation(p: Permutation) -> ASCII =
+    """
+    inverseTwoLineNotation :: Permutation -> ASCII
+    -- the same, with the second line in order
+    """
+    (
+        enumerate(p.images, start=1)
+        |> sorted$(key=.[1])
+        |> genericTwoLineNotation
+    )
+
+
+# asciiPermutation :: Permutation -> ASCII
+asciiPermutation = twoLineNotation
+
+
+def asciiDisjointCycles(cycles: DisjointCycles) -> ASCII =
+    """
+    asciiDisjointCycles :: DisjointCycles -> ASCII
+    """
+    hCatWith(
+        VTop(),
+        HSepSpaces(1),
+        [
+            genericTwoLineNotation(zip(ring, ring[1:] + ring[:1]))
+            for ring in cycles.cycles
+        ],
+    )
+
+
+# Enumerating them:
+
+
+def permutations(n: int) -> T.List[Permutation] =
+    """
+    permutations :: Int -> [Permutation]
+    -- all of those of a size, in order
+    """
+    (
+        range(1, n + 1)
+        |> _itertools.permutations
+        |> map$(Permutation)
+        |> list
+    )
+
+
+# countPermutations :: Int -> Integer
+countPermutations = factorial
+
+
+def permuteMultiset[A](xs: A$[]) -> T.List[T.Tuple[A, ...]] =
+    """
+    permuteMultiset :: (Eq a, Ord a) => [a] -> [[a]]
+    -- the different orders of things of which some can be equal
+    """
+    _arranged(tuple(sorted(xs)))  # type: ignore
+
+
+def _arranged(items: T.Tuple[T.Any, ...]) -> T.List[T.Tuple[T.Any, ...]] =
+    [
+        (x, *rest)
+        for i, x in enumerate(items)
+        if not i or items[i - 1] != x
+        for rest in _arranged(items[:i] + items[i + 1 :])
+    ] if items else [()]
+
+
+def countPermuteMultiset(xs: T.Any$[]) -> int =
+    """
+    countPermuteMultiset :: (Eq a, Ord a) => [a] -> Integer
+    """
+    multinomial(len(list(run)) for _, run in _itertools.groupby(sorted(xs)))
+
+
+# Random ones:
+
+
+def randomPermutation(n: int, g: T.Any) -> (Permutation; T.Any) =
+    """
+    randomPermutation :: RandomGen g => Int -> g -> (Permutation, g)
+    """
+    _shuffled(n, 0, g)
+
+
+def randomCyclicPermutation(n: int, g: T.Any) -> (Permutation; T.Any) =
+    """
+    randomCyclicPermutation :: RandomGen g => Int -> g -> (Permutation, g)
+    -- a permutation that's one cycle
+    """
+    _shuffled(n, 1, g)
+
+
+def _shuffled(n: int, offset: int, g: T.Any) -> (Permutation; T.Any) =
+    """
+    Swaps each number, from the last, with one of those up to it, which is Durstenfeld's
+    algorithm, or of those before it, which is Sattolo's.
+    """
+    (Permutation(tuple(_swapped(range(1, n + 1), found))), end) where:
+        found, end = reduce(_random_swap$(offset), range(n - 1, 0, -1), ([], g))
+
+
+def _random_swap(offset, (swaps, g), i) =
+    (swaps + [(j, i)], rest) where:
+        j, rest = randomR((0, i - offset), g)
+
+
+__all__ = [
+    "Permutation",
+    "DisjointCycles",
+    "isPermutation",
+    "maybePermutation",
+    "toPermutation",
+    "fromPermutation",
+    "permutationSize",
+    "lookupPermutation",
+    "identityPermutation",
+    "reversePermutation",
+    "cycleLeft",
+    "cycleRight",
+    "transposition",
+    "adjacentTransposition",
+    "transpositions",
+    "adjacentTranspositions",
+    "concatPermutations",
+    "isIdentityPermutation",
+    "isReversePermutation",
+    "isCyclicPermutation",
+    "isEvenPermutation",
+    "isOddPermutation",
+    "signOfPermutation",
+    "signValueOfPermutation",
+    "numberOfCycles",
+    "permutationToDisjointCycles",
+    "disjointCyclesToPermutation",
+    "fromDisjointCycles",
+    "multiplyPermutation",
+    "inversePermutation",
+    "productOfPermutations",
+    "productOfPermutations_",
+    "permuteList",
+    "permuteListRight",
+    "permuteListLeft",
+    "sortingPermutationAsc",
+    "sortingPermutationDesc",
+    "inversions",
+    "numberOfInversions",
+    "bubbleSort",
+    "bubbleSort2",
+    "genericTwoLineNotation",
+    "twoLineNotation",
+    "inverseTwoLineNotation",
+    "asciiPermutation",
+    "asciiDisjointCycles",
+    "permutations",
+    "countPermutations",
+    "permuteMultiset",
+    "countPermuteMultiset",
+    "randomPermutation",
+    "randomCyclicPermutation",
+]

@@ -17,6 +17,7 @@ from prelude.base.instances import instance
 from prelude.base.types import Just, Maybe, maybe, Nothing
 from prelude.Data.Array import Array, listArray
 from prelude.Data.CaseInsensitive import CI, mk
+from prelude.Data.Decimal import Decimal
 from prelude.Data.DList import DList
 from prelude.Data.Fixed import Fixed
 from prelude.Data.Int import FixedInt
@@ -132,6 +133,21 @@ _via(
     q => (q.numerator, Positive(q.denominator)),
 )
 _via(complex, () => _Parts, (def ((x, y)) => complex(x, y)), z => (z.real, z.imag))
+
+
+@instance(Decimal)
+class _DecimalArbitrary:
+    @staticmethod
+    def __arbitrary__() -> Gen[Decimal] = liftA2(
+        Decimal, choose((0, 12)), arbitrary(int)
+    )
+
+    def __shrink__(self) -> Decimal$[] =
+        smaller :: map(
+            Decimal$(d.decimalPlaces), shrinkIntegral(d.decimalMantissa)
+        ) where:
+            d = T.cast(Decimal, self)
+            smaller = [Decimal(0, n) for n in (round(d),) if d.decimalPlaces]
 
 
 # Strings:

@@ -1,0 +1,464 @@
+"""
+Math.Combinat.Trees.Nary: trees whose nodes can have any number of children,
+those of Data.Tree.
+"""
+
+import typing as T
+
+from prelude.base.instances import instance
+from prelude.base.show import show
+from prelude.base.types import Either, error, Just, Left, Maybe, nothing, Right, Unit
+from prelude.Data.Traversable import mapAccumL
+from prelude.Data.Tree import foldTree, Forest, Node, preorder
+from prelude.Math.Combinat.ASCII import ASCII, asciiFromLines
+from prelude.Math.Combinat.Compositions import compositions
+from prelude.Math.Combinat.Numbers.Sequences import binomial
+from prelude.Math.Combinat.Partitions.Multiset import partitionMultiset
+from prelude.Math.Combinat.Sets import listTensor
+
+
+@instance(Node)
+class CombinatorialTree:
+    """
+    instance HasNumberOfNodes (Tree a)
+    instance HasNumberOfLeaves (Tree a)
+    instance DrawASCII (Tree ())
+    """
+    def __numberOfNodes__(self: T.Any) -> int = countTreeNodes(self)
+    def __numberOfLeaves__(self: T.Any) -> int = countTreeLeaves(self)
+    def __ascii__(self: T.Any) -> ASCII = asciiTreeVertical_(self)
+
+
+# Enumerating them:
+
+
+def regularNaryTrees(degree: int, n: int) -> T.List[Node[Unit]] =
+    """
+    regularNaryTrees :: Int -> Int -> [Tree ()]
+    -- all of those with n nodes that aren't leaves, each of which has as many children
+    """
+    semiRegularTrees([degree], n)
+
+
+def ternaryTrees(n: int) -> T.List[Node[Unit]] =
+    """
+    ternaryTrees :: Int -> [Tree ()]
+    """
+    regularNaryTrees(3, n)
+
+
+def countRegularNaryTrees(degree: int, n: int) -> int =
+    """
+    countRegularNaryTrees :: (Integral a, Integral b) => a -> b -> Integer
+    """
+    binomial(degree * n, n) // ((degree - 1) * n + 1)
+
+
+def countTernaryTrees(n: int) -> int =
+    """
+    countTernaryTrees :: Integral a => a -> Integer
+    """
+    countRegularNaryTrees(3, n)
+
+
+def semiRegularTrees(degrees: int$[], n: int) -> T.List[Node[Unit]] =
+    """
+    semiRegularTrees :: [Int] -> Int -> [Tree ()]
+    -- all of those with n nodes that aren't leaves, whose numbers of children are among these
+    """
+    _with_degrees(found, n) if all(degree >= 1 for degree in found) else (
+        error("semiRegularTrees: expecting a list of positive integers")
+    ) where:
+        found = sorted(frozenset(degrees))
+
+
+def _with_degrees(degrees: T.List[int], n: int) -> T.List[Node[Unit]] =
+    [
+        Node((), list(children))
+        for degree in degrees
+        for sizes in compositions(degree, n - 1)
+        for children in listTensor([_with_degrees(degrees, size) for size in sizes])
+    ] if n else [Node((), [])]
+
+
+def derivTrees(xs: int$[]) -> T.List[Node[Unit]] =
+    """
+    derivTrees :: [Int] -> [Tree ()]
+    -- the trees whose leaves have these heights, if the order of a node's children doesn't matter
+    """
+    _derived([x + 1 for x in xs])
+
+
+case def _derived:
+    type(ks: T.List[int]) -> T.List[Node[Unit]]
+    case(ks if any(k <= 0 for k in ks)) = []
+    case([]) = []
+    case([n]) = [reduce((tree, _) => Node((), [tree]), range(n - 1), Node((), []))]
+    case(ks) = [
+        Node((), list(children))
+        for groups in partitionMultiset(ks)
+        for children in listTensor([_derived([k - 1 for k in part]) for part in groups])
+    ]
+
+
+# Pictures:
+
+
+def _drawn(
+    leaf: T.Any -> str,
+    parts: T.Any -> (str; str; str; str; str),
+    tree: Node[T.Any],
+) -> T.List[str] =
+    """
+    A tree's lines, from what a leaf looks like, and what comes before the first, a middle, and the
+    last child's first line and the other lines of a child that isn't the last and that is.
+    """
+    [leaf(tree.rootLabel)] if not tree.subForest else [
+        line
+        for i, child in enumerate(tree.subForest)
+        for is_last in (i == len(tree.subForest) - 1,)
+        for before, after in ((
+            first if i == 0 else end if is_last else middle, blank if is_last else bar
+        ),)
+        for line in (
+            [
+                (after if j else before) + below
+                for j, below in enumerate(_drawn(leaf, parts, child))
+            ] + ([] if is_last else [bar])
+        )
+    ] where:
+        first, middle, end, bar, blank = parts(tree.rootLabel)
+
+
+def _short(_label: T.Any) -> (str; str; str; str; str) = ("@-", "+-", "\\-", "| ", "  ")
+
+
+def _with_label(label: T.Any) -> (str; str; str; str; str) = (
+    f"-({text})-",
+    f" +{dashes}--",
+    f" \\{dashes}--",
+    f" |{spaces}  ",
+    f"  {spaces}  ",
+) where:
+    text = show(label)
+    dashes, spaces = "-" * len(text), " " * len(text)
+
+
+def asciiTreeVertical_(tree: Node[T.Any]) -> ASCII =
+    """
+    asciiTreeVertical_ :: Tree a -> ASCII
+    -- without the labels
+    """
+    asciiFromLines(_drawn(_ => "-*", _short, tree))
+
+
+def asciiTreeVertical(tree: Node[T.Any]) -> ASCII =
+    """
+    asciiTreeVertical :: Show a => Tree a -> ASCII
+    """
+    asciiFromLines(_drawn(x => "-- " + show(x), _with_label, tree))
+
+
+def asciiTreeVerticalLeavesOnly(tree: Node[T.Any]) -> ASCII =
+    """
+    asciiTreeVerticalLeavesOnly :: Show a => Tree a -> ASCII
+    """
+    asciiFromLines(_drawn(x => "- " + show(x), _short, tree))
+
+
+# Parts of a tree:
+
+
+case def classifyTreeNode[A]:
+    """
+    classifyTreeNode :: Tree a -> Either a a
+    -- Left for a leaf, and Right for a node with children
+    """
+    type(tree: Node[A]) -> Either[A, A]
+    case(Node(x, [])) = Left(x)
+    case(Node(x, _)) = Right(x)
+
+
+def isTreeLeaf[A](tree: Node[A]) -> Maybe[A] =
+    """
+    isTreeLeaf :: Tree a -> Maybe a
+    """
+    nothing if tree.subForest else Just(tree.rootLabel)
+
+
+def isTreeNode[A](tree: Node[A]) -> Maybe[A] =
+    """
+    isTreeNode :: Tree a -> Maybe a
+    """
+    Just(tree.rootLabel) if tree.subForest else nothing
+
+
+def isTreeLeaf_(tree: Node[T.Any]) -> bool =
+    """
+    isTreeLeaf_ :: Tree a -> Bool
+    """
+    not tree.subForest
+
+
+def isTreeNode_(tree: Node[T.Any]) -> bool =
+    """
+    isTreeNode_ :: Tree a -> Bool
+    """
+    not isTreeLeaf_(tree)
+
+
+def treeNodeNumberOfChildren(tree: Node[T.Any]) -> int =
+    """
+    treeNodeNumberOfChildren :: Tree a -> Int
+    """
+    len(tree.subForest)
+
+
+def countTreeNodesWith[A](test: Node[A] -> bool, tree: Node[A]) -> int =
+    """
+    countTreeNodesWith :: (Tree a -> Bool) -> Tree a -> Int
+    -- of leaves too
+    """
+    (
+        tree
+        |> preorder
+        |> map$(test)
+        |> sum
+    )
+
+
+def countTreeNodes(tree: Node[T.Any]) -> int =
+    """
+    countTreeNodes :: Tree a -> Int
+    -- without the leaves
+    """
+    countTreeNodesWith(isTreeNode_, tree)
+
+
+def countTreeLeaves(tree: Node[T.Any]) -> int =
+    """
+    countTreeLeaves :: Tree a -> Int
+    """
+    countTreeNodesWith(isTreeLeaf_, tree)
+
+
+def countTreeLabelsWith[A](test: A -> bool, tree: Node[A]) -> int =
+    """
+    countTreeLabelsWith :: (a -> Bool) -> Tree a -> Int
+    """
+    countTreeNodesWith(.rootLabel ..> test, tree)
+
+
+def _spine(at: int, tree: Node[T.Any], labels: T.List[T.Any]) -> (T.List[T.Any]; T.Any) =
+    """The labels on the way to a leaf, always by the first (0) or the last child (-1)."""
+    _spine(at, tree.subForest[at], labels + [tree.rootLabel]) if tree.subForest else (
+        labels, tree.rootLabel
+    )
+
+
+def leftSpine[A](tree: Node[A]) -> (T.List[A]; A) =
+    """
+    leftSpine :: Tree a -> ([a], a)
+    -- the labels on the way to the leftmost leaf, and that one's
+    """
+    _spine(0, tree, [])
+
+
+def rightSpine[A](tree: Node[A]) -> (T.List[A]; A) =
+    """
+    rightSpine :: Tree a -> ([a], a)
+    """
+    _spine(-1, tree, [])
+
+
+def leftSpine_[A](tree: Node[A]) -> T.List[A] =
+    """
+    leftSpine_ :: Tree a -> [a]
+    """
+    leftSpine(tree)[0]
+
+
+def rightSpine_[A](tree: Node[A]) -> T.List[A] =
+    """
+    rightSpine_ :: Tree a -> [a]
+    """
+    rightSpine(tree)[0]
+
+
+def leftSpineLength(tree: Node[T.Any]) -> int =
+    """
+    leftSpineLength :: Tree a -> Int
+    """
+    (
+        tree
+        |> leftSpine_
+        |> len
+    )
+
+
+def rightSpineLength(tree: Node[T.Any]) -> int =
+    """
+    rightSpineLength :: Tree a -> Int
+    """
+    (
+        tree
+        |> rightSpine_
+        |> len
+    )
+
+
+# Labelling them:
+
+
+def _numbers(forest: Forest) -> T.List[Node[int]] = [
+    tree.__fmap__(.[1]) for tree in forest
+]
+
+
+def addUniqueLabelsForest[A](forest: T.List[Node[A]]) -> T.List[Node[(A; int)]] =
+    """
+    addUniqueLabelsForest :: Forest a -> Forest (a, Int)
+    -- with a number for each node, from 1 at the first root
+    """
+    T.cast(T.Any, mapAccumL(
+        (n, tree) => mapAccumL((n, x) => (n + 1, (x, n)), n, tree), 1, forest
+    ))[1]
+
+
+def addUniqueLabelsTree[A](tree: Node[A]) -> Node[(A; int)] =
+    """
+    addUniqueLabelsTree :: Tree a -> Tree (a, Int)
+    """
+    addUniqueLabelsForest([tree])[0]
+
+
+def addUniqueLabelsTree_(tree: Node[T.Any]) -> Node[int] =
+    """
+    addUniqueLabelsTree_ :: Tree a -> Tree Int
+    """
+    addUniqueLabelsTree(tree).__fmap__(.[1])
+
+
+def addUniqueLabelsForest_(forest: Forest) -> T.List[Node[int]] =
+    """
+    addUniqueLabelsForest_ :: Forest a -> Forest Int
+    """
+    (
+        forest
+        |> addUniqueLabelsForest
+        |> _numbers
+    )
+
+
+def _with_depth(depth: int, tree: Node[T.Any]) -> Node[T.Any] =
+    Node(
+        (tree.rootLabel, depth),
+        [_with_depth(depth + 1, child) for child in tree.subForest],
+    )
+
+
+def labelDepthTree[A](tree: Node[A]) -> Node[(A; int)] =
+    """
+    labelDepthTree :: Tree a -> Tree (a, Int)
+    -- with how far each node is from the root
+    """
+    _with_depth(0, tree)
+
+
+def labelDepthForest[A](forest: T.List[Node[A]]) -> T.List[Node[(A; int)]] =
+    """
+    labelDepthForest :: Forest a -> Forest (a, Int)
+    """
+    list(map(labelDepthTree, forest))
+
+
+def labelDepthTree_(tree: Node[T.Any]) -> Node[int] =
+    """
+    labelDepthTree_ :: Tree a -> Tree Int
+    """
+    labelDepthTree(tree).__fmap__(.[1])
+
+
+def labelDepthForest_(forest: Forest) -> T.List[Node[int]] =
+    """
+    labelDepthForest_ :: Forest a -> Forest Int
+    """
+    (
+        forest
+        |> labelDepthForest
+        |> _numbers
+    )
+
+
+def labelNChildrenTree[A](tree: Node[A]) -> Node[(A; int)] =
+    """
+    labelNChildrenTree :: Tree a -> Tree (a, Int)
+    -- with how many children each node has
+    """
+    foldTree((x, children) => Node((x, len(children)), children), tree)
+
+
+def labelNChildrenForest[A](forest: T.List[Node[A]]) -> T.List[Node[(A; int)]] =
+    """
+    labelNChildrenForest :: Forest a -> Forest (a, Int)
+    """
+    list(map(labelNChildrenTree, forest))
+
+
+def labelNChildrenTree_(tree: Node[T.Any]) -> Node[int] =
+    """
+    labelNChildrenTree_ :: Tree a -> Tree Int
+    """
+    labelNChildrenTree(tree).__fmap__(.[1])
+
+
+def labelNChildrenForest_(forest: Forest) -> T.List[Node[int]] =
+    """
+    labelNChildrenForest_ :: Forest a -> Forest Int
+    """
+    (
+        forest
+        |> labelNChildrenForest
+        |> _numbers
+    )
+
+
+__all__ = [
+    "regularNaryTrees",
+    "ternaryTrees",
+    "semiRegularTrees",
+    "countRegularNaryTrees",
+    "countTernaryTrees",
+    "derivTrees",
+    "asciiTreeVertical_",
+    "asciiTreeVertical",
+    "asciiTreeVerticalLeavesOnly",
+    "classifyTreeNode",
+    "isTreeLeaf",
+    "isTreeNode",
+    "isTreeLeaf_",
+    "isTreeNode_",
+    "treeNodeNumberOfChildren",
+    "countTreeNodes",
+    "countTreeLeaves",
+    "countTreeLabelsWith",
+    "countTreeNodesWith",
+    "leftSpine",
+    "rightSpine",
+    "leftSpine_",
+    "rightSpine_",
+    "leftSpineLength",
+    "rightSpineLength",
+    "addUniqueLabelsTree",
+    "addUniqueLabelsForest",
+    "addUniqueLabelsTree_",
+    "addUniqueLabelsForest_",
+    "labelDepthTree",
+    "labelDepthForest",
+    "labelDepthTree_",
+    "labelDepthForest_",
+    "labelNChildrenTree",
+    "labelNChildrenForest",
+    "labelNChildrenTree_",
+    "labelNChildrenForest_",
+]

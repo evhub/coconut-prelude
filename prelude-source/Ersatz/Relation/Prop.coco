@@ -1,0 +1,186 @@
+"""
+Ersatz.Relation.Prop: properties that a relation can be asserted to have.
+"""
+
+from prelude.base.types import error
+from prelude.Ersatz.Bit import and_, Bit, nor, operator ==>
+from prelude.Ersatz.Counting import atleast, atmost, exactly
+from prelude.Ersatz.Relation.Data import (
+    at, bounds, codomain, domain, elems, identity, indices, Relation,
+)
+from prelude.Ersatz.Relation.Op import (
+    complement,
+    intersection,
+    mirror,
+    product,
+    symmetric_closure,
+)
+
+
+def implies(r: Relation, s: Relation) -> Bit =
+    """
+    implies :: (Ix a, Ix b) => Relation a b -> Relation a b -> Bit
+    -- whether every pair of one is also in the other
+    """
+    (
+        and_([at(r, pair) ==> at(s, pair) for pair in indices(r)])
+        if bounds(r) == bounds(s)
+        else error("Relations don't have the same bounds!")
+    )
+
+
+def empty(r: Relation) -> Bit =
+    """
+    empty :: (Ix a, Ix b) => Relation a b -> Bit
+    """
+    (
+        r
+        |> elems
+        |> nor
+    )
+
+
+def complete(r: Relation) -> Bit =
+    """
+    complete :: (Ix a, Ix b) => Relation a b -> Bit
+    """
+    (
+        r
+        |> complement
+        |> empty
+    )
+
+
+def total(r: Relation) -> Bit =
+    """
+    total :: Ix a => Relation a a -> Bit
+    -- whether any two values are related, in one order or the other
+    """
+    (
+        r
+        |> symmetric_closure
+        |> complete
+    )
+
+
+def disjoint(r: Relation, s: Relation) -> Bit =
+    """
+    disjoint :: (Ix a, Ix b) => Relation a b -> Relation a b -> Bit
+    """
+    (r `intersection` s) |> empty
+
+
+def symmetric(r: Relation) -> Bit =
+    """
+    symmetric :: Ix a => Relation a a -> Bit
+    """
+    r `implies` mirror(r)
+
+
+def anti_symmetric(r: Relation) -> Bit =
+    """
+    anti_symmetric :: Ix a => Relation a a -> Bit
+    """
+    (r `intersection` mirror(r)) `implies` identity(bounds(r))
+
+
+def irreflexive(r: Relation) -> Bit =
+    """
+    irreflexive :: Ix a => Relation a a -> Bit
+    """
+    identity(bounds(r)) `disjoint` r
+
+
+def reflexive(r: Relation) -> Bit =
+    """
+    reflexive :: Ix a => Relation a a -> Bit
+    """
+    identity(bounds(r)) `implies` r
+
+
+def transitive(r: Relation) -> Bit =
+    """
+    transitive :: Ix a => Relation a a -> Bit
+    """
+    (r `product` r) `implies` r
+
+
+def _out_degree(
+    limit: (int, Bit$[]) -> Bit,
+    n: int,
+    r: Relation,
+) -> Bit =
+    """That each value on the left is related to some number of the ones on the right."""
+    and_([limit(n, [at(r, (x, y)) for y in codomain(r)]) for x in domain(r)])
+
+
+def regular_out_degree(n: int, r: Relation) -> Bit =
+    """
+    regular_out_degree :: (Ix a, Ix b) => Int -> Relation a b -> Bit
+    -- that each value on the left is in n pairs
+    """
+    _out_degree(exactly, n, r)
+
+
+def max_out_degree(n: int, r: Relation) -> Bit =
+    """
+    max_out_degree :: (Ix a, Ix b) => Int -> Relation a b -> Bit
+    """
+    _out_degree(atmost, n, r)
+
+
+def min_out_degree(n: int, r: Relation) -> Bit =
+    """
+    min_out_degree :: (Ix a, Ix b) => Int -> Relation a b -> Bit
+    """
+    _out_degree(atleast, n, r)
+
+
+def regular_in_degree(n: int, r: Relation) -> Bit =
+    """
+    regular_in_degree :: (Ix a, Ix b) => Int -> Relation a b -> Bit
+    -- that each value on the right is in n pairs
+    """
+    regular_out_degree(n, mirror(r))
+
+
+def max_in_degree(n: int, r: Relation) -> Bit =
+    """
+    max_in_degree :: (Ix a, Ix b) => Int -> Relation a b -> Bit
+    """
+    max_out_degree(n, mirror(r))
+
+
+def min_in_degree(n: int, r: Relation) -> Bit =
+    """
+    min_in_degree :: (Ix a, Ix b) => Int -> Relation a b -> Bit
+    """
+    min_out_degree(n, mirror(r))
+
+
+def regular(n: int, r: Relation) -> Bit =
+    """
+    regular :: (Ix a, Ix b) => Int -> Relation a b -> Bit
+    """
+    regular_in_degree(n, r) & regular_out_degree(n, r)
+
+
+__all__ = [
+    "implies",
+    "symmetric",
+    "anti_symmetric",
+    "transitive",
+    "irreflexive",
+    "reflexive",
+    "regular",
+    "regular_in_degree",
+    "regular_out_degree",
+    "max_in_degree",
+    "min_in_degree",
+    "max_out_degree",
+    "min_out_degree",
+    "empty",
+    "complete",
+    "total",
+    "disjoint",
+]

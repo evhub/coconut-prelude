@@ -1,0 +1,70 @@
+"""
+Ersatz.Solver.DepQBF: DepQBF, which solves problems with forall_.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, ioError, userError
+from prelude.Data.ByteString import writeFile
+from prelude.Data.List import lines, words
+from prelude.Ersatz.Problem import qdimacs, QSAT
+from prelude.Ersatz.Solution import Satisfied, Solver
+from prelude.Ersatz.Solver.Common import literals, resultOf, Solved, withTempFiles
+from prelude.System.Exit import ExitSuccess
+from prelude.System.Process import readProcessWithExitCode
+
+
+def depqbfPathArgs(path: str, args: str[]) -> Solver =
+    """
+    depqbfPathArgs :: MonadIO m => FilePath -> [String] -> Solver QSAT m
+    -- with the arguments to give it after the problem's file
+    """
+    Solver(
+        QSAT(),
+        problem => withTempFiles(
+            ".cnf", "", (file, _) => _run(path, args, problem, file)
+        ),
+    )
+
+
+@do
+async def _run(path: str, args: str[], problem: T.Any, file: str) -> IO[Solved]:
+    await writeFile(file, qdimacs(problem))
+    code, out, _ = await readProcessWithExitCode(path, [file, *args], "")
+    result = resultOf(code)
+    return pure((result, _certificate(out) if result == Satisfied() else {}))
+
+
+def _certificate(out: str) -> T.Dict[int, bool] =
+    """The variables' values, from the lines after the first one that isn't a comment."""
+    literals(words(line)[1] for line in kept[1:]) where:
+        kept = [line for line in lines(out) if line and not line.startswith("c")]
+
+
+def depqbfPath(path: str) -> Solver =
+    """
+    depqbfPath :: MonadIO m => FilePath -> Solver QSAT m
+    -- with the arguments that its version needs to print a solution
+    """
+    Solver(QSAT(), problem => _versioned(path, problem))
+
+
+@do
+async def _versioned(path: str, problem: T.Any) -> IO[Solved]:
+    code, _, err = await readProcessWithExitCode(path, ["--version"], "")
+    found = _re.match(r"\S+\s+(\d+)\.(\d+)", err)
+    if code != ExitSuccess() or found is None:
+        return ioError(userError("Could not query depqbf's version"))
+    newer = tuple(map(int, found.groups())) >= (6, 3)
+    args = ["--qdo", "--no-dynamic-nenofex"] if newer else ["--qdo"]
+    return depqbfPathArgs(path, args)(problem)
+
+
+# depqbf :: MonadIO m => Solver QSAT m
+depqbf: Solver = depqbfPath("depqbf")
+
+
+__all__ = ["depqbf", "depqbfPath", "depqbfPathArgs"]

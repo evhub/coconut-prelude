@@ -1,0 +1,219 @@
+"""
+Ersatz.Relation.ARS: relations as abstract rewriting systems, where r relates
+each value to the ones that it can be rewritten to in one step.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.types import error, Unit
+from prelude.Control.Monad.State import State
+from prelude.Ersatz.Bit import \all, and_, assert_, Bit, nor, not_, operator ==>
+from prelude.Ersatz.Equatable import operator ===
+from prelude.Ersatz.Relation.Data import (
+    at, bounds, codomain, elems, indices, is_homogeneous, Relation, relation, universe,
+)
+from prelude.Ersatz.Relation.Op import (
+    equivalence_closure,
+    mirror,
+    product,
+    transitive_closure,
+    transitive_reflexive_closure,
+)
+from prelude.Ersatz.Relation.Prop import complete, implies, irreflexive, transitive
+
+
+def terminating(r: Relation) -> Bit =
+    """
+    terminating :: Ix a => Relation a a -> Bit
+    -- whether nothing can be rewritten forever
+    """
+    (
+        r
+        |> transitive_closure
+        |> irreflexive
+    )
+
+
+@do
+async def assert_terminating(r: Relation) -> State[T.Any, Unit]:
+    """
+    assert_terminating :: (Ix a, MonadSAT s m) => Relation a a -> m ()
+    -- the same, with fewer clauses: that there's an order in which every step goes down
+    """
+    s = await relation(bounds(r))
+    return assert_(and_([transitive(s), irreflexive(s), implies(r, s)]))
+
+
+def peak(r: Relation, s: Relation) -> Relation =
+    """
+    peak :: Ix a => Relation a a -> Relation a a -> Relation a a
+    -- what can be reached from the same value, by a step of r and one of s
+    """
+    mirror(r) `product` s
+
+
+def valley(r: Relation, s: Relation) -> Relation =
+    """
+    valley :: Ix a => Relation a a -> Relation a a -> Relation a a
+    -- what can reach the same value
+    """
+    r `product` mirror(s)
+
+
+def locally_confluent(r: Relation) -> Bit =
+    """
+    locally_confluent :: Ix a => Relation a a -> Bit
+    -- whether what one step can make different can always be made the same again
+    """
+    peak(r, r) `implies` valley(steps, steps) where:
+        steps = transitive_reflexive_closure(r)
+
+
+def confluent(r: Relation) -> Bit =
+    """
+    confluent :: Ix a => Relation a a -> Bit
+    -- the same, of any number of steps
+    """
+    peak(steps, steps) `implies` valley(steps, steps) where:
+        steps = transitive_reflexive_closure(r)
+
+
+def semiconfluent(r: Relation) -> Bit =
+    """
+    semiconfluent :: Ix a => Relation a a -> Bit
+    -- equivalent to confluent, but smaller
+    """
+    peak(r, steps) `implies` valley(steps, steps) where:
+        steps = transitive_reflexive_closure(r)
+
+
+def convergent(r: Relation) -> Bit =
+    """
+    convergent :: Ix a => Relation a a -> Bit
+    -- whether everything has exactly one normal form
+    """
+    terminating(r) & locally_confluent(r)
+
+
+@do
+async def assert_convergent(r: Relation) -> State[T.Any, Unit]:
+    """
+    assert_convergent :: (Ix a, MonadSAT s m) => Relation a a -> m ()
+    -- the same, with fewer clauses
+    """
+    s = await relation(bounds(r))
+    normal = await relation(bounds(r))
+    return assert_(and_([
+        transitive(s),
+        irreflexive(s),
+        implies(r, s),
+        all((x => is_nf(x, r) ==> at(normal, (x, x))), universe(r)),
+        and_([
+            (at(s, (x, y)) & at(normal, (y, y))) ==> at(normal, (x, y))
+            for x, y in indices(r)
+        ]),
+        nor(
+            at(normal, (x, y)) & at(normal, (x, z))
+            for x, y in indices(r)
+            for z in universe(r)
+            if y != z
+        ),
+    ]))
+
+
+def point_symmetric(r: Relation) -> Bit =
+    """
+    point_symmetric :: Ix a => Relation a a -> Bit
+    -- whether its table is the same when it's turned upside down
+    """
+    (
+        elems(r) === elems(r)[::-1]
+        if is_homogeneous(r)
+        else error("The domain must equal the codomain!")
+    )
+
+
+def relative_to(r: Relation, s: Relation) -> Relation =
+    """
+    relative_to :: Ix a => Relation a a -> Relation a a -> Relation a a
+    -- a step of r, with any number of s's before and after it
+    """
+    steps `product` r `product` steps where:
+        steps = transitive_reflexive_closure(s)
+
+
+def connected(r: Relation) -> Bit =
+    """
+    connected :: Ix a => Relation a a -> Bit
+    """
+    (
+        r
+        |> equivalence_closure
+        |> complete
+    )
+
+
+def is_nf(x: T.Any, r: Relation) -> Bit =
+    """
+    is_nf :: Ix a => a -> Relation a a -> Bit
+    -- whether x is a normal form, which can't be rewritten
+    """
+    nor([at(r, (x, y)) for y in codomain(r)])
+
+
+def nf_property(r: Relation) -> Bit =
+    """
+    nf_property :: Ix a => Relation a a -> Bit
+    -- whether what's equivalent to a normal form can be rewritten to it
+    """
+    and_([
+        (is_nf(y, r) & at(same, (x, y))) ==> at(steps, (x, y)) for x, y in indices(r)
+    ]) where:
+        steps = transitive_reflexive_closure(r)
+        same = equivalence_closure(r)
+
+
+def unique_nfs(r: Relation) -> Bit =
+    """
+    unique_nfs :: Ix a => Relation a a -> Bit
+    -- whether no two normal forms are equivalent
+    """
+    _unrelated_nfs(r, equivalence_closure(r))
+
+
+def unique_nfs_reduction(r: Relation) -> Bit =
+    """
+    unique_nfs_reduction :: Ix a => Relation a a -> Bit
+    -- whether nothing can be rewritten to two normal forms
+    """
+    _unrelated_nfs(r, peak(steps, steps)) where:
+        steps = transitive_reflexive_closure(r)
+
+
+def _unrelated_nfs(r: Relation, related: Relation) -> Bit =
+    and_([
+        (is_nf(x, r) & is_nf(y, r)) ==> not_(at(related, (x, y)))
+        for x, y in indices(r)
+        if x < y
+    ])
+
+
+__all__ = [
+    "terminating",
+    "assert_terminating",
+    "peak",
+    "valley",
+    "locally_confluent",
+    "confluent",
+    "semiconfluent",
+    "convergent",
+    "assert_convergent",
+    "point_symmetric",
+    "relative_to",
+    "connected",
+    "is_nf",
+    "nf_property",
+    "unique_nfs",
+    "unique_nfs_reduction",
+]

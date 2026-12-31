@@ -1,0 +1,128 @@
+"""
+Math.Combinat.Sign: plus and minus, which are a group.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Enum, Ord, Read
+from prelude.System.Random import \random
+
+
+@deriving(Ord, Read, Enum)
+union Sign:
+    """
+    data Sign = Plus | Minus
+    -- the Monoid of signs under multiplication
+    """
+    data Plus()
+    data Minus()
+
+    with:
+        def __mappend__(self, other: Sign) -> Sign = (
+            other if isPlus(self) else oppositeSign(other)
+        )
+
+        def __inverse__(self) -> Sign = self  # type: ignore
+
+        @staticmethod
+        def __mempty__() -> Sign = Plus()
+
+        @staticmethod
+        def __random__(g: T.Any) -> (T.Any; T.Any) =
+            (Plus() if positive else Minus(), rest) where:
+                positive, rest = random(bool, g)
+
+
+def isPlus(sign: Sign) -> bool =
+    """
+    isPlus :: Sign -> Bool
+    """
+    sign `isinstance` Plus
+
+
+def isMinus(sign: Sign) -> bool =
+    """
+    isMinus :: Sign -> Bool
+    """
+    sign `isinstance` Minus
+
+
+def oppositeSign(sign: Sign) -> Sign =
+    """
+    oppositeSign :: Sign -> Sign
+    """
+    Minus() if isPlus(sign) else Plus()
+
+
+def mulSign(x: Sign, y: Sign) -> Sign =
+    """
+    mulSign :: Sign -> Sign -> Sign
+    """
+    paritySign(isMinus(x) + isMinus(y))
+
+
+def productOfSigns(signs: Sign$[]) -> Sign =
+    """
+    productOfSigns :: [Sign] -> Sign
+    """
+    (
+        signs
+        |> map$(isMinus)
+        |> sum
+        |> paritySign
+    )
+
+
+def signValue(sign: Sign) -> int =
+    """
+    signValue :: Num a => Sign -> a
+    -- 1 or -1
+    """
+    1 if isPlus(sign) else -1
+
+
+def signed[A](sign: Sign, x: A) -> A =
+    """
+    signed :: Num a => Sign -> a -> a
+    -- a number, or its negative
+    """
+    x if isPlus(sign) else -T.cast(T.Any, x)
+
+
+def paritySign(n: int) -> Sign =
+    """
+    paritySign :: Integral a => a -> Sign
+    -- Plus for an even number
+    """
+    Minus() if n % 2 else Plus()
+
+
+def paritySignValue(n: int) -> int =
+    """
+    paritySignValue :: Integral a => a -> Integer
+    """
+    -1 if n % 2 else 1
+
+
+def negateIfOdd[A](n: int, x: A) -> A =
+    """
+    negateIfOdd :: (Integral a, Num b) => a -> b -> b
+    """
+    signed(paritySign(n), x)
+
+
+__all__ = [
+    "Sign",
+    "Plus",
+    "Minus",
+    "isPlus",
+    "isMinus",
+    "oppositeSign",
+    "mulSign",
+    "productOfSigns",
+    "signValue",
+    "signed",
+    "paritySign",
+    "paritySignValue",
+    "negateIfOdd",
+]

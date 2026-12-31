@@ -1,0 +1,65 @@
+"""
+Test.StateMachine.Types.Rank2: the references in commands and responses.
+
+Haskell's classes here are of types that are parameterized by what kind of references they have
+(Symbolic, while commands are being made, or Concrete, while they run). Any data
+type works here, without declaring anything: its References are found in its
+fields, and in the lists, tuples, sets, and mappings in those.
+"""
+
+import typing as T
+
+import prelude.base.classes as _C
+import prelude.base.foldable as _F
+from prelude.base.classes import _is_data
+from prelude.Test.StateMachine.Types.References import Reference
+
+
+case def references:
+    """The references in a value, in order."""
+    type(x: T.Any) -> T.List[Reference[T.Any]]
+    case(x `isinstance` Reference) = [x]
+    case(x `isinstance` T.Mapping) = [ref for y in x.values() for ref in references(y)]
+    case(x `isinstance` (tuple, list, set, frozenset)) = [
+        ref for y in x for ref in references(y)
+    ]
+    case(_) = []
+
+
+case def _refilled:
+    """The same value with other references, which are taken from an iterator."""
+    type(refs: T.Any, x: T.Any) -> T.Any
+    case(refs, x `isinstance` Reference) = next(refs)
+    case(_, x if not references(x)) = x
+    case(refs, x `isinstance` T.Mapping) =
+        type(x)({key: _refilled(refs, y) for key, y in x.items()})  # type: ignore
+    case(refs, x `_is_data`) = makedata(type(x), *(_refilled(refs, y) for y in x))
+    case(refs, x) = type(x)([_refilled(refs, y) for y in x])
+
+
+def \fmap(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    fmap :: Rank2.Functor f => (forall x. p x -> q x) -> f p -> f q
+    -- func gets what's in each Reference: a Symbolic or a Concrete
+    """
+    _refilled(map(.ref ..> func ..> Reference, references(x)), x)
+
+
+def foldMap(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    foldMap :: (Rank2.Foldable f, Monoid m) => (forall x. p x -> m) -> f p -> m
+    """
+    _F.foldMap(.ref ..> func, references(x))
+
+
+def traverse(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    traverse ::
+        (Rank2.Traversable t, Applicative f) => (forall a. p a -> f (q a)) -> t p -> f (t q)
+    """
+    _F.traverse(.ref ..> func, references(x)) |> _C.fmap$(
+        found => _refilled(map(Reference, found), x)
+    )
+
+
+__all__ = ["references", "fmap", "foldMap", "traverse"]

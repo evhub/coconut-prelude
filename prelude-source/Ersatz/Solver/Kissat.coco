@@ -1,0 +1,20 @@
+"""
+Ersatz.Solver.Kissat: the Kissat solver.
+"""
+
+from prelude.Ersatz.Solution import Solver
+from prelude.Ersatz.Solver.Common import printingSolver
+
+
+def kissatPath(path: str) -> Solver =
+    """
+    kissatPath :: MonadIO m => FilePath -> Solver SAT m
+    """
+    printingSolver(path)
+
+
+# kissat :: MonadIO m => Solver SAT m
+kissat: Solver = kissatPath("kissat")
+
+
+__all__ = ["kissat", "kissatPath"]

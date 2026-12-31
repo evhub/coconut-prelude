@@ -1,0 +1,154 @@
+"""
+Ersatz.Relation.Op: relations made from others.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Ersatz.Bit import and_, not_, or_
+from prelude.Ersatz.Relation.Data import (
+    at, bounds, buildFrom, codomain, identity, Relation, universe,
+)
+
+
+def mirror(r: Relation) -> Relation =
+    """
+    mirror :: (Ix a, Ix b) => Relation a b -> Relation b a
+    """
+    buildFrom((least[::-1], greatest[::-1]), pair => at(r, pair[::-1])) where:
+        least, greatest = bounds(r)
+
+
+def complement(r: Relation) -> Relation =
+    """
+    complement :: (Ix a, Ix b) => Relation a b -> Relation a b
+    """
+    Relation(r.getArray.__fmap__(not_))
+
+
+def difference(r: Relation, s: Relation) -> Relation =
+    """
+    difference :: (Ix a, Ix b) => Relation a b -> Relation a b -> Relation a b
+    """
+    r `intersection` complement(s)
+
+
+def _pairwise(op: (T.Any, T.Any) -> T.Any, r: Relation, s: Relation) -> Relation = (
+    buildFrom(bounds(r), pair => op(at(r, pair), at(s, pair)))
+    if bounds(r) == bounds(s)
+    else error("Relations don't have the same bounds!")
+)
+
+
+def union(r: Relation, s: Relation) -> Relation =
+    """
+    union :: (Ix a, Ix b) => Relation a b -> Relation a b -> Relation a b
+    """
+    _pairwise((|), r, s)
+
+
+def intersection(r: Relation, s: Relation) -> Relation =
+    """
+    intersection :: (Ix a, Ix b) => Relation a b -> Relation a b -> Relation a b
+    """
+    _pairwise((&), r, s)
+
+
+def product(r: Relation, s: Relation) -> Relation =
+    """
+    product :: (Ix a, Ix b, Ix c) => Relation a b -> Relation b c -> Relation a c
+    -- the pairs that something in the middle joins
+    """
+    (
+        buildFrom(((left, bottom), (right, top)), _through$(r, s, codomain(r)))
+        if between == (bounds(s)[0][0], bounds(s)[1][0])
+        else error("Codomain of first relation must equal domain of second relation!")
+    ) where:
+        (left, low), (right, high) = bounds(r)
+        between = (low, high)
+        bottom, top = bounds(s)[0][1], bounds(s)[1][1]
+
+
+def _through(
+    r: Relation,
+    s: Relation,
+    middle: T.List[T.Any],
+    pair: (T.Any; T.Any),
+) -> T.Any =
+    or_([and_([at(r, (x, y)), at(s, (y, z))]) for y in middle]) where:
+        x, z = pair
+
+
+case def power:
+    """
+    power :: Ix a => Int -> Relation a a -> Relation a a
+    """
+    type(n: int, r: Relation) -> Relation
+    case(0, r) = identity(bounds(r))
+    case(1, r) = r
+    case(n, r) = (square `product` r if n % 2 else square) where:
+        half = power(n // 2, r)
+        square = half `product` half
+
+
+def reflexive_closure(r: Relation) -> Relation =
+    """
+    reflexive_closure :: Ix a => Relation a a -> Relation a a
+    """
+    r `union` identity(bounds(r))
+
+
+def symmetric_closure(r: Relation) -> Relation =
+    """
+    symmetric_closure :: Ix a => Relation a a -> Relation a a
+    """
+    r `union` mirror(r)
+
+
+def transitive_closure(r: Relation) -> Relation =
+    """
+    transitive_closure :: Ix a => Relation a a -> Relation a a
+    -- by Warshall's algorithm: the paths through the first value, then the first two, …
+    """
+    reduce(_past, universe(r), r)
+
+
+def _past(r: Relation, middle: T.Any) -> Relation =
+    buildFrom(
+        bounds(r),
+        pair => at(r, pair) | (at(r, (pair[0], middle)) & at(r, (middle, pair[1]))),
+    )
+
+
+def transitive_reflexive_closure(r: Relation) -> Relation =
+    """
+    transitive_reflexive_closure :: Ix a => Relation a a -> Relation a a
+    """
+    transitive_closure(r) `union` identity(bounds(r))
+
+
+def equivalence_closure(r: Relation) -> Relation =
+    """
+    equivalence_closure :: Ix a => Relation a a -> Relation a a
+    """
+    (
+        r
+        |> symmetric_closure
+        |> transitive_reflexive_closure
+    )
+
+
+__all__ = [
+    "mirror",
+    "union",
+    "complement",
+    "difference",
+    "product",
+    "power",
+    "intersection",
+    "reflexive_closure",
+    "symmetric_closure",
+    "transitive_closure",
+    "transitive_reflexive_closure",
+    "equivalence_closure",
+]

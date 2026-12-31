@@ -1,0 +1,16 @@
+"""
+Ersatz.Relation: finite relations that a solver finds, with everything from
+Ersatz.Relation.Data, Op, Prop, and ARS.
+"""
+
+import prelude.Ersatz.Relation.ARS as _ARS
+import prelude.Ersatz.Relation.Data as _Data
+import prelude.Ersatz.Relation.Op as _Op
+import prelude.Ersatz.Relation.Prop as _Prop
+from prelude.Ersatz.Relation.ARS import *  # NOQA (re-exported)
+from prelude.Ersatz.Relation.Data import *  # NOQA (re-exported)
+from prelude.Ersatz.Relation.Op import *  # NOQA (re-exported)
+from prelude.Ersatz.Relation.Prop import *  # NOQA (re-exported)
+
+
+__all__ = [*_Data.__all__, *_Op.__all__, *_Prop.__all__, *_ARS.__all__]

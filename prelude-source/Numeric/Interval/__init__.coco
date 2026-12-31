@@ -1,0 +1,158 @@
+"""
+Numeric.Interval (the intervals package): arithmetic with intervals, which
+finds everything that a calculation can give when its inputs aren't known
+exactly.
+
+    from prelude.Numeric.Interval import through, operator +/-, operator <!
+    length = 10 +/- 0.5
+    length * (3 `through` 4)        # 28.5 ... 42.0
+    1 / (0 `through` 4)             # 0.25 ... inf
+    (1 `through` 2) <! (3 `through` 4)    # True
+
+through is Haskell's ... operator (which is something else in Python), and
+its interval is Empty if its first number is greater than its second. exp, sin, and the
+other functions of Floating work on intervals, and so do ints and Fractions, for exact
+results; with floats, ends aren't rounded outwards, as in Haskell.
+
+An interval that's used twice counts as two unknown numbers: x - x isn't 0. In
+Numeric.Interval.NonEmpty no interval is empty.
+"""
+
+import typing as T
+
+import prelude.Numeric.Interval.Internal as _Internal
+from prelude.base.deriving import deriving, Ord
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Numeric.Interval.Internal import *  # NOQA (re-exported)
+from prelude.Numeric.Interval.Internal import (
+    Enclosure,
+    inf,
+    inf_,
+    null,
+    sup,
+    operator /=!,
+)
+
+
+operator +/-
+
+
+@deriving(Ord)
+union Interval[A]:
+    """
+    data Interval a = I a a | Empty
+    -- the numbers between two others, which are also in it. <> is hull
+    """
+    data I(low: A, high: A) from Enclosure
+    data Empty() from Enclosure
+
+    with:
+        def _ends(self) -> (T.Any; T.Any)? = tuple(T.cast(T.Any, self)) or None  # type: ignore
+
+        def _between(
+            self,
+            low: T.Any,
+            high: T.Any,
+        ) -> Interval[T.Any] = low `through` high
+
+        def _nothing(self, exc: Exception) -> Interval[T.Any] = empty
+        def _nearest(self, x: T.Any) -> Interval[T.Any] = empty
+
+        def __mappend__(self, other: Interval[A]) -> Interval[A] = _Internal.hull(
+            self, other
+        )
+
+        @staticmethod
+        def __mempty__() -> Interval[T.Any] = empty
+
+        case def __showsPrec__:
+            type(self, d: int) -> str -> str
+            case(Empty(), _) = showString("Empty")
+            case(I(low, high), d) = showParen(
+                d > 3, showsPrec(3, low) <.. showString(" ... ") <.. showsPrec(3, high)
+            )
+
+
+# empty :: Interval a
+empty: Interval[T.Any] = Empty()
+
+
+def through[A](low: A, high: A) -> Interval[A] =
+    """
+    (...) :: Ord a => a -> a -> Interval a
+    """
+    I(low, high) if T.cast(T.Any, low) <= high else empty
+
+
+def interval[A](low: A, high: A) -> Maybe[Interval[A]] =
+    """
+    interval :: Ord a => a -> a -> Maybe (Interval a)
+    """
+    Just(I(low, high)) if T.cast(T.Any, low) <= high else nothing
+
+
+def plusMinus(x: T.Any, y: T.Any) -> Interval[T.Any] =
+    """
+    (+/-) :: (Num a, Ord a) => a -> a -> Interval a
+    -- the numbers at most y away from x
+    """
+    (x - y) `through` (x + y)
+
+
+(+/-) = plusMinus
+
+# whole :: Fractional a => Interval a
+whole: Interval[float] = I(-inf_, inf_)
+
+
+def singleton[A](x: A) -> Interval[A] =
+    """
+    singleton :: a -> Interval a
+    """
+    I(x, x)
+
+
+def symmetric(x: T.Any) -> Interval[T.Any] =
+    """
+    symmetric :: (Num a, Ord a) => a -> Interval a
+    -- from -x to x, or from x to -x
+    """
+    I(-abs(x), abs(x))
+
+
+def intersection[A](x: Interval[A], y: Interval[A]) -> Interval[A] =
+    """
+    intersection :: Ord a => Interval a -> Interval a -> Interval a
+    """
+    (
+        empty
+        if null(x) or null(y) or x /=! y
+        else I(max(inf(x), inf(y)), min(sup(x), sup(y)))
+    )
+
+
+def deflate(n: T.Any, x: Interval[T.Any]) -> Interval[T.Any] =
+    """
+    deflate :: (Num a, Ord a) => a -> Interval a -> Interval a
+    -- with n taken away at both ends
+    """
+    empty if null(x) else (inf(x) + n) `through` (sup(x) - n)
+
+
+__all__ = [
+    *_Internal.__all__,
+    (+/-).__name__,
+    "Interval",
+    "I",
+    "Empty",
+    "empty",
+    "through",
+    "interval",
+    "plusMinus",
+    "whole",
+    "singleton",
+    "symmetric",
+    "intersection",
+    "deflate",
+]

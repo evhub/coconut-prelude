@@ -1,0 +1,566 @@
+"""
+Colonnade.Encode: what Colonnade's tables are made of, and functions that turn
+rows and headers into whatever a kind of output needs, such as HTML.
+
+A row is made by rowMonoidal or rowMonadic from a Colonnade and a value, and a header by
+headerMonoidal or headerMonadic, or for a Cornice, by headersMonoidal from what annotate gives.
+"""
+
+import typing as T
+
+from prelude.base.foldable import foldMap, mapM, mapM_, toList
+from prelude.base.types import error, Just, Maybe, nothing
+from prelude.Control.Monad import foldM
+
+
+# Headers:
+
+
+data Headed[C](getHeaded: C):
+    """
+    newtype Headed a = Headed {getHeaded :: a}
+    -- a column's header
+    """
+    def __fmap__[D](self, func: C -> D) -> Headed[D] = Headed(func(self.getHeaded))
+    @staticmethod
+    def __pure__[D](x: D) -> Headed[D] = Headed(x)
+    def __ap__(self, other: T.Any) -> Headed[T.Any] = Headed(self.getHeaded(other.getHeaded))  # type: ignore
+    def __toList__(self) -> C[] = (self.getHeaded,)
+
+
+data Headless():
+    """
+    data Headless a = Headless
+    -- instead of a header, in a table that has none
+    """
+    def __fmap__(self, func: T.Any -> T.Any) -> Headless = self
+    def __contramap__(self, func: T.Any -> T.Any) -> Headless = self
+    @staticmethod
+    def __pure__(x: T.Any) -> Headless = Headless()
+    def __ap__(self, other: Headless) -> Headless = self
+    def __toList__(self) -> T.Any[] = ()
+
+
+data Sized[C](sizedSize: T.Any, sizedContent: Headed[C] | Headless):
+    """
+    data Sized sz f a = Sized {sizedSize :: sz, sizedContent :: f a}
+    -- a header, and how wide its column is
+    """
+
+    def __fmap__[D](self, func: C -> D) -> Sized[D] =
+        Sized(self.sizedSize, self.sizedContent.__fmap__(func))
+
+    def __toList__(self) -> C[] = self.sizedContent.__toList__()
+
+
+type Header[C] = Headed[C] | Headless | Sized[C]
+
+
+case def _size_of:
+    type(head: Header[T.Any]) -> Maybe[int]
+    case(Sized(size, _)) = size
+    case(_) = nothing
+
+
+# Columns:
+
+
+data OneColonnade[A, C](oneColonnadeHead: Header[C], oneColonnadeEncode: A -> C):
+    """
+    data OneColonnade h a c = OneColonnade {oneColonnadeHead :: h c, oneColonnadeEncode :: a -> c}
+    """
+
+    def __dimap__[B, D](self, f: B -> A, g: C -> D) -> OneColonnade[B, D] =
+        OneColonnade(
+            self.oneColonnadeHead.__fmap__(g), f ..> self.oneColonnadeEncode ..> g
+        )
+
+
+data Colonnade[A, C](getColonnade: T.Tuple[OneColonnade[A, C], ...]):
+    """
+    newtype Colonnade h a c = Colonnade {getColonnade :: Vector (OneColonnade h a c)}
+    -- the columns of a table whose rows are made from an a, and whose cells hold a c. It's a
+    -- Monoid that puts columns next to each other, a Functor, and a Profunctor
+    """
+
+    def __mappend__(self, other: Colonnade[A, C]) -> Colonnade[A, C] =
+        Colonnade((*self.getColonnade, *other.getColonnade))
+
+    @staticmethod
+    def __mempty__() -> Colonnade[T.Any, T.Any] = Colonnade(())
+
+    def __fmap__[D](self, func: C -> D) -> Colonnade[A, D] = self.__dimap__(ident, func)
+
+    def __dimap__[B, D](self, f: B -> A, g: C -> D) -> Colonnade[B, D] =
+        Colonnade(tuple(column.__dimap__(f, g) for column in self.getColonnade))
+
+
+def _cells(colonnade: Colonnade[T.Any, T.Any], x: T.Any) -> T.List[T.Any] =
+    [column.oneColonnadeEncode(x) for column in colonnade.getColonnade]
+
+
+def _headers(colonnade: Colonnade[T.Any, T.Any]) -> T.List[T.Any] =
+    [
+        h
+        for column in colonnade.getColonnade
+        for h in column.oneColonnadeHead.__toList__()
+    ]
+
+
+# Rows:
+
+
+def row[A, C, D](func: C -> D, colonnade: Colonnade[A, C], x: A) -> T.List[D] =
+    """
+    row :: (c1 -> c2) -> Colonnade f a c1 -> a -> Vector c2
+    """
+    list(map(func, _cells(colonnade, x)))
+
+
+def rowMonadic(
+    colonnade: Colonnade[T.Any, T.Any],
+    func: T.Any -> T.Any,
+    x: T.Any,
+) -> T.Any =
+    """
+    rowMonadic :: (Monad m, Monoid b) => Colonnade f a c -> (c -> m b) -> a -> m b
+    """
+    mapM(func, _cells(colonnade, x)).__fmap__(foldMap$(ident))
+
+
+def rowMonadic_(
+    colonnade: Colonnade[T.Any, T.Any],
+    func: T.Any -> T.Any,
+    x: T.Any,
+) -> T.Any =
+    """
+    rowMonadic_ :: Monad m => Colonnade f a c -> (c -> m b) -> a -> m ()
+    """
+    mapM_(func, _cells(colonnade, x))
+
+
+def rowMonadicWith(
+    start: T.Any,
+    combine: (T.Any, T.Any) -> T.Any,
+    colonnade: Colonnade[T.Any, T.Any],
+    func: T.Any -> T.Any,
+    x: T.Any,
+) -> T.Any =
+    """
+    rowMonadicWith ::
+        Monad m => b -> (b -> b -> b) -> Colonnade f a c -> (c -> m b) -> a -> m b
+    """
+    foldM(
+        (total, cell) => func(cell).__fmap__(combine$(total)),
+        start,
+        _cells(colonnade, x),
+    )
+
+
+def rowMonoidal(
+    colonnade: Colonnade[T.Any, T.Any],
+    func: T.Any -> T.Any,
+    x: T.Any,
+) -> T.Any =
+    """
+    rowMonoidal :: Monoid m => Colonnade h a c -> (c -> m) -> a -> m
+    """
+    foldMap(func, _cells(colonnade, x))
+
+
+def rowMonoidalHeader(
+    colonnade: Colonnade[T.Any, T.Any],
+    func: (T.Any, T.Any) -> T.Any,
+    x: T.Any,
+) -> T.Any =
+    """
+    rowMonoidalHeader :: Monoid m => Colonnade h a c -> (h c -> c -> m) -> a -> m
+    -- also with each cell's header
+    """
+    foldMap(
+        column => func(column.oneColonnadeHead, column.oneColonnadeEncode(x)),
+        colonnade.getColonnade,
+    )
+
+
+# Headers:
+
+
+def header[A, C, D](func: C -> D, colonnade: Colonnade[A, C]) -> T.List[D] =
+    """
+    header :: (c1 -> c2) -> Colonnade Headed a c1 -> Vector c2
+    """
+    (
+        colonnade
+        |> _headers
+        |> map$(func)
+        |> list
+    )
+
+
+def headerMonadic(colonnade: Colonnade[T.Any, T.Any], func: T.Any -> T.Any) -> T.Any =
+    """
+    headerMonadic :: (Monad m, Monoid b) => Colonnade Headed a c -> (c -> m b) -> m b
+    -- (this is headerMonadicGeneral too, which works for Headless columns: their header is mempty)
+    """
+    mapM(func, _headers(colonnade)).__fmap__(foldMap$(ident))
+
+
+headerMonadicGeneral = headerMonadic
+
+
+def headerMonadic_(colonnade: Colonnade[T.Any, T.Any], func: T.Any -> T.Any) -> T.Any =
+    """
+    headerMonadic_ :: Monad m => Colonnade Headed a c -> (c -> m b) -> m ()
+    """
+    mapM_(func, _headers(colonnade))
+
+
+headerMonadicGeneral_ = headerMonadic_
+
+
+def headerMonoidalGeneral(
+    colonnade: Colonnade[T.Any, T.Any],
+    func: T.Any -> T.Any,
+) -> T.Any =
+    """
+    headerMonoidalGeneral :: (Monoid m, Foldable h) => Colonnade h a c -> (c -> m) -> m
+    """
+    foldMap(func, _headers(colonnade))
+
+
+def headerMonoidalFull(
+    colonnade: Colonnade[T.Any, T.Any],
+    func: T.Any -> T.Any,
+) -> T.Any =
+    """
+    headerMonoidalFull :: Monoid m => Colonnade h a c -> (h c -> m) -> m
+    -- from the whole headers: a Headed, Headless, or Sized
+    """
+    foldMap(.oneColonnadeHead ..> func, colonnade.getColonnade)
+
+
+def bothMonadic_(
+    colonnade: Colonnade[T.Any, T.Any],
+    func: (T.Any, T.Any) -> T.Any,
+    x: T.Any,
+) -> T.Any =
+    """
+    bothMonadic_ :: Monad m => Colonnade Headed a c -> (c -> c -> m b) -> a -> m ()
+    -- from each header and its cell
+    """
+    mapM_(
+        (def ((over, cell)) => func(over, cell)),
+        zip(_headers(colonnade), _cells(colonnade, x)),
+    )
+
+
+def sizeColumns[A, C](
+    toSize: C -> int,
+    xs: A$[],
+    colonnade: Colonnade[A, C],
+) -> Colonnade[A, C] =
+    """
+    sizeColumns ::
+        (Foldable f, Foldable h) =>
+            (c -> Int) -> f a -> Colonnade h a c -> Colonnade (Sized (Maybe Int) h) a c
+    -- with headers that know the size of the greatest cell of their column (or of the header)
+    """
+    rows = [row(toSize, colonnade, x) for x in xs]
+    sizes = [
+        max(0, *map(toSize, column.oneColonnadeHead.__toList__()), *map(.[i], rows))
+        for i, column in enumerate(colonnade.getColonnade)
+    ]
+    Colonnade(tuple(
+        column._replace(
+            oneColonnadeHead=Sized(Just(size), T.cast(T.Any, column.oneColonnadeHead))
+        )
+        for column, size in zip(colonnade.getColonnade, sizes)
+    ))
+
+
+# Headers over several columns:
+
+
+data OneCornice[C](oneCorniceHead: C, oneCorniceBody: T.Any):
+    """
+    data OneCornice k p a c = OneCornice {oneCorniceHead :: c, oneCorniceBody :: k p a c}
+    -- a header over a Cornice, or over an AnnotatedCornice
+    """
+
+
+union Cornice[A, C]:
+    """
+    data Cornice h p a c where
+        CorniceBase :: Colonnade h a c -> Cornice h Base a c
+        CorniceCap :: Vector (OneCornice (Cornice h) p a c) -> Cornice h (Cap p) a c
+    -- columns with headers over groups of them. Each column has the same number of headers,
+    -- which its type says in Haskell, and which is checked here when two are put together
+    """
+    data CorniceBase(getCorniceBase: Colonnade[A, C])
+    data CorniceCap(getCorniceCap: T.Tuple[OneCornice[C], ...])
+
+    with:
+        case def __mappend__:
+            type(self, other: Cornice[A, C]) -> Cornice[A, C]
+            case(CorniceBase(Colonnade(())), other) = other
+            case(CorniceCap(()), other) = other
+            case(x, CorniceBase(Colonnade(()))) = x
+            case(x, CorniceCap(())) = x
+            case(x, y) = _joined(x, y) if _depth(x) == _depth(y) else error(
+                "Cornice: the columns have different numbers of headers"
+            )
+
+        @staticmethod
+        def __mempty__() -> Cornice[T.Any, T.Any] = CorniceCap(())
+
+        def __fmap__[D](self, func: C -> D) -> Cornice[A, D] = self.__dimap__(
+            ident, func
+        )
+
+        def __dimap__[B, D](self, f: B -> A, g: C -> D) -> Cornice[B, D] = match self:
+            case CorniceBase(colonnade) = CorniceBase(colonnade.__dimap__(f, g))
+            case CorniceCap(parts) = CorniceCap(tuple(
+                OneCornice(g(part.oneCorniceHead), part.oneCorniceBody.__dimap__(f, g))
+                for part in parts
+            ))
+
+
+case def _joined:
+    type(x: Cornice[T.Any, T.Any], y: Cornice[T.Any, T.Any]) -> Cornice[T.Any, T.Any]
+    case(CorniceBase(x), CorniceBase(y)) = CorniceBase(x.__mappend__(y))
+    case(CorniceCap(xs), CorniceCap(ys)) = CorniceCap((*xs, *ys))
+    case(x, _) = x
+
+
+def _depth(cornice: Cornice[T.Any, T.Any]) -> int = match cornice:
+    case CorniceBase(_) = 0
+    case CorniceCap(()) = 1
+    case CorniceCap((part,) + _) = 1 + _depth(part.oneCorniceBody)
+
+
+union AnnotatedCornice[A, C]:
+    """
+    data AnnotatedCornice sz h p a c where
+        AnnotatedCorniceBase :: sz -> Colonnade (Sized sz h) a c -> AnnotatedCornice sz h Base a c
+        AnnotatedCorniceCap ::
+            sz -> Vector (OneCornice (AnnotatedCornice sz h) p a c)
+                -> AnnotatedCornice sz h (Cap p) a c
+    -- a Cornice that knows the size of each of its parts
+    """
+    data AnnotatedCorniceBase(annotatedSize: T.Any, columns: Colonnade[A, C])
+    data AnnotatedCorniceCap(annotatedSize: T.Any, parts: T.Tuple[OneCornice[C], ...])
+
+
+def size(cornice: AnnotatedCornice[T.Any, T.Any]) -> T.Any =
+    """
+    size :: AnnotatedCornice sz h p a c -> sz
+    """
+    cornice.annotatedSize
+
+
+case def discard[A, C]:
+    """
+    discard :: Cornice h p a c -> Colonnade h a c
+    -- without the headers over others
+    """
+    type(cornice: Cornice[A, C]) -> Colonnade[A, C]
+    case(CorniceBase(colonnade)) = colonnade
+    case(CorniceCap(parts)) = Colonnade(tuple(
+        column for part in parts for column in discard(part.oneCorniceBody).getColonnade
+    ))
+
+
+case def endow[A, C]:
+    """
+    endow :: (c -> c -> c) -> Cornice Headed p a c -> Colonnade Headed a c
+    -- with the headers over a column put into its own
+    """
+    type(func: (C, C) -> C, cornice: Cornice[A, C]) -> Colonnade[A, C]
+    case(_, CorniceBase(colonnade)) = colonnade
+    case(func, CorniceCap(parts)) = Colonnade(tuple(
+        column
+        for part in parts
+        for column in endow(
+            func, _headed_by(func$(part.oneCorniceHead), part.oneCorniceBody)
+        ).getColonnade
+    ))
+
+
+case def _headed_by:
+    """A Cornice whose highest headers are changed."""
+    type(func: T.Any -> T.Any, cornice: Cornice[T.Any, T.Any]) -> Cornice[T.Any, T.Any]
+    case(func, CorniceBase(Colonnade(columns))) = CorniceBase(Colonnade(tuple(
+        column._replace(oneColonnadeHead=column.oneColonnadeHead.__fmap__(func))
+        for column in columns
+    )))
+    case(func, CorniceCap(parts)) = CorniceCap(tuple(
+        part._replace(oneCorniceHead=func(part.oneCorniceHead)) for part in parts
+    ))
+
+
+case def uncapAnnotated[A, C]:
+    """
+    uncapAnnotated :: AnnotatedCornice sz h p a c -> Colonnade (Sized sz h) a c
+    """
+    type(cornice: AnnotatedCornice[A, C]) -> Colonnade[A, C]
+    case(AnnotatedCorniceBase(_, colonnade)) = colonnade
+    case(AnnotatedCorniceCap(_, parts)) = Colonnade(tuple(
+        column
+        for part in parts
+        for column in uncapAnnotated(part.oneCorniceBody).getColonnade
+    ))
+
+
+case def _annotated:
+    """A Cornice with sizes, from those of its columns and a function that puts sizes together."""
+    type(
+        sized: Colonnade[T.Any, T.Any] -> Colonnade[T.Any, T.Any],
+        total: T.List[int] -> int,
+        cornice: Cornice[T.Any, T.Any],
+    ) -> AnnotatedCornice[T.Any, T.Any]
+    case(sized, total, CorniceBase(colonnade)) =
+        found = sized(colonnade)
+        AnnotatedCorniceBase(
+            _total(
+                total,
+                [_size_of(column.oneColonnadeHead) for column in found.getColonnade],
+            ),
+            found,
+        )
+    case(sized, total, CorniceCap(parts)) =
+        found = [
+            part._replace(oneCorniceBody=_annotated(sized, total, part.oneCorniceBody))
+            for part in parts
+        ]
+        AnnotatedCorniceCap(
+            _total(total, [part.oneCorniceBody.annotatedSize for part in found]),
+            tuple(found),
+        )
+
+
+def _total(total: T.List[int] -> int, sizes: T.List[Maybe[int]]) -> Maybe[int] =
+    Just(total(found)) if found else nothing where:
+        found = [n for size_ in sizes for n in toList(size_)]
+
+
+def annotate[A, C](cornice: Cornice[A, C]) -> AnnotatedCornice[A, C] =
+    """
+    annotate :: Cornice Headed p a c -> AnnotatedCornice (Maybe Int) Headed p a c
+    -- whose sizes are how many columns are below each header, such as for HTML's colspan
+    """
+    _annotated(_each_one_wide, sum, cornice)
+
+
+def _each_one_wide(colonnade: Colonnade[T.Any, T.Any]) -> Colonnade[T.Any, T.Any] =
+    Colonnade(tuple(
+        column._replace(
+            oneColonnadeHead=Sized(Just(1), T.cast(T.Any, column.oneColonnadeHead))
+        )
+        for column in colonnade.getColonnade
+    ))
+
+
+def annotateFinely[A, C](
+    step: (int, int) -> int,
+    finish: int -> int,
+    toSize: C -> int,
+    xs: A$[],
+    cornice: Cornice[A, C],
+) -> AnnotatedCornice[A, C] =
+    """
+    annotateFinely ::
+        Foldable f =>
+            (Int -> Int -> Int) -> (Int -> Int) -> (c -> Int) -> f a -> Cornice Headed p a c
+                -> AnnotatedCornice (Maybe Int) Headed p a c
+    -- whose sizes are those of the columns' greatest cells, and for headers over others,
+    -- finish of those below them put together with step
+    """
+    _annotated(sizeColumns$(toSize, list(xs)), reduce$(step) ..> finish, cornice)
+
+
+case def _levels:
+    """The rows of headers of a Cornice, from the top: the size and content of each."""
+    type(cornice: AnnotatedCornice[T.Any, T.Any]) -> T.List[T.List[(T.Any; T.Any)]]
+    case(AnnotatedCorniceBase(_, colonnade)) =
+        found = [
+            (_size_of(column.oneColonnadeHead), content)
+            for column in colonnade.getColonnade
+            for content in column.oneColonnadeHead.__toList__()
+        ]
+        [found] if found else []
+    case(AnnotatedCorniceCap(_, parts)) = [
+        [(part.oneCorniceBody.annotatedSize, part.oneCorniceHead) for part in parts],
+        *(
+            [x for level in levels for x in level]
+            for levels in zip_longest(
+                *(_levels(part.oneCorniceBody) for part in parts), fillvalue=[]
+            )
+        ),
+    ]
+
+
+def headersMonoidal(
+    wrapRow: (T.Any[]; (T.Any, T.Any) -> T.Any)?,
+    fromContents: (((T.Any, T.Any) -> T.Any); (T.Any -> T.Any))$[],
+    cornice: AnnotatedCornice[T.Any, T.Any],
+) -> T.Any =
+    """
+    headersMonoidal ::
+        (Monoid m, Headedness h) =>
+            Maybe (Fascia p r, r -> m -> m) -> [(sz -> c -> m, m -> m)] -> AnnotatedCornice sz h p a c
+                -> m
+    -- the rows of headers, from the top. Each is what the functions make: what the first of a pair
+    -- makes of each size and content, in what the second puts around the whole row. If there's a
+    -- wrapRow, its function is called with something for each row (a list of them is the Fascia)
+    """
+    functions = list(fromContents)
+    rows = [
+        foldMap(
+            (def ((from_content, wrap)) => wrap(
+                foldMap((def ((size_, content)) => from_content(size_, content)), level)
+            )),
+            functions,
+        )
+        for level in _levels(cornice)
+    ]
+    foldMap(ident, rows if wrapRow is None else map(wrapRow[1], wrapRow[0], rows))
+
+
+__all__ = [
+    "Headed",
+    "Headless",
+    "Sized",
+    "Header",
+    "OneColonnade",
+    "Colonnade",
+    "row",
+    "rowMonadic",
+    "rowMonadic_",
+    "rowMonadicWith",
+    "rowMonoidal",
+    "rowMonoidalHeader",
+    "header",
+    "headerMonadic",
+    "headerMonadic_",
+    "headerMonadicGeneral",
+    "headerMonadicGeneral_",
+    "headerMonoidalGeneral",
+    "headerMonoidalFull",
+    "bothMonadic_",
+    "sizeColumns",
+    "OneCornice",
+    "Cornice",
+    "CorniceBase",
+    "CorniceCap",
+    "AnnotatedCornice",
+    "AnnotatedCorniceBase",
+    "AnnotatedCorniceCap",
+    "size",
+    "annotate",
+    "annotateFinely",
+    "endow",
+    "discard",
+    "headersMonoidal",
+    "uncapAnnotated",
+]

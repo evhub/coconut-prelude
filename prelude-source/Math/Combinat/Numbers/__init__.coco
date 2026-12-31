@@ -1,0 +1,9 @@
+"""
+Math.Combinat.Numbers: numbers that count things, and (in Series) power
+series. Its functions of prime numbers and square roots are in Math.NumberTheory.
+"""
+
+import prelude.Math.Combinat.Numbers.Sequences as _Sequences
+from prelude.Math.Combinat.Numbers.Sequences import *  # NOQA (re-exported)
+
+__all__ = [*_Sequences.__all__]

@@ -1,0 +1,126 @@
+"""
+Data.BEncode.Reader: a monad that gets values out of a BEncode.
+
+    @do
+    async def torrent() -> BReader[(str; int)]:
+        name = await dict_("name", bstring)
+        size = await dict_("size", bint)
+        return pure((name, size))
+
+    runBReader(torrent(), decoded)  # Right(("spam", 42))
+
+optional (from Control.Applicative) makes a Maybe of something that might not
+be there.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.foldable import mapM
+from prelude.base.show import show
+from prelude.base.types import Either, Left, Right
+from prelude.Control.Applicative import optional
+from prelude.Data.BEncode import BDict, BEncode, BInt, BList, BString
+
+
+data BReader[A](run: BEncode -> Either[str, A]) from Monadic[A]:
+    """
+    newtype BReader a = BReader (ExceptT String (Reader BEncode) a)
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> BReader[B] = BReader(_ => Right(x))
+
+    @staticmethod
+    def __fail__(message: str) -> BReader[T.Any] = BReader(_ => Left(message))
+
+    @staticmethod
+    def __empty__() -> BReader[T.Any] = BReader.__fail__("")
+
+    def __fmap__[B](self, func: A -> B) -> BReader[B] =
+        BReader(b => runBReader(self, b).__fmap__(func))
+
+    def __bind__[B](self, func: A -> BReader[B]) -> BReader[B] = BReader(
+        b => runBReader(self, b).__bind__(x => runBReader(func(x), b))
+    )
+
+    def __alt__[B](self, other: BReader[B]) -> BReader[A | B] =
+        BReader(_either_of$(self, other))
+
+
+def _either_of(x: BReader[T.Any], y: BReader[T.Any], b: BEncode) -> Either[str, T.Any] =
+    found if found `isinstance` Right else runBReader(y, b) where:
+        found = runBReader(x, b)
+
+
+def runBReader[A](m: BReader[A], b: BEncode) -> Either[str, A] =
+    """
+    runBReader :: BReader a -> BEncode -> Either String a
+    """
+    T.cast(T.Any, m `asTypeOf` _example).run(b)
+
+
+_example: BReader[T.Any] = BReader(_ => Left(""))
+
+
+def _bytestring(b: BEncode) -> Either[str, bytes] = (
+    Right(b.string)
+    if b `isinstance` BString
+    else Left(f"Expected BString, found: {show(b)}")
+)
+
+
+# bbytestring :: BReader ByteString
+bbytestring: BReader[bytes] = BReader(_bytestring)
+
+# bstring :: BReader String
+#: whose characters each stand for one byte
+bstring: BReader[str] = bbytestring.__fmap__(.decode("latin-1"))
+
+
+def _int(b: BEncode) -> Either[str, int] =
+    Right(b.number) if b `isinstance` BInt else Left(f"Expected BInt, found: {show(b)}")
+
+
+# bint :: BReader Integer
+bint: BReader[int] = BReader(_int)
+
+
+def list_[A](m: BReader[A]) -> BReader[T.List[A]] =
+    """
+    list :: BReader a -> BReader [a]
+    """
+    BReader(_elements$(m))
+
+
+def _elements(m: BReader[T.Any], b: BEncode) -> Either[str, T.List[T.Any]]:
+    match BList(xs) in b:
+        return T.cast(T.Any, mapM(runBReader$(m), list(xs))) `asTypeOf` Right([])
+    return Left(f"Not a list: {show(b)}")
+
+
+def dict_[A](name: str, m: BReader[A]) -> BReader[A] =
+    """
+    dict :: String -> BReader a -> BReader a
+    -- the value of a key
+    """
+    BReader(_entry$(name, m))
+
+
+case def _entry:
+    type(name: str, m: BReader[T.Any], b: BEncode) -> Either[str, T.Any]
+    case(name, m, BDict(entries) if name in entries) = runBReader(m, entries[name])
+    case(name, _, BDict(_)) = Left(f"Name not found in dictionary: {name}")
+    case(_, _, b) = Left(f"Not a dictionary: {show(b)}")
+
+
+__all__ = [
+    "BReader",
+    "runBReader",
+    "bint",
+    "bbytestring",
+    "bstring",
+    "optional",
+    "list_",
+    "dict_",
+]

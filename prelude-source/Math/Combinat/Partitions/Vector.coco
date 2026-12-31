@@ -1,0 +1,33 @@
+"""
+Math.Combinat.Partitions.Vector: ways to write a vector of natural numbers as
+a sum of others, in which the order doesn't matter.
+"""
+
+import typing as T
+
+
+type Vector = T.Tuple[int, ...]
+
+
+def vectorPartitions(vector: int$[]) -> T.List[T.List[Vector]] =
+    """
+    vectorPartitions :: IntVector -> [[IntVector]]
+    -- each one's vectors are in decreasing order, as the list of all of them is
+    """
+    _up_to(whole, whole) where:
+        whole = tuple(vector)
+
+
+# (Haskell's is Knuth's algorithm M, from section 7.2.1.5 of The Art of Computer Programming,
+#  which gives the same ones in the same order)
+def _up_to(limit: Vector, left: Vector) -> T.List[T.List[Vector]] =
+    """Those of what's left into vectors that aren't greater than a limit."""
+    [
+        [first, *rest]
+        for first in cartesian_product(*(range(n, -1, -1) for n in left))
+        if any(first) and first <= limit
+        for rest in _up_to(first, tuple(map((-), left, first)))
+    ] if any(left) else [[]]
+
+
+__all__ = ["vectorPartitions"]

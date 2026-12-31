@@ -1,0 +1,11 @@
+"""
+Math.Combinat.Trees: binary trees, and those with any number of children. (Math.Combinat's
+functions that make Graphviz files are Data.GraphViz's here.)
+"""
+
+import prelude.Math.Combinat.Trees.Binary as _Binary
+import prelude.Math.Combinat.Trees.Nary as _Nary
+from prelude.Math.Combinat.Trees.Binary import *  # NOQA (re-exported)
+from prelude.Math.Combinat.Trees.Nary import *  # NOQA (re-exported)
+
+__all__ = [*_Binary.__all__, *_Nary.__all__]

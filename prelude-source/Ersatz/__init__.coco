@@ -1,0 +1,66 @@
+"""
+Ersatz: solving puzzles and other problems by describing their solutions (the
+ersatz package).
+
+A problem makes variables with exists, says what has to be true of them with
+assert_, and returns them; solveWith then gives a SAT solver the problem, and
+decodes its solution:
+
+    from prelude import do, pure, unIO
+    from prelude.Control.Monad.State import State
+    from prelude.Ersatz import (
+        assert_, Bit4, bits, cdcl, exists, SAT, solveWith, operator ===, operator <?, operator <=?
+    )
+
+    @do
+    async def factors(n: int) -> State[SAT, (Bit4; Bit4)]:
+        x = await exists(Bit4)
+        y = await exists(Bit4)
+        await assert_(1 <? x)
+        await assert_(x <=? y)
+        await assert_(bits(x) * bits(y) === n)
+        return pure((x, y))
+
+    unIO(solveWith(cdcl, factors(143)))  # (Satisfied(), Just((11, 13)))
+
+cdcl is a solver of the prelude's own, and minisat, cryptominisat5, kissat, and
+others run programs, if they're installed. Problems with forall_ are for
+expansion or depqbf, and their state is a QSAT.
+
+What takes the type of its result in Haskell takes it as its first argument
+here: exists(Bit), forall_(type (Bit; Bit8)), encode(Bits, 5). In Ersatz.Relation
+are finite relations, in Ersatz.Counting limits on how many Bits are true, and in
+Ersatz.BitChar characters.
+"""
+
+import prelude.Ersatz.Bit as _Bit
+import prelude.Ersatz.Bits as _Bits
+import prelude.Ersatz.Codec as _Codec
+import prelude.Ersatz.Equatable as _Equatable
+import prelude.Ersatz.Orderable as _Orderable
+import prelude.Ersatz.Problem as _Problem
+import prelude.Ersatz.Solution as _Solution
+import prelude.Ersatz.Solver as _Solver
+import prelude.Ersatz.Variable as _Variable
+from prelude.Ersatz.Bit import *  # NOQA (re-exported)
+from prelude.Ersatz.Bits import *  # NOQA (re-exported)
+from prelude.Ersatz.Codec import *  # NOQA (re-exported)
+from prelude.Ersatz.Equatable import *  # NOQA (re-exported)
+from prelude.Ersatz.Orderable import *  # NOQA (re-exported)
+from prelude.Ersatz.Problem import *  # NOQA (re-exported)
+from prelude.Ersatz.Solution import *  # NOQA (re-exported)
+from prelude.Ersatz.Solver import *  # NOQA (re-exported)
+from prelude.Ersatz.Variable import *  # NOQA (re-exported)
+
+
+__all__ = [
+    *_Bit.__all__,
+    *_Bits.__all__,
+    *_Codec.__all__,
+    *_Equatable.__all__,
+    *_Orderable.__all__,
+    *_Problem.__all__,
+    *_Solution.__all__,
+    *_Solver.__all__,
+    *_Variable.__all__,
+]

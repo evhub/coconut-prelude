@@ -1,0 +1,165 @@
+"""
+Test.StateMachine.Utils: properties, generators, and shrinking.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Test.QuickCheck import (
+    collect, conjoin, disjoin, Gen, Property, \property, shrinkList, whenFail,
+)
+from prelude.Test.QuickCheck.Monadic import monitor, PropertyM
+
+
+def liftProperty(prop: T.Any) -> PropertyM[Unit] =
+    """
+    liftProperty :: Monad m => Property -> PropertyM m ()
+    -- another property that has to hold
+    """
+    monitor(rest => conjoin([prop, rest]))
+
+
+def whenFailM(action: IO[T.Any], prop: T.Any) -> PropertyM[Unit] =
+    """
+    whenFailM :: Monad m => IO () -> Property -> PropertyM m ()
+    """
+    liftProperty(whenFail(action, prop))
+
+
+def anyP[A](p: A -> T.Any, xs: A$[]) -> Property =
+    """
+    anyP :: (a -> Property) -> [a] -> Property
+    """
+    disjoin([p(x) for x in xs] or [False])
+
+
+def suchThatEither[A](gen: Gen[A], p: A -> bool) -> Gen[Either[T.List[A], A]] =
+    """
+    suchThatEither :: Gen a -> (a -> Bool) -> Gen (Either [a] a)
+    -- a value that passes a test, or if there's none in many tries, those that didn't
+    """
+    Gen((size, rng) => _tried(gen, p, rng, 0, max(size, 100), []))
+
+
+def _tried(
+    gen: T.Any,
+    p: T.Any,
+    rng: T.Any,
+    k: int,
+    n: int,
+    failed: T.List[T.Any],
+) -> T.Any =
+    Left(failed) if n == 0 else Right(x) if p(x) else _tried(
+        gen, p, rng, k + 1, n - 1, failed + [x]
+    ) where:
+        x = gen.run(2 * k + n, rng) if n else None
+
+
+def collects(xs: T.Any$[], prop: T.Any) -> Property =
+    """
+    collects :: Show a => [a] -> Property -> Property
+    """
+    reduce((so_far, x) => collect(x, so_far), xs, property(prop))
+
+
+def pickOneReturnRest[A](xs: T.List[A]) -> T.List[(A; T.List[A])] =
+    """
+    pickOneReturnRest :: [a] -> [(a, [a])]
+    """
+    [(x, xs[:i] + xs[i + 1 :]) for i, x in enumerate(xs)]
+
+
+def pickOneReturnRestL[A](xss: T.List[T.List[A]]) -> T.List[(A; T.List[T.List[A]])] =
+    """
+    pickOneReturnRestL :: [[a]] -> [(a, [[a]])]
+    """
+    [
+        (x, xss[:i] + [rest] + xss[i + 1 :])
+        for i, xs in enumerate(xss)
+        for x, rest in pickOneReturnRest(xs)
+    ]
+
+
+# Shrinking things that go on from each other:
+
+
+union ShouldShrink:
+    """
+    data ShouldShrink = MustShrink | DontShrink
+    """
+    data MustShrink()
+    data DontShrink()
+
+
+type _Step[S, A] = (ShouldShrink, S, A) -> (S; A)$[]
+
+
+case def inSequence:
+    """
+    (ShouldShrink -> s -> a -> [(s, a)]) -> ShouldShrink -> s -> [a] -> [(s, [a])]
+    -- a list whose elements each go on from a state that those before leave. Its first argument
+    -- gives what an element can become: with DontShrink, only itself if it's still possible, and
+    -- otherwise each way to shrink it. With MustShrink, exactly one of them is shrunk
+    """
+    type(
+        step: _Step[T.Any, T.Any],
+        how: ShouldShrink,
+        state: T.Any,
+        xs: T.List[T.Any],
+    ) -> T.Any$[]
+    case(step, DontShrink(), state, xs) = _kept(step, state, xs, [])
+    case(step, MustShrink(), state, xs) = (
+        found
+        for before, done, x, rest in unfold(_going_on$(step), (state, [], xs))
+        for after, smaller in step(MustShrink(), before, x)
+        for found in _kept(step, after, rest, done + [smaller])
+    )
+
+
+case def _kept:
+    """The rest of a list, as it is, if it's possible."""
+    type(
+        step: _Step[T.Any, T.Any],
+        state: T.Any,
+        xs: T.List[T.Any],
+        done: T.List[T.Any],
+    ) -> T.List[T.Any]
+    case(_, state, [], done) = [(state, done)]
+    case(step, state, [x] + rest, done) =
+        found = list(step(DontShrink(), state, x))
+        _kept(step, found[0][0], rest, done + [found[0][1]]) if found else []
+
+
+case def _going_on:
+    """An element, the state before it, and what's on both sides of it; and those of the next."""
+    type(step: _Step[T.Any, T.Any], so_far: T.Any) -> T.Any
+    case(_, None) = None
+    case(_, (_, _, [])) = None
+    case(step, (state, done, [x] + rest)) =
+        found = list(step(DontShrink(), state, x))
+        (
+            (state, done, x, rest),
+            (found[0][0], done + [found[0][1]], rest) if found else None,
+        )
+
+
+def withoutSome[A](xs: T.List[A]) -> T.List[A]$[] =
+    """The list without some of its elements, from the fewest that are left."""
+    shrinkList(const(()), xs)
+
+
+__all__ = [
+    "liftProperty",
+    "whenFailM",
+    "anyP",
+    "suchThatEither",
+    "collects",
+    "pickOneReturnRest",
+    "pickOneReturnRestL",
+    "ShouldShrink",
+    "MustShrink",
+    "DontShrink",
+    "inSequence",
+    "withoutSome",
+]

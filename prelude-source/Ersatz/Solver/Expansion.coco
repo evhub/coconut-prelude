@@ -1,0 +1,76 @@
+"""
+Ersatz.Solver.Expansion: a solver of the prelude's own for problems with
+forall_, which writes the problem out for each value of the universally quantified
+variables, and gives that to Ersatz.Solver.CDCL.
+
+That's twice as many clauses for each of those variables, so it's for problems with around
+ten of them at most; depqbf is a program that can do more.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.Ersatz.Problem import QSAT
+from prelude.Ersatz.Solution import Result, Satisfied, Solver, Unsatisfied
+from prelude.Ersatz.Solver.CDCL import solveClauses
+
+
+type _Values = T.Dict[int, bool]
+
+
+def _expand(q: QSAT) -> (T.Dict[T.Any, int]; T.List[T.List[int]]) =
+    """
+    The numbers of the variables in the new problem, by their old numbers and the values of
+    the universal variables before them, and the new problem's clauses.
+    """
+    (numbers, [
+        [
+            _numbered(literal, chosen, numbers)
+            for literal in clause
+            if abs(literal) not in chosen
+        ]
+        for chosen in choices
+        for clause in q.__qdimacsClauses__()
+        if not any(chosen.get(abs(literal)) == (literal > 0) for literal in clause)
+    ]) where:
+        universal = sorted(q.universals)
+        choices: T.List[_Values] = [
+            dict(zip(universal, values))
+            for values in cartesian_product((False, True), repeat=len(universal))
+        ]
+        copies = {
+            _copy(atom, chosen): None
+            for chosen in choices
+            for atom in range(1, q.qsatSat.lastAtom + 1)
+            if atom not in q.universals
+        }
+        numbers = {copy: n + 1 for n, copy in enumerate(copies)}
+
+
+def _copy(atom: int, chosen: _Values) -> T.Any =
+    """What a variable can depend on: the values of the universal variables before it."""
+    (atom, tuple(value for other, value in chosen.items() if other < atom))
+
+
+def _numbered(literal: int, chosen: _Values, numbers: T.Dict[T.Any, int]) -> int =
+    number if literal > 0 else -number where:
+        number = numbers[_copy(abs(literal), chosen)]
+
+
+def _solve(q: QSAT) -> (Result; T.Mapping[int, bool]):
+    numbers, clauses = _expand(q)
+    values = solveClauses(len(numbers), clauses)
+    if values is None:
+        return (Unsatisfied(), {})
+    # (the values of the variables that don't depend on any others are the solution)
+    return (
+        Satisfied(),
+        {atom: values[n] for (atom, before), n in numbers.items() if not before},
+    )
+
+
+#: expansion :: MonadIO m => Solver QSAT m
+expansion: Solver = Solver(QSAT(), problem => IO(() => _solve(problem.__qsat__())))
+
+
+__all__ = ["expansion"]

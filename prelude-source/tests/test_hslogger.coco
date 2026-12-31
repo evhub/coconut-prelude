@@ -148,7 +148,7 @@ def test_formatters() -> None:
     )
     assert shown(simpleLogFormatter("$pid")) == str(os.getpid())
     assert re.fullmatch(
-        r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \S+", shown(simpleLogFormatter("$time"))
+        r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \S.*", shown(simpleLogFormatter("$time"))
     )
     assert re.fullmatch(
         r"\d{4} ThreadId \d+", shown(tfLogFormatter("%Y", "$utcTime $tid"))

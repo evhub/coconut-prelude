@@ -1,0 +1,92 @@
+"""
+Tests for Data.BEncode and Data.BEncode.Reader.
+"""
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Left, nothing, Right
+from prelude.Data.BEncode import *  # NOQA (all of it is tested)
+from prelude.Data.BEncode.Reader import *  # NOQA (all of it is tested)
+
+
+_pairs = [
+    (b"i42e", BInt(42)),
+    (b"i0e", BInt(0)),
+    (b"i-42e", BInt(-42)),
+    (b"3:foo", BString(b"foo")),
+    (b"0:", BString(b"")),
+    ("5:caf\u00e9".encode(), BString("caf\u00e9".encode())),
+    (b"li1ei2ei3ee", BList([BInt(1), BInt(2), BInt(3)])),
+    (b"lli1eei1ee", BList([BList([BInt(1)]), BInt(1)])),
+    (b"le", BList([])),
+    (b"de", BDict({})),
+    (b"d3:baz3:moo3:foo3:bare", BDict({"foo": BString(b"bar"), "baz": BString(b"moo")})),
+    (
+        b"l5:helloi42eli-1ei0ei1ei2ei3e4:fouree",
+        BList([
+            BString(b"hello"),
+            BInt(42),
+            BList([*map(BInt, range(-1, 4)), BString(b"four")]),
+        ]),
+    ),
+]
+
+
+def test_pack() -> None:
+    assert [bPack(x) for _, x in _pairs] == [s for s, _ in _pairs]
+    assert bShow(BInt(3))("!") == "i3e!"
+
+
+def test_read() -> None:
+    assert [bRead(s) for s, _ in _pairs] == [Just(x) for _, x in _pairs]
+
+
+def test_bad_input() -> None:
+    bad = [b"", b"i42", b"5:abc", b"x", b"d3:foo1:a3:bar1:be", b"li1e", b"ie", b"d1:ae"]
+    assert [bRead(s) for s in bad] == [nothing] * len(bad)
+    # as in Haskell, whatever is after the value is ignored
+    assert bRead(b"i1ei2e") == Just(BInt(1))
+
+
+def test_binary_keys() -> None:
+    value = BDict({"\xff": BInt(1)})
+    assert bPack(value) == b"d1:\xffi1ee" and bRead(bPack(value)) == Just(value)
+
+
+_example = BDict(
+    {"baz": BInt(1), "foo": BString(b"bar"), "xs": BList([BInt(1), BInt(2)])}
+)
+
+
+@do
+async def reader() -> BReader[object]:
+    baz = await dict_("baz", bint)
+    foo = await dict_("foo", bstring)
+    missing = await optional(dict_("optionalKey", bint))
+    xs = await dict_("xs", list_(bint))
+    return pure((foo, baz, missing, xs))
+
+
+def test_reader() -> None:
+    assert runBReader(reader(), _example) == Right(("bar", 1, nothing, [1, 2]))
+    assert runBReader(list_(bint), BList([])) == Right([])
+    assert runBReader(bint.__alt__(bstring), BString(b"a")) == Right("a")
+    assert runBReader(bbytestring, BString(b"a")) == Right(b"a")
+
+
+def test_reader_errors() -> None:
+    assert [
+        runBReader(bint, BString(b"a")),
+        runBReader(bstring, BInt(1)),
+        runBReader(dict_("a", bint), _example),
+        runBReader(dict_("a", bint), BInt(1)),
+        runBReader(list_(bint), BInt(1)),
+        runBReader(list_(bint), BList([BInt(1), BList([])])),
+    ] == [
+        Left('Expected BInt, found: BString "a"'),
+        Left("Expected BString, found: BInt 1"),
+        Left("Name not found in dictionary: a"),
+        Left("Not a dictionary: BInt 1"),
+        Left("Not a list: BInt 1"),
+        Left("Expected BInt, found: BList []"),
+    ]

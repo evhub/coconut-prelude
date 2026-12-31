@@ -1,0 +1,248 @@
+"""Math.Combinat's power series, and its pictures: Numbers.Series and ASCII."""
+
+from fractions import Fraction
+from functools import reduce as fold
+from itertools import product
+from math import comb, factorial
+
+import pytest
+
+from prelude.base.types import Left, Right
+from prelude.Math.Combinat.ASCII import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.ASCII import operator |||, operator ===
+from prelude.Math.Combinat.Numbers.Series import *  # NOQA (all of it is tested)
+from prelude.Math.Combinat.Sign import Minus, Plus
+from prelude.tests.helpers import raised
+
+SIZE = 12
+
+
+def start(series) -> list = list(series$[:SIZE])
+
+
+def times(xs, ys) -> list =
+    """The first terms of a product, from its definition."""
+    [sum(xs[i] * ys[n - i] for i in range(n + 1)) for n in range(SIZE)]
+
+
+def polynomial(terms) -> list =
+    """The first terms of a sum of (coefficient, power)s."""
+    [sum(a for a, k in terms if k == n) for n in range(SIZE)]
+
+
+ONE = polynomial([(1, 0)])
+SOME = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8]
+OTHERS = [2, 7, 1, 8, 2, 8, 1, 8, 2, 8, 4, 5]
+
+
+def test_basics() -> None:
+    assert start(unitSeries()) == ONE and start(zeroSeries()) == [0] * SIZE
+    assert start(constSeries(5)) == [5] + [0] * 11
+    assert start(idSeries()) == polynomial([(1, 1)])
+    assert start(powerTerm(4)) == polynomial([(1, 4)])
+
+
+def test_arithmetic() -> None:
+    assert start(addSeries(SOME, [1, 1])) == [4, 2] + SOME[2:]
+    assert start(subSeries([1], SOME)) == [1 - SOME[0]] + [-x for x in SOME[1:]]
+    assert start(sumSeries([SOME, OTHERS, [1]])) == [
+        x + y + z for x, y, z in zip(SOME, OTHERS, ONE)
+    ]
+    assert start(negateSeries(SOME)) == [-x for x in SOME]
+    assert start(scaleSeries(3, SOME)) == [3 * x for x in SOME]
+    assert start(mulSeries(SOME, OTHERS)) == times(SOME, OTHERS)
+    assert start(productOfSeries([SOME, OTHERS, SOME])) == times(
+        times(SOME, OTHERS), SOME
+    )
+    assert start(productOfSeries([])) == ONE
+
+
+def test_division() -> None:
+    assert times(start(divSeries(SOME, OTHERS)), OTHERS) == SOME
+    assert start(divSeries([0, 0, 6, 2], [0, 0, 2])) == [3, 1] + [0] * 10
+    assert times(start(reciprocalSeries(SOME)), SOME) == ONE
+    whole = start(integralReciprocalSeries([1] + SOME))
+    assert times(whole, ([1] + SOME)[:SIZE]) == ONE and all(
+        x `isinstance` int for x in whole
+    )
+    assert raised(() => start(reciprocalSeries([0, 1]))) is not None
+    assert raised(() => start(integralReciprocalSeries([2, 1]))) is not None
+
+
+def test_composition() -> None:
+    inner = [0, 2, 1, 3]
+    powers = [
+        fold(times, [polynomial(list(zip(inner, count())))] * n, ONE)
+        for n in range(SIZE)
+    ]
+    expected = [sum(a * power[n] for a, power in zip(SOME, powers)) for n in range(SIZE)]
+    assert start(composeSeries(SOME, inner)) == expected
+    assert start(substitute(inner, SOME)) == expected
+    assert start(composeSeries(inner, lagrangeInversion(inner))) == start(idSeries())
+    assert start(composeSeries(lagrangeInversion(inner), inner)) == start(idSeries())
+
+
+def test_calculus() -> None:
+    assert start(differentiateSeries(SOME))[:11] == [n * x for n, x in enumerate(SOME)][
+        1:
+    ]
+    assert start(differentiateSeries(integrateSeries(SOME))) == SOME
+    assert start(differentiateSeries(expSeries())) == start(expSeries())
+    assert start(differentiateSeries(sinSeries())) == start(cosSeries())
+    assert start(differentiateSeries(coshSeries())) == start(sinhSeries())
+    assert start(composeSeries(log1Series(), subSeries(expSeries(), [1]))) == start(
+        idSeries()
+    )
+
+
+def test_known() -> None:
+    assert start(expSeries()) == [Fraction(1, factorial(n)) for n in range(SIZE)]
+    squares = addSeries(
+        mulSeries(sinSeries(), sinSeries()), mulSeries(cosSeries(), cosSeries())
+    )
+    assert start(squares) == ONE
+    assert start(dyckSeries()) == [comb(2 * n, n) // (n + 1) for n in range(SIZE)]
+    assert coinSeries([1, 5, 10, 25])$[100] == 242
+
+
+def test_getting_one() -> None:
+    assert expSeries()$[5] == Fraction(1, 120) and pseries([1, 2])$[30] == 1346269
+    assert mulSeries(expSeries(), expSeries())$[7] == Fraction(2**7, factorial(7))
+
+
+def test_coins() -> None:
+    coins = [1, 2, 5]
+    ways = [
+        sum(1 for ns in product(range(n + 1), repeat=3) if sum(map((*), ns, coins)) == n)
+        for n in range(SIZE)
+    ]
+    assert start(coinSeries(coins)) == ways
+    assert start(convolveWithCoinSeries(coins, SOME)) == times(ways, SOME)
+    # each of these is 1 over something, so that the product with it is 1
+    weighted = [(2, 1), (-3, 2)]
+    below = times(polynomial([(1, 0), (-2, 1)]), polynomial([(1, 0), (3, 2)]))
+    assert times(start(coinSeries_(weighted)), below) == ONE
+    assert times(start(convolveWithCoinSeries_(weighted, SOME)), below) == SOME
+
+
+def test_sequences_of_coins() -> None:
+    fibonacci = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144]
+    assert start(pseries([1, 2])) == fibonacci
+    assert start(convolveWithPSeries([1, 2], SOME)) == times(fibonacci, SOME)
+    below = polynomial([(1, 0), (-2, 1), (3, 2)])
+    assert times(start(pseries_([(2, 1), (-3, 2)])), below) == ONE
+    assert times(start(convolveWithPSeries_([(2, 1), (-3, 2)], SOME)), below) == SOME
+    signs = [(Plus(), 1), (Minus(), 3)]
+    signed = polynomial([(1, 0), (1, 1), (-1, 3)])
+    assert times(start(signedPSeries(signs)), signed) == ONE
+    assert times(start(convolveWithSignedPSeries(signs, SOME)), signed) == SOME
+
+
+def test_products() -> None:
+    expected = times(start(pseries([1, 2])), start(pseries([3])))
+    assert start(productPSeries([[1, 2], [3]])) == expected
+    assert start(convolveWithProductPSeries([[1, 2], [3]], SOME)) == times(
+        expected, SOME
+    )
+    weighted = [[(2, 1)], [(5, 2), (1, 3)]]
+    expected_ = times(start(pseries_(weighted[0])), start(pseries_(weighted[1])))
+    assert start(productPSeries_(weighted)) == expected_
+    assert start(convolveWithProductPSeries_(weighted, SOME)) == times(expected_, SOME)
+
+
+# Pictures:
+
+
+def lines(picture: ASCII) -> str[] = picture.asciiLines
+
+
+digits = [asciiFromString(str(n)) for n in range(1, 6)]
+abc = asciiFromLines(["a", "bcd"])
+
+
+def test_making() -> None:
+    assert (asciiXSize(abc), asciiYSize(abc)) == (3, 2) and lines(abc) == ["a  ", "bcd"]
+    assert asciiString(asciiFromString("x\nyz")) == "x \nyz\n"
+    assert asciiString(emptyRect) == ""
+    assert (hSepSize(HSepSpaces(3)), vSepSize(VSepString("--"))) == (3, 2)
+    assert (hSepSize(HSepEmpty()), vSepSize(VSepEmpty())) == (0, 0)
+
+
+def test_joining() -> None:
+    big = filledBox("#", (2, 3))
+    assert lines(hCatTop([abc, big])) == ["a  ##", "bcd##", "   ##"]
+    assert lines(hCatBot([abc, big])) == ["   ##", "a  ##", "bcd##"]
+    assert lines(vCatLeft([digits[0], abc])) == ["1  ", "a  ", "bcd"]
+    assert lines(vCatRight([digits[0], abc])) == ["  1", "a  ", "bcd"]
+    assert lines(hCatWith(VTop(), HSepString("|."), digits[:3])) == ["1|.2|.3"]
+    assert lines(vCatWith(HLeft(), VSepString("-"), digits[:2])) == ["1", "-", "2"]
+    assert lines(digits[0] ||| digits[1]) == ["12"]
+    assert lines(digits[0] === digits[1]) == ["1", "2"]
+
+
+def test_sizes() -> None:
+    assert lines(hExtendWith(HRight(), 2, abc)) == ["  a  ", "  bcd"]
+    assert lines(vExtendTo(VTop(), 3, abc)) == ["a  ", "bcd", "   "]
+    assert lines(hExtendTo(HCenter(), 3, digits[0])) == [" 1 "]
+    assert lines(vExtendWith(VBottom(), 1, abc)) == ["   ", "a  ", "bcd"]
+    assert lines(hExtendTo(HLeft(), 1, abc)) == lines(abc)
+    assert lines(hIndent(1, abc)) == [" a  ", " bcd"]
+    assert lines(vIndent(1, digits[0])) == [" ", "1"]
+    assert lines(hPad(1, digits[0])) == [" 1 "] and lines(vPad(1, digits[0])) == [
+        " ",
+        "1",
+        " ",
+    ]
+    assert lines(pad(digits[0])) == ["     ", "  1  ", "     "]
+    assert lines(hCut(HLeft(), 1, abc)) == ["a ", "bc"]
+    assert lines(hCut(HRight(), 1, abc)) == ["  ", "cd"]
+    assert lines(vCut(VTop(), 1, abc)) == ["a  "] and lines(vCut(VBottom(), 1, abc)) == [
+        "bcd"
+    ]
+
+
+def test_pasting() -> None:
+    under = filledBox(".", (4, 3))
+    assert lines(pasteOnto((1, 1), abc, under)) == ["....", ".a..", ".bcd"]
+    assert lines(pasteOnto((-1, -1), abc, under)) == ["cd..", "....", "...."]
+    assert lines(pasteOnto((2, 2), abc, under)) == ["....", "....", "..a."]
+    assert lines(pasteOnto_((.=="b"), (0, 0), abc, under)) == ["a  .", ".cd.", "...."]
+    corner = (HRight(), VBottom())
+    assert lines(pasteOntoRel(corner, (-1, -1), digits[0], under)) == [
+        "....",
+        "....",
+        "...1",
+    ]
+    assert lines(pasteOntoRel_(const(False), (HCenter(), VCenter()), (0, 0), digits[0], under)) == [
+        "   .", "  1.", "...."
+    ]
+
+
+@pytest.mark.parametrize("order, size, expected", [
+    (RowMajor(), Right(2), ["1  2", "", "3  4", "", "5"]),
+    (RowMajor(), Left(2), ["1  2  3", "", "4  5"]),
+    (ColMajor(), Left(2), ["1  3  5", "", "2  4"]),
+    (ColMajor(), Right(2), ["1  4", "", "2  5", "", "3"]),
+])
+def test_tables(order, size, expected) -> None:
+    assert (
+        [line.rstrip() for line in lines(autoTabulate(order, size, digits))] == expected
+    )
+
+
+def test_tabulate() -> None:
+    table = tabulate(
+        (HRight(), VTop()),
+        (HSepString("|"), VSepEmpty()),
+        [[abc, digits[0]], [digits[1]]],
+    )
+    assert lines(table) == ["a  |1", "bcd| ", "  2| "]
+
+
+def test_boxes() -> None:
+    assert lines(asciiBox((4, 3))) == ["+--+", "|  |", "+--+"]
+    assert lines(roundedAsciiBox((3, 2))) == ["/-\\", "\\-/"]
+    assert lines(transparentBox((2, 1))) == ["  "]
+    assert lines(caption("xyz!", digits[0])) == ["1   ", "xyz!"]
+    assert lines(caption_(True, HRight(), "xyz", digits[0])) == ["  1", "   ", "xyz"]
+    assert lines(asciiShow([1, 2])) == ["[1,2]"]

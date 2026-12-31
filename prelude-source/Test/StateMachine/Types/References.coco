@@ -1,0 +1,80 @@
+"""
+Test.StateMachine.Types.References: things that commands give, which later
+commands use. While commands are being made nothing has run yet, so a reference
+is Symbolic then: only a name. It's Concrete once there's a value.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Eq, Ord, Read
+
+
+@deriving(Ord, Read)
+data Var(unVar: int):
+    """
+    newtype Var = Var Int
+    """
+
+
+@deriving(Ord, Read)
+data Symbolic(symbolicVar: Var):
+    """
+    data Symbolic a = Symbolic Var
+    """
+
+
+@deriving(Ord)
+data Concrete[A](concreteValue: A):
+    """
+    data Concrete a = Concrete a
+    """
+
+
+@deriving(Ord, Read)
+data Reference[A](ref: Symbolic | Concrete[A]):
+    """
+    newtype Reference a r = Reference (r a)
+    """
+
+
+@deriving(Eq)
+data Opaque[A](unOpaque: A):
+    """
+    newtype Opaque a = Opaque {unOpaque :: a}
+    -- something that can't be shown, such as an IORef
+    """
+    def __show__(self) -> str = "Opaque"
+
+
+def reference[A](x: A) -> Reference[A] =
+    """
+    reference :: Typeable a => a -> Reference a Concrete
+    """
+    Reference(Concrete(x))
+
+
+def concrete[A](r: Reference[A]) -> A =
+    """
+    concrete :: Reference a Concrete -> a
+    -- what a reference stands for, which only semantics can ask for, not a model
+    """
+    T.cast(Concrete[T.Any], r.ref).concreteValue
+
+
+def opaque(r: Reference[Opaque[T.Any]]) -> T.Any =
+    """
+    opaque :: Reference (Opaque a) Concrete -> a
+    """
+    concrete(r).unOpaque
+
+
+__all__ = [
+    "Var",
+    "Symbolic",
+    "Concrete",
+    "Reference",
+    "reference",
+    "concrete",
+    "opaque",
+    "Opaque",
+]
