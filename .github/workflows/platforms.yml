@@ -1,0 +1,23 @@
+name: Windows and macOS
+on: [push]
+concurrency:
+  # (only the newest push to a branch matters)
+  group: platforms-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+      fail-fast: false
+    name: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      # (the compiled files are in the repository, so this doesn't have to compile them)
+      - run: python -m pip install -e . pytest
+      - run: python .github/each_test_file.py

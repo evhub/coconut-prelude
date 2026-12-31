@@ -1,5 +1,9 @@
 name: coconut-prelude tests
 on: [push]
+concurrency:
+  # (except on master, only the newest push to a branch matters)
+  group: tests-${{ github.ref == 'refs/heads/master' && github.sha || github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     # EOL Pythons have to be built from source, which fails on newer Ubuntus
