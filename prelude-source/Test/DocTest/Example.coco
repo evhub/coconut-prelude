@@ -1,0 +1,173 @@
+"""
+Test.DocTest.Example: comparing what an example prints with what its documentation says
+(doctest's Runner.Example).
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Char import isPrint
+from prelude.Test.DocTest.Parse import (
+    Chunks,
+    ExpectedLine,
+    ExpectedResult,
+    LineChunk,
+    PlainChunk,
+    WildCardChunk,
+    WildCardLine,
+)
+
+
+union Result:
+    """
+    data Result = Equal | NotEqual [String]
+    -- (with a message's lines)
+    """
+    data Equal()
+    data NotEqual(message: T.List[str])
+
+
+data _Chunks(matched: str, expanded: str):
+    """How far a line matched: what of it is in the example, and with .s for its wildcards."""
+
+
+data _Lines(line: int, partial: str):
+    """How far an output matched: the line where it stopped, and how much of that did."""
+
+
+def _best(key: T.Any -> T.Any, matches: T.Any$[]) -> T.Any =
+    """The longest match (nothing is a complete one), or the first of several."""
+    max(matches, key=match => (1, ()) if match == nothing else (0, key(match.x)))
+
+
+def _common_prefix(xs: str, ys: str) -> str =
+    "".join(x for x, _ in takewhile((def ((x, y)) => x == y), zip(xs, ys)))
+
+
+def _stopped(xs: str, ys: str) -> Maybe[_Chunks] =
+    common = _common_prefix(xs, ys)
+    Just(_Chunks(common, common))
+
+
+case def _match_chunks:
+    """Where a line stops matching, if it does."""
+    type(expected: LineChunk[], actual: str) -> Maybe[_Chunks]
+    case([], actual) = Just(_Chunks("", "")) if actual else nothing
+    case([PlainChunk(text)], actual) = (
+        nothing if text.rstrip() == actual.rstrip() else _stopped(text, actual)
+    )
+    case([PlainChunk(text)] + rest, actual) = (
+        _match_chunks(rest, actual[len(text) :]).__fmap__(
+            found => _Chunks(text + found.matched, text + found.expanded)
+        )
+        if actual.startswith(text)
+        else _stopped(text, actual)
+    )
+    case([WildCardChunk()] + rest, actual) = _best(
+        found => len(found.matched),
+        (
+            *(
+                _match_chunks(rest, actual[skipped:]).__fmap__(_after_dots$(skipped))
+                for skipped in range(1, len(actual) + 1)
+            ),
+            Just(_Chunks("", "." * len(actual))) if rest else nothing,
+        ),
+    )
+
+
+def _after_dots(skipped: int, found: _Chunks) -> _Chunks =
+    _Chunks(found.matched, "." * skipped + found.expanded)
+
+
+def _further(lines: int, found: _Lines) -> _Lines = _Lines(
+    found.line + lines, found.partial
+)
+
+
+case def _match_lines:
+    """Where an output stops matching, if it does."""
+    type(expected: ExpectedLine[], actual: str[]) -> Maybe[_Lines]
+    case([], []) = nothing
+    case([WildCardLine()], []) = nothing
+    case([Chunks(chunks)] + rest, [line] + lines) =
+        found = _match_chunks(chunks, line)
+        (
+            _match_lines(rest, lines).__fmap__(_further$(1))
+            if found == nothing
+            else found.__fmap__(partial => _Lines(1, partial.expanded))
+        )
+    case([WildCardLine()] + rest, actual) = _best(
+        found => (len(found.partial), found.line),
+        (
+            *(
+                _match_lines(rest, actual[skipped:]).__fmap__(_further$(skipped))
+                for skipped in range(len(actual))
+            ),
+            Just(_Lines(len(actual) + 1, "")) if rest else nothing,
+        ),
+    ) if actual else Just(_Lines(1, ""))
+    case(_, _) = Just(_Lines(1, ""))
+
+
+case def _chunk_text:
+    type(chunk: LineChunk) -> str
+    case(PlainChunk(text)) = text
+    case(WildCardChunk()) = "..."
+
+
+case def _line_text:
+    type(line: ExpectedLine) -> str
+    case(Chunks(chunks)) = "".join(map(_chunk_text, chunks))
+    case(WildCardLine()) = "..."
+
+
+case def _escaped_line:
+    """A line with a function used on its text."""
+    type(func: str -> str, line: ExpectedLine) -> ExpectedLine
+    case(func, Chunks(chunks)) = Chunks(
+        [PlainChunk(func(c.text)) if c `isinstance` PlainChunk else c for c in chunks]
+    )
+    case(_, line) = line
+
+
+def _is_safe(c: str) -> bool = c == " " or (isPrint(c) and not c.isspace())
+
+
+def mkResult(expected: ExpectedResult, actual: str[]) -> Result:
+    """
+    mkResult :: ExpectedResult -> [String] -> Result
+    -- compares an output, as its lines. If any of it can't be seen, all of it is escaped
+    """
+    all_text = "".join([*map(_line_text, expected), *actual])
+    escape = ident if all(map(_is_safe, all_text)) else text => show(text.rstrip())[1:-1]
+    shown = [_escaped_line(escape, line) for line in expected]
+    lines = [escape(line) for line in actual]
+    match _match_lines(shown, lines):
+        case Just(found):
+            return NotEqual(_message(shown, lines, found))
+        case _:
+            return Equal()
+
+
+def _message(expected: ExpectedLine[], actual: str[], found: _Lines) -> T.List[str] =
+    has_wildcard = any("..." in _line_text(line) for line in expected)
+    marker = (
+        found.partial
+        if has_wildcard and len(found.partial) > 30
+        else " " * len(found.partial)
+    ) + "^"
+    [
+        *_labelled("expected: ", [_line_text(line) for line in expected]),
+        *_labelled(" but got: ", [*actual[: found.line], marker, *actual[found.line :]]),
+    ]
+
+
+def _labelled(label: str, lines: str[]) -> T.List[str] =
+    [
+        label + line if i == 0 else " " * len(label) + line
+        for i, line in enumerate(lines or [""])
+    ]
+
+
+__all__ = ["Result", "Equal", "NotEqual", "mkResult"]

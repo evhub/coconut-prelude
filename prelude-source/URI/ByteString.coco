@@ -1,0 +1,772 @@
+"""
+URI.ByteString: parsing, normalizing, and writing URIs, as bytes (the uri-bytestring
+package).
+
+    parsed = parseURI(strictURIParserOptions, b"http://www.example.org/foo?bar=baz%20quux#x")
+    parsed.__fmap__(.uriQuery) == Right(Query([(b"bar", b"baz quux")]))
+    parsed.__fmap__(.uriPath) == Right(b"/foo")
+
+A URI is taken apart further than by Network.URI: its query is pairs, and the %-encoded
+bytes in its parts are decoded. A name that ends with _ gives bytes, and the one without it
+a Builder:
+
+    parsed.__fmap__(serializeURIRef_) == Right(b"http://www.example.org/foo?bar=baz%20quux#x")
+
+normalizeURIRef_(httpNormalization, uri) writes URIs that mean the same in the same way.
+"""
+
+import re
+import typing as T
+
+from prelude.base.classes import liftA2, pure
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+from prelude.base.do_notation import do
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, maybe, nothing, Right
+from prelude.Control.Lens.Lens import lens
+from prelude.Data.Attoparsec.ByteString import (
+    endOfInput,
+    inClass,
+    many_,
+    match_,
+    option,
+    Parser,
+    parseOnly,
+    peekWord8,
+    satisfy,
+    sepBy,
+    string,
+    takeTill,
+    takeWhile1,
+    word8,
+)
+from prelude.Data.Attoparsec.ByteString.Char8 import decimal
+from prelude.Data.ByteString.Builder import Builder, byteString
+
+# Types:
+
+
+@deriving(Ord, Read)
+data Scheme(schemeBS: bytes):
+    """
+    newtype Scheme = Scheme {schemeBS :: ByteString}
+    """
+
+
+@deriving(Ord, Read)
+data Host(hostBS: bytes):
+    """
+    newtype Host = Host {hostBS :: ByteString}
+    -- a name or an address. (An IPv6 address is without its brackets, as in Haskell)
+    """
+
+
+@deriving(Ord, Read)
+data Port(portNumber: int):
+    """
+    newtype Port = Port {portNumber :: Int}
+    """
+
+
+@deriving(Ord, Read)
+data UserInfo(uiUsername: bytes, uiPassword: bytes):
+    """
+    data UserInfo = UserInfo {uiUsername, uiPassword :: ByteString}
+    """
+
+
+@deriving(Ord, Read)
+data Authority(
+    authorityUserInfo: Maybe[UserInfo],
+    authorityHost: Host,
+    authorityPort: Maybe[Port],
+):
+    """
+    data Authority = Authority
+      {authorityUserInfo :: Maybe UserInfo, authorityHost :: Host, authorityPort :: Maybe Port}
+    """
+
+
+@deriving(Ord, Read)
+data Query(queryPairs: T.List[(bytes; bytes)]):
+    """
+    newtype Query = Query {queryPairs :: [(ByteString, ByteString)]}
+    """
+
+    def __mappend__(self, other: Query) -> Query = Query(
+        [*self.queryPairs, *other.queryPairs]
+    )
+
+    @staticmethod
+    def __mempty__() -> Query = Query([])
+
+
+@deriving(Ord, Read)
+union URIRef:
+    """
+    data URIRef a where
+      URI :: {uriScheme :: Scheme, uriAuthority :: Maybe Authority, uriPath :: ByteString,
+              uriQuery :: Query, uriFragment :: Maybe ByteString} -> URIRef Absolute
+      RelativeRef :: {rrAuthority :: Maybe Authority, rrPath :: ByteString, rrQuery :: Query,
+                      rrFragment :: Maybe ByteString} -> URIRef Relative
+    -- the types URIRef Absolute and URIRef Relative are the variants themselves here
+    """
+
+    data URI(
+        uriScheme: Scheme,
+        uriAuthority: Maybe[Authority],
+        uriPath: bytes,
+        uriQuery: Query,
+        uriFragment: Maybe[bytes],
+    )
+
+    data RelativeRef(
+        rrAuthority: Maybe[Authority],
+        rrPath: bytes,
+        rrQuery: Query,
+        rrFragment: Maybe[bytes],
+    )
+
+
+data URIParserOptions(upoLaxQueryParsing: bool):
+    """
+    data URIParserOptions = URIParserOptions {upoLaxQueryParsing :: Bool}
+    """
+    __record_syntax__ = True
+
+
+#: strictURIParserOptions :: URIParserOptions -- only what RFC 3986 allows
+strictURIParserOptions = URIParserOptions(upoLaxQueryParsing=False)
+
+#: laxURIParserOptions :: URIParserOptions
+#: -- also other characters in queries, such as the brackets in ?list[]=1, which are common
+laxURIParserOptions = URIParserOptions(upoLaxQueryParsing=True)
+
+
+@deriving(Read, Enum, Bounded)
+union SchemaError:
+    """
+    data SchemaError = NonAlphaLeading | InvalidChars | MissingColon
+    """
+    data NonAlphaLeading()
+    data InvalidChars()
+    data MissingColon()
+
+
+@deriving(Read)
+union URIParseError:
+    """
+    data URIParseError
+      = MalformedScheme SchemaError | MalformedUserInfo | MalformedQuery | MalformedFragment
+      | MalformedHost | MalformedPort | MalformedPath | OtherError String
+    """
+    data MalformedScheme(why: SchemaError)
+    data MalformedUserInfo()
+    data MalformedQuery()
+    data MalformedFragment()
+    data MalformedHost()
+    data MalformedPort()
+    data MalformedPath()
+    data OtherError(message: str)
+
+
+def toAbsolute(scheme: Scheme, ref: URIRef) -> URI =
+    """
+    toAbsolute :: Scheme -> URIRef a -> URIRef Absolute
+    -- a relative reference with a scheme (a URI keeps the one that it has)
+    """
+    URI(scheme, *ref) if ref `isinstance` RelativeRef else ref
+
+
+# Parsing:
+
+_ALPHA = "a-zA-Z"
+_UNRESERVED = _ALPHA + "0-9~._-"
+_SUB_DELIMS = "!$&'()*+,;="
+_PATH_CHARS = _SUB_DELIMS + ":@" + _UNRESERVED
+_QUERY_CHARS = "?/" + _PATH_CHARS.replace("=", "").replace("&", "")
+
+#: -- the errors that a parser can fail with, by how they're shown
+_ERRORS: T.Mapping[str, URIParseError] = {
+    show(error): error
+    for error in (
+        MalformedScheme(NonAlphaLeading()), MalformedScheme(InvalidChars()),
+        MalformedScheme(MissingColon()), MalformedUserInfo(), MalformedQuery(),
+        MalformedFragment(), MalformedHost(), MalformedPort(), MalformedPath(),
+    )
+}
+
+
+def _or_fail[A](p: Parser[A], error: URIParseError) -> Parser[A] =
+    p.__alt__(Parser.__fail__(show(error)))
+
+
+def _maybe[A](p: Parser[A]) -> Parser[Maybe[A]] = option(nothing, p.__fmap__(Just))
+
+
+def _byte(high: int, low: int) -> bytes = bytes([int(bytes([high, low]), 16)])
+
+
+_hex_digit = satisfy(inClass("0-9a-fA-F"))
+
+#: -- a byte that's written as % and two digits
+_encoded: Parser[bytes] = string(b"%").__bind__(
+    _ => _hex_digit.__bind__(high => _hex_digit.__fmap__(_byte$(high)))
+)
+
+
+def _some(chars: int -> bool) -> Parser[bytes] = takeWhile1(chars).__alt__(_encoded)
+
+
+def _text(chars: str) -> Parser[bytes] = _text_of(inClass(chars))
+
+
+def _text_of(chars: int -> bool) -> Parser[bytes] = many_(_some(chars)).__fmap__(
+    b"".join
+)
+
+
+def _text1(chars: str) -> Parser[bytes] =
+    """Text with at least one character."""
+    liftA2((+), _some(inClass(chars)), _text(chars))
+
+
+@do
+async def _scheme() -> Parser[Scheme]:
+    first = await _or_fail(satisfy(inClass(_ALPHA)), MalformedScheme(NonAlphaLeading()))
+    rest = await option(b"", takeWhile1(inClass("-+." + _ALPHA + "0-9")))
+    return pure(Scheme(bytes([first]) + rest))
+
+
+@do
+async def _user_info() -> Parser[UserInfo]:
+    name = await _text(_SUB_DELIMS + _UNRESERVED)
+    password = await option(
+        b"", string(b":").__bind__(_ => _text(_SUB_DELIMS + ":" + _UNRESERVED))
+    )
+    await word8(ord("@"))
+    return pure(UserInfo(name, password))
+
+
+def _octet(text: bytes) -> Parser[bytes] = (
+    Parser.__pure__(text)
+    if len(text) <= 3 and int(text) <= 255
+    else Parser.__fail__("an octet")
+)
+
+
+@do
+async def _ip_v4() -> Parser[bytes]:
+    octet = takeWhile1(inClass("0-9")).__bind__(_octet)
+    first = await octet
+    rest = await match_(string(b".").__bind__(_ => octet))
+    third = await match_(string(b".").__bind__(_ => octet))
+    fourth = await match_(string(b".").__bind__(_ => octet))
+    return pure(first + rest[0] + third[0] + fourth[0])
+
+
+@do
+async def _ip_v6() -> Parser[bytes]:
+    group = takeWhile1(inClass("0-9a-fA-F"))
+    colon = word8(ord(":"))
+    leading = await sepBy(group, colon)
+    elided = await option([], string(b"::").__fmap__(const([b""])))
+    trailing = await many_(
+        takeTill((. == ord(":"))).__bind__(xs => colon.__fmap__(const(xs)))
+    )
+    # (an IPv4 address at the end takes the place of two groups)
+    length, final = await option(
+        (0, []),
+        _ip_v4().__fmap__(ip => (2, [ip])).__alt__(group.__fmap__(last => (1, [last]))),
+    )
+    if len(leading) + len(trailing) + length > 8:
+        return Parser.__fail__("too many digits in an IPv6 address")
+    # (nothing after the :: is an empty part)
+    ending = [*trailing, *final] or elided
+    return pure(b":".join([b":".join(leading), *elided, *ending]))
+
+
+@do
+async def _ip_future() -> Parser[bytes]:
+    await string(b"v")
+    version = await takeWhile1(inClass("0-9a-fA-F"))
+    await string(b".")
+    rest = await takeWhile1(inClass(_SUB_DELIMS + ":" + _UNRESERVED))
+    return pure(b"v" + version + b"." + rest)
+
+
+@do
+async def _bracketed() -> Parser[bytes]:
+    await string(b"[")
+    address = await _ip_future().__alt__(_ip_v6())
+    await string(b"]")
+    return pure(address)
+
+
+@do
+async def _authority() -> Parser[Authority]:
+    user = await _maybe(_user_info())
+    host = await _or_fail(
+        _bracketed().__alt__(_text1(_SUB_DELIMS + _UNRESERVED)), MalformedHost()
+    )
+    port = await _maybe(
+        string(b":").__bind__(_ => _or_fail(decimal, MalformedPort())).__fmap__(Port)
+    )
+    return pure(Authority(user, Host(host), port))
+
+
+_segments: Parser[bytes] = many_(
+    string(b"/").__bind__(_ => _text(_PATH_CHARS)).__fmap__((b"/"+.))
+).__fmap__(b"".join)
+
+
+@do
+async def _after_scheme(first: str) -> Parser[(Maybe[Authority]; bytes)]:
+    """
+    An authority and a path. A path without either a / or an authority before it starts with
+    a segment of some characters.
+    """
+    start = await option(b"", string(b"//"))
+    authority = await (_maybe(_authority()) if start else Parser.__pure__(nothing))
+    beginning = await (Parser.__pure__(b"") if start else option(b"", _text1(first)))
+    rest = await _segments
+    return pure((authority, beginning + rest))
+
+
+def _query_item(options: URIParserOptions) -> Parser[(bytes; bytes)]:
+    chars = _text_of(
+        (c => c not in b"&#=%") if options.upoLaxQueryParsing else inClass(_QUERY_CHARS)
+    )
+
+    @do
+    async def item() -> Parser[(bytes; bytes)]:
+        key = await chars
+        if not key:
+            return pure((b"", b""))
+        value = await option(b"", string(b"=").__bind__(_ => chars))
+        return pure((key, value))
+
+    return _or_fail(item(), MalformedQuery())
+
+
+@do
+async def _query(options: URIParserOptions) -> Parser[Query]:
+    char = await peekWord8
+    if char == Just(ord("?")):
+        await string(b"?")
+        items = await sepBy(_query_item(options), word8(ord("&")))
+        return pure(Query([(key, value) for key, value in items if key]))
+    return pure(Query([])) if char in (nothing, Just(ord("#"))) else (
+        Parser.__fail__(show(MalformedPath()))
+    )
+
+
+@do
+async def _query_and_fragment(
+    options: URIParserOptions,
+) -> Parser[(Query; Maybe[bytes])]:
+    query = await _query(options)
+    fragment = await _maybe(string(b"#").__bind__(_ => _text("?/" + _PATH_CHARS)))
+    await _or_fail(
+        endOfInput, MalformedQuery() if fragment == nothing else MalformedFragment()
+    )
+    return pure((query, fragment))
+
+
+@do
+async def uriParser(options: URIParserOptions) -> Parser[URI]:
+    """
+    uriParser :: URIParserOptions -> Parser (URIRef Absolute)
+    -- for Data.Attoparsec.ByteString. It has to be the last thing in the input
+    """
+    scheme = await _scheme()
+    await _or_fail(string(b":"), MalformedScheme(MissingColon()))
+    authority, path = await _after_scheme(_PATH_CHARS)
+    query, fragment = await _query_and_fragment(options)
+    return pure(URI(scheme, authority, path, query, fragment))
+
+
+@do
+async def relativeRefParser(options: URIParserOptions) -> Parser[RelativeRef]:
+    """
+    relativeRefParser :: URIParserOptions -> Parser (URIRef Relative)
+    -- (a : before the first / would look like a scheme's)
+    """
+    authority, path = await _after_scheme(_SUB_DELIMS + "@" + _UNRESERVED)
+    query, fragment = await _query_and_fragment(options)
+    return pure(RelativeRef(authority, path, query, fragment))
+
+
+def _parsed[A](p: Parser[A], text: bytes) -> Either[URIParseError, A] = match parseOnly(
+    p, text
+):
+    case Right(x) = Right(x)
+    case Left(message) = Left(_error(re.sub("^Failed reading: ", "", message)))
+
+
+def _error(message: str) -> URIParseError = _ERRORS.get(message, OtherError(message))
+
+
+def parseURI(options: URIParserOptions, text: bytes) -> Either[URIParseError, URI] =
+    """
+    parseURI :: URIParserOptions -> ByteString -> Either URIParseError (URIRef Absolute)
+    """
+    _parsed(uriParser(options), text)
+
+
+def parseRelativeRef(
+    options: URIParserOptions,
+    text: bytes,
+) -> Either[URIParseError, RelativeRef] =
+    """
+    parseRelativeRef :: URIParserOptions -> ByteString -> Either URIParseError (URIRef Relative)
+    """
+    _parsed(relativeRefParser(options), text)
+
+
+# Normalizing:
+
+#: httpDefaultPorts :: Map Scheme Port
+httpDefaultPorts: T.Mapping[Scheme, Port] = frozendict(
+    {Scheme(b"http"): Port(80), Scheme(b"https"): Port(443)}
+)
+
+
+data URINormalizationOptions(
+    unoDowncaseScheme: bool = False,
+    unoDowncaseHost: bool = False,
+    unoDropDefPort: bool = False,
+    unoSlashEmptyPath: bool = False,
+    unoDropExtraSlashes: bool = False,
+    unoSortParameters: bool = False,
+    unoRemoveDotSegments: bool = False,
+    unoDefaultPorts: T.Mapping[Scheme, Port] = httpDefaultPorts,
+):
+    """
+    data URINormalizationOptions = URINormalizationOptions
+      {unoDowncaseScheme, unoDowncaseHost, unoDropDefPort, unoSlashEmptyPath,
+       unoDropExtraSlashes, unoSortParameters, unoRemoveDotSegments :: Bool,
+       unoDefaultPorts :: Map Scheme Port}
+    """
+    __record_syntax__ = True
+
+
+#: noNormalization :: URINormalizationOptions
+noNormalization = URINormalizationOptions()
+
+#: rfc3986Normalization :: URINormalizationOptions -- what's the same for every scheme
+rfc3986Normalization = URINormalizationOptions(
+    unoDowncaseScheme=True, unoDowncaseHost=True, unoRemoveDotSegments=True
+)
+
+#: httpNormalization :: URINormalizationOptions -- what's the same for HTTP
+httpNormalization = rfc3986Normalization._replace(
+    unoDropDefPort=True, unoSlashEmptyPath=True
+)
+
+#: aggressiveNormalization :: URINormalizationOptions -- all of it, which can change what a URI means
+aggressiveNormalization = httpNormalization._replace(
+    unoDropExtraSlashes=True, unoSortParameters=True
+)
+
+
+# (// after a dot segment is the start of an empty one, which .. would remove)
+case def _without_dots:
+    """RFC 3986's removal of . and .. from a path, given what's been kept so far."""
+    type(path: bytes, kept: T.Tuple[bytes, ...]) -> bytes
+    case(b"" or b"." or b"..", kept) = b"".join(kept)
+    case(b"../" + rest, kept) = _without_dots(rest, kept)
+    case(b"./" + rest, kept) = _without_dots(rest, kept)
+    case(b"/./" + rest, kept) = _without_dots(b"/" + rest, kept)
+    case(b"/.", kept) = _without_dots(b"/", kept)
+    case(b"/../" + rest, kept) = _without_dots(b"/" + rest, kept[:-1])
+    case(b"/..", kept) = _without_dots(b"/", kept[:-1])
+    case(path, kept) =
+        found = T.cast(re.Match[bytes], re.match(rb"/?[^/]*", path))
+        _without_dots(path[found.end() :], (*kept, found[0]))
+
+
+def urlEncode(unreserved: int$[], text: bytes) -> Builder =
+    """
+    urlEncode :: [Word8] -> ByteString -> Builder
+    -- %-encodes all but letters, digits, and the bytes that are given
+    """
+    byteString(_encode(bytes(unreserved), text))
+
+
+def _encode(unreserved: bytes, text: bytes) -> bytes =
+    b"".join(
+        bytes([c]) if bytes([c]).isalnum() or c in unreserved else b"%%%02X" % c
+        for c in text
+    )
+
+
+def _encode_query(text: bytes) -> bytes = _encode(b"~._-", text)
+
+
+def _encode_path(text: bytes) -> bytes = _encode(b"~._-:@&=+$,", text)
+
+
+def urlEncodeQuery(text: bytes) -> Builder =
+    """
+    urlEncodeQuery :: ByteString -> Builder
+    """
+    byteString(_encode_query(text))
+
+
+def urlEncodePath(text: bytes) -> Builder =
+    """
+    urlEncodePath :: ByteString -> Builder
+    """
+    byteString(_encode_path(text))
+
+
+def _written_path(options: URINormalizationOptions, path: bytes) -> bytes:
+    if options.unoSlashEmptyPath and not path:
+        return b"/"
+    kept = _without_dots(path, ()) if options.unoRemoveDotSegments else path
+    first, *rest = kept.split(b"/")
+    segments = [first, *(filter(bool, rest) if options.unoDropExtraSlashes else rest)]
+    return b"/" if kept and segments == [b""] else b"/".join(map(_encode_path, segments))
+
+
+def serializeQuery_(options: URINormalizationOptions, query: Query) -> bytes =
+    """
+    serializeQuery' :: URINormalizationOptions -> Query -> ByteString
+    """
+    b"?" + b"&".join(
+        _encode_query(key) + b"=" + _encode_query(value) for key, value in pairs
+    ) if pairs else b"" where:
+        pairs = (
+            sorted(query.queryPairs, key=.[0])
+            if options.unoSortParameters
+            else query.queryPairs
+        )
+
+
+def serializeFragment_(fragment: Maybe[bytes]) -> bytes =
+    """
+    serializeFragment' :: Maybe ByteString -> ByteString
+    """
+    maybe(b"", (b"#"+.) .. _encode_query, fragment)
+
+
+def serializeUserInfo_(user: UserInfo) -> bytes =
+    """
+    serializeUserInfo' :: UserInfo -> ByteString
+    -- (what isn't allowed in a name or a password is %-encoded, which Haskell forgets)
+    """
+    _encode_user(user.uiUsername) + b":" + _encode_user(user.uiPassword) + b"@"
+
+
+def _encode_user(text: bytes) -> bytes = _encode(b"~._-!$&'()*+,;=", text)
+
+
+def serializeAuthority_(
+    options: URINormalizationOptions,
+    scheme: Maybe[Scheme],
+    authority: Authority,
+) -> bytes:
+    """
+    serializeAuthority' :: URINormalizationOptions -> Maybe Scheme -> Authority -> ByteString
+    """
+    host = authority.authorityHost.hostBS
+    default = scheme.__bind__(name => _lookup(name, options.unoDefaultPorts))
+    is_default = options.unoDropDefPort and authority.authorityPort == default
+    return b"".join(
+        [
+            b"//",
+            maybe(b"", serializeUserInfo_, authority.authorityUserInfo),
+            _in_brackets(host.lower() if options.unoDowncaseHost else host),
+            b"" if is_default else maybe(
+                b"", port => b":%d" % port.portNumber, authority.authorityPort
+            ),
+        ]
+    )
+
+
+def _lookup(scheme: Scheme, ports: T.Mapping[Scheme, Port]) -> Maybe[Port] =
+    Just(ports[scheme]) if scheme in ports else nothing
+
+
+def _in_brackets(host: bytes) -> bytes =
+    """An IPv6 address needs its brackets back, which Haskell forgets."""
+    b"[" + host + b"]" if b":" in host else host
+
+
+case def normalizeURIRef_:
+    """
+    normalizeURIRef' :: URINormalizationOptions -> URIRef a -> ByteString
+    """
+    type(options: URINormalizationOptions, ref: URIRef) -> bytes
+    case(options, URI(scheme, authority, path, query, fragment)) =
+        name = scheme.schemeBS.lower() if options.unoDowncaseScheme else scheme.schemeBS
+        (
+            name
+            + b":"
+            + _written(options, Just(Scheme(name)), authority, path, query, fragment)
+        )
+    case(options, RelativeRef(authority, path, query, fragment)) = _written(
+        options, nothing, authority, path, query, fragment
+    )
+
+
+def _written(
+    options: URINormalizationOptions,
+    scheme: Maybe[Scheme],
+    authority: Maybe[Authority],
+    path: bytes,
+    query: Query,
+    fragment: Maybe[bytes],
+) -> bytes =
+    b"".join(
+        [
+            maybe(b"", serializeAuthority_$(options, scheme), authority),
+            _written_path(options, path),
+            serializeQuery_(options, query),
+            serializeFragment_(fragment),
+        ]
+    )
+
+
+def normalizeURIRef(options: URINormalizationOptions, ref: URIRef) -> Builder =
+    """
+    normalizeURIRef :: URINormalizationOptions -> URIRef a -> Builder
+    """
+    byteString(normalizeURIRef_(options, ref))
+
+
+def serializeURIRef_(ref: URIRef) -> bytes =
+    """
+    serializeURIRef' :: URIRef a -> ByteString
+    -- as it is, except that what's %-encoded doesn't have to be the same as before
+    """
+    normalizeURIRef_(noNormalization, ref)
+
+
+def serializeURIRef(ref: URIRef) -> Builder =
+    """
+    serializeURIRef :: URIRef a -> Builder
+    """
+    byteString(serializeURIRef_(ref))
+
+
+def serializeQuery(options: URINormalizationOptions, query: Query) -> Builder =
+    """
+    serializeQuery :: URINormalizationOptions -> Query -> Builder
+    """
+    byteString(serializeQuery_(options, query))
+
+
+def serializeFragment(fragment: Maybe[bytes]) -> Builder =
+    """
+    serializeFragment :: Maybe ByteString -> Builder
+    """
+    byteString(serializeFragment_(fragment))
+
+
+def serializeAuthority(
+    options: URINormalizationOptions,
+    scheme: Maybe[Scheme],
+    authority: Authority,
+) -> Builder =
+    """
+    serializeAuthority :: URINormalizationOptions -> Maybe Scheme -> Authority -> Builder
+    """
+    byteString(serializeAuthority_(options, scheme, authority))
+
+
+def serializeUserInfo(user: UserInfo) -> Builder =
+    """
+    serializeUserInfo :: UserInfo -> Builder
+    """
+    byteString(serializeUserInfo_(user))
+
+
+# Lenses:
+
+
+def _field(*names: str) -> T.Any =
+    """A lens to a field, by its name in whichever of the types a value has."""
+    lens(
+        x => getattr(x, _name_in(names, x)),
+        (x, new) => x._replace(**{_name_in(names, x): new}),
+    )
+
+
+def _name_in(names: str$[], x: T.Any) -> str = next(
+    name for name in names if name in x._fields
+)
+
+
+#: schemeBSL :: Lens' Scheme ByteString
+schemeBSL = _field("schemeBS")
+#: hostBSL :: Lens' Host ByteString
+hostBSL = _field("hostBS")
+#: portNumberL :: Lens' Port Int
+portNumberL = _field("portNumber")
+#: authorityUserInfoL :: Lens' Authority (Maybe UserInfo)
+authorityUserInfoL = _field("authorityUserInfo")
+#: authorityHostL :: Lens' Authority Host
+authorityHostL = _field("authorityHost")
+#: authorityPortL :: Lens' Authority (Maybe Port)
+authorityPortL = _field("authorityPort")
+#: uiUsernameL :: Lens' UserInfo ByteString
+uiUsernameL = _field("uiUsername")
+#: uiPasswordL :: Lens' UserInfo ByteString
+uiPasswordL = _field("uiPassword")
+#: queryPairsL :: Lens' Query [(ByteString, ByteString)]
+queryPairsL = _field("queryPairs")
+#: uriSchemeL :: Lens' (URIRef Absolute) Scheme
+uriSchemeL = _field("uriScheme")
+#: authorityL :: Lens' (URIRef a) (Maybe Authority)
+authorityL = _field("uriAuthority", "rrAuthority")
+#: pathL :: Lens' (URIRef a) ByteString
+pathL = _field("uriPath", "rrPath")
+#: queryL :: Lens' (URIRef a) Query
+queryL = _field("uriQuery", "rrQuery")
+#: fragmentL :: Lens' (URIRef a) (Maybe ByteString)
+fragmentL = _field("uriFragment", "rrFragment")
+
+
+__all__ = [
+    "Scheme",
+    "Host",
+    "Port",
+    "Authority",
+    "UserInfo",
+    "Query",
+    "URIRef",
+    "URI",
+    "RelativeRef",
+    "SchemaError", "NonAlphaLeading", "InvalidChars", "MissingColon", "URIParseError",
+    "MalformedScheme", "MalformedUserInfo", "MalformedQuery", "MalformedFragment",
+    "MalformedHost", "MalformedPort", "MalformedPath", "OtherError", "URIParserOptions",
+    "strictURIParserOptions", "laxURIParserOptions", "URINormalizationOptions",
+    "noNormalization",
+    "rfc3986Normalization",
+    "httpNormalization",
+    "aggressiveNormalization",
+    "httpDefaultPorts", "toAbsolute", "parseURI", "parseRelativeRef", "uriParser",
+    "relativeRefParser", "serializeURIRef", "serializeURIRef_", "serializeQuery",
+    "serializeQuery_", "serializeFragment", "serializeFragment_", "serializeAuthority",
+    "serializeAuthority_", "serializeUserInfo", "serializeUserInfo_", "normalizeURIRef",
+    "normalizeURIRef_",
+    "urlEncodeQuery",
+    "urlEncodePath",
+    "urlEncode",
+    "schemeBSL",
+    "hostBSL",
+    "portNumberL",
+    "authorityUserInfoL",
+    "authorityHostL",
+    "authorityPortL",
+    "uiUsernameL",
+    "uiPasswordL",
+    "queryPairsL",
+    "uriSchemeL",
+    "authorityL",
+    "pathL",
+    "queryL",
+    "fragmentL",
+]

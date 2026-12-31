@@ -1,0 +1,438 @@
+"""
+System.FilePath.Find: searching directories for files that a clause is true of (the
+filemanip package).
+
+    find(always, (extension ==? ".coco") &&? (fileSize >? 1000), "src")
+
+is an IO action whose result is every large enough .coco file in src or a directory inside
+it. The first clause says which directories to look into.
+
+A clause is a function of a file's path, depth, and status, and a Monad. The operators that
+end in ? make one from a clause and a value (or, for &&? and ||?, from two clauses). They
+all have the same precedence, so each needs parentheses.
+"""
+
+import os as _os
+import stat as _stat
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.deriving import deriving, Ord
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Exception import IOException
+from prelude.System.FilePath.GlobPattern import operator ~~
+from prelude.System.IO import hPutStrLn, stderr as _stderr
+
+operator ~~?
+operator /~?
+operator ==?
+operator /=?
+operator >?
+operator <?
+operator >=?
+operator <=?
+operator .&.?
+operator &&?
+operator ||?
+
+
+data FileInfo(infoPath: str, infoDepth: int, infoStatus: _os.stat_result):
+    """
+    data FileInfo = FileInfo {infoPath :: FilePath, infoDepth :: Int, infoStatus :: FileStatus}
+    -- a file, how deep it is (the path where the search started is at 0), and its status,
+    --  which is Python's os.stat_result
+    """
+    __record_syntax__ = True
+
+
+data FindClause[A](runFC: FileInfo -> A) from Monadic[A]:
+    """
+    newtype FindClause a
+    -- something to find out about a file
+    """
+
+    def __fmap__[B](self, func: A -> B) -> FindClause[B] = FindClause(
+        self.runFC ..> func
+    )
+
+    @staticmethod
+    def __pure__[B](x: B) -> FindClause[B] = FindClause(const(x))
+
+    def __bind__[B](self, func: A -> FindClause[B]) -> FindClause[B] = FindClause(
+        info => evalClause(T.cast(T.Any, func(self.runFC(info)) `asTypeOf` self), info)
+    )
+
+
+#: type FilterPredicate = FindClause Bool
+#: type RecursionPredicate = FindClause Bool
+type FilterPredicate = FindClause[bool]
+type RecursionPredicate = FindClause[bool]
+
+
+def evalClause[A](clause: FindClause[A], info: FileInfo) -> A =
+    """
+    evalClause :: FindClause a -> FileInfo -> a
+    """
+    clause.runFC(info)
+
+
+@deriving(Ord)
+union FileType:
+    """
+    data FileType
+      = BlockDevice | CharacterDevice | NamedPipe | RegularFile | Directory | SymbolicLink
+      | Socket | Unknown
+    """
+    data BlockDevice()
+    data CharacterDevice()
+    data NamedPipe()
+    data RegularFile()
+    data Directory()
+    data SymbolicLink()
+    data Socket()
+    data Unknown()
+
+
+# Searching:
+
+
+def _status(path: str) -> _os.stat_result = _os.lstat(path)
+
+
+def _is_entered(recurse: RecursionPredicate, info: FileInfo) -> bool =
+    _stat.S_ISDIR(info.infoStatus.st_mode) and evalClause(recurse, info)
+
+
+def _names_in(directory: str) -> T.List[str] = sorted(_os.listdir(directory))
+
+
+def findWithHandler(
+    handler: (str, IOException) -> IO[T.List[str]],
+    recurse: RecursionPredicate,
+    pred: FilterPredicate,
+    path: str,
+) -> IO[T.List[str]] =
+    """
+    findWithHandler
+      :: (FilePath -> IOException -> IO [FilePath])
+      -> RecursionPredicate -> FilterPredicate -> FilePath -> IO [FilePath]
+    -- like find, with a function that says what to do about a file or directory that can't
+    --  be read: its result is used instead
+    """
+    IO(() => _find(handler, recurse, pred, path, 0))
+
+
+def _find(
+    handler: T.Any,
+    recurse: RecursionPredicate,
+    pred: FilterPredicate,
+    path: str,
+    depth: int,
+) -> T.List[str]:
+    try:
+        info = FileInfo(path, depth, _status(path))
+    except OSError as exc:
+        return unIO(handler(path, exc))
+    itself = [path] if evalClause(pred, info) else []
+    if not _is_entered(recurse, info):
+        return itself
+    try:
+        names = _names_in(path)
+    except OSError as unreadable:
+        return [*itself, *unIO(handler(path, unreadable))]
+    return [
+        *itself,
+        *flatten(
+            map(
+                name => _find(
+                    handler, recurse, pred, _os.path.join(path, name), depth + 1
+                ),
+                names,
+            )
+        ),
+    ]
+
+
+def _warn[A](result: A, path: str, exc: IOException) -> IO[A] =
+    hPutStrLn(_stderr, f"{path}: {exc}").__fmap__(const(result))
+
+
+def find(
+    recurse: RecursionPredicate,
+    pred: FilterPredicate,
+    path: str,
+) -> IO[T.List[str]] =
+    """
+    find :: RecursionPredicate -> FilterPredicate -> FilePath -> IO [FilePath]
+    -- the files and directories at a path that pred is true of. Those in a directory come
+    --  after it, sorted, if recurse is true of it. Symbolic links aren't followed. What
+    --  can't be read is left out, with a warning on stderr
+    """
+    findWithHandler(_warn$([]), recurse, pred, path)
+
+
+def foldWithHandler[A](
+    handler: (str, A, IOException) -> IO[A],
+    recurse: RecursionPredicate,
+    func: (A, FileInfo) -> A,
+    start: A,
+    path: str,
+) -> IO[A] =
+    """
+    foldWithHandler
+      :: (FilePath -> a -> IOException -> IO a)
+      -> RecursionPredicate -> (a -> FileInfo -> a) -> a -> FilePath -> IO a
+    """
+    IO(() => _fold(handler, recurse, func, 0, start, path))
+
+
+def _fold(
+    handler: T.Any,
+    recurse: RecursionPredicate,
+    func: T.Any,
+    depth: int,
+    acc: T.Any,
+    path: str,
+) -> T.Any:
+    try:
+        info = FileInfo(path, depth, _status(path))
+    except OSError as exc:
+        return unIO(handler(path, acc, exc))
+    with_it = func(acc, info)
+    if not _is_entered(recurse, info):
+        return with_it
+    try:
+        names = _names_in(path)
+    except OSError as unreadable:
+        return unIO(handler(path, with_it, unreadable))
+    return reduce(
+        _fold$(handler, recurse, func, depth + 1),
+        map(_os.path.join$(path), names),
+        with_it,
+    )
+
+
+def fold[A](
+    recurse: RecursionPredicate,
+    func: (A, FileInfo) -> A,
+    start: A,
+    path: str,
+) -> IO[A] =
+    """
+    fold :: RecursionPredicate -> (a -> FileInfo -> a) -> a -> FilePath -> IO a
+    -- goes through the same files as find, in the same order
+    """
+    foldWithHandler(
+        (path, acc, exc) => _warn(acc, path, exc), recurse, func, start, path
+    )
+
+
+# What there is to know about a file:
+
+#: always :: FindClause Bool
+always: FindClause[bool] = FindClause(const(True))
+
+#: fileInfo :: FindClause FileInfo
+fileInfo: FindClause[FileInfo] = FindClause(ident)
+
+#: filePath :: FindClause FilePath
+filePath: FindClause[str] = FindClause(.infoPath)
+
+#: depth :: FindClause Int
+depth: FindClause[int] = FindClause(.infoDepth)
+
+#: fileStatus :: FindClause FileStatus
+fileStatus: FindClause[_os.stat_result] = FindClause(.infoStatus)
+
+#: extension :: FindClause FilePath -- with the dot, or ""
+extension: FindClause[str] = filePath.__fmap__(path => _os.path.splitext(path)[1])
+
+#: fileName :: FindClause FilePath
+fileName: FindClause[str] = filePath.__fmap__(_os.path.basename)
+
+#: directory :: FindClause FilePath
+directory: FindClause[str] = filePath.__fmap__(path => _os.path.dirname(path) or ".")
+
+#: canonicalPath :: FindClause FilePath -- without symbolic links
+canonicalPath: FindClause[str] = filePath.__fmap__(_os.path.realpath)
+
+#: canonicalName :: FindClause FilePath
+canonicalName: FindClause[str] = canonicalPath.__fmap__(_os.path.basename)
+
+
+def _with_link[A](func: str -> A) -> FindClause[Maybe[A]] = FindClause(
+    info => (
+        safe_call(func, info.infoPath).expect_error(OSError) |> \fmap$(
+            Just
+        ) |> .result_or(nothing)
+        if _stat.S_ISLNK(info.infoStatus.st_mode)
+        else nothing
+    )
+)
+
+
+#: readLink :: FindClause (Maybe FilePath) -- what a symbolic link is to
+readLink: FindClause[Maybe[str]] = _with_link(path => _os.readlink(path))
+
+#: followStatus :: FindClause (Maybe FileStatus) -- the status of what it's to
+followStatus: FindClause[Maybe[_os.stat_result]] = _with_link(path => _os.stat(path))
+
+_TYPES: ((int -> bool); FileType)[] = [
+    (_stat.S_ISBLK, BlockDevice()),
+    (_stat.S_ISCHR, CharacterDevice()),
+    (_stat.S_ISFIFO, NamedPipe()),
+    (_stat.S_ISREG, RegularFile()),
+    (_stat.S_ISDIR, Directory()),
+    (_stat.S_ISLNK, SymbolicLink()),
+    (_stat.S_ISSOCK, Socket()),
+]
+
+
+def statusType(status: _os.stat_result) -> FileType =
+    """
+    statusType :: FileStatus -> FileType
+    """
+    next((tp for is_type, tp in _TYPES if is_type(status.st_mode)), Unknown())
+
+
+#: fileType :: FindClause FileType
+fileType: FindClause[FileType] = fileStatus.__fmap__(statusType)
+
+#: deviceID :: FindClause DeviceID
+deviceID: FindClause[int] = fileStatus.__fmap__(.st_dev)
+
+#: fileID :: FindClause FileID
+fileID: FindClause[int] = fileStatus.__fmap__(.st_ino)
+
+#: fileOwner :: FindClause UserID
+fileOwner: FindClause[int] = fileStatus.__fmap__(.st_uid)
+
+#: fileGroup :: FindClause GroupID
+fileGroup: FindClause[int] = fileStatus.__fmap__(.st_gid)
+
+#: fileSize :: FindClause FileOffset -- in bytes
+fileSize: FindClause[int] = fileStatus.__fmap__(.st_size)
+
+#: linkCount :: FindClause LinkCount
+linkCount: FindClause[int] = fileStatus.__fmap__(.st_nlink)
+
+#: specialDeviceID :: FindClause DeviceID -- (0 where there's no such thing)
+specialDeviceID: FindClause[int] = fileStatus.__fmap__(getattr$(?, "st_rdev", 0))
+
+#: fileMode :: FindClause FileMode
+fileMode: FindClause[int] = fileStatus.__fmap__(.st_mode)
+
+#: filePerms :: FindClause FileMode -- only the permissions
+filePerms: FindClause[int] = fileMode.__fmap__(.&0o777)
+
+#: accessTime :: FindClause EpochTime -- in seconds
+accessTime: FindClause[float] = fileStatus.__fmap__(.st_atime)
+
+#: modificationTime :: FindClause EpochTime
+modificationTime: FindClause[float] = fileStatus.__fmap__(.st_mtime)
+
+#: statusChangeTime :: FindClause EpochTime
+statusChangeTime: FindClause[float] = fileStatus.__fmap__(.st_ctime)
+
+
+def anyPerms(perms: int) -> FindClause[bool] =
+    """
+    anyPerms :: FileMode -> FindClause Bool
+    -- whether a file has any of these permissions, such as 0o111 for running it
+    """
+    filePerms.__fmap__(mode => mode & perms != 0)
+
+
+def contains(name: str) -> FindClause[bool] =
+    """
+    contains :: FilePath -> FindClause Bool
+    -- whether it's a directory with something by that name in it
+    """
+    filePath.__fmap__(path => _os.path.exists(_os.path.join(path, name)))
+
+
+# Comparing:
+
+
+def liftOp[A, B, C](op: (A, B) -> C, clause: FindClause[A], x: B) -> FindClause[C] =
+    """
+    liftOp :: Monad m => (a -> b -> c) -> m a -> b -> m c
+    -- an operator on what a clause finds and a value
+    """
+    clause.__fmap__(found => op(found, x))
+
+
+def (clause: FindClause[str]) ~~? (pattern: str) -> FindClause[bool] =
+    """(~~?) :: FindClause FilePath -> GlobPattern -> FindClause Bool -- matches a pattern"""
+    liftOp((~~), clause, pattern)
+
+
+def (clause: FindClause[str]) /~? (pattern: str) -> FindClause[bool] =
+    """(/~?) :: FindClause FilePath -> GlobPattern -> FindClause Bool -- doesn't match it"""
+    liftOp((path, pat) => not (path ~~ pat), clause, pattern)
+
+
+def (clause: FindClause[T.Any]) ==? (x: T.Any) -> FindClause[bool] =
+    """(==?) :: Eq a => FindClause a -> a -> FindClause Bool"""
+    liftOp((==), clause, x)
+
+
+def (clause: FindClause[T.Any]) /=? (x: T.Any) -> FindClause[bool] =
+    """(/=?) :: Eq a => FindClause a -> a -> FindClause Bool"""
+    liftOp((!=), clause, x)
+
+
+def (clause: FindClause[T.Any]) >? (x: T.Any) -> FindClause[bool] =
+    """(>?) :: Ord a => FindClause a -> a -> FindClause Bool"""
+    liftOp((>), clause, x)
+
+
+def (clause: FindClause[T.Any]) <? (x: T.Any) -> FindClause[bool] =
+    """(<?) :: Ord a => FindClause a -> a -> FindClause Bool"""
+    liftOp((<), clause, x)
+
+
+def (clause: FindClause[T.Any]) >=? (x: T.Any) -> FindClause[bool] =
+    """(>=?) :: Ord a => FindClause a -> a -> FindClause Bool"""
+    liftOp((>=), clause, x)
+
+
+def (clause: FindClause[T.Any]) <=? (x: T.Any) -> FindClause[bool] =
+    """(<=?) :: Ord a => FindClause a -> a -> FindClause Bool"""
+    liftOp((<=), clause, x)
+
+
+def (clause: FindClause[int]) .&.? (bits: int) -> FindClause[int] =
+    """(.&.?) :: Bits a => FindClause a -> a -> FindClause a"""
+    liftOp((&), clause, bits)
+
+
+def (left: FindClause[bool]) &&? (right: FindClause[bool]) -> FindClause[bool] =
+    """(&&?) :: FindClause Bool -> FindClause Bool -> FindClause Bool"""
+    FindClause(info => evalClause(left, info) and evalClause(right, info))
+
+
+def (left: FindClause[bool]) ||? (right: FindClause[bool]) -> FindClause[bool] =
+    """(||?) :: FindClause Bool -> FindClause Bool -> FindClause Bool"""
+    FindClause(info => evalClause(left, info) or evalClause(right, info))
+
+
+__all__ = [
+    "FileInfo", "FileType", "BlockDevice", "CharacterDevice", "NamedPipe", "RegularFile",
+    "Directory", "SymbolicLink", "Socket", "Unknown", "FindClause", "FilterPredicate",
+    "RecursionPredicate",
+    "find",
+    "fold",
+    "findWithHandler",
+    "foldWithHandler",
+    "evalClause",
+    "statusType", "liftOp", "filePath", "fileStatus", "depth", "fileInfo", "always",
+    "extension", "directory", "fileName", "fileType", "contains", "deviceID", "fileID",
+    "fileOwner", "fileGroup", "fileSize", "linkCount", "specialDeviceID", "fileMode",
+    "accessTime", "modificationTime", "statusChangeTime", "filePerms", "anyPerms",
+    "canonicalPath", "canonicalName", "readLink", "followStatus",
+    (~~?).__name__, (/~?).__name__, (==?).__name__, (/=?).__name__, (>?).__name__,
+    (<?).__name__, (>=?).__name__, (<=?).__name__, (.&.?).__name__, (&&?).__name__,
+    (||?).__name__,
+]

@@ -1,0 +1,11 @@
+"""python -m prelude.Test.DocTest: checks the examples in documentation."""
+
+import sys as _sys
+
+from prelude.base.io import unIO
+from prelude.Test.DocTest import doctest
+
+if __name__ == "__main__":
+    unIO(doctest(_sys.argv[1:]))
+
+__all__ = []

@@ -1,0 +1,56 @@
+"""Tests for Text.PhoneticCode."""
+
+from prelude.Text.PhoneticCode.Phonix import (
+    applyPhonixRules, phonix, phonixCodes, phonixRules, phonixRulesPatSubsts,
+)
+from prelude.Text.PhoneticCode.Soundex import (
+    soundex,
+    soundexCodes,
+    soundexNARA,
+    soundexSimple,
+)
+
+
+def test_soundex() -> None:
+    # (the National Archives' own examples, among others)
+    codes = {
+        "Robert": "R163",
+        "Rupert": "R163",
+        "Rubin": "R150",
+        "Ashcraft": "A261",
+        "Tymczak": "T522",
+        "Pfister": "P236",
+        "Honeyman": "H555",
+        "Washington": "W252",
+        "Lee": "L000",
+        "Gutierrez": "G362",
+        "Jackson": "J250",
+        "VanDeusen": "V532",
+        "Wright": "W623",
+        "O'Hara": "O600",
+        "": "0000",
+        "  euler": "E460", "123": "0000", "Lloyd": "L300",
+    }
+    assert {word: soundexNARA(word) for word in codes} == codes
+    # H and W separate letters here:
+    assert soundexSimple("Ashcraft") == "A226" and soundexSimple("Wright") == "W623"
+    assert soundex(True, "Supercalifragilistic") == "S16241624232"
+    assert soundex(False, "Éclair") == "É246"
+    assert soundexCodes["Z"] == "2" and len(soundexCodes) == 26
+
+
+def test_phonix() -> None:
+    assert phonix("Knight") == phonix("night") == "N"
+    assert applyPhonixRules("Knight") == "NIT"
+    assert applyPhonixRules("McGrath-Jones!") == "MCGRATHJONES" |> .replace(
+        "ONES", "ONS"
+    )
+    assert phonix("") == phonix("1") == "" and phonix("Otto") == "v3"
+    assert phonixCodes["V"] == "7"
+    assert len(phonixRules) == len(phonixRulesPatSubsts) == 88
+    patterns = dict(zip(map(.[0], phonixRules), phonixRulesPatSubsts))
+    assert patterns["DG"] == ("DG", "G")
+    assert patterns["^CLv"] == ("^CL([AEIOU])", "KL\\1")
+    assert patterns[".GNc"] == ("([A-Z])GN([BCDFGHJKLMNPQRSTVWXYZ])", "\\1N\\2")
+    assert patterns["vMB$"] == ("([AEIOU])MB$", "\\1M")
+    assert patterns["^vWSK"] == ("^([AEIOU])WSK", "\\1VSIKE")

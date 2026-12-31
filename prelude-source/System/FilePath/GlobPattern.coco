@@ -1,0 +1,158 @@
+"""
+System.FilePath.GlobPattern: matching the names of files with patterns (the filemanip
+package).
+
+    ("src/main.coco" ~~ "src/*.coco") == True
+    ("main.py" ~~ "*.(py|coco)") == True
+
+- * is any part of a name (not a path separator), and ** is anything
+- ? is any character, [a-z] one of those, and [!a-z] any other
+- (a|b) is either of those
+- a backslash before one of these makes it an ordinary character
+
+System.FilePath.Glob has another kind of patterns, and finds files with them faster.
+namesMatching, which finds files with these, is in System.FilePath.Glob in Haskell too.
+"""
+
+import os as _os
+import re
+
+from prelude.base.io import IO
+
+operator ~~
+operator /~
+
+#: type GlobPattern = String
+type GlobPattern = str
+
+#: -- what separates the parts of a path, in a character class
+_SEPARATORS = re.escape(_os.sep + (_os.altsep or ""))
+
+
+def _span_class(end: str, pattern: str) -> (str[]; str):
+    """
+    A pattern up to a character, as its characters (one after a backslash stays with it),
+    and what's after that.
+    """
+    found = re.match(
+        rf"((?:\\.|[^\\{re.escape(end)}])*){re.escape(end)}(.*)", pattern, re.S
+    )
+    if found is None:
+        raise ValueError(f"unterminated character class or group: {pattern}")
+    return (re.findall(r"\\.|[^\\]", found[1], re.S), found[2])
+
+
+def _literal(char: str) -> str = re.escape(char[-1])
+
+
+case def _ranges:
+    """The inside of a character class, for a regular expression."""
+    type(chars: str[]) -> str
+    case([low, "-", high] + rest) = (
+        (f"{_literal(low)}-{_literal(high)}" if low[-1] <= high[-1] else "")
+        + _ranges(rest)
+    )
+    case([c] + rest) = _literal(c) + _ranges(rest)
+    case(_) = ""
+
+
+def _char_class(chars: str[]) -> str =
+    """A character class. An empty one matches nothing, and one that excludes nothing, anything."""
+    (
+        (f"[^{inside}]" if inside else "(?s:.)")
+        if excluded
+        else f"[{inside}]"
+        if inside
+        else "(?!)"
+    ) where:
+        excluded = list(chars[:1]) == ["!"]
+        inside = _ranges(list(chars[1:] if excluded else chars))
+
+
+def _group(chars: str[]) -> str =
+    """A group of alternatives."""
+    f"(?:{options})" where:
+        options = "".join("|" if c == "|" else _literal(c) for c in chars)
+
+
+case def _regex:
+    """A pattern as a regular expression."""
+    type(pattern: str) -> str
+    case("") = ""
+    case("**" + rest) = "(?s:.*)" + _regex(rest)
+    case("*" + rest) = f"[^{_SEPARATORS}]*" + _regex(rest)
+    case("?" + rest) = "(?s:.)" + _regex(rest)
+    case("[" + rest) =
+        chars, after = _span_class("]", rest)
+        _char_class(chars) + _regex(after)
+    case("(" + rest) =
+        chars, after = _span_class(")", rest)
+        _group(chars) + _regex(after)
+    case("\\"):
+        raise ValueError("glob: unterminated escape")
+    case("\\" + rest) = re.escape(rest[0]) + _regex(rest[1:])
+    case(pattern) = re.escape(pattern[0]) + _regex(pattern[1:])
+
+
+@memoize(256)
+def _compiled(pattern: str) -> re.Pattern[str] = re.compile(_regex(pattern))
+
+
+def (path: str) ~~ (pattern: GlobPattern) -> bool =
+    """
+    (~~) :: FilePath -> GlobPattern -> Bool
+    -- whether a path matches a pattern
+    """
+    _compiled(pattern).fullmatch(path) is not None
+
+
+def (path: str) /~ (pattern: GlobPattern) -> bool =
+    """
+    (/~) :: FilePath -> GlobPattern -> Bool
+    -- whether it doesn't
+    """
+    not (path ~~ pattern)
+
+
+def namesMatching(pattern: str) -> IO[str[]] =
+    """
+    namesMatching :: String -> IO [FilePath]
+    -- the files and directories whose paths match a pattern, one part of the path at a
+    --  time. Hidden ones are only found by a part that starts with a dot
+    """
+    IO(() => _names_matching(pattern))
+
+
+def _is_pattern(text: str) -> bool = any(c in text for c in "[*?")
+
+
+def _names_matching(pattern: str) -> str[]:
+    if not _is_pattern(pattern):
+        return [pattern] if _os.path.exists(pattern) else []
+    parent, name = _os.path.split(pattern)
+    parents = _names_matching(parent) if _is_pattern(parent) else [parent]
+    return [
+        _os.path.join(found, child)
+        for found in parents
+        for child in (
+            _matches_in(found, name) if _is_pattern(name) else _plain_in(found, name)
+        )
+    ]
+
+
+def _matches_in(directory: str, pattern: str) -> str[] =
+    [
+        name
+        for name in sorted(names)
+        if name.startswith(".") == pattern.startswith(".") and (name ~~ pattern)
+    ] where:
+        names = (
+            safe_call(_os.listdir, directory or ".").expect_error(OSError).result_or([])
+        )
+
+
+def _plain_in(directory: str, name: str) -> str[] =
+    [name] if _os.path.exists(_os.path.join(directory, name)) else []
+
+
+__all__ = ["GlobPattern", (~~).__name__, (/~).__name__, "namesMatching"]

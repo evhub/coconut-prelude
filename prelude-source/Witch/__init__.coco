@@ -1,0 +1,76 @@
+"""
+Witch: converting between types (the witch package).
+
+into converts a value to another type, if that works for every value of the type it has;
+tryInto says whether it did, for those that can fail:
+
+    into(int, Int8(3)) == 3
+    into(frozenset, [3, 1, 3]) == frozenset({1, 3})
+    tryInto(Word8, 100) == Right(Word8(100))
+    tryInto(int, 1.5) `isinstance` Left
+
+A conversion of your own is a function with types, declared with @From, or with @TryFrom if
+it can fail:
+
+    data Name(text: str)
+
+    @From
+    def nameToText(name: Name) -> str = name.text
+
+    @TryFrom
+    def textToName(text: str) -> Maybe[Name] = Just(Name(text)) if text else nothing
+
+    into(str, Name("Ada")) == "Ada"
+    tryInto(Name, "Ada") == Right(Name("Ada"))
+
+A newtype (a data type from Wrapper, such as Sum) can be converted to what it wraps and
+back without any.
+
+Haskell finds both types by itself. Here the source is the type that the value has, and
+the target is always given first, so there's no function that's only called from.
+"""
+
+import prelude.Witch.Instances  # NOQA (it declares the instances)
+from prelude.Witch.Internal import (
+    From,
+    TryFrom,
+    TryFromException,
+    withSource,
+    withTarget,
+    into,
+    tryInto,
+    unsafeInto,
+    over,
+    via,
+    tryVia,
+    intoGeneric,
+)
+from prelude.Witch.Encoding import (
+    ISO_8859_1,
+    UTF_8,
+    UTF_16LE,
+    UTF_16BE,
+    UTF_32LE,
+    UTF_32BE,
+)
+
+__all__ = [
+    "From",
+    "TryFrom",
+    "TryFromException",
+    "withSource",
+    "withTarget",
+    "into",
+    "tryInto",
+    "unsafeInto",
+    "over",
+    "via",
+    "tryVia",
+    "intoGeneric",
+    "ISO_8859_1",
+    "UTF_8",
+    "UTF_16LE",
+    "UTF_16BE",
+    "UTF_32LE",
+    "UTF_32BE",
+]

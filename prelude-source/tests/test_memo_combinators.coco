@@ -1,0 +1,80 @@
+"""Tests for Data.MemoCombinators."""
+
+import typing as T
+
+import prelude.Data.MemoCombinators as Memo
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.tests.helpers import raised
+
+
+def _counted(func: T.Any) -> (T.Any; T.List[T.Any]):
+    """A function that notes what it's called with, and the notes."""
+    calls: T.List[T.Any] = []
+
+    def noted(*args) -> T.Any:
+        calls.append(args)  # NOQA (counting calls is the point)
+        return func(*args)
+
+    return (noted, calls)
+
+
+def _calls(memo: T.Any, func: T.Any, *arguments: T.Any) -> T.List[T.Any]:
+    """What func is called with when its memoized version gets each of the arguments, twice."""
+    noted, calls = _counted(func)
+    remembered = memo(noted)
+    twice = [*arguments, *arguments]
+    assert [remembered(*args) for args in twice] == [func(*args) for args in twice]
+    return calls
+
+
+def test_recursion() -> None:
+    @Memo.integral
+    def fib(n: int) -> int = n if n < 2 else fib(n - 1) + fib(n - 2)
+
+    assert fib(100) == 354224848179261915075
+
+
+def test_combinators() -> None:
+    assert _calls(Memo.bool, (not), (True,), (False,)) == [(True,), (False,)]
+    assert _calls(Memo.memo2(Memo.char, Memo.integral), (*), ("a", 2), ("a", 3)) == [
+        ("a", 2),
+        ("a", 3),
+    ]
+    assert (
+        _calls(Memo.memo3(*[Memo.integral] * 3), (x, y, z) => x + y * z, (1, 2, 3))
+        == [(1, 2, 3)]
+    )
+    assert _calls(Memo.pair(Memo.char, Memo.char), "".join, (("a", "b"),), (("b", "a"),)) == [
+        (("a", "b"),), (("b", "a"),)
+    ]
+    # (an argument that isn't hashable)
+    assert _calls(Memo.list(Memo.integral), sum, ([1, 2],), ([],), ([1],)) == [
+        ([1, 2],),
+        ([],),
+        ([1],),
+    ]
+    assert _calls(Memo.list(Memo.list(Memo.char)), len, ([["a"], []],)) == [
+        ([["a"], []],)
+    ]
+    assert len(_calls(Memo.list(Memo.integral), len, (range(5000),))) == 1
+    assert _calls(Memo.boundedList(1, Memo.integral), sum, ([1],), ([1, 2],)) == [
+        ([1],), ([1, 2],), ([1, 2],)
+    ]
+    either = Memo.either(Memo.integral, Memo.char)
+    assert _calls(either, repr, (Left(1),), (Right("a"),)) == [(Left(1),), (Right("a"),)]
+    assert _calls(Memo.maybe(Memo.integral), repr, (nothing,), (Just(1),)) == [
+        (nothing,),
+        (Just(1),),
+    ]
+    assert _calls(Memo.unit, len, ((),)) == [((),)]
+    by_digits = Memo.wrap(int, str, Memo.char)
+    assert _calls(by_digits, (.+1), (12,)) == [(12,)]
+
+
+def test_ranges() -> None:
+    assert _calls(Memo.arrayRange((0, 1)), (.+1), (0,), (5,)) == [(0,), (5,), (5,)]
+    even = Memo.switch((.%2) ..> (not), Memo.integral, ident)
+    assert _calls(even, (.+1), (0,), (1,)) == [(0,), (1,), (1,)]
+    tables = Memo.chunks(Memo.unsafeArrayRange, [(0, 3), (10, 13)])
+    assert _calls(tables, (.+1), (1,), (11,)) == [(1,), (11,)]
+    assert raised(() => tables(ident)(5)) `isinstance` IndexError

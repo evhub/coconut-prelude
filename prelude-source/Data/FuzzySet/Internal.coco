@@ -1,0 +1,228 @@
+"""
+Data.FuzzySet.Internal: the sets, how texts are split into grams, and the scores.
+"""
+
+import typing as T
+from collections import Counter as _Counter
+from math import sqrt
+
+from prelude.Data.Char import isAlphaNum, isSpace, toLower
+from prelude.Data.Text.Metrics import levenshteinNorm
+
+
+data FuzzySetItem(vectorMagnitude: float, normalizedEntry: str):
+    """
+    data FuzzySetItem = FuzzySetItem {vectorMagnitude :: Double, normalizedEntry :: Text}
+    """
+    __record_syntax__ = True
+
+
+data GramInfo(itemIndex: int, gramCount: int):
+    """
+    data GramInfo = GramInfo {itemIndex :: Int, gramCount :: Int}
+    -- how many times a gram is in one of the items
+    """
+    __record_syntax__ = True
+
+
+#: type FuzzyMatch = (Double, Text) -- a score from 0 to 1, and an entry
+type FuzzyMatch = (float; str)
+
+
+data FuzzySet(
+    exactSet: T.Mapping[str, str],
+    matchDict: T.Mapping[str, T.Tuple[GramInfo, ...]],
+    items: T.Mapping[int, T.Tuple[FuzzySetItem, ...]],
+    gramSizeLower: int,
+    gramSizeUpper: int,
+    useLevenshtein: bool,
+):
+    """
+    data FuzzySet = FuzzySet
+      { exactSet :: HashMap Text Text
+      , matchDict :: HashMap Text [GramInfo]
+      , items :: HashMap Int (Vector FuzzySetItem)
+      , gramSizeLower :: Int
+      , gramSizeUpper :: Int
+      , useLevenshtein :: Bool
+      }
+    -- exactSet has the entries by themselves in lowercase, matchDict which items each
+    --  gram is in, and items, for each size of grams, the entries in the order they were
+    --  added
+    """
+    __record_syntax__ = True
+
+
+def normalized(text: str) -> str =
+    """
+    normalized :: Text -> Text
+    -- in lowercase, with only letters, digits, spaces, and commas
+    """
+    (
+        text
+        |> map$(toLower)
+        |> filter$(c => isAlphaNum(c) or isSpace(c) or c == ",")
+        |> "".join
+    )
+
+
+def grams(text: str, size: int) -> T.List[str]:
+    """
+    grams :: Text -> Int -> [Text]
+    -- each part of a text of that length, with a dash at both ends:
+    --  grams("cat", 2) == ["-c", "ca", "at", "t-"]
+    """
+    if size < 2:
+        raise ValueError("gram size must be at least 2")
+    return (
+        windowsof(size, f"-{normalized(text)}-")
+        |> map$("".join)
+        |> list
+    )
+
+
+def gramVector(text: str, size: int) -> T.Mapping[str, int] =
+    """
+    gramVector :: Text -> Int -> HashMap Text Int
+    -- how many times each gram is in a text
+    """
+    frozendict(_Counter(grams(text, size)))
+
+
+def norm(counts: int$[]) -> float =
+    """
+    norm :: [Int] -> Double
+    """
+    (
+        counts
+        |> map$(.**2)
+        |> sum
+        |> sqrt
+    )
+
+
+def distance(a: str, b: str) -> float =
+    """
+    distance :: Text -> Text -> Double
+    -- how alike two texts are, from 0 to 1, by their edit distance
+    """
+    float(levenshteinNorm(a, b))
+
+
+def matches(fuzzy: FuzzySet, vector: T.Mapping[str, int]) -> T.Mapping[int, int] =
+    """
+    matches :: FuzzySet -> HashMap Text Int -> HashMap Int Int
+    -- for each item that shares grams with the vector, the dot product of their counts
+    """
+    (
+        (info.itemIndex, n * info.gramCount)
+        for gram, n in vector.items()
+        for info in fuzzy.matchDict.get(gram, ())
+    ) |> mapreduce$(ident, reduce_func=(+)) |> frozendict
+
+
+def getMatches(
+    fuzzy: FuzzySet,
+    text: str,
+    minScore: float,
+    size: int,
+) -> T.List[FuzzyMatch] =
+    """
+    getMatches :: FuzzySet -> Text -> Double -> Int -> [FuzzyMatch]
+    -- the entries that are like a text by their grams of one size, the best ones first
+    """
+    [
+        (score, fuzzy.exactSet[entry])
+        for score, entry in (
+            _by_distance(text, by_grams[:50]) if fuzzy.useLevenshtein else by_grams
+        )
+        if score >= minScore
+    ] where:
+        vector = gramVector(text, size)
+        magnitude = norm(vector.values())
+        found = fuzzy.items.get(size, ())
+        by_grams = _best_first(
+            [
+                (
+                    score / (magnitude * found[index].vectorMagnitude),
+                    found[index].normalizedEntry,
+                )
+                for index, score in sorted(matches(fuzzy, vector).items())
+            ]
+        )
+
+
+def _by_distance(text: str, found: T.List[FuzzyMatch]) -> T.List[FuzzyMatch] =
+    _best_first([(distance(text, entry), entry) for _, entry in found])
+
+
+def _best_first(found: T.List[FuzzyMatch]) -> T.List[FuzzyMatch] =
+    sorted(found, key=def ((score, _)) => -score)
+
+
+def addMany_(texts: str$[], fuzzy: FuzzySet) -> (T.List[str]; FuzzySet) =
+    """
+    addMany_ :: MonadState FuzzySet m => [Text] -> m [Text]
+    -- here, a function from a set to the texts that weren't in it yet and the new set
+    """
+    (
+        list(new.values()),
+        FuzzySet(
+            frozendict({**fuzzy.exactSet, **new}),
+            frozendict({**fuzzy.matchDict, **added}),
+            frozendict(
+                {
+                    **fuzzy.items,
+                    **{
+                        size: fuzzy.items.get(size, ()) + tuple(
+                            FuzzySetItem(norm(vectors[key, size].values()), key)
+                            for key in new
+                        )
+                        for size in sizes
+                    },
+                }
+            ),
+            fuzzy.gramSizeLower,
+            fuzzy.gramSizeUpper,
+            fuzzy.useLevenshtein,
+        ),
+    ) where:
+        sizes = range(fuzzy.gramSizeLower, fuzzy.gramSizeUpper + 1)
+        # (the first of those that are the same in lowercase is the one that's kept)
+        new = {
+            key: same[0]
+            for key, same in collectby(
+                text => "".join(map(toLower, text)), texts
+            ).items()
+            if key not in fuzzy.exactSet
+        }
+        vectors = {(key, size): gramVector(key, size) for key in new for size in sizes}
+        added = {
+            gram: (*infos, *fuzzy.matchDict.get(gram, ()))
+            for gram, infos in collectby(
+                .[0],
+                (
+                    (gram, GramInfo(len(fuzzy.items.get(size, ())) + i, n))
+                    for size in sizes
+                    for i, key in enumerate(new)
+                    for gram, n in vectors[key, size].items()
+                ),
+                .[1],
+            ).items()
+        }
+
+
+__all__ = [
+    "FuzzySet",
+    "FuzzySetItem",
+    "GramInfo",
+    "FuzzyMatch",
+    "grams",
+    "gramVector",
+    "matches",
+    "getMatches",
+    "addMany_",
+    "normalized",
+    "norm",
+    "distance",
+]

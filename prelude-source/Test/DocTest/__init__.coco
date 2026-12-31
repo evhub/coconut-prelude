@@ -1,0 +1,367 @@
+"""
+Test.DocTest: checks the examples in documentation (the doctest package).
+
+An example is a line that starts with >>>, and after it, what an interpreter prints for it:
+
+    def fib(n: int) -> int =
+        \"\"\"
+        The Fibonacci numbers.
+
+        >>> fib(10)
+        55
+        >>> map(fib, range(5)) |> list
+        [0, 1, 1, 2, 3]
+
+        prop> def (n: NonNegative[int]) => fib(n.getNonNegative % 20) >= 0
+        \"\"\"
+        n if n < 2 else fib(n - 1) + fib(n - 2)
+
+They're Coconut, and can use everything in their module, whose own operators they know.
+Unlike with Python's doctest, properties are checked too, by Test.QuickCheck. To check a
+file's or a whole directory's:
+
+    python -m prelude.Test.DocTest src
+
+- Examples in one docstring (or in comments that start with #:) share their variables. If one
+  fails, the ones after it are skipped.
+- A line that's ... stands for any lines, and ... in a line for anything in it.
+  <BLANKLINE> is an empty line, since a real one ends an example.
+- Code of several lines goes between >>> :{ and :}.
+- What's in a docstring or comment that starts with $setup is run before each group.
+- An IO action is run. An exception is printed as *** Exception: ValueError: message.
+"""
+
+import os as _os
+import sys as _sys
+import typing as T
+
+from prelude.base.io import IO, putStr
+from prelude.base.show import show
+from prelude.base.types import Left, maybe, nothing, Right, Unit
+from prelude.System.Exit import exitFailure
+from prelude.Test.DocTest.Example import mkResult, NotEqual
+from prelude.Test.DocTest.Interpreter import (
+    Interpreter,
+    loadModule,
+    newInterpreter,
+    newScope,
+    PropertyError,
+    PropertyFailure,
+    runProperty,
+    safeEval,
+)
+from prelude.Test.DocTest.Parse import (
+    DocTest, Example, extractFrom, Located, Module, parseModule, Property,
+)
+
+
+data Config(
+    fastMode: bool = False,
+    failFast: bool = False,
+    verbose: bool = False,
+    interactivePrint: T.Any -> str = repr,
+):
+    """
+    data Config = Config {fastMode, failFast, verbose :: Bool, interactivePrint :: a -> String}
+    -- fastMode keeps variables from one group of examples to the next in a module.
+    --  interactivePrint shows values: repr, like Coconut's interpreter, or the prelude's
+    --  show, like ghci
+    """
+    __record_syntax__ = True
+
+
+#: defaultConfig :: Config
+defaultConfig = Config()
+
+
+data Summary(sExamples: int = 0, sTried: int = 0, sErrors: int = 0, sFailures: int = 0):
+    """
+    data Summary = Summary {sExamples, sTried, sErrors, sFailures :: Int}
+    """
+    def __mappend__(self, other: Summary) -> Summary = Summary(*map((+), self, other))
+
+    @staticmethod
+    def __mempty__() -> Summary = Summary()
+
+    def __show__(self) -> str = formatSummary(self)
+
+
+def isSuccess(summary: Summary) -> bool =
+    """
+    isSuccess :: Summary -> Bool
+    """
+    summary.sErrors == 0 == summary.sFailures
+
+
+def formatSummary(summary: Summary) -> str =
+    """
+    formatSummary :: Summary -> String
+    """
+    "Examples: {}  Tried: {}  Errors: {}  Failures: {}".format(*summary)
+
+
+# What to check:
+
+
+def expandDirs(path: str) -> T.List[str]:
+    """
+    expandDirs :: String -> IO [String]
+    -- a directory's .coco files, and .py files that don't come from one, or the path itself
+    """
+    if not _os.path.isdir(path):
+        return [path]
+    files = [
+        _os.path.join(directory, name)
+        for directory, _, names in _os.walk(path)
+        if "__coconut_cache__" not in directory and "__pycache__" not in directory
+        for name in names
+    ]
+    return sorted(
+        file
+        for file in files
+        if file.endswith(".coco")
+        or (file.endswith(".py") and file[:-3] + ".coco" not in files)
+    )
+
+
+def _read(path: str) -> str:
+    with open(path, encoding="utf-8") as file:
+        return file.read()
+
+
+def _source_of(name: str) -> str:
+    """The file of a module that's given by its path or its name."""
+    if name.endswith((".coco", ".py")):
+        return name
+    from importlib.util import find_spec
+    spec = find_spec(name)
+    if spec is None or spec.origin is None or not spec.origin.endswith(".py"):
+        raise ImportError(
+            f"{name} is neither a file, a directory, nor a module with a source"
+        )
+    coco = spec.origin[:-3] + ".coco"
+    return coco if _os.path.exists(coco) else spec.origin
+
+
+# Running it:
+
+
+def _report(message: str) -> None:
+    print(message, file=_sys.stderr)
+
+
+def _lines(
+    output: str,
+) -> str[] = output.split("\n")[:-1] if output.endswith("\n") else (
+    output.split("\n") if output else []
+)
+
+
+case def _outcome:
+    """Runs a test, and says what kind of problem there is, and more about it."""
+    type(repl: Interpreter, scope: T.Dict[str, T.Any], test: DocTest) -> (str; str[])?
+    case(repl, scope, Example(expression, expected)):
+        match safeEval(repl, scope, expression):
+            case Left(problem):
+                return ("error", [problem])
+            case Right(output):
+                result = mkResult(expected, _lines(output))
+                return (
+                    ("failure", result.message) if result `isinstance` NotEqual else None
+                )
+    case(repl, scope, Property(expression)):
+        match runProperty(repl, scope, expression):
+            case PropertyError(problem):
+                return ("error", [problem])
+            case PropertyFailure(problem):
+                return ("failure", [problem])
+            case _:
+                return None
+
+
+def _run_one(
+    config: Config,
+    repl: Interpreter,
+    scope: T.Dict[str, T.Any],
+    test: Located[DocTest],
+) -> Summary:
+    """Runs a test, and reports how it went."""
+    kind = "example" if test.unLoc `isinstance` Example else "property"
+    expression = test.unLoc.expression
+    if config.verbose:
+        _report(f"### Started execution at {test.location}.\n### {kind}:\n{expression}")
+    problem = _outcome(repl, scope, test.unLoc)
+    if problem is None:
+        if config.verbose:
+            _report("### Successful!\n")
+        return Summary(sTried=1)
+    how, message = problem
+    _report(
+        "\n".join([f"{test.location}: {how} in expression `{expression}'", *message, ""])
+    )
+    return Summary(
+        sTried=1, sErrors=int(how == "error"), sFailures=int(how == "failure")
+    )
+
+
+def _run_each(
+    stops: bool,
+    tests: (() -> Summary)[],
+    so_far: Summary = Summary(),
+) -> Summary:
+    """Adds up tests, maybe only up to the first that fails."""
+    if not tests or (stops and not isSuccess(so_far)):
+        return so_far
+    return _run_each(stops, tests[1:], so_far.__mappend__(tests[0]()))
+
+
+def _run_property(
+    config: Config,
+    repl: Interpreter,
+    new_scope: () -> T.Dict[str, T.Any],
+    test: Located[DocTest],
+) -> Summary =
+    _run_one(config, repl, new_scope(), test)
+
+
+def _run_group(
+    config: Config,
+    repl: Interpreter,
+    new_scope: () -> T.Dict[str, T.Any],
+    tests: Located[DocTest][],
+) -> Summary:
+    """The examples in one piece of documentation, and then its properties."""
+    examples = [test for test in tests if test.unLoc `isinstance` Example]
+    properties = [test for test in tests if test.unLoc `isinstance` Property]
+    scope = new_scope()
+    return _run_each(
+        config.failFast,
+        [
+            () => _run_each(
+                True, [_run_one$(config, repl, scope, test) for test in examples]
+            ),
+            *[_run_property$(config, repl, new_scope, test) for test in properties],
+        ],
+    )
+
+
+def _run_module(
+    config: Config,
+    repl: Interpreter,
+    module: Module[T.List[Located[DocTest]]],
+) -> Summary:
+    """A module's groups, unless its setup fails."""
+    setup = maybe([], ident, module.moduleSetup)
+    shared = newScope(repl)
+
+    def fresh() -> T.Dict[str, T.Any] = shared if config.fastMode else newScope(repl)
+
+    def ready() -> T.Dict[str, T.Any]:
+        scope = fresh()
+        consume(
+            safeEval(repl, scope, test.unLoc.expression)
+            for test in setup
+            if test.unLoc `isinstance` Example
+        )
+        return scope
+
+    done = _run_group(config, repl, fresh, setup)
+    if not isSuccess(done):
+        return done
+    return _run_each(
+        config.failFast,
+        [_run_group$(config, repl, ready, tests) for tests in module.moduleContent],
+        done,
+    )
+
+
+def _parsed(file: str) -> Module[T.List[Located[DocTest]]] =
+    parseModule(extractFrom(file, file, _read(file)))
+
+
+def _run_modules(config: Config, names: str[]) -> Summary:
+    parsed = [
+        module
+        for name in names
+        for path in expandDirs(name)
+        for module in (_parsed(_source_of(path)),)
+        if module.moduleContent or module.moduleSetup != nothing
+    ]
+    tried = _run_each(
+        config.failFast, [_load_and_run$(config, module) for module in parsed]
+    )
+    if config.verbose:
+        _report("# Final summary:")
+    result = tried._replace(sExamples=sum(map(_count, parsed)))
+    _report(formatSummary(result))
+    return result
+
+
+def _load_and_run(config: Config, module: Module[T.List[Located[DocTest]]]) -> Summary:
+    file = module.moduleName
+    return _run_module(
+        config,
+        newInterpreter(loadModule(file), _read(file), config.interactivePrint),
+        module,
+    )
+
+
+def _count(module: Module[T.List[Located[DocTest]]]) -> int =
+    sum(map(len, module.moduleContent)) + maybe(0, len, module.moduleSetup)
+
+
+def doctestWithResult(config: Config, names: str[]) -> IO[Summary] =
+    """
+    doctestWithResult :: Config -> IO Summary
+    -- checks files, directories, and modules (by their names), and reports on stderr
+    """
+    IO(() => _run_modules(config, names))
+
+
+usage = """Usage:
+  doctest [ --fast | --fail-fast | --interactive-print=show | --verbose | FILE | DIRECTORY | MODULE ]...
+  doctest --help
+
+Options:
+  --fast                    keep variables from one example group to the next
+  --fail-fast               abort on first failure
+  --interactive-print=show  print values as Haskell does
+  --verbose                 print each test as it is run
+  --help                    display this help and exit
+"""
+
+_OPTIONS: T.Mapping[str, Config -> Config] = {
+    "--fast": ._replace(fastMode=True),
+    "--fail-fast": ._replace(failFast=True),
+    "--verbose": ._replace(verbose=True),
+    "--interactive-print=show": ._replace(interactivePrint=show),
+}
+
+
+def doctest(args: str[]) -> IO[Unit]:
+    """
+    doctest :: [String] -> IO ()
+    -- what the command does with its arguments: checks what they name, and exits with
+    --  ExitFailure 1 if anything isn't as expected
+    """
+    unknown = [
+        arg for arg in args if arg.startswith("-") and arg not in (*_OPTIONS, "--help")
+    ]
+    names = [arg for arg in args if not arg.startswith("-")]
+    if "--help" in args:
+        return putStr(usage)
+    if unknown or not names:
+        problem = f"unrecognized option `{unknown[0]}'\n" if unknown else ""
+        return IO(() => _report(problem + usage)).__bind__(_ => exitFailure)
+    config = reduce(
+        (so_far, arg) => _OPTIONS.get(arg, ident)(so_far), args, defaultConfig
+    )
+    return doctestWithResult(config, names).__bind__(
+        summary => IO.__pure__(()) if isSuccess(summary) else exitFailure
+    )
+
+
+__all__ = [
+    "doctest", "doctestWithResult", "Config", "defaultConfig", "Summary", "isSuccess",
+    "formatSummary", "expandDirs", "usage",
+]

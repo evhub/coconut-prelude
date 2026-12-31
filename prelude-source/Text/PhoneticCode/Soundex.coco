@@ -1,0 +1,75 @@
+"""
+Text.PhoneticCode.Soundex: the Soundex code of a word, which is its first letter and a
+digit for each sound after that (the phonetic-code package).
+
+    soundexNARA("Robert") == soundexNARA("Rupert") == "R163"
+"""
+
+import typing as T
+
+from prelude.Data.Char import isAlpha, toUpper
+from prelude.Data.List import group
+
+#: soundexCodes :: Array Char Char -- each letter's digit; ? is for vowels
+soundexCodes: T.Mapping[str, str] = frozendict(
+    dict.fromkeys(map(chr, range(ord("A"), ord("Z") + 1)), "?")
+    | {
+        c: digit
+        for digit, letters in {
+            "1": "BFPV",
+            "2": "CGJKQSXZ",
+            "3": "DT",
+            "4": "L",
+            "5": "MN",
+            "6": "R",
+            "7": "HW",
+        }.items()
+        for c in letters
+    }
+)
+
+
+case def soundex:
+    """
+    soundex :: Bool -> String -> String
+    -- the whole code. If the first argument is True, it's done as the National Archives of
+    --  the United States do: H and W don't separate letters with the same digit. (The
+    --  Haskell package then forgets the second letter's digit if the first is one of those)
+    """
+    type(nara: bool, word: str) -> str
+    case(nara, word) =
+        letters = (
+            word
+            |> dropwhile$(c => not isAlpha(c))
+            |> map$(toUpper)
+            |> "".join
+        )
+        first_code, *codes = [soundexCodes.get(c, "?") for c in letters] or ["?"]
+        kept = [c for c in codes if c != "7"] if nara else [
+            "?" if c == "7" else c for c in codes
+        ]
+        sounds = (
+            group([first_code, *kept])
+            |> map$(.[0])
+            |> list
+        )
+        (letters[:1] or "0") + "".join(sounds[1:]).replace("?", "")
+
+
+def soundexSimple(word: str) -> str =
+    """
+    soundexSimple :: String -> String
+    -- four characters, padded with zeros
+    """
+    soundex(False, word)[:4].ljust(4, "0")
+
+
+def soundexNARA(word: str) -> str =
+    """
+    soundexNARA :: String -> String
+    -- four characters, in the way that's most often used
+    """
+    soundex(True, word)[:4].ljust(4, "0")
+
+
+__all__ = ["soundex", "soundexSimple", "soundexNARA", "soundexCodes"]

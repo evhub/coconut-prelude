@@ -1,0 +1,182 @@
+"""
+Data.FuzzySet.Monad: actions that change and search a fuzzy set (the fuzzyset package).
+
+    @do
+    async def search() -> FuzzySearch[Maybe[str]]:
+        await addMany_(["Jamaica", "Japan", "Jordan"])
+        return closestMatch("jamica")
+
+    runDefaultFuzzySearch(search()) == Just("Jamaica")
+
+They work in any monad whose state is a FuzzySet, and in transformers over it.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.types import Maybe
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.State.Class import gets, state
+from prelude.Control.Monad.Trans.State import StateT, evalStateT
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.FuzzySet import Simple as _Simple
+from prelude.Data.FuzzySet.Internal import FuzzySet
+
+
+data FuzzySearchT[M, A](getFuzzySearchT: StateT[FuzzySet, M, A]) from MonadNewtype[A]:
+    """
+    newtype FuzzySearchT m a = FuzzySearchT {getFuzzySearchT :: StateT FuzzySet m a}
+    """
+
+
+#: type FuzzySearch = FuzzySearchT Identity
+type FuzzySearch[A] = FuzzySearchT[Identity, A]
+
+
+def runFuzzySearchT(
+    m: Monadic[T.Any],
+    gramSizeLower: int,
+    gramSizeUpper: int,
+    useLevenshtein: bool,
+) -> T.Any =
+    """
+    runFuzzySearchT :: Monad m => FuzzySearchT m a -> Int -> Int -> Bool -> m a
+    -- starts with an emptySet of those sizes
+    """
+    evalStateT(
+        FuzzySearchT.resolve(m).getFuzzySearchT,
+        _Simple.emptySet(gramSizeLower, gramSizeUpper, useLevenshtein),
+    )
+
+
+def runDefaultFuzzySearchT(m: Monadic[T.Any]) -> T.Any =
+    """
+    runDefaultFuzzySearchT :: Monad m => FuzzySearchT m a -> m a
+    """
+    runFuzzySearchT(m, 2, 3, True)
+
+
+def runFuzzySearch[A](
+    m: Monadic[A],
+    gramSizeLower: int,
+    gramSizeUpper: int,
+    useLevenshtein: bool,
+) -> A =
+    """
+    runFuzzySearch :: FuzzySearch a -> Int -> Int -> Bool -> a
+    """
+    (
+        runFuzzySearchT(m, gramSizeLower, gramSizeUpper, useLevenshtein)
+        `asTypeOf` Identity(None)
+        |> runIdentity
+    )
+
+
+def runDefaultFuzzySearch[A](m: Monadic[A]) -> A =
+    """
+    runDefaultFuzzySearch :: FuzzySearch a -> a
+    """
+    runFuzzySearch(m, 2, 3, True)
+
+
+def add(text: str) -> Monadic[bool] =
+    """
+    add :: MonadFuzzySearch m => Text -> m Bool
+    -- the result says whether the text is new
+    """
+    state(_Simple.addToSet$(text))
+
+
+def add_(text: str) -> Monadic[T.Any] =
+    """
+    add_ :: MonadFuzzySearch m => Text -> m ()
+    """
+    state(fuzzy => ((), _Simple.add(text, fuzzy)))
+
+
+def addMany(texts: str$[]) -> Monadic[T.List[str]] =
+    """
+    addMany :: MonadFuzzySearch m => [Text] -> m [Text]
+    -- the result has the texts that are new
+    """
+    state(_Simple.addManyToSet$(texts))
+
+
+def addMany_(texts: str$[]) -> Monadic[T.Any] =
+    """
+    addMany_ :: MonadFuzzySearch m => [Text] -> m ()
+    """
+    state(fuzzy => ((), _Simple.addMany(texts, fuzzy)))
+
+
+def findMin(minScore: float, text: str) -> Monadic[T.List[(float; str)]] =
+    """
+    findMin :: MonadFuzzySearch m => Double -> Text -> m [FuzzyMatch]
+    """
+    gets(_Simple.findMin$(minScore, text))
+
+
+def find(text: str) -> Monadic[T.List[(float; str)]] =
+    """
+    find :: MonadFuzzySearch m => Text -> m [FuzzyMatch]
+    """
+    gets(_Simple.find$(text))
+
+
+def findOneMin(minScore: float, text: str) -> Monadic[Maybe[(float; str)]] =
+    """
+    findOneMin :: MonadFuzzySearch m => Double -> Text -> m (Maybe FuzzyMatch)
+    """
+    gets(_Simple.findOneMin$(minScore, text))
+
+
+def findOne(text: str) -> Monadic[Maybe[(float; str)]] =
+    """
+    findOne :: MonadFuzzySearch m => Text -> m (Maybe FuzzyMatch)
+    """
+    gets(_Simple.findOne$(text))
+
+
+def closestMatchMin(minScore: float, text: str) -> Monadic[Maybe[str]] =
+    """
+    closestMatchMin :: MonadFuzzySearch m => Double -> Text -> m (Maybe Text)
+    """
+    gets(_Simple.closestMatchMin$(minScore, text))
+
+
+def closestMatch(text: str) -> Monadic[Maybe[str]] =
+    """
+    closestMatch :: MonadFuzzySearch m => Text -> m (Maybe Text)
+    """
+    gets(_Simple.closestMatch$(text))
+
+
+#: values :: MonadFuzzySearch m => m [Text]
+values: Monadic[T.List[str]] = gets(_Simple.values)
+#: size :: MonadFuzzySearch m => m Int
+size: Monadic[int] = gets(_Simple.size)
+#: isEmpty :: MonadFuzzySearch m => m Bool
+isEmpty: Monadic[bool] = gets(_Simple.isEmpty)
+
+
+__all__ = [
+    "add",
+    "add_",
+    "findMin",
+    "values",
+    "addMany",
+    "addMany_",
+    "find",
+    "findOne",
+    "findOneMin",
+    "closestMatch",
+    "closestMatchMin",
+    "size",
+    "isEmpty",
+    "FuzzySearchT",
+    "FuzzySearch",
+    "runFuzzySearchT",
+    "runDefaultFuzzySearchT",
+    "runFuzzySearch",
+    "runDefaultFuzzySearch",
+]

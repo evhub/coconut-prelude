@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc91c0532
+# __coconut_hash__ = 0xaabe1006
 
-# Compiled with Coconut version 3.4.0-post_dev127
+# Compiled with Coconut version 3.4.0-post_dev128
 # This file was compiled from ../../../prelude-source/Data/Conduit/Text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev127', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev128', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -326,11 +326,11 @@ def _encoded(codec: Codec, text: str) -> _Conduit:  #154 (line in Coconut source
             if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Expected, 2)[0] or Expected):  #155 (line in Coconut source)
                 _coconut_exhaustiveness_field_0 = _coconut.data_fields_tuple(_coconut.fields_of(Expected)(_coconut_case_match_to_0))[1]  #155 (line in Coconut source)
                 _coconut_exhaustiveness_field_1 = _coconut.data_fields_tuple(_coconut.fields_of(Expected)(_coconut_case_match_to_0))[0]  #155 (line in Coconut source)
-                if _coconut_exhaustiveness_field_0 is None or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.BaseException):  #155 (line in Coconut source)
+                if _coconut_exhaustiveness_field_0 is None:  #155 (line in Coconut source)
                     _coconut.match_already_handled()  #155 (line in Coconut source)
                 else:  #155 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #155 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #155 (line in Coconut source)
+                    _coconut.match_already_handled()  #155 (line in Coconut source)
             else:  #155 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #155 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #155 (line in Coconut source)

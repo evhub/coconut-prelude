@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6a4a23d5
+# __coconut_hash__ = 0x8cfeea59
 
-# Compiled with Coconut version 3.4.0-post_dev127
+# Compiled with Coconut version 3.4.0-post_dev128
 # This file was compiled from ../../../prelude-source/Data/Monoid/Monus.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -10,10 +10,10 @@
 Data.Monoid.Monus: taking away as much as there is (from the monoid-subclasses
 package).
 
-monus, Haskell's operator <\\>, gives the first of two values of a commutative monoid
+monus, or the operator <\\>, gives the first of two values of a commutative monoid
 without whatever is in the second. For any monoid, stripOverlap finds the end of one
 value that's the start of another:
-    monus(Sum(5), Sum(3)) == Sum(2)
+    (Sum(5) <\\> Sum(3)) == Sum(2)
     monus(Sum(3), Sum(5)) == Sum(0)
     stripOverlap("abcd", "cdef") == ("ab", "cd", "ef")
 """
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev127', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev128', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -97,16 +97,36 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.Data.Monoid.Internal import monus  #13 (line in Coconut source)
-from prelude.Data.Monoid.Internal import stripOverlap  #13 (line in Coconut source)
-from prelude.Data.Monoid.Internal import overlap  #13 (line in Coconut source)
-from prelude.Data.Monoid.Internal import stripPrefixOverlap  #13 (line in Coconut source)
-from prelude.Data.Monoid.Internal import stripSuffixOverlap  #13 (line in Coconut source)
+if TYPE_CHECKING:  #13 (line in Coconut source)
+    import typing as T  #13 (line in Coconut source)
+else:  #13 (line in Coconut source)
+    try:  #13 (line in Coconut source)
+        T = _coconut.typing  #13 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #13 (line in Coconut source)
+
+from prelude.Data.Monoid.Internal import monus  #15 (line in Coconut source)
+from prelude.Data.Monoid.Internal import stripOverlap  #15 (line in Coconut source)
+from prelude.Data.Monoid.Internal import overlap  #15 (line in Coconut source)
+from prelude.Data.Monoid.Internal import stripPrefixOverlap  #15 (line in Coconut source)
+from prelude.Data.Monoid.Internal import stripSuffixOverlap  #15 (line in Coconut source)
 
 
-__all__ = [  #22 (line in Coconut source)
-    "monus",  #23 (line in Coconut source)
-    "stripOverlap",  #24 (line in Coconut source)
-    "overlap",  #25 (line in Coconut source)
-    "stripPrefixOverlap",  #26 (line in Coconut source)
-    "stripSuffixOverlap"]  #27 (line in Coconut source)
+
+@_coconut_tco  #26 (line in Coconut source)
+def _coconut_op_U3c_U5c_U3e(x: T.Any, y: T.Any) -> T.Any:  #26 (line in Coconut source)
+    """
+    (<\\>) :: Monus m => m -> m -> m
+    """  #29 (line in Coconut source)
+    return _coconut_tail_call_of(monus)(x, y)  #30 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U5c_U3e)  #26 (line in Coconut source)
+
+
+__all__ = ["_coconut_op_U3c_U5c_U3e",  #33 (line in Coconut source)
+    "monus",  #35 (line in Coconut source)
+    "stripOverlap",  #36 (line in Coconut source)
+    "overlap",  #37 (line in Coconut source)
+    "stripPrefixOverlap",  #38 (line in Coconut source)
+    "stripSuffixOverlap"]  #39 (line in Coconut source)

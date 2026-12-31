@@ -1,0 +1,10 @@
+"""
+Data.FuzzySet: finding what a misspelled text was meant to be (the fuzzyset package).
+
+This has the actions of Data.FuzzySet.Monad; Data.FuzzySet.Simple has functions of a set.
+"""
+
+import prelude.Data.FuzzySet.Monad as _Monad
+from prelude.Data.FuzzySet.Monad import *  # NOQA (re-exported)
+
+__all__ = [*_Monad.__all__]

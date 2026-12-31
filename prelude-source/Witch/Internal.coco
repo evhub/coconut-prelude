@@ -1,0 +1,439 @@
+"""
+Witch.Internal: how conversions are declared and found, and the rules for the types that
+there are too many of to list (numbers and newtypes).
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.typevars import TypeForm
+from prelude.util import field_types, type_parts, unalias
+from prelude.base.deriving import _union_of, constructors_of
+from prelude.base.newtype import Wrapper
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Control.Exception import LossOfPrecision, Overflow, Underflow
+from prelude.Data.Bifunctor import first
+from prelude.Data.Fixed import Fixed
+from prelude.Data.Int import FixedInt
+from prelude.Data.Typeable import typeRep
+from prelude.Numeric.Natural import Natural
+
+
+class TryFromException(Exception):
+    """
+    data TryFromException source target
+      = TryFromException source (Maybe SomeException)
+    -- a conversion that failed: what was converted, the type that it should have been
+    --  converted to, and why it failed, if anything said so
+    """
+
+    def __init__(
+        self,
+        source: T.Any,
+        target: T.Any,
+        exception: Maybe[BaseException] = nothing,
+    ) -> None:
+        super().__init__(source, target, exception)
+        self.source = source  # NOQA (an exception's fields)
+        self.target = target  # NOQA (an exception's fields)
+        self.exception = exception  # NOQA (an exception's fields)
+
+    def __str__(self) -> str =
+        reason = "".join(f": {exc}" for exc in self.exception)
+        f"can't convert {show(self.source)} to {show(typeRep(self.target))}{reason}"
+
+
+def withSource(x: T.Any, exc: TryFromException) -> TryFromException =
+    """
+    withSource :: newSource -> TryFromException oldSource target -> TryFromException newSource target
+    """
+    TryFromException(x, exc.target, exc.exception)
+
+
+def withTarget(tp: T.Any, exc: TryFromException) -> TryFromException =
+    """
+    withTarget :: TryFromException source oldTarget -> TryFromException source newTarget
+    -- the new target is given first
+    """
+    TryFromException(exc.source, tp, exc.exception)
+
+
+union _Conversion:
+    """
+    A way to convert values of one type to another: always, or only some of them, with a
+    function that returns a Maybe, or an Either with an exception.
+    """
+    data Always(convert: T.Any -> T.Any)
+    data Sometimes(tryConvert: T.Any -> T.Any)
+
+
+_declared: T.Dict[(T.Any; T.Any), _Conversion] = {}
+
+
+def _class_of(tp: T.Any) -> T.Any =
+    """A type without its arguments, which values don't have at runtime."""
+    type_parts(tp)[0]
+
+
+def declare(source: T.Any, target: T.Any, conversion: _Conversion) -> None:
+    _declared.update({(_class_of(source), _class_of(target)): conversion})  # NOQA (declaring an instance is the point)
+
+
+def _types_of(func: T.Any) -> (T.Any; T.Any):
+    """The types of a function's argument and its result."""
+    types = T.get_type_hints(func).values() |> list
+    if len(types) != 2:
+        raise TypeError(
+            f"a conversion is a function of one argument, with a type for it and for the result, unlike {func}"
+        )
+    return (types[0], types[1])
+
+
+def From[S, A](func: S -> A) -> S -> A:
+    """
+    class From source target where { from :: source -> target }
+    -- a decorator that declares an instance, a conversion that always works. The types are
+    --  those in the function's annotations:
+    --      @From
+    --      def nameToText(name: Name) -> str = name.text
+    """
+    declare(*_types_of(func), Always(func))
+    return func
+
+
+def TryFrom[S, A](func: S -> A) -> S -> A:
+    """
+    class TryFrom source target where
+      tryFrom :: source -> Either (TryFromException source target) target
+    -- a decorator that declares a conversion that can fail, by a function that returns a
+    --  Maybe, or an Either with an exception on its left (as with Haskell's maybeTryFrom
+    --  and eitherTryFrom):
+    --      @TryFrom
+    --      def textToName(text: str) -> Maybe[Name] = Just(Name(text)) if text else nothing
+    """
+    source, result = _types_of(func)
+    declare(source, _result_type(result), Sometimes(func))
+    return func
+
+
+def _result_type(tp: T.Any) -> T.Any:
+    cls, args = type_parts(tp)
+    if cls not in (Maybe, Either) or not args:
+        raise TypeError(
+            f"a conversion that can fail returns a Maybe[...] or an Either[..., ...], not {tp}"
+        )
+    return args[-1]
+
+
+# Finding a conversion:
+
+
+def _classes(x: T.Any) -> T.Tuple[type, ...] =
+    """The classes whose conversions x has. (Haskell's Bool isn't a number.)"""
+    (bool,) if x `isinstance` bool else type(x).__mro__
+
+
+def _is_number(x: T.Any) -> bool =
+    x `isinstance` (int, float, complex, _Fraction) and not x `isinstance` bool
+
+
+def _is_already(x: T.Any, cls: T.Any) -> bool =
+    """Whether x is of the type cls as it is (an Int8 isn't an int in Haskell)."""
+    type(x) is cls or (
+        cls `isinstance` type
+        and x `isinstance` cls
+        and not x `isinstance` (int, float, complex, _Fraction)
+    )
+
+
+def _conversion(tp: T.Any, x: T.Any) -> Maybe[_Conversion]:
+    """How x is converted to tp, if there's a way."""
+    cls = _class_of(tp)
+    if x `_is_already` cls:
+        return Just(Always(ident))
+    declared = [
+        _declared[source, cls] for source in _classes(x) if (source, cls) in _declared
+    ]
+    if declared:
+        return Just(declared[0])
+    if (
+        _is_number(x)
+        and cls `isinstance` type
+        and cls `issubclass` _NUMBERS
+        and cls is not bool
+    ):
+        return _between_numbers(type(x), cls)
+    return _newtype(tp, cls, x)
+
+
+case def _newtype:
+    """Into a newtype from what it wraps, or back."""
+    type(tp: T.Any, cls: T.Any, x: T.Any) -> Maybe[_Conversion]
+    case(
+        tp,
+        cls `isinstance` type,
+        x,
+        if cls `issubclass` Wrapper and _fits(x, _wrapped(tp, cls))
+    ) = Just(Always(cls))
+    case(_, cls, x `isinstance` Wrapper if x.unwrap() `_is_already` cls) = Just(
+        Always(.unwrap())
+    )
+    case(_, _, _) = nothing
+
+
+def _wrapped(tp: T.Any, cls: T.Any) -> T.Any =
+    """The type of what a newtype wraps."""
+    (
+        field_types(cls, type_parts(tp)[1]).values()
+        |> iter
+        |> next$(?, T.Any)
+    )
+
+
+def _fits(x: T.Any, tp: T.Any) -> bool =
+    """Whether x could be of the type tp, as far as its class says."""
+    cls = _class_of(tp)
+    cls in (T.Any, object) or not cls `isinstance` type or x `_is_already` cls
+
+
+# Numbers:
+
+_NUMBERS = (int, float, complex, _Fraction)
+
+#: -- the largest int below which each one is a float too
+_MAX_FLOAT = 2**53 - 1
+
+
+case def _bounds:
+    """The least and the greatest value of a type of ints."""
+    type(tp: type) -> (float; float)
+    case(tp `issubclass` FixedInt) = (int(tp.__minBound__()), int(tp.__maxBound__()))
+    case(tp `issubclass` Natural) = (0, float("inf"))
+    case(_) = (-float("inf"), float("inf"))
+
+
+def _within(inner: (float; float), outer: (float; float)) -> bool =
+    outer[0] <= inner[0] and inner[1] <= outer[1]
+
+
+def _in_float(n: int) -> Either[Exception, float] = (
+    Left(Underflow())
+    if n < -_MAX_FLOAT
+    else Left(Overflow())
+    if n > _MAX_FLOAT
+    else Right(float(n))
+)
+
+
+def _in_ints(tp: T.Any, n: int) -> Either[Exception, T.Any] | Maybe[T.Any] =
+    low, high = _bounds(tp)
+    (
+        Just(tp(n)) if low <= n <= high
+        else Left(Underflow()) if tp `issubclass` Natural
+        else nothing
+    )
+
+
+def _float_to_fraction(x: float) -> Either[Exception, _Fraction] =
+    """The fraction that x is written as: 0.1 is 1/10."""
+    (
+        Left(LossOfPrecision()) if x != x
+        else Left(Overflow()) if x == float("inf")
+        else Left(Underflow()) if x == -float("inf")
+        else Right(_Fraction(repr(x)))
+    )
+
+
+def _float_to_int(x: float) -> T.Any = match tryVia(_Fraction, int, x):
+    case Right(n) if n < -_MAX_FLOAT = Left(Underflow())
+    case Right(n) if n > _MAX_FLOAT = Left(Overflow())
+    case result = result
+
+
+def _fraction_to_float(x: _Fraction) -> float = (
+    safe_call(float, x)
+    .expect_error(OverflowError)
+    .result_or(float("inf") if x > 0 else -float("inf"))
+)
+
+
+def _whole(x: _Fraction) -> Maybe[int] =
+    Just(x.numerator) if x.denominator == 1 else nothing
+
+
+def _in_fixed(tp: T.Any, x: _Fraction) -> Maybe[T.Any] =
+    fixed = tp(x)
+    Just(fixed) if _Fraction(fixed) == x else nothing
+
+
+case def _between_numbers:
+    """The conversion from one type of numbers to another."""
+    type(source: T.Any, target: T.Any) -> Maybe[_Conversion]
+    case(source `issubclass` int, target `issubclass` int) = Just(
+        Always(target)
+        if _bounds(source) `_within` _bounds(target)
+        else Sometimes(_in_ints$(target))
+    )
+    case(source `issubclass` int, target if target is float) = Just(
+        Always(float)
+        if _bounds(source) `_within` (-_MAX_FLOAT, _MAX_FLOAT)
+        else Sometimes(_in_float)
+    )
+    case(source `issubclass` int, target if target is _Fraction) = Just(
+        Always(_Fraction)
+    )
+    case(source, target `issubclass` Fixed if source is int) = Just(Always(target))
+    case(source, target if source is float and target is int) = Just(
+        Sometimes(_float_to_int)
+    )
+    case(source, target `issubclass` int if source is float) = Just(
+        Sometimes(tryVia$(int, target))
+    )
+    case(source, target if source is float and target is _Fraction) = Just(
+        Sometimes(_float_to_fraction)
+    )
+    case(source, target if source is float and target is complex) = Just(Always(complex))
+    case(source, target if source is complex and target is float) = Just(
+        Sometimes(z => Just(z.real) if z.imag == 0 else nothing)
+    )
+    case(source, target if source is _Fraction and target is float) = Just(
+        Always(_fraction_to_float)
+    )
+    case(source, target `issubclass` Fixed if source is _Fraction) = Just(
+        Sometimes(_in_fixed$(target))
+    )
+    case(source `issubclass` Fixed, target if target is _Fraction) = Just(
+        Always(_Fraction)
+    )
+    case(source `issubclass` _Fraction, target if target is int) = Just(
+        Sometimes(_whole)
+    )
+    case(_, _) = nothing
+
+
+# Converting:
+
+
+def _no_conversion(name: str, tp: T.Any, x: T.Any, hint: str = "") -> T.NoReturn:
+    raise TypeError(
+        f"no {name} instance from {show(typeRep(type(x)))} to {show(typeRep(tp))}{hint}"
+    )
+
+
+def into[A](tp: TypeForm[A], x: T.Any) -> A:
+    """
+    into :: forall target source. From source target => source -> target
+    -- x as a value of another type, which works for any value of x's type (it's a
+    --  TypeError if it wouldn't, even if it would for x): into(int, Int8(3)) == 3
+    """
+    match _conversion(unalias(tp), x):
+        case Just(Always(convert)):
+            return convert(x)
+        case Just(Sometimes(_)):
+            _no_conversion("From", tp, x, " (it can fail, so use tryInto)")
+        case Nothing():
+            _no_conversion("From", tp, x)
+
+
+def tryInto[A](tp: TypeForm[A], x: T.Any) -> Either[TryFromException, A]:
+    """
+    tryInto
+      :: forall target source
+       . TryFrom source target => source -> Either (TryFromException source target) target
+    -- x as a value of another type, if it can be: tryInto(Int8, 100) == Right(Int8(100)),
+    --  and tryInto(Int8, 1000) is a Left. It can also be used for a conversion that
+    --  always works
+    """
+    match _conversion(unalias(tp), x):
+        case Just(Always(convert)):
+            return Right(convert(x))
+        case Just(Sometimes(tryConvert)):
+            return _result(tp, x, tryConvert(x))
+        case Nothing():
+            _no_conversion("TryFrom", tp, x)
+
+
+case def _result:
+    """What a conversion that can fail returned, as an Either with a TryFromException."""
+    type(tp: T.Any, x: T.Any, result: T.Any) -> Either[TryFromException, T.Any]
+    case(_, _, Just(y)) = Right(y)
+    case(tp, x, Nothing()) = Left(TryFromException(x, tp))
+    case(tp, x, Left(exc)) = Left(TryFromException(x, tp, Just(exc)))
+    case(_, _, y) = y
+
+
+def unsafeInto[A](tp: TypeForm[A], x: T.Any) -> A:
+    """
+    unsafeInto :: forall target source. (TryFrom source target, …) => source -> target
+    -- like tryInto, but a failure is raised
+    """
+    match tryInto(tp, x):
+        case Right(y):
+            return y
+        case Left(exc):
+            raise exc
+
+
+def over[A](tp: TypeForm[A], func: A -> A, x: T.Any) -> T.Any =
+    """
+    over
+      :: forall target source
+       . (From source target, From target source) => (target -> target) -> source -> source
+    -- changes x as if it were of another type: over(int, (. + 1), Sum(2)) == Sum(3)
+    """
+    into(type(x), func(into(tp, x)))
+
+
+def via[A](through: T.Any, tp: TypeForm[A], x: T.Any) -> A =
+    """
+    via
+      :: forall through source target
+       . (From source through, From through target) => source -> target
+    -- converts x to one type and then to another
+    """
+    into(tp, into(through, x))
+
+
+def tryVia[A](
+    through: T.Any,
+    tp: TypeForm[A],
+    x: T.Any,
+) -> Either[TryFromException, A] = match tryInto(through, x):
+    case Right(y) = first(withSource$(x), tryInto(tp, y))
+    case Left(exc) = Left(withTarget(tp, exc))
+
+
+def intoGeneric[A](tp: TypeForm[A], x: T.Any) -> A:
+    """
+    instance (Generic s, Generic t, GFrom (Rep s) (Rep t)) => From s (Generically t)
+    -- converts between data types (or unions) of the same shape: x's constructor to the
+    --  one in the same place in the other type, and each of its fields with into
+    """
+    origin, args = type_parts(tp)
+    sources = constructors_of(_union_of(type(x)) or type(x))
+    targets = constructors_of(origin)
+    if len(sources) != len(targets):
+        _no_conversion("Generic From", tp, x, " (they don't have as many constructors)")
+    target = targets[sources.index(type(x))]
+    types = field_types(target, args, origin).values() |> list
+    fields = tuple.__iter__(x) |> list
+    if len(types) != len(fields):
+        _no_conversion("Generic From", tp, x, " (they don't have as many fields)")
+    return target(*map(into, types, fields))
+
+
+__all__ = [
+    "From",
+    "TryFrom",
+    "TryFromException",
+    "withSource",
+    "withTarget",
+    "into",
+    "tryInto",
+    "unsafeInto",
+    "over",
+    "via",
+    "tryVia",
+    "intoGeneric",
+]

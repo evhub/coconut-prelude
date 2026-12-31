@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev127
+# Compiled with Coconut version 3.4.0-post_dev128
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev127', '39', True)
+_coconut_header_info = ('3.4.0-post_dev128', '39', True)
 _coconut_own_path = _coconut_sys.path.pop(0) if _coconut_sys.path and _coconut_sys.path[0] == _coconut_os.path.dirname(_coconut_os.path.abspath(__file__)) else None
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
@@ -6293,22 +6293,15 @@ def _coconut_ndim(arr):
         return arr.ndim
     if arr_mod in _coconut.xarray_modules:
         return 2
-    if not _coconut.isinstance(arr, _coconut.abc.Sequence) or _coconut.isinstance(arr, (_coconut.str, _coconut.bytes)):
-        return 0
-    if _coconut.len(arr) == 0:
-        return 1
-    arr_dim = 1
-    inner_arr = arr[0]
-    if inner_arr == arr:
-        return 0
-    while _coconut.isinstance(inner_arr, _coconut.abc.Sequence):
+    arr_dim = 0
+    while _coconut.isinstance(arr, _coconut.abc.Sequence) and not _coconut.isinstance(arr, (_coconut.str, _coconut.bytes)):
+        if not _coconut.len(arr):
+            return arr_dim + 1
+        inner_arr = arr[0]
+        if inner_arr.__class__ is arr.__class__ and not _coconut.isinstance(arr, (_coconut.list, _coconut.tuple)) and _coconut.len(inner_arr) and inner_arr[0] == inner_arr:
+            break
         arr_dim += 1
-        if _coconut.len(inner_arr) < 1:
-            break
-        new_inner_arr = inner_arr[0]
-        if new_inner_arr == inner_arr:
-            break
-        inner_arr = new_inner_arr
+        arr = inner_arr
     return arr_dim
 def _coconut_expand_arr(arr, new_dims):
     if (_coconut_get_base_module(arr) in _coconut.numpy_modules or _coconut.hasattr(arr.__class__, "__matconcat__")) and _coconut.hasattr(arr, "reshape"):

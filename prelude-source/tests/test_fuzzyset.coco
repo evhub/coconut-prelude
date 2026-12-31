@@ -1,0 +1,463 @@
+"""Tests for Data.FuzzySet, many of them from the fuzzyset package's own tests."""
+
+import typing as T
+
+import pytest
+
+from prelude.base.do_notation import do
+from prelude.base.types import Just, nothing
+from prelude.Data.FuzzySet import (
+    FuzzySearch,
+    FuzzySearchT,
+    add as addM,
+    add_,
+    addMany as addManyM,
+    addMany_,
+    closestMatch as closestMatchM,
+    closestMatchMin as closestMatchMinM,
+    find as findM,
+    findMin as findMinM,
+    findOne as findOneM,
+    findOneMin as findOneMinM,
+    isEmpty as isEmptyM,
+    runDefaultFuzzySearch,
+    runDefaultFuzzySearchT,
+    runFuzzySearch,
+    runFuzzySearchT,
+    size as sizeM,
+    values as valuesM,
+)
+from prelude.Data.FuzzySet.Internal import (
+    GramInfo, distance, getMatches, grams, gramVector, matches, norm, normalized,
+)
+from prelude.Data.FuzzySet.Simple import operator >+<
+from prelude.Data.FuzzySet.Simple import *  # NOQA (all of it is tested)
+from prelude.base.classes import asTypeOf, liftIO, pure
+from prelude.base.io import IO, unIO, putStr
+from prelude.tests.helpers import raised
+
+
+_DETECTIVES = [
+    "Bruce Wayne", "Charlie Chan", "Frank Columbo", "Hercule Poirot", "Jane Marple",
+    "Lisbeth Salander", "Nancy Drew", "Nero Wolfe", "Perry Mason", "Philip Marlowe",
+    "Sherlock Holmes",
+]
+
+_STATES = [
+    "Alabama",
+    "Alaska",
+    "American Samoa",
+    "Arizona",
+    "Arkansas",
+    "California",
+    "Colorado",
+    "Connecticut",
+    "Delaware",
+    "District of Columbia",
+    "Florida",
+    "Georgia",
+    "Guam",
+    "Hawaii",
+    "Idaho",
+    "Illinois",
+    "Indiana",
+    "Iowa",
+    "Kansas",
+    "Kentucky",
+    "Louisiana",
+    "Maine",
+    "Maryland",
+    "Massachusetts",
+    "Michigan",
+    "Minnesota",
+    "Mississippi",
+    "Missouri",
+    "Montana",
+    "Nebraska",
+    "Nevada",
+    "New Hampshire",
+    "New Jersey",
+    "New Mexico",
+    "New York",
+    "North Carolina",
+    "North Dakota",
+    "Northern Marianas Islands",
+    "Ohio",
+    "Oklahoma",
+    "Oregon",
+    "Pennsylvania",
+    "Puerto Rico",
+    "Rhode Island",
+    "South Carolina",
+    "South Dakota",
+    "Tennessee",
+    "Texas",
+    "Utah",
+    "Vermont",
+    "Virginia",
+    "Virgin Islands",
+    "Washington",
+    "West Virginia",
+    "Wisconsin",
+    "Wyoming",
+]
+
+_SET1 = fromList(["Trent", "restaurant", "aunt", "Smarty Pants"])
+_SET2 = _SET1 >+< "cat"
+_SET3 = _SET2 >+< "polymorphic"
+
+_SETS = {
+    1: _SET1,
+    2: _SET2,
+    3: _SET3,
+    4: addMany(["Alaska", "Alabama", "Guam"], emptySet(2, 3, False)),
+    5: addMany(_STATES, emptySet(2, 3, False)),
+    6: fromList(_STATES),
+    7: addMany(_STATES, emptySet(2, 4, True)),
+}
+
+
+def _about(found: T.Any$[]) -> T.Any =
+    """Scores and what they're for, rounded so that they can be compared."""
+    [(round(score, 9), x) for score, x in found] |> sorted$(key=.[1])
+
+
+@pytest.mark.parametrize(
+    "number, text, expected",
+    [
+        (4, "flask", [(0.3651483716701107, "Alaska")]),
+        (4, "lambda", [(0.40089186286863654, "Alabama")]),
+        (4, "lambada", [(0.49999999999999999, "Alabama")]),
+        (4, "alabama", [(1, "Alabama")]),
+        (4, "al", [(0.4364357804719848, "Alaska"), (0.40824829046386296, "Alabama")]),
+        (4, "albama", [(0.6172133998483676, "Alabama")]),
+        (
+            4,
+            "Alabaska",
+            [(0.7216878364870323, "Alaska"), (0.5345224838248487, "Alabama")],
+        ),
+        (5, "homeland", [(0.37499999999999994, "Maryland")]),
+        (5, "connectedcut", [(0.6963106238227914, "Connecticut")]),
+        (5, "oregano", [(0.4629100498862757, "Oregon")]),
+        (
+            5,
+            "akeloxasas",
+            [
+                (0.4622501635210243, "Arkansas"),
+                (0.45291081365783836, "Texas"),
+                (0.4193139346887673, "Kansas"),
+            ],
+        ),
+        (
+            5,
+            "alaskansas",
+            [
+                (0.6454972243679029, "Kansas"),
+                (0.6454972243679029, "Alaska"),
+                (0.5590169943749475, "Arkansas"),
+            ],
+        ),
+        (
+            5,
+            "South",
+            [
+                (0.5163977794943222, "South Dakota"),
+                (0.47809144373375745, "South Carolina"),
+            ],
+        ),
+        (5, "penicillivania", [(0.46291004988627577, "Pennsylvania")]),
+        (
+            5,
+            "Michisota",
+            [(0.4714045207910316, "Michigan"), (0.4444444444444444, "Minnesota")],
+        ),
+        (
+            5,
+            "New Mix",
+            [
+                (0.47809144373375745, "New Mexico"),
+                (0.40089186286863654, "New York"),
+                (0.35856858280031806, "New Jersey"),
+            ],
+        ),
+        (5, "Waioming", [(0.5345224838248487, "Wyoming")]),
+        (
+            5,
+            "Landland",
+            [(0.5103103630798287, "Maryland"), (0.41666666666666674, "Rhode Island")],
+        ),
+        (6, "wyome", [(0.5714285714285714, "Wyoming")]),
+        (
+            6,
+            "Louisianaland",
+            [
+                (0.6923076923076923, "Louisiana"),
+                (0.3846153846153846, "Maryland"),
+                (0.3846153846153846, "Rhode Island"),
+                (0.36, "Northern Marianas Islands"),
+            ],
+        ),
+        (6, "ia", [(0.5, "Iowa"), (0.4, "Idaho")]),
+        (
+            6,
+            "flaska",
+            [
+                (0.8333333333333334, "Alaska"),
+                (0.5, "Nebraska"),
+                (0.4285714285714286, "Florida"),
+            ],
+        ),
+        (
+            7,
+            "Alaskansas",
+            [(0.7, "Arkansas"), (0.6, "Kansas"), (0.6, "Alaska"), (0.5, "Alabama")],
+        ),
+        (
+            7,
+            "Transylvania",
+            [(0.75, "Pennsylvania"), (0.33333333333333337, "California")],
+        ),
+    ],
+)
+def test_find(number: int, text: str, expected: T.List[(float; str)]) -> None:
+    found = find(text, _SETS[number])
+    assert _about(found) == _about(expected)
+    assert found == sorted(found, key=def ((score, _)) => -score)
+    assert findOne(text, _SETS[number]) == (Just(found[0]) if found else nothing)
+    assert closestMatch(text, _SETS[number]) == (Just(found[0][1]) if found else nothing)
+
+
+@pytest.mark.parametrize(
+    "number, text, size, expected",
+    [
+        (1, "ant", 3, {"trent": 1, "restaurant": 2, "aunt": 1, "smarty pants": 1}),
+        (1, "pant", 3, {"trent": 1, "restaurant": 2, "aunt": 1, "smarty pants": 2}),
+        (1, "pants", 3, {"restaurant": 1, "smarty pants": 4}),
+        (1, "tre", 3, {"trent": 2}),
+        (1, "xxx", 3, {}),
+        (1, "xxx", 2, {}),
+        (1, "tsap", 3, {}),
+        (1, "tsap", 2, {"trent": 1, "smarty pants": 1}),
+        (2, "hat", 3, {"cat": 1}),
+        (2, "anthropology", 3, {"restaurant": 1, "smarty pants": 1}),
+        (2, "spot", 3, {}),
+        (
+            2,
+            "spot",
+            2,
+            {"trent": 1, "restaurant": 1, "aunt": 1, "smarty pants": 1, "cat": 1},
+        ),
+        (2, "axiom", 3, {}),
+        (2, "axiom", 2, {"aunt": 1}),
+        (3, "moped", 2, {"polymorphic": 1}),
+        (
+            6,
+            "ia",
+            3,
+            {
+                "california": 1,
+                "district of columbia": 1,
+                "georgia": 1,
+                "pennsylvania": 1,
+                "virginia": 1,
+                "west virginia": 1,
+            },
+        ),
+        (6, "was", 3, {"arkansas": 1, "kansas": 1, "texas": 1, "washington": 2}),
+        (6, "ton", 3, {"oregon": 1, "washington": 2}),
+        (6, "ing", 3, {"indiana": 1, "washington": 1, "wyoming": 2}),
+        (
+            6,
+            "land",
+            3,
+            {
+                "maryland": 3,
+                "northern marianas islands": 2,
+                "rhode island": 3,
+                "virgin islands": 2,
+            },
+        ),
+        (6, "sas", 3, {"arkansas": 2, "kansas": 2, "texas": 1}),
+        (6, "sin", 3, {"wisconsin": 2}),
+        (
+            6,
+            "new",
+            3,
+            {
+                "nebraska": 1,
+                "nevada": 1,
+                "new hampshire": 2,
+                "new jersey": 2,
+                "new mexico": 2,
+                "new york": 2,
+            },
+        ),
+    ],
+)
+def test_matches(number: int, text: str, size: int, expected: T.Dict[str, int]) -> None:
+    fuzzy = _SETS[number]
+    assert {
+        fuzzy.items[size][index].normalizedEntry: score
+        for index, score in matches(fuzzy, gramVector(text, size)).items()
+    } == expected
+
+
+def test_distance() -> None:
+    cases = [
+        ("hello", "yello", 0.8),
+        ("fellow", "yello", 0.6666666666666667),
+        ("fellow", "yellow", 0.8333333333333334),
+        ("propeller", "yellow", 0.33333333333333337),
+        ("propeller", "teller", 0.5555555555555556),
+        ("balloon", "spoon", 0.4285714285714286),
+        ("balloon", "electron", 0.25),
+        ("spectrum", "electron", 0.5),
+        ("spectrum", "techno", 0.25),
+        ("technology", "techno", 0.6),
+        ("technology", "logic", 0.19999999999999996),
+        ("toxic", "logic", 0.6),
+        ("sawa", "sawa", 1),
+        ("fez", "baz", 0.33333333333333337),
+    ]
+    assert [round(distance(a, b), 9) for a, b, _ in cases] == [
+        round(d, 9) for _, _, d in cases
+    ]
+
+
+def test_grams() -> None:
+    assert grams("charade", 2) == ["-c", "ch", "ha", "ar", "ra", "ad", "de", "e-"]
+    assert grams("charade", 3) == ["-ch", "cha", "har", "ara", "rad", "ade", "de-"]
+    assert [len(grams("charade", n)) for n in range(2, 7)] == [8, 7, 6, 5, 4]
+    assert grams("aFl1pP!.,nG FL0^ppy+", 2) == [
+        "-a",
+        "af",
+        "fl",
+        "l1",
+        "1p",
+        "pp",
+        "p,",
+        ",n",
+        "ng",
+        "g ",
+        " f",
+        "fl",
+        "l0",
+        "0p",
+        "pp",
+        "py",
+        "y-",
+    ]
+    assert gramVector("xxxxxxx", 4) == {"-xxx": 1, "xxxx": 4, "xxx-": 1}
+    assert gramVector("bananasananas", 3) == {
+        "-ba": 1, "ban": 1, "ana": 4, "nan": 2, "nas": 2, "asa": 1, "san": 1, "as-": 1,
+    }
+    assert (
+        gramVector("buffalo buffalo buffalo buffalo buffalo buffalo", 7)["buffalo"] == 6
+    )
+    assert raised(() => grams("anything", 1)) `isinstance` ValueError
+    assert norm([2, 4, 3, 3, 3, 3, 2, 3, 2, 2, 2]) == 9
+    assert normalized("É, x_1!") == "é, x1"
+
+
+def test_adding() -> None:
+    changed, one = addToSet("aFl1pP!.,nG FL0^ppy+", defaultSet)
+    assert changed and one.exactSet == {"afl1pp!.,ng fl0^ppy+": "aFl1pP!.,nG FL0^ppy+"}
+    assert [one.matchDict.get(g) for g in ("-a", "fl", "pp", "xx")] == [
+        (GramInfo(0, 1),), (GramInfo(0, 2),), (GramInfo(0, 2),), None,
+    ]
+    four = defaultSet >+< "Trent" >+< "tent" >+< "restaurant" >+< "xRftAntnt,!tnRant"
+    assert [round(item.vectorMagnitude, 6) for item in four.items[2]] == [
+        2.44949, 2.236068, 3.316625, 5.196152
+    ]
+    assert set(four.matchDict["nt"]) == {
+        GramInfo(0, 1), GramInfo(1, 1), GramInfo(2, 1), GramInfo(3, 3)
+    }
+    # adding many at once is the same as one at a time, up to the order in matchDict:
+    names = [*_DETECTIVES, "NERO WOLFE", "nancy drew"]
+    many, single = (
+        fromList(names), reduce((fuzzy, text) => fuzzy >+< text, names, defaultSet)
+    )
+    assert (many.exactSet, many.items) == (single.exactSet, single.items)
+    assert {g: set(infos) for g, infos in many.matchDict.items()} == {
+        g: set(infos) for g, infos in single.matchDict.items()
+    }
+    assert values(many) == _DETECTIVES and size(many) == 11
+    assert isEmpty(defaultSet) and not isEmpty(many)
+    assert addToSet("nero wolfe", many) == (False, many)
+    assert addManyToSet(["x", "X", "Nero Wolfe", "y"], many)[0] == ["x", "y"]
+
+
+def test_scores() -> None:
+    detectives = fromList(_DETECTIVES)
+    assert _about(getMatches(detectives, "Gumshoe", 0, 2)) == _about(
+        [
+            (0.2142857142857143, "Philip Marlowe"),
+            (0.2, "Sherlock Holmes"),
+            (0.2, "Nero Wolfe"),
+            (0.18181818181818177, "Bruce Wayne"), (0.18181818181818177, "Jane Marple"),
+            (0.07692307692307687, "Frank Columbo"),
+        ]
+    )
+    by_grams = addMany(_DETECTIVES, emptySet(2, 3, False))
+    assert _about(getMatches(by_grams, "Gumshoe", 0, 2)) == _about(
+        [
+            (0.17677669529663687, "Sherlock Holmes"),
+            (0.10660035817780521, "Nero Wolfe"),
+            (0.10206207261596574, "Bruce Wayne"), (0.10206207261596574, "Jane Marple"),
+            (0.0944911182523068, "Frank Columbo"),
+            (0.09128709291752767, "Philip Marlowe"),
+        ]
+    )
+    assert (
+        len(
+            findMin(
+                0.72,
+                "Joe Dombrowski",
+                fromList(["John Smith"] * 133) >+< "Joseph Dombrowski",
+            )
+        )
+        == 1
+    )
+    assert (
+        findOneMin(0.99, "nero wolf", detectives)
+        == nothing
+        == closestMatchMin(0.99, "nero wolf", detectives)
+    )
+
+
+def test_monad() -> None:
+    @do
+    async def search() -> FuzzySearch[T.Any]:
+        await add_("Jamaica")
+        again = await addM("JAMAICA")
+        new = await addManyM(["Japan", "Jordan", "japan"])
+        found = await closestMatchM("jamica")
+        return pure((again, new, found))
+
+    assert runDefaultFuzzySearch(search()) == (
+        False,
+        ["Japan", "Jordan"],
+        Just("Jamaica"),
+    )
+
+    @do
+    async def asking() -> FuzzySearchT[IO, T.Any]:
+        empty = await isEmptyM
+        await addMany_(["Nevada", "Nebraska"])
+        text = await liftIO(pure("nevda") `asTypeOf` putStr(""))
+        everything = (
+            await findM(text), await findMinM(0.99, text), await findOneM(text),
+            await findOneMinM(0.99, text), await closestMatchMinM(0.99, text),
+            await sizeM, await valuesM,
+        )
+        return pure((empty, everything))
+
+    empty, (found, *none, how_many, all_values) = unIO(runDefaultFuzzySearchT(asking()))
+    assert (
+        empty
+        and found[0][1] == "Nevada"
+        and (how_many, all_values) == (2, ["Nevada", "Nebraska"])
+    )
+    assert none == [[], Just(found[0]), nothing, nothing]
+    assert unIO(runFuzzySearchT(asking(), 2, 2, False))[1][-2] == 2
+    assert runFuzzySearch(sizeM, 2, 3, False) == 0

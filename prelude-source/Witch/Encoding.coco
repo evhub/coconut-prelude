@@ -1,0 +1,90 @@
+"""
+Witch.Encoding: bytes that say how they're encoded, for conversions to and from text.
+
+    into(UTF_8, "é") == UTF_8(b"\\xc3\\xa9")
+    tryInto(str, UTF_8(b"\\xc3\\xa9")) == Right("é")
+
+Haskell has a tag on ByteStrings for each encoding. Here each is a newtype, and there are
+no separate ones for lazy ByteStrings.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Either, Left, Right
+from prelude.Witch.Internal import Always, From, Sometimes, TryFrom, declare
+
+
+@deriving(Ord, Read)
+data ISO_8859_1(unTagged: bytes) from Wrapper:
+    """type ISO_8859_1 = Tagged "ISO-8859-1" -- (Latin1S and Latin1L are ISO_8859_1 of ByteStrings)"""
+
+
+@deriving(Ord, Read)
+data UTF_8(unTagged: bytes) from Wrapper:
+    """type UTF_8 = Tagged "UTF-8" -- (Utf8S and Utf8L)"""
+
+
+@deriving(Ord, Read)
+data UTF_16LE(unTagged: bytes) from Wrapper:
+    """type UTF_16LE = Tagged "UTF-16LE" -- (Utf16LS and Utf16LL)"""
+
+
+@deriving(Ord, Read)
+data UTF_16BE(unTagged: bytes) from Wrapper:
+    """type UTF_16BE = Tagged "UTF-16BE" -- (Utf16BS and Utf16BL)"""
+
+
+@deriving(Ord, Read)
+data UTF_32LE(unTagged: bytes) from Wrapper:
+    """type UTF_32LE = Tagged "UTF-32LE" -- (Utf32LS and Utf32LL)"""
+
+
+@deriving(Ord, Read)
+data UTF_32BE(unTagged: bytes) from Wrapper:
+    """type UTF_32BE = Tagged "UTF-32BE" -- (Utf32BS and Utf32BL)"""
+
+
+def _encoded(encoding: str, text: str) -> bytes =
+    """
+    text in a Unicode encoding, with what isn't a character (half of a surrogate pair)
+    replaced, as Haskell's Text does.
+    """
+    text.translate(dict.fromkeys(range(0xD800, 0xE000), "\ufffd")).encode(encoding)
+
+
+def _tried[A](func: () -> A) -> Either[Exception, A]:
+    try:
+        return Right(func())
+    except UnicodeError as exc:
+        return Left(exc)
+
+
+@From
+def _from_latin1(x: ISO_8859_1) -> str = x.unTagged.decode("latin-1")
+
+
+@TryFrom
+def _to_latin1(text: str) -> Either[Exception, ISO_8859_1] =
+    _tried(() => ISO_8859_1(text.encode("latin-1")))
+
+
+def _declare_unicode(tp: T.Any, encoding: str) -> None:
+    def encode(text: str) -> T.Any = tp(_encoded(encoding, text))
+
+    def decode(x: T.Any) -> Either[Exception, str] =
+        _tried(() => x.unTagged.decode(encoding))
+
+    declare(str, tp, Always(encode))
+    declare(tp, str, Sometimes(decode))
+
+
+_declare_unicode(UTF_8, "utf-8")
+_declare_unicode(UTF_16LE, "utf-16-le")
+_declare_unicode(UTF_16BE, "utf-16-be")
+_declare_unicode(UTF_32LE, "utf-32-le")
+_declare_unicode(UTF_32BE, "utf-32-be")
+
+
+__all__ = ["ISO_8859_1", "UTF_8", "UTF_16LE", "UTF_16BE", "UTF_32LE", "UTF_32BE"]

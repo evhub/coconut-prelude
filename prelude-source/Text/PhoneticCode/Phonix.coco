@@ -1,0 +1,187 @@
+"""
+Text.PhoneticCode.Phonix: the Phonix code of a word (the phonetic-code package), which
+rewrites how it's spelled before finding its sounds.
+
+    phonix("Knight") == phonix("night") == "N"
+"""
+
+import re
+import typing as T
+
+from prelude.Data.Char import isAlpha, toUpper
+from prelude.Data.List import group
+
+#: phonixCodes :: Array Char Char -- each letter's digit; ? is for vowels, H, and W
+phonixCodes: T.Mapping[str, str] = frozendict(
+    dict.fromkeys(map(chr, range(ord("A"), ord("Z") + 1)), "?")
+    | {
+        c: digit
+        for digit, letters in {
+            "1": "BP",
+            "2": "CGJKQ",
+            "3": "DT",
+            "4": "L",
+            "5": "MN",
+            "6": "R",
+            "7": "FV",
+            "8": "SXZ",
+        }.items()
+        for c in letters
+    }
+)
+
+#: phonixRules :: [(String, String)]
+#: -- what's replaced, in this order, and with what. ^ and $ are the ends of the word, and
+#: --  v is any vowel, c any consonant, and . any letter, which are kept
+phonixRules: T.List[(str; str)] = [
+    ("DG", "G"),
+    ("CO", "KO"),
+    ("CA", "KA"),
+    ("CU", "KU"),
+    ("CY", "SI"),
+    ("CI", "SI"),
+    ("CE", "SE"),
+    ("^CLv", "KL"),
+    ("CK", "K"),
+    ("GC$", "K"),
+    ("JC$", "K"),
+    ("^CRv", "KR"),
+    ("^CHRv", "KR"),
+    ("^WR", "R"),
+    ("NC", "NK"),
+    ("CT", "KT"),
+    ("PH", "F"),
+    ("AA", "AR"),
+    ("SCH", "SH"),
+    ("BTL", "TL"),
+    ("GHT", "T"),
+    ("AUGH", "ARF"),
+    (".LJv", "LD"),
+    ("LOUGH", "LOW"),
+    ("^Q", "KW"),
+    ("^KN", "N"),
+    ("GN$", "N"),
+    ("GHN", "N"),
+    ("GNE$", "N"),
+    ("GHNE", "NE"),
+    ("GNES$", "NS"),
+    ("^GN", "N"),
+    (".GNc", "N"),
+    ("^PS", "S"),
+    ("^PT", "T"),
+    ("^CZ", "C"),
+    ("vWZ.", "Z"),
+    (".CZ.", "CH"),
+    ("LZ", "LSH"),
+    ("RZ", "RSH"),
+    (".Zv", "S"),
+    ("ZZ", "TS"),
+    ("cZ.", "TS"),
+    ("HROUGH", "REW"),
+    ("OUGH", "OF"),
+    ("vQv", "KW"),
+    ("vJv", "Y"),
+    ("^YJv", "Y"),
+    ("^GH", "G"),
+    ("vGH$", "E"),
+    ("^CY", "S"),
+    ("NX", "NKS"),
+    ("^PF", "F"),
+    ("DT$", "T"),
+    ("TL$", "TIL"),
+    ("DL$", "DIL"),
+    ("YTH", "ITH"),
+    ("^TJv", "CH"),
+    ("^TSJv", "CH"),
+    ("^TSv", "T"),
+    ("TCH", "CH"),
+    ("^vWSK", "VSIKE"),
+    ("^PNv", "N"),
+    ("^MNv", "N"),
+    ("vSTL", "SL"),
+    ("TNT$", "ENT"),
+    ("EAUX$", "OH"),
+    ("EXCI", "ECS"),
+    ("X", "ECS"),
+    ("NED$", "ND"),
+    ("JR", "DR"),
+    ("EE$", "EA"),
+    ("ZS", "S"),
+    ("vRc", "AH"),
+    ("vHRc", "AH"),
+    ("vHR$", "AH"),
+    ("RE$", "AR"),
+    ("vR$", "AH"),
+    ("LLE", "LE"),
+    ("cLE$", "ILE"),
+    ("cLES$", "ILES"),
+    ("E$", ""),
+    ("ES$", "S"),
+    ("vSS", "AS"),
+    ("vMB$", "M"),
+    ("MPTS", "MPS"),
+    ("MPS", "MS"),
+    ("MPT", "MT"),
+]
+
+_CLASSES = {
+    "v": "([AEIOU])",
+    "c": "([BCDFGHJKLMNPQRSTVWXYZ])",
+    ".": "([A-Z])",
+}
+
+
+def _pattern(rule: str, replacement: str) -> (str; str) =
+    """A rule as a regular expression and what replaces a match of it."""
+    (
+        "".join(_CLASSES.get(c, c) for c in rule),
+        front + replacement + back,
+    ) where:
+        letters = rule.strip("^$")
+        front = "\\1" if letters[0] in _CLASSES else ""
+        back = (f"\\{2 if front else 1}") if letters[-1] in _CLASSES else ""
+
+
+#: phonixRulesPatSubsts :: [(String, String)] -- the rules as regular expressions
+phonixRulesPatSubsts: T.List[(str; str)] = (
+    phonixRules
+    |> starmap$(_pattern)
+    |> list
+)
+
+_COMPILED = [(re.compile(pattern), new) for pattern, new in phonixRulesPatSubsts]
+
+
+def applyPhonixRules(word: str) -> str =
+    """
+    applyPhonixRules :: String -> String
+    -- the word's letters in uppercase, spelled as they sound
+    """
+    reduce(
+        (text, rule) => rule[0].sub(rule[1], text),
+        _COMPILED,
+        word |> filter$(isAlpha) |> map$(toUpper) |> "".join,
+    )
+
+
+case def phonix:
+    """
+    phonix :: String -> String
+    -- the word's first letter (v for any vowel) and its sounds, except the last one
+    """
+    type(word: str) -> str
+    case(word) =
+        letters = applyPhonixRules(word)
+        sounds = [phonixCodes.get(c, "?") for c in letters]
+        start = "0" if not letters else "v" if letters[0] in "AEIOUY" else letters[0]
+        code = start + "".join(list(map(.[0], group(sounds)))[1:])
+        code[:-1].replace("?", "")
+
+
+__all__ = [
+    "phonix",
+    "phonixCodes",
+    "phonixRules",
+    "phonixRulesPatSubsts",
+    "applyPhonixRules",
+]

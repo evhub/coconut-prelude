@@ -1,0 +1,324 @@
+"""Tests for Witch: conversions between types, many of them from the witch package's own tests."""
+
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Control.Exception import LossOfPrecision, Overflow, Underflow
+from prelude.Data.Either import isLeft
+from prelude.Data.Fixed import Centi, Deci, Pico
+from prelude.Data.Int import Int8, Int16, Int32, Int64
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Monoid import All, Any, Dual, Endo, First, Sum
+from prelude.Data.Sequence import Seq
+from prelude.Data.Time.Calendar import CalendarDiffDays, Day, DayOfWeek
+from prelude.Data.Time.Clock import (
+    DiffTime,
+    NominalDiffTime,
+    UniversalTime,
+    UTCTime,
+    secondsToDiffTime,
+    secondsToNominalDiffTime,
+)
+from prelude.Data.Time.Clock.System import SystemTime
+from prelude.Data.Time.LocalTime import (
+    CalendarDiffTime,
+    LocalTime,
+    TimeOfDay,
+    ZonedTime,
+    hoursToTimeZone,
+)
+from prelude.Data.Word import Word, Word8, Word16, Word32, Word64
+from prelude.Numeric.Natural import Natural
+from prelude.Witch import *  # NOQA (all of it is tested)
+from prelude.tests.helpers import raised
+
+
+_INF = float("inf")
+_MAX = 2**53 - 1
+
+_INTS: T.Any[] = [
+    Int8, Int16, Int32, Int64, Word8, Word16, Word32, Word64, Word, Natural, int
+]
+
+
+def _range(tp: T.Any) -> (T.Any; T.Any) =
+    """The least and greatest values to try of a type of ints."""
+    (
+        (-10**30, 10**30) if tp is int
+        else (0, 10**30) if tp is Natural
+        else (int(tp.__minBound__()), int(tp.__maxBound__()))
+    )
+
+
+@pytest.mark.parametrize("target", _INTS, ids=.__name__)
+@pytest.mark.parametrize("source", _INTS, ids=.__name__)
+def test_ints(source: T.Any, target: T.Any) -> None:
+    """A conversion between ints always works just when the target has all of the source's values."""
+    low, high = _range(source)
+    to_low, to_high = _range(target)
+    samples = [n for n in (low, -1, 0, 1, 100, high) if low <= n <= high]
+    results = [tryInto(target, source(n)) for n in samples]
+    assert [
+        isLeft(r) == (not to_low <= n <= to_high)
+        and (isLeft(r) or r == Right(target(n)) and all(type(y) is target for y in r))
+        for n, r in zip(samples, results)
+    ] == [True] * len(samples)
+    total = raised(() => into(target, source(0))) is None
+    assert total == (to_low <= low and high <= to_high)
+
+
+def test_floats() -> None:
+    assert (into(float, Int8(-128)), into(float, Word32(2**32 - 1))) == (
+        -128.0,
+        4294967295.0,
+    )
+    assert tryInto(float, _MAX) == Right(float(_MAX))
+    assert isLeft(tryInto(float, _MAX + 1)) and isLeft(tryInto(float, -_MAX - 1))
+    assert tryInto(int, float(_MAX)) == Right(_MAX)
+    assert (
+        [isLeft(tryInto(int, x)) for x in (_MAX + 1.0, 0.5, float("nan"), _INF, -_INF)]
+        == [True] * 5
+    )
+    assert [tryInto(Word8, x) for x in (0.0, 255.0)] == [
+        Right(Word8(0)),
+        Right(Word8(255)),
+    ]
+    assert (
+        [isLeft(tryInto(Word8, x)) for x in (256.0, -1.0, 0.5, float("nan"), _INF)]
+        == [True] * 5
+    )
+    assert tryInto(Natural, 3.0) == Right(Natural(3)) and isLeft(tryInto(Natural, -1.0))
+    assert into(complex, 1.5) == 1.5 + 0j
+    assert tryInto(float, 1.5 + 0j) == Right(1.5) and isLeft(tryInto(float, 1j))
+
+
+def test_fractions() -> None:
+    assert tryInto(Fraction, 0.1) == Right(Fraction(1, 10))
+    assert tryInto(Fraction, -1.5e-3) == Right(Fraction(-3, 2000))
+    assert (
+        into(Fraction, Int8(3)) == Fraction(3)
+        and type(into(Fraction, Int8(3))) is Fraction
+    )
+    assert tryInto(int, Fraction(6, 2)) == Right(3) and isLeft(
+        tryInto(int, Fraction(1, 2))
+    )
+    assert into(float, Fraction(1, 4)) == 0.25
+    assert into(float, Fraction(-10**400)) == -_INF
+    assert tryInto(Deci, Fraction(1, 10)) == Right(Deci(0.1))
+    assert isLeft(tryInto(Deci, Fraction(1, 100)))
+    assert into(Centi, 3) == Centi(3)
+    assert into(Fraction, Centi(1.25)) == Fraction(5, 4)
+    assert tryInto(int, Centi(2)) == Right(2) and isLeft(tryInto(int, Centi(2.5)))
+
+
+def test_newtypes() -> None:
+    assert into(Sum[int], 3) == Sum(3) and into(int, Sum(3)) == 3
+    assert into(Dual, "a") == Dual("a") and into(str, Dual("a")) == "a"
+    assert into(All, True) == All(True) and into(bool, Any(False)) is False
+    assert (
+        into(First, Just(1)) == First(Just(1))
+        and into(Maybe[int], First(nothing)) == nothing
+    )
+    assert into(Endo, (.+1)).appEndo(2) == 3
+    # only if what's in it is right:
+    assert "no From instance" in str(raised(() => into(str, Sum(3))))
+    assert "no From instance" in str(raised(() => into(Sum[str], 3)))
+
+
+def test_containers() -> None:
+    assert tryInto(NonEmpty, [1, 2]) == Right(NonEmpty(1, [2])) and isLeft(
+        tryInto(NonEmpty, [])
+    )
+    assert into(list, NonEmpty(1, [2])) == [1, 2]
+    assert into(frozenset, [1, 2, 1]) == frozenset({1, 2})
+    assert into(list, frozenset({3, 1, 2})) == [1, 2, 3]
+    pairs = [("b", 2), ("a", 1)]
+    assert into(frozendict, pairs) == {"a": 1, "b": 2} == into(dict, pairs)
+    assert (
+        into(list, {"b": 2, "a": 1})
+        == [("a", 1), ("b", 2)]
+        == into(list, frozendict(pairs))
+    )
+    assert into(Seq, [1, 2]) == Seq(1, 2) and into(list, Seq(1, 2)) == [1, 2]
+    assert into(str, ["a", "b"]) == "ab" and into(list, "ab") == ["a", "b"]
+    # nothing to do:
+    assert into(type int[], [1]) == [1] and into(Maybe[int], Just(1)) == Just(1)
+
+
+def test_times() -> None:
+    assert into(Day, 0) == Day(0) and into(int, Day(5)) == 5
+    assert into(DayOfWeek, Day(0)) == into(DayOfWeek, Day(7))
+    assert (
+        into(Fraction, UniversalTime(Fraction(1, 2)))
+        == Fraction(1, 2)
+        == into(UniversalTime, Fraction(1, 2)).getModJulianDate
+    )
+    assert (
+        into(DiffTime, Pico(1.5)) == secondsToDiffTime(1.5)
+        and into(Pico, secondsToDiffTime(1.5)) == Pico(1.5)
+    )
+    assert into(NominalDiffTime, Pico(1)) == secondsToNominalDiffTime(1)
+    assert into(Pico, secondsToNominalDiffTime(0.25)) == Pico(0.25)
+    epoch = UTCTime(Day(40587), secondsToDiffTime(0))
+    assert into(NominalDiffTime, SystemTime(1, 0)) == secondsToNominalDiffTime(1)
+    assert into(NominalDiffTime, epoch) == secondsToNominalDiffTime(0)
+    assert (
+        into(UTCTime, secondsToNominalDiffTime(0))
+        == epoch
+        == into(UTCTime, SystemTime(0, 0))
+    )
+    assert into(SystemTime, epoch) == SystemTime(0, 0)
+    assert (
+        into(TimeOfDay, secondsToDiffTime(3661))
+        == TimeOfDay(1, 1, 1)
+        == into(TimeOfDay, Fraction(3661, 86400))
+    )
+    assert into(DiffTime, TimeOfDay(1, 1, 1)) == secondsToDiffTime(3661)
+    assert into(Fraction, TimeOfDay(12, 0, 0)) == Fraction(1, 2)
+    assert into(CalendarDiffTime, CalendarDiffDays(0, 1)) == CalendarDiffTime(
+        0, secondsToNominalDiffTime(86400)
+    )
+    assert into(CalendarDiffTime, secondsToNominalDiffTime(1)) == CalendarDiffTime(
+        0, secondsToNominalDiffTime(1)
+    )
+    assert (
+        into(
+            UTCTime,
+            ZonedTime(LocalTime(Day(40587), TimeOfDay(1, 0, 0)), hoursToTimeZone(1)),
+        )
+        == epoch
+    )
+
+
+def test_encodings() -> None:
+    text = "aé日😀"
+    assert into(UTF_8, text) == UTF_8(text.encode())
+    unicode: T.Any[] = [UTF_8, UTF_16LE, UTF_16BE, UTF_32LE, UTF_32BE]
+    assert [tryInto(str, into(tp, text)) for tp in unicode] == [Right(text)] * 5
+    assert [into(tp, "$").unTagged for tp in unicode] == [
+        b"\x24", b"\x24\0", b"\0\x24", b"\x24\0\0\0", b"\0\0\0\x24"
+    ]
+    assert [isLeft(tryInto(str, tp(b"\xff"))) for tp in unicode] == [True] * 5
+    assert into(UTF_8, "\ud800") == UTF_8("\ufffd".encode())
+    assert tryInto(ISO_8859_1, "é") == Right(ISO_8859_1(b"\xe9")) and isLeft(
+        tryInto(ISO_8859_1, "日")
+    )
+    assert into(str, ISO_8859_1(b"\xe9")) == "é"
+    assert into(bytes, UTF_8(b"a")) == b"a" and into(UTF_8, b"a") == UTF_8(b"a")
+
+
+# Conversions of one's own:
+
+
+data Name(text: str)
+
+
+@From
+def _name_to_text(name: Name) -> str = name.text
+
+
+@TryFrom
+def _text_to_name(text: str) -> Maybe[Name] = Just(Name(text)) if text else nothing
+
+
+data Age(years: int)
+
+
+@TryFrom
+def _int_to_age(n: int) -> Either[Exception, Age] =
+    Left(ValueError("nobody is that young")) if n < 0 else Right(Age(n))
+
+
+data Meters(getMeters: float) from Wrapper
+
+
+def test_declared() -> None:
+    assert into(str, Name("Ada")) == "Ada"
+    assert tryInto(Name, "Ada") == Right(Name("Ada")) and isLeft(tryInto(Name, ""))
+    assert tryInto(Age, 3) == Right(Age(3)) == tryInto(Age, Int8(3))
+    assert into(Meters, 1.5) == Meters(1.5) and into(float, Meters(1.5)) == 1.5
+    # what's declared can still be called:
+    assert _name_to_text(Name("Bo")) == "Bo"
+
+
+def test_errors() -> None:
+    def failure(result: T.Any) -> T.Any = match result:
+        case Left(exc) = exc
+        case _ = None
+
+    failed = failure(tryInto(Age, -1))
+    assert (failed.source, failed.target) == (-1, Age)
+    assert str(failed) == "can't convert -1 to Age: nobody is that young"
+    assert str(failure(tryInto(Name, ""))) == 'can\'t convert "" to Name'
+    causes = [
+        type(failure(tryInto(tp, x)).exception.x)
+        for tp, x in (
+            (Natural, -1),
+            (float, 10**20),
+            (float, -10**20),
+            (Fraction, float("nan")),
+        )
+    ]
+    assert causes == [Underflow, Overflow, Underflow, LossOfPrecision]
+    assert failure(tryInto(Int8, 200)).exception == nothing
+    assert raised(() => unsafeInto(Age, -1)) `isinstance` TryFromException
+    assert unsafeInto(Int8, 100) == Int8(100)
+    assert "it can fail, so use tryInto" in str(raised(() => into(Name, "Ada")))
+    assert "no TryFrom instance from Integer to Name" in str(
+        raised(() => tryInto(Name, 3))
+    )
+    assert "no From instance from Bool" in str(raised(() => into(int, True)))
+    moved = (
+        failed
+        |> withSource$("x")
+        |> withTarget$(str)
+    )
+    assert (moved.source, moved.target, moved.exception) == ("x", str, failed.exception)
+    no_types: T.Any = ident
+    assert "one argument" in str(raised(() => From(no_types)))
+    no_maybe: T.Any = _name_to_text
+    assert "returns a Maybe" in str(raised(() => TryFrom(no_maybe)))
+
+
+def test_combinators() -> None:
+    assert over(int, (.+1), Sum(2)) == Sum(3)
+    assert via(int, Fraction, Int8(3)) == Fraction(3)
+    assert tryVia(int, Int8, 3.0) == Right(Int8(3))
+    failures = [
+        (exc.source, exc.target)
+        for r in (tryVia(int, Int8, 3.5), tryVia(int, Int8, 300.0))
+        if r `isinstance` Left
+        for exc in [T.cast(T.Any, r)[0]]
+    ]
+    assert failures == [(3.5, Int8), (300.0, Int8)]
+
+
+# Data types of the same shape:
+
+
+union Shape:
+    data Circle(radius: Int8)
+    data Rectangle(width: Int8, height: Int8)
+
+
+union Area[A]:
+    data Round(by: A)
+    data Square(x: A, y: int)
+
+
+data Pair1(a: Int8, name: Name)
+data Pair2[A](first: A, second: str)
+
+
+def test_generic() -> None:
+    assert intoGeneric(Pair2[int], Pair1(Int8(1), Name("x"))) == Pair2(1, "x")
+    areas: T.Any[] = [
+        intoGeneric(Area[float], s)
+        for s in (Circle(Int8(2)), Rectangle(Int8(1), Int8(2)))
+    ]
+    assert areas == [Round(2.0), Square(1.0, 2)] and type(areas[0].by) is float
+    assert "constructors" in str(raised(() => intoGeneric(Pair2[int], Circle(Int8(1)))))

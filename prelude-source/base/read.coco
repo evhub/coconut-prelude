@@ -529,6 +529,9 @@ case def _convert_to:
             return origin(x)
         except (ArithmeticError, ValueError):
             _mismatch(x, typ)
+    # (bytes are shown as a string of characters up to 255, as in Haskell)
+    case(x `isinstance` str, origin, _, typ if _is_kind(origin, (bytes, bytearray))) =
+        origin(x, "latin-1") if all(ord(c) < 256 for c in x) else _mismatch(x, typ)
     # Python has several types for what Haskell would write as a list
     case(
         x `isinstance` list,

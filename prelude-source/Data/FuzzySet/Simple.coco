@@ -1,0 +1,186 @@
+"""
+Data.FuzzySet.Simple: fuzzy sets as values, which functions make new ones from (the
+fuzzyset package).
+
+    names = fromList(["Bruce Wayne", "Charlie Chan", "Nero Wolfe"])
+    closestMatch("nero wolf", names) == Just("Nero Wolfe")
+
+Texts are compared by their grams (the parts of them that are two or three characters
+long), and those that share the most by their edit distance too, unless the set was made
+without it.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Char import toLower
+from prelude.Data.FuzzySet.Internal import FuzzyMatch, FuzzySet, addMany_, getMatches
+
+
+operator >+<
+
+
+def emptySet(gramSizeLower: int, gramSizeUpper: int, useLevenshtein: bool) -> FuzzySet =
+    """
+    emptySet :: Int -> Int -> Bool -> FuzzySet
+    -- with the least and the greatest length of the grams, and whether to use the edit
+    --  distance
+    """
+    FuzzySet(
+        frozendict(),
+        frozendict(),
+        frozendict(),
+        gramSizeLower,
+        gramSizeUpper,
+        useLevenshtein,
+    )
+
+
+#: defaultSet :: FuzzySet
+#: -- an empty set with grams of 2 and 3, that uses the edit distance
+defaultSet: FuzzySet = emptySet(2, 3, True)
+
+
+def fromList(texts: str$[]) -> FuzzySet =
+    """
+    fromList :: [Text] -> FuzzySet
+    """
+    addMany(texts, defaultSet)
+
+
+def addToSet(text: str, fuzzy: FuzzySet) -> (bool; FuzzySet) =
+    """
+    addToSet :: Text -> FuzzySet -> (Bool, FuzzySet)
+    -- says whether the text is new. (Each call copies the set, so use addMany for many)
+    """
+    (bool(new), changed) where:
+        new, changed = addManyToSet([text], fuzzy)
+
+
+def add(text: str, fuzzy: FuzzySet) -> FuzzySet =
+    """
+    add :: Text -> FuzzySet -> FuzzySet
+    """
+    addToSet(text, fuzzy)[1]
+
+
+def (fuzzy: FuzzySet) >+< (text: str) -> FuzzySet =
+    """
+    (>+<) :: FuzzySet -> Text -> FuzzySet
+    """
+    add(text, fuzzy)
+
+
+def addManyToSet(texts: str$[], fuzzy: FuzzySet) -> (T.List[str]; FuzzySet) =
+    """
+    addManyToSet :: [Text] -> FuzzySet -> ([Text], FuzzySet)
+    -- also gives those that weren't in the set yet
+    """
+    addMany_(texts, fuzzy)
+
+
+def addMany(texts: str$[], fuzzy: FuzzySet) -> FuzzySet =
+    """
+    addMany :: [Text] -> FuzzySet -> FuzzySet
+    """
+    addManyToSet(texts, fuzzy)[1]
+
+
+def findMin(minScore: float, text: str, fuzzy: FuzzySet) -> T.List[FuzzyMatch] =
+    """
+    findMin :: Double -> Text -> FuzzySet -> [FuzzyMatch]
+    -- the entries with at least that score, the best ones first. Longer grams are tried
+    --  before shorter ones, and an entry that's the same in lowercase is the only result
+    """
+    [(1.0, fuzzy.exactSet[key])] if key in fuzzy.exactSet else (
+        range(fuzzy.gramSizeUpper, fuzzy.gramSizeLower - 1, -1)
+        |> map$(getMatches$(fuzzy, key, minScore))
+        |> filter$(bool)
+        |> next$(?, [])
+    ) where:
+        key = "".join(map(toLower, text))
+
+
+def findOneMin(minScore: float, text: str, fuzzy: FuzzySet) -> Maybe[FuzzyMatch] =
+    """
+    findOneMin :: Double -> Text -> FuzzySet -> Maybe FuzzyMatch
+    """
+    Just(found[0]) if found else nothing where:
+        found = findMin(minScore, text, fuzzy)
+
+
+def closestMatchMin(minScore: float, text: str, fuzzy: FuzzySet) -> Maybe[str] =
+    """
+    closestMatchMin :: Double -> Text -> FuzzySet -> Maybe Text
+    """
+    findOneMin(minScore, text, fuzzy).__fmap__(.[1])
+
+
+#: -- the least score that find, findOne, and closestMatch accept
+_MIN_SCORE = 0.33
+
+
+def find(text: str, fuzzy: FuzzySet) -> T.List[FuzzyMatch] =
+    """
+    find :: Text -> FuzzySet -> [FuzzyMatch]
+    -- the entries with a score of at least 0.33
+    """
+    findMin(_MIN_SCORE, text, fuzzy)
+
+
+def findOne(text: str, fuzzy: FuzzySet) -> Maybe[FuzzyMatch] =
+    """
+    findOne :: Text -> FuzzySet -> Maybe FuzzyMatch
+    """
+    findOneMin(_MIN_SCORE, text, fuzzy)
+
+
+def closestMatch(text: str, fuzzy: FuzzySet) -> Maybe[str] =
+    """
+    closestMatch :: Text -> FuzzySet -> Maybe Text
+    """
+    closestMatchMin(_MIN_SCORE, text, fuzzy)
+
+
+def values(fuzzy: FuzzySet) -> T.List[str] =
+    """
+    values :: FuzzySet -> [Text]
+    """
+    list(fuzzy.exactSet.values())
+
+
+def size(fuzzy: FuzzySet) -> int =
+    """
+    size :: FuzzySet -> Int
+    """
+    len(fuzzy.exactSet)
+
+
+def isEmpty(fuzzy: FuzzySet) -> bool =
+    """
+    isEmpty :: FuzzySet -> Bool
+    """
+    not fuzzy.exactSet
+
+
+__all__ = [
+    "FuzzySet",
+    "FuzzyMatch",
+    "emptySet",
+    "defaultSet",
+    "fromList",
+    "addToSet",
+    "add",
+    "addManyToSet",
+    "addMany",
+    (>+<).__name__,
+    "findMin",
+    "findOneMin",
+    "closestMatchMin",
+    "find",
+    "findOne",
+    "closestMatch",
+    "values",
+    "size",
+    "isEmpty",
+]

@@ -34,6 +34,7 @@ from prelude.Data.Monoid.Instances.Positioned import (
     position,
 )
 from prelude.Data.Monoid.LCM import lcm
+from prelude.Data.Monoid.Monus import operator <\>
 from prelude.Data.Monoid.Monus import (
     monus,
     overlap,
@@ -490,6 +491,7 @@ def test_examples() -> None:
     )
     assert stripOverlap("abcd", "cdef") == ("ab", "cd", "ef")
     assert monus(Just(Sum(3)), Just(Sum(3))) == nothing
+    assert (Sum(5) <\> Sum(3)) == Sum(2)
     assert stripPrefix(mempty, "ab") == Just("ab") and commonPrefix("ab", mempty) == ""
     log: State[str, T.Any] = F.mapM_(c => modify((. + (c + "."))), "abc")
     assert execState(log, "") == "a.b.c."

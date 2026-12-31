@@ -1,0 +1,98 @@
+"""
+System.FilePath.Manip: changing files with functions (the filemanip package).
+
+    modifyInPlace(str, .replace("colour", "color"), "notes.txt")
+
+is an IO action that does so to a file. The new version is written next to it first and then
+put in its place, so nothing sees half of it.
+"""
+
+import os as _os
+import tempfile as _tempfile
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Unit
+from prelude.typevars import TypeForm
+
+
+def renameWith(func: str -> str, path: str) -> IO[Unit] =
+    """
+    renameWith :: (FilePath -> FilePath) -> FilePath -> IO ()
+    -- renames a file to what the function makes of its path
+    """
+    _rename(path, func(path))
+
+
+def _rename(path: str, new: str) -> IO[Unit] =
+    IO(() => ident((), side_effect=_ => _os.replace(path, new)))
+
+
+def _read(tp: T.Any, path: str) -> T.Any:
+    with open(path, "rb") as file:
+        content = file.read()
+    return content.decode("utf-8") if tp is str else content
+
+
+def modifyWith[A](
+    after: (str, str) -> IO[Unit],
+    tp: TypeForm[A],
+    func: A -> A,
+    path: str,
+) -> IO[Unit] =
+    """
+    modifyWith
+      :: Streamable a => (FilePath -> FilePath -> IO ()) -> (a -> a) -> FilePath -> IO ()
+    -- writes what func makes of a file's content to a temporary file next to it, with the
+    --  same permissions, and gives both paths to after. The type is str (as UTF-8) or
+    --  bytes. If anything fails, the temporary file is removed
+    """
+    IO(() => _modify(after, tp, func, path))
+
+
+def _modify(after: T.Any, tp: T.Any, func: T.Any, path: str) -> Unit:
+    if tp not in (str, bytes):
+        raise TypeError(f"files can be changed as str or bytes, not {tp}")
+    new = func(_read(tp, path))
+    handle, temp_path = _tempfile.mkstemp(
+        prefix=_os.path.basename(path), dir=_os.path.dirname(path) or "."
+    )
+    try:
+        with open(handle, "wb") as file:
+            file.write(new.encode("utf-8") if tp is str else new)
+        _os.chmod(temp_path, _os.stat(path).st_mode & 0o777)
+        unIO(after(path, temp_path))
+    except BaseException:
+        if _os.path.exists(temp_path):
+            _os.remove(temp_path)
+        raise
+    return ()
+
+
+def modifyInPlace[A](tp: TypeForm[A], func: A -> A, path: str) -> IO[Unit] =
+    """
+    modifyInPlace :: Streamable a => (a -> a) -> FilePath -> IO ()
+    """
+    modifyWith((old, new) => _rename(new, old), tp, func, path)
+
+
+def modifyWithBackup[A](
+    rename: str -> str,
+    tp: TypeForm[A],
+    func: A -> A,
+    path: str,
+) -> IO[Unit] =
+    """
+    modifyWithBackup
+      :: Streamable a => (FilePath -> FilePath) -> (a -> a) -> FilePath -> IO ()
+    -- keeps the original file by another name: modifyWithBackup((. + ".bak"), …)
+    """
+    modifyWith(
+        (old, new) => renameWith(rename, old).__bind__(_ => _rename(new, old)),
+        tp,
+        func,
+        path,
+    )
+
+
+__all__ = ["renameWith", "modifyWith", "modifyWithBackup", "modifyInPlace"]

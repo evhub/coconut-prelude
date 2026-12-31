@@ -1,0 +1,420 @@
+"""Tests for Test.DocTest (the doctest package)."""
+
+import os
+import subprocess
+import sys
+import typing as T
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.base.show import show as show_
+from prelude.base.types import Just, nothing
+from prelude.Test.DocTest import (
+    Config,
+    defaultConfig,
+    doctest,
+    doctestWithResult,
+    expandDirs,
+    formatSummary,
+    isSuccess,
+    Summary,
+)
+from prelude.Test.DocTest.Example import Equal, mkResult, NotEqual
+from prelude.Test.DocTest.Parse import *  # NOQA (all of it is tested)
+from prelude.tests.helpers import raised
+
+
+def _expected(lines: T.Any$[]) -> T.Any =
+    """Lines that are strs, lists of chunks, or a wildcard."""
+    [
+        line if line `isinstance` WildCardLine
+        else Chunks([PlainChunk(line)] if line `isinstance` str else line)
+        for line in lines
+    ]
+
+
+def _parsed(text: str) -> T.List[T.Any] =
+    [test.unLoc for test in parseInteractions(Located(Location("Foo.coco", 1), text))]
+
+
+def test_interactions() -> None:
+    cases = [
+        (">>> foo\n23", [("foo", ["23"])]),
+        ("    >>> foo   \n    23", [("foo", ["23"])]),
+        (">>> foo", [("foo", [])]),
+        (
+            "test\nfoobar\n\n>>> foo\n23\n\n>>> baz\n\n>>> bar\n23\n\nbaz",
+            [("foo", ["23"]), ("baz", []), ("bar", ["23"])],
+        ),
+        (">>> a\n>>> b\n1", [("a", []), ("b", ["1"])]),
+        (
+            ">>> :{ first\n next\nsome\n:}\noutput",
+            [(":{ first\n next\nsome\n:}", ["output"])],
+        ),
+        (">>> :{ first\n  :}\n  output", [(":{ first\n:}", ["output"])]),
+        (" >>> :{ first\n >>> :}\n output", [(":{ first\n:}", ["output"])]),
+        (" >>> action\n foo\n ...\n bar", [("action", ["foo", WildCardLine(), "bar"])]),
+        (
+            " >>> action\n foo ... bar",
+            [("action", [[PlainChunk("foo "), WildCardChunk(), PlainChunk(" bar")]])],
+        ),
+    ]
+    assert [_parsed(text) for text, _ in cases] == [
+        [Example(expression, _expected(lines)) for expression, lines in tests]
+        for _, tests in cases
+    ]
+    found = parseInteractions(
+        Located(Location("Foo.coco", 23), "1\n2\n\n>>> 4\n5\n\n>>> 7\n\n>>> 9\n10\n\n11")
+    )
+    assert [(str(test.location), test.unLoc.expression) for test in found] == [
+        ("Foo.coco:26", "4"), ("Foo.coco:29", "7"), ("Foo.coco:31", "9")
+    ]
+    assert parseProperties(found[0].__fmap__(const("  prop> foo \nprop>bar"))) == [
+        Located(Location("Foo.coco", 26), Property("foo")),
+        Located(Location("Foo.coco", 27), Property("bar")),
+    ]
+
+
+def test_chunks() -> None:
+    dots = WildCardChunk()
+    assert mkLineChunks("foo ... bar ... baz") == [
+        PlainChunk("foo "), dots, PlainChunk(" bar "), dots, PlainChunk(" baz")
+    ]
+    assert mkLineChunks("foo .. bar .. baz") == [PlainChunk("foo .. bar .. baz")]
+    assert mkLineChunks(".. foo bar ..") == [PlainChunk(".. foo bar ..")]
+    assert mkLineChunks("... foo bar ...") == [dots, PlainChunk(" foo bar "), dots]
+    assert mkLineChunks("a....b") == [PlainChunk("a."), dots, PlainChunk("b")]
+    assert mkLineChunks("......") == [dots, dots] and mkLineChunks("") == []
+    assert mkExpectedLine("<BLANKLINE>") == Chunks([PlainChunk("")])
+
+
+def test_matching() -> None:
+    dots, line = WildCardChunk(), WildCardLine()
+    same = [
+        ([], []), (["a", "b"], ["a", "b"]), (["foo\t"], ["foo  "]),
+        (["foo", line, "bar"], ["foo", "bar"]), ([line, "foo", "bar"], ["foo", "bar"]),
+        (["foo", "bar", line], ["foo", "bar"]),
+        (["foo", line, "bar"], ["foo", "baz", "bazoom", "bar"]),
+        ([[PlainChunk("foo"), dots, PlainChunk("bar")]], ["foo baz bar"]),
+        ([[PlainChunk("foo"), dots]], ["foo baz bar"]),
+    ]
+    assert (
+        [mkResult(_expected(expected), actual) for expected, actual in same]
+        == [Equal()] * len(same)
+    )
+
+
+@pytest.mark.parametrize(
+    "expected, actual, message",
+    [
+        ([[WildCardChunk(), PlainChunk("baz")]], ["foo baz bar"], """
+expected: ...baz
+ but got: foo baz bar
+                 ^"""),
+        ([[PlainChunk("fuu"), WildCardChunk()]], ["foo baz bar"], """
+expected: fuu...
+ but got: foo baz bar
+           ^"""),
+        (["foo"], ["bar"], """
+expected: foo
+ but got: bar
+          ^"""),
+        (["foo", "bar"], ["foo", "baz"], """
+expected: foo
+          bar
+ but got: foo
+          baz
+            ^"""),
+        (["foo\xa0bar"], ["foo bar"], r"""
+expected: foo\160bar
+ but got: foo bar
+             ^"""),
+        (["foo"], ["fo"], """
+expected: foo
+ but got: fo
+            ^"""),
+        (["foo", "bar", "bat"], ["foo", "baz", "bax"], """
+expected: foo
+          bar
+          bat
+ but got: foo
+          baz
+            ^
+          bax"""),
+        (["foo", WildCardLine(), "bar", "bat"], ["foo", "xxx", "yyy", "baz", "bxx"], """
+expected: foo
+          ...
+          bar
+          bat
+ but got: foo
+          xxx
+          yyy
+          baz
+            ^
+          bxx"""),
+        ([[PlainChunk("foo "), WildCardChunk(), PlainChunk(" bar bat")]], ["foo xxx yyy baz bxx"], """
+expected: foo ... bar bat
+ but got: foo xxx yyy baz bxx
+                        ^"""),
+        (
+            [[PlainChunk("foo "), WildCardChunk(), PlainChunk(" bar bat")]],
+            ["foo 123456789 123456789 xxx yyy baz bxx"],
+            """
+expected: foo ... bar bat
+ but got: foo 123456789 123456789 xxx yyy baz bxx
+          foo ........................... ba^""",
+        ),
+    ],
+    ids=range(10),
+)
+def test_mismatches(expected: T.Any, actual: T.List[str], message: str) -> None:
+    assert mkResult(_expected(expected), actual) == NotEqual(message.split("\n")[1:])
+
+
+def test_extraction() -> None:
+    source = r'''"""The module.
+
+>>> 1 + 1
+2
+"""
+operator <+>
+text = """not documentation: >>> 3"""
+other = "# >>> 4"  # >>> 5
+#: >>> a
+#: 6
+a = 6
+def f(x) =
+    r"""
+    >>> "\n"
+    '\n'
+    """
+    x
+def g(x) =
+    """>>> "\\n"  # \"""
+    '\\n'
+    """
+    x
+# $setup
+# >>> b = 7
+# an ordinary comment
+'''
+    module = parseModule(extractFrom("M", "M.coco", source))
+    of = tests => [(test.location.line, test.unLoc.expression) for test in tests]
+    assert module.moduleName == "M" and [of(tests) for tests in module.moduleContent] == [
+        [(3, "1 + 1")], [(9, "a")], [(14, '"\\n"')], [(19, '"\\n"  # """')]
+    ]
+    assert module.moduleSetup.__fmap__(of) == Just([(24, "b = 7")])
+    assert parseModule(extractFrom("M", "M.coco", '"""$setup"""')) == Module(
+        "M", nothing, []
+    )
+
+
+_FIB = '''"""A module to check."""
+
+import typing as T
+from prelude.base.io import IO, putStrLn
+from prelude.Test.QuickCheck import NonNegative
+
+operator <+>
+
+# $setup
+# >>> twenty = 20
+
+def fib(n: int) -> int =
+    """
+    The Fibonacci numbers.
+
+    >>> fib(10)
+    55
+    >>> map(fib, range(5)) |> list
+    [0, 1, 1, 2, 3]
+    >>> n = 6
+    >>> fib(n), fib(twenty)
+    (8, 6765)
+    >>> it[0]
+    8
+
+    prop> def (n: NonNegative[int]) => fib(n.getNonNegative % 20) >= 0
+    """
+    n if n < 2 else fib(n - 1) + fib(n - 2)
+
+def (x: int) <+> (y: int) -> int =
+    """
+    >>> 1 <+> 2
+    3
+
+    prop> x <+> y == y <+> x
+    prop> def (xs: int[]) => list(reversed(list(reversed(xs)))) == xs
+    """
+    x + y
+
+def hello(name: str) -> IO[(;)] =
+    """
+    >>> hello("you")
+    Hello, you!
+    >>> hello("a\\\\n\\\\nb")
+    Hello, a
+    <BLANKLINE>
+    b!
+    >>> hello(3)
+    *** Exception: TypeError: ...
+    >>> print("first\\\\nmiddle\\\\nlast")
+    first
+    ...
+    last
+    >>> :{
+        def twice(x) =
+            x * 2
+        twice(4)
+    :}
+    8
+    """
+    putStrLn("Hello, " + name + "!")
+'''
+
+
+def _check(
+    path: T.Any,
+    capsys: T.Any,
+    config: Config = defaultConfig,
+) -> (Summary; str) =
+    """Checks a file, and gives what it says."""
+    summary = unIO(doctestWithResult(config, [str(path)]))
+    (summary, capsys.readouterr().err.replace(str(path), "FILE"))
+
+
+def test_checking(tmp_path: T.Any, capsys: T.Any) -> None:
+    path = tmp_path / "Fibonacci.coco"
+    path.write_text(_FIB, encoding="utf-8")
+    summary, said = _check(path, capsys)
+    assert said == "Examples: 15  Tried: 15  Errors: 0  Failures: 0\n"
+    assert summary == Summary(15, 15, 0, 0)
+
+
+def test_failures(tmp_path: T.Any, capsys: T.Any) -> None:
+    path = tmp_path / "failing_module.py"
+    path.write_text(
+        '''"""
+>>> x = Just(1) if (. > 0)(1) else 0
+>>> 23
+42
+>>> skipped
+
+prop> x > 3
+prop> x +
+"""
+from prelude import Just
+
+def f():
+    """
+    >>> x
+    *** Exception: NameError: ...
+    >>> :{ x
+    """
+
+def g():
+    """
+    >>> Just("a")
+    Just "a"
+    """
+''',
+        encoding="utf-8",
+    )
+    summary, said = _check(path, capsys)
+    assert summary == Summary(8, 7, 2, 3)
+    assert (
+        "FILE:3: failure in expression `23'\nexpected: 42\n but got: 23\n          ^\n\n"
+        in said
+    )
+    assert (
+        "FILE:7: failure in expression `x > 3'\n*** Failed! Falsified (after 1 test"
+        in said
+    )
+    assert "FILE:8: error in expression `x +'\n*** Exception: CoconutParseError" in said
+    assert (
+        "FILE:16: error in expression `:{ x'\nunterminated multi-line command\n\n"
+        in said
+    )
+    assert (
+        "FILE:21: failure in expression `Just(\"a\")'\nexpected: Just \"a\"\n but got: Just("
+        in said
+    )
+    # (Haskell's show, and stopping early)
+    shown, _ = _check(path, capsys, defaultConfig._replace(interactivePrint=show_))
+    assert shown == Summary(8, 7, 2, 2)
+    stopped, _ = _check(path, capsys, Config(failFast=True))
+    assert stopped == Summary(8, 2, 0, 1)
+
+
+def test_groups(tmp_path: T.Any, capsys: T.Any) -> None:
+    path = tmp_path / "module_with_groups.py"
+    path.write_text(
+        '"""\n>>> x = 1\n"""\ndef f():\n    """\n    >>> x\n    1\n    """\n',
+        encoding="utf-8",
+    )
+    assert _check(path, capsys)[0] == Summary(2, 2, 0, 1)
+    assert _check(path, capsys, Config(fastMode=True))[0] == Summary(2, 2, 0, 0)
+    broken = tmp_path / "module_with_setup.py"
+    broken.write_text("# $setup\n# >>> 1 + x\n\n#: >>> skipped\n", encoding="utf-8")
+    summary, said = _check(broken, capsys)
+    assert (
+        summary == Summary(2, 1, 0, 1)
+        and "expected: \n but got: *** Exception: NameError" in said
+    )
+
+
+def test_verbose(tmp_path: T.Any, capsys: T.Any) -> None:
+    path = tmp_path / "verbose_module.py"
+    path.write_text('"""\n>>> 1 + 1\n2\n\nprop> True\n"""\n', encoding="utf-8")
+    unIO(doctest(["--verbose", str(path)]))
+    assert capsys.readouterr().err.replace(str(path), "FILE") == """### Started execution at FILE:2.
+### example:
+1 + 1
+### Successful!
+
+### Started execution at FILE:5.
+### property:
+True
+### Successful!
+
+# Final summary:
+Examples: 2  Tried: 2  Errors: 0  Failures: 0
+"""
+
+
+def test_command(tmp_path: T.Any, capsys: T.Any) -> None:
+    (tmp_path / "inside").mkdir()
+    consume(
+        (tmp_path / name).write_text(text, encoding="utf-8")
+        for name, text in (
+            ("one.coco", '">>>"\n"""\n>>> (. + 1)(1)\n2\n"""'), ("one.py", "x = 1\n"),
+            ("inside/two.py", "#: >>> 1\n#: 2\n"), ("notes.txt", ">>> 1"),
+        )
+    )
+    found = [os.path.relpath(file, tmp_path) for file in expandDirs(str(tmp_path))]
+    assert found == [os.path.join("inside", "two.py"), "one.coco"]
+    assert expandDirs("foo bar") == ["foo bar"]
+    ran = subprocess.run(
+        [sys.executable, "-m", "prelude.Test.DocTest", str(tmp_path)],
+        capture_output=True, text=True, encoding="utf-8",
+        env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
+    )
+    assert ran.returncode == 1 and ran.stderr.endswith(
+        "Examples: 2  Tried: 2  Errors: 0  Failures: 1\n"
+    )
+    exits = [raised(() => unIO(doctest(args))) for args in ([], ["--wrong", "x"])]
+    assert [type(exc) for exc in exits] == [SystemExit] * 2
+    assert "unrecognized option `--wrong'" in capsys.readouterr().err
+    unIO(doctest(["--help"]))
+    assert capsys.readouterr().out.startswith("Usage:")
+
+
+def test_summary() -> None:
+    both = Summary(1, 2, 3, 4).__mappend__(Summary(1, 1, 1, 1))
+    assert (
+        formatSummary(both)
+        == "Examples: 2  Tried: 3  Errors: 4  Failures: 5"
+        == show_(both)
+    )
+    assert not isSuccess(both) and isSuccess(Summary.__mempty__())

@@ -1,0 +1,283 @@
+"""
+Test.DocTest.Interpreter: runs the Coconut in documentation, as if in the module that it's
+in. (Haskell's doctest talks to ghci.)
+"""
+
+import ast as _ast
+import builtins as _builtins
+import contextlib as _contextlib
+import importlib as _importlib
+import io as _io
+import os as _os
+import re
+import sys as _sys
+import symtable as _symtable
+import textwrap as _textwrap
+import types as _types
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Left, Right
+from prelude.Test.QuickCheck import quickCheckWithResult, stdArgs, Success
+
+#: -- where an operator is declared or imported
+_OPERATOR = re.compile(r"\boperator[ \t]+([^\s\w,;()]+|`\w+`)")
+
+
+data Interpreter(names: T.Mapping[str, T.Any], compiler: T.Any, show: T.Any -> str):
+    """
+    newtype Interpreter
+    -- what's in a module, and a Coconut compiler that knows the operators in its source
+    """
+
+
+def _compiler_api() -> T.Any = _importlib.import_module("coconut.api")
+
+
+def _parse(code: str, mode: str, state: T.Any = False) -> str:
+    """Compiles some Coconut. (Whether it could be better written isn't what's checked here.)"""
+    with _compiler_api().collect_warnings():
+        return _compiler_api().parse(code, mode, state=state)
+
+
+def _module_file(path: str) -> (str; str)?:
+    """The directory to import a file from, and the name to import it by, if it's been compiled."""
+    base, extension = _os.path.splitext(_os.path.abspath(path))
+    if not _os.path.exists(base + ".py"):
+        return None
+    return _in_package(*_os.path.split(base))
+
+
+def _in_package(directory: str, name: str) -> (str; str) =
+    """The same for a module in a directory, which can be in a package."""
+    (
+        _in_package(parent, package if name == "__init__" else f"{package}.{name}")
+        if _os.path.exists(_os.path.join(directory, "__init__.py"))
+        else (directory, name)
+    ) where:
+        parent, package = _os.path.split(directory)
+
+
+def loadModule(path: str) -> _types.ModuleType:
+    """
+    The module in a file. If a .coco file has been compiled (to a .py file next to it), the
+    result is imported, and otherwise it's compiled here.
+    """
+    found = _module_file(path)
+    if found is None:
+        name = _os.path.splitext(_os.path.basename(path))[0]
+        module = _types.ModuleType(name)
+        module.__file__ = path  # NOQA (as importing it does)
+        with open(path, encoding="utf-8") as file:
+            source = file.read()
+        exec(_parse(source, "sys"), module.__dict__)
+        return module
+    root, module_name = found
+    if root not in _sys.path:
+        _sys.path.insert(0, root)  # NOQA (as running it with Python does)
+    return _importlib.import_module(module_name)
+
+
+def newInterpreter(
+    module: _types.ModuleType,
+    source: str,
+    show: T.Any -> str = repr,
+) -> Interpreter:
+    """An interpreter for examples in a module, from its source."""
+    compiler = _importlib.import_module("coconut.command").Command()
+    _compiler_api().setup(target="sys", state=compiler)
+    consume(
+        # (some are Coconut's own, which can't be declared again)
+        safe_call(_parse, f"operator {op}", "block", compiler)
+        for op in sorted(frozenset(_OPERATOR.findall(source)))
+    )
+    # (an example can use built-ins that its module doesn't)
+    builtins_: T.Dict[str, T.Any] = {}
+    exec(_parse("", "sys"), builtins_)
+    return Interpreter({**builtins_, **module.__dict__}, compiler, show)
+
+
+def newScope(repl: Interpreter) -> T.Dict[str, T.Any] =
+    """
+    What a group of examples starts with: everything in the module. (In Haskell, :reload.)
+    """
+    dict(repl.names)
+
+
+def _compiled(repl: Interpreter, code: str) -> _ast.Module =
+    _ast.parse(_parse(code, "block", repl.compiler))
+
+
+case def _block:
+    """What's in a :{ … :}, or an expression."""
+    type(expression: str) -> Either[str, str]
+    case(":{" + rest if re.search(r"^[ \t]*:\}\s*\Z", rest, re.M)) =
+        first, *others = rest[: rest.rindex(":}")].split("\n")
+        Right(first.strip() + "\n" + _textwrap.dedent("\n".join(others)))
+    case(":{" + _) = Left("unterminated multi-line command")
+    case(expression) = Right(expression)
+
+
+def _describe(exc: BaseException) -> str =
+    """What goes wrong, as ghci says it."""
+    f"*** Exception: {type(exc).__name__}" + (f": {exc}" if str(exc) else "")
+
+
+def _run(repl: Interpreter, scope: T.Dict[str, T.Any], code: str) -> None:
+    """Runs some code, and shows the value of its last expression, if there is one."""
+    try:
+        tree = _compiled(repl, code)
+        *before, last = tree.body or [_ast.Pass()]
+        is_value = last `isinstance` _ast.Expr
+        exec(_as_code(before if is_value else [*before, last]), scope)
+        if is_value:
+            value = eval(_as_expression(T.cast(T.Any, last).value), scope)
+            result = unIO(value) if value `isinstance` IO else value
+            scope["it"] = result  # NOQA (as ghci does)
+            if result is not None and not (type(result) is tuple and not result):
+                print(repl.show(result))
+    except (Exception, SystemExit) as exc:
+        print(_describe(exc))
+
+
+def _as_code(statements: T.List[T.Any]) -> T.Any =
+    compile(_ast.Module(statements, []), "<doctest>", "exec")
+
+
+def _as_expression(value: T.Any) -> T.Any =
+    compile(_ast.fix_missing_locations(_ast.Expression(value)), "<doctest>", "eval")
+
+
+def safeEval(
+    repl: Interpreter,
+    scope: T.Dict[str, T.Any],
+    expression: str,
+) -> Either[str, str]:
+    """
+    safeEval :: Interpreter -> String -> IO (Either String String)
+    -- what an example prints, to stdout or stderr. An IO action is run, and what's shown is
+    --  its result; None and () aren't shown. An exception is printed like in ghci:
+    --  *** Exception: ValueError: message
+    """
+    match _block(expression):
+        case Left(message):
+            return Left(message)
+        case Right(code):
+            output = _io.StringIO()
+            with _contextlib.redirect_stdout(output), _contextlib.redirect_stderr(
+                output
+            ):
+                _run(repl, scope, code)
+            return Right(output.getvalue())
+
+
+# Properties:
+
+
+union PropertyResult:
+    """
+    data PropertyResult = Success | Failure String | Error String
+    """
+    data PropertySuccess()
+    data PropertyFailure(message: str)
+    data PropertyError(message: str)
+
+
+def _globals_in(table: _symtable.SymbolTable) -> frozenset[str] =
+    """The names that some code gets from outside of it."""
+    frozenset(
+        symbol.get_name()
+        for symbol in table.get_symbols()
+        if symbol.is_referenced()
+        and (symbol.is_global() or table.get_type() == "module")
+    ).union(*map(_globals_in, table.get_children()))
+
+
+def freeVariables(scope: T.Mapping[str, T.Any], expression: _ast.expr) -> T.List[str] =
+    """
+    freeVariables :: Interpreter -> String -> IO [String]
+    -- the names in an expression that don't mean anything, in order
+    """
+    used = _globals_in(_symtable.symtable(_ast.unparse(expression), "<doctest>", "exec"))
+    names = [
+        node.id
+        for node in sorted(
+            (node for node in _ast.walk(expression) if node `isinstance` _ast.Name),
+            key=node => (node.lineno, node.col_offset),
+        )
+        if node.id in used and node.id not in scope and not hasattr(_builtins, node.id)
+    ]
+    list(dict.fromkeys(names))
+
+
+def _with_types(func: T.Any) -> T.Any:
+    """A function whose parameters are ints if nothing says what they are, as in polyQuickCheck."""
+    if not func `isinstance` _types.FunctionType:
+        return func
+    names = func.__code__.co_varnames[: func.__code__.co_argcount]
+    typed = _types.FunctionType(
+        func.__code__,
+        func.__globals__,
+        func.__name__,
+        func.__defaults__,
+        func.__closure__,
+    )
+    typed.__annotations__ = {**dict.fromkeys(names, int), **func.__annotations__}  # NOQA (it's new)
+    return typed
+
+
+def runProperty(
+    repl: Interpreter,
+    scope: T.Dict[str, T.Any],
+    expression: str,
+) -> PropertyResult:
+    """
+    runProperty :: Interpreter -> Expression -> IO PropertyResult
+    -- checks a property with QuickCheck: a function with annotated parameters, or an
+    --  expression, whose free variables are arbitrary ints
+    """
+    try:
+        tree = _compiled(repl, expression)
+        *before, last = tree.body
+        if not last `isinstance` _ast.Expr:
+            return PropertyError("a property has to be an expression")
+        exec(_as_code(before), scope)
+        value = T.cast(T.Any, last).value
+        names = freeVariables(scope, value)
+        prop = eval(_as_expression(_lambda(names, value) if names else value), scope)
+    except Exception as exc:
+        return PropertyError(_describe(exc))
+    result = unIO(
+        quickCheckWithResult(stdArgs._replace(chatty=False), _with_types(prop))
+    )
+    return PropertySuccess() if result `isinstance` Success else PropertyFailure(
+        result.output.strip()
+    )
+
+
+def _lambda(names: str[], body: _ast.expr) -> _ast.expr =
+    _ast.Lambda(
+        _ast.arguments(
+            posonlyargs=[],
+            args=[_ast.arg(name, None) for name in names],
+            kwonlyargs=[],
+            kw_defaults=[],
+            defaults=[],
+        ),
+        body,
+    )
+
+
+__all__ = [
+    "Interpreter",
+    "loadModule",
+    "newInterpreter",
+    "newScope",
+    "safeEval",
+    "PropertyResult",
+    "PropertySuccess",
+    "PropertyFailure",
+    "PropertyError",
+    "freeVariables",
+    "runProperty",
+]

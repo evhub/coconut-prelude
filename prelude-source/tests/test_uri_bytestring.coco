@@ -1,0 +1,287 @@
+"""Tests for URI.ByteString (the uri-bytestring package), some of them that package's."""
+
+import typing as T
+
+import pytest
+
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.Control.Lens import set_, view
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Text.Read import readMaybe
+from prelude.URI.ByteString import *  # NOQA (all of it is tested)
+
+_strict = parseURI$(strictURIParserOptions)
+_lax = parseURI$(laxURIParserOptions)
+
+
+def _on(host: bytes, user: T.Any = nothing, port: T.Any = nothing) -> T.Any =
+    Just(Authority(user, Host(host), port))
+
+
+def _uri(
+    scheme: bytes,
+    authority: T.Any,
+    path: bytes = b"",
+    query: T.Any = (),
+    fragment: T.Any = nothing,
+) -> T.Any =
+    Right(URI(Scheme(scheme), authority, path, Query(list(query)), fragment))
+
+
+@pytest.mark.parametrize("text, host", [
+    (b"http://www.example.org", b"www.example.org"),
+    (b"http://192.168.1.1", b"192.168.1.1"),
+    (
+        b"http://[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]",
+        b"FEDC:BA98:7654:3210:FEDC:BA98:7654:3210",
+    ),
+    (b"http://[1080:0:0:0:8:800:200C:417A]", b"1080:0:0:0:8:800:200C:417A"),
+    (b"http://[3ffe:2a00:100:7031::1]", b"3ffe:2a00:100:7031::1"),
+    (b"http://[::192.9.5.5]", b"::192.9.5.5"),
+    (b"http://[::FFFF:129.144.52.38]", b"::FFFF:129.144.52.38"),
+    (b"http://[::10.0.0.1]", b"::10.0.0.1"),
+    (b"http://[::]", b"::"),
+    (b"http://[2010:836B:4179::836B:4179]", b"2010:836B:4179::836B:4179"),
+    (b"http://[v1.fe80::a+en1]", b"v1.fe80::a+en1"),
+])
+def test_hosts(text: bytes, host: bytes) -> None:
+    parsed = _strict(text)
+    assert parsed == _uri(b"http", _on(host))
+    assert parsed.__fmap__(serializeURIRef_) == Right(text)
+
+
+def test_parsing() -> None:
+    example = _on(b"www.example.org")
+    named = (name, password) => _on(b"www.example.org", Just(UserInfo(name, password)))
+    cases = [
+        (b"http://www.example.org/", _uri(b"http", example, b"/")),
+        (
+            b"https://user:pass:wo%20rd@www.example.org?foo=bar&foo=baz+quux#frag",
+            _uri(
+                b"https", named(b"user", b"pass:wo rd"), b"",
+                [(b"foo", b"bar"), (b"foo", b"baz+quux")], Just(b"frag"),
+            ),
+        ),
+        (b"https://user@www.example.org", _uri(b"https", named(b"user", b""))),
+        (b"https://@www.example.org", _uri(b"https", named(b"", b""))),
+        (b"https://::@www.example.org", _uri(b"https", named(b"", b":"))),
+        (
+            b"http://www.example.org?foo=bar&",
+            _uri(b"http", example, b"", [(b"foo", b"bar")]),
+        ),
+        (
+            b"http://www.google.com:80/aclk?sa=l&q=&adurl=http://www.aruba.com/hotels%3Ftid%3D122",
+            _uri(
+                b"http", _on(b"www.google.com", port=Just(Port(80))), b"/aclk",
+                [
+                    (b"sa", b"l"),
+                    (b"q", b""),
+                    (b"adurl", b"http://www.aruba.com/hotels?tid=122"),
+                ],
+            ),
+        ),
+        (
+            b"http://www.example.org/foo#bar",
+            _uri(b"http", example, b"/foo", fragment=Just(b"bar")),
+        ),
+        (
+            b"http://www.example.org/foo#",
+            _uri(b"http", example, b"/foo", fragment=Just(b"")),
+        ),
+        (
+            b"https://www.example.org?listParam%5B%5D=foo,bar",
+            _uri(b"https", example, b"", [(b"listParam[]", b"foo,bar")]),
+        ),
+        (
+            b"https://www.example.org#only-fragment",
+            _uri(b"https", example, fragment=Just(b"only-fragment")),
+        ),
+        (
+            b"https://www.example.org/weird%20path",
+            _uri(b"https", example, b"/weird path"),
+        ),
+        (b"http://www.example.org/.", _uri(b"http", example, b"/.")),
+        (b"http:/.", _uri(b"http", nothing, b"/.")),
+        (b"file:c:/foo", _uri(b"file", nothing, b"c:/foo")),
+        (b"file:///foo", _uri(b"file", nothing, b"/foo")),
+    ]
+    assert [_strict(text) for text, _ in cases] == [parsed for _, parsed in cases]
+    assert _lax(b"https://www.example.org?listParam[]=foo,bar") == cases[9][1]
+
+
+def test_failures() -> None:
+    cases = [
+        (b"$$$$://www.example.org/", MalformedScheme(NonAlphaLeading())),
+        (b"http", MalformedScheme(MissingColon())),
+        (b"http://www.example.org/foo#bar#baz", MalformedFragment()),
+        (b"https://www.example.org?listParam[]=foo,bar", MalformedQuery()),
+        (b"file:///foo/%F", MalformedPath()),
+        (b"file:///foo/?foo=%F", MalformedQuery()),
+    ]
+    assert [_strict(text) for text, _ in cases] == [Left(error) for _, error in cases]
+    errors = [error for _, error in cases] + [
+        MalformedScheme(InvalidChars()),
+        OtherError("x"),
+    ]
+    assert [readMaybe(show(error), URIParseError) for error in errors] == [
+        Just(e) for e in errors
+    ]
+
+
+def test_relative() -> None:
+    parse = parseRelativeRef$(strictURIParserOptions)
+    assert parse(b"verysimple") == Right(
+        RelativeRef(nothing, b"verysimple", Query([]), nothing)
+    )
+    assert parse(b"this:that/thap/sub?1=2") == Left(MalformedPath())
+    dotted = RelativeRef(
+        nothing, b"./this:that/thap/sub", Query([(b"1", b"2")]), nothing
+    )
+    assert parse(b"./this:that/thap/sub?1=2") == Right(dotted)
+    assert parse(b"//host/x") == Right(
+        RelativeRef(_on(b"host"), b"/x", Query([]), nothing)
+    )
+    absolute = toAbsolute(Scheme(b"http"), dotted)
+    assert (
+        absolute == URI(Scheme(b"http"), *dotted) == toAbsolute(Scheme(b"ftp"), absolute)
+    )
+
+
+@pytest.mark.parametrize("text", [
+    b"ftp://ftp.is.co.za/rfc/rfc1808.txt", b"http://www.ietf.org/rfc/rfc2396.txt",
+    b"mailto:John.Doe@example.com", b"news:comp.infosystems.www.servers.unix",
+    b"tel:+1-816-555-1212",
+    b"telnet://192.0.2.16:80/",
+    b"http://example.com/foo#bar%20baz",
+    b"http://example.com/foo?bar%20baz=quux",
+    b"http://example.com/foo?bar=baz%20quux#bar%20baz",
+    b"http://a%40b:c%2Fd@example.com",
+])
+def test_round_trips(text: bytes) -> None:
+    assert _strict(text).__fmap__(serializeURIRef_) == Right(text)
+
+
+def test_serializing() -> None:
+    authority = _on(
+        b"www.example.org", Just(UserInfo(b"user", b"pass")), Just(Port(123))
+    )
+    ref = RelativeRef(authority, b"/", Query([(b"foo", b"bar")]), Just(b"somefragment"))
+    text = b"//user:pass@www.example.org:123/?foo=bar#somefragment"
+    assert toLazyByteString(serializeURIRef(ref)) == text
+    assert serializeURIRef_(toAbsolute(Scheme(b"http"), ref)) == b"http:" + text
+    parts = [
+        serializeUserInfo(UserInfo(b"a", b"b")), serializeFragment(Just(b"x y")),
+        serializeQuery(noNormalization, ref.rrQuery), urlEncodePath(b"/a:b c"),
+        urlEncodeQuery(b"a:b"),
+        urlEncode(b"/", b"/:"),
+        normalizeURIRef(noNormalization, ref),
+        serializeAuthority(
+            noNormalization, nothing, Authority(nothing, Host(b"h"), nothing)
+        ),
+    ]
+    assert [toLazyByteString(part) for part in parts] == [
+        b"a:b@", b"#x%20y", b"?foo=bar", b"%2Fa:b%20c", b"a%3Ab", b"/%3A", text, b"//h"
+    ]
+
+
+def test_normalizing() -> None:
+    ftp = noNormalization._replace(unoDefaultPorts={Scheme(b"ftp"): Port(21)})
+    of = noNormalization._replace
+    cases = [
+        (of(unoDowncaseScheme=True), b"hTtP://example.org", b"http://example.org"),
+        (of(unoDowncaseHost=True), b"http://ExAmPlE.org", b"http://example.org"),
+        (of(unoDropDefPort=True), b"http://example.org:80", b"http://example.org"),
+        (of(unoDropDefPort=True), b"https://example.org:443", b"https://example.org"),
+        (of(unoDropDefPort=True), b"http://example.org", b"http://example.org"),
+        (
+            of(unoDropDefPort=True),
+            b"http://example.org:8000",
+            b"http://example.org:8000",
+        ),
+        (
+            of(unoDropDefPort=True),
+            b"bogus://example.org:9999",
+            b"bogus://example.org:9999",
+        ),
+        (
+            ftp._replace(unoDropDefPort=True),
+            b"ftp://example.org:21",
+            b"ftp://example.org",
+        ),
+        (ftp, b"ftp://example.org:21", b"ftp://example.org:21"),
+        (
+            ftp._replace(unoDropDefPort=True),
+            b"http://example.org:80",
+            b"http://example.org:80",
+        ),
+        (httpNormalization, b"HTTP://example.org:80", b"http://example.org/"),
+        (of(unoSlashEmptyPath=True), b"http://example.org", b"http://example.org/"),
+        (
+            of(unoSlashEmptyPath=True),
+            b"http://example.org/foo/bar",
+            b"http://example.org/foo/bar",
+        ),
+        (
+            of(unoDropExtraSlashes=True),
+            b"http://a.org/foo//bar///baz",
+            b"http://a.org/foo/bar/baz",
+        ),
+        (
+            of(unoSortParameters=True), b"http://a.org/foo?zulu=1&charlie=&alpha=1",
+            b"http://a.org/foo?alpha=1&charlie=&zulu=1",
+        ),
+        (rfc3986Normalization, b"http://a.org/a/b/c/./../../g", b"http://a.org/a/g"),
+        (rfc3986Normalization, b"http://a.org/a/..", b"http://a.org/"),
+        (rfc3986Normalization, b"mid:content=5/../6", b"mid:/6"),
+        (rfc3986Normalization, b"x:../a/./b/.", b"x:a/b/"),
+        (
+            noNormalization,
+            b"http://a.org/a?foo%3abar=baz",
+            b"http://a.org/a?foo%3Abar=baz",
+        ),
+        (aggressiveNormalization, b"http://example.org/", b"http://example.org/"),
+    ]
+    assert [
+        _lax(text).__fmap__(normalizeURIRef_$(options)) for options, text, _ in cases
+    ] == [Right(expected) for _, _, expected in cases]
+
+
+def test_types() -> None:
+    query = Query([(b"a", b"1")])
+    assert query.__mappend__(Query([(b"b", b"2")])) == Query(
+        [(b"a", b"1"), (b"b", b"2")]
+    )
+    assert query.__mappend__(Query.__mempty__()) == query
+    assert readMaybe(show(query), Query) == Just(query)
+    assert Scheme(b"a") < Scheme(b"b") and httpDefaultPorts[Scheme(b"https")] == Port(
+        443
+    )
+
+
+def test_lenses() -> None:
+    authority = Authority(Just(UserInfo(b"u", b"p")), Host(b"h"), Just(Port(1)))
+    ref = RelativeRef(Just(authority), b"/", Query([(b"a", b"b")]), Just(b"f"))
+    uri = toAbsolute(Scheme(b"s"), ref)
+    cases: T.List[T.Any] = [
+        (schemeBSL, Scheme(b"s"), b"s"),
+        (hostBSL, Host(b"h"), b"h"),
+        (portNumberL, Port(1), 1),
+        (authorityUserInfoL, authority, Just(UserInfo(b"u", b"p"))),
+        (authorityHostL, authority, Host(b"h")),
+        (authorityPortL, authority, Just(Port(1))),
+        (uiUsernameL, UserInfo(b"u", b"p"), b"u"),
+        (uiPasswordL, UserInfo(b"u", b"p"), b"p"),
+        (queryPairsL, ref.rrQuery, [(b"a", b"b")]), (uriSchemeL, uri, Scheme(b"s")),
+        (authorityL, uri, Just(authority)), (authorityL, ref, Just(authority)),
+        (pathL, uri, b"/"), (pathL, ref, b"/"), (queryL, uri, ref.rrQuery),
+        (queryL, ref, ref.rrQuery),
+        (fragmentL, uri, Just(b"f")),
+        (fragmentL, ref, Just(b"f")),
+    ]
+    assert [view(field, x) for field, x, _ in cases] == [found for _, _, found in cases]
+    assert (
+        [view(field, set_(field, "new", x)) for field, x, _ in cases]
+        == ["new"] * len(cases)
+    )
+    assert set_(pathL, b"/new", ref) == ref._replace(rrPath=b"/new")

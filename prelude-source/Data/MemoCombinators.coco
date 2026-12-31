@@ -1,0 +1,232 @@
+"""
+Data.MemoCombinators: functions that remember their results, by ways to remember that are
+put together (the data-memocombinators package). Import it qualified:
+
+    import prelude.Data.MemoCombinators as Memo
+
+    @Memo.integral
+    def fib(n: int) -> int = n if n < 2 else fib(n - 1) + fib(n - 2)
+
+    @Memo.memo2(Memo.list(Memo.char), Memo.list(Memo.char))
+    def common(xs: T.List[str], ys: T.List[str]) -> int = …
+
+A Memo is a function from a function to one that does the same and remembers. Data.MemoTrie
+is simpler, but only for arguments that can be hashed; these are for any that can be taken
+apart, such as lists, and for choosing which results to keep.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Data.Ix import inRange
+
+#: type Memo a = forall r. (a -> r) -> (a -> r)
+type Memo[A] = (A -> T.Any) -> (A -> T.Any)
+#: type RangeMemo a = (a, a) -> Memo a
+type RangeMemo[A] = (A; A) -> Memo[A]
+
+
+def integral[A, R](func: A -> R) -> A -> R =
+    """
+    integral :: Integral a => Memo a
+    """
+    memoize()(func)
+
+
+#: bool :: Memo Bool
+#: char :: Memo Char
+#: enum :: Enum a => Memo a
+#: bits :: (Num a, Ord a, Bits a) => Memo a
+\bool = integral
+char = integral
+enum = integral
+bits = integral
+
+
+def unit[R](func: T.Any -> R) -> T.Any -> R =
+    """
+    unit :: Memo ()
+    """
+    remembered = memoize()(() => func(()))
+    _ => remembered()
+
+
+def wrap[A, B](there: A -> B, back: B -> A, memo: T.Any) -> T.Any =
+    """
+    wrap :: (a -> b) -> (b -> a) -> Memo a -> Memo b
+    -- a way to remember Bs, from one for As and functions between them
+    """
+    func => memo(there ..> func) <.. back
+
+
+def memo2(first: T.Any, second: T.Any) -> T.Any:
+    """
+    memo2 :: Memo a -> Memo b -> (a -> b -> r) -> (a -> b -> r)
+    -- for functions of two arguments
+    """
+
+    def remember(func: T.Any) -> T.Any =
+        remembered = first(x => second(y => func(x, y)))
+        (x, y) => remembered(x)(y)
+
+    return remember
+
+
+def memo3(first: T.Any, second: T.Any, third: T.Any) -> T.Any:
+    """
+    memo3 :: Memo a -> Memo b -> Memo c -> (a -> b -> c -> r) -> (a -> b -> c -> r)
+    """
+
+    def remember(func: T.Any) -> T.Any =
+        remembered = first(x => memo2(second, third)((y, z) => func(x, y, z)))
+        (x, y, z) => remembered(x)(y, z)
+
+    return remember
+
+
+def pair(first: T.Any, second: T.Any) -> T.Any:
+    """
+    pair :: Memo a -> Memo b -> Memo (a, b)
+    """
+
+    def remember(func: T.Any) -> T.Any =
+        remembered = memo2(first, second)((,) ..> func)
+        def ((x, y)) => remembered(x, y)
+
+    return remember
+
+
+def \either(left: T.Any, right: T.Any) -> T.Any =
+    """
+    either :: Memo a -> Memo b -> Memo (Either a b)
+    """
+    func => _either$(left(Left ..> func), right(Right ..> func))
+
+
+case def _either:
+    type(left: T.Any, right: T.Any, x: Either[T.Any, T.Any]) -> T.Any
+    case(left, _, Left(x)) = left(x)
+    case(_, right, Right(x)) = right(x)
+
+
+def \maybe(memo: T.Any) -> T.Any =
+    """
+    maybe :: Memo a -> Memo (Maybe a)
+    """
+    func => _maybe$(unit(_ => func(nothing)), memo(Just ..> func))
+
+
+case def _maybe:
+    type(none: T.Any, just: T.Any, x: Maybe[T.Any]) -> T.Any
+    case(none, _, Nothing()) = none(())
+    case(_, just, Just(x)) = just(x)
+
+
+data _Node(result: () -> T.Any, after: T.Any -> _Node):
+    """What a function gives for a list, and the nodes of the lists with one more element."""
+
+
+def _node(memo: T.Any, func: T.Any, limit: int?, xs: T.Tuple[T.Any, ...]) -> _Node =
+    _Node(
+        memoize()(() => func([*xs])),
+        (memo if limit is None or len(xs) < limit else ident)(
+            x => _node(memo, func, limit, (*xs, x))
+        ),
+    )
+
+
+def _lists(limit: int?, memo: T.Any) -> T.Any:
+    def remember(func: T.Any) -> T.Any =
+        empty_list = _node(memo, func, limit, ())
+        xs => reduce((node, x) => node.after(x), xs, empty_list).result()
+
+    return remember
+
+
+def \list(memo: T.Any) -> T.Any =
+    """
+    list :: Memo a -> Memo [a]
+    -- from a way to remember the elements. func is given a list, whatever it's called with
+    """
+    _lists(None, memo)
+
+
+def boundedList(limit: int, memo: T.Any) -> T.Any =
+    """
+    boundedList :: Int -> Memo a -> Memo [a]
+    -- only remembers by the first few elements
+    """
+    _lists(limit, memo)
+
+
+def switch(pred: T.Any -> T.Any, yes: T.Any, no: T.Any) -> T.Any:
+    """
+    switch :: (a -> Bool) -> Memo a -> Memo a -> Memo a
+    -- one way for the values that pred is true of, and another for the rest
+    """
+
+    def remember(func: T.Any) -> T.Any =
+        if_yes, if_no = yes(func), no(func)
+        x => if_yes(x) if pred(x) else if_no(x)
+
+    return remember
+
+
+def arrayRange(limits: (T.Any; T.Any)) -> T.Any =
+    """
+    arrayRange :: Ix a => RangeMemo a
+    -- only remembers the results for a range of arguments
+    """
+    switch(inRange$(limits), integral, ident)
+
+
+def unsafeArrayRange(limits: (T.Any; T.Any)) -> T.Any =
+    """
+    unsafeArrayRange :: Ix a => RangeMemo a
+    -- for functions that are only called with arguments in the range
+    """
+    chunks(const(integral), [limits])
+
+
+def chunks(memo: (T.Any; T.Any) -> T.Any, ranges: (T.Any; T.Any)$[]) -> T.Any:
+    """
+    chunks :: Ix a => RangeMemo a -> [(a, a)] -> Memo a
+    -- a table for each range; an argument in none of them is an error
+    """
+
+    def remember(func: T.Any) -> T.Any =
+        tables = [(limits, memo(limits)(func)) for limits in ranges]
+        x => _in_tables(tables, x)
+
+    return remember
+
+
+def _in_tables(tables: T.Any, x: T.Any) -> T.Any:
+    for_x = [table for limits, table in tables if inRange(limits, x)]
+    if not for_x:
+        raise IndexError("Element not in table")
+    return for_x[0](x)
+
+
+__all__ = [
+    "Memo",
+    "wrap",
+    "memo2",
+    "memo3",
+    "bool",
+    "char",
+    "list",
+    "boundedList",
+    "either",
+    "maybe",
+    "unit",
+    "pair",
+    "enum",
+    "integral",
+    "bits",
+    "switch",
+    "RangeMemo",
+    "arrayRange",
+    "unsafeArrayRange",
+    "chunks",
+]

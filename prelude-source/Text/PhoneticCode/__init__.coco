@@ -1,0 +1,4 @@
+"""
+Text.PhoneticCode: codes that are the same for words that sound alike (the phonetic-code
+package): see Text.PhoneticCode.Soundex and Text.PhoneticCode.Phonix.
+"""

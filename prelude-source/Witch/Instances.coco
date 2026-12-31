@@ -1,0 +1,199 @@
+"""
+Witch.Instances: the conversions between the prelude's own types. (Those between numbers,
+and between a newtype and what it wraps, are rules in Witch.Internal.)
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.types import Maybe
+from prelude.Data.Fixed import Pico
+from prelude.Data.List.NonEmpty import NonEmpty, nonEmpty
+from prelude.Data.Sequence import Seq
+from prelude.Data.Set import toAscList
+from prelude.Data.Time.Calendar import CalendarDiffDays, Day, DayOfWeek, dayOfWeek
+from prelude.Data.Time.Clock import (
+    DiffTime,
+    NominalDiffTime,
+    UniversalTime,
+    UTCTime,
+    nominalDiffTimeToSeconds,
+    posixSecondsToUTCTime,
+    secondsToDiffTime,
+    secondsToNominalDiffTime,
+    utcTimeToPOSIXSeconds,
+)
+from prelude.Data.Time.Clock.POSIX import systemToPOSIXTime
+from prelude.Data.Time.Clock.System import (
+    SystemTime,
+    systemToTAITime,
+    systemToUTCTime,
+    utcToSystemTime,
+)
+from prelude.Data.Time.Clock.TAI import AbsoluteTime
+from prelude.Data.Time.LocalTime import (
+    CalendarDiffTime,
+    TimeOfDay,
+    ZonedTime,
+    calendarTimeDays,
+    calendarTimeTime,
+    dayFractionToTimeOfDay,
+    timeOfDayToDayFraction,
+    timeOfDayToTime,
+    timeToTimeOfDay,
+    zonedTimeToUTC,
+)
+from prelude.Witch.Internal import From, TryFrom
+
+
+# Containers:
+
+
+@TryFrom
+def _list_to_nonempty(xs: list) -> Maybe[NonEmpty] = nonEmpty(xs)
+
+
+@From
+def _nonempty_to_list(xs: NonEmpty) -> list = [xs.head, *xs.tail]
+
+
+@From
+def _list_to_set(xs: list) -> frozenset = frozenset(xs)
+
+
+@From
+def _set_to_list(xs: frozenset) -> list = toAscList(xs)
+
+
+@From
+def _list_to_map(items: list) -> frozendict = frozendict(items)
+
+
+@From
+def _list_to_dict(items: list) -> dict = dict(items)
+
+
+@From
+def _map_to_list(m: frozendict) -> list = sorted(m.items(), key=.[0])
+
+
+@From
+def _dict_to_list(m: dict) -> list = sorted(m.items(), key=.[0])
+
+
+@From
+def _dict_to_map(m: dict) -> frozendict = frozendict(m)
+
+
+@From
+def _map_to_dict(m: frozendict) -> dict = dict(m)
+
+
+@From
+def _list_to_seq(xs: list) -> Seq = Seq(*xs)
+
+
+@From
+def _seq_to_list(xs: Seq) -> list = list(xs)
+
+
+@From
+def _string_to_text(chars: list) -> str = "".join(chars)
+
+
+@From
+def _text_to_string(text: str) -> list = list(text)
+
+
+# Times:
+
+
+@From
+def _int_to_day(n: int) -> Day = Day(n)
+
+
+@From
+def _day_to_int(day: Day) -> int = day.toModifiedJulianDay
+
+
+@From
+def _day_to_weekday(day: Day) -> DayOfWeek = dayOfWeek(day)
+
+
+@From
+def _fraction_to_ut1(x: _Fraction) -> UniversalTime = UniversalTime(x)
+
+
+@From
+def _ut1_to_fraction(t: UniversalTime) -> _Fraction = t.getModJulianDate
+
+
+@From
+def _pico_to_difftime(x: Pico) -> DiffTime = secondsToDiffTime(x)
+
+
+@From
+def _difftime_to_pico(t: DiffTime) -> Pico = Pico.MkFixed(t.picoseconds)
+
+
+@From
+def _pico_to_nominal(x: Pico) -> NominalDiffTime = secondsToNominalDiffTime(x)
+
+
+@From
+def _nominal_to_pico(t: NominalDiffTime) -> Pico = Pico(nominalDiffTimeToSeconds(t))
+
+
+@From
+def _system_to_posix(t: SystemTime) -> NominalDiffTime = systemToPOSIXTime(t)
+
+
+@From
+def _utc_to_posix(t: UTCTime) -> NominalDiffTime = utcTimeToPOSIXSeconds(t)
+
+
+@From
+def _posix_to_utc(t: NominalDiffTime) -> UTCTime = posixSecondsToUTCTime(t)
+
+
+@From
+def _utc_to_system(t: UTCTime) -> SystemTime = utcToSystemTime(t)
+
+
+@From
+def _system_to_tai(t: SystemTime) -> AbsoluteTime = systemToTAITime(t)
+
+
+@From
+def _system_to_utc(t: SystemTime) -> UTCTime = systemToUTCTime(t)
+
+
+@From
+def _difftime_to_time_of_day(t: DiffTime) -> TimeOfDay = timeToTimeOfDay(t)
+
+
+@From
+def _fraction_to_time_of_day(x: _Fraction) -> TimeOfDay = dayFractionToTimeOfDay(x)
+
+
+@From
+def _time_of_day_to_difftime(t: TimeOfDay) -> DiffTime = timeOfDayToTime(t)
+
+
+@From
+def _time_of_day_to_fraction(t: TimeOfDay) -> _Fraction = timeOfDayToDayFraction(t)
+
+
+@From
+def _calendar_days(d: CalendarDiffDays) -> CalendarDiffTime = calendarTimeDays(d)
+
+
+@From
+def _calendar_time(t: NominalDiffTime) -> CalendarDiffTime = calendarTimeTime(t)
+
+
+@From
+def _zoned_to_utc(t: ZonedTime) -> UTCTime = zonedTimeToUTC(t)
+
+
+__all__: T.List[str] = []

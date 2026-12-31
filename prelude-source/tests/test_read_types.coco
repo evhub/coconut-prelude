@@ -8,6 +8,7 @@ from fractions import Fraction
 from prelude import Either, Just, Left, Maybe, nothing, read, show
 from prelude.Text.Read import readEither, readMaybe
 from prelude.base.deriving import deriving, Read
+from prelude.tests.helpers import raised
 from prelude.util import type_parts
 
 type Pair[A] = (A; A)
@@ -67,3 +68,11 @@ def test_errors() -> None:
     assert readEither("[1,True]", T.List[int]) == Left(
         "Prelude.read: no parse (expected int but got True)"
     )
+
+
+def test_bytes() -> None:
+    all_bytes = bytes(range(256))
+    assert read(show(all_bytes), bytes) == all_bytes
+    assert read('["a","b"]', type bytes[]) == [b"a", b"b"]
+    assert read(show(bytearray(b"x")), bytearray) == bytearray(b"x")
+    assert raised(() => read('"\\256"', bytes)) `isinstance` ValueError
