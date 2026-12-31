@@ -1,0 +1,33 @@
+"""Tests of Algorithms.NaturalSort."""
+
+from prelude.Algorithms.NaturalSort import \compare, sortKey, sortKeyCollated
+from prelude.base.types import EQ, GT, LT
+
+
+def test_sorting():
+    files = [
+        "file10",
+        "file9",
+        "file1",
+        "10 files",
+        "9 files",
+        "file",
+        "file1a2",
+        "file1a10",
+    ]
+    assert sorted(files, key=sortKey) == [
+        "9 files", "10 files", "file", "file1", "file1a2", "file1a10", "file9", "file10",
+    ]
+
+
+def test_compare():
+    assert compare("a2", "a10") == LT()
+    assert compare("a10", "a2") == GT()
+    assert compare("a02", "a2") == EQ()
+    assert compare("", "0") == LT()
+
+
+def test_collated():
+    names = ["b1", "A10", "a2"]
+    assert sorted(names, key=sortKey) == ["A10", "a2", "b1"]
+    assert sorted(names, key=sortKeyCollated$(str.casefold)) == ["a2", "A10", "b1"]

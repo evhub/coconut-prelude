@@ -1,0 +1,76 @@
+"""
+System.IO.Streams.Process (the io-streams package): what goes into and comes out
+of a process, as streams. (prelude.System.Process has what to do with the
+ProcessHandle.)
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Maybe
+from prelude.System.IO import hClose
+from prelude.System.IO.Streams.Combinators import atEndOfInput, atEndOfOutput
+from prelude.System.IO.Streams.Handle import handleToInputStream, handleToOutputStream
+from prelude.System.IO.Streams.Internal import (
+    InputStream,
+    OutputStream,
+    lockingInputStream,
+    lockingOutputStream,
+)
+from prelude.System.Process import (
+    ProcessHandle,
+    \runInteractiveCommand as _command,
+    \runInteractiveProcess as _process,
+)
+
+
+#: The process's input, output, and error output.
+type _Streams = (
+    OutputStream[bytes]; InputStream[bytes]; InputStream[bytes]; ProcessHandle
+)
+
+
+def runInteractiveCommand(command: str) -> IO[_Streams] =
+    """
+    runInteractiveCommand
+        :: String
+        -> IO (OutputStream ByteString, InputStream ByteString, InputStream ByteString, ProcessHandle)
+    """
+    _command(command).__bind__(_as_streams)
+
+
+def runInteractiveProcess(
+    executable: str,
+    args: str$[],
+    cwd: Maybe[str],
+    env: Maybe[T.Any],
+) -> IO[_Streams] =
+    """
+    runInteractiveProcess
+        :: FilePath -> [String] -> Maybe FilePath -> Maybe [(String, String)]
+        -> IO (OutputStream ByteString, InputStream ByteString, InputStream ByteString, ProcessHandle)
+    """
+    _process(executable, args, cwd, env).__bind__(_as_streams)
+
+
+def _as_streams(handles: (T.Any; T.Any; T.Any; ProcessHandle)) -> IO[_Streams]:
+    """Each handle as a stream, whose end closes it."""
+    into, out, err, process = handles
+
+    def reading(handle: T.Any) -> IO[InputStream[bytes]] = (
+        handleToInputStream(handle)
+        .__bind__(atEndOfInput$(hClose(handle)))
+        .__bind__(lockingInputStream)
+    )
+
+    return (
+        handleToOutputStream(into)
+        .__bind__(atEndOfOutput$(hClose(into)))
+        .__bind__(lockingOutputStream)
+        .__bind__(stdin => reading(out).__bind__(
+            stdout => reading(err).__fmap__(stderr => (stdin, stdout, stderr, process))
+        ))
+    )
+
+
+__all__ = ["runInteractiveCommand", "runInteractiveProcess"]

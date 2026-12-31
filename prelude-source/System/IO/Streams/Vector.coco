@@ -1,0 +1,97 @@
+"""
+System.IO.Streams.Vector (the io-streams package): streams from vectors, and
+vectors from streams. (Haskell's functions that end in Sized only say how much
+memory to start with, so they aren't here.)
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Data.Vector import Vector
+from prelude.Data.Vector.Mutable import MVector, thaw
+from prelude.System.IO.Streams.Combinators import \map
+from prelude.System.IO.Streams.Internal import InputStream, OutputStream
+from prelude.System.IO.Streams.List import (
+    chunkList, fromList, listOutputStream, outputToList, toList, writeList
+)
+
+
+def fromVector[A](v: Vector[A]) -> IO[InputStream[A]] =
+    """
+    fromVector :: Vector v a => v a -> IO (InputStream a)
+    """
+    fromList(v)
+
+
+def toVector[A](stream: InputStream[A]) -> IO[Vector[A]] =
+    """
+    toVector :: Vector v a => InputStream a -> IO (v a)
+    """
+    toList(stream).__fmap__(tuple)
+
+
+def toMutableVector[A](stream: InputStream[A]) -> IO[MVector[A]] =
+    """
+    toMutableVector :: MVector v a => InputStream a -> IO (v (PrimState IO) a)
+    """
+    toList(stream).__bind__(thaw)
+
+
+def outputToVector(func: OutputStream[T.Any] -> IO[T.Any]) -> IO[Vector[T.Any]] =
+    """
+    outputToVector :: Vector v a => (OutputStream a -> IO b) -> IO (v a)
+    """
+    outputToList(func).__fmap__(tuple)
+
+
+def outputToMutableVector(func: OutputStream[T.Any] -> IO[T.Any]) -> IO[MVector[T.Any]] =
+    """
+    outputToMutableVector :: MVector v a => (OutputStream a -> IO b) -> IO (v (PrimState IO) a)
+    """
+    outputToList(func).__bind__(thaw)
+
+
+def writeVector[A](v: Vector[A], stream: OutputStream[A]) -> IO[Unit] =
+    """
+    writeVector :: Vector v a => v a -> OutputStream a -> IO ()
+    """
+    writeList(v, stream)
+
+
+def chunkVector[A](n: int, stream: InputStream[A]) -> IO[InputStream[Vector[A]]] =
+    """
+    chunkVector :: Vector v a => Int -> InputStream a -> IO (InputStream (v a))
+    """
+    chunkList(n, stream).__bind__(map$(tuple))
+
+
+def vectorOutputStream() -> IO[(OutputStream[T.Any]; IO[Vector[T.Any]])] =
+    """
+    vectorOutputStream :: Vector v c => IO (OutputStream c, IO (v c))
+    """
+    listOutputStream().__fmap__(
+        def ((stream, written)) => (stream, written.__fmap__(tuple))
+    )
+
+
+def mutableVectorOutputStream() -> IO[(OutputStream[T.Any]; IO[MVector[T.Any]])] =
+    """
+    mutableVectorOutputStream :: MVector v c => IO (OutputStream c, IO (v (PrimState IO) c))
+    """
+    listOutputStream().__fmap__(
+        def ((stream, written)) => (stream, written.__bind__(thaw))
+    )
+
+
+__all__ = [
+    "fromVector",
+    "toVector",
+    "outputToVector",
+    "toMutableVector",
+    "outputToMutableVector",
+    "writeVector",
+    "chunkVector",
+    "vectorOutputStream",
+    "mutableVectorOutputStream",
+]

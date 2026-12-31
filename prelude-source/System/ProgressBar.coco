@@ -1,0 +1,385 @@
+"""
+System.ProgressBar (the terminal-progress-bar package): a bar that shows how
+much of some work is done, on one line of a terminal.
+
+    @do
+    async def main() -> IO[Unit]:
+        bar = await newProgressBar(defStyle, 10, Progress(0, len(files)))
+        return mapM_((file => convert(file) `seqM` incProgress(bar, 1)), files)
+
+    [=====================>...........................................]  33%
+
+A style is a record, whose fields have defaults, so changing a few of them is
+
+    Style(stylePrefix="converting", stylePostfix=exact, styleDone="#")
+
+A label is anything that can be shown beside the bar: a str that stays the
+same, or a Label, which knows the progress and the time (percentage, exact,
+elapsedTime(renderDuration), …); they're joined with <>. A progress can also
+have something of your own in it for a Label to show, such as a file's name.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import bind
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit, maybe
+from prelude.Control.Concurrent.MVar import MVar, modifyMVar_, newMVar
+from prelude.Control.Monad import when
+from prelude.Data.Time.Clock import NominalDiffTime, UTCTime, diffUTCTime, getCurrentTime
+from prelude.System.Console.ANSI import hGetTerminalSize
+from prelude.System.IO import hFlush, hPutStr, stderr
+
+
+data Progress[S](progressDone: int, progressTodo: int, progressCustom: S = ()):
+    """
+    data Progress s = Progress
+        { progressDone :: Int
+        , progressTodo :: Int  -- in all, including what's done
+        , progressCustom :: s  -- for labels of your own
+        }
+    """
+    @property
+    def finished(self) -> bool = self.progressDone >= self.progressTodo
+
+
+data Timing(timingStart: UTCTime, timingLastUpdate: UTCTime):
+    """
+    data Timing = Timing {timingStart, timingLastUpdate :: UTCTime}
+    """
+
+    @property
+    def elapsed(self) -> NominalDiffTime =
+        diffUTCTime(self.timingLastUpdate, self.timingStart)
+
+
+data Label[S](runLabel: (Progress[S], Timing) -> str):
+    """
+    newtype Label s = Label {runLabel :: Progress s -> Timing -> Text}
+    -- text beside the bar. A Monoid
+    """
+
+    def __mappend__(self, other: Label[S] | str) -> Label[S] = Label(
+        (progress, timing) => (
+            self.runLabel(progress, timing) + _as_label(other).runLabel(progress, timing)
+        )
+    )
+
+    @staticmethod
+    def __mempty__() -> Label[T.Any] = msg("")
+
+
+#: type EscapeCode s = Progress s -> Text
+#: -- something that isn't seen, such as setSGRCode([...])
+type EscapeCode[S] = Progress[S] -> str
+
+
+case def _as_label:
+    type(label: Label[T.Any] | str) -> Label[T.Any]
+    case(label `isinstance` str) = msg(label)
+    case(label) = label
+
+
+def msg(s: str) -> Label[T.Any] =
+    """
+    msg :: Text -> Label s
+    -- always the same
+    """
+    Label((_progress, _timing) => s)
+
+
+#: percentage :: Label s
+#: -- " 50%"
+percentage: Label[T.Any] = Label((progress, _) => (
+    f"{round(_Fraction(100 * progress.progressDone, progress.progressTodo)):>3}%"
+    if progress.progressTodo
+    else "100%"
+))
+
+#: exact :: Label s
+#: -- " 5/10"
+exact: Label[T.Any] = Label(
+    (progress, _) => f"{progress.progressDone:>{len(str(progress.progressTodo))}}/{progress.progressTodo}"
+)
+
+
+def elapsedTime(showTime: NominalDiffTime -> str) -> Label[T.Any] =
+    """
+    elapsedTime :: (NominalDiffTime -> Text) -> Label s
+    -- how long it has taken so far: elapsedTime(renderDuration)
+    """
+    Label((_, timing) => showTime(timing.elapsed))
+
+
+def remainingTime(showTime: NominalDiffTime -> str, unknown: str) -> Label[T.Any] =
+    """
+    remainingTime :: (NominalDiffTime -> Text) -> Text -> Label s
+    -- how long the rest should take, or some text while that can't be told
+    """
+    _estimated(unknown, (total, elapsed) => showTime(total - elapsed))
+
+
+def totalTime(showTime: NominalDiffTime -> str, unknown: str) -> Label[T.Any] =
+    """
+    totalTime :: (NominalDiffTime -> Text) -> Text -> Label s
+    -- how long all of it should take
+    """
+    _estimated(unknown, (total, _elapsed) => showTime(total))
+
+
+def _estimated(
+    unknown: str,
+    render: (NominalDiffTime, NominalDiffTime) -> str,
+) -> Label[T.Any] =
+    """From an estimate of all of the time, and how much there has been."""
+    Label((progress, timing) => (
+        render(
+            timing.elapsed * _Fraction(
+                max(progress.progressTodo, 0), progress.progressDone
+            )
+            if progress.progressTodo > 0
+            else timing.elapsed,
+            timing.elapsed,
+        )
+        if progress.progressDone > 0 and timing.elapsed > 1
+        else unknown
+    ))
+
+
+def renderDuration(time: NominalDiffTime) -> str =
+    """
+    renderDuration :: NominalDiffTime -> Text
+    -- "42", "05:42", or "08:05:42"
+    """
+    "".join(f"{n:02}:" for n in [h, m] if n) + f"{s:02}" where:
+        minutes, s = divmod(round(time.seconds()), 60)
+        h, m = divmod(minutes, 60)
+
+
+union ProgressBarWidth:
+    """
+    data ProgressBarWidth
+        = ConstantWidth Int
+        | TerminalWidth Int  -- as wide as the terminal, or this if there isn't one
+    """
+    data ConstantWidth(width: int)
+    data TerminalWidth(width: int)
+
+
+union OnComplete:
+    """
+    data OnComplete = WriteNewline | Clear
+    -- what to do with the bar when everything is done
+    """
+    data WriteNewline()
+    data Clear()
+
+
+def _no_code(_: T.Any) -> str = ""
+
+
+data Style[S](
+    styleOpen: str = "[",
+    styleClose: str = "]",
+    styleDone: str = "=",
+    styleCurrent: str = ">",
+    styleTodo: str = ".",
+    stylePrefix: Label[S] | str = "",
+    stylePostfix: Label[S] | str = percentage,
+    styleWidth: ProgressBarWidth = TerminalWidth(50),
+    styleEscapeOpen: EscapeCode[S] = _no_code,
+    styleEscapeClose: EscapeCode[S] = _no_code,
+    styleEscapeDone: EscapeCode[S] = _no_code,
+    styleEscapeCurrent: EscapeCode[S] = _no_code,
+    styleEscapeTodo: EscapeCode[S] = _no_code,
+    styleEscapePrefix: EscapeCode[S] = _no_code,
+    styleEscapePostfix: EscapeCode[S] = _no_code,
+    styleOnComplete: OnComplete = WriteNewline(),
+):
+    """
+    data Style s = Style
+        { styleOpen, styleClose :: Text  -- around the bar
+        , styleDone, styleCurrent, styleTodo :: Char  -- what it's made of
+        , stylePrefix, stylePostfix :: Label s  -- before and after it
+        , styleWidth :: ProgressBarWidth  -- of all of it, with the labels
+        , styleEscapeOpen, styleEscapeClose, styleEscapeDone, styleEscapeCurrent,
+          styleEscapeTodo, styleEscapePrefix, styleEscapePostfix :: EscapeCode s
+          -- what to write before each of those, to change colors
+        , styleOnComplete :: OnComplete
+        }
+    -- every field has a default
+    """
+
+
+#: defStyle :: Style s
+defStyle: Style[T.Any] = Style()
+
+
+def renderProgressBar[S](style: Style[S], progress: Progress[S], timing: Timing) -> str =
+    """
+    renderProgressBar :: Style s -> Progress s -> Timing -> Text
+    """
+    "".join([
+        style.styleEscapePrefix(progress),
+        prefix,
+        style.styleEscapeOpen(progress),
+        style.styleOpen,
+        style.styleEscapeDone(progress),
+        style.styleDone * done,
+        style.styleEscapeCurrent(progress),
+        style.styleCurrent * current,
+        style.styleEscapeTodo(progress),
+        style.styleTodo * (room - done - current),
+        style.styleEscapeClose(progress),
+        style.styleClose,
+        style.styleEscapePostfix(progress),
+        postfix,
+    ]) where:
+        def label(which: Label[S] | str) -> str =
+            _as_label(which).runLabel(progress, timing)
+
+        prefix = label(style.stylePrefix) |> (s => s + " " if s else "")
+        postfix = label(style.stylePostfix) |> (s => " " + s if s else "")
+        around = len(style.styleOpen + style.styleClose + prefix + postfix)
+        room = max(0, style.styleWidth.width - around)
+        todo = progress.progressTodo
+        done = min(room, room * progress.progressDone // todo) if todo else 0
+        current = 1 if 0 < done < room else 0
+
+
+data _State[S](stProgress: Progress[S], stRenderTime: UTCTime)
+
+
+data ProgressBar[S](
+    pbStyle: Style[S],
+    pbState: MVar[_State[S]],
+    pbRefreshDelay: float,
+    pbStartTime: UTCTime,
+    pbHandle: T.Any,
+):
+    """
+    data ProgressBar s
+    -- one that's on the screen, which any thread can update
+    """
+
+
+def newProgressBar[S](
+    style: Style[S],
+    maxRefreshRate: float,
+    start: Progress[S],
+) -> IO[ProgressBar[S]] =
+    """
+    newProgressBar :: Style s -> Double -> Progress s -> IO (ProgressBar s)
+    -- on stderr, drawn at most so many times a second
+    """
+    hNewProgressBar(stderr, style, maxRefreshRate, start)
+
+
+@do
+async def hNewProgressBar[S](
+    handle: T.Any,
+    style: Style[S],
+    maxRefreshRate: float,
+    start: Progress[S],
+) -> IO[ProgressBar[S]]:
+    """
+    hNewProgressBar :: Handle -> Style s -> Double -> Progress s -> IO (ProgressBar s)
+    """
+    size = await hGetTerminalSize(handle)
+    fitted = _fitted(style, size)
+    now = await getCurrentTime
+    await _draw(handle, fitted, start, Timing(now, now))
+    state = await newMVar(_State(start, now))
+    return IO.__pure__(ProgressBar(fitted, state, 1 / maxRefreshRate, now, handle))
+
+
+def _fitted[S](style: Style[S], size: Maybe[(int; int)]) -> Style[S] =
+    """A style as wide as a terminal, if it's to be that wide and there is one."""
+    (
+        maybe(
+            style,
+            (def ((_, columns)) => style._replace(styleWidth=TerminalWidth(columns))),
+            size,
+        )
+        if style.styleWidth `isinstance` TerminalWidth
+        else style
+    )
+
+
+def updateProgress[S](
+    bar: ProgressBar[S],
+    func: Progress[S] -> Progress[S],
+) -> IO[Unit] =
+    """
+    updateProgress :: ProgressBar s -> (Progress s -> Progress s) -> IO ()
+    -- it's only drawn if it hasn't been for long enough, or if it's all done
+    """
+    getCurrentTime.__bind__(now => modifyMVar_(bar.pbState, _updated$(bar, func, now)))
+
+
+def _updated[S](
+    bar: ProgressBar[S],
+    func: Progress[S] -> Progress[S],
+    now: UTCTime,
+    state: _State[S],
+) -> IO[_State[S]] = (
+    when(due, _draw(bar.pbHandle, bar.pbStyle, progress, Timing(bar.pbStartTime, now)))
+    `bind` (_ => IO.__pure__(_State(progress, now if due else state.stRenderTime)))
+) where:
+    progress = func(state.stProgress)
+    due = (
+        progress.finished
+        or diffUTCTime(now, state.stRenderTime) > bar.pbRefreshDelay
+    )
+
+
+def incProgress(bar: ProgressBar[T.Any], n: int) -> IO[Unit] =
+    """
+    incProgress :: ProgressBar s -> Int -> IO ()
+    -- when n more are done
+    """
+    updateProgress(bar, progress => progress._replace(
+        progressDone=progress.progressDone + n
+    ))
+
+
+def _draw[S](
+    handle: T.Any,
+    style: Style[S],
+    progress: Progress[S],
+    timing: Timing,
+) -> IO[Unit] =
+    """Draws a bar, and goes back to the start of its line, or leaves it."""
+    hPutStr(handle, bar + after).__bind__(_ => hFlush(handle)) where:
+        bar = renderProgressBar(style, progress, timing)
+        after = (
+            "\r" if not progress.finished
+            else "\n" if style.styleOnComplete `isinstance` WriteNewline
+            else "\r\x1b[K"
+        )
+
+
+__all__ = [
+    "ProgressBar",
+    "newProgressBar",
+    "hNewProgressBar",
+    "renderProgressBar",
+    "updateProgress",
+    "incProgress",
+    "Style",
+    "EscapeCode",
+    "OnComplete",
+    "WriteNewline",
+    "Clear",
+    "defStyle",
+    "ProgressBarWidth",
+    "ConstantWidth",
+    "TerminalWidth",
+    "Progress",
+    "Label",
+    "Timing",
+    "msg",
+    "percentage", "exact", "elapsedTime", "remainingTime", "totalTime", "renderDuration",
+]

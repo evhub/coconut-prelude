@@ -1,0 +1,530 @@
+"""
+System.IO.Streams.Combinators (the io-streams package): changing what goes
+through a stream. What's put back into a stream that was made from another
+one's filter, take, or drop is put back into that one.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.foldable import mapM_ as _for_each
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Control.Concurrent.MVar import MVar, modifyMVar, newMVar
+from prelude.Control.Monad import when
+from prelude.Data.IORef import (
+    IORef,
+    atomicModifyIORef,
+    modifyIORef,
+    newIORef,
+    readIORef,
+    writeIORef,
+)
+from prelude.System.IO.Streams.Internal import (
+    InputStream,
+    OutputStream,
+    _reading,
+    makeInputStream,
+    makeOutputStream,
+    read,
+    unRead,
+    write,
+)
+
+
+_done: IO[Unit] = IO(() => ())
+
+
+# Folds:
+
+
+def outputFoldM[A, B](
+    func: (A, B) -> IO[A],
+    initial: A,
+    stream: OutputStream[B],
+) -> IO[(OutputStream[B]; IO[A])] =
+    """
+    outputFoldM :: (a -> b -> IO a) -> a -> OutputStream b -> IO (OutputStream b, IO a)
+    -- a stream that also folds what's written to it, and an action that
+    --  gives the result so far and starts again
+    """
+    newIORef(initial).__bind__(ref => (
+        _written(
+            (x => _folding(func, ref, x).__bind__(_ => write(Just(x), stream))), stream
+        )
+        .__fmap__(folded => (folded, _taken(initial, ref)))
+    ))
+
+
+def inputFoldM[A, B](
+    func: (A, B) -> IO[A],
+    initial: A,
+    stream: InputStream[B],
+) -> IO[(InputStream[B]; IO[A])] =
+    """
+    inputFoldM :: (a -> b -> IO a) -> a -> InputStream b -> IO (InputStream b, IO a)
+    """
+    newIORef(initial).__bind__(ref => (
+        mapM_(_folding$(func, ref), stream)
+        .__fmap__(folded => (folded, _taken(initial, ref)))
+    ))
+
+
+def _folding(func: T.Any, ref: IORef[T.Any], x: T.Any) -> IO[Unit] =
+    readIORef(ref).__bind__(state => func(state, x)).__bind__(writeIORef$(ref))
+
+
+def _taken[A](initial: A, ref: IORef[A]) -> IO[A] =
+    atomicModifyIORef(ref, state => (initial, state))
+
+
+def \fold[S, A](func: (S, A) -> S, seed: S, stream: InputStream[A]) -> IO[S] =
+    """
+    fold :: (s -> a -> s) -> s -> InputStream a -> IO s
+    """
+    _reading(stream, IO(() => seed), x => fold(func, func(seed, x), stream))
+
+
+def foldM[S, A](func: (S, A) -> IO[S], seed: S, stream: InputStream[A]) -> IO[S] =
+    """
+    foldM :: (s -> a -> IO s) -> s -> InputStream a -> IO s
+    """
+    _reading(
+        stream,
+        IO(() => seed),
+        x => func(seed, x).__bind__(new => foldM(func, new, stream)),
+    )
+
+
+def fold_[X, A, S](
+    op: (X, A) -> X,
+    seed: X,
+    done: X -> S,
+    stream: InputStream[A],
+) -> IO[S] =
+    """
+    fold_ :: (x -> a -> x) -> x -> (x -> s) -> InputStream a -> IO s
+    -- for Control.Foldl's purely
+    """
+    fold(op, seed, stream).__fmap__(done)
+
+
+def foldM_[X, A, S](
+    op: (X, A) -> IO[X],
+    seed: IO[X],
+    done: X -> IO[S],
+    stream: InputStream[A],
+) -> IO[S] =
+    """
+    foldM_ :: (x -> a -> IO x) -> IO x -> (x -> IO s) -> InputStream a -> IO s
+    -- for Control.Foldl's impurely
+    """
+    seed.__bind__(start => foldM(op, start, stream)).__bind__(done)
+
+
+def \any[A](pred: A -> bool, stream: InputStream[A]) -> IO[bool] =
+    """
+    any :: (a -> Bool) -> InputStream a -> IO Bool
+    -- reads only until there's one
+    """
+    _reading(
+        stream, IO(() => False), x => IO(() => True) if pred(x) else any(pred, stream)
+    )
+
+
+def \all[A](pred: A -> bool, stream: InputStream[A]) -> IO[bool] =
+    """
+    all :: (a -> Bool) -> InputStream a -> IO Bool
+    """
+    any(pred ..> (not), stream).__fmap__((not))
+
+
+def maximum[A](stream: InputStream[A]) -> IO[Maybe[A]] =
+    """
+    maximum :: Ord a => InputStream a -> IO (Maybe a)
+    """
+    _best(max, stream)
+
+
+def minimum[A](stream: InputStream[A]) -> IO[Maybe[A]] =
+    """
+    minimum :: Ord a => InputStream a -> IO (Maybe a)
+    """
+    _best(min, stream)
+
+
+def _best(better: T.Any, stream: InputStream[T.Any]) -> IO[Maybe[T.Any]] =
+    _reading(stream, IO(() => nothing), x => fold(better, x, stream).__fmap__(Just))
+
+
+# Making a stream:
+
+
+def unfoldM[A, B](func: B -> IO[Maybe[(A; B)]], seed: B) -> IO[InputStream[A]] =
+    """
+    unfoldM :: (b -> IO (Maybe (a, b))) -> b -> IO (InputStream a)
+    """
+    newIORef(seed).__bind__(ref => makeInputStream(
+        readIORef(ref).__bind__(func).__bind__(_unfolded$(ref))
+    ))
+
+
+case def _unfolded:
+    type(ref: T.Any, step: Maybe[(T.Any; T.Any)]) -> IO[Maybe[T.Any]]
+    case(_, Nothing()) = IO(() => nothing)
+    case(ref, Just((x, seed))) = writeIORef(ref, seed) `bind` (_ => pure(Just(x)))
+
+
+# Changing what's read:
+
+
+def \map[A, B](func: A -> B, stream: InputStream[A]) -> IO[InputStream[B]] =
+    """
+    map :: (a -> b) -> InputStream a -> IO (InputStream b)
+    """
+    makeInputStream(read(stream).__fmap__(.__fmap__(func)))
+
+
+def mapM[A, B](func: A -> IO[B], stream: InputStream[A]) -> IO[InputStream[B]] =
+    """
+    mapM :: (a -> IO b) -> InputStream a -> IO (InputStream b)
+    """
+    makeInputStream(_reading(stream, IO(() => nothing), x => func(x).__fmap__(Just)))
+
+
+def mapM_[A](func: A -> IO[T.Any], stream: InputStream[A]) -> IO[InputStream[A]] =
+    """
+    mapM_ :: (a -> IO b) -> InputStream a -> IO (InputStream a)
+    -- the same values, each of which something is done with first
+    """
+    mapM((x => func(x).__fmap__(const(x))), stream)
+
+
+def mapMaybe[A, B](func: A -> Maybe[B], stream: InputStream[A]) -> IO[InputStream[B]]:
+    """
+    mapMaybe :: (a -> Maybe b) -> InputStream a -> IO (InputStream b)
+    """
+
+    def go() -> IO[Maybe[B]] =
+        _reading(stream, IO(() => nothing), x => maybe(go(), Just ..> pure, func(x)))
+
+    return makeInputStream(go())
+
+
+def \filter[A](pred: A -> bool, stream: InputStream[A]) -> IO[InputStream[A]] =
+    """
+    filter :: (a -> Bool) -> InputStream a -> IO (InputStream a)
+    """
+    filterM((x => IO(() => pred(x))), stream)
+
+
+def filterM[A](pred: A -> IO[bool], stream: InputStream[A]) -> IO[InputStream[A]]:
+    """
+    filterM :: (a -> IO Bool) -> InputStream a -> IO (InputStream a)
+    """
+
+    def go() -> IO[Maybe[A]] = _reading(
+        stream,
+        IO(() => nothing),
+        x => pred(x).__bind__(
+            keep => IO(() => Just(x)) if keep else go()
+        ),
+    )
+
+    return IO(() => InputStream(go(), unRead$(?, stream)))
+
+
+def \take[A](n: int, stream: InputStream[A]) -> IO[InputStream[A]] =
+    """
+    take :: Int64 -> InputStream a -> IO (InputStream a)
+    """
+    newIORef(n).__fmap__(ref => InputStream(
+        readIORef(ref).__bind__(
+            k => _counted(ref, stream) if k > 0 else IO(() => nothing)
+        ),
+        _uncounted$(ref, stream),
+    ))
+
+
+def drop[A](n: int, stream: InputStream[A]) -> IO[InputStream[A]] =
+    """
+    drop :: Int64 -> InputStream a -> IO (InputStream a)
+    """
+    newIORef(n).__fmap__(
+        ref => InputStream(_dropping(ref, stream), _uncounted$(ref, stream))
+    )
+
+
+def _dropping[A](ref: IORef[int], stream: InputStream[A]) -> IO[Maybe[A]] =
+    readIORef(ref).__bind__(k => _counted(ref, stream).__bind__(
+        x => pure(x) if k <= 0 or x == nothing else _dropping(ref, stream)
+    ))
+
+
+def _counted[A](ref: IORef[int], stream: InputStream[A]) -> IO[Maybe[A]] = _reading(
+    stream, IO(() => nothing), x => modifyIORef(ref, (.-1)) `bind` (_ => pure(Just(x)))
+)
+
+
+def _uncounted[A](ref: IORef[int], stream: InputStream[A], x: A) -> IO[Unit] =
+    unRead(x, stream).__bind__(_ => modifyIORef(ref, (.+1)))
+
+
+def skipToEof(stream: InputStream[T.Any]) -> IO[Unit] =
+    """
+    skipToEof :: InputStream a -> IO ()
+    """
+    _reading(stream, _done, _ => skipToEof(stream))
+
+
+# Changing what's written:
+
+
+def contramap[A, B](func: A -> B, stream: OutputStream[B]) -> IO[OutputStream[A]] =
+    """
+    contramap :: (a -> b) -> OutputStream b -> IO (OutputStream a)
+    """
+    makeOutputStream(x => write(x.__fmap__(func), stream))
+
+
+def _written[A, B](func: A -> IO[Unit], stream: OutputStream[B]) -> IO[OutputStream[A]]:
+    """A stream that does something with each value, and ends another one."""
+
+    case def go:
+        type(x: Maybe[A]) -> IO[Unit]
+        case(Nothing()) = write(nothing, stream)
+        case(Just(x)) = func(x)
+
+    return makeOutputStream(go)
+
+
+def contramapM[A, B](func: A -> IO[B], stream: OutputStream[B]) -> IO[OutputStream[A]] =
+    """
+    contramapM :: (a -> IO b) -> OutputStream b -> IO (OutputStream a)
+    """
+    _written((x => func(x).__bind__(y => write(Just(y), stream))), stream)
+
+
+def contramapM_[A](
+    func: A -> IO[T.Any],
+    stream: OutputStream[A],
+) -> IO[OutputStream[A]] =
+    """
+    contramapM_ :: (a -> IO b) -> OutputStream a -> IO (OutputStream a)
+    """
+    _written((x => func(x) `bind` (_ => write(Just(x), stream))), stream)
+
+
+def contramapMaybe[A, B](
+    func: A -> Maybe[B],
+    stream: OutputStream[B],
+) -> IO[OutputStream[A]] =
+    """
+    contramapMaybe :: (a -> Maybe b) -> OutputStream b -> IO (OutputStream a)
+    """
+    _written((x => func(x) |> _for_each$(y => write(Just(y), stream))), stream)
+
+
+def filterOutput[A](pred: A -> bool, stream: OutputStream[A]) -> IO[OutputStream[A]] =
+    """
+    filterOutput :: (a -> Bool) -> OutputStream a -> IO (OutputStream a)
+    """
+    filterOutputM((x => IO(() => pred(x))), stream)
+
+
+def filterOutputM[A](
+    pred: A -> IO[bool],
+    stream: OutputStream[A],
+) -> IO[OutputStream[A]] =
+    """
+    filterOutputM :: (a -> IO Bool) -> OutputStream a -> IO (OutputStream a)
+    """
+    _written((x => pred(x) `bind` when$(?, write(Just(x), stream))), stream)
+
+
+def intersperse[A](sep: A, stream: OutputStream[A]) -> IO[OutputStream[A]] =
+    """
+    intersperse :: a -> OutputStream a -> IO (OutputStream a)
+    """
+    newIORef(False).__bind__(started => _written(
+        (x => (
+            atomicModifyIORef(started, was => (True, was)).__bind__(
+                when$(?, write(Just(sep), stream))
+            ).__bind__(_ => write(Just(x), stream))
+        )),
+        stream,
+    ))
+
+
+def give[A](n: int, stream: OutputStream[A]) -> IO[OutputStream[A]] =
+    """
+    give :: Int64 -> OutputStream a -> IO (OutputStream a)
+    -- writes the first n values, and ignores the rest. (It doesn't end the
+    --  stream, so more can be written to it afterwards.)
+    """
+    newIORef(n).__bind__(ref => makeOutputStream(_for_each$(
+        x => _count_down(ref).__bind__(k => when(k > 0, write(Just(x), stream)))
+    )))
+
+
+def ignore[A](n: int, stream: OutputStream[A]) -> IO[OutputStream[A]] =
+    """
+    ignore :: Int64 -> OutputStream a -> IO (OutputStream a)
+    -- ignores the first n values. (It doesn't end the stream either.)
+    """
+    newIORef(n).__bind__(ref => makeOutputStream(_for_each$(
+        x => _count_down(ref).__bind__(k => when(k <= 0, write(Just(x), stream)))
+    )))
+
+
+def _count_down(ref: IORef[int]) -> IO[int] = atomicModifyIORef(ref, k => (k - 1, k))
+
+
+def ignoreEof[A](stream: OutputStream[A]) -> IO[OutputStream[A]] =
+    """
+    ignoreEof :: OutputStream a -> IO (OutputStream a)
+    -- a stream whose end doesn't end the other one
+    """
+    IO(() => OutputStream(x => _done if x == nothing else write(x, stream)))
+
+
+def atEndOfInput[A](action: IO[T.Any], stream: InputStream[A]) -> IO[InputStream[A]] =
+    """
+    atEndOfInput :: IO b -> InputStream a -> IO (InputStream a)
+    -- runs action each time that the end is read
+    """
+    IO(() => InputStream(
+        _reading(stream, action.__fmap__(const(nothing)), Just ..> pure),
+        unRead$(?, stream),
+    ))
+
+
+def atEndOfOutput[A](action: IO[T.Any], stream: OutputStream[A]) -> IO[OutputStream[A]] =
+    """
+    atEndOfOutput :: IO b -> OutputStream a -> IO (OutputStream a)
+    """
+    makeOutputStream(x => write(x, stream).__bind__(
+        _ => when(x == nothing, action.__fmap__(const(())))
+    ))
+
+
+# Several streams:
+
+
+def \zip[A, B](
+    first: InputStream[A],
+    second: InputStream[B],
+) -> IO[InputStream[(A; B)]] =
+    """
+    zip :: InputStream a -> InputStream b -> IO (InputStream (a, b))
+    """
+    zipWithM(((a, b) => IO(() => (a, b))), first, second)
+
+
+def zipWith[A, B, C](
+    func: (A, B) -> C,
+    first: InputStream[A],
+    second: InputStream[B],
+) -> IO[InputStream[C]] =
+    """
+    zipWith :: (a -> b -> c) -> InputStream a -> InputStream b -> IO (InputStream c)
+    """
+    zipWithM(((a, b) => IO(() => func(a, b))), first, second)
+
+
+def zipWithM[A, B, C](
+    func: (A, B) -> IO[C],
+    first: InputStream[A],
+    second: InputStream[B],
+) -> IO[InputStream[C]] =
+    """
+    zipWithM :: (a -> b -> IO c) -> InputStream a -> InputStream b -> IO (InputStream c)
+    -- if the second ends first, what was read from the first is put back
+    """
+    makeInputStream(_reading(first, IO(() => nothing), a => _reading(
+        second,
+        unRead(a, first).__bind__(_ => pure(nothing)),
+        b => func(a, b).__fmap__(Just),
+    )))
+
+
+def unzip[A, B](stream: InputStream[(A; B)]) -> IO[(InputStream[A]; InputStream[B])]:
+    """
+    unzip :: InputStream (a, b) -> IO (InputStream a, InputStream b)
+    -- which can be read at different speeds, by different threads
+    """
+
+    def side(state: MVar[T.Any], i: int) -> IO[Maybe[T.Any]] =
+        modifyMVar(state, waiting => (
+            IO(() => (_with(waiting, i, waiting[i][1:]), Just(waiting[i][0]))) if waiting[i]
+            else _reading(
+                stream,
+                IO(() => (waiting, nothing)),
+                pair => IO(() => (
+                    _with(waiting, 1 - i, (*waiting[1 - i], pair[1 - i])), Just(pair[i])
+                )),
+            )
+        ))
+
+    return newMVar(((), ())).__bind__(state => (
+        makeInputStream(side(state, 0)).__bind__(
+            one => makeInputStream(side(state, 1)).__fmap__(two => (one, two))
+        )
+    ))
+
+
+def _with(pair: T.Any, i: int, new: T.Any) -> T.Any =
+    (new, pair[1]) if i == 0 else (pair[0], new)
+
+
+def contraunzip[A, B](
+    first: OutputStream[A],
+    second: OutputStream[B],
+) -> IO[OutputStream[(A; B)]] =
+    """
+    contraunzip :: OutputStream a -> OutputStream b -> IO (OutputStream (a, b))
+    """
+    makeOutputStream(x => write(x.__fmap__(.[0]), first).__bind__(
+        _ => write(x.__fmap__(.[1]), second)
+    ))
+
+
+__all__ = [
+    "inputFoldM",
+    "outputFoldM",
+    "fold",
+    "foldM",
+    "fold_",
+    "foldM_",
+    "any",
+    "all",
+    "maximum",
+    "minimum",
+    "unfoldM",
+    "map",
+    "mapM",
+    "mapM_",
+    "mapMaybe",
+    "contramap",
+    "contramapM",
+    "contramapM_",
+    "contramapMaybe",
+    "filter",
+    "filterM",
+    "filterOutput",
+    "filterOutputM",
+    "give",
+    "take",
+    "drop",
+    "ignore",
+    "zip",
+    "zipWith",
+    "zipWithM",
+    "unzip",
+    "contraunzip",
+    "intersperse",
+    "skipToEof",
+    "ignoreEof",
+    "atEndOfInput",
+    "atEndOfOutput",
+]

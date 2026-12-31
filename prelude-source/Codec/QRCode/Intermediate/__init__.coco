@@ -1,0 +1,64 @@
+"""
+Codec.QRCode.Intermediate: QR codes from segments of your own, such as a part
+that's always the same and a number after it.
+
+    parts = [alphanumeric("HTTPS://EXAMPLE.COM/"), numeric("0123456789")]
+    image = (
+        sequenceA(parts)
+        .__fmap__(mconcat)
+        .__bind__(intermediate$(defaultQRCodeOptions(M())))
+        .__fmap__(encode)
+    )
+
+What intermediate gives says how large the code will be (its fields are
+qrIntermediateVersion, qrIntermediateErrorLevel, and qrIntermediateDataSize).
+"""
+
+from prelude.base.types import Maybe
+from prelude.Codec.QRCode.Internal import (
+    ErrorLevel, L, M, Q, H,
+    Mask, Mask0, Mask1, Mask2, Mask3, Mask4, Mask5, Mask6, Mask7,
+    TextEncoding, Iso8859_1, Utf8WithoutECI, Utf8WithECI, Iso8859_1OrUtf8WithoutECI,
+    Iso8859_1OrUtf8WithECI,
+    QRCodeOptions, defaultQRCodeOptions, isCI, toBinary, toNumeric, \toString,
+    QRImage,
+    QRIntermediate,
+    QRSegment,
+    \toList,
+    toMatrix,
+    fromIntermediate,
+    toIntermediate,
+    alphanumeric, automatic, binary, eci, kanji, mixed, numeric, text,
+)
+
+
+def intermediate(options: QRCodeOptions, segment: QRSegment) -> Maybe[QRIntermediate] =
+    """
+    intermediate :: QRCodeOptions -> QRSegment -> Result QRIntermediate
+    -- in the smallest version that it fits into
+    """
+    toIntermediate(options, segment)
+
+
+def \encode(qr: QRIntermediate) -> QRImage =
+    """
+    encode :: QRIntermediate -> QRImage
+    """
+    fromIntermediate(qr)
+
+
+__all__ = [
+    "mixed", "automatic", "text", "binary", "kanji", "alphanumeric", "numeric", "eci",
+    "intermediate", "encode", "QRIntermediate", "QRSegment",
+    "QRCodeOptions", "defaultQRCodeOptions",
+    "ErrorLevel", "L", "M", "Q", "H",
+    "Mask", "Mask0", "Mask1", "Mask2", "Mask3", "Mask4", "Mask5", "Mask6", "Mask7",
+    "TextEncoding",
+    "Iso8859_1",
+    "Utf8WithoutECI",
+    "Utf8WithECI",
+    "Iso8859_1OrUtf8WithoutECI",
+    "Iso8859_1OrUtf8WithECI",
+    "toString", "isCI", "toNumeric", "toBinary",
+    "QRImage", "toList", "toMatrix",
+]

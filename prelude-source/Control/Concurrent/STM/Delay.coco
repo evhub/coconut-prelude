@@ -1,0 +1,171 @@
+"""
+Control.Concurrent.STM.Delay (the stm-delay package): a timer that a
+transaction can wait for, and that can be put off, such as for a connection
+that's to be closed once nothing has come from it for a while.
+
+    @do
+    async def serve(messages: TQueue[str]) -> IO[Unit]:
+        idle = await newDelay(30_000_000)
+        return _serving(messages, idle)
+
+    @do
+    async def _serving(messages, idle) -> IO[Unit]:
+        next_ = await atomically(
+            readTQueue(messages).__fmap__(Just) `orElse` waitDelay(idle).__fmap__(const(nothing))
+        )
+        match next_:
+            case Just(message):
+                await handle(message)
+                await updateDelay(idle, 30_000_000)
+                return _serving(messages, idle)
+            case Nothing():
+                return putStrLn("closing it")
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Control.Concurrent import (
+    ThreadId,
+    forkIOWithUnmask,
+    killThread,
+    threadDelay,
+)
+from prelude.Control.Concurrent.MVar import MVar, newMVar, putMVar, takeMVar, tryTakeMVar
+from prelude.Control.Concurrent.STM.TVar import (
+    TVar,
+    newTVarIO,
+    readTVar,
+    readTVarIO,
+    writeTVar,
+)
+from prelude.Control.Exception import mask_
+from prelude.Control.Monad.STM import STM, atomically, check
+
+
+data _Timer(thread: ThreadId, right: MVar[Unit]):
+    """A thread that's waiting, and the right to end the wait, which either it takes, or whatever stops it."""
+
+
+data Delay(delayVar: TVar[bool], delayTimer: MVar[Maybe[_Timer]]):
+    """
+    data Delay
+    -- a timer that goes off once, unless it's cancelled before that
+    """
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Delay and self.delayVar == other.delayVar
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.delayVar)
+
+
+@do
+async def newDelay(microseconds: int) -> IO[Delay]:
+    """
+    newDelay :: Int -> IO Delay
+    -- goes off after some microseconds, or at once if there aren't any
+    """
+    rung = await newTVarIO(microseconds <= 0)
+    timer = await mask_(_start(rung, microseconds) if microseconds > 0 else _NO_TIMER)
+    return newMVar(timer).__fmap__(Delay$(rung))
+
+
+_NO_TIMER: IO[Maybe[_Timer]] = IO.__pure__(nothing)
+
+
+@do
+async def _start(rung: TVar[bool], microseconds: int) -> IO[Maybe[_Timer]]:
+    right = await newMVar(())
+    thread = await forkIOWithUnmask(unmasked => unmasked(
+        threadDelay(max(microseconds, 0)) `seqM` _ring(rung, right)
+    ))
+    return IO.__pure__(Just(_Timer(thread, right)))
+
+
+@do
+async def _ring(rung: TVar[bool], right: MVar[Unit]) -> IO[Unit]:
+    mine = await tryTakeMVar(right)
+    return (
+        atomically(writeTVar(rung, True)) if mine `isinstance` Just else IO.__pure__(())
+    )
+
+
+def updateDelay(delay: Delay, microseconds: int) -> IO[Unit] =
+    """
+    updateDelay :: Delay -> Int -> IO ()
+    -- goes off some microseconds from now instead, unless it has already gone
+    --  off or been cancelled
+    """
+    _replace_timer(delay.delayTimer, _start(delay.delayVar, microseconds))
+
+
+def cancelDelay(delay: Delay) -> IO[Unit] =
+    """
+    cancelDelay :: Delay -> IO ()
+    -- never goes off, unless it already has
+    """
+    _replace_timer(delay.delayTimer, _NO_TIMER)
+
+
+def _replace_timer(timer: MVar[Maybe[_Timer]], start: IO[Maybe[_Timer]]) -> IO[Unit] =
+    """Has another timer instead of one, if that's still waiting, and then ends its thread."""
+    mask_(takeMVar(timer).__bind__(old => _instead(timer, start, old))) `bind` (
+        stopped => stopped
+    )
+
+
+case def _instead:
+    type(
+        timer: MVar[Maybe[_Timer]],
+        start: IO[Maybe[_Timer]],
+        old: Maybe[_Timer],
+    ) -> IO[IO[Unit]]
+    case(
+        timer,
+        start,
+        Just(_Timer(thread, right)),
+    ) = tryTakeMVar(right).__bind__(mine => (
+        start.__bind__(putMVar$(timer)).__fmap__(_ => killThread(thread))
+        if mine `isinstance` Just
+        else putMVar(timer, nothing).__fmap__(IO.__pure__)
+    ))
+    case(timer, _, Nothing()) = putMVar(timer, nothing).__fmap__(IO.__pure__)
+
+
+def waitDelay(delay: Delay) -> STM[Unit] =
+    """
+    waitDelay :: Delay -> STM ()
+    -- retries until it goes off
+    """
+    tryWaitDelay(delay).__bind__(check)
+
+
+def tryWaitDelay(delay: Delay) -> STM[bool] =
+    """
+    tryWaitDelay :: Delay -> STM Bool
+    -- whether it has gone off
+    """
+    readTVar(delay.delayVar)
+
+
+def tryWaitDelayIO(delay: Delay) -> IO[bool] =
+    """
+    tryWaitDelayIO :: Delay -> IO Bool
+    """
+    readTVarIO(delay.delayVar)
+
+
+__all__ = [
+    "Delay",
+    "newDelay",
+    "updateDelay",
+    "cancelDelay",
+    "waitDelay",
+    "tryWaitDelay",
+    "tryWaitDelayIO",
+]

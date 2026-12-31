@@ -1,0 +1,477 @@
+"""
+System.IO.Streams.ByteString (the io-streams package): streams of bytes, in
+pieces of any sizes.
+"""
+
+import time as _time
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, error, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import unless, when
+from prelude.Data.ByteString.Char8 import break_, span
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef, writeIORef
+from prelude.System.IO.Streams.Combinators import \filter, intersperse, outputFoldM
+from prelude.System.IO.Streams.Internal import (
+    InputStream, OutputStream, _reading, makeInputStream, makeOutputStream, unRead, write
+)
+from prelude.System.IO.Streams.List import fromList, writeList
+
+
+# Exceptions:
+
+
+class TooManyBytesReadException(Exception):
+    """data TooManyBytesReadException"""
+
+    def __str__(self) -> str = "Too many bytes read"
+
+
+class TooFewBytesWrittenException(Exception):
+    """data TooFewBytesWrittenException"""
+
+    def __str__(self) -> str = "Too few bytes written"
+
+
+class TooManyBytesWrittenException(Exception):
+    """data TooManyBytesWrittenException"""
+
+    def __str__(self) -> str = "Too many bytes written"
+
+
+class ReadTooShortException(Exception):
+    """data ReadTooShortException -- with how many bytes there should have been"""
+
+    def __str__(self) -> str = f"Short read, expected {self.args[0]} bytes"
+
+
+class RateTooSlowException(Exception):
+    """data RateTooSlowException"""
+
+    def __str__(self) -> str = "Input rate too slow"
+
+
+# From and to bytes:
+
+
+def fromByteString(bs: bytes) -> IO[InputStream[bytes]] =
+    """
+    fromByteString :: ByteString -> IO (InputStream ByteString)
+    """
+    fromList([bs])
+
+
+_chunk_size = 32752
+
+
+def fromLazyByteString(bs: bytes) -> IO[InputStream[bytes]] =
+    """
+    fromLazyByteString :: ByteString -> IO (InputStream ByteString)
+    -- in pieces
+    """
+    fromList(_pieces(bs))
+
+
+def writeLazyByteString(bs: bytes, stream: OutputStream[bytes]) -> IO[Unit] =
+    """
+    writeLazyByteString :: ByteString -> OutputStream ByteString -> IO ()
+    -- in pieces
+    """
+    writeList(_pieces(bs), stream)
+
+
+def _pieces(bs: bytes) -> bytes$[] =
+    range(0, len(bs), _chunk_size) |> map$(i => bs[i : i + _chunk_size])
+
+
+# Counting:
+
+
+def countInput(stream: InputStream[bytes]) -> IO[(InputStream[bytes]; IO[int])] =
+    """
+    countInput :: InputStream ByteString -> IO (InputStream ByteString, IO Int64)
+    -- an action that says how many bytes have been read
+    """
+    newIORef(0).__fmap__(ref => (
+        InputStream(
+            _reading(
+                stream,
+                IO(() => nothing),
+                bs => modifyIORef(ref, (. + len(bs))) `bind` (_ => pure(Just(bs))),
+            ),
+            _put_back$(ref, -1, stream),
+        ),
+        readIORef(ref),
+    ))
+
+
+def _put_back(
+    ref: IORef[int],
+    sign: int,
+    stream: InputStream[bytes],
+    bs: bytes,
+) -> IO[Unit] =
+    """Puts bytes back into the stream below, and counts them."""
+    unRead(bs, stream).__bind__(_ => modifyIORef(ref, (. + sign * len(bs))))
+
+
+def countOutput(stream: OutputStream[bytes]) -> IO[(OutputStream[bytes]; IO[int])] =
+    """
+    countOutput :: OutputStream ByteString -> IO (OutputStream ByteString, IO Int64)
+    -- an action that says how many bytes have been written since the last time
+    """
+    outputFoldM(((n, bs) => IO(() => n + len(bs))), 0, stream)
+
+
+# Reading only so much:
+
+
+def takeBytes(n: int, stream: InputStream[bytes]) -> IO[InputStream[bytes]] =
+    """
+    takeBytes :: Int64 -> InputStream ByteString -> IO (InputStream ByteString)
+    """
+    _taking(n, IO(() => nothing), stream)
+
+
+def takeExactly(n: int, stream: InputStream[bytes]) -> IO[InputStream[bytes]] =
+    """
+    takeExactly :: Int64 -> InputStream ByteString -> IO (InputStream ByteString)
+    -- like takeBytes, but throws a ReadTooShortException if there aren't that many
+    """
+    _taking(n, throwIO(ReadTooShortException(n)), stream)
+
+
+def _taking(
+    n: int,
+    at_end: IO[Maybe[bytes]],
+    stream: InputStream[bytes],
+) -> IO[InputStream[bytes]] =
+    newIORef(n).__fmap__(ref => InputStream(
+        readIORef(ref).__bind__(k => IO(() => nothing) if k <= 0 else _reading(
+            stream, at_end, _some_of$(ref, stream, k)
+        )),
+        _put_back$(ref, 1, stream),
+    ))
+
+
+def _some_of(
+    ref: IORef[int],
+    stream: InputStream[bytes],
+    k: int,
+    bs: bytes,
+) -> IO[Maybe[bytes]] =
+    """The first k of some bytes, putting back the rest."""
+    unless(len(bs) <= k, unRead(bs[k:], stream)).__bind__(
+        _ => writeIORef(ref, max(0, k - len(bs)))
+    ).__bind__(_ => pure(Just(bs[:k])))
+
+
+def throwIfProducesMoreThan(
+    n: int,
+    stream: InputStream[bytes],
+) -> IO[InputStream[bytes]] =
+    """
+    throwIfProducesMoreThan :: Int64 -> InputStream ByteString -> IO (InputStream ByteString)
+    -- throws a TooManyBytesReadException when more than n bytes are read
+    """
+    newIORef(n).__fmap__(ref => InputStream(
+        _reading(
+            stream,
+            IO(() => nothing),
+            bs => readIORef(ref).__bind__(k => (
+                throwIO(TooManyBytesReadException())
+                if bs and k <= 0
+                else _some_of(ref, stream, k, bs)
+            )),
+        ),
+        _put_back$(ref, 1, stream),
+    ))
+
+
+def readExactly(n: int, stream: InputStream[bytes]) -> IO[bytes]:
+    """
+    readExactly :: Int -> InputStream ByteString -> IO ByteString
+    -- throws a ReadTooShortException if there aren't that many
+    """
+
+    def go(k: int, pieces: T.Tuple[bytes, ...]) -> IO[bytes] =
+        IO(() => b"".join(pieces)) if k <= 0 else _reading(
+            stream,
+            throwIO(ReadTooShortException(n)),
+            bs => go(k - len(bs), (*pieces, bs)) if len(bs) <= k else (
+                unRead(bs[k:], stream).__bind__(_ => pure(b"".join((*pieces, bs[:k]))))
+            ),
+        )
+
+    return go(n, ())
+
+
+def takeBytesWhile(pred: str -> bool, stream: InputStream[bytes]) -> IO[Maybe[bytes]]:
+    """
+    takeBytesWhile :: (Char -> Bool) -> InputStream ByteString -> IO (Maybe ByteString)
+    -- nothing only if the stream has ended
+    """
+
+    def go(done: T.Tuple[bytes, ...]) -> IO[Maybe[bytes]] = _reading(
+        stream,
+        IO(() => Just(b"".join(done)) if done else nothing),
+        bs => more(done, *span(pred, bs)),
+    )
+
+    def more(done: T.Tuple[bytes, ...], good: bytes, rest: bytes) -> IO[Maybe[bytes]] =
+        go((*done, good)) if not rest else (
+            unRead(rest, stream).__bind__(_ => pure(Just(b"".join((*done, good)))))
+        )
+
+    return go(())
+
+
+# Splitting:
+
+
+def splitOn(pred: str -> bool, stream: InputStream[bytes]) -> IO[InputStream[bytes]]:
+    """
+    splitOn :: (Char -> Bool) -> InputStream ByteString -> IO (InputStream ByteString)
+    -- what's between the characters that pred is true of
+    """
+
+    def go(done: T.Tuple[bytes, ...]) -> IO[Maybe[bytes]] = _reading(
+        stream,
+        IO(() => Just(b"".join(done)) if any(done) else nothing),
+        bs => more(done, *break_(pred, bs)),
+    )
+
+    def more(done: T.Tuple[bytes, ...], piece: bytes, rest: bytes) -> IO[Maybe[bytes]] =
+        go((*done, piece)) if not rest else (
+            when(len(rest) > 1, unRead(rest[1:], stream)).__bind__(
+                _ => pure(Just(b"".join((*done, piece))))
+            )
+        )
+
+    return makeInputStream(go(()))
+
+
+def lines(stream: InputStream[bytes]) -> IO[InputStream[bytes]] =
+    """
+    lines :: InputStream ByteString -> IO (InputStream ByteString)
+    """
+    splitOn((.=="\n"), stream)
+
+
+def words(stream: InputStream[bytes]) -> IO[InputStream[bytes]] =
+    """
+    words :: InputStream ByteString -> IO (InputStream ByteString)
+    -- (Only ASCII's spaces count. Haskell also splits at the byte 160, which
+    --  is a part of letters such as "à" in UTF-8.)
+    """
+    splitOn((. in " \t\n\r\f\v"), stream).__bind__(filter$(bool))
+
+
+def unlines(stream: OutputStream[bytes]) -> IO[OutputStream[bytes]] =
+    """
+    unlines :: OutputStream ByteString -> IO (OutputStream ByteString)
+    """
+    makeOutputStream(x => write(x, stream).__bind__(
+        _ => when(x != nothing, write(Just(b"\n"), stream))
+    ))
+
+
+def unwords(stream: OutputStream[bytes]) -> IO[OutputStream[bytes]] =
+    """
+    unwords :: OutputStream ByteString -> IO (OutputStream ByteString)
+    """
+    intersperse(b" ", stream)
+
+
+# Writing only so much:
+
+
+def _limited(
+    n: int,
+    at_end: int -> IO[Unit],
+    too_many: (int, bytes) -> IO[Unit],
+    stream: OutputStream[bytes],
+) -> IO[OutputStream[bytes]]:
+    """A stream that can be written n bytes to, and what to do about more, and at the end."""
+
+    case def go:
+        type(ref: IORef[int], k: int, x: Maybe[bytes]) -> IO[Unit]
+        case(_, k, Nothing()) = at_end(k).__bind__(_ => write(nothing, stream))
+        case(ref, k, Just(bs) as x) = (
+            writeIORef(ref, max(0, k - len(bs))).__bind__(
+                _ => too_many(k, bs) if len(bs) > k else write(x, stream)
+            )
+        )
+
+    return newIORef(n).__bind__(ref => makeOutputStream(
+        x => readIORef(ref).__bind__(k => go(ref, k, x))
+    ))
+
+
+def giveBytes(n: int, stream: OutputStream[bytes]) -> IO[OutputStream[bytes]] =
+    """
+    giveBytes :: Int64 -> OutputStream ByteString -> IO (OutputStream ByteString)
+    -- writes the first n bytes, and ignores the rest
+    """
+    _limited(
+        n,
+        _ => IO(() => ()),
+        ((k, bs) => when(k > 0, write(Just(bs[:k]), stream))),
+        stream,
+    )
+
+
+def giveExactly(n: int, stream: OutputStream[bytes]) -> IO[OutputStream[bytes]] =
+    """
+    giveExactly :: Int64 -> OutputStream ByteString -> IO (OutputStream ByteString)
+    -- throws a TooFewBytesWrittenException or a TooManyBytesWrittenException
+    --  unless n bytes are written
+    """
+    _limited(
+        n,
+        k => throwIO(TooFewBytesWrittenException()) if k > 0 else IO(() => ()),
+        ((_, _bs) => throwIO(TooManyBytesWrittenException())),
+        stream,
+    )
+
+
+def throwIfConsumesMoreThan(
+    n: int,
+    stream: OutputStream[bytes],
+) -> IO[OutputStream[bytes]] =
+    """
+    throwIfConsumesMoreThan :: Int64 -> OutputStream ByteString -> IO (OutputStream ByteString)
+    -- throws a TooManyBytesWrittenException if more than n bytes are written
+    """
+    _limited(
+        n,
+        _ => IO(() => ()),
+        ((_, _bs) => throwIO(TooManyBytesWrittenException())),
+        stream,
+    )
+
+
+# Timing:
+
+
+def throwIfTooSlow(
+    bump: IO[Unit],
+    minRate: float,
+    minSeconds: float,
+    stream: InputStream[bytes],
+) -> IO[InputStream[bytes]]:
+    """
+    throwIfTooSlow
+        :: IO () -> Double -> Int -> InputStream ByteString -> IO (InputStream ByteString)
+    -- throws a RateTooSlowException if fewer than minRate bytes a second have
+    --  been read, minSeconds or more after the start. Runs bump each time that
+    --  there's something, such as to put off a timeout.
+    """
+
+    def checked(
+        start: float,
+        total_ref: IORef[int],
+        bs: bytes,
+        before: int,
+    ) -> IO[Maybe[bytes]]:
+        elapsed, total = _time.monotonic() - start, before + len(bs)
+        too_slow = elapsed > minSeconds + 1 and total / (elapsed - minSeconds) < minRate
+        return throwIO(RateTooSlowException()) if too_slow else (
+            bump.__bind__(_ => writeIORef(total_ref, total)).__bind__(
+                _ => pure(Just(bs))
+            )
+        )
+
+    return bump.__bind__(_ => IO(_time.monotonic)).__bind__(start => newIORef(0).__fmap__(
+        total_ref => InputStream(
+            _reading(
+                stream,
+                IO(() => nothing),
+                bs => readIORef(total_ref).__bind__(before => IO(() => ()).__bind__(
+                    _ => checked(start, total_ref, bs, before)
+                )),
+            ),
+            _put_back$(total_ref, -1, stream),
+        )
+    ))
+
+
+# Searching:
+
+
+union MatchInfo:
+    """
+    data MatchInfo = Match ByteString | NoMatch ByteString
+    """
+    data Match(found: bytes)
+    data NoMatch(between: bytes)
+
+
+def search(needle: bytes, stream: InputStream[bytes]) -> IO[InputStream[MatchInfo]]:
+    """
+    search :: ByteString -> InputStream ByteString -> IO (InputStream MatchInfo)
+    -- where needle is, and what's in between, which can be in several pieces
+    """
+    if not needle:
+        error("System.IO.Streams.ByteString.search: nothing to look for")
+    keep = len(needle) - 1
+
+    def found(ref: T.Any, seen: bytes) -> IO[Maybe[MatchInfo]] =
+        """Reads on after some bytes, which don't have needle in them."""
+        _reading(
+            stream,
+            IO(() => Just(NoMatch(seen)) if seen else nothing).__bind__(
+                x => writeIORef(ref, b"") `bind` (_ => pure(x))
+            ),
+            bs => looked(ref, seen + bs),
+        )
+
+    def looked(ref: T.Any, seen: bytes) -> IO[Maybe[MatchInfo]]:
+        i = seen.find(needle)
+        if i == 0:
+            return giving(ref, Match(needle), seen[len(needle) :])
+        end = i if i > 0 else len(seen) - keep
+        return (
+            giving(ref, NoMatch(seen[:end]), seen[end:]) if end > 0 else found(ref, seen)
+        )
+
+    def giving(ref: T.Any, x: MatchInfo, rest: bytes) -> IO[Maybe[MatchInfo]] =
+        writeIORef(ref, rest).__bind__(_ => pure(Just(x)))
+
+    return newIORef(b"").__bind__(
+        ref => makeInputStream(readIORef(ref).__bind__(looked$(ref)))
+    )
+
+
+__all__ = [
+    "countInput",
+    "countOutput",
+    "fromByteString",
+    "fromLazyByteString",
+    "readExactly",
+    "takeBytesWhile",
+    "writeLazyByteString",
+    "splitOn",
+    "lines",
+    "unlines",
+    "words",
+    "unwords",
+    "giveBytes",
+    "giveExactly",
+    "takeBytes",
+    "takeExactly",
+    "throwIfConsumesMoreThan",
+    "throwIfProducesMoreThan",
+    "throwIfTooSlow",
+    "MatchInfo",
+    "Match",
+    "NoMatch",
+    "search",
+    "RateTooSlowException",
+    "ReadTooShortException",
+    "TooManyBytesReadException",
+    "TooManyBytesWrittenException",
+    "TooFewBytesWrittenException",
+]

@@ -1,0 +1,131 @@
+"""
+System.IO.Streams.Concurrent (the io-streams package): streams between threads.
+"""
+
+import typing as T
+
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.Chan import Chan, newChan, readChan, writeChan
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Exception import mask, throwIO, try_
+from prelude.Control.Monad import when
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef
+from prelude.System.IO.Streams.Internal import (
+    InputStream, OutputStream, makeInputStream, makeOutputStream, nullInput, read
+)
+
+
+def inputToChan[A](stream: InputStream[A], chan: Chan[Maybe[A]]) -> IO[Unit] =
+    """
+    inputToChan :: InputStream a -> Chan (Maybe a) -> IO ()
+    -- writes all of a stream to a channel, and its end
+    """
+    read(stream).__bind__(x => writeChan(chan, x).__bind__(
+        _ => when(x != nothing, inputToChan(stream, chan))
+    ))
+
+
+def chanToInput[A](chan: Chan[Maybe[A]]) -> IO[InputStream[A]] =
+    """
+    chanToInput :: Chan (Maybe a) -> IO (InputStream a)
+    """
+    makeInputStream(readChan(chan))
+
+
+def chanToOutput[A](chan: Chan[Maybe[A]]) -> IO[OutputStream[A]] =
+    """
+    chanToOutput :: Chan (Maybe a) -> IO (OutputStream a)
+    """
+    makeOutputStream(writeChan$(chan))
+
+
+def makeChanPipe() -> IO[(InputStream[T.Any]; OutputStream[T.Any])] =
+    """
+    makeChanPipe :: IO (InputStream a, OutputStream a)
+    -- what's written to one can be read from the other
+    """
+    newChan.__bind__(chan => chanToInput(chan).__bind__(
+        source => chanToOutput(chan).__fmap__(sink => (source, sink))
+    ))
+
+
+def concurrentMerge[A](streams: InputStream[A]$[]) -> IO[InputStream[A]] =
+    """
+    concurrentMerge :: [InputStream a] -> IO (InputStream a)
+    -- reads streams in a thread for each, and gives whatever comes first. An
+    --  exception from one of them is thrown to what reads the result, after
+    --  which there are only the others. (Haskell's goes on reading the one
+    --  that failed, for as long as it does.)
+    """
+    _merged(tuple(streams))
+
+
+case def _merged:
+    type(streams: T.Tuple[InputStream[T.Any], ...]) -> IO[InputStream[T.Any]]
+    case(()) = nullInput()
+    case(streams) = newEmptyMVar.__bind__(results => newIORef(len(streams)).__bind__(
+        left => mask(restore => (
+            mapM_((stream => forkIO(_produce(restore, results, stream))), streams)
+        )).__bind__(_ => makeInputStream(_next_of(results, left)))
+    ))
+
+
+def _produce(
+    restore: T.Any,
+    results: MVar[T.Any],
+    stream: InputStream[T.Any],
+) -> IO[Unit] =
+    try_(restore(read(stream)), BaseException).__bind__(
+        x => putMVar(results, x).__bind__(_ => _go_on(restore, results, stream, x))
+    )
+
+
+case def _go_on:
+    type(
+        restore: T.Any,
+        results: MVar[T.Any],
+        stream: InputStream[T.Any],
+        x: Either[BaseException, Maybe[T.Any]],
+    ) -> IO[Unit]
+    case(restore, results, stream, Right(Just(_))) = _produce(restore, results, stream)
+    case(_, _, _, _) = IO(() => ())
+
+
+def _next_of(results: MVar[T.Any], left: IORef[int]) -> IO[Maybe[T.Any]] =
+    takeMVar(results).__bind__(_received$(results, left))
+
+
+case def _received:
+    type(
+        results: MVar[T.Any],
+        left: IORef[int],
+        x: Either[BaseException, Maybe[T.Any]],
+    ) -> IO[Maybe[T.Any]]
+    case(_, _, Right(Just(_) as x)) = IO(() => x)
+    case(results, left, x) = atomicModifyIORef(left, n => (n - 1, n - 1)).__bind__(
+        n => _after_one(results, left, x, n)
+    )
+
+
+case def _after_one:
+    type(
+        results: MVar[T.Any],
+        left: IORef[int],
+        x: Either[BaseException, Maybe[T.Any]],
+        n: int,
+    ) -> IO[Maybe[T.Any]]
+    case(_, _, Left(err), _) = throwIO(err)
+    case(_, _, _, 0) = IO(() => nothing)
+    case(results, left, _, _) = _next_of(results, left)
+
+
+__all__ = [
+    "inputToChan",
+    "chanToInput",
+    "chanToOutput",
+    "concurrentMerge",
+    "makeChanPipe",
+]

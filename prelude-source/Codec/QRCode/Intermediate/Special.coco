@@ -1,0 +1,25 @@
+"""
+Codec.QRCode.Intermediate.Special: segments of nothing, which most readers skip
+(the functions that make segments leave out empty ones).
+"""
+
+from prelude.Codec.QRCode.Internal import (
+    QRSegment, _ALPHANUMERIC, _BYTES, _KANJI, _NUMERIC, _segment,
+)
+
+#: emptyNumericSegment :: QRSegment
+emptyNumericSegment: QRSegment = _segment(_NUMERIC, 0, "")
+
+#: emptyAlphanumericSegment :: QRSegment
+emptyAlphanumericSegment: QRSegment = _segment(_ALPHANUMERIC, 0, "")
+
+#: emptyByteSegment :: QRSegment
+emptyByteSegment: QRSegment = _segment(_BYTES, 0, "")
+
+#: emptyKanjiSegment :: QRSegment
+emptyKanjiSegment: QRSegment = _segment(_KANJI, 0, "")
+
+__all__ = [
+    "emptyNumericSegment", "emptyAlphanumericSegment", "emptyByteSegment",
+    "emptyKanjiSegment",
+]

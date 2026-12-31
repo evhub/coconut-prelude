@@ -1,0 +1,146 @@
+"""
+System.IO.Streams.List (the io-streams package): streams from lists, and lists
+from streams.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, error, nothing
+from prelude.Data.IORef import (
+    atomicModifyIORef,
+    modifyIORef,
+    newIORef,
+    readIORef,
+    writeIORef,
+)
+from prelude.System.IO.Streams.Internal import (
+    InputStream,
+    OutputStream,
+    _reading,
+    connect,
+    makeInputStream,
+    makeOutputStream,
+    write,
+)
+
+
+def fromList[A](xs: A$[]) -> IO[InputStream[A]] =
+    """
+    fromList :: [c] -> IO (InputStream c)
+    -- (of anything that can be iterated over)
+    """
+    IO(() => iter(xs)).__bind__(it => makeInputStream(IO(() => _next(it))))
+
+
+def _next[A](it: T.Iterator[A]) -> Maybe[A] = (
+    Just(xs[0]) if (xs := tuple(it$[:1])) else nothing
+)
+
+
+def listOutputStream() -> IO[(OutputStream[T.Any]; IO[T.List[T.Any]])] =
+    """
+    listOutputStream :: IO (OutputStream c, IO [c])
+    -- a stream, and an action that gives what's been written to it since the
+    --  last time
+    """
+    newIORef(_empty).__bind__(ref => (
+        makeOutputStream(mapM_$(x => modifyIORef(ref, (xs => (x, xs))))).__fmap__(
+            stream => (stream, atomicModifyIORef(ref, xs => (None, _reversed(xs))))
+        )
+    ))
+
+
+# What's been written, last first: (x, rest), or None.
+type _Written = (T.Any; _Written)?
+
+_empty: _Written = None
+
+
+def _reversed(xs: _Written) -> T.List[T.Any] = list(unfold(ident, xs))[::-1]
+
+
+def toList[A](stream: InputStream[A]) -> IO[T.List[A]] =
+    """
+    toList :: InputStream a -> IO [a]
+    """
+    outputToList(connect$(stream))
+
+
+def outputToList(func: OutputStream[T.Any] -> IO[T.Any]) -> IO[T.List[T.Any]] =
+    """
+    outputToList :: (OutputStream a -> IO b) -> IO [a]
+    -- everything that func's action writes
+    """
+    listOutputStream().__bind__(
+        def ((stream, written)) => func(stream) `bind` (_ => written)
+    )
+
+
+def writeList[A](xs: A$[], stream: OutputStream[A]) -> IO[Unit] =
+    """
+    writeList :: [a] -> OutputStream a -> IO ()
+    -- (without ending the stream)
+    """
+    IO(() => ()).__bind__(_ => mapM_((x => write(Just(x), stream)), xs))
+
+
+def chunkList[A](n: int, stream: InputStream[A]) -> IO[InputStream[T.List[A]]] =
+    """
+    chunkList :: Int -> InputStream a -> IO (InputStream [a])
+    -- lists of n values, but for the last
+    """
+    (
+        error(f"chunkList: bad size: {n}")
+        if n <= 0
+        else chunkListWith((_, k) => k >= n, stream)
+    )
+
+
+def chunkListWith[A](
+    pred: (A, int) -> bool,
+    stream: InputStream[A],
+) -> IO[InputStream[T.List[A]]]:
+    """
+    chunkListWith :: (a -> Int -> Bool) -> InputStream a -> IO (InputStream [a])
+    -- lists that end once pred(their last value, their length) is true
+    """
+
+    def go(k: int, xs: T.Any) -> IO[Maybe[T.List[A]]] = _reading(
+        stream,
+        IO(() => Just(_reversed(xs)) if k else nothing),
+        x => IO(() => Just(_reversed((x, xs)))) if pred(x, k + 1) else go(
+            k + 1, (x, xs)
+        ),
+    )
+
+    return makeInputStream(go(0, None))
+
+
+def concatLists[A](stream: InputStream[A[]]) -> IO[InputStream[A]]:
+    """
+    concatLists :: InputStream [a] -> IO (InputStream a)
+    """
+
+    def go(ref: T.Any) -> IO[Maybe[A]] =
+        readIORef(ref).__bind__(it => IO(() => _next(it))).__bind__(x => pure(x) if x != nothing else _reading(
+            stream,
+            IO(() => nothing),
+            xs => writeIORef(ref, iter(xs)).__bind__(_ => go(ref)),
+        ))
+
+    return newIORef(iter(())).__bind__(ref => makeInputStream(go(ref)))
+
+
+__all__ = [
+    "fromList",
+    "toList",
+    "outputToList",
+    "writeList",
+    "chunkList",
+    "chunkListWith",
+    "concatLists",
+    "listOutputStream",
+]

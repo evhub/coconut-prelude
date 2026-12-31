@@ -1,0 +1,98 @@
+"""
+System.IO.Streams.Debug (the io-streams package): writing down what goes
+through a stream, somewhere else.
+"""
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, maybe
+from prelude.System.IO.Streams.Internal import (
+    InputStream,
+    OutputStream,
+    makeOutputStream,
+    read,
+    unRead,
+    write,
+)
+
+
+def debugInput[A](
+    toBS: A -> bytes,
+    name: bytes,
+    debugStream: OutputStream[bytes],
+    stream: InputStream[A],
+) -> IO[InputStream[A]] =
+    """
+    debugInput
+        :: (a -> ByteString) -> ByteString -> OutputStream ByteString -> InputStream a
+        -> IO (InputStream a)
+    """
+    IO(() => InputStream(
+        read(stream).__bind__(x => _got(toBS, name, debugStream, x).__fmap__(const(x))),
+        x => write(Just(name + b": pushback: " + toBS(x) + b"\n"), debugStream).__bind__(
+            _ => unRead(x, stream)
+        ),
+    ))
+
+
+def debugOutput[A](
+    toBS: A -> bytes,
+    name: bytes,
+    debugStream: OutputStream[bytes],
+    stream: OutputStream[A],
+) -> IO[OutputStream[A]] =
+    """
+    debugOutput
+        :: (a -> ByteString) -> ByteString -> OutputStream ByteString -> OutputStream a
+        -> IO (OutputStream a)
+    """
+    makeOutputStream(
+        x => _got(toBS, name, debugStream, x).__bind__(_ => write(x, stream))
+    )
+
+
+def _got[A](
+    toBS: A -> bytes,
+    name: bytes,
+    debugStream: OutputStream[bytes],
+    x: Maybe[A],
+) -> IO[Unit] =
+    write(Just(name + b": got " + what + b"\n"), debugStream) where:
+        what = maybe(b"EOF", (y => b"chunk: " + toBS(y)), x)
+
+
+def debugInputBS(
+    name: bytes,
+    debugStream: OutputStream[bytes],
+    stream: InputStream[bytes],
+) -> IO[InputStream[bytes]] =
+    """
+    debugInputBS
+        :: ByteString -> OutputStream ByteString -> InputStream ByteString
+        -> IO (InputStream ByteString)
+    """
+    debugInput(_condensed, name, debugStream, stream)
+
+
+def debugOutputBS(
+    name: bytes,
+    debugStream: OutputStream[bytes],
+    stream: OutputStream[bytes],
+) -> IO[OutputStream[bytes]] =
+    """
+    debugOutputBS
+        :: ByteString -> OutputStream ByteString -> OutputStream ByteString
+        -> IO (OutputStream ByteString)
+    """
+    debugOutput(_condensed, name, debugStream, stream)
+
+
+def _condensed(bs: bytes) -> bytes = (
+    b'"' + bs + b'"'
+    if len(bs) < 32
+    else b'"' + bs[:14] + b" ... " + bs[-14:] + b'" (' + str(
+        len(bs)
+    ).encode() + b" bytes)"
+)
+
+
+__all__ = ["debugInput", "debugOutput", "debugInputBS", "debugOutputBS"]

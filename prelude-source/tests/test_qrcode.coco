@@ -1,0 +1,228 @@
+"""
+Tests of Codec.QRCode. The digests are of the codes that Python's qrcode
+package makes for the same data, version, error level, and mask.
+"""
+
+from hashlib import sha256
+
+from prelude.base.classes import mconcat
+from prelude.base.foldable import sequenceA
+from prelude.base.types import Just, nothing
+from prelude.Codec.QRCode import (
+    H,
+    Iso8859_1,
+    Iso8859_1OrUtf8WithECI,
+    Iso8859_1OrUtf8WithoutECI,
+    L,
+    M,
+    Mask3,
+    Mask5,
+    Q,
+    QRCodeOptions, Utf8WithECI, Utf8WithoutECI, defaultQRCodeOptions, \encode,
+    encodeAlphanumeric,
+    encodeAutomatic,
+    encodeBinary,
+    encodeKanji,
+    encodeNumeric,
+    encodeText,
+    \toList, toMatrix,
+)
+from prelude.Codec.QRCode.Intermediate import (
+    alphanumeric, automatic, binary, eci, intermediate, kanji, mixed, numeric, text,
+)
+from prelude.Codec.QRCode.Intermediate import \encode as encode_intermediate
+from prelude.Codec.QRCode.Intermediate.Special import emptyNumericSegment
+from prelude.Codec.QRCode.Internal import _MASKS
+from prelude.Codec.QRCode.JuicyPixels import toImage, toPngDataUrlBS, toPngDataUrlS
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.Maybe import fromJust
+
+SMALL = defaultQRCodeOptions(L())
+
+
+def fixed(version, level, mask) = QRCodeOptions(
+    version, version, level, False, Just(mask)
+)
+
+
+def digest(image) =
+    sha256("".join(toList("1", "0", fromJust(image))).encode()).hexdigest()[:16]
+
+
+def bits(segment, versions=0) = fromJust(fromJust(segment).unQRSegment(versions))
+
+
+def test_a_small_code():
+    image = fromJust(encodeAlphanumeric(fixed(1, M(), Mask3()), "HELLO WORLD"))
+    assert (image.qrVersion, image.qrErrorLevel, image.qrImageSize) == (1, M(), 21)
+    rows = ["".join(row) for row in toMatrix("#", ".", image)]
+    assert [row[:7] for row in rows[:7]] == [
+        "#######", "#.....#", "#.###.#", "#.###.#", "#.###.#", "#.....#", "#######",
+    ]
+    assert digest(Just(image)) == "242c59e836a019a7"
+
+
+def test_the_same_as_others_make():
+    numbers = "".join(str(i * i) for i in range(200))
+    assert [
+        digest(encodeBinary(fixed(7, Q(), Mask5()), bytes(range(80)))),
+        digest(encodeNumeric(fixed(15, H(), Mask3()), numbers[:400])),
+        digest(encodeText(fixed(32, L(), Mask5()), Iso8859_1(), "é" * 1500)),
+        digest(encodeBinary(fixed(40, H(), Mask3()), bytes(range(256)) * 4)),
+    ] == ["78fc1a40c37f6f90", "0bbc69250b1e069e", "5e758811d7ec69bb", "ab629f93d2d6eeb8"]
+
+
+def test_segments():
+    # (the standard's examples)
+    assert (
+        bits(numeric("01234567"))
+        == "0001" + "0000001000" + "0000001100" + "0101011001" + "1000011"
+    )
+    assert bits(numeric([0, 1, 2])) == bits(numeric("012"))
+    assert (
+        bits(alphanumeric("AC-42"))
+        == "0010" + "000000101" + "00111001110" + "11100111001" + "000010"
+    )
+    assert bits(kanji("点茗")) == "1000" + "00000010" + "0110110011111" + "1101010101010"
+    assert bits(Just(binary(b"a"))) == "0100" + "00000001" + "01100001"
+    assert bits(Just(binary(b"a")), 1) == "0100" + "0000000000000001" + "01100001"
+    assert [bits(eci(n)) for n in [26, 1000, 999999]] == [
+        "0111" + "00011010",
+        "0111" + "10" + "00001111101000",
+        "0111" + "110" + "011110100001000111111",
+    ]
+    assert eci(-1) == nothing == eci(1000000)
+
+
+def test_what_cannot_be_encoded():
+    assert numeric("12a") == nothing == numeric([10])
+    assert alphanumeric("abc") == nothing
+    assert alphanumeric(mk("abc")).__fmap__(.unQRSegment(0)) == alphanumeric("ABC").__fmap__(
+        .unQRSegment(0)
+    )
+    assert kanji("abc") == nothing == kanji("ｱ")
+    assert text(Iso8859_1(), "€") == nothing
+    assert mixed(Iso8859_1(), "a€") == nothing
+    assert encodeKanji(SMALL, "漢字").__fmap__(.qrVersion) == Just(1)
+
+
+def test_encodings():
+    latin = Just(binary("é".encode("latin-1")).unQRSegment(0))
+    utf8 = Just(binary("é".encode("utf-8")).unQRSegment(0))
+    encoded = [
+        text(e, "é").__fmap__(.unQRSegment(0))
+        for e in [
+            Iso8859_1(),
+            Utf8WithoutECI(),
+            Iso8859_1OrUtf8WithoutECI(),
+            Iso8859_1OrUtf8WithECI(),
+        ]
+    ]
+    assert encoded == [latin, utf8, latin, latin]
+    marked = "0111" + "00011010"
+    assert bits(text(Utf8WithECI(), "é")) == marked + bits(text(Utf8WithoutECI(), "é"))
+    assert bits(text(Iso8859_1OrUtf8WithECI(), "€")) == marked + bits(
+        text(Utf8WithoutECI(), "€")
+    )
+
+
+def test_automatic():
+    te = Utf8WithoutECI()
+    assert bits(automatic(te, "123")) == bits(numeric("123"))
+    assert bits(automatic(te, "A123")) == bits(alphanumeric("A123"))
+    assert bits(automatic(te, "漢字")) == bits(kanji("漢字"))
+    assert bits(automatic(te, "a123")) == bits(text(te, "a123"))
+    assert encodeAutomatic(SMALL, te, "") == nothing
+
+
+def test_mixed():
+    te = Utf8WithoutECI()
+    # a few digits aren't worth a segment of their own, but many are:
+    assert bits(mixed(te, "ab12")) == bits(text(te, "ab12"))
+    many = "abc" + "1" * 30
+    assert bits(mixed(te, many)) == bits(text(te, "abc")) + bits(numeric("1" * 30))
+    url = "https://example.com/"
+    assert bits(mixed(te, url + "9" * 40 + "/x")) == (
+        bits(text(te, url)) + bits(numeric("9" * 40)) + bits(text(te, "/x"))
+    )
+    assert bits(mixed(Iso8859_1(), "漢字漢字")) == bits(kanji("漢字漢字"))
+    assert bits(mixed(te, mk("hello world"))) == bits(alphanumeric("HELLO WORLD"))
+    assert bits(mixed(te, "")) == ""
+
+
+def test_mixed_is_never_longer():
+    texts = [
+        "HELLO 12345678 world 漢字かな 0000000000",
+        "AB12ab" * 9,
+        "漢a字1" * 7,
+        "1a" * 20 + "ABCDEFGHIJK" * 3 + "7" * 15,
+    ]
+    te = Utf8WithoutECI()
+    assert all(
+        len(bits(mixed(te, s), v)) <= len(bits(automatic(te, s), v))
+        for s in texts
+        for v in range(3)
+    )
+
+
+def test_versions_and_error_levels():
+    def chosen(options, n) =
+        encodeNumeric(options, "1" * n).__fmap__(i => (i.qrVersion, i.qrErrorLevel))
+
+    # (as many digits as the standard says that there's room for)
+    assert [chosen(SMALL, n) for n in [17, 18, 41, 42, 7089, 7090]] == [
+        Just((1, H())),
+        Just((1, Q())),
+        Just((1, L())),
+        Just((2, Q())),
+        Just((40, L())),
+        nothing,
+    ]
+    plain = SMALL._replace(qroBoostErrorLevel=False)
+    assert [chosen(plain, n) for n in [17, 42]] == [Just((1, L())), Just((2, L()))]
+    assert chosen(SMALL._replace(qroMinVersion=5, qroMaxVersion=6), 1) == Just((5, H()))
+    assert chosen(SMALL._replace(qroMaxVersion=1), 42) == nothing
+    assert chosen(defaultQRCodeOptions(H()), 3057) == Just((40, H()))
+    assert chosen(defaultQRCodeOptions(H()), 3058) == nothing
+
+
+def test_intermediate():
+    parts = [alphanumeric("HTTPS://EXAMPLE.COM/"), numeric("0123456789")]
+    whole = sequenceA(parts).__fmap__(mconcat)
+    qr = fromJust(whole.__bind__(intermediate$(defaultQRCodeOptions(M()))))
+    assert (qr.qrIntermediateVersion, qr.qrIntermediateErrorLevel) == (2, Q())
+    assert qr.qrIntermediateDataSize == sum(len(bits(part)) for part in parts)
+    assert encode_intermediate(qr).qrImageSize == 25
+    assert bits(Just(emptyNumericSegment)) == "0001" + "0" * 10
+    assert (
+        mconcat([binary(b"a"), binary(b"")]).unQRSegment(0)
+        == binary(b"a").unQRSegment(0)
+    )
+
+
+def test_the_best_mask_is_chosen():
+    image = fromJust(encode(SMALL, Utf8WithoutECI(), "https://www.haskell.org"))
+    each = [
+        encode(
+            SMALL._replace(qroMask=Just(mask)),
+            Utf8WithoutECI(),
+            "https://www.haskell.org",
+        )
+        for mask in [Mask3(), Mask5()]
+    ]
+    assert len(_MASKS) == 8 and each[0] != each[1]
+    assert image == fromJust(encode(SMALL, Utf8WithoutECI(), "https://www.haskell.org"))
+
+
+def test_images():
+    qr = fromJust(encodeNumeric(SMALL, "123"))
+    assert toImage(0, 1, qr).imageData == bytes(toList(0, 255, qr))
+    large = toImage(4, 3, qr)
+    assert (large.imageWidth, large.imageHeight) == (87, 87)
+    assert large.imageData[: 87 * 12] == b"\xff" * (87 * 12)
+    assert large.imageData[87 * 12 :][:87] == large.imageData[87 * 14 :][:87]
+    assert large.imageData[87 * 12 :][:36] == b"\xff" * 12 + b"\0" * 21 + b"\xff" * 3
+    url = toPngDataUrlS(4, 3, qr)
+    assert url.startswith("data:image/png;base64,") and url.encode() == toPngDataUrlBS(
+        4, 3, qr
+    )

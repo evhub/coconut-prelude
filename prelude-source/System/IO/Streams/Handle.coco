@@ -1,0 +1,172 @@
+"""
+System.IO.Streams.Handle (the io-streams package): streams from handles, and
+handles from streams.
+"""
+
+import io as _io
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Data.ByteString import hGetSome, hPut
+from prelude.System.IO import hFlush
+import prelude.System.IO as _IO
+from prelude.System.IO.Streams.Internal import (
+    InputStream,
+    OutputStream,
+    lockingInputStream,
+    lockingOutputStream,
+    makeInputStream,
+    makeOutputStream,
+    read,
+    unRead,
+    write,
+)
+
+
+def handleToInputStream(handle: T.Any) -> IO[InputStream[bytes]] =
+    """
+    handleToInputStream :: Handle -> IO (InputStream ByteString)
+    -- (Close the handle yourself, or with atEndOfInput.)
+    """
+    makeInputStream(hGetSome(handle, 32752).__fmap__(bs => Just(bs) if bs else nothing))
+
+
+def handleToOutputStream(handle: T.Any) -> IO[OutputStream[bytes]] =
+    """
+    handleToOutputStream :: Handle -> IO (OutputStream ByteString)
+    -- writing b"", or the end, flushes the handle
+    """
+    makeOutputStream(_put$(handle))
+
+
+case def _put:
+    type(handle: T.Any, x: Maybe[bytes]) -> IO[Unit]
+    case(handle, Nothing() or Just(b"")) = hFlush(handle)
+    case(handle, Just(bs)) = hPut(handle, bs)
+
+
+def handleToStreams(handle: T.Any) -> IO[(InputStream[bytes]; OutputStream[bytes])] =
+    """
+    handleToStreams :: Handle -> IO (InputStream ByteString, OutputStream ByteString)
+    """
+    handleToInputStream(handle).__bind__(
+        source => handleToOutputStream(handle).__fmap__(sink => (source, sink))
+    )
+
+
+# Handles that are streams:
+
+
+class _Input(_io.RawIOBase):
+    """A file whose contents are an input stream's."""
+
+    def __init__(self, stream: InputStream[bytes]) -> None:
+        self.stream = stream  # NOQA (initialization)
+
+    def readable(self) -> bool = True
+
+    def readinto(self, buffer: T.Any, /) -> int = _read_into(self.stream, buffer)
+
+
+case def _next_bytes:
+    """Bytes from a stream, of which none are its end."""
+    type(stream: InputStream[bytes], x: Maybe[bytes]) -> bytes
+    case(stream, Just(b"")) = _next_bytes(stream, unIO(read(stream)))
+    case(_, Just(bs)) = bs
+    case(_, Nothing()) = b""
+
+
+def _read_into(stream: InputStream[bytes], buffer: T.Any) -> int:
+    bs, size = _next_bytes(stream, Just(b"")), len(buffer)
+    if len(bs) > size:
+        unIO(unRead(bs[size:], stream))
+    n = min(size, len(bs))
+    buffer[:n] = bs[:n]  # NOQA (it's what readinto is for)
+    return n
+
+
+class _Output(_io.RawIOBase):
+    """A file that writes to an output stream, and ends it when it's closed."""
+
+    def __init__(self, stream: OutputStream[bytes]) -> None:
+        self.stream = stream  # NOQA (initialization)
+
+    def writable(self) -> bool = True
+
+    def \write(self, data: T.Any, /) -> int = _put_all(self.stream, bytes(data))
+
+    def flush(self) -> None:
+        if not self.closed:
+            unIO(write(Just(b""), self.stream))
+
+    def close(self) -> None:
+        if not self.closed:
+            super().close()
+            unIO(write(nothing, self.stream))
+
+
+def _put_all(stream: OutputStream[bytes], bs: bytes) -> int:
+    if bs:
+        unIO(write(Just(bs), stream))
+    return len(bs)
+
+
+def inputStreamToHandle(stream: InputStream[bytes]) -> IO[T.Any] =
+    """
+    inputStreamToHandle :: InputStream ByteString -> IO Handle
+    """
+    lockingInputStream(stream).__fmap__(_Input ..> _io.BufferedReader)
+
+
+def outputStreamToHandle(stream: OutputStream[bytes]) -> IO[T.Any] =
+    """
+    outputStreamToHandle :: OutputStream ByteString -> IO Handle
+    -- without a buffer. Closing it ends the stream.
+    """
+    lockingOutputStream(stream).__fmap__(_Output)
+
+
+def streamPairToHandle(
+    source: InputStream[bytes],
+    sink: OutputStream[bytes],
+) -> IO[T.Any] =
+    """
+    streamPairToHandle :: InputStream ByteString -> OutputStream ByteString -> IO Handle
+    -- both of them; flush it after writing
+    """
+    lockingInputStream(source).__bind__(ours => lockingOutputStream(sink).__fmap__(
+        theirs => _io.BufferedRWPair(_Input(ours), _Output(theirs))
+    ))
+
+
+# The standard streams:
+
+
+#: stdin :: InputStream ByteString
+stdin: InputStream[bytes] = unIO(
+    handleToInputStream(_IO.stdin).__bind__(lockingInputStream)
+)
+
+#: stdout :: OutputStream ByteString
+stdout: OutputStream[bytes] = unIO(
+    handleToOutputStream(_IO.stdout).__bind__(lockingOutputStream)
+)
+
+#: stderr :: OutputStream ByteString
+stderr: OutputStream[bytes] = unIO(
+    handleToOutputStream(_IO.stderr).__bind__(lockingOutputStream)
+)
+
+
+__all__ = [
+    "handleToInputStream",
+    "handleToOutputStream",
+    "handleToStreams",
+    "inputStreamToHandle",
+    "outputStreamToHandle",
+    "streamPairToHandle",
+    "stdin",
+    "stdout",
+    "stderr",
+]

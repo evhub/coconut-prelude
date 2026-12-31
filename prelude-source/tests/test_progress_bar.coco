@@ -1,0 +1,142 @@
+"""Tests of System.ProgressBar, mostly those of Haskell's terminal-progress-bar package."""
+
+import io
+
+import pytest
+
+from prelude import operator <>
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent.Async import mapConcurrently_
+from prelude.Data.Time.Calendar import fromGregorian
+from prelude.Data.Time.Clock import (
+    NominalDiffTime, UTCTime, addUTCTime, secondsToDiffTime, secondsToNominalDiffTime,
+)
+from prelude.System.ProgressBar import (
+    Clear,
+    ConstantWidth,
+    Progress,
+    Style,
+    Timing,
+    defStyle,
+    elapsedTime,
+    exact,
+    hNewProgressBar,
+    incProgress,
+    msg,
+    percentage,
+    remainingTime,
+    renderDuration,
+    renderProgressBar,
+    totalTime,
+    updateProgress,
+)
+
+START = UTCTime(fromGregorian(2000, 1, 1), secondsToDiffTime(0))
+
+
+def after(seconds) = Timing(START, addUTCTime(secondsToNominalDiffTime(seconds), START))
+
+
+@pytest.mark.parametrize("expected, prefix, postfix, width, done, todo", [
+    ("[]", "", "", 0, 0, 0),
+    ("pre []", "pre", "", 0, 0, 0),
+    ("[] post", "", msg("post"), 0, 0, 0),
+    ("pre [] post", "pre", "post", 0, 0, 0),
+    ("[....]", "", "", 6, 0, 1),
+    ("[=>..]", "", "", 6, 49, 100),
+    ("[==>.]", "", "", 6, 1, 2),
+    ("[===>]", "", "", 6, 99, 100),
+    ("[====]", "", "", 6, 1, 1),
+    ("[====]", "", "", 6, 2, 1),
+    ("  0% [....]", percentage, "", 11, 0, 1),
+    ("100% [====]", percentage, "", 11, 1, 1),
+    (" 50% [==>.]", percentage, "", 11, 1, 2),
+    ("200% [====]", percentage, "", 11, 2, 1),
+    ("0/0 [....]", exact, "", 10, 0, 0),
+    ("1/2 [==>.]", exact, "", 10, 1, 2),
+    ("2/1 [====]", exact, "", 10, 2, 1),
+    ("1/2 -  50% [===>...]", exact <> msg(" - ") <> percentage, "", 20, 1, 2),
+    ("1/2! [==>.]", exact <> "!", "", 11, 1, 2),
+])
+def test_rendering(expected, prefix, postfix, width, done, todo):
+    style = Style(
+        stylePrefix=prefix, stylePostfix=postfix, styleWidth=ConstantWidth(width)
+    )
+    assert renderProgressBar(style, Progress(done, todo), after(0)) == expected
+
+
+def shown(label, done, todo, seconds=0) = label.runLabel(
+    Progress(done, todo), after(seconds)
+)
+
+
+def test_labels():
+    assert shown(percentage, 10, 0) == "100%"
+    assert shown(exact, 10, 0) == "10/0"
+    assert shown(exact, 5, 100) == "  5/100"
+    assert [renderDuration(secondsToNominalDiffTime(n)) for n in [42, 342, 29142, 446399]] == [
+        "42", "05:42", "08:05:42", "123:59:59",
+    ]
+    assert shown(elapsedTime(renderDuration), 0, 1, 61) == "01:01"
+
+
+def test_estimates():
+    remaining = remainingTime(renderDuration, "Estimating")
+    cases = [
+        (0, 100, 0, "Estimating"),
+        (0, 100, 10, "Estimating"),
+        (50, 100, 0, "Estimating"),
+        (50, 100, 10, "10"), (0, 0, 0, "Estimating"), (0, 0, 10, "Estimating"),
+        (50, 0, 0, "Estimating"), (50, 0, 10, "00"), (25, 100, 10, "30"),
+    ]
+    assert [shown(remaining, *case[:3]) for case in cases] == [case[3] for case in cases]
+    assert shown(totalTime(renderDuration, "?"), 25, 100, 10) == "40"
+    assert shown(totalTime(renderDuration, "?"), 25, 100) == "?"
+
+
+def test_colors():
+    style = Style(
+        stylePostfix="",
+        styleWidth=ConstantWidth(6),
+        styleEscapeDone=progress => f"<{progress.progressCustom}>",
+        styleEscapeClose=_ => "</>",
+    )
+    assert (
+        renderProgressBar(style, Progress(1, 2, "green"), after(0)) == "[<green>==>.</>]"
+    )
+
+
+def test_drawing():
+    out = io.StringIO()
+
+    @do
+    async def drawn() -> IO[Unit]:
+        bar = await hNewProgressBar(
+            out, Style(stylePostfix=exact), 0.001, Progress(0, 3)
+        )
+        await incProgress(bar, 1)  # (too soon to be drawn)
+        await incProgress(bar, 1)
+        return updateProgress(bar, ._replace(progressDone=3))
+
+    unIO(drawn())
+    first, last = out.getvalue().split("\r")
+    # (it isn't a terminal, so the bar is 50 wide)
+    assert first == "[" + "." * 44 + "] 0/3"
+    assert last == "[" + "=" * 44 + "] 3/3\n"
+
+
+def test_clearing_and_threads():
+    out = io.StringIO()
+
+    @do
+    async def drawn() -> IO[Unit]:
+        bar = await hNewProgressBar(
+            out, defStyle._replace(styleOnComplete=Clear()), 1000000, Progress(0, 100)
+        )
+        return mapConcurrently_((_ => incProgress(bar, 10)), range(10))
+
+    unIO(drawn())
+    assert out.getvalue().endswith("100%\r\x1b[K")
+    assert NominalDiffTime(0) == 0

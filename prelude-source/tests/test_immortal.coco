@@ -1,0 +1,224 @@
+"""Tests of Control.Immortal and Control.Concurrent.STM.Delay, mostly those of their packages."""
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Right, Unit, nothing
+from prelude.Control.Concurrent import killThread, threadDelay
+from prelude.Control.Concurrent.STM import (
+    atomically, newTVarIO, orElse, readTVar, readTVarIO, writeTVar,
+)
+from prelude.Control.Concurrent.STM.Delay import (
+    cancelDelay, newDelay, tryWaitDelayIO, updateDelay, waitDelay,
+)
+from prelude.Control.Exception import ErrorCall, throwIO
+from prelude.Control.Monad import replicateM
+from prelude.Control.Monad.Reader import ReaderT, ask, runReaderT
+from prelude.Control.Monad.STM import STM, check
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.System.Timeout import timeout
+import prelude.Control.Immortal as Immortal
+
+SOON = 30_000
+#: long enough for anything to have happened, if nothing goes wrong
+LONG = 20_000_000
+
+
+def becomes(tvar, value) =
+    """Waits until a TVar has some value, for as long as it takes, up to a limit."""
+    timeout(LONG, atomically(readTVar(tvar).__bind__(x => check(x == value))))
+
+
+@do
+async def _kept_true(tvar) -> STM[Unit]:
+    value = await readTVar(tvar)
+    await check(not value)
+    return writeTVar(tvar, True)
+
+
+def keep_true(tvar) = atomically(_kept_true(tvar))
+
+
+def test_it_goes_on():
+    @do
+    async def program() -> IO:
+        tvar = await newTVarIO(False)
+        thread = await Immortal.create(_ => keep_true(tvar))
+        await killThread(Immortal.threadId(thread))
+
+        @do
+        async def again() -> IO:
+            await atomically(writeTVar(tvar, False))
+            return becomes(tvar, True)
+
+        times = await replicateM(10, again())
+        await Immortal.stop(thread)
+        await Immortal.wait(thread)
+        await atomically(writeTVar(tvar, False))
+        await threadDelay(SOON)
+        at_last = await readTVarIO(tvar)
+        return pure((times, at_last))
+
+    assert unIO(program()) == ([Just(())] * 10, False)
+
+
+def test_mortalize():
+    @do
+    async def program() -> IO:
+        tvar = await newTVarIO(True)
+        thread = await Immortal.createWithLabel("keeper", _ => keep_true(tvar))
+        await Immortal.mortalize(thread)
+        await Immortal.immortalize(thread)
+        await atomically(writeTVar(tvar, False))
+        first = await becomes(tvar, True)
+        await Immortal.mortalize(thread)
+        await atomically(writeTVar(tvar, False))
+        last = await becomes(tvar, True)
+        ended = await timeout(LONG, Immortal.wait(thread))
+        return pure((first, last, ended, Immortal.threadId(thread).thread.name))
+
+    assert unIO(program()) == (Just(()), Just(()), Just(()), "keeper")
+
+
+def test_stopping_itself():
+    @do
+    async def program() -> IO:
+        times = await newIORef(0)
+
+        @do
+        async def once(thread) -> IO:
+            await modifyIORef(times, (.+1))
+            await Immortal.stop(thread)
+            return modifyIORef(times, (.+100))
+
+        thread = await Immortal.create(once)
+        ended = await timeout(LONG, Immortal.wait(thread))
+        count_ = await readIORef(times)
+        return pure((ended, count_))
+
+    assert unIO(program()) == (Just(()), 1)
+
+
+def finish(mortal, unexpected, action):
+    """What a callback gets when a thread's action ends for the first time, if it's called."""
+
+    @do
+    async def program() -> IO:
+        ended = await newTVarIO(nothing)
+        done = await newTVarIO(False)
+
+        @do
+        async def noted(result) -> IO:
+            return atomically(readTVar(ended).__bind__(
+                old => writeTVar(
+                    ended, Just(result)
+                ) if old == nothing else STM.__pure__(())
+            ))
+
+        @do
+        async def work(thread) -> IO:
+            if mortal:
+                await Immortal.mortalize(thread)
+            await (
+                Immortal.onUnexpectedFinish(thread, noted, action) if unexpected
+                else Immortal.onFinish(noted, action)
+            )
+            await atomically(writeTVar(done, True))
+            return threadDelay(SOON)
+
+        thread = await Immortal.create(work)
+        await becomes(done, True)
+        await Immortal.stop(thread)
+        await Immortal.wait(thread)
+        return readTVarIO(ended)
+
+    return unIO(program())
+
+
+def test_callbacks():
+    done = threadDelay(10)
+    assert finish(False, False, done) == Just(Right(()))
+    assert finish(False, True, done) == Just(Right(()))
+    assert finish(True, True, done) == nothing
+    match finish(False, False, throwIO(ErrorCall("bah!"))):
+        case Just(Left(exc)):
+            assert exc `isinstance` ErrorCall and str(exc) == "bah!"
+        case _:
+            assert False
+
+
+def test_other_monads():
+    @do
+    async def work(_) -> ReaderT:
+        tvar = await ask
+        return liftIO(keep_true(tvar))
+
+    @do
+    async def program() -> IO:
+        tvar = await newTVarIO(False)
+        thread = await runReaderT(Immortal.create(work), tvar)
+        worked = await becomes(tvar, True)
+        await Immortal.stop(thread)
+        await Immortal.wait(thread)
+        return pure(worked)
+
+    assert unIO(program()) == Just(())
+
+
+# Delays:
+
+
+def test_a_delay():
+    @do
+    async def program() -> IO:
+        delay = await newDelay(SOON)
+        before = await tryWaitDelayIO(delay)
+        rung = await timeout(LONG, atomically(waitDelay(delay)))
+        await updateDelay(delay, LONG)  # (too late)
+        await cancelDelay(delay)
+        after = await tryWaitDelayIO(delay)
+        return pure((before, rung, after))
+
+    assert unIO(program()) == (False, Just(()), True)
+
+
+def test_delays_of_nothing():
+    @do
+    async def program() -> IO:
+        delays = [await newDelay(0), await newDelay(-2**63)]
+        return pure([await tryWaitDelayIO(delay) for delay in delays])
+
+    assert unIO(program()) == [True, True]
+
+
+def test_updating_and_cancelling():
+    @do
+    async def program() -> IO:
+        sooner = await newDelay(2**31 - 1)
+        await updateDelay(sooner, SOON)
+        rung = await timeout(LONG, atomically(waitDelay(sooner)))
+        later = await newDelay(SOON)
+        await updateDelay(later, LONG)
+        cancelled = await newDelay(SOON)
+        await cancelDelay(cancelled)
+        await updateDelay(cancelled, 0)
+        await threadDelay(3 * SOON)
+        others = [await tryWaitDelayIO(later), await tryWaitDelayIO(cancelled)]
+        await cancelDelay(later)
+        return pure((rung, others, sooner == sooner, sooner == later))
+
+    assert unIO(program()) == (Just(()), [False, False], True, False)
+
+
+def test_waiting_for_one_of_two():
+    @do
+    async def program() -> IO:
+        first, second = [await newDelay(SOON), await newDelay(LONG)]
+        which = await atomically(
+            waitDelay(second).__fmap__(const(2))
+            `orElse` waitDelay(first).__fmap__(const(1))
+        )
+        await cancelDelay(second)
+        return pure(which)
+
+    assert unIO(program()) == 1

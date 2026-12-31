@@ -1,0 +1,53 @@
+"""
+Algorithms.NaturalSort (the natural-sort package): sorts text as people do,
+with the numbers in it by their size.
+
+    sorted(["file10", "file9", "file1"], key=sortKey) == ["file1", "file9", "file10"]
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.types import Ordering
+from prelude.Data.Ord import comparing
+
+
+data SortKey(*chunks: (int; T.Any)):
+    """
+    data SortKey
+    -- text to compare: its numbers and what's between them, with numbers first
+    """
+
+
+#: digits (only ASCII ones), or what's between them
+_CHUNK = _re.compile("([0-9]+)|[^0-9]+")
+
+
+def sortKey(s: str) -> SortKey =
+    """
+    sortKey :: NaturalSort a => a -> SortKey
+    """
+    sortKeyCollated(ident, s)
+
+
+def sortKeyCollated(collate: str -> T.Any, s: str) -> SortKey =
+    """
+    sortKeyCollated :: NaturalSort a => (Text -> ByteString) -> a -> SortKey
+    -- with a function that gives what to compare for the text between numbers,
+    --  such as str.casefold or locale.strxfrm. (Compare only keys that were made
+    --  with the same one)
+    """
+    SortKey(*(
+        (0, int(chunk[1])) if chunk[1] else (1, collate(chunk[0]))
+        for chunk in _CHUNK.finditer(s)
+    ))
+
+
+def \compare(a: str, b: str) -> Ordering =
+    """
+    compare :: NaturalSort a => a -> a -> Ordering
+    """
+    comparing(sortKey, a, b)
+
+
+__all__ = ["SortKey", "sortKey", "sortKeyCollated", "compare"]

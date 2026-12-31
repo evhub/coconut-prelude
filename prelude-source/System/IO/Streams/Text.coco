@@ -1,0 +1,73 @@
+"""
+System.IO.Streams.Text (the io-streams package): streams of text from streams
+of bytes, whose characters can be split between two pieces.
+"""
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Text.Encoding import \decodeUtf8With as _decoded
+from prelude.Data.Text.Encoding.Error import OnDecodeError, strictDecode
+from prelude.System.IO.Streams.Combinators import contramap
+from prelude.System.IO.Streams.Internal import (
+    InputStream,
+    OutputStream,
+    _reading,
+    makeInputStream,
+    unRead,
+)
+
+
+def encodeUtf8(stream: OutputStream[bytes]) -> IO[OutputStream[str]] =
+    """
+    encodeUtf8 :: OutputStream ByteString -> IO (OutputStream Text)
+    """
+    contramap(.encode("utf-8"), stream)
+
+
+def decodeUtf8(stream: InputStream[bytes]) -> IO[InputStream[str]] =
+    """
+    decodeUtf8 :: InputStream ByteString -> IO (InputStream Text)
+    -- throws a UnicodeException for bytes that aren't UTF-8
+    """
+    decodeUtf8With(strictDecode, stream)
+
+
+def decodeUtf8With(
+    onError: OnDecodeError,
+    stream: InputStream[bytes],
+) -> IO[InputStream[str]]:
+    """
+    decodeUtf8With :: OnDecodeError -> InputStream ByteString -> IO (InputStream Text)
+    """
+
+    def go(before: bytes) -> IO[Maybe[str]] = _reading(
+        stream,
+        IO(() => Just(_decoded(onError, before)) if before else nothing),
+        bs => complete(before + bs),
+    )
+
+    def complete(bs: bytes) -> IO[Maybe[str]]:
+        end = len(bs) - _unfinished(bs)
+        if end == 0 and bs:
+            return go(bs)
+        text = IO(() => Just(_decoded(onError, bs[:end])))
+        return unRead(bs[end:], stream).__bind__(_ => text) if end < len(bs) else text
+
+    return makeInputStream(go(b""))
+
+
+def _unfinished(bs: bytes) -> int =
+    """How many bytes at the end begin a character that has more of them."""
+    next((
+        (i if _length(byte) > i else 0)
+        for i, byte in enumerate(bs[:-4:-1], 1)
+        if not 0x80 <= byte < 0xC0
+    ), 0)
+
+
+def _length(byte: int) -> int =
+    """How many bytes the character that starts with this one has."""
+    1 if byte < 0xC0 else 2 if byte < 0xE0 else 3 if byte < 0xF0 else 4
+
+
+__all__ = ["decodeUtf8", "decodeUtf8With", "encodeUtf8"]

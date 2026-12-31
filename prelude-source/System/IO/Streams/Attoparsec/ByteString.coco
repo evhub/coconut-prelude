@@ -1,0 +1,36 @@
+"""
+System.IO.Streams.Attoparsec.ByteString (the io-streams package): parsing streams of
+bytes with Data.Attoparsec.ByteString.
+"""
+
+from prelude.base.io import IO
+from prelude.base.types import Maybe
+from prelude.Data.Attoparsec.Internal import Parser
+from prelude.System.IO.Streams.Internal import InputStream, makeInputStream
+from prelude.System.IO.Streams.Internal.Attoparsec import (
+    ParseException,
+    parseFromStreamInternal,
+)
+
+
+def parseFromStream[A](parser: Parser[A], stream: InputStream[bytes]) -> IO[A] =
+    """
+    parseFromStream :: Parser r -> InputStream ByteString -> IO r
+    -- throws a ParseException if it doesn't parse. What the parser doesn't need
+    --  stays in the stream.
+    """
+    parseFromStreamInternal(b"", parser, stream)
+
+
+def parserToInputStream[A](
+    parser: Parser[Maybe[A]],
+    stream: InputStream[bytes],
+) -> IO[InputStream[A]] =
+    """
+    parserToInputStream :: Parser (Maybe r) -> InputStream ByteString -> IO (InputStream r)
+    -- what a parser gives again and again, until nothing
+    """
+    makeInputStream(parseFromStream(parser, stream))
+
+
+__all__ = ["parseFromStream", "parserToInputStream", "ParseException"]

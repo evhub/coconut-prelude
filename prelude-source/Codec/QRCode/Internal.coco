@@ -1,0 +1,1010 @@
+"""
+Codec.QRCode.Internal: how QR codes are made (Codec.QRCode has the functions
+to call).
+
+A stream of bits is a str of 0s and 1s, and what Haskell's package calls a
+Result is a Maybe. Data goes into a code in segments, whose lengths take more
+bits in bigger codes, so a QRSegment is a function of the range of versions;
+the smallest version that has room for all of them is the one to use. Its data
+is padded, split into blocks that each get bytes to correct errors with, and
+drawn in a zigzag around the patterns that a camera finds the code by. Last,
+one of eight masks is laid over it, so that there are no large patches of one
+color.
+"""
+
+import re as _re
+import typing as T
+from itertools import groupby as _groupby
+
+from prelude.base.classes import \fmap
+from prelude.base.deriving import Bounded, Enum, deriving
+from prelude.base.enum import fromEnum
+from prelude.base.foldable import sequenceA, traverse
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.CaseInsensitive import CI
+from prelude.Data.List import transpose
+from prelude.Data.Maybe import listToMaybe, maybeToList
+
+
+# What there is to choose:
+
+
+@deriving(Bounded, Enum)
+union ErrorLevel:
+    """
+    data ErrorLevel = L | M | Q | H
+    -- how much of a code can be unreadable: 7%, 15%, 25%, or 30%
+    """
+    data L()
+    data M()
+    data Q()
+    data H()
+
+
+@deriving(Bounded, Enum)
+union Mask:
+    """
+    data Mask = Mask0 | Mask1 | ... | Mask7
+    """
+    data Mask0()
+    data Mask1()
+    data Mask2()
+    data Mask3()
+    data Mask4()
+    data Mask5()
+    data Mask6()
+    data Mask7()
+
+
+#: every error level, and every mask
+_LEVELS: ErrorLevel[] = (L(), M(), Q(), H())
+_ALL_MASKS: Mask[] = (
+    Mask0(), Mask1(), Mask2(), Mask3(), Mask4(), Mask5(), Mask6(), Mask7()
+)
+
+
+union TextEncoding:
+    """
+    data TextEncoding
+    -- how text that isn't only digits, capitals, or kanji is encoded. An ECI is
+    --  a mark that says that it's UTF-8, which the standard asks for, but not
+    --  every reader knows; most of them guess correctly without one
+    """
+    data Iso8859_1()
+    data Utf8WithoutECI()
+    data Utf8WithECI()
+    data Iso8859_1OrUtf8WithoutECI()
+    data Iso8859_1OrUtf8WithECI()
+
+
+data QRCodeOptions(
+    qroMinVersion: int,
+    qroMaxVersion: int,
+    qroErrorLevel: ErrorLevel,
+    qroBoostErrorLevel: bool,
+    qroMask: Maybe[Mask],
+):
+    """
+    data QRCodeOptions = QRCodeOptions
+        { qroMinVersion, qroMaxVersion :: Int  -- the sizes to choose from, 1 to 40
+        , qroErrorLevel :: ErrorLevel
+        , qroBoostErrorLevel :: Bool  -- to use a higher level if there's room for it
+        , qroMask :: Maybe Mask  -- Nothing for the best one
+        }
+    """
+
+
+def defaultQRCodeOptions(level: ErrorLevel) -> QRCodeOptions =
+    """
+    defaultQRCodeOptions :: ErrorLevel -> QRCodeOptions
+    -- as small as possible, with as high an error level as fits into that size
+    """
+    QRCodeOptions(1, 40, level, True, nothing)
+
+
+# What can be encoded:
+
+
+case def \toString:
+    """
+    toString :: ToText a => a -> [Char]
+    -- the text of a str or a CI
+    """
+    type(text: str | CI[str]) -> str
+    case(text `isinstance` CI) = text.original
+    case(text) = text
+
+
+def isCI(text: str | CI[str]) -> bool =
+    """
+    isCI :: ToText a => a -> Bool
+    -- whether a text's case doesn't matter, so that it can be made of capitals,
+    --  which take less room
+    """
+    text `isinstance` CI
+
+
+case def toNumeric:
+    """
+    toNumeric :: ToNumeric a => a -> [Int]
+    -- the digits of a str, or a list of them
+    """
+    type(digits: str | int[]) -> int[]
+    case(digits `isinstance` str) = [ord(c) - ord("0") for c in digits]
+    case(digits) = digits
+
+
+def toBinary(data_: bytes | int$[]) -> bytes =
+    """
+    toBinary :: ToBinary a => a -> [Word8]
+    """
+    bytes(data_)
+
+
+# Segments:
+
+
+data QRSegment(unQRSegment: int -> Maybe[str]):
+    """
+    newtype QRSegment
+    -- a part of what's in a code: its bits, by the range of versions that the
+    --  code's is in (0 for 1 to 9, 1 for 10 to 26, and 2 for 27 to 40), or
+    --  Nothing if it's too long. A Monoid
+    """
+
+    def __mappend__(self, other: QRSegment) -> QRSegment = QRSegment(
+        versions => sequenceA([self.unQRSegment(versions), other.unQRSegment(versions)])
+        .__fmap__("".join)
+    )
+
+    @staticmethod
+    def __mempty__() -> QRSegment = constStream("")
+
+
+data _Mode(indicator: int, lengthBits: (int; int; int)):
+    """A way to encode data: the four bits that stand for it, and how many its length takes in each range of versions."""
+
+    def prefix(self, length: int, versions: int) -> Maybe[str] = (
+        Just(f"{self.indicator:04b}{length:0{size}b}") if length < 1 << size else nothing
+    ) where:
+        size = self.lengthBits[versions]
+
+
+_NUMERIC = _Mode(0b0001, (10, 12, 14))
+_ALPHANUMERIC = _Mode(0b0010, (9, 11, 13))
+_BYTES = _Mode(0b0100, (8, 16, 16))
+_KANJI = _Mode(0b1000, (8, 10, 12))
+
+
+def constStream(bits: str) -> QRSegment = QRSegment(_ => Just(bits))
+
+
+def _bits(size: int, n: int) -> str = f"{n:0{size}b}"
+
+
+def _segment(mode: _Mode, length: int, bits: str) -> QRSegment =
+    QRSegment(versions => mode.prefix(length, versions).__fmap__((.+bits)))
+
+
+def _whole(mode: _Mode, encoded: Maybe[str], length: int) -> Maybe[QRSegment] =
+    """A segment of all of something, which is nothing at all if it's empty."""
+    encoded.__fmap__(bits => _segment(mode, length, bits) if length else constStream(""))
+
+
+def _numeric_bits(digits: int[]) -> Maybe[str] = (
+    Just("".join(
+        _bits(3 * len(group) + 1, int("".join(map(str, group))))
+        for group in groupsof(3, digits)
+    ))
+    if all(0 <= d <= 9 for d in digits)
+    else nothing
+)
+
+
+_ALPHANUMERICS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"
+
+
+def _alphanumeric_bits(text: str) -> Maybe[str] = (
+    Just("".join(map(_alphanumeric_group, groupsof(2, text))))
+    if all(c in _ALPHANUMERICS for c in text)
+    else nothing
+)
+
+
+def _alphanumeric_group(group: str$[]) -> str =
+    """One character in 6 bits, or two in 11."""
+    _bits(5 * len(codes) + 1, reduce((n, code) => 45 * n + code, codes)) where:
+        codes = [_ALPHANUMERICS.index(c) for c in group]
+
+
+@memoize(None)
+def _kanji_code(char: str) -> Maybe[int]:
+    """What stands for a character in 13 bits: its code in Shift JIS, without the gaps."""
+    try:
+        code = char.encode("shift_jis")
+    except UnicodeEncodeError:
+        return nothing
+    if len(code) != 2 or not (b"\x81\x40" <= code <= b"\xeb\xbf"):
+        return nothing
+    high, low = code
+    return Just(0xC0 * (high - (0x81 if high < 0xA0 else 0xC1)) + low - 0x40)
+
+
+def _kanji_bits(text: str) -> Maybe[str] =
+    traverse(_kanji_code, list(text)).__fmap__(codes => "".join(map(_bits$(13), codes)))
+
+
+def _byte_bits(data_: bytes) -> str = "".join(map(_bits$(8), data_))
+
+
+def numeric(digits: str | int[]) -> Maybe[QRSegment] =
+    """
+    numeric :: ToNumeric a => a -> Result QRSegment
+    -- only digits, which take 3⅓ bits each
+    """
+    _whole(_NUMERIC, _numeric_bits(values), len(values)) where:
+        values = toNumeric(digits)
+
+
+def alphanumeric(text: str | CI[str]) -> Maybe[QRSegment] =
+    """
+    alphanumeric :: ToText a => a -> Result QRSegment
+    -- only digits, capitals, spaces, and any of $%*+-./:, which take 5½ bits
+    --  each. With mk(text), small letters are turned into capitals
+    """
+    _whole(_ALPHANUMERIC, _alphanumeric_bits(chars), len(chars)) where:
+        chars = _capitals(toString(text)) if isCI(text) else toString(text)
+
+
+def _capitals(text: str) -> str =
+    """With its ASCII letters as capitals (since others' can be longer)."""
+    _re.sub("[a-z]+", .group().upper(), text)
+
+
+def kanji(text: str | CI[str]) -> Maybe[QRSegment] =
+    """
+    kanji :: ToText a => a -> Result QRSegment
+    -- only characters that have two bytes in Shift JIS (kanji, kana, and also
+    --  Greek and Cyrillic), which take 13 bits each
+    """
+    _whole(_KANJI, _kanji_bits(chars), len(chars)) where:
+        chars = toString(text)
+
+
+def binary(data_: bytes | int$[]) -> QRSegment =
+    """
+    binary :: ToBinary a => a -> QRSegment
+    """
+    _segment(_BYTES, len(raw), _byte_bits(raw)) if raw else constStream("") where:
+        raw = toBinary(data_)
+
+
+case def eci:
+    """
+    eci :: Int -> Result QRSegment
+    -- says what the character set of what follows is, by its number (26 is UTF-8)
+    """
+    type(n: int) -> Maybe[QRSegment]
+    case(n if 0 <= n < 0x80) = Just(constStream("0111" + _bits(8, n)))
+    case(n if 0x80 <= n < 0x4000) = Just(constStream("011110" + _bits(14, n)))
+    case(n if 0x4000 <= n < 1000000) = Just(constStream("0111110" + _bits(21, n)))
+    case(_) = nothing
+
+
+def _with_utf8_mark(segment: Maybe[QRSegment]) -> Maybe[QRSegment] =
+    sequenceA([eci(26), segment]).__fmap__(
+        (def ([mark, rest]) => mark.__mappend__(rest))
+    )
+
+
+case def _in_encoding:
+    """What encodes text by its encoding, given functions that do it as ISO 8859-1 and as UTF-8."""
+    type(
+        encoding: TextEncoding,
+        latin: () -> Maybe[QRSegment],
+        utf8: () -> Maybe[QRSegment],
+    ) -> Maybe[QRSegment]
+    case(Iso8859_1(), latin, _) = latin()
+    case(Utf8WithoutECI(), _, utf8) = utf8()
+    case(Utf8WithECI(), _, utf8) = _with_utf8_mark(utf8())
+    case(Iso8859_1OrUtf8WithoutECI(), latin, utf8) = _first_just(call, [latin, utf8])
+    case(Iso8859_1OrUtf8WithECI(), latin, utf8) = _first_just(
+        call, [latin, => _with_utf8_mark(utf8())]
+    )
+
+
+def _first_just[A, B](func: A -> Maybe[B], xs: A$[]) -> Maybe[B] =
+    next(filter((r => r `isinstance` Just), map(func, xs)), nothing)
+
+
+def _encoded(charset: str, chars: str) -> Maybe[bytes]:
+    try:
+        return Just(chars.encode(charset))
+    except UnicodeEncodeError:
+        return nothing
+
+
+def text(encoding: TextEncoding, s: str | CI[str]) -> Maybe[QRSegment] =
+    """
+    text :: ToText a => TextEncoding -> a -> Result QRSegment
+    -- all of it as bytes
+    """
+    _in_encoding(encoding, (=> as_bytes("latin-1")), (=> as_bytes("utf-8"))) where:
+        as_bytes = charset => _encoded(charset, toString(s)).__fmap__(binary)
+
+
+def automatic(encoding: TextEncoding, s: str | CI[str]) -> Maybe[QRSegment] =
+    """
+    automatic :: ToText a => TextEncoding -> a -> Result QRSegment
+    -- in whichever one of the ways can encode all of it in the fewest bits
+    """
+    _first_just(call, [
+        => numeric(chars),
+        => alphanumeric(chars),
+        => kanji(chars),
+        => text(encoding, chars),
+    ]) where:
+        chars = toString(s)
+
+
+# Text in segments of different kinds:
+
+
+data _Part(mode: _Mode, chars: str, size: int):
+    """Characters to encode in one way, and how many bytes they'd take."""
+
+    def grown(self, mode: _Mode, *others: _Part) -> _Part = _Part(
+        mode,
+        self.chars + "".join(map(.chars, others)),
+        self.size + sum(map(.size, others)),
+    )
+
+    def cost(self, mode: _Mode? = None) -> int = _cost(mode ?? self.mode, self)
+
+
+case def _cost:
+    """How many bits a part takes in some mode, without its prefix."""
+    type(mode: _Mode, part: _Part) -> int
+    case(==_NUMERIC, part) = 10 * (len(part.chars) // 3) + (0, 4, 7)[len(part.chars) % 3]
+    case(==_ALPHANUMERIC, part) = 11 * (len(part.chars) // 2) + 6 * (len(part.chars) % 2)
+    case(==_KANJI, part) = 13 * len(part.chars)
+    case(_, part) = 8 * part.size
+
+
+def _prefix_cost(mode: _Mode, versions: int) -> int = 4 + mode.lengthBits[versions]
+
+
+def mixed(encoding: TextEncoding, s: str | CI[str]) -> Maybe[QRSegment] =
+    """
+    mixed :: ToText a => TextEncoding -> a -> Result QRSegment
+    -- each part of it in the way that's best for that part, unless changing to
+    --  that would take more bits than it saves
+    """
+    _in_encoding(encoding, (=> split_as("latin-1")), (=> split_as("utf-8"))) where:
+        split_as = charset => _mixed_as(charset, isCI(s), toString(s))
+
+
+def _mixed_as(charset: str, any_case: bool, chars: str) -> Maybe[QRSegment] = (
+    traverse(_part_of$(charset, any_case), list(chars))
+    .__fmap__(parts => QRSegment(_joined$(charset, tuple(_merge_equal(parts)))))
+    if chars
+    else Just(constStream(""))
+)
+
+
+def _part_of(charset: str, any_case: bool, char: str) -> Maybe[_Part] = (
+    # (a kanji needn't have any bytes in ISO 8859-1, since it isn't encoded as them)
+    Just(_Part(mode, char, 1))
+    if mode is not _BYTES and charset == "latin-1"
+    else _encoded(charset, char).__fmap__(raw => _Part(mode, char, len(raw)))
+) where:
+    mode = _mode_of(any_case, char)
+
+
+case def _mode_of:
+    type(any_case: bool, char: str) -> _Mode
+    case(_, char if "0" <= char <= "9") = _NUMERIC
+    case(_, char if char in _ALPHANUMERICS) = _ALPHANUMERIC
+    case(True, char if "a" <= char <= "z") = _ALPHANUMERIC
+    case(_, char if _kanji_code(char) `isinstance` Just) = _KANJI
+    case(_, _) = _BYTES
+
+
+def _merge_equal(parts: _Part$[]) -> _Part$[] = (
+    parts
+    |> _groupby$(?, key=.mode)
+    |> starmap$((mode, same) => _concat_parts(mode, tuple(same)))
+)
+
+
+def _concat_parts(mode: _Mode, parts: _Part[]) -> _Part = _Part(
+    mode, "".join(map(.chars, parts)), sum(map(.size, parts))
+)
+
+
+def _joined(charset: str, parts: _Part[], versions: int) -> Maybe[str] =
+    """The bits of some parts, after joining those that are shorter as one."""
+    (
+        parts
+        |> _merge_middle$(1, charset, versions, ())
+        |> _merge_middle$(2, charset, versions, ())
+        |> _merge_middle$(3, charset, versions, ())
+        |> _merge_two$(charset, versions, ())
+        |> traverse$(_part_bits$(charset, versions))
+        |> fmap$("".join)
+    )
+
+
+def _part_bits(charset: str, versions: int, part: _Part) -> Maybe[str] =
+    sequenceA([
+        part.mode.prefix(
+            part.size if part.mode is _BYTES else len(part.chars), versions
+        ),
+        _mode_bits(part.mode, charset, part.chars),
+    ]).__fmap__("".join)
+
+
+case def _mode_bits:
+    type(mode: _Mode, charset: str, chars: str) -> Maybe[str]
+    case(==_NUMERIC, _, chars) = _numeric_bits(toNumeric(chars))
+    case(==_ALPHANUMERIC, _, chars) = _alphanumeric_bits(_capitals(chars))
+    case(==_KANJI, _, chars) = _kanji_bits(chars)
+    case(_, charset, chars) = _encoded(charset, chars).__fmap__(_byte_bits)
+
+
+case def _can_hold:
+    """Whether everything that the second mode has can be in the first, which isn't the same."""
+    type(charset: str, a: _Mode, b: _Mode) -> bool
+    case(charset, a, ==_KANJI) = a == _BYTES and charset == "utf-8"
+    case(_, ==_KANJI, _) = False
+    case(_, a, b) = a.indicator > b.indicator
+
+
+def _in_both(charset: str, a: _Mode, b: _Mode) -> _Mode? =
+    """The smallest mode that can hold what both of two can, if there is one."""
+    (
+        a if a == b or _can_hold(charset, a, b)
+        else b if _can_hold(charset, b, a)
+        else _BYTES if charset == "utf-8"
+        else None
+    )
+
+
+def _merge_middle(
+    effort: int,
+    charset: str,
+    versions: int,
+    done: _Part[],
+    parts: _Part[],
+) -> _Part[]:
+    """
+    Joins what's in the middle of each three parts with one or both of its
+    neighbors, if it's shorter that way. More effort looks at more of the cases.
+    """
+    if len(parts) < 3:
+        return (*done, *parts)
+    a, b, c = parts[:3]
+    match _middle(effort, charset, versions, a, b, c):
+        case None:
+            return _merge_middle(effort, charset, versions, (*done, a), parts[1:])
+        case joined:
+            return _merge_middle(effort, charset, versions, done, (*joined, *parts[3:]))
+
+
+def _middle(
+    effort: int,
+    charset: str,
+    versions: int,
+    a: _Part,
+    b: _Part,
+    c: _Part,
+) -> _Part[]? =
+    """What to have instead of three parts, or None to leave them."""
+    (
+        (
+            None
+            if whole(b) + prefix(a.mode) < b.cost(a.mode)
+            else (a.grown(a.mode, b, c),)
+        )
+        if a.mode == c.mode and held_by_a
+        else _shortest(whole(a) + whole(b) + whole(c), [
+            (whole(everything), (everything,)),
+            (whole(a.grown(a.mode, b)) + whole(c), (a.grown(a.mode, b), c)),
+            (whole(a) + whole(b.grown(c.mode, c)), (a, b.grown(c.mode, c))),
+        ])
+        if effort >= 2 and held_by_a and held_by_c and around is not None
+        else _shortest(
+            whole(a) + whole(b) + whole(c), [(whole(everything), (everything,))]
+        )
+        if effort >= 2
+        and around is not None
+        and _in_both(charset, b.mode, around) is not None
+        else _shortest(whole(b), [
+            (b.cost(a.mode), (a.grown(a.mode, b), c)),
+            (b.cost(c.mode), (a, b.grown(c.mode, c))),
+        ])
+        if effort >= 3 and held_by_a and held_by_c
+        else None
+    ) where:
+        def prefix(mode: _Mode) -> int = _prefix_cost(mode, versions)
+        def whole(part: _Part) -> int = prefix(part.mode) + part.cost()
+        held_by_a = _can_hold(charset, a.mode, b.mode)
+        held_by_c = _can_hold(charset, c.mode, b.mode)
+        around = _in_both(charset, a.mode, c.mode)
+        everything = a.grown(
+            _in_both(charset, b.mode, around ?? a.mode) ?? a.mode, b, c
+        )
+
+
+def _shortest(as_is: int, choices: (int; _Part[])[]) -> _Part[]? =
+    """The parts of the choice that costs the least, if it's less than leaving them."""
+    parts if cost < as_is else None where:
+        cost, parts = min(choices, key=.[0])
+
+
+def _merge_two(charset: str, versions: int, done: _Part[], parts: _Part[]) -> _Part[]:
+    """Joins each two parts that are shorter as one."""
+    if len(parts) < 2:
+        return (*done, *parts)
+    a, b = parts[:2]
+    mode = _in_both(charset, a.mode, b.mode)
+    joined = a.grown(mode ?? a.mode, b)
+    cost = part => _prefix_cost(part.mode, versions) + part.cost()
+    if mode is None or cost(a) + cost(b) < cost(joined):
+        return _merge_two(charset, versions, (*done, a), parts[1:])
+    return _merge_two(charset, versions, done, (joined, *parts[2:]))
+
+
+# From segments to a version and an error level:
+
+
+data QRIntermediate(
+    qrIntermediateVersion: int,
+    qrIntermediateErrorLevel: ErrorLevel,
+    qrIntermediateDataSize: int,
+    qrIntermediateData: str,
+    qrIntermediateMask: Maybe[Mask],
+):
+    """
+    data QRIntermediate
+    -- what will be in a code, and how big that is: its version, error level, and
+    --  the size of its data in bits
+    """
+
+
+#: the versions in each range
+_RANGES = (range(1, 10), range(10, 27), range(27, 41))
+
+
+def toIntermediate(options: QRCodeOptions, segment: QRSegment) -> Maybe[QRIntermediate] =
+    """
+    toIntermediate :: QRCodeOptions -> QRSegment -> Result QRIntermediate
+    -- the smallest version that a segment fits into
+    """
+    _first_just(_fitted$(options, segment), range(3))
+
+
+def _fitted(
+    options: QRCodeOptions,
+    segment: QRSegment,
+    versions: int,
+) -> Maybe[QRIntermediate]:
+    allowed = [
+        v
+        for v in _RANGES[versions]
+        if options.qroMinVersion <= v <= options.qroMaxVersion
+    ]
+    if not allowed:
+        return nothing
+    bits = "".join(maybeToList(segment.unQRSegment(versions)))
+    fitting = (
+        QRIntermediate(version, level, len(bits), bits, options.qroMask)
+        for version in allowed
+        for level in _levels(options)
+        if len(bits) <= 8 * _data_size(version, level)
+    )
+    return listToMaybe(fitting) if bits else nothing
+
+
+def _levels(options: QRCodeOptions) -> ErrorLevel[] =
+    """The error levels to try, from the highest."""
+    (
+        [level for level in reversed(_LEVELS) if fromEnum(level) >= lowest]
+        if options.qroBoostErrorLevel
+        else [options.qroErrorLevel]
+    ) where:
+        lowest = fromEnum(options.qroErrorLevel)
+
+
+def qrSize(version: int) -> int =
+    """How many modules (squares) a side of a version has."""
+    17 + 4 * version
+
+
+def _alignments(version: int) -> int =
+    """How many alignment patterns a side has, if there are any."""
+    version // 7 + 2
+
+
+def _raw_modules(version: int) -> int =
+    """How many modules there are for data and error correction."""
+    (
+        size * size
+        - 3 * 64  # the finders, with the space around them
+        - 31  # the format, and a module that's always black
+        - 2 * (size - 16)  # the timing patterns
+        - (25 * (n - 1) ** 2 + 40 * (n - 2) if version >= 2 else 0)  # the alignment patterns
+        - (36 if version >= 7 else 0)  # the version
+    ) where:
+        size = qrSize(version)
+        n = _alignments(version)
+
+
+def _data_size(version: int, level: ErrorLevel) -> int =
+    """How many bytes of data there's room for."""
+    _raw_modules(version) // 8 - _correction_size(version, level) * _block_count(
+        version, level
+    )
+
+
+def _correction_size(version: int, level: ErrorLevel) -> int =
+    """How many bytes each block has for correcting errors."""
+    _CORRECTION_SIZES[fromEnum(level)][version - 1]
+
+
+def _block_count(version: int, level: ErrorLevel) -> int =
+    _BLOCK_COUNTS[fromEnum(level)][version - 1]
+
+
+# fmt: off
+_CORRECTION_SIZES = (
+    (7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30),
+    (10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28),
+    (13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30),
+    (17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30),
+)
+
+_BLOCK_COUNTS = (
+    (1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25),
+    (1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49),
+    (1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68),
+    (1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81),
+)
+# fmt: on
+
+
+# Error correction (Reed-Solomon codes, over the field of 256 elements):
+
+#: the powers of 2 in the field, twice, and the logarithms that go with them
+_POWERS: bytes = bytes((
+    iterate(x => (x << 1) ^ (0x11D * (x >> 7)), 1)$[:255] |> tuple
+) * 2)
+_LOGS: dict[int, int] = {x: i for i, x in enumerate(_POWERS[:255])}
+
+
+def _times(x: int, y: int) -> int = _POWERS[_LOGS[x] + _LOGS[y]] if x and y else 0
+
+
+def _generator(degree: int) -> int[] =
+    """The coefficients of (x + 1)(x + 2)(x + 4)... after the first, which is 1."""
+    reduce(
+        (coefficients, root) => [
+            _times(c, root) ^ after
+            for c, after in zip(coefficients, [*coefficients[1:], 0])
+        ],
+        _POWERS[:degree],
+        [0] * (degree - 1) + [1],
+    )
+
+
+@memoize(None)
+def _multiples(degree: int) -> int[] =
+    """Every multiple of a generator, with its coefficients as the bytes of an int."""
+    [
+        int.from_bytes(bytes(_times(c, factor) for c in coefficients), "big")
+        for factor in range(256)
+    ] where:
+        coefficients = _generator(degree)
+
+
+def _correction(degree: int, block: bytes) -> bytes =
+    """What's left of a block, as a polynomial, after dividing it by the generator."""
+    reduce(step, block, 0).to_bytes(degree, "big") where:
+        top = 8 * (degree - 1)
+        multiples = _multiples(degree)
+
+        def step(left: int, byte: int) -> int = (
+            ((left & ((1 << top) - 1)) << 8) ^ multiples[byte ^ (left >> top)]
+        )
+
+
+def _code_words(qr: QRIntermediate) -> bytes =
+    """All of a code's bytes: its data, padded, and its corrections, with those of its blocks interleaved."""
+    bytes(
+        flatten([*transpose(blocks), *transpose(map(_correction$(degree), blocks))])
+    ) where:
+        version = qr.qrIntermediateVersion
+        level = qr.qrIntermediateErrorLevel
+        degree = _correction_size(version, level)
+        count_ = _block_count(version, level)
+        total = _raw_modules(version) // 8
+        short, longer = divmod(total, count_)
+        starts = [
+            i * (short - degree) + max(0, i - (count_ - longer))
+            for i in range(count_ + 1)
+        ]
+        padded = _padded(qr.qrIntermediateData, _data_size(version, level))
+        blocks = [padded[start:end] for start, end in windowsof(2, starts)]
+
+
+def _padded(bits: str, size: int) -> bytes =
+    """Bits as bytes, with a mark at the end, and then two bytes that take turns up to the size."""
+    data_ + (b"\xec\x11" * size)[: size - len(data_)] where:
+        ended = bits + "0" * min(4, 8 * size - len(bits))
+        whole = ended + "0" * (-len(ended) % 8)
+        data_ = int(whole, 2).to_bytes(len(whole) // 8, "big")
+
+
+# Drawing:
+
+type _Place = (int; int)
+
+
+def _square(x: int, y: int, reach: int, rings: int[]) -> (_Place; bool)$[] =
+    """A square around a place, black except for some rings, by how far they are from it."""
+    (
+        ((x + i, y + j), max(abs(i), abs(j)) not in rings)
+        for i, j in cartesian_product(range(-reach, reach + 1), repeat=2)
+    )
+
+
+def _alignment_places(version: int) -> int[] = (
+    [6, *(4 * version + 10 - i * step for i in range(n - 1))] if version > 1 else []
+) where:
+    n = _alignments(version)
+    step = 26 if version == 32 else (4 * version + 2 * n + 1) // (2 * n - 2) * 2
+
+
+def _version_places(version: int) -> (_Place; bool)$[]:
+    if version < 7:
+        return ()
+    bits = version << 12 | _remainder(12, 0x1F25, version)
+    return (
+        (place, bool(bits >> i & 1))
+        for i in range(18)
+        for far, near in [(qrSize(version) - 11 + i % 3, i // 3)]
+        for place in [(far, near), (near, far)]
+    )
+
+
+def _remainder(degree: int, generator: int, n: int) -> int =
+    """What's left of n, times a power of x, divided by a polynomial over bits."""
+    (
+        n
+        |> iterate$(r => (r << 1) ^ ((r >> (degree - 1)) * generator))
+        |> .$[degree]
+    )
+
+
+def _format_places(size: int) -> (_Place; int)[] =
+    """Where each bit of the format goes: there are two of each."""
+    [
+        *(((8, i), i) for i in range(6)),
+        ((8, 7), 6),
+        ((8, 8), 7),
+        ((7, 8), 8),
+        *(((14 - i, 8), i) for i in range(9, 15)),
+        *(((size - 1 - i, 8), i) for i in range(8)),
+        *(((8, size - 15 + i), i) for i in range(8, 15)),
+    ]
+
+
+#: the places with patterns that are the same in every code of a version, and
+#:  whether each is black (or anything, where the format goes)
+@memoize(None)
+def _patterns(version: int) -> dict[_Place, bool] =
+    {
+        place: black
+        for place, black in (
+            # (each is drawn over those before it)
+            (| ((6, i), i % 2 == 0) for i in range(size) |)
+            :: (| ((i, 6), i % 2 == 0) for i in range(size) |)
+            :: flatten(_square(x, y, 2, [1]) for x, y in aligned)
+            :: flatten(
+                _square(x, y, 4, [2, 4])
+                for x, y in [(3, 3), (size - 4, 3), (3, size - 4)]
+            )
+            :: _version_places(version)
+            :: (| (place, False) for place, _ in _format_places(size) |)
+            :: (| ((8, size - 8), True) |)
+        )
+        if 0 <= min(place) and max(place) < size
+    } where:
+        size = qrSize(version)
+        along = _alignment_places(version)
+        corners = [(6, 6), (6, max(along, default=6)), (max(along, default=6), 6)]
+        aligned = [
+            place for place in cartesian_product(along, along) if place not in corners
+        ]
+
+
+#: the places for data, in order: up and down in columns of two, from the right
+@memoize(None)
+def _data_places(version: int) -> _Place[] =
+    [
+        (x, y)
+        for right in [*range(size - 1, 7, -2), 5, 3, 1]
+        for y in (range(size) if (right + 1) & 2 else range(size - 1, -1, -1))
+        for x in (right, right - 1)
+        if (x, y) not in patterns
+    ] where:
+        size = qrSize(version)
+        patterns = _patterns(version)
+
+
+def _rows(size: int, black: T.Container[_Place]) -> int[] =
+    """Rows with some black places, as the bits of ints, from the left."""
+    [int("".join("01"[(x, y) in black] for x in range(size)), 2) for y in range(size)]
+
+
+#: which places each mask changes
+_MASKS: (((int, int) -> bool)[]) = (
+    (x, y) => (x + y) % 2 == 0,
+    (_x, y) => y % 2 == 0,
+    (x, _y) => x % 3 == 0,
+    (x, y) => (x + y) % 3 == 0,
+    (x, y) => (x // 3 + y // 2) % 2 == 0,
+    (x, y) => x * y % 2 + x * y % 3 == 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 == 0,
+    (x, y) => ((x + y) % 2 + x * y % 3) % 2 == 0,
+)
+
+
+@memoize(None)
+def _mask_rows(version: int, mask: int) -> int[] =
+    """What a mask changes in each row of a version."""
+    [
+        int((pattern[y % 12] * size)[:size], 2) & ~fixed
+        for y, fixed in enumerate(_rows(size, _patterns(version)))
+    ] where:
+        size = qrSize(version)
+        # (all of them repeat every 12 places)
+        pattern = [
+            "".join("01"[_MASKS[mask](x, y)] for x in range(12)) for y in range(12)
+        ]
+
+
+def _format_rows(version: int, level: ErrorLevel, mask: int) -> int[] =
+    _rows(size, {place for place, i in _format_places(size) if bits >> i & 1}) where:
+        size = qrSize(version)
+        source = (1, 0, 3, 2)[fromEnum(level)] << 3 | mask
+        bits = (source << 10 | _remainder(10, 0x537, source)) ^ 0x5412
+
+
+def _penalty(size: int, rows: int[]) -> int =
+    """How hard to read a code is, for choosing its mask."""
+    (
+        sum(_line_penalty(line) for line in lines :: map("".join, zip(*lines)))
+        + sum(
+            3 * bin(_same_squares(size, a, b)).count("1") for a, b in windowsof(2, rows)
+        )
+        + 10 * (10 * abs(2 * black - size * size) // (size * size))
+    ) where:
+        lines = [_bits(size, row) for row in rows]
+        black = sum(line.count("1") for line in lines)
+
+
+#: too many of the same color in a row (as in Haskell's package, that's from 6)
+_RUNS = _re.compile("0{6,}|1{6,}")
+#: what looks like a finder, even if several overlap
+_FINDERS = _re.compile("(?=00001011101|10111010000)")
+
+
+def _line_penalty(line: str) -> int = (
+    sum(run.end() - run.start() - 3 for run in _RUNS.finditer(line))
+    + 40 * len(_FINDERS.findall(line))
+)
+
+
+def _same_squares(size: int, a: int, b: int) -> int =
+    """Which places of two rows have the same color as the next one, and as those in the other row."""
+    alike & alike >> 1 & ~(a ^ a >> 1) & (1 << (size - 1)) - 1 where:
+        alike = ~(a ^ b)
+
+
+data QRImage(
+    qrVersion: int,
+    qrErrorLevel: ErrorLevel,
+    qrImageSize: int,
+    qrImageData: bool[],
+):
+    """
+    data QRImage = QRImage
+        { qrVersion :: Int
+        , qrErrorLevel :: ErrorLevel
+        , qrImageSize :: Int  -- how many squares each side has
+        , qrImageData :: Vector Bool  -- True for black ones, row by row from the top
+        }
+    """
+
+
+def fromIntermediate(qr: QRIntermediate) -> QRImage =
+    """
+    fromIntermediate :: QRIntermediate -> QRImage
+    """
+    QRImage(
+        version,
+        level,
+        size,
+        tuple(c == "1" for row in best for c in _bits(size, row)),
+    ) where:
+        version = qr.qrIntermediateVersion
+        level = qr.qrIntermediateErrorLevel
+        size = qrSize(version)
+        bits = (
+            qr
+            |> _code_words
+            |> map$(_bits$(8))
+            |> "".join
+        )
+        drawn = _rows(size, (
+            {place for place, black in _patterns(version).items() if black}
+            | {place for place, bit in zip(_data_places(version), bits) if bit == "1"}
+        ))
+
+        def masked(mask: Mask) -> int[] = [
+            row ^ change | form
+            for row, change, form in zip(
+                drawn,
+                _mask_rows(version, fromEnum(mask)),
+                _format_rows(version, level, fromEnum(mask)),
+            )
+        ]
+
+        best = min(
+            map(masked, maybeToList(qr.qrIntermediateMask) or _ALL_MASKS),
+            key=_penalty$(size),
+        )
+
+
+def \toList[A](black: A, white: A, image: QRImage) -> A[] =
+    """
+    toList :: a -> a -> QRImage -> [a]
+    -- all of the squares, row by row, given what to have for black and white ones
+    """
+    [black if x else white for x in image.qrImageData]
+
+
+def toMatrix[A](black: A, white: A, image: QRImage) -> A[][] =
+    """
+    toMatrix :: a -> a -> QRImage -> [[a]]
+    -- the squares of each row:
+    --  unlines(map("".join, toMatrix("##", "  ", image)))
+    """
+    [squares[i : i + size] for i in range(0, size * size, size)] where:
+        size = image.qrImageSize
+        squares = toList(black, white, image)
+
+
+__all__ = [
+    "ErrorLevel", "L", "M", "Q", "H",
+    "Mask", "Mask0", "Mask1", "Mask2", "Mask3", "Mask4", "Mask5", "Mask6", "Mask7",
+    "TextEncoding",
+    "Iso8859_1",
+    "Utf8WithoutECI",
+    "Utf8WithECI",
+    "Iso8859_1OrUtf8WithoutECI",
+    "Iso8859_1OrUtf8WithECI",
+    "QRCodeOptions", "defaultQRCodeOptions", "toString", "isCI", "toNumeric", "toBinary",
+    "QRSegment",
+    "constStream",
+    "numeric",
+    "alphanumeric",
+    "kanji",
+    "binary",
+    "eci",
+    "text",
+    "automatic",
+    "mixed", "QRIntermediate", "toIntermediate", "fromIntermediate", "qrSize",
+    "QRImage", "toList", "toMatrix",
+]

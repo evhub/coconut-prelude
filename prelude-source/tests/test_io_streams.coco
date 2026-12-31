@@ -1,0 +1,889 @@
+"""Tests of System.IO.Streams, many of which are from io-streams's own tests."""
+
+import gzip as _gzip
+import io
+import os
+import socket
+import sys
+import typing as T
+import zlib as _zlib
+
+import prelude.System.IO.Streams as S
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Codec.Compression.Zlib.Internal import DecompressError, TruncatedInput
+from prelude.Control.Concurrent import forkIO, threadDelay
+from prelude.Control.Concurrent.Chan import newChan
+from prelude.Control.Monad import forM_, replicateM
+from prelude.Data.Attoparsec.Text import \decimal, endOfInput, skipSpace, operator <?>
+import prelude.Data.Attoparsec.ByteString as AB
+from prelude.Data.ByteString import hPut
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.ByteString.Builder.Extra import flush
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Text.Encoding.Error import lenientDecode
+from prelude.Data.Vector.Mutable import freeze
+from prelude.Network.Socket import Socket, close
+from prelude.System.IO import AppendMode, NoBuffering, hClose, hGetLine
+from prelude.System.IO.Streams import (
+    Generator,
+    InputStream,
+    OutputStream,
+    Match,
+    NoMatch,
+    connect,
+    fromGenerator,
+    fromList,
+    listOutputStream,
+    outputToList,
+    peek,
+    read,
+    toList,
+    unRead,
+    write,
+    writeList,
+    yield_,
+)
+from prelude.System.IO.Streams.Attoparsec import ParseException
+import prelude.System.IO.Streams.Attoparsec.ByteString as PB
+import prelude.System.IO.Streams.Attoparsec.Text as PT
+from prelude.System.IO.Streams.Concurrent import (
+    chanToInput, concurrentMerge, inputToChan, makeChanPipe
+)
+from prelude.System.IO.Streams.Debug import (
+    debugInput,
+    debugInputBS,
+    debugOutput,
+    debugOutputBS,
+)
+from prelude.System.IO.Streams.Internal import Consumer, await_, fromConsumer
+from prelude.System.Process import waitForProcess
+from prelude.System.Timeout import timeout
+from prelude.tests.helpers import raised
+
+
+def through[A, B](func: InputStream[A] -> IO[InputStream[B]], xs: A$[]) -> T.List[B] =
+    """What a function of an input stream makes of some values."""
+    unIO(fromList(xs).__bind__(func).__bind__(toList))
+
+
+def into[A, B](func: OutputStream[B] -> IO[OutputStream[A]], xs: A$[]) -> T.List[B] =
+    """What a function of an output stream makes of some values."""
+    unIO(outputToList(out => func(out).__bind__(
+        ours => fromList(xs).__bind__(stream => connect(stream, ours))
+    )))
+
+
+def test_pushing_back():
+    @do
+    async def program() -> IO[T.Any]:
+        stream = await fromList([1, 2, 3])
+        at_first = await S.atEOF(stream)
+        one = await peek(stream)
+        same = await peek(stream)
+        await unRead(7, stream)
+        seven = await peek(stream)
+        rest = await toList(stream)
+        gone = await peek(stream)
+        ended = await S.atEOF(stream)
+        await unRead(8, stream)
+        again = await toList(stream)
+        return pure((at_first, one, same, seven, rest, gone, ended, again))
+
+    assert unIO(program()) == (
+        False, Just(1), Just(1), Just(7), [7, 1, 2, 3], nothing, True, [8]
+    )
+
+
+def test_making_streams():
+    ones = unIO(S.makeInputStream(IO(() => Just(1))))
+    assert [unIO(read(ones)), unIO(unRead(7, ones)), unIO(read(ones)), unIO(read(ones))] == [
+        Just(1), (), Just(7), Just(1)
+    ]
+    assert unIO(S.nullInput().__bind__(s => replicateM(3, read(s)))) == [nothing] * 3
+
+    @do
+    async def ends_once() -> IO[T.Any]:
+        ref = await newIORef(0)
+        source = await S.makeInputStream(
+            modifyIORef(ref, (.+1)).__fmap__(const(nothing))
+        )
+        await replicateM(3, read(source))
+        sink = await S.makeOutputStream(_ => modifyIORef(ref, (.+10)))
+        await write(Just(1), sink)
+        await write(nothing, sink)
+        await write(nothing, sink)
+        await write(Just(1), sink)
+        return pure(await readIORef(ref))
+
+    assert unIO(ends_once()) == 21
+
+    @do
+    async def joined() -> IO[T.Any]:
+        first, second = await fromList([1, 2, 3]), await fromList([5, 6])
+        both = await S.appendInputStream(first, second)
+        return pure(await toList(both))
+
+    assert unIO(joined()) == [1, 2, 3, 5, 6]
+    assert unIO(S.concatInputStreams([]).__bind__(toList)) == []
+    assert through(S.lockingInputStream, [1, 2]) == [1, 2]
+    assert into(S.lockingOutputStream, [1, 2]) == [1, 2]
+
+
+def test_long_streams():
+    n = 20_000
+    assert (
+        unIO(fromList(range(n)).__bind__(S.map$((.+1))).__bind__(S.fold$((+), 0)))
+        == n * (n + 1) // 2
+    )
+    assert through(S.filter$((. == n - 1)), range(n)) == [n - 1]
+    assert through(S.drop$(n - 1), range(n)) == [n - 1]
+    assert unIO(S.concatInputStreams([unIO(S.nullInput())] * n).__bind__(toList)) == []
+    assert through(S.concatLists, [[]] * n) == []
+
+
+def test_generators():
+    @do
+    async def countdown(n: int) -> Generator[int, Unit]:
+        if n <= 0:
+            return pure(())
+        await yield_(n)
+        return countdown(n - 1)
+
+    @do
+    async def two(log: T.Any) -> Generator[int, Unit]:
+        await yield_(1)
+        await liftIO(modifyIORef(log, (.+1)))
+        await countdown(2)
+        return yield_(3)
+
+    log = unIO(newIORef(0))
+    stream = unIO(fromGenerator(two(log)))
+    assert unIO(read(stream)) == Just(1)
+    assert unIO(readIORef(log)) == 0
+    assert unIO(toList(stream)) == [2, 1, 3]
+    assert unIO(readIORef(log)) == 1
+    assert unIO(read(stream)) == nothing
+    assert unIO(fromGenerator(countdown(5000)).__bind__(toList)) == list(
+        range(5000, 0, -1)
+    )
+    assert unIO(fromGenerator(Generator.__pure__(1)).__bind__(toList)) == []
+    assert unIO(fromGenerator(countdown(2).__fmap__(const(1))).__bind__(toList)) == [
+        2,
+        1,
+    ]
+
+
+def test_consumers():
+    @do
+    async def adding(ref: T.Any) -> Consumer[int, Unit]:
+        match await await_:
+            case Just(x):
+                await liftIO(modifyIORef(ref, (.+x)))
+                return adding(ref)
+            case _:
+                return liftIO(modifyIORef(ref, (.*10)))
+
+    @do
+    async def program() -> IO[T.Any]:
+        ref = await newIORef(0)
+        sink = await fromConsumer(adding(ref))
+        await writeList(range(11), sink)
+        before = await readIORef(ref)
+        await write(nothing, sink)
+        await write(Just(2), sink)
+        done = await fromConsumer(Consumer.__pure__(()))
+        await writeList([1, 2], done)
+        return pure((before, await readIORef(ref)))
+
+    assert unIO(program()) == (55, 550)
+
+
+def test_folds():
+    plus = (a, b) => IO(() => a + b)
+
+    @do
+    async def program() -> IO[T.Any]:
+        sink, total = await S.outputFoldM(plus, 0, await S.nullOutput())
+        await writeList([1, 2, 3], sink)
+        first = await total
+        await writeList([4, 5], sink)
+        second = await total
+        source, seen = await S.inputFoldM(plus, 0, await fromList([1, 2, 3]))
+        await read(source)
+        third = await seen
+        await toList(source)
+        return pure((first, second, third, await seen))
+
+    assert unIO(program()) == (6, 9, 1, 5)
+    numbers = () => unIO(fromList(range(1, 11)))
+    assert unIO(S.foldM(plus, 0, numbers())) == 55
+    assert unIO(S.fold_((+), 0, str, numbers())) == "55"
+    assert unIO(S.foldM_(plus, IO(() => 1), x => IO(() => str(x)), numbers())) == "56"
+    rest = numbers()
+    assert unIO(S.any((.>3), rest)) and unIO(toList(rest)) == [5, 6, 7, 8, 9, 10]
+    assert not unIO(S.any((.>10), numbers()))
+    assert unIO(S.all((.>0), numbers())) and not unIO(S.all((.>1), numbers()))
+    assert [unIO(S.maximum(numbers())), unIO(S.minimum(numbers()))] == [
+        Just(10),
+        Just(1),
+    ]
+    assert unIO(S.nullInput().__bind__(S.maximum)) == nothing
+    assert (
+        unIO(
+            S.unfoldM(
+                (n => IO(() => Just((n, n + 1)) if n < 4 else nothing)), 0
+            ).__bind__(toList)
+        )
+        == [0, 1, 2, 3]
+    )
+    assert unIO(numbers() |> (s => S.skipToEof(s).__bind__(_ => read(s)))) == nothing
+
+
+def odd_square(x: int) -> Maybe[int] = Just(x * x) if x % 2 else nothing
+
+
+def test_changing_input():
+    assert through(S.map$((.+1)), [1, 2, 3]) == [2, 3, 4]
+    assert through(S.mapM$(x => IO(() => x + 1)), [1, 2, 3]) == [2, 3, 4]
+    assert through(S.mapMaybe$(odd_square), [1, 2, 3]) == [1, 9]
+    no_numbers: T.Any = ()
+    log = unIO(newIORef(no_numbers))
+    assert through(S.mapM_$(x => modifyIORef(log, xs => (*xs, x))), [1, 2]) == [1, 2]
+    assert unIO(readIORef(log)) == (1, 2)
+
+    @do
+    async def program() -> IO[T.Any]:
+        numbers = await fromList(range(1, 11))
+        even = await S.filter(x => x % 2 == 0, numbers)
+        two = await read(even)
+        await unRead(3, even)
+        three = await peek(numbers)
+        # (what's put back has to pass too, as in Haskell)
+        rest = await toList(even)
+        await unRead(20, even)
+        return pure((two, three, rest, await toList(even)))
+
+    assert unIO(program()) == (Just(2), Just(3), [4, 6, 8, 10], [20])
+
+
+def test_take_and_drop():
+    assert [through(S.take$(n), [1, 2, 3]) for n in range(5)] == [
+        [1, 2, 3][:n] for n in range(5)
+    ]
+    assert [through(S.drop$(n), [1, 2, 3]) for n in range(5)] == [
+        [1, 2, 3][n:] for n in range(5)
+    ]
+
+    @do
+    async def putting_back(some: T.Any) -> IO[T.Any]:
+        numbers = await fromList([1, 2, 3])
+        ours = await some(numbers)
+        await read(ours)
+        await unRead(0, ours)
+        below = await peek(numbers)
+        rest = await toList(ours)
+        await unRead(7, ours)
+        return pure((below, rest, await peek(numbers), await toList(ours)))
+
+    assert unIO(putting_back(S.take$(2))) == (Just(0), [0, 2], Just(7), [7])
+    assert unIO(putting_back(S.drop$(1))) == (Just(0), [0, 3], Just(7), [7])
+
+    @do
+    async def dropping_again() -> IO[T.Any]:
+        ours = await S.drop(1, await fromList([1, 2, 3]))
+        await read(ours)
+        await writeAll([2, 1, 0], ours)
+        return pure(await toList(ours))
+
+    assert unIO(dropping_again()) == [2, 3]
+    slow = unIO(S.makeInputStream(threadDelay(20_000_000).__fmap__(const(nothing))))
+    assert unIO(timeout(5_000_000, S.take(0, slow).__bind__(toList))) == Just([])
+
+
+def writeAll(xs: T.Any, stream: T.Any) -> IO[T.Any] = forM_(xs, unRead$(?, stream))
+
+
+def test_changing_output():
+    assert into(S.contramap$((.+1)), [1, 2, 3]) == [2, 3, 4]
+    assert into(S.contramapM$(x => IO(() => x + 1)), [1, 2, 3]) == [2, 3, 4]
+    assert into(S.contramapMaybe$(odd_square), [1, 2, 3]) == [1, 9]
+    assert into(S.filterOutput$(x => x % 2 == 0), range(1, 7)) == [2, 4, 6]
+    assert into(S.filterOutputM$(x => IO(() => x > 4)), range(1, 7)) == [5, 6]
+    assert into(S.intersperse$(0), [1, 2, 3]) == [1, 0, 2, 0, 3]
+    assert [into(S.give$(n), range(1, 5)) for n in range(6)] == [
+        list(range(1, 5))[:n] for n in range(6)
+    ]
+    assert [into(S.ignore$(n), range(1, 5)) for n in range(6)] == [
+        list(range(1, 5))[n:] for n in range(6)
+    ]
+    log = unIO(newIORef(0))
+    assert into(S.contramapM_$(x => modifyIORef(log, (.+x))), [1, 2, 3]) == [1, 2, 3]
+    assert unIO(readIORef(log)) == 6
+
+    @do
+    async def ignoring() -> IO[T.Any]:
+        sink, written = await listOutputStream()
+        open_still = await S.ignoreEof(sink)
+        await write(nothing, open_still)
+        await write(Just(1), open_still)
+        return pure(await written)
+
+    assert unIO(ignoring()) == [1]
+
+
+def test_at_the_end():
+    @do
+    async def program() -> IO[T.Any]:
+        ended = await newIORef(0)
+        source = await fromList([1, 2]).__bind__(
+            S.atEndOfInput$(modifyIORef(ended, (.+1)))
+        )
+        first = await toList(source)
+        count_in = await readIORef(ended)
+        sink, written = await listOutputStream()
+        ours = await S.atEndOfOutput(modifyIORef(ended, (.+10)), sink)
+        await write(Just(3), ours)
+        before = await readIORef(ended)
+        await write(nothing, ours)
+        await write(nothing, ours)
+        return pure((first, count_in, before, await readIORef(ended), await written))
+
+    assert unIO(program()) == ([1, 2], 1, 1, 11, [3])
+
+
+def test_zips():
+    @do
+    async def zipped(xs: T.Any, ys: T.Any) -> IO[T.Any]:
+        first, second = await fromList(xs), await fromList(ys)
+        both = await toList(await S.zip(first, second))
+        return pure((both, await read(first), await read(second)))
+
+    assert unIO(zipped([1, 2, 3], [4, 5])) == ([(1, 4), (2, 5)], Just(3), nothing)
+    assert unIO(zipped([1, 2], [4, 5, 6])) == ([(1, 4), (2, 5)], nothing, Just(6))
+
+    @do
+    async def added() -> IO[T.Any]:
+        return pure(
+            await toList(
+                await S.zipWith((+), await fromList([1, 2]), await fromList([3, 4]))
+            )
+        )
+
+    assert unIO(added()) == [4, 6]
+
+    @do
+    async def unzipped(second_first: bool) -> IO[T.Any]:
+        first, second = await S.unzip(await fromList([(1, "a"), (2, "b")]))
+        if second_first:
+            letters = await toList(second)
+            return pure(
+                (await toList(first), letters, await read(first), await read(second))
+            )
+        else:
+            numbers = await toList(first)
+            return pure(
+                (numbers, await toList(second), await read(first), await read(second))
+            )
+
+    assert (
+        [unIO(unzipped(b)) for b in [True, False]]
+        == [([1, 2], ["a", "b"], nothing, nothing)] * 2
+    )
+
+    @do
+    async def contraunzipped() -> IO[T.Any]:
+        first, firsts = await listOutputStream()
+        second, seconds = await listOutputStream()
+        await writeList([(1, "a"), (2, "b")], await S.contraunzip(first, second))
+        return pure((await firsts, await seconds))
+
+    assert unIO(contraunzipped()) == ([1, 2], ["a", "b"])
+
+
+def test_lists():
+    assert through(S.chunkList$(2), range(5)) == [[0, 1], [2, 3], [4]]
+    assert through(S.chunkList$(2), range(4)) == [[0, 1], [2, 3]]
+    assert raised(() => S.chunkList(0, unIO(S.nullInput()))) is not None
+    assert through(S.chunkListWith$((x, n) => x == 0 or n == 3), [1, 0, 1, 2, 3, 4]) == [
+        [1, 0],
+        [1, 2, 3],
+        [4],
+    ]
+    assert through(S.concatLists, [[1, 2], [], [3]]) == [1, 2, 3]
+
+    @do
+    async def twice() -> IO[T.Any]:
+        sink, written = await listOutputStream()
+        await writeList([1, 2], sink)
+        first = await written
+        await writeList([], sink)
+        await writeList([3], sink)
+        return pure((first, await written))
+
+    assert unIO(twice()) == ([1, 2], [3])
+    assert unIO(writeList([], unIO(S.nullOutput()))) == ()
+
+
+def test_vectors():
+    assert unIO(S.fromVector((1, 2)).__bind__(S.toVector)) == (1, 2)
+    assert unIO(S.fromVector((1, 2)).__bind__(S.toMutableVector).__bind__(freeze)) == (
+        1,
+        2,
+    )
+    assert through(S.chunkVector$(2), range(3)) == [(0, 1), (2,)]
+    assert unIO(S.outputToVector(S.writeVector$((1, 2)))) == (1, 2)
+    assert unIO(S.outputToMutableVector(S.writeVector$((1, 2))).__bind__(freeze)) == (
+        1,
+        2,
+    )
+    sink, written = unIO(S.vectorOutputStream())
+    unIO(S.writeVector((3,), sink))
+    assert unIO(written) == (3,)
+    mutable, elements = unIO(S.mutableVectorOutputStream())
+    unIO(S.writeVector((3,), mutable))
+    assert unIO(elements.__bind__(freeze)) == (3,)
+
+
+def splits(bs: bytes) -> T.List[T.List[bytes]] =
+    """Some bytes in pieces of each size, and with empty pieces."""
+    [[bs[i : i + n] for i in range(0, len(bs), n)] for n in range(1, len(bs) + 1)] + [
+        [b"", bs[:3], b"", bs[3:], b""]
+    ]
+
+
+text = b"the quick  brown\nfox \n\njumps"
+
+
+def test_counting_bytes():
+    @do
+    async def counted() -> IO[T.Any]:
+        source = await fromList([b"testing ", b"1, ", b"2, ", b"3"])
+        ours, count_bytes = await S.countInput(source)
+        await read(ours)
+        await unRead(b"0, ", ours)
+        first = await count_bytes
+        below = await peek(source)
+        rest = await toList(ours)
+        return pure((first, below, b"".join(rest), await count_bytes))
+
+    assert unIO(counted()) == (5, Just(b"0, "), b"0, 1, 2, 3", 15)
+
+    @do
+    async def written() -> IO[T.Any]:
+        ours, count_bytes = await S.countOutput(await S.nullOutput())
+        await writeList([b"abc", b"de"], ours)
+        return pure((await count_bytes, await count_bytes))
+
+    assert unIO(written()) == (5, 0)
+
+
+def test_taking_bytes():
+    def taken(func: T.Any, pieces: bytes[]) -> T.Any:
+        source = unIO(fromList(pieces))
+        ours = unIO(func(source).__bind__(toList))
+        return (b"".join(ours), b"".join(unIO(toList(source))))
+
+    assert all(
+        taken(func$(4), pieces) == (text[:4], text[4:])
+        for func in [S.takeBytes, S.takeExactly]
+        for pieces in splits(text)
+    )
+    assert taken(S.takeBytes$(100), [b"ab", b"c"]) == (b"abc", b"")
+    assert (
+        raised(() => through(S.takeExactly$(7), [b"one", b"two"]))
+        `isinstance` S.ReadTooShortException
+    )
+    assert (
+        str(raised(() => through(S.takeExactly$(7), [b"one"])))
+        == "Short read, expected 7 bytes"
+    )
+    assert all(
+        raised(
+            () => through(S.throwIfProducesMoreThan$(4), pieces)
+        ) `isinstance` S.TooManyBytesReadException
+        and through(S.throwIfProducesMoreThan$(len(text)), pieces) == pieces
+        for pieces in splits(text)
+    )
+    limited = unIO(
+        fromList([b"lo", b"ngstring"]).__bind__(S.throwIfProducesMoreThan$(4))
+    )
+    assert unIO(S.readExactly(4, limited)) == b"long"
+    assert through(S.throwIfProducesMoreThan$(2), [b"ok", b"", b""]) == [b"ok", b"", b""]
+
+
+def test_reading_bytes():
+    def exactly(pieces: bytes[]) -> T.Any:
+        source = unIO(fromList(pieces))
+        return (unIO(S.readExactly(5, source)), b"".join(unIO(toList(source))))
+
+    assert all(exactly(pieces) == (text[:5], text[5:]) for pieces in splits(text))
+    assert (
+        raised(() => unIO(fromList([b"ab"]).__bind__(S.readExactly$(3))))
+        `isinstance` S.ReadTooShortException
+    )
+
+    def while_letters(pieces: bytes[]) -> T.Any:
+        source = unIO(fromList(pieces))
+        return (
+            unIO(S.takeBytesWhile(str.isalpha, source)),
+            b"".join(unIO(toList(source))),
+        )
+
+    assert all(
+        while_letters(pieces) == (Just(b"the"), text[3:]) for pieces in splits(text)
+    )
+    assert while_letters([]) == (nothing, b"")
+    assert while_letters([b"ab"]) == (Just(b"ab"), b"")
+    assert while_letters([b"1"]) == (Just(b""), b"1")
+
+
+def test_splitting():
+    assert all(through(S.lines, pieces) == text.split(b"\n") for pieces in splits(text))
+    assert all(through(S.words, pieces) == text.split() for pieces in splits(text))
+    assert through(S.lines, [b"a\n", b"b\n"]) == [b"a", b"b"]
+    assert through(S.lines, []) == through(S.lines, [b""]) == []
+    assert through(S.words, ["voilà tout".encode()]) == ["voilà".encode(), b"tout"]
+    assert through(S.splitOn$((.==",")), [b"a,,b,"]) == [b"a", b"", b"b"]
+    assert b"".join(into(S.unlines, [b"a", b"b"])) == b"a\nb\n"
+    assert b"".join(into(S.unwords, [b"a", b"b"])) == b"a b"
+
+
+def test_giving_bytes():
+    assert all(
+        b"".join(into(S.giveBytes$(4), pieces)) == text[:4] for pieces in splits(text)
+    )
+    assert all(
+        into(S.giveExactly$(len(text)), pieces) == pieces for pieces in splits(text)
+    )
+    assert [type(raised(() => into(S.giveExactly$(n), [b"ok"]))) for n in [1, 2, 3]] == [
+        S.TooManyBytesWrittenException, type(None), S.TooFewBytesWrittenException
+    ]
+    assert into(S.throwIfConsumesMoreThan$(2), [b"ok"]) == [b"ok"]
+    assert (
+        raised(() => into(S.throwIfConsumesMoreThan$(1), [b"ok"]))
+        `isinstance` S.TooManyBytesWrittenException
+    )
+    long = bytes(100_000)
+    assert (
+        unIO(S.fromLazyByteString(long).__bind__(toList))
+        |> (xs => (len(xs), b"".join(xs)))
+        == (4, long)
+    )
+    assert b"".join(unIO(outputToList(S.writeLazyByteString$(long)))) == long
+    assert unIO(S.fromByteString(b"ab").__bind__(toList)) == [b"ab"]
+
+
+def test_too_slow():
+    @do
+    async def program(pause: int) -> IO[T.Any]:
+        bumps = await newIORef(0)
+        source = await S.throwIfTooSlow(
+            modifyIORef(bumps, (.+1)), 10_000, -1, await fromList([b"ab", b"cd"])
+        )
+        await threadDelay(pause)
+        await read(source)
+        return pure(await readIORef(bumps))
+
+    assert raised(() => unIO(program(50_000))) `isinstance` S.RateTooSlowException
+    fast = unIO(fromList([b"ab"] * 3).__bind__(S.throwIfTooSlow$(IO(() => ()), 10, 2)))
+    assert unIO(toList(fast)) == [b"ab"] * 3
+
+
+def test_search():
+    def joined(xs: T.Any$[]) -> T.List[T.Any] = reduce(add, xs, []) where:
+        def add(done: T.Any, x: T.Any) -> T.Any = (
+            [*done[:-1], NoMatch(done[-1].between + x.between)]
+            if done and done[-1] `isinstance` NoMatch and x `isinstance` NoMatch
+            else [*done, x]
+        )
+
+    a, b = Match(b"ab"), NoMatch
+    cases = [
+        (b"ab", b"xxabyababaz", [b(b"xx"), a, b(b"y"), a, a, b(b"az")]),
+        (b"ab", b"aaab", [b(b"aa"), a]),
+        (b"ab", b"ccccc", [b(b"ccccc")]),
+        (b"aab", b"aaaab-aab", [b(b"aa"), Match(b"aab"), b(b"-"), Match(b"aab")]),
+    ]
+    assert all(
+        joined(through(S.search$(needle), pieces)) == expected
+        for needle, hay, expected in cases
+        for pieces in splits(hay)
+    )
+    assert through(S.search$(b"ab"), []) == []
+    assert raised(() => S.search(b"", unIO(S.nullInput()))) is not None
+
+
+def test_text():
+    s = "aé€😀z"
+    assert all(
+        "".join(through(S.decodeUtf8, pieces)) == s for pieces in splits(s.encode())
+    )
+    assert raised(() => through(S.decodeUtf8, [b"a\xe2\x82"])) is not None
+    assert raised(() => through(S.decodeUtf8, [b"\xff"])) is not None
+    assert (
+        "".join(through(S.decodeUtf8With$(lenientDecode), [b"a\xff", b"b", b"\xc3"]))
+        == "a\ufffdb\ufffd"
+    )
+    assert into(S.encodeUtf8, ["é"]) == ["é".encode()]
+
+
+def test_builders():
+    small = [byteString(b"a"), byteString(b"b") `appended` byteString(b"c")]
+    assert into(S.builderStream, small) == [b"abc"]
+    assert into(S.builderStreamWithBufferSize$(2), small * 2) == [b"ab", b"ca", b"bc"]
+    assert into(S.builderStream, [byteString(b"a"), flush, byteString(b"b")]) == [
+        b"a",
+        b"",
+        b"b",
+    ]
+
+
+def appended(a: T.Any, b: T.Any) -> T.Any = a.__mappend__(b)
+
+
+def test_debugging():
+    @do
+    async def program() -> IO[T.Any]:
+        notes, written = await listOutputStream()
+        source = await debugInput(
+            (n => str(n).encode()), b"in", notes, await fromList([1])
+        )
+        await read(source)
+        await unRead(2, source)
+        await toList(source)
+        sink = await debugOutput(
+            (n => str(n).encode()), b"out", notes, await S.nullOutput()
+        )
+        await write(Just(3), sink)
+        await write(nothing, sink)
+        long = await debugInputBS(b"long", notes, await fromList([b"abcdefghij" * 5]))
+        await read(long)
+        short = await debugOutputBS(b"short", notes, await S.nullOutput())
+        await write(Just(b"ab"), short)
+        return pure(b"".join(await written))
+
+    assert unIO(program()) == (
+        b"in: got chunk: 1\nin: pushback: 2\nin: got chunk: 2\nin: got EOF\n" +
+        b"out: got chunk: 3\nout: got EOF\n" +
+        b'long: got chunk: "abcdefghijabcd ... ghijabcdefghij" (50 bytes)\n' +
+        b'short: got chunk: "ab"\n'
+    )
+
+
+def test_files(tmp_path):
+    path = str(tmp_path / "file")
+    unIO(S.withFileAsOutput(path, writeList$([b"one\n", b"two\n"])))
+    unIO(
+        S.withFileAsOutputExt(path, AppendMode(), NoBuffering(), writeList$([b"three"]))
+    )
+    assert unIO(S.withFileAsInput(path, file => S.lines(file).__bind__(toList))) == [
+        b"one",
+        b"two",
+        b"three",
+    ]
+    assert unIO(S.withFileAsInputStartingAt(4, path, toList)) == [b"two\nthree"]
+
+
+def test_handles():
+    source = unIO(
+        fromList([b"", b"one\ntw", b"", b"o\n", b"x" * 100_000]).__bind__(
+            S.inputStreamToHandle
+        )
+    )
+    assert source.readline() == b"one\n"
+    assert source.readline() == b"two\n"
+    assert source.read() == b"x" * 100_000
+
+    @do
+    async def writing() -> IO[T.Any]:
+        sink, written = await listOutputStream()
+        handle = await S.outputStreamToHandle(sink)
+        await hPut(handle, b"ab")
+        first = await written
+        await hPut(handle, b"cd")
+        await hClose(handle)
+        return pure((first, b"".join(await written)))
+
+    assert unIO(writing()) == ([b"ab"], b"cd")
+
+    @do
+    async def pair() -> IO[T.Any]:
+        sink, written = await listOutputStream()
+        handle = await S.streamPairToHandle(await fromList([b"question\n"]), sink)
+        question = await hGetLine(handle)
+        await hPut(handle, b"answer")
+        await hClose(handle)
+        return pure((question, b"".join(await written)))
+
+    assert unIO(pair())[1] == b"answer"
+    buffer = io.BytesIO()
+    into_buffer = unIO(S.handleToOutputStream(buffer))
+    unIO(writeList([b"ab", b"", b"c"], into_buffer))
+    assert buffer.getvalue() == b"abc"
+    both_ways = unIO(S.handleToStreams(io.BytesIO(b"ab")))
+    assert unIO(toList(both_ways[0])) == [b"ab"]
+
+
+def test_standard_streams(monkeypatch):
+    out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+    monkeypatch.setattr(sys, "stdout", out)
+    monkeypatch.setattr(
+        sys, "stdin", io.TextIOWrapper(io.BytesIO(b"ab\n"), encoding="utf-8")
+    )
+    unIO(S.supply(S.stdin, S.stdout).__bind__(_ => write(Just(b""), S.stdout)))
+    assert out.buffer.getvalue() == b"ab\n"
+
+
+def test_processes():
+    code = "import sys; s = sys.stdin.read(); sys.stdout.write(s.upper()); sys.stderr.write('done')"
+
+    @do
+    async def program() -> IO[T.Any]:
+        stdin, stdout, stderr, process = await S.runInteractiveProcess(
+            sys.executable, ["-c", code], nothing, nothing
+        )
+        await writeList([b"hel", b"lo"], stdin)
+        await write(nothing, stdin)
+        out = await toList(stdout)
+        err = await toList(stderr)
+        await waitForProcess(process)
+        return pure((b"".join(out), b"".join(err)))
+
+    assert unIO(program()) == (b"HELLO", b"done")
+    _, out, _, process = unIO(S.runInteractiveCommand("echo hello"))
+    assert b"".join(unIO(toList(out))).strip() == b"hello"
+    unIO(waitForProcess(process))
+
+
+def test_sockets():
+    @do
+    async def program() -> IO[T.Any]:
+        ours, theirs = map(Socket, socket.socketpair())
+        to_us, to_them = await S.socketToStreams(ours)
+        their_input, their_output = await S.socketToStreamsWithBufferSize(3, theirs)
+        await writeList([b"hel", b"", b"lo"], to_them)
+        await write(nothing, to_them)
+        heard = await S.readExactly(5, their_input)
+        await write(Just(b"hi"), their_output)
+        answer = await S.readExactly(2, to_us)
+        await close(ours)
+        end = await read(their_input)
+        await close(theirs)
+        return pure((heard, answer, end))
+
+    assert unIO(program()) == (b"hello", b"hi", nothing)
+
+
+def test_channels():
+    @do
+    async def piped() -> IO[T.Any]:
+        source, sink = await makeChanPipe()
+        await forkIO(writeList(range(10), sink).__bind__(_ => write(nothing, sink)))
+        return pure(await toList(source))
+
+    assert unIO(piped()) == list(range(10))
+
+    @do
+    async def through_chan() -> IO[T.Any]:
+        chan = await newChan
+        await inputToChan(await fromList([1, 2]), chan)
+        return pure(await toList(await chanToInput(chan)))
+
+    assert unIO(through_chan()) == [1, 2]
+
+
+def test_merging():
+    merged = unIO(concurrentMerge([unIO(fromList(range(i, 30, 3))) for i in range(3)]))
+    assert sorted(unIO(toList(merged))) == list(range(30))
+    assert unIO(concurrentMerge([]).__bind__(toList)) == []
+    bad = unIO(S.makeInputStream(IO(() => Just(int("bad")))))
+    good = unIO(fromList([1, 2, 3]))
+    failing = unIO(concurrentMerge([bad, good]))
+    attempts = [safe_call(unIO, read(failing)) for _ in range(6)]
+    assert len([x for x in attempts if x.error `isinstance` ValueError]) == 1
+    assert [x.result for x in attempts if x.result `isinstance` Just] == [
+        Just(1),
+        Just(2),
+        Just(3),
+    ]
+
+
+def test_parsing():
+    source = unIO(fromList(["12", "", "3 4", " x"]))
+    spaced = skipSpace.__bind__(_ => decimal).__bind__(n => skipSpace.__fmap__(const(n)))
+    assert unIO(PT.parseFromStream(spaced, source)) == 123
+    assert unIO(PT.parseFromStream(spaced, source)) == 4
+    err = raised(() => unIO(PT.parseFromStream(spaced <?> "number", source)))
+    assert err `isinstance` ParseException and "[parsing number" in str(err)
+    assert unIO(toList(source)) == ["x"]
+    whole = unIO(fromList([b"ab"]))
+    assert unIO(PB.parseFromStream(AB.takeByteString, whole)) == b"ab"
+    assert unIO(PB.parseFromStream(AB.takeByteString, whole)) == b""
+
+
+def test_parsing_values():
+    parser = endOfInput.__fmap__(const(nothing)).__alt__(
+        decimal.__bind__(n => skipSpace.__fmap__(const(Just(n))))
+    )
+    assert through(PT.parserToInputStream$(parser), ["1 2", "2 ", "3"]) == [1, 22, 3]
+
+
+def test_decompressing():
+    data = os.urandom(50_000) + bytes(200_000)
+    gz, zl = _gzip.compress(data), _zlib.compress(data)
+    in_pieces = (bs, n) => [bs[i : i + n] for i in range(0, len(bs), n)]
+    assert all(
+        b"".join(through(func, in_pieces(bs, n))) == data
+        for func, bs in [(S.gunzip, gz), (S.decompress, zl)]
+        for n in [997, 40_000, 10**6]
+    )
+    assert max(map(len, through(S.gunzip, [gz]))) <= 32752
+    small = _gzip.compress(b"ab")
+    assert all(
+        b"".join(through(S.gunzip, pieces)) == b"abab" for pieces in splits(small * 2)
+    )
+    assert through(S.gunzip, []) == []
+    assert (
+        [type(raised(() => through(S.gunzip, [bs]))) for bs in [small[:-3], small[:5]]]
+        == [TruncatedInput] * 2
+    )
+    assert (
+        raised(() => through(S.gunzip, [b"not compressed"])) `isinstance` DecompressError
+    )
+
+    def left(func: T.Any, pieces: bytes[]) -> bytes:
+        source = unIO(fromList(pieces))
+        assert b"".join(unIO(func(source).__bind__(toList))) == b"ab"
+        return b"".join(unIO(toList(source)))
+
+    assert all(
+        left(S.gunzip, pieces) == b"\x1frest" for pieces in splits(small + b"\x1frest")
+    )
+    assert all(
+        left(S.decompress, pieces) == b"rest"
+        for pieces in splits(_zlib.compress(b"ab") + b"rest")
+    )
+
+
+def test_compressing():
+    level = S.defaultCompressionLevel
+    pieces = [b"hello ", b"", b"world"]
+    assert _gzip.decompress(b"".join(into(S.gzip$(level), pieces))) == b"hello world"
+    assert (
+        _zlib.decompress(b"".join(into(S.compress$(S.CompressionLevel(20)), pieces)))
+        == b"hello world"
+    )
+    flushed = into(S.gzip$(level), pieces)
+    so_far = b"".join(flushed[: flushed.index(b"")])
+    assert _zlib.decompressobj(31).decompress(so_far) == b"hello "
+    builders = [byteString(b"hello "), flush, byteString(b"world")]
+    built = [
+        b"".join(b.build() for b in into(func$(level), builders))
+        for func in [S.gzipBuilder, S.compressBuilder]
+    ]
+    assert (
+        [_gzip.decompress(built[0]), _zlib.decompress(built[1])] == [b"hello world"] * 2
+    )

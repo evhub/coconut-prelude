@@ -1,0 +1,357 @@
+"""
+Web.Sqids.Internal: how Sqids are made (Web.Sqids has the functions to call).
+
+An ID begins with a character that says how to rearrange the alphabet, which
+is why similar numbers don't have similar IDs; the numbers after it are in the
+base of the alphabet's length, without its first character, which goes between
+them, and the alphabet is shuffled again after each one.
+"""
+
+import typing as T
+
+from prelude.base.classes import ByType, Polymorphic, \lift
+from prelude.base.deriving import Read, deriving
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Either, Left, Right
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import ReaderT, ask, local, runReaderT
+from prelude.Control.Monad.Trans.Except import except_, runExceptT
+from prelude.Data.Functor.Identity import Identity
+from prelude.base.classes import asTypeOf, bind
+from prelude.Web.Sqids.Blocklist import defaultBlocklist
+
+#: sqidsVersion :: String
+#: -- of the Sqids specification
+sqidsVersion = "0.0.1"
+
+
+data SqidsOptions(
+    alphabet: str = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+    minLength: int = 0,
+    blocklist: str[] = defaultBlocklist,
+):
+    """
+    data SqidsOptions = SqidsOptions
+        { alphabet :: Text  -- the characters that IDs are made of
+        , minLength :: Int  -- up to 255
+        , blocklist :: [Text]  -- words that they can't have in them
+        }
+    -- every field has a default
+    """
+
+
+#: defaultSqidsOptions :: SqidsOptions
+defaultSqidsOptions = SqidsOptions()
+
+
+@deriving(Read)
+union SqidsError:
+    """
+    data SqidsError
+    """
+    data SqidsNegativeNumberInInput()
+    data SqidsMaxEncodingAttempts()
+    data SqidsAlphabetContainsMultibyteCharacters()
+    data SqidsAlphabetTooShort()
+    data SqidsAlphabetRepeatedCharacters()
+    data SqidsInvalidMinLength()
+
+
+data SqidsContext(sqidsAlphabet: str, sqidsMinLength: int, sqidsBlocklist: str[]):
+    """
+    data SqidsContext s
+        = SqidsContext {sqidsAlphabet :: Text, sqidsMinLength :: Int, sqidsBlocklist :: [Text]}
+    -- options that have been checked, with the alphabet shuffled
+    """
+
+
+#: emptySqidsContext :: SqidsContext s
+emptySqidsContext = SqidsContext("", 0, ())
+
+
+case def _context:
+    type(options: SqidsOptions) -> Either[SqidsError, SqidsContext]
+    case(SqidsOptions(chars, _, _) if not chars.isascii()) =
+        Left(SqidsAlphabetContainsMultibyteCharacters())
+    case(SqidsOptions(chars, _, _) if len(chars) < 3) = Left(SqidsAlphabetTooShort())
+    case(SqidsOptions(chars, _, _) if len(set(chars)) != len(chars)) =
+        Left(SqidsAlphabetRepeatedCharacters())
+    case(SqidsOptions(_, shortest, _) if not 0 <= shortest <= 255) =
+        Left(SqidsInvalidMinLength())
+    case(SqidsOptions(chars, shortest, words)) = Right(
+        SqidsContext(shuffle(chars), shortest, filteredBlocklist(chars, words))
+    )
+
+
+# The monad:
+
+
+data SqidsT[M, A](unwrapSqidsT: ReaderT[SqidsContext, T.Any, A]) from MonadNewtype[A]:
+    """
+    newtype SqidsT s m a
+    -- a monad transformer that has checked options, and SqidsErrors
+    """
+
+    @classmethod
+    def __lift__(cls, m: T.Any) -> T.Self = cls.over(
+        # (what's inside is a ReaderT over an ExceptT)
+        m if m `isinstance` Polymorphic else lift(lift(m))
+    )
+
+    @classmethod
+    def __sqids__(cls, func: SqidsContext -> Either[SqidsError, T.Any]) -> T.Self =
+        cls.over(ask `bind` (context => lift(except_(func(context)))))
+
+
+#: type Sqids s = SqidsT s Identity
+type Sqids[A] = SqidsT[Identity, A]
+
+
+def _with_context(name: str, func: SqidsContext -> Either[SqidsError, T.Any]) -> T.Any =
+    """An action of any MonadSqids: a SqidsT, or a transformer over one."""
+    ByType(name, example => _sqids_at(name, func, example))
+
+
+case def _sqids_at:
+    type(
+        name: str,
+        func: SqidsContext -> Either[SqidsError, T.Any],
+        example: T.Any,
+    ) -> T.Any
+    case(_, func, example if example `defines` "__sqids__") =
+        method(example, "__sqids__")(func)
+    case(name, func, example if example `defines` "__lift__") =
+        method(example, "__lift__")(_with_context(name, func))
+    case(_, _, example) = noInstance("MonadSqids", example)
+
+
+def sqidsEncode(numbers: int$[]) -> T.Any =
+    """
+    sqidsEncode :: MonadSqids s m => [s] -> m Text
+    """
+    _with_context("sqidsEncode", _encoded$(?, tuple(numbers)))
+
+
+case def _encoded:
+    type(context: SqidsContext, numbers: int[]) -> Either[SqidsError, str]
+    case(_, ()) = Right("")
+    case(_, numbers if min(numbers) < 0) = Left(SqidsNegativeNumberInInput())
+    case(context, numbers) = encodeNumbers(context, numbers, 0)
+
+
+def sqidsDecode(sqid: str) -> T.Any =
+    """
+    sqidsDecode :: MonadSqids s m => Text -> m [s]
+    """
+    _with_context(
+        "sqidsDecode", context => Right(decodeWithAlphabet(context.sqidsAlphabet, sqid))
+    )
+
+
+def sqidsContext(options: SqidsOptions) -> T.Any =
+    """
+    sqidsContext :: (MonadSqids s m, MonadError SqidsError m) => SqidsOptions -> m (SqidsContext s)
+    -- for local, or just to check some options
+    """
+    _with_context("sqidsContext", _ => _context(options))
+
+
+def runSqidsT(options: SqidsOptions, m: T.Any) -> T.Any =
+    """
+    runSqidsT :: Monad m => SqidsOptions -> SqidsT s m a -> m (Either SqidsError a)
+    """
+    runExceptT(runReaderT(checked.unwrapSqidsT, emptySqidsContext)) where:
+        checked = SqidsT.resolve(sqidsContext(options)) `bind` (context => (
+            local(const(context), SqidsT.resolve(m))
+        ))
+
+
+def sqidsT(m: T.Any) -> T.Any =
+    """
+    sqidsT :: Monad m => SqidsT s m a -> m (Either SqidsError a)
+    -- with the default options
+    """
+    runSqidsT(defaultSqidsOptions, m)
+
+
+def runSqids(options: SqidsOptions, m: T.Any) -> Either[SqidsError, T.Any] =
+    """
+    runSqids :: SqidsOptions -> Sqids s a -> Either SqidsError a
+    """
+    (runSqidsT(options, m) `asTypeOf` Identity(None)).runIdentity
+
+
+def sqids(m: T.Any) -> Either[SqidsError, T.Any] =
+    """
+    sqids :: Sqids s a -> Either SqidsError a
+    -- with the default options
+    """
+    runSqids(defaultSqidsOptions, m)
+
+
+# The algorithm:
+
+
+def shuffle(alphabet_: str) -> str =
+    """
+    shuffle :: Text -> Text
+    -- always in the same way
+    """
+    reduce(swapped, range(size - 1), alphabet_) where:
+        size = len(alphabet_)
+
+        def swapped(chars: str, i: int) -> str =
+            r = (i * (size - i - 1) + ord(chars[i]) + ord(chars[size - i - 1])) % size
+            swapChars(i, r, chars)
+
+
+def swapChars(m: int, n: int, chars: str) -> str =
+    """swapChars :: Int -> Int -> Text -> Text"""
+    (
+        (
+            chars[:first]
+            + chars[last]
+            + chars[first + 1 : last]
+            + chars[first]
+            + chars[last + 1 :]
+        )
+        if m != n
+        else chars
+    ) where:
+        first, last = sorted([m, n])
+
+
+def rearrangeAlphabet(increment: int, alphabet_: str, numbers: int[]) -> str =
+    """
+    rearrangeAlphabet :: Int -> Text -> [a] -> Text
+    -- beginning at a character that depends on all of the numbers, and on how
+    --  many times they've made an ID with a blocked word in it
+    """
+    alphabet_[offset:] + alphabet_[:offset] where:
+        size = len(alphabet_)
+        offset = (
+            increment
+            + len(numbers)
+            + sum(i + ord(alphabet_[n % size]) for i, n in enumerate(numbers))
+        ) % size
+
+
+def toId(n: int, alphabet_: str) -> str =
+    """toId :: a -> Text -> Text -- a number, with the characters of an alphabet as its digits"""
+    toId(rest, alphabet_) + alphabet_[digit] if rest else alphabet_[digit] where:
+        rest, digit = divmod(n, len(alphabet_))
+
+
+def toNumber(chars: str, alphabet_: str) -> int =
+    """toNumber :: Text -> Text -> a -- the opposite of toId"""
+    reduce((n, c) => n * len(alphabet_) + alphabet_.index(c), chars, 0)
+
+
+def encodeNumbers(
+    context: SqidsContext,
+    numbers: int[],
+    increment: int,
+) -> Either[SqidsError, str]:
+    """
+    An ID for some numbers, after a number of tries that had blocked words.
+    """
+    if increment > len(context.sqidsAlphabet):
+        return Left(SqidsMaxEncodingAttempts())
+    alphabet_ = rearrangeAlphabet(increment, context.sqidsAlphabet, numbers)
+    alphabets = iterate(shuffle, alphabet_[::-1])$[: len(numbers)] |> tuple
+    # (each number is followed by the first character of the alphabet it was made with)
+    ends = [chars[0] for chars in alphabets[:-1]] + [""]
+    sqid = alphabet_[0] + "".join(
+        toId(n, chars[1:]) + end for n, chars, end in zip(numbers, alphabets, ends)
+    )
+    padded = _padded(context.sqidsMinLength, alphabets[-1], sqid)
+    if isBlockedId(context.sqidsBlocklist, padded):
+        return encodeNumbers(context, numbers, increment + 1)
+    return Right(padded)
+
+
+def _padded(shortest: int, chars: str, sqid: str) -> str =
+    """An ID that's long enough, with what it's followed by after a separator, so that it's not read."""
+    (
+        sqid
+        if len(sqid) >= shortest
+        else (sqid + chars[0] + "".join(more))[:shortest]
+    ) where:
+        more = iterate(shuffle, shuffle(chars))$[: shortest // len(chars) + 1]
+
+
+def decodeWithAlphabet(alphabet_: str, sqid: str) -> int[] =
+    """
+    decodeWithAlphabet :: Text -> Text -> [a]
+    -- no numbers, if it isn't an ID
+    """
+    (
+        list(
+            unfold(
+                decodeStep, (sqid[1:], (alphabet_[offset:] + alphabet_[:offset])[::-1])
+            )
+        )
+        if sqid and all(c in alphabet_ for c in sqid)
+        else []
+    ) where:
+        offset = alphabet_.find(sqid[:1])
+
+
+def decodeStep(state: (str; str)) -> (int; (str; str))?:
+    """The next number, if there is one, and what's after it."""
+    sqid, alphabet_ = state
+    chunk, _, rest = sqid.partition(alphabet_[0])
+    if not chunk:
+        return None
+    return (toNumber(chunk, alphabet_[1:]), (rest, shuffle(alphabet_)))
+
+
+def filteredBlocklist(alphabet_: str, words: str[]) -> str[] =
+    """
+    filteredBlocklist :: Text -> [Text] -> [Text]
+    -- the words that an ID could have in it, in lowercase
+    """
+    [
+        word
+        for word in map(.lower(), words)
+        if len(word) >= 3 and all(c in possible for c in word)
+    ] where:
+        possible = alphabet_.lower()
+
+
+def isBlockedId(words: str[], sqid: str) -> bool =
+    """
+    isBlockedId :: [Text] -> Text -> Bool
+    -- whether it has a word in it, or only at its start or end if the word has
+    --  digits (as those are mostly ones that just look like letters)
+    """
+    any(_has_word(sqid.lower(), word) for word in words if len(word) <= len(sqid))
+
+
+case def _has_word:
+    type(sqid: str, word: str) -> bool
+    case(sqid, word if len(sqid) <= 3 or len(word) <= 3) = word == sqid
+    case(sqid, word if any(c in "0123456789" for c in word)) =
+        sqid.startswith(word) or sqid.endswith(word)
+    case(sqid, word) = word in sqid
+
+
+__all__ = [
+    "sqidsVersion", "SqidsOptions", "SqidsError", "SqidsNegativeNumberInInput",
+    "SqidsMaxEncodingAttempts",
+    "SqidsAlphabetContainsMultibyteCharacters",
+    "SqidsAlphabetTooShort",
+    "SqidsAlphabetRepeatedCharacters", "SqidsInvalidMinLength",
+    "SqidsContext",
+    "emptySqidsContext",
+    "defaultSqidsOptions",
+    "sqidsEncode",
+    "sqidsDecode",
+    "sqidsContext", "SqidsT", "Sqids", "runSqidsT", "sqidsT", "runSqids", "sqids",
+    "filteredBlocklist",
+    "rearrangeAlphabet",
+    "encodeNumbers",
+    "decodeWithAlphabet",
+    "decodeStep",
+    "shuffle", "swapChars", "toId", "toNumber", "isBlockedId",
+]

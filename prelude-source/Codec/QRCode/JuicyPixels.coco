@@ -1,0 +1,56 @@
+"""
+Codec.QRCode.JuicyPixels (the qrcode-juicypixels package): QR codes as images,
+for Codec.Picture to save.
+
+    savePngImage("code.png", toImage(4, 8, qr))
+    f'<img src="{toPngDataUrlS(4, 8, qr)}">'  # an image inside of a page
+"""
+
+from base64 import b64encode as _b64encode
+
+from prelude.Codec.Picture.Png import encodePng
+from prelude.Codec.Picture.Types import Image
+from prelude.Codec.QRCode.Internal import QRImage, toMatrix
+
+
+def toImage(border: int, scale: int, qr: QRImage) -> Image[int] =
+    """
+    toImage :: Int -> Int -> QRImage -> Image Pixel8
+    -- with a border (which should be 4 squares), and each square as a square
+    --  of scale by scale pixels
+    """
+    Image(size, size, b"".join(row * times for row in rows)) where:
+        margin = max(border, 0)
+        times = max(scale, 1)
+        size = times * (qr.qrImageSize + 2 * margin)
+        blank = (b"\xff" * size,) * margin
+        side = b"\xff" * (margin * times)
+        rows = (
+            *blank,
+            *(
+                side + b"".join(square * times for square in squares) + side
+                for squares in toMatrix(b"\0", b"\xff", qr)
+            ),
+            *blank,
+        )
+
+
+def toPngDataUrlBS(border: int, scale: int, qr: QRImage) -> bytes =
+    """
+    toPngDataUrlBS :: Int -> Int -> QRImage -> ByteString
+    """
+    b"data:image/png;base64," + _b64encode(encodePng(toImage(border, scale, qr)))
+
+
+def toPngDataUrlS(border: int, scale: int, qr: QRImage) -> str =
+    """
+    toPngDataUrlS :: Int -> Int -> QRImage -> String
+    -- a URL that has a PNG file in it
+    """
+    toPngDataUrlBS(border, scale, qr).decode("ascii")
+
+
+#: toPngDataUrlT :: Int -> Int -> QRImage -> Text
+toPngDataUrlT = toPngDataUrlS
+
+__all__ = ["toImage", "toPngDataUrlBS", "toPngDataUrlS", "toPngDataUrlT"]

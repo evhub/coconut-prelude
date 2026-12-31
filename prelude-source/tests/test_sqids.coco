@@ -1,0 +1,179 @@
+"""Tests of Web.Sqids, mostly those of Haskell's sqids package."""
+
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import do
+from prelude.base.types import Left, Right
+from prelude.Control.Monad.State import StateT, evalStateT, get
+from prelude.Web.Sqids import (
+    Sqids, SqidsAlphabetContainsMultibyteCharacters, SqidsAlphabetRepeatedCharacters,
+    SqidsAlphabetTooShort, SqidsInvalidMinLength, SqidsMaxEncodingAttempts,
+    SqidsNegativeNumberInInput,
+    SqidsOptions,
+    \decode,
+    defaultSqidsOptions,
+    \encode,
+    runSqids,
+    sqids, sqidsContext,
+)
+from prelude.Web.Sqids.Internal import (
+    filteredBlocklist,
+    isBlockedId,
+    shuffle,
+    swapChars,
+    toId,
+    toNumber,
+)
+
+ALL = defaultSqidsOptions.alphabet
+
+KNOWN = [
+    ("86Rf07", [1, 2, 3]),
+    ("bM", [0]), ("Uk", [1]), ("gb", [2]), ("Ef", [3]), ("Vq", [4]),
+    ("uw", [5]), ("OI", [6]), ("AX", [7]), ("p6", [8]), ("nJ", [9]),
+    ("SvIz", [0, 0]),
+    ("n3qa", [0, 1]),
+    ("tryF", [0, 2]),
+    ("eg6q", [0, 3]),
+    ("rSCF", [0, 4]),
+    ("sR8x", [0, 5]),
+    ("uY2M", [0, 6]),
+    ("74dI", [0, 7]),
+    ("30WX", [0, 8]),
+    ("moxr", [0, 9]),
+    ("nWqP", [1, 0]),
+    ("tSyw", [2, 0]),
+    ("eX68", [3, 0]),
+    ("rxCY", [4, 0]),
+    ("sV8a", [5, 0]),
+    ("uf2K", [6, 0]), ("7Cdk", [7, 0]), ("3aWP", [8, 0]), ("m2xn", [9, 0]),
+    ("", []),
+]
+
+
+def test_known_ids():
+    assert [sqids(encode(numbers)) for _, numbers in KNOWN] == [
+        Right(s) for s, _ in KNOWN
+    ]
+    assert [sqids(decode(s)) for s, _ in KNOWN] == [
+        Right(numbers) for _, numbers in KNOWN
+    ]
+
+
+def round_trip(numbers, options=defaultSqidsOptions) =
+    runSqids(options, encode(numbers) `bind` decode)
+
+
+def test_round_trips():
+    lists = [
+        [0, 0, 0, 1, 2, 3, 100, 1000, 100000, 1000000, 2**63 - 1],
+        [*range(100)],
+        [11119223372036854775807],
+    ]
+    assert [round_trip(ns) for ns in lists] == [Right(ns) for ns in lists]
+
+
+def test_what_is_not_an_id():
+    assert sqids(decode("*")) == Right([])
+    assert sqids(encode([-1])) == Left(SqidsNegativeNumberInInput())
+
+
+def test_alphabets():
+    hexadecimal = SqidsOptions(alphabet="0123456789abcdef")
+    assert runSqids(hexadecimal, encode([1, 2, 3])) == Right("489158")
+    assert runSqids(hexadecimal, decode("489158")) == Right([1, 2, 3])
+    others = ["abc", ALL + "!@#$%^&*()-_+|{}[];:'\"/?.>,<`~"]
+    assert [round_trip([1, 2, 3], SqidsOptions(alphabet=a)) for a in others] == [
+        Right([1, 2, 3])
+    ] * 2
+
+
+def test_wrong_options():
+    cases = [
+        (SqidsOptions(alphabet="ë1092"), SqidsAlphabetContainsMultibyteCharacters()),
+        (SqidsOptions(alphabet="aabcdefg"), SqidsAlphabetRepeatedCharacters()),
+        (SqidsOptions(alphabet="ab"), SqidsAlphabetTooShort()),
+        (SqidsOptions(minLength=-1), SqidsInvalidMinLength()),
+        (SqidsOptions(minLength=256), SqidsInvalidMinLength()),
+    ]
+    assert [sqids(sqidsContext(o)) for o, _ in cases] == [Left(e) for _, e in cases]
+    # (options are checked even if nothing comes of them)
+    assert runSqids(SqidsOptions(alphabet="ab"), encode([])) == Left(
+        SqidsAlphabetTooShort()
+    )
+
+
+def test_blocklists():
+    none = SqidsOptions(blocklist=[])
+    one = SqidsOptions(blocklist=["ArUO"])
+    assert sqids(decode("aho1e")) == Right([4572721])
+    assert sqids(encode([4572721])) == Right("JExTR")
+    assert runSqids(none, encode([4572721])) == Right("aho1e")
+    assert runSqids(one, encode([4572721])) == Right("aho1e")
+    assert runSqids(one, encode([100000])) == Right("QyG4")
+    assert [runSqids(one, decode(s)) for s in ["ArUO", "QyG4"]] == [Right([100000])] * 2
+    several = SqidsOptions(
+        blocklist=["JSwXFaosAN", "OCjV9JK64o", "rBHf", "79SM", "7tE6"]
+    )
+    assert runSqids(several, encode([1000000, 2000000])) == Right("1aYeB7bRUt")
+    assert runSqids(several, decode("1aYeB7bRUt")) == Right([1000000, 2000000])
+    blocked = ["86Rf07", "se8ojk", "ARsz1p", "Q8AI49", "5sQRZO"]
+    assert [runSqids(SqidsOptions(blocklist=blocked), decode(s)) for s in blocked] == [
+        Right([1, 2, 3])
+    ] * 5
+    assert round_trip([1000], SqidsOptions(blocklist=["pnd"])) == Right([1000])
+    capitals = SqidsOptions(alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ", blocklist=["sxnzkl"])
+    assert runSqids(capitals, encode([1, 2, 3])) == Right("IBSHOZ")
+
+
+def test_too_many_attempts():
+    options = SqidsOptions(alphabet="abc", blocklist=["cab", "abc", "bca"], minLength=3)
+    assert round_trip([0], options) == Left(SqidsMaxEncodingAttempts())
+
+
+def test_lengths():
+    whole = "86Rf07xd4zBmiJXQG6otHEbew02c3PWsUOLZxADhCpKj7aVFv9I8RquYrNlSTMyf1"
+    sizes = [*range(6, 14), *range(62, 66)]
+    options = [SqidsOptions(minLength=n) for n in sizes]
+    assert [runSqids(o, encode([1, 2, 3])) for o in options] == [
+        Right(whole[:n]) for n in sizes
+    ]
+    assert [runSqids(o, decode(whole[:n])) for o, n in zip(options, sizes)] == [
+        Right([1, 2, 3])
+    ] * len(sizes)
+    lists = [[0], [0] * 5, [*range(1, 11)], [100, 200, 300], [1000000], [2**63 - 1]]
+    assert all(
+        (sqid := runSqids(SqidsOptions(minLength=n), encode(numbers))) `isinstance` Right
+        and len(sqid.x) >= n
+        and sqids(decode(sqid.x)) == Right(numbers)
+        for n in [0, 1, 5, 10, 62, 255]
+        for numbers in lists
+    )
+
+
+def test_in_other_monads():
+    @do
+    async def both() -> Sqids[(str; int[])]:
+        sqid = await encode([1, 2, 3])
+        numbers = await decode(sqid)
+        return pure((sqid, numbers))
+
+    @do
+    async def counting() -> StateT:
+        n = await get
+        return encode([n])
+
+    assert sqids(both()) == Right(("86Rf07", [1, 2, 3]))
+    assert sqids(evalStateT(counting(), 7)) == Right("AX")
+
+
+def test_the_parts():
+    assert swapChars(0, 2, "abc") == "cba" == swapChars(2, 0, "abc")
+    assert swapChars(1, 1, "abc") == "abc"
+    assert sorted(shuffle(ALL)) == sorted(ALL) and shuffle(ALL) != ALL
+    assert (
+        toId(0, "abc") == "a" and toId(5, "abc") == "bc" and toNumber("bc", "abc") == 5
+    )
+    assert filteredBlocklist("ABCdef", ["ab", "ABE", "xyz", "fade"]) == ["abe", "fade"]
+    assert isBlockedId(["abc"], "abc") and not isBlockedId(["abc"], "xabcx")
+    assert isBlockedId(["word"], "xWORDx") and not isBlockedId(["w0rd"], "xw0rdx")
+    assert isBlockedId(["w0rd"], "xW0RD")

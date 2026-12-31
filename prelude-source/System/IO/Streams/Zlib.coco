@@ -1,0 +1,198 @@
+"""
+System.IO.Streams.Zlib (the io-streams package): compressing and decompressing
+as it's read or written.
+"""
+
+import typing as T
+import zlib as _zlib
+
+from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Codec.Compression.Zlib.Internal import TruncatedInput, _explained
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import unless
+from prelude.Data.ByteString.Builder import Builder, byteString
+from prelude.Data.ByteString.Builder.Extra import flush
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.System.IO.Streams.Builder import builderStream
+from prelude.System.IO.Streams.Combinators import contramap
+from prelude.System.IO.Streams.Internal import (
+    InputStream, OutputStream, _reading, makeInputStream, makeOutputStream, unRead, write
+)
+
+
+# How zlib is told about the formats.
+_gzip_bits = 31
+_zlib_bits = 15
+
+_chunk_size = 32752
+
+
+# Decompressing:
+
+
+def gunzip(stream: InputStream[bytes]) -> IO[InputStream[bytes]] =
+    """
+    gunzip :: InputStream ByteString -> IO (InputStream ByteString)
+    -- also a file that's several joined together. It throws a DecompressError if
+    --  the data isn't valid, or ends too early. (Haskell's gives only the first
+    --  file, and doesn't notice the end.) What comes after is left in stream.
+    """
+    _inflated(_gzip_bits, stream)
+
+
+def decompress(stream: InputStream[bytes]) -> IO[InputStream[bytes]] =
+    """
+    decompress :: InputStream ByteString -> IO (InputStream ByteString)
+    -- of zlib's format
+    """
+    _inflated(_zlib_bits, stream)
+
+
+def _inflated(bits: int, stream: InputStream[bytes]) -> IO[InputStream[bytes]]:
+    def fresh() -> T.Any = _zlib.decompressobj(bits)
+
+    def begin(ref: IORef[T.Any], first: bool) -> IO[Maybe[bytes]] =
+        """At the start of a file, of which there's at least one (unless there's nothing at all)."""
+        _reading(stream, ended(ref), bs => (
+            begin(ref, first) if not bs
+            else feed(ref, fresh(), bs) if first
+            else another(ref, bs)
+        ))
+
+    def another(ref: IORef[T.Any], bs: bytes) -> IO[Maybe[bytes]] =
+        """After a file, where there might be another one."""
+        _reading(
+            stream,
+            unRead(bs, stream).__bind__(_ => ended(ref)),
+            more => another(ref, bs + more),
+        ) if bs == b"\x1f" else (
+            feed(ref, fresh(), bs)
+            if bits == _gzip_bits and bs.startswith(b"\x1f\x8b")
+            else unRead(bs, stream).__bind__(_ => ended(ref))
+        )
+
+    def ended(ref: IORef[T.Any]) -> IO[Maybe[bytes]] =
+        writeIORef(ref, IO(() => nothing)).__bind__(_ => pure(nothing))
+
+    def feed(ref: IORef[T.Any], state: T.Any, bs: bytes) -> IO[Maybe[bytes]] =
+        IO(() => safe_call(state.decompress, bs, _chunk_size)).__bind__(
+            attempt => (
+                throwIO(_explained(str(attempt.error)))
+                if attempt.result is None
+                else gave(ref, state, attempt.result)
+            )
+        )
+
+    def gave(ref: IORef[T.Any], state: T.Any, out: bytes) -> IO[Maybe[bytes]]:
+        """Gives what there is, and says how to go on."""
+        rest = (
+            another(ref, state.unused_data) if state.eof and state.unused_data
+            else begin(ref, False) if state.eof
+            else feed(ref, state, state.unconsumed_tail) if state.unconsumed_tail or len(
+                out
+            ) == _chunk_size
+            else _reading(stream, throwIO(TruncatedInput()), feed$(ref, state))
+        )
+        return writeIORef(ref, rest).__bind__(_ => pure(Just(out))) if out else rest
+
+    no_action: T.Any = None
+    return newIORef(no_action).__bind__(ref => (
+        writeIORef(ref, begin(ref, True))
+        .__bind__(_ => makeInputStream(readIORef(ref).__bind__(ident)))
+    ))
+
+
+# Compressing:
+
+
+data CompressionLevel(level: int):
+    """
+    newtype CompressionLevel = CompressionLevel Int -- from 0 to 9
+    """
+
+
+#: defaultCompressionLevel :: CompressionLevel
+defaultCompressionLevel: CompressionLevel = CompressionLevel(5)
+
+
+def gzip(
+    level: CompressionLevel,
+    stream: OutputStream[bytes],
+) -> IO[OutputStream[bytes]] =
+    """
+    gzip :: CompressionLevel -> OutputStream ByteString -> IO (OutputStream ByteString)
+    -- writing b"" flushes it, so that everything so far can be decompressed
+    """
+    _deflated(_gzip_bits, level, stream)
+
+
+def compress(
+    level: CompressionLevel,
+    stream: OutputStream[bytes],
+) -> IO[OutputStream[bytes]] =
+    """
+    compress :: CompressionLevel -> OutputStream ByteString -> IO (OutputStream ByteString)
+    -- in zlib's format
+    """
+    _deflated(_zlib_bits, level, stream)
+
+
+def gzipBuilder(
+    level: CompressionLevel,
+    stream: OutputStream[Builder],
+) -> IO[OutputStream[Builder]] =
+    """
+    gzipBuilder :: CompressionLevel -> OutputStream Builder -> IO (OutputStream Builder)
+    """
+    contramap(_built, stream).__bind__(gzip$(level)).__bind__(builderStream)
+
+
+def compressBuilder(
+    level: CompressionLevel,
+    stream: OutputStream[Builder],
+) -> IO[OutputStream[Builder]] =
+    """
+    compressBuilder :: CompressionLevel -> OutputStream Builder -> IO (OutputStream Builder)
+    """
+    contramap(_built, stream).__bind__(compress$(level)).__bind__(builderStream)
+
+
+def _built(bs: bytes) -> Builder = byteString(bs) if bs else flush
+
+
+def _deflated(
+    bits: int,
+    level: CompressionLevel,
+    stream: OutputStream[bytes],
+) -> IO[OutputStream[bytes]]:
+    case def step:
+        type(state: T.Any, x: Maybe[bytes]) -> IO[Unit]
+        case(state, Nothing()) =
+            some(() => state.flush()).__bind__(_ => write(nothing, stream))
+        case(state, Just(b"")) =
+            some(() => state.flush(_zlib.Z_SYNC_FLUSH)).__bind__(
+                _ => write(Just(b""), stream)
+            )
+        case(state, Just(bs)) = some(() => state.compress(bs))
+
+    def some(compressed: () -> bytes) -> IO[Unit] =
+        """Writes compressed data, if there's any yet."""
+        IO(compressed).__bind__(bs => unless(not bs, write(Just(bs), stream)))
+
+    return IO(
+        () => _zlib.compressobj(max(0, min(9, level.level)), _zlib.DEFLATED, bits)
+    ).__bind__(state => makeOutputStream(step$(state)))
+
+
+__all__ = [
+    "gunzip",
+    "decompress",
+    "gzip",
+    "compress",
+    "gzipBuilder",
+    "compressBuilder",
+    "CompressionLevel",
+    "defaultCompressionLevel",
+]

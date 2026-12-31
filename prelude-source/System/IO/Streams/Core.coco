@@ -1,0 +1,57 @@
+"""
+System.IO.Streams.Core (the io-streams package): what every other module of
+System.IO.Streams is made from.
+"""
+
+from prelude.System.IO.Streams.Internal import (
+    Generator,
+    InputStream,
+    OutputStream,
+    appendInputStream,
+    atEOF,
+    concatInputStreams,
+    connect,
+    connectTo,
+    fromGenerator,
+    lockingInputStream,
+    lockingOutputStream,
+    makeInputStream,
+    makeOutputStream,
+    nullInput,
+    nullOutput,
+    peek,
+    read,
+    supply,
+    supplyTo,
+    unRead,
+    write,
+    writeTo,
+    yield_,
+)
+
+
+__all__ = [
+    "InputStream",
+    "OutputStream",
+    "makeInputStream",
+    "makeOutputStream",
+    "read",
+    "unRead",
+    "peek",
+    "write",
+    "writeTo",
+    "atEOF",
+    "connect",
+    "connectTo",
+    "supply",
+    "supplyTo",
+    "appendInputStream",
+    "concatInputStreams",
+    "lockingInputStream",
+    "lockingOutputStream",
+    "nullInput",
+    "nullOutput",
+    "Generator",
+    "fromGenerator",
+    "yield_",
+]

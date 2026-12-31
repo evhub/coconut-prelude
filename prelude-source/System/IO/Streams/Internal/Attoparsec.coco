@@ -1,0 +1,78 @@
+"""
+System.IO.Streams.Internal.Attoparsec (the io-streams package): running
+Data.Attoparsec's parsers on streams of either kind.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import when
+from prelude.Data.Attoparsec.Internal import (
+    Done,
+    Fail,
+    IResult,
+    Parser,
+    Partial,
+    feed,
+    parse,
+)
+from prelude.System.IO.Streams.Internal import InputStream, _reading, unRead
+
+
+class ParseException(Exception):
+    """newtype ParseException = ParseException String"""
+
+    def __str__(self) -> str = f"Parse exception: {self.args[0]}"
+
+
+def parseFromStreamInternal[A](
+    nil: T.Any,
+    parser: Parser[A],
+    stream: InputStream[T.Any],
+) -> IO[A] =
+    """
+    -- runs a parser on a stream, whose pieces are of nil's type, and puts back
+    --  what's left
+    """
+    _reading(
+        stream,
+        _finish(nil, stream, parse(parser, nil)),
+        s => (
+            _fed(nil, stream, parse(parser, s)) if s
+            else parseFromStreamInternal(nil, parser, stream)
+        ),
+    )
+
+
+case def _fed:
+    type(nil: T.Any, stream: InputStream[T.Any], result: IResult) -> IO[T.Any]
+    case(nil, stream, Partial(_) as result) = _reading(
+        stream,
+        _finish(nil, stream, result),
+        s => _fed(nil, stream, feed(result, s) if s else result),
+    )
+    case(_, stream, Done(rest, x)) = _put_back(stream, rest).__bind__(_ => pure(x))
+    case(_, stream, Fail(rest, contexts, msg)) = _put_back(stream, rest).__bind__(
+        _ => throwIO(
+            ParseException(
+                (f"[parsing {'/'.join(contexts)}] " if contexts else "") + msg
+            )
+        )
+    )
+
+
+case def _finish:
+    """What a parser gives at the end of its input."""
+    type(nil: T.Any, stream: InputStream[T.Any], result: IResult) -> IO[T.Any]
+    case(nil, stream, Partial(_) as result) = _finish(nil, stream, feed(result, nil))
+    case(nil, stream, result) = _fed(nil, stream, result)
+
+
+def _put_back(stream: InputStream[T.Any], rest: T.Any) -> IO[Unit] =
+    when(bool(rest), unRead(rest, stream))
+
+
+__all__ = ["parseFromStreamInternal", "ParseException"]

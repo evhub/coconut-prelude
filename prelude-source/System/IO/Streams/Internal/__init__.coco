@@ -1,0 +1,389 @@
+"""
+System.IO.Streams.Internal (the io-streams package): input and output streams,
+and generators and consumers, which are written as if they were in charge.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asActionOf, bind, pure
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Control.Concurrent.MVar import newMVar, withMVar
+from prelude.Control.Monad import unless, when
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef, writeIORef
+from prelude.Data.Maybe import isNothing
+
+
+data InputStream[A](runRead: IO[Maybe[A]], runUnRead: A -> IO[Unit]):
+    """
+    data InputStream a
+    -- something to read values from, until there's nothing
+    """
+
+    def __repr__(self) -> str = "<InputStream>"
+
+
+data OutputStream[A](runWrite: Maybe[A] -> IO[Unit]):
+    """
+    data OutputStream a
+    -- something to write values to, and then nothing, at the end
+    """
+
+    def __repr__(self) -> str = "<OutputStream>"
+
+
+type StreamPair[A] = (InputStream[A]; OutputStream[A])
+
+
+# Reading and writing:
+
+
+def read[A](stream: InputStream[A]) -> IO[Maybe[A]] =
+    """
+    read :: InputStream a -> IO (Maybe a)
+    -- the next value, or nothing at the end
+    """
+    stream.runRead
+
+
+def unRead[A](x: A, stream: InputStream[A]) -> IO[Unit] =
+    """
+    unRead :: a -> InputStream a -> IO ()
+    -- puts a value back, to be read next
+    """
+    stream.runUnRead(x)
+
+
+def peek[A](stream: InputStream[A]) -> IO[Maybe[A]] =
+    """
+    peek :: InputStream a -> IO (Maybe a)
+    -- the next value, which stays there
+    """
+    read(stream).__bind__(x => mapM_(unRead$(?, stream), x) `bind` (_ => pure(x)))
+
+
+def write[A](x: Maybe[A], stream: OutputStream[A]) -> IO[Unit] =
+    """
+    write :: Maybe a -> OutputStream a -> IO ()
+    """
+    stream.runWrite(x)
+
+
+def writeTo[A](stream: OutputStream[A], x: Maybe[A]) -> IO[Unit] =
+    """
+    writeTo :: OutputStream a -> Maybe a -> IO ()
+    """
+    stream.runWrite(x)
+
+
+def atEOF(stream: InputStream[T.Any]) -> IO[bool] =
+    """
+    atEOF :: InputStream a -> IO Bool
+    """
+    peek(stream).__fmap__(isNothing)
+
+
+def _reading[A, B](stream: InputStream[A], at_end: IO[B], func: A -> IO[B]) -> IO[B] =
+    """Does something with the next value, or something else at the end."""
+    read(stream).__bind__(maybe$(at_end, func))
+
+
+# Making streams:
+
+
+def makeInputStream[A](action: IO[Maybe[A]]) -> IO[InputStream[A]] =
+    """
+    makeInputStream :: IO (Maybe a) -> IO (InputStream a)
+    -- from what reads the next value, which isn't run again once there's
+    --  been nothing
+    """
+    newIORef(False).__bind__(done => newIORef(_none_back).__fmap__(
+        back => InputStream(
+            _grab(action, done, back), x => modifyIORef(back, (xs => (x, xs)))
+        )
+    ))
+
+
+# Values that have been put back, last first: (x, rest), or None.
+type _Back = (T.Any; _Back)?
+
+_none_back: _Back = None
+
+
+def _grab(action: IO[Maybe[T.Any]], done: T.Any, back: T.Any) -> IO[Maybe[T.Any]]:
+    fresh = action.__bind__(
+        x => when(isNothing(x), writeIORef(done, True)) `bind` (_ => pure(x))
+    )
+    at_front = readIORef(done).__bind__(ended => pure(nothing) if ended else fresh)
+    return readIORef(back).__bind__(
+        xs => at_front if xs is None else writeIORef(back, xs[1]) `bind` (
+            _ => pure(Just(xs[0]))
+        )
+    )
+
+
+def makeOutputStream[A](func: Maybe[A] -> IO[Unit]) -> IO[OutputStream[A]] =
+    """
+    makeOutputStream :: (Maybe a -> IO ()) -> IO (OutputStream a)
+    -- from what writes a value, which isn't called again after nothing
+    """
+    newIORef(False).__fmap__(closed => OutputStream(
+        x => readIORef(closed).__bind__(
+            unless$(
+                ?, when(isNothing(x), writeIORef(closed, True)) `bind` (_ => func(x))
+            )
+        )
+    ))
+
+
+def nullInput() -> IO[InputStream[T.Any]] =
+    """
+    nullInput :: IO (InputStream a)
+    """
+    makeInputStream(IO(() => nothing))
+
+
+def nullOutput() -> IO[OutputStream[T.Any]] =
+    """
+    nullOutput :: IO (OutputStream a)
+    """
+    makeOutputStream(_ => IO(() => ()))
+
+
+def lockingInputStream[A](stream: InputStream[A]) -> IO[InputStream[A]] =
+    """
+    lockingInputStream :: InputStream a -> IO (InputStream a)
+    -- a stream that several threads can read
+    """
+    newMVar(()).__fmap__(lock => InputStream(
+        withMVar(lock, _ => read(stream)),
+        x => withMVar(lock, _ => unRead(x, stream)),
+    ))
+
+
+def lockingOutputStream[A](stream: OutputStream[A]) -> IO[OutputStream[A]] =
+    """
+    lockingOutputStream :: OutputStream a -> IO (OutputStream a)
+    -- a stream that several threads can write to
+    """
+    newMVar(()).__bind__(lock => makeOutputStream(
+        x => withMVar(lock, _ => write(x, stream))
+    ))
+
+
+# Joining streams:
+
+
+def connect[A](source: InputStream[A], sink: OutputStream[A]) -> IO[Unit] =
+    """
+    connect :: InputStream a -> OutputStream a -> IO ()
+    -- writes all of one to the other, and its end too
+    """
+    supply(source, sink).__bind__(_ => write(nothing, sink))
+
+
+def connectTo[A](sink: OutputStream[A], source: InputStream[A]) -> IO[Unit] =
+    """
+    connectTo :: OutputStream a -> InputStream a -> IO ()
+    """
+    connect(source, sink)
+
+
+def supply[A](source: InputStream[A], sink: OutputStream[A]) -> IO[Unit] =
+    """
+    supply :: InputStream a -> OutputStream a -> IO ()
+    -- like connect, but there can be more to write afterwards
+    """
+    _reading(
+        source,
+        IO(() => ()),
+        x => write(Just(x), sink).__bind__(_ => supply(source, sink)),
+    )
+
+
+def supplyTo[A](sink: OutputStream[A], source: InputStream[A]) -> IO[Unit] =
+    """
+    supplyTo :: OutputStream a -> InputStream a -> IO ()
+    """
+    supply(source, sink)
+
+
+def appendInputStream[A](
+    first: InputStream[A],
+    second: InputStream[A],
+) -> IO[InputStream[A]] =
+    """
+    appendInputStream :: InputStream a -> InputStream a -> IO (InputStream a)
+    """
+    concatInputStreams([first, second])
+
+
+def concatInputStreams[A](streams: InputStream[A]$[]) -> IO[InputStream[A]] =
+    """
+    concatInputStreams :: [InputStream a] -> IO (InputStream a)
+    """
+    newIORef(tuple(streams)).__bind__(ref => makeInputStream(
+        readIORef(ref).__bind__(_first_of$(ref))
+    ))
+
+
+case def _first_of:
+    type(ref: T.Any, streams: T.Tuple[InputStream[T.Any], ...]) -> IO[Maybe[T.Any]]
+    case(_, ()) = IO(() => nothing)
+    case(ref, (stream,) + rest) = _reading(
+        stream,
+        writeIORef(ref, rest).__bind__(_ => _first_of(ref, rest)),
+        Just ..> pure,
+    )
+
+
+# Generators:
+
+
+data Generator[R, A](runGenerator: IO[Either[(R; Generator[R, A]), A]]) from Monadic[A]:
+    """
+    newtype Generator r a
+    -- an action that can yield values of an input stream while it runs
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> Generator[T.Any, B] = Generator(IO(() => Right(x)))
+
+    @staticmethod
+    def __liftIO__[B](io: IO[B]) -> Generator[T.Any, B] = Generator(io.__fmap__(Right))
+
+    def __fmap__[B](self, func: A -> B) -> Generator[R, B] =
+        self.__bind__(func ..> Generator.__pure__)
+
+    def __bind__[B](self, func: A -> Generator[R, B]) -> Generator[R, B] =
+        Generator(self.runGenerator.__bind__(either$(
+            (def ((x, rest)) => IO(() => Left((x, rest.__bind__(func))))),
+            x => func(x) |> _asGenerator |> .runGenerator,
+        )))
+
+    def __repr__(self) -> str = "<Generator>"
+
+
+_nullGenerator: Generator[T.Any, Unit] = Generator(IO(() => Right(())))
+
+
+def _asGenerator(m: T.Any) -> Generator[T.Any, T.Any] = m `asActionOf` _nullGenerator
+
+
+def yield_[R](x: R) -> Generator[R, Unit] =
+    """
+    yield :: r -> Generator r ()
+    """
+    Generator(IO(() => Left((x, _nullGenerator))))
+
+
+def fromGenerator[R](generator: Generator[R, T.Any]) -> IO[InputStream[R]] =
+    """
+    fromGenerator :: Generator r a -> IO (InputStream r)
+    -- runs only as far as what's read from it needs
+    """
+    newIORef(_asGenerator(generator)).__bind__(ref => makeInputStream(
+        readIORef(ref).__bind__(gen => gen.runGenerator.__bind__(either$(
+            (def ((x, rest)) => writeIORef(ref, rest) `bind` (_ => pure(Just(x)))),
+            _ => pure(nothing),
+        )))
+    ))
+
+
+# Consumers:
+
+
+data Consumer[C, A](
+    runConsumer: IO[Either[Maybe[C] -> Consumer[C, A], A]],
+) from Monadic[A]:
+    """
+    newtype Consumer c a
+    -- an action that can await values that are written to an output stream
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> Consumer[T.Any, B] = Consumer(IO(() => Right(x)))
+
+    @staticmethod
+    def __liftIO__[B](io: IO[B]) -> Consumer[T.Any, B] = Consumer(io.__fmap__(Right))
+
+    def __fmap__[B](self, func: A -> B) -> Consumer[C, B] =
+        self.__bind__(func ..> Consumer.__pure__)
+
+    def __bind__[B](self, func: A -> Consumer[C, B]) -> Consumer[C, B] =
+        Consumer(self.runConsumer.__bind__(either$(
+            step => IO(() => Left(step ..> .__bind__(func))),
+            x => func(x) |> _asConsumer |> .runConsumer,
+        )))
+
+    def __repr__(self) -> str = "<Consumer>"
+
+
+_nullConsumer: Consumer[T.Any, Unit] = Consumer(IO(() => Right(())))
+
+
+def _asConsumer(m: T.Any) -> Consumer[T.Any, T.Any] = m `asActionOf` _nullConsumer
+
+
+#: await :: Consumer r (Maybe r)
+#: -- the next value that's written, or nothing at the end
+await_: Consumer[T.Any, Maybe[T.Any]] = Consumer(IO(() => Left(Consumer.__pure__)))
+
+
+def fromConsumer[C](consumer: Consumer[C, T.Any]) -> IO[OutputStream[C]] =
+    """
+    fromConsumer :: Consumer r a -> IO (OutputStream r)
+    -- which ignores what's written after consumer is done
+    """
+    newIORef(_asConsumer(consumer)).__bind__(ref => makeOutputStream(x => (
+        readIORef(ref).__bind__(
+            current => current.runConsumer.__bind__(either$(
+                step => step(x).runConsumer.__bind__(
+                    result => writeIORef(ref, Consumer(IO(() => result)))
+                ),
+                _ => writeIORef(ref, current),
+            ))
+        )
+    )))
+
+
+__all__ = [
+    "InputStream",
+    "OutputStream",
+    "StreamPair",
+    "read",
+    "unRead",
+    "peek",
+    "write",
+    "writeTo",
+    "atEOF",
+    "makeInputStream",
+    "makeOutputStream",
+    "appendInputStream",
+    "concatInputStreams",
+    "connect",
+    "connectTo",
+    "supply",
+    "supplyTo",
+    "lockingInputStream",
+    "lockingOutputStream",
+    "nullInput",
+    "nullOutput",
+    "Generator",
+    "fromGenerator",
+    "yield_",
+    "Consumer",
+    "fromConsumer",
+    "await_",
+]

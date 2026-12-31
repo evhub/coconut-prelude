@@ -1,0 +1,95 @@
+"""
+System.IO.Streams.Builder (the io-streams package): writing many small pieces
+as fewer large ones.
+"""
+
+import typing as T
+
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Control.Monad import when
+from prelude.Data.ByteString.Builder import Builder
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.System.IO.Streams.Internal import OutputStream, makeOutputStream, write
+
+
+def builderStream(stream: OutputStream[bytes]) -> IO[OutputStream[Builder]] =
+    """
+    builderStream :: OutputStream ByteString -> IO (OutputStream Builder)
+    -- Write Data.ByteString.Builder.Extra's flush for everything so far to be
+    --  written, and then b"", which many streams take to mean the same.
+    """
+    builderStreamWithBufferSize(32752, stream)
+
+
+def builderStreamWithBufferSize(
+    size: int,
+    stream: OutputStream[bytes],
+) -> IO[OutputStream[Builder]] =
+    """
+    builderStreamWithBufferSize :: Int -> OutputStream ByteString -> IO (OutputStream Builder)
+    """
+    newIORef(_nothing_yet).__bind__(
+        ref => makeOutputStream(
+            x => readIORef(ref).__bind__(_buffered$(size, stream, ref, x))
+        )
+    )
+
+
+# What's waiting to be written: how many bytes, and pieces of them, as
+#  (piece, earlier pieces) or None.
+type _Buffer = (int; T.Any)
+
+_nothing_yet: _Buffer = (0, None)
+
+
+case def _buffered:
+    type(
+        size: int,
+        stream: OutputStream[bytes],
+        ref: IORef[_Buffer],
+        x: Maybe[Builder],
+        buffer: _Buffer,
+    ) -> IO[Unit]
+    case(_, stream, ref, Nothing(), buffer) =
+        _written(stream, ref, buffer).__bind__(_ => write(nothing, stream))
+    case(size, stream, ref, Just(builder), _) =
+        IO(() => ()).__bind__(_ => mapM_(_added$(size, stream, ref), builder.chunks()))
+
+
+def _added(
+    size: int,
+    stream: OutputStream[bytes],
+    ref: IORef[_Buffer],
+    piece: bytes,
+) -> IO[Unit] =
+    """Adds a piece of a Builder, of which an empty one means to flush."""
+    readIORef(ref).__bind__(buffer => (
+        _written(stream, ref, buffer).__bind__(_ => write(Just(b""), stream))
+        if not piece
+        else _filled(size, stream, ref, (buffer[0] + len(piece), (piece, buffer[1])))
+    ))
+
+
+def _filled(
+    size: int,
+    stream: OutputStream[bytes],
+    ref: IORef[_Buffer],
+    buffer: _Buffer,
+) -> IO[Unit] =
+    _written(stream, ref, buffer) if buffer[0] >= size else writeIORef(ref, buffer)
+
+
+def _written(
+    stream: OutputStream[bytes],
+    ref: IORef[_Buffer],
+    buffer: _Buffer,
+) -> IO[Unit] =
+    writeIORef(ref, _nothing_yet).__bind__(_ => when(
+        buffer[0] > 0,
+        write(Just(b"".join(list(unfold(ident, buffer[1]))[::-1])), stream),
+    ))
+
+
+__all__ = ["builderStream", "builderStreamWithBufferSize"]

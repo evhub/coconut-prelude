@@ -1,0 +1,128 @@
+"""
+Codec.QRCode (the qrcode-core package): makes QR codes.
+
+    options = defaultQRCodeOptions(M())
+    image = fromJust(encodeText(options, Utf8WithoutECI(), "https://www.haskell.org"))
+
+    putStr(unlines(map("".join, toMatrix("  ", "██", image))))  # in a dark terminal
+    savePngImage("haskell.png", toImage(4, 8, image))  # with JuicyPixels' toImage
+
+A code needs an empty border of at least four squares on every side, to be
+found. Text can be a str, or mk(text) if its case doesn't matter, so that it
+can be encoded as capitals, which take less room.
+
+Each function gives Nothing if what there is to encode can't be encoded that
+way, or doesn't fit into the largest code allowed. (Haskell's Result, in
+Codec.QRCode.Intermediate, is a Maybe here too.)
+"""
+
+from prelude.base.types import Maybe
+from prelude.Codec.QRCode.Internal import (
+    ErrorLevel, L, M, Q, H,
+    Mask, Mask0, Mask1, Mask2, Mask3, Mask4, Mask5, Mask6, Mask7,
+    TextEncoding, Iso8859_1, Utf8WithoutECI, Utf8WithECI, Iso8859_1OrUtf8WithoutECI,
+    Iso8859_1OrUtf8WithECI,
+    QRCodeOptions, defaultQRCodeOptions, isCI, toBinary, toNumeric, \toString,
+    QRImage, QRSegment, \toList, toMatrix, fromIntermediate, toIntermediate,
+)
+from prelude.Codec.QRCode.Internal import alphanumeric as _alphanumeric
+from prelude.Codec.QRCode.Internal import automatic as _automatic
+from prelude.Codec.QRCode.Internal import binary as _binary
+from prelude.Codec.QRCode.Internal import kanji as _kanji
+from prelude.Codec.QRCode.Internal import mixed as _mixed
+from prelude.Codec.QRCode.Internal import numeric as _numeric
+from prelude.Codec.QRCode.Internal import text as _text
+from prelude.Data.CaseInsensitive import CI
+
+
+def _made(options: QRCodeOptions, segment: Maybe[QRSegment]) -> Maybe[QRImage] =
+    segment.__bind__(toIntermediate$(options)).__fmap__(fromIntermediate)
+
+
+def \encode(
+    options: QRCodeOptions,
+    encoding: TextEncoding,
+    s: str | CI[str],
+) -> Maybe[QRImage] =
+    """
+    encode :: ToText a => QRCodeOptions -> TextEncoding -> a -> Maybe QRImage
+    -- the smallest code, with each part of the text encoded in the best way
+    """
+    _made(options, _mixed(encoding, s))
+
+
+def encodeAutomatic(
+    options: QRCodeOptions,
+    encoding: TextEncoding,
+    s: str | CI[str],
+) -> Maybe[QRImage] =
+    """
+    encodeAutomatic :: ToText a => QRCodeOptions -> TextEncoding -> a -> Maybe QRImage
+    -- with all of the text encoded in one way
+    """
+    _made(options, _automatic(encoding, s))
+
+
+def encodeText(
+    options: QRCodeOptions,
+    encoding: TextEncoding,
+    s: str | CI[str],
+) -> Maybe[QRImage] =
+    """
+    encodeText :: ToText a => QRCodeOptions -> TextEncoding -> a -> Maybe QRImage
+    -- as bytes
+    """
+    _made(options, _text(encoding, s))
+
+
+def encodeBinary(options: QRCodeOptions, data_: bytes | int$[]) -> Maybe[QRImage] =
+    """
+    encodeBinary :: ToBinary a => QRCodeOptions -> a -> Maybe QRImage
+    """
+    toIntermediate(options, _binary(data_)).__fmap__(fromIntermediate)
+
+
+def encodeKanji(options: QRCodeOptions, s: str | CI[str]) -> Maybe[QRImage] =
+    """
+    encodeKanji :: ToText a => QRCodeOptions -> a -> Maybe QRImage
+    -- of only kanji, kana, and other characters with two bytes in Shift JIS
+    """
+    _made(options, _kanji(s))
+
+
+def encodeAlphanumeric(options: QRCodeOptions, s: str | CI[str]) -> Maybe[QRImage] =
+    """
+    encodeAlphanumeric :: ToText a => QRCodeOptions -> a -> Maybe QRImage
+    -- of only digits, capitals, spaces, and any of $%*+-./:
+    """
+    _made(options, _alphanumeric(s))
+
+
+def encodeNumeric(options: QRCodeOptions, digits: str | int[]) -> Maybe[QRImage] =
+    """
+    encodeNumeric :: ToNumeric a => QRCodeOptions -> a -> Maybe QRImage
+    -- of only digits
+    """
+    _made(options, _numeric(digits))
+
+
+__all__ = [
+    "encode",
+    "encodeAutomatic",
+    "encodeText",
+    "encodeBinary",
+    "encodeKanji",
+    "encodeAlphanumeric",
+    "encodeNumeric",
+    "QRCodeOptions", "defaultQRCodeOptions",
+    "ErrorLevel", "L", "M", "Q", "H",
+    "Mask", "Mask0", "Mask1", "Mask2", "Mask3", "Mask4", "Mask5", "Mask6", "Mask7",
+    "TextEncoding",
+    "Iso8859_1",
+    "Utf8WithoutECI",
+    "Utf8WithECI",
+    "Iso8859_1OrUtf8WithoutECI",
+    "Iso8859_1OrUtf8WithECI",
+    "toString", "isCI", "toNumeric", "toBinary",
+    "QRImage", "toList", "toMatrix",
+]

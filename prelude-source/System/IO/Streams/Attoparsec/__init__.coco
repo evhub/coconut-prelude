@@ -1,0 +1,11 @@
+"""
+System.IO.Streams.Attoparsec (the io-streams package): the same as
+System.IO.Streams.Attoparsec.ByteString.
+"""
+
+from prelude.System.IO.Streams.Attoparsec.ByteString import (
+    ParseException, parseFromStream, parserToInputStream
+)
+
+
+__all__ = ["parseFromStream", "parserToInputStream", "ParseException"]

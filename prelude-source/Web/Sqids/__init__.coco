@@ -1,0 +1,68 @@
+"""
+Web.Sqids (the sqids package): short IDs, as in the addresses of videos, for
+numbers such as the keys of a database, so that those needn't be shown. They
+can be turned back into the numbers by anyone who knows the alphabet, so this
+isn't encryption.
+
+    sqids(encode([1, 2, 3])) == Right("86Rf07")
+    sqids(decode("86Rf07")) == Right([1, 2, 3])
+
+With options, an ID can have other characters, a length that it must have at
+least, and words that it mustn't have in it:
+
+    options = SqidsOptions(alphabet="0123456789abcdef", minLength=8)
+    runSqids(options, encode([1, 2, 3]))
+
+encode and decode are actions of a monad, Sqids, which the options are only
+checked once for, and of any transformer over a SqidsT.
+
+decode gives what it can of any text, so to be sure that it was an ID, encode
+its numbers again.
+"""
+
+import typing as T
+
+from prelude.Web.Sqids.Internal import (
+    Sqids, SqidsAlphabetContainsMultibyteCharacters, SqidsAlphabetRepeatedCharacters,
+    SqidsAlphabetTooShort, SqidsError, SqidsInvalidMinLength, SqidsMaxEncodingAttempts,
+    SqidsNegativeNumberInInput, SqidsOptions, SqidsT, defaultSqidsOptions, runSqids,
+    runSqidsT, sqids, sqidsContext, sqidsDecode, sqidsEncode, sqidsT, sqidsVersion,
+)
+
+
+def \encode(numbers: int$[]) -> T.Any =
+    """
+    encode :: MonadSqids Int m => [Int] -> m Text
+    -- an ID for some numbers, which mustn't be negative
+    """
+    sqidsEncode(numbers)
+
+
+def \decode(sqid: str) -> T.Any =
+    """
+    decode :: MonadSqids Int m => Text -> m [Int]
+    -- the numbers of an ID
+    """
+    sqidsDecode(sqid)
+
+
+__all__ = [
+    "sqidsVersion",
+    "defaultSqidsOptions",
+    "SqidsOptions",
+    "SqidsError",
+    "SqidsNegativeNumberInInput",
+    "SqidsMaxEncodingAttempts",
+    "SqidsAlphabetContainsMultibyteCharacters",
+    "SqidsAlphabetTooShort",
+    "SqidsAlphabetRepeatedCharacters", "SqidsInvalidMinLength",
+    "sqidsContext",
+    "SqidsT",
+    "runSqidsT",
+    "sqidsT",
+    "Sqids",
+    "runSqids",
+    "sqids",
+    "encode",
+    "decode",
+]

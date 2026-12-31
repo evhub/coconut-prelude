@@ -1,0 +1,164 @@
+"""
+Control.Immortal (the immortal package): threads that start again when they
+end or when an exception ends them, until they're told to stop. Import it
+qualified:
+
+    import prelude.Control.Immortal as Immortal
+
+    @do
+    async def main() -> IO[Unit]:
+        thread = await Immortal.create(_ => handleNextJob)
+        await serve
+        await Immortal.mortalize(thread)  # it finishes the job that it's at
+        return Immortal.wait(thread)
+
+create, createWithLabel, onFinish, and onUnexpectedFinish work in any
+MonadUnliftIO, such as a ReaderT over IO.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Unit
+from prelude.Control.Concurrent import ThreadId, forkIO, killThread, myThreadId
+from prelude.Control.Concurrent.STM.TVar import TVar, newTVarIO, readTVar, writeTVar
+from prelude.Control.Exception import try_, uninterruptibleMask
+from prelude.Control.Monad import when
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Control.Monad.STM import STM, atomically, check
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.GHC.Conc import labelThread
+
+
+data Thread(tid: ThreadId, stopping: IORef[bool], finished: TVar[bool]):
+    """
+    data Thread
+    """
+
+
+def create(action: Thread -> T.Any) -> T.Any =
+    """
+    create :: MonadUnliftIO m => (Thread -> m ()) -> m Thread
+    -- a thread that does an action again and again; the action gets the thread
+    --  that it's in, which it can mortalize
+    """
+    withRunInIO(run => uninterruptibleMask(restore => _created(restore, run, action)))
+
+
+@do
+async def _created(
+    restore: IO -> IO,
+    run: T.Any -> IO[T.Any],
+    action: Thread -> T.Any,
+) -> IO[Thread]:
+    stopping = await newIORef(False)
+    finished = await newTVarIO(False)
+    made = tid => Thread(tid, stopping, finished)
+
+    @do
+    async def going() -> IO[Unit]:
+        tid = await myThreadId
+        await try_(restore(run(action(made(tid)))), BaseException)
+        stop_now = await readIORef(stopping)
+        return atomically(writeTVar(finished, True)) if stop_now else going()
+
+    return forkIO(going()).__fmap__(made)
+
+
+def createWithLabel(label: str, action: Thread -> T.Any) -> T.Any =
+    """
+    createWithLabel :: MonadUnliftIO m => String -> (Thread -> m ()) -> m Thread
+    -- whose name is shown in tracebacks and debuggers
+    """
+    withRunInIO(run => (
+        run(create(action))
+        .__bind__(thread => labelThread(threadId(thread), label).__fmap__(const(thread)))
+    ))
+
+
+def mortalize(thread: Thread) -> IO[Unit] =
+    """
+    mortalize :: Thread -> IO ()
+    -- it won't start again after this, but what it's doing isn't interrupted
+    """
+    writeIORef(thread.stopping, True)
+
+
+def immortalize(thread: Thread) -> IO[Unit] =
+    """
+    immortalize :: Thread -> IO ()
+    -- the opposite, if it's not too late
+    """
+    writeIORef(thread.stopping, False)
+
+
+def stop(thread: Thread) -> IO[Unit] =
+    """
+    stop :: Thread -> IO ()
+    -- ends it, with an exception; wait waits until it has ended
+    """
+    mortalize(thread).__bind__(_ => killThread(threadId(thread)))
+
+
+def wait(thread: Thread) -> IO[Unit] =
+    """
+    wait :: Thread -> IO ()
+    -- until it has ended for good, which something has to have told it to do
+    """
+    atomically(waitSTM(thread))
+
+
+def waitSTM(thread: Thread) -> STM[Unit] =
+    """
+    waitSTM :: Thread -> STM ()
+    """
+    readTVar(thread.finished).__bind__(check)
+
+
+def threadId(thread: Thread) -> ThreadId =
+    """
+    threadId :: Thread -> ThreadId
+    """
+    thread.tid
+
+
+def onFinish(callback: Either[BaseException, T.Any] -> T.Any, action: T.Any) -> T.Any =
+    """
+    onFinish :: MonadUnliftIO m => (Either SomeException () -> m ()) -> m () -> m ()
+    -- does something with how an action ended each time, such as logging it
+    """
+    withRunInIO(run => (
+        try_(run(action), BaseException).__bind__(ended => run(callback(ended)))
+    ))
+
+
+def onUnexpectedFinish(
+    thread: Thread,
+    callback: Either[BaseException, T.Any] -> T.Any,
+    action: T.Any,
+) -> T.Any =
+    """
+    onUnexpectedFinish
+        :: MonadUnliftIO m => Thread -> (Either SomeException () -> m ()) -> m () -> m ()
+    -- only if the thread was to go on
+    """
+    withRunInIO(run => (
+        try_(run(action), BaseException).__bind__(ended => (
+            readIORef(thread.stopping)
+            .__bind__(expected => when(not expected, run(callback(ended))))
+        ))
+    ))
+
+
+__all__ = [
+    "Thread",
+    "create",
+    "createWithLabel",
+    "mortalize",
+    "immortalize",
+    "stop",
+    "wait",
+    "waitSTM",
+    "threadId", "onFinish", "onUnexpectedFinish",
+]

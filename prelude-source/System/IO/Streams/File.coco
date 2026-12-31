@@ -1,0 +1,78 @@
+"""
+System.IO.Streams.File (the io-streams package): files as streams, which are
+closed when a function's action is done.
+"""
+
+from prelude.base.io import IO
+from prelude.Control.Monad import unless
+from prelude.System.IO import (
+    AbsoluteSeek,
+    BufferMode,
+    IOMode,
+    NoBuffering,
+    ReadMode,
+    WriteMode,
+    hSeek,
+    hSetBuffering,
+    withBinaryFile,
+)
+from prelude.System.IO.Streams.Handle import handleToInputStream, handleToOutputStream
+from prelude.System.IO.Streams.Internal import InputStream, OutputStream
+
+
+def withFileAsInput[R](path: str, func: InputStream[bytes] -> IO[R]) -> IO[R] =
+    """
+    withFileAsInput :: FilePath -> (InputStream ByteString -> IO a) -> IO a
+    """
+    withFileAsInputStartingAt(0, path, func)
+
+
+def withFileAsInputStartingAt[R](
+    start: int,
+    path: str,
+    func: InputStream[bytes] -> IO[R],
+) -> IO[R] =
+    """
+    withFileAsInputStartingAt :: Int64 -> FilePath -> (InputStream ByteString -> IO a) -> IO a
+    """
+    withBinaryFile(path, ReadMode(), handle => (
+        unless(start == 0, hSeek(handle, AbsoluteSeek(), start))
+        .__bind__(_ => handleToInputStream(handle))
+        .__bind__(func)
+    ))
+
+
+unsafeWithFileAsInputStartingAt = withFileAsInputStartingAt
+
+
+def withFileAsOutput[R](path: str, func: OutputStream[bytes] -> IO[R]) -> IO[R] =
+    """
+    withFileAsOutput :: FilePath -> (OutputStream ByteString -> IO a) -> IO a
+    """
+    withFileAsOutputExt(path, WriteMode(), NoBuffering(), func)
+
+
+def withFileAsOutputExt[R](
+    path: str,
+    mode: IOMode,
+    buffering: BufferMode,
+    func: OutputStream[bytes] -> IO[R],
+) -> IO[R] =
+    """
+    withFileAsOutputExt
+        :: FilePath -> IOMode -> BufferMode -> (OutputStream ByteString -> IO a) -> IO a
+    """
+    withBinaryFile(path, mode, handle => (
+        hSetBuffering(handle, buffering)
+        .__bind__(_ => handleToOutputStream(handle))
+        .__bind__(func)
+    ))
+
+
+__all__ = [
+    "withFileAsInput",
+    "withFileAsInputStartingAt",
+    "unsafeWithFileAsInputStartingAt",
+    "withFileAsOutput",
+    "withFileAsOutputExt",
+]

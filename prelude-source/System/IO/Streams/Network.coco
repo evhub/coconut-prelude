@@ -1,0 +1,47 @@
+"""
+System.IO.Streams.Network (the io-streams package): sockets as streams.
+"""
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Network.Socket import Socket
+from prelude.Network.Socket.ByteString import recv, sendAll
+from prelude.System.IO.Streams.Internal import (
+    InputStream,
+    OutputStream,
+    makeInputStream,
+    makeOutputStream,
+)
+
+
+def socketToStreams(socket: Socket) -> IO[(InputStream[bytes]; OutputStream[bytes])] =
+    """
+    socketToStreams :: Socket -> IO (InputStream ByteString, OutputStream ByteString)
+    -- (Ending the output doesn't close the socket, or tell the other side.)
+    """
+    socketToStreamsWithBufferSize(4096, socket)
+
+
+def socketToStreamsWithBufferSize(
+    size: int,
+    socket: Socket,
+) -> IO[(InputStream[bytes]; OutputStream[bytes])] =
+    """
+    socketToStreamsWithBufferSize
+        :: Int -> Socket -> IO (InputStream ByteString, OutputStream ByteString)
+    """
+    (
+        makeInputStream(recv(socket, size).__fmap__(bs => Just(bs) if bs else nothing))
+        .__bind__(
+            source => makeOutputStream(_sent$(socket)).__fmap__(sink => (source, sink))
+        )
+    )
+
+
+case def _sent:
+    type(socket: Socket, x: Maybe[bytes]) -> IO[Unit]
+    case(_, Nothing() or Just(b"")) = IO(() => ())
+    case(socket, Just(bs)) = sendAll(socket, bs)
+
+
+__all__ = ["socketToStreams", "socketToStreamsWithBufferSize"]

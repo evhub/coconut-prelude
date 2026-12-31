@@ -1,0 +1,7 @@
+"""
+Web.Sqids.Integer: Web.Sqids for numbers of any size, which it's for anyway,
+since an int can be as large as it needs to be.
+"""
+
+from prelude.Web.Sqids import *  # NOQA (re-exported)
+from prelude.Web.Sqids import __all__  # NOQA (re-exported)
