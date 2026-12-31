@@ -6,7 +6,9 @@ import time
 import warnings
 import typing as T
 
-from prelude import Left, Right, Just, nothing, pure, seqM, bind, \fmap
+import pytest
+
+from prelude import do, Left, Right, Just, nothing, pure, seqM, bind, \fmap
 from prelude.base.io import IO, unIO
 from prelude.Control.Concurrent import (
     forkIO,
@@ -18,7 +20,8 @@ from prelude.Control.Concurrent import (
     waitThread,
 )
 from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
-from prelude.Control.Monad import replicateM_
+from prelude.Control.Monad import forever, replicateM_
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
 from prelude.System.Timeout import timeout
 from prelude.Control.Exception import (
     ThreadKilled,
@@ -380,3 +383,55 @@ def test_a_caught_exception_does_not_come_back() -> None:
     consume(map(throw_and_wait, range(20)))
     thread.thread.join(10)
     assert caught == ["ThreadKilled"] * 20 + ["done"]
+
+
+class _First(Exception): ...
+
+
+class _Second(Exception): ...
+
+
+def _throwing_two(waits: (IO -> IO) -> IO[T.Any], masked: bool) -> T.List[str]:
+    """What a thread that waits, handling each _First, says about two exceptions at once."""
+
+    @do
+    async def go() -> IO[T.List[str]]:
+        said = await newIORef([])
+        started = await newEmptyMVar
+        done = await newEmptyMVar
+
+        def say(what: str) -> IO[T.Any] = modifyIORef(said, (. + [what]))
+
+        def handled(action: IO[T.Any]) -> IO[T.Any] =
+            action `catch` (def (_: _First) => say("first") `seqM` waits(handled))
+
+        thread = putMVar(started, ()) `seqM` handled(waits(ident))
+        tid = await (
+            forkFinally(
+                mask_(thread) if masked else thread,
+                x => say(type(x.x).__name__) `seqM` putMVar(done, ()),
+            )
+        )
+        await takeMVar(started)
+        await threadDelay(20_000)
+        await throwTo(tid, _First())
+        await throwTo(tid, _Second())
+        ended = await timeout(10 * 10**6, takeMVar(done))
+        assert ended == Just(())
+        return readIORef(said)
+
+    return unIO(go())
+
+
+@pytest.mark.parametrize("masked", [False, True])
+def test_two_exceptions_at_once(masked: bool) -> None:
+    def blocked(_: T.Any) -> IO[T.Any] = threadDelay(60 * 10**6)
+    said = [_throwing_two(blocked, masked) for _ in range(10)]
+    assert said == [["first", "_Second"]] * 10
+
+
+def test_two_exceptions_at_once_in_a_busy_thread() -> None:
+    def busy(_: T.Any) -> IO[T.Any] = forever(IO(() => sum(range(100))))
+    said = [_throwing_two(busy, False) for _ in range(10)]
+    # (the second can come before the first's handler has said anything)
+    assert all(x in (["first", "_Second"], ["_Second"]) for x in said)

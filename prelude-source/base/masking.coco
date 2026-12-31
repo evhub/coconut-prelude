@@ -63,11 +63,15 @@ def _wait_for_throws(concerning: (int, BaseException) -> bool) -> None:
 
 
 def _raise_pending(me: int) -> None:
-    """Raises the first exception that was thrown to this thread while it was masked, if any (dropping the rest)."""
+    """
+    Raises the first exception that's waiting for this thread, if any. The rest go on
+    waiting for the next time that one can arrive, as those who throw them do in GHC: a
+    thread that handles the first, like one that's asked to stop and then killed, still
+    has to get the second.
+    """
     queue = _pending.get(me)
     if queue:
         exc = queue.popleft()  # NOQA (exceptions waiting for this thread)
-        queue.clear()  # NOQA (exceptions waiting for this thread)
         raise exc
 
 
@@ -128,18 +132,26 @@ def _checkpoint() -> None:
     """Python delivers a thrown exception by the time a function has been called, so calling this lets it arrive."""
 
 
-def _set_mask(me: int, state: MaskingState) -> None:
+def _set_mask(me: int, state: MaskingState, unwinding: bool = False) -> None:
     """
     Sets this thread's masking state. Afterwards, no exception from before
     is still on its way: it's raised from here, as is the first exception
-    waiting for the thread if this unmasks it.
+    waiting for the thread if this unmasks it (unless another one is unwinding,
+    whose handler comes first: see _after_handler).
     """
     _mask_states[me] = state  # NOQA (per-thread masking state)
     _wait_for_throws((tid, _) => tid == me)
     _checkpoint()
     if me in _arriving:
         _recover(me)
-    if state `isinstance` Unmasked:
+    if state `isinstance` Unmasked and not unwinding:
+        _raise_pending(me)
+
+
+def _after_handler() -> None:
+    """Raises what has been waiting for an unmasked thread while it handled something else."""
+    me = _threading.get_ident()
+    if me in _pending and _mask_states.get(me, Unmasked()) `isinstance` Unmasked:
         _raise_pending(me)
 
 
@@ -151,11 +163,15 @@ def _with_mask[A](state: MaskingState, func: () -> A) -> A:
         return func()
     try:
         _set_mask(me, state)
-        return func()
-    finally:
+        result = func()
+        _mask_states[me] = old  # NOQA (per-thread masking state)
+    except BaseException:
         # (this comes first, before a throw can interrupt)
         _mask_states[me] = old  # NOQA (per-thread masking state)
-        _set_mask(me, old)
+        _set_mask(me, old, unwinding=True)
+        raise
+    _set_mask(me, old)
+    return result
 
 
 def _masked[A](func: () -> A) -> A =
@@ -368,6 +384,19 @@ def _throwing_again(hook: T.Any -> T.Any) -> T.Any -> T.Any:
     return throw_again
 
 
+def _is_on_its_way(tid: int) -> bool:
+    """Whether an exception that was raised in a thread hasn't arrived there yet."""
+    exc, before = _arriving.get(tid, (None, None))
+    return exc is not None and exc.__traceback__ is before
+
+
+def _throw_next(thread: _threading.Thread, tid: int, exc: BaseException) -> None:
+    """Throws exc to thread once the one that's on its way there has arrived."""
+    while _is_on_its_way(tid) and thread.is_alive():
+        _time.sleep(0.0005)
+    _throw_to(thread, exc)
+
+
 def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:
     """Throws exc to thread: at once if it's unmasked, or when it unmasks or waits if it's masked."""
     if thread is _threading.current_thread():
@@ -384,10 +413,15 @@ def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:
             or not thread.is_alive()
         ):
             pass
-        elif _mask_states.get(tid, Unmasked()) `isinstance` Unmasked:
-            _async_raise(tid, exc)
-        else:
+        elif _mask_states.get(tid, Unmasked()) `isinstance` (
+            MaskedInterruptible, MaskedUninterruptible
+        ):
             _pending.setdefault(tid, _deque()).append(exc)  # NOQA (exceptions waiting for a masked thread)
+        elif _is_on_its_way(tid):
+            # (Python only has room for one)
+            _threading.Thread(target=_throw_next$(thread, tid, exc), daemon=True).start()
+        else:
+            _async_raise(tid, exc)
     finally:
         _throwing.pop(key, None)  # NOQA (the throw is done)
 

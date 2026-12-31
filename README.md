@@ -589,6 +589,7 @@ make watch    # recompile on changes
 - New: `Numeric.Probability` (**probability**): distributions that are a monad, with exact results.
 - New: `Control.Concurrent.Async.Pool` (**async-pool**). Canceling a task that hasn't started gives the exception to whoever waits for it, and leaving a group cancels only its own tasks, where Haskell's leaves the one waiting forever and cancels the whole pool's.
 - Fixed: on macOS, `Control.Distributed.Process.Backend.SimpleLocalnet` could only have one node on each machine.
+- Fixed: when two asynchronous exceptions were thrown to a thread at about the same time, only one of them arrived. If a thread handled one that asked it to stop, a `killThread` could be lost. Now each arrives in turn, the second once the first's handler is done, as in GHC.
 - Fixed: `waitAny` and `waitAnyCatch` gave the last of the `Async`s along with the result, whichever one it was from.
 - Fixed: with more than one scribe, all of `Katip`'s messages went to the last one.
 - A new example, `examples/theater.coco`: a box office and a printer that breaks down, with a supervisor that repairs it.

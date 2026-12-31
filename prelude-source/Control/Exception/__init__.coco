@@ -45,6 +45,7 @@ from prelude.base.classes import Monadic, \fmap, bind, seqM, pure
 from prelude.base.masking import (
     MaskingState,
     Unmasked,
+    _after_handler,
     MaskedInterruptible,
     MaskedUninterruptible,
     _interruptible_point,
@@ -242,7 +243,14 @@ def _attempt(action: T.Any) -> Expected:
 
 
 def _catching(io: T.Any, handler: T.Any -> T.Any) -> T.Any =
-    _attempt(io).handle(_handled_type(handler), handler ..> unIO).unwrap()
+    _attempt(io).handle(_handled_type(handler), _handling$(handler)).unwrap()
+
+
+def _handling(handler: T.Any -> T.Any, exc: T.Any) -> T.Any:
+    """Handles an exception, and then lets the next one that's waiting for this thread arrive."""
+    result = unIO(handler(exc))
+    _after_handler()
+    return result
 
 
 def catch[A, B](action: IO[A], handler: T.Any -> IO[B]) -> IO[A | B] =
@@ -308,7 +316,7 @@ def _catch_just(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) ->
     if result:
         return result.result
     match Just(b) in pred(result.error):
-        return unIO(handler(b))
+        return _handling(handler, b)
     return result.unwrap()
 
 
@@ -336,8 +344,11 @@ def handleJust[B, A](
     catchJust(pred, action, handler)
 
 
-def _trying(action: T.Any, exc_type: T.Any) -> Either[T.Any, T.Any] =
-    _attempt(action).expect_error(exc_type) |> fromExpected
+def _trying(action: T.Any, exc_type: T.Any) -> Either[T.Any, T.Any]:
+    result = _attempt(action).expect_error(exc_type)
+    if not result:
+        _after_handler()
+    return fromExpected(result)
 
 
 def try_[A](action: IO[A], exc_type: T.Any = Exception) -> IO[Either[T.Any, A]] =

@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -29,11 +30,13 @@ def run(path, skipped=()):
         sys.executable, "-m", "pytest", path.as_posix(), "-v", "--tb=short", "-p", "no:cacheprovider",
         "-o", f"faulthandler_timeout={HANGS}", *(f"--deselect={name}" for name in skipped),
     ]
-    environment = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     try:
-        done = subprocess.run(
-            command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=environment, timeout=900
-        )
+        # (runs that share a folder for pytest's temporary files can delete each other's)
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            done = subprocess.run(
+                command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=900,
+                env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTEST_DEBUG_TEMPROOT": folder},
+            )
         code, output = done.returncode, text_of(done.stdout)
     except subprocess.TimeoutExpired as err:
         code, output = -1, text_of(err.stdout or b"")
