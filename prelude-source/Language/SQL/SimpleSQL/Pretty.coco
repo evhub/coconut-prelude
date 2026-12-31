@@ -1,0 +1,1111 @@
+"""
+Language.SQL.SimpleSQL.Pretty: laying SQL out, in a dialect, so that parsing
+it again gives the same tree.
+
+    prettyQueryExpr(ansi2011, query)
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Language.SQL.SimpleSQL.Dialect import Dialect
+from prelude.Language.SQL.SimpleSQL.Syntax import (
+    ADAddConstraint,
+    ADDropConstraint,
+    ADDropDefault,
+    ADSetDefault,
+    AddColumnDef,
+    AddTableConstraintDef,
+    AdminOptionFor,
+    AggregateApp,
+    AggregateAppGroup,
+    Alias,
+    All,
+    AlterColumnDropDefault,
+    AlterColumnDropNotNull,
+    AlterColumnSetDataType,
+    AlterColumnSetDefault,
+    AlterColumnSetNotNull,
+    AlterDomain,
+    AlterDomainAction,
+    AlterSequence,
+    AlterTable,
+    AlterTableAction,
+    AnyTypeName,
+    App,
+    Array,
+    ArrayCtor,
+    ArrayTypeName,
+    Asc,
+    BinOp,
+    CPAll,
+    CPAny,
+    CPSome,
+    Cascade,
+    CascadedCheckOption,
+    Case,
+    Cast,
+    CharTypeName,
+    ColCheckConstraint,
+    ColConstraint,
+    ColDefaultClause,
+    ColNotNullConstraint,
+    ColNullableConstraint,
+    ColPrimaryKeyConstraint,
+    ColReferencesConstraint,
+    ColUniqueConstraint,
+    Collate,
+    ColumnDef,
+    Comment,
+    Commit,
+    ContinueIdentity,
+    Convert,
+    Corresponding,
+    CreateAssertion,
+    CreateDomain,
+    CreateIndex,
+    CreateRole,
+    CreateSchema,
+    CreateSequence,
+    CreateTable,
+    CreateView,
+    Cube,
+    Current,
+    DefaultCheckOption,
+    DefaultClause,
+    Delete,
+    Desc,
+    Distinct,
+    DropAssertion,
+    DropBehaviour,
+    DropColumn,
+    DropDomain,
+    DropRole,
+    DropSchema,
+    DropSequence,
+    DropTable,
+    DropTableConstraintDef,
+    DropView,
+    EmptyStatement,
+    Except,
+    Following,
+    Frame,
+    FrameBetween,
+    FrameFrom,
+    FramePos,
+    FrameRange,
+    FrameRows,
+    GeneratedAlways,
+    GeneratedByDefault,
+    GenerationClause,
+    GrantOptionFor,
+    GrantPrivilege,
+    GrantRole,
+    GroupingExpr,
+    GroupingParens,
+    GroupingSets,
+    HostParameter,
+    Iden,
+    IdentityColumnSpec,
+    In,
+    InList,
+    InQueryExpr,
+    Insert,
+    InsertQuery,
+    Intersect,
+    IntervalLit,
+    IntervalTypeName,
+    Itf,
+    JCross,
+    JFull,
+    JInner,
+    JLeft,
+    JRight,
+    JoinCondition,
+    JoinOn,
+    JoinUsing,
+    LocalCheckOption,
+    Match,
+    MatchFull,
+    MatchPartial,
+    MatchSimple,
+    Minus,
+    MultisetBinOp,
+    MultisetCtor,
+    MultisetQueryCtor,
+    MultisetTypeName,
+    Name,
+    NextValueFor,
+    NullsFirst,
+    NullsLast,
+    NumLit,
+    OLDate,
+    OLTime,
+    OLTimestamp,
+    OdbcFunc,
+    OdbcLiteral,
+    Parameter,
+    Parens,
+    Plus,
+    PositionalArg,
+    PostfixOp,
+    PrecCharacters,
+    PrecG,
+    PrecK,
+    PrecLengthTypeName,
+    PrecM,
+    PrecOctets,
+    PrecP,
+    PrecScaleTypeName,
+    PrecT,
+    PrecTypeName,
+    Preceding,
+    PrefixOp,
+    PrivAll,
+    PrivDelete,
+    PrivDomain,
+    PrivExecute,
+    PrivFunction,
+    PrivInsert,
+    PrivReferences,
+    PrivSelect,
+    PrivSequence,
+    PrivTable,
+    PrivTrigger,
+    PrivType,
+    PrivUpdate,
+    PrivUsage,
+    PrivilegeAction,
+    PrivilegeObject,
+    QEComment,
+    QStar,
+    QuantifiedComparison,
+    QueryExpr,
+    QueryExprParens,
+    QueryExprSetOp,
+    RefCascade,
+    RefNoAction,
+    RefRestrict,
+    RefSetDefault,
+    RefSetNull,
+    ReferentialAction,
+    ReleaseSavepoint,
+    RestartIdentity,
+    Restrict,
+    RevokePrivilege,
+    RevokeRole,
+    Rollback,
+    Rollup,
+    RowTypeName,
+    SGOCycle,
+    SGODataType,
+    SGOIncrementBy,
+    SGOMaxValue,
+    SGOMinValue,
+    SGONoCycle,
+    SGONoMaxValue,
+    SGONoMinValue,
+    SGORestart,
+    SGOStartWith,
+    Savepoint,
+    ScalarExpr,
+    Select,
+    SelectStatement,
+    SequenceGeneratorOption,
+    Set,
+    SetClause,
+    SetMultiple,
+    SimpleGroup,
+    SortSpec,
+    SpecialOp,
+    SpecialOpK,
+    SqExists,
+    SqUnique,
+    Star,
+    StartTransaction,
+    Statement,
+    StatementComment,
+    StringLit,
+    SubQueryExpr,
+    TRAlias,
+    TRFunction,
+    TRJoin,
+    TRLateral,
+    TROdbc,
+    TRParens,
+    TRQueryExpr,
+    TRSimple,
+    Table,
+    TableCheckConstraint,
+    TableColumnDef,
+    TableConstraint,
+    TableConstraintDef,
+    TableElement,
+    TablePrimaryKeyConstraint,
+    TableRef,
+    TableReferencesConstraint,
+    TableUniqueConstraint,
+    TimeTypeName,
+    Truncate,
+    TypeName,
+    TypedLit,
+    UnboundedFollowing,
+    UnboundedPreceding,
+    Union,
+    Update,
+    VEComment,
+    Values,
+    WindowApp,
+    With,
+    WithAdminOption,
+    WithGrantOption,
+)
+from prelude.Prettyprinter import (
+    align,
+    \brackets as _in_brackets,
+    comma,
+    defaultLayoutOptions,
+    Doc,
+    emptyDoc,
+    group,
+    hcat,
+    layoutPretty,
+    line,
+    nest,
+    parens as _in_parens,
+    pretty,
+    punctuate,
+    squotes,
+    vsep,
+)
+from prelude.Prettyprinter.Render.String import renderString
+from prelude import operator <>
+
+
+def prettyQueryExpr(dialect: Dialect, query: QueryExpr) -> str =
+    """
+    prettyQueryExpr :: Dialect -> QueryExpr -> Text
+    """
+    _render(_query(dialect, query))
+
+
+def prettyScalarExpr(dialect: Dialect, e: ScalarExpr) -> str =
+    """
+    prettyScalarExpr :: Dialect -> ScalarExpr -> Text
+    """
+    _render(_expr(dialect, e))
+
+
+def prettyStatement(dialect: Dialect, st: Statement) -> str =
+    """
+    prettyStatement :: Dialect -> Statement -> Text
+    -- without a semicolon, unless there's nothing else to it
+    """
+    _render(_END if st `isinstance` EmptyStatement else _statement(dialect, st))
+
+
+def prettyStatements(dialect: Dialect, statements: Statement$[]) -> str =
+    """
+    prettyStatements :: Dialect -> [Statement] -> Text
+    -- with a semicolon after each
+    """
+    _render(vsep([_statement(dialect, st) <> _END for st in statements]))
+
+
+def _render(doc: Doc) -> str = layoutPretty(defaultLayoutOptions, doc) |> renderString
+
+
+# Layouts that leave out the parts that are empty:
+
+
+operator <+>
+
+
+def (x: Doc) <+> (y: Doc) -> Doc = (
+    y if x == emptyDoc
+    else x if y == emptyDoc
+    else hcat([x, " ", y])
+)
+
+
+def _words(*docs: T.Any) -> Doc =
+    """Docs (or strs), with spaces between them."""
+    reduce((<+>), map(pretty, docs), emptyDoc)
+
+
+def _sep(docs: Doc$[]) -> Doc:
+    """Docs on one line if they fit, or on a line each."""
+    shown = [doc for doc in docs if doc != emptyDoc]
+    return group(vsep(shown)) if shown else emptyDoc
+
+
+def _commas(docs: Doc$[]) -> Doc = _sep(punctuate(comma, docs))
+
+
+def _parens(doc: Doc) -> Doc = _in_parens(align(doc))
+
+
+def _in_commas(docs: Doc$[]) -> Doc = _parens(_commas(docs))
+
+
+case def _maybe[A]:
+    """func of what's there, if anything is."""
+    type(func: A -> Doc, x: Maybe[A]) -> Doc
+    case(_, Nothing()) = emptyDoc
+    case(func, Just(x)) = func(x)
+
+
+def _if(cond: bool, text: str) -> Doc = pretty(text) if cond else emptyDoc
+
+
+def _word(table: T.Mapping[T.Any, str], x: T.Any) -> Doc =
+    """What table has for a constructor without fields."""
+    _if(True, table[type(x)]) if type(x) in table else emptyDoc
+
+
+_END: Doc = pretty(";") <> line
+
+
+# Names and types:
+
+
+def _name_text(name: Name) -> str = match name.quotes:
+    case Just((start, end)) = start + name.text + end
+    case _ = name.text
+
+
+def _name(name: Name) -> Doc = pretty(_name_text(name))
+
+
+def _names(names: Name[]) -> Doc = ".".join(map(_name_text, names)) |> pretty
+
+
+def _columns(names: Name[]) -> Doc = _in_commas(map(_name, names))
+
+
+def _number(n: int) -> Doc = pretty(str(n))
+
+
+case def _type:
+    type(typ: AnyTypeName) -> Doc
+    case(TypeName(names)) = _names(names)
+    case(PrecTypeName(names, n)) = _names(names) <+> _parens(_number(n))
+    case(PrecScaleTypeName(names, n, m)) = (
+        _names(names) <+> _parens(_words(str(n), comma, str(m)))
+    )
+    case(PrecLengthTypeName(names, n, multiplier, units)) = (
+        _names(names) <> _parens(
+            (_number(n) <> _maybe(_word$(_MULTIPLIERS), multiplier))
+            <+> _maybe(_word$(_UNITS), units)
+        )
+    )
+    case(CharTypeName(names, n, charset, collation)) = (
+        (_names(names) <> _maybe(_number ..> _parens, n))
+        <+> (_words("character set", _names(charset)) if charset else emptyDoc)
+        <+> (_words("collate", _names(collation)) if collation else emptyDoc)
+    )
+    case(TimeTypeName(names, n, with_zone)) = (
+        (_names(names) <> _maybe(_number ..> _parens, n))
+        <+> pretty("with time zone" if with_zone else "without time zone")
+    )
+    case(RowTypeName(fields)) = pretty("row") <> _in_commas(
+        _name(name) <+> _type(typ) for name, typ in fields
+    )
+    case(IntervalTypeName(start, end)) = pretty("interval") <+> _interval(start, end)
+    case(ArrayTypeName(typ, size)) = _words(
+        _type(typ), "array", _maybe(_number ..> _in_brackets, size)
+    )
+    case(MultisetTypeName(typ)) = _words(_type(typ), "multiset")
+
+
+_MULTIPLIERS: T.Dict[T.Any, str] = {
+    PrecK: "K", PrecM: "M", PrecG: "G", PrecT: "T", PrecP: "P"
+}
+_UNITS: T.Dict[T.Any, str] = {PrecCharacters: "CHARACTERS", PrecOctets: "OCTETS"}
+
+
+def _interval(start: Itf, end: Maybe[Itf]) -> Doc =
+    _interval_field(start) <+> _maybe(x => pretty("to") <+> _interval_field(x), end)
+
+
+case def _interval_field:
+    type(field: Itf) -> Doc
+    case(Itf(unit, Nothing())) = pretty(unit)
+    case(Itf(unit, Just((n, Nothing())))) = pretty(unit) <+> _parens(_number(n))
+    case(Itf(unit, Just((n, Just(m))))) = (
+        pretty(unit) <+> _parens(_number(n) <+> _sep([comma, _number(m)]))
+    )
+
+
+# Expressions:
+
+
+def _exprs(d: Dialect, es: ScalarExpr$[]) -> Doc = _commas(map(_expr$(d), es))
+
+
+def _call(d: Dialect, func: Name[], es: ScalarExpr$[]) -> Doc =
+    _names(func) <> _parens(_exprs(d, es))
+
+
+def _quoted(text: str) -> Doc = squotes(pretty(text))
+
+
+def _subquery(d: Dialect, query: QueryExpr) -> Doc = _parens(_query(d, query))
+
+
+_QUANTIFIERS: T.Dict[T.Any, str] = {Distinct: "distinct", All: "all"}
+_SET_OPERATORS: T.Dict[T.Any, str] = {
+    Union: "union", Intersect: "intersect", Except: "except"
+}
+
+
+def _is_op(names: Name[], *ops: str) -> bool = match names:
+    case [Name(quotes, text)] = quotes == nothing and text in ops
+    case _ = False
+
+
+case def _expr:
+    type(d: Dialect, e: ScalarExpr) -> Doc
+    case(_, StringLit(start, end, text)) = pretty(start + text + end)
+    case(_, NumLit(text)) = pretty(text)
+    case(_, IntervalLit(sign, text, start, end)) = _words(
+        "interval",
+        _maybe(_word$({Plus: "+", Minus: "-"}), sign),
+        _quoted(text),
+        _interval(start, end),
+    )
+    case(_, Iden(names)) = _names(names)
+    case(_, Star()) = pretty("*")
+    case(_, QStar(names)) = hcat([_names(names), ".*"])
+    case(_, Parameter()) = pretty("?")
+    case(_, PositionalArg(n)) = pretty(f"${n}")
+    case(_, HostParameter(name, indicator)) = (
+        pretty(name) <+> _maybe(x => pretty("indicator " + x), indicator)
+    )
+    case(d, App(func, es)) = _call(d, func, es)
+    case(d, AggregateApp(func, quantifier, es, order, cond)) = (
+        (
+            _names(func) <> _parens(
+                _word(_QUANTIFIERS, quantifier) <+> _exprs(d, es) <+> _order_by(d, order)
+            )
+        )
+        <+> _maybe(x => _words("filter", _parens(pretty("where") <+> _expr(d, x))), cond)
+    )
+    case(d, AggregateAppGroup(func, es, order)) = (
+        _call(d, func, es) <+> (
+            _words("within group", _parens(_order_by(d, order))) if order else emptyDoc
+        )
+    )
+    case(d, WindowApp(func, es, partition, order, frame)) = _words(
+        _call(d, func, es),
+        "over",
+        _parens(
+            (
+                _words("partition by", align(_exprs(d, partition)))
+                if partition
+                else emptyDoc
+            )
+            <+> _order_by(d, order)
+            <+> _maybe(_frame$(d), frame)
+        ),
+    )
+    case(
+        d,
+        SpecialOp(op, [x, low, high]),
+        if _is_op(op, "between", "not between")
+    ) = _sep([
+        _expr(d, x),
+        _names(op) <+> nest(
+            len(op[0].text) - 3,
+            _sep([_expr(d, low), pretty("and") <+> _expr(d, high)]),
+        ),
+    ])
+    case(d, SpecialOp(op, es) if _is_op(op, "rowctor")) = _parens(_exprs(d, es))
+    case(d, SpecialOp(op, es)) = _names(op) <+> _parens(_exprs(d, es))
+    case(d, SpecialOpK(op, first, args)) = _names(op) <> _parens(
+        _sep([
+            _maybe(_expr$(d), first),
+            *(pretty(word) <+> _expr(d, x) for word, x in args),
+        ])
+    )
+    case(d, PrefixOp(op, x)) = _names(op) <+> _expr(d, x)
+    case(d, PostfixOp(op, x)) = _expr(d, x) <+> _names(op)
+    case(d, BinOp(_, op, _) as e if _is_op(op, "and", "or")):
+        first, *rest = _operands(op, e)
+        return vsep([_expr(d, first), *(_names(op) <+> _expr(d, x) for x in rest)])
+    case(d, BinOp(x, op, y) if _is_op(op, ".")) = hcat([_expr(d, x), ".", _expr(d, y)])
+    case(d, BinOp(x, op, y)) = _expr(d, x) <+> _names(op) <+> _expr(d, y)
+    case(d, Case(test, whens, otherwise)) = _sep([
+        pretty("case") <+> _maybe(_expr$(d), test),
+        *(
+            pretty("when") <+> align(
+                _sep([_exprs(d, xs), pretty("then") <+> align(_expr(d, y))])
+            )
+            for xs, y in whens
+        ),
+        _maybe(y => pretty("else") <+> align(_expr(d, y)), otherwise),
+        pretty("end"),
+    ])
+    case(d, Parens(x)) = _parens(_expr(d, x))
+    case(d, Cast(x, typ)) = pretty("cast") <> _parens(
+        _sep([_expr(d, x), pretty("as"), _type(typ)])
+    )
+    case(_, TypedLit(typ, text)) = _type(typ) <+> _quoted(text)
+    case(d, SubQueryExpr(kind, query)) = (
+        _word({SqExists: "exists", SqUnique: "unique"}, kind) <+> _subquery(d, query)
+    )
+    case(d, QuantifiedComparison(x, op, quantifier, query)) = _words(
+        _expr(d, x),
+        _names(op),
+        _word({CPAny: "any", CPSome: "some", CPAll: "all"}, quantifier),
+        _subquery(d, query),
+    )
+    case(d, Match(x, unique, query)) = _words(
+        _expr(d, x), "match", _if(unique, "unique"), _subquery(d, query)
+    )
+    case(d, In(is_in, x, InList(es))) = _words(
+        _expr(d, x), _if(not is_in, "not"), "in", _parens(_exprs(d, es))
+    )
+    case(d, In(is_in, x, InQueryExpr(query))) = _words(
+        _expr(d, x), _if(not is_in, "not"), "in", _subquery(d, query)
+    )
+    case(d, Array(x, es)) = _expr(d, x) <> _in_brackets(_exprs(d, es))
+    case(d, ArrayCtor(query)) = pretty("array") <> _subquery(d, query)
+    case(d, MultisetCtor(es)) = pretty("multiset") <> _in_brackets(_exprs(d, es))
+    case(d, MultisetQueryCtor(query)) = pretty("multiset") <> _subquery(d, query)
+    case(d, MultisetBinOp(x, op, quantifier, y)) = _sep([
+        _expr(d, x),
+        pretty("multiset"),
+        _word(_SET_OPERATORS, op),
+        _word(_QUANTIFIERS, quantifier),
+        _expr(d, y),
+    ])
+    case(d, Collate(x, names)) = _words(_expr(d, x), "collate", _names(names))
+    case(_, NextValueFor(names)) = pretty("next value for") <+> _names(names)
+    case(d, VEComment(comments, x)) = vsep([*map(_comment, comments), _expr(d, x)])
+    case(_, OdbcLiteral(kind, text)) = (
+        (pretty("{") <> _word({OLDate: "d", OLTime: "t", OLTimestamp: "ts"}, kind))
+        <+> hcat([_quoted(text), "}"])
+    )
+    case(d, OdbcFunc(x)) = pretty("{fn") <+> hcat([_expr(d, x), "}"])
+    case(d, Convert(typ, x, style)) = (
+        pretty("convert") <> _parens(
+            _commas(
+                [
+                    _type(typ),
+                    _expr(d, x),
+                    *([_number(style.x)] if style `isinstance` Just else []),
+                ]
+            )
+        )
+    )
+
+
+case def _operands:
+    """What's on either side of a run of the same operator."""
+    type(op: Name[], e: ScalarExpr) -> T.List[ScalarExpr]
+    case(op, BinOp(x, op2, y) if op == op2) = [*_operands(op, x), *_operands(op, y)]
+    case(_, e) = [e]
+
+
+case def _frame:
+    type(d: Dialect, frame: Frame) -> Doc
+    case(d, FrameFrom(rows, start)) = _word(_FRAMES, rows) <+> _frame_end(d, start)
+    case(d, FrameBetween(rows, start, end)) = _words(
+        _word(_FRAMES, rows), "between", _frame_end(d, start), "and", _frame_end(d, end)
+    )
+
+
+_FRAMES: T.Dict[T.Any, str] = {FrameRows: "rows", FrameRange: "range"}
+
+
+case def _frame_end:
+    type(d: Dialect, pos: FramePos) -> Doc
+    case(_, UnboundedPreceding()) = pretty("unbounded preceding")
+    case(_, UnboundedFollowing()) = pretty("unbounded following")
+    case(_, Current()) = pretty("current row")
+    case(d, Preceding(x)) = _expr(d, x) <+> pretty("preceding")
+    case(d, Following(x)) = _expr(d, x) <+> pretty("following")
+
+
+def _comment(comment: Comment) -> Doc = pretty(f"/* {comment.text} */")
+
+
+# Queries:
+
+
+case def _query:
+    type(d: Dialect, query: QueryExpr) -> Doc
+    case(
+        d,
+        Select(quantifier, items, tables, cond, groups, having, order, offset, fetch),
+    ) = _sep([
+        pretty("select") <+> align(
+            _sep([
+                _word(_QUANTIFIERS, quantifier),
+                _commas(
+                    _expr(d, x) <+> _maybe(name => pretty("as") <+> _name(name), alias)
+                    for x, alias in items
+                ),
+            ])
+        ),
+        _words("from", align(vsep(punctuate(comma, map(_table$(d), tables))))) if tables
+        else emptyDoc,
+        _clause(d, "where", cond),
+        _words(
+            "group by", align(_commas(map(_group$(d), groups)))
+        ) if groups else emptyDoc,
+        _clause(d, "having", having),
+        _order_by(d, order),
+        _maybe(x => _words("offset", _expr(d, x), "rows"), offset),
+        _maybe(
+            x => (
+                pretty("limit") <+> _expr(d, x) if d.diLimit
+                else _words("fetch first", _expr(d, x), "rows only")
+            ),
+            fetch,
+        ),
+    ])
+    case(d, QueryExprSetOp(q1, op, quantifier, corresponding, q2)) = _sep([
+        _query(d, q1),
+        _words(
+            _word(_SET_OPERATORS, op),
+            _word(_QUANTIFIERS, quantifier),
+            _word({Corresponding: "corresponding"}, corresponding),
+        ),
+        _query(d, q2),
+    ])
+    case(d, With(recursive, views, query)) = _words(
+        "with",
+        _if(recursive, "recursive"),
+        vsep([
+            nest(
+                5,
+                vsep(
+                    punctuate(
+                        comma,
+                        [
+                            _words(
+                                _name(alias.name),
+                                _maybe(_columns, alias.columns),
+                                "as",
+                                _subquery(d, view),
+                            )
+                            for alias, view in views
+                        ],
+                    )
+                ),
+            ),
+            _query(d, query),
+        ]),
+    )
+    case(d, Values(rows)) = pretty("values") <+> nest(
+        7, _commas(_parens(_exprs(d, row)) for row in rows)
+    )
+    case(_, Table(names)) = pretty("table") <+> _names(names)
+    case(d, QueryExprParens(query)) = _subquery(d, query)
+    case(d, QEComment(comments, query)) = vsep(
+        [*map(_comment, comments), _query(d, query)]
+    )
+
+
+def _clause(d: Dialect, word: str, e: Maybe[ScalarExpr]) -> Doc =
+    _maybe(x => pretty(word) <+> align(_expr(d, x)), e)
+
+
+_JOINS: T.Dict[T.Any, str] = {
+    JInner: "inner join",
+    JLeft: "left join",
+    JRight: "right join",
+    JFull: "full join",
+    JCross: "cross join",
+}
+
+
+case def _table:
+    type(d: Dialect, table: TableRef) -> Doc
+    case(_, TRSimple(names)) = _names(names)
+    case(d, TRLateral(table)) = pretty("lateral") <+> _table(d, table)
+    case(d, TRFunction(func, es)) = _call(d, func, es)
+    case(d, TRAlias(table, Alias(name, columns))) = _sep([
+        _table(d, table), _words("as", _name(name), _maybe(_columns, columns))
+    ])
+    case(d, TRParens(table)) = _parens(_table(d, table))
+    case(d, TRQueryExpr(query)) = _subquery(d, query)
+    case(d, TRJoin(left, natural, kind, right, condition)) = _sep([
+        _table(d, left),
+        _if(natural, "natural"),
+        _word(_JOINS, kind) <+> _table(d, right),
+        _maybe(_join_condition$(d), condition),
+    ])
+    case(d, TROdbc(table)) = _words("{oj", _table(d, table), "}")
+
+
+case def _join_condition:
+    type(d: Dialect, condition: JoinCondition) -> Doc
+    case(d, JoinOn(x)) = pretty("on") <+> _expr(d, x)
+    case(_, JoinUsing(columns)) = pretty("using") <+> _columns(columns)
+
+
+case def _group:
+    type(d: Dialect, part: GroupingExpr) -> Doc
+    case(d, SimpleGroup(x)) = _expr(d, x)
+    case(d, GroupingParens(parts)) = _groups(d, parts)
+    case(d, Cube(parts)) = pretty("cube") <> _groups(d, parts)
+    case(d, Rollup(parts)) = pretty("rollup") <> _groups(d, parts)
+    case(d, GroupingSets(parts)) = pretty("grouping sets") <> _groups(d, parts)
+
+
+def _groups(d: Dialect, parts: GroupingExpr[]) -> Doc = _in_commas(
+    map(_group$(d), parts)
+)
+
+
+def _order_by(d: Dialect, specs: SortSpec[]) -> Doc =
+    _words(
+        "order by",
+        align(
+            _commas(
+                _expr(d, spec.arg)
+                <+> _word({Asc: "asc", Desc: "desc"}, spec.direction)
+                <+> _word(
+                    {NullsFirst: "nulls first", NullsLast: "nulls last"}, spec.nulls
+                )
+                for spec in specs
+            )
+        ),
+    ) if specs else emptyDoc
+
+
+# Statements:
+
+
+def _dropped(kind: str, names: Name[], behaviour: DropBehaviour) -> Doc =
+    _words("drop", kind, _names(names), _behaviour(behaviour))
+
+
+def _behaviour(behaviour: DropBehaviour) -> Doc =
+    _word({Cascade: "cascade", Restrict: "restrict"}, behaviour)
+
+
+def _as(alias: Maybe[Name]) -> Doc = _maybe(name => pretty("as") <+> _name(name), alias)
+
+
+def _constraint(name: Maybe[Name[]]) -> Doc =
+    _maybe(names => pretty("constraint") <+> _names(names), name)
+
+
+def _check(d: Dialect, x: ScalarExpr) -> Doc = pretty("check") <+> _parens(_expr(d, x))
+
+
+_CHECK_OPTIONS: T.Dict[T.Any, str] = {
+    DefaultCheckOption: "with check option",
+    CascadedCheckOption: "with cascaded check option",
+    LocalCheckOption: "with local check option",
+}
+
+_RESTARTS: T.Dict[T.Any, str] = {
+    ContinueIdentity: "continue identity", RestartIdentity: "restart identity"
+}
+
+
+case def _statement:
+    type(d: Dialect, st: Statement) -> Doc
+    case(_, CreateSchema(names)) = pretty("create schema") <+> _names(names)
+    case(_, DropSchema(names, behaviour)) = _dropped("schema", names, behaviour)
+    case(d, CreateTable(names, elements, without_rowid)) = _words(
+        "create table",
+        _names(names),
+        _in_commas(map(_element$(d), elements)),
+        _if(without_rowid, "without rowid"),
+    )
+    case(d, AlterTable(names, action)) = _words(
+        "alter table", _names(names), _table_action(d, action)
+    )
+    case(_, DropTable(names, behaviour)) = _dropped("table", names, behaviour)
+    case(_, CreateIndex(unique, names, table, columns)) = _words(
+        "create", _if(unique, "unique"), "index", _names(names), "on", _names(table),
+        _columns(columns),
+    )
+    case(d, CreateView(recursive, names, columns, query, option)) = _words(
+        "create",
+        _if(recursive, "recursive"),
+        "view",
+        _names(names),
+        _maybe(_columns, columns),
+        "as",
+        _query(d, query),
+        _maybe(_word$(_CHECK_OPTIONS), option),
+    )
+    case(_, DropView(names, behaviour)) = _dropped("view", names, behaviour)
+    case(d, CreateDomain(names, typ, default, constraints)) = _words(
+        "create domain",
+        _names(names),
+        _type(typ),
+        _maybe(x => pretty("default") <+> _expr(d, x), default),
+        _sep(_constraint(name) <+> _check(d, x) for name, x in constraints),
+    )
+    case(d, AlterDomain(names, action)) = _words(
+        "alter domain", _names(names), _domain_action(d, action)
+    )
+    case(_, DropDomain(names, behaviour)) = _dropped("domain", names, behaviour)
+    case(d, CreateAssertion(names, x)) = _words(
+        "create assertion", _names(names), _check(d, x)
+    )
+    case(_, DropAssertion(names, behaviour)) = _dropped("assertion", names, behaviour)
+    case(_, CreateSequence(names, options)) = _words(
+        "create sequence", _names(names), _options(options)
+    )
+    case(_, AlterSequence(names, options)) = _words(
+        "alter sequence", _names(names), _options(options)
+    )
+    case(_, DropSequence(names, behaviour)) = _dropped("sequence", names, behaviour)
+    case(d, SelectStatement(query)) = _query(d, query)
+    case(d, Delete(names, alias, cond)) = _words(
+        "delete from", _names(names), _as(alias), _clause(d, "where", cond)
+    )
+    case(_, Truncate(names, restart)) = _words(
+        "truncate table", _names(names), _word(_RESTARTS, restart)
+    )
+    case(d, Insert(names, columns, source)) = _words(
+        "insert into",
+        _names(names),
+        _maybe(_columns, columns),
+        _query(d, source.query) if source `isinstance` InsertQuery
+        else "default values",
+    )
+    case(d, Update(names, alias, clauses, cond)) = _words(
+        "update",
+        _names(names),
+        _as(alias),
+        "set",
+        _commas(map(_set_clause$(d), clauses)),
+        _clause(d, "where", cond),
+    )
+    case(_, GrantPrivilege(actions, on, to, option)) = _words(
+        "grant",
+        _commas(map(_privilege, actions)),
+        "on",
+        _privilege_object(on),
+        "to",
+        _commas(map(_name, to)),
+        _if(option `isinstance` WithGrantOption, "with grant option"),
+    )
+    case(_, GrantRole(roles, to, option)) = _words(
+        "grant",
+        _commas(map(_name, roles)),
+        "to",
+        _commas(map(_name, to)),
+        _if(option `isinstance` WithAdminOption, "with admin option"),
+    )
+    case(_, CreateRole(name)) = pretty("create role") <+> _name(name)
+    case(_, DropRole(name)) = pretty("drop role") <+> _name(name)
+    case(_, RevokePrivilege(option_for, actions, on, revokees, behaviour)) = _words(
+        "revoke",
+        _if(option_for `isinstance` GrantOptionFor, "grant option for"),
+        _commas(map(_privilege, actions)),
+        "on",
+        _privilege_object(on),
+        "from",
+        _commas(map(_name, revokees)),
+        _behaviour(behaviour),
+    )
+    case(_, RevokeRole(option_for, roles, revokees, behaviour)) = _words(
+        "revoke",
+        _if(option_for `isinstance` AdminOptionFor, "admin option for"),
+        _commas(map(_name, roles)),
+        "from",
+        _commas(map(_name, revokees)),
+        _behaviour(behaviour),
+    )
+    case(_, StartTransaction()) = pretty("start transaction")
+    case(_, Savepoint(name)) = pretty("savepoint") <+> _name(name)
+    case(_, ReleaseSavepoint(name)) = pretty("release savepoint") <+> _name(name)
+    case(_, Commit()) = pretty("commit")
+    case(_, Rollback(savepoint)) = pretty("rollback") <+> _maybe(
+        name => pretty("to savepoint") <+> _name(name), savepoint
+    )
+    case(_, StatementComment(comments)) = vsep(map(_comment, comments))
+    case(_, EmptyStatement()) = emptyDoc
+
+
+case def _set_clause:
+    type(d: Dialect, clause: SetClause) -> Doc
+    case(d, Set(names, x)) = _words(_names(names), "=", _expr(d, x))
+    case(d, SetMultiple(targets, es)) = _words(
+        _in_commas(map(_names, targets)), "=", _parens(_exprs(d, es))
+    )
+
+
+case def _element:
+    type(d: Dialect, element: TableElement) -> Doc
+    case(d, TableColumnDef(column)) = _column(d, column)
+    case(d, TableConstraintDef(name, constraint)) = (
+        _constraint(name) <+> _table_constraint(d, constraint)
+    )
+
+
+def _column(d: Dialect, column: ColumnDef) -> Doc =
+    _words(
+        _name(column.name),
+        _maybe(_type, column.typ),
+        _sep(
+            _constraint(definition.name) <+> _column_constraint(d, definition.constraint)
+            for definition in column.constraints
+        ),
+    )
+
+
+case def _column_constraint:
+    type(d: Dialect, constraint: ColConstraint) -> Doc
+    case(_, ColNotNullConstraint()) = pretty("not null")
+    case(_, ColNullableConstraint()) = pretty("null")
+    case(_, ColUniqueConstraint()) = pretty("unique")
+    case(_, ColPrimaryKeyConstraint(autoincrement)) = _words(
+        "primary key", _if(autoincrement, "autoincrement")
+    )
+    case(d, ColCheckConstraint(x)) = _check(d, x)
+    case(
+        _,
+        ColReferencesConstraint(table, column, matching, on_update, on_delete),
+    ) = _words(
+        "references",
+        _names(table),
+        _maybe(_name ..> _parens, column),
+        _word(_MATCHES, matching),
+        _on("update", on_update),
+        _on("delete", on_delete),
+    )
+    case(d, ColDefaultClause(DefaultClause(x))) = pretty("default") <+> _expr(d, x)
+    case(d, ColDefaultClause(GenerationClause(x))) = (
+        pretty("generated always as") <+> _parens(_expr(d, x))
+    )
+    case(_, ColDefaultClause(IdentityColumnSpec(when, options))) = _words(
+        "generated",
+        _word({GeneratedAlways: "always", GeneratedByDefault: "by default"}, when),
+        "as identity",
+        _parens(_options(options)) if options else emptyDoc,
+    )
+
+
+case def _table_constraint:
+    type(d: Dialect, constraint: TableConstraint) -> Doc
+    case(_, TableUniqueConstraint(columns)) = pretty("unique") <+> _columns(columns)
+    case(_, TablePrimaryKeyConstraint(columns)) = (
+        pretty("primary key") <+> _columns(columns)
+    )
+    case(
+        _,
+        TableReferencesConstraint(
+            columns, table, others, matching, on_update, on_delete
+        ),
+    ) = _words(
+        "foreign key",
+        _columns(columns),
+        "references",
+        _names(table),
+        _maybe(_columns, others),
+        _word(_MATCHES, matching),
+        _on("update", on_update),
+        _on("delete", on_delete),
+    )
+    case(d, TableCheckConstraint(x)) = _check(d, x)
+
+
+_MATCHES: T.Dict[T.Any, str] = {
+    MatchFull: "match full", MatchPartial: "match partial", MatchSimple: "match simple"
+}
+
+
+def _on(event: str, action: ReferentialAction) -> Doc =
+    _word(
+        {
+            RefCascade: f"on {event} cascade",
+            RefSetNull: f"on {event} set null",
+            RefSetDefault: f"on {event} set default",
+            RefRestrict: f"on {event} restrict",
+            RefNoAction: f"on {event} no action",
+        },
+        action,
+    )
+
+
+def _options(options: SequenceGeneratorOption[]) -> Doc = _sep(map(_option, options))
+
+
+case def _option:
+    type(option: SequenceGeneratorOption) -> Doc
+    case(SGODataType(typ)) = pretty("as") <+> _type(typ)
+    case(SGORestart(n)) = pretty("restart") <+> _maybe(x => pretty(f"with {x}"), n)
+    case(SGOStartWith(n)) = pretty(f"start with {n}")
+    case(SGOIncrementBy(n)) = pretty(f"increment by {n}")
+    case(SGOMaxValue(n)) = pretty(f"maxvalue {n}")
+    case(SGONoMaxValue()) = pretty("no maxvalue")
+    case(SGOMinValue(n)) = pretty(f"minvalue {n}")
+    case(SGONoMinValue()) = pretty("no minvalue")
+    case(SGOCycle()) = pretty("cycle")
+    case(SGONoCycle()) = pretty("no cycle")
+
+
+case def _table_action:
+    type(d: Dialect, action: AlterTableAction) -> Doc
+    case(d, AddColumnDef(column)) = pretty("add column") <+> _column(d, column)
+    case(d, AlterColumnSetDefault(name, x)) = _words(
+        "alter column", _name(name), "set default", _expr(d, x)
+    )
+    case(_, AlterColumnDropDefault(name)) = _words(
+        "alter column", _name(name), "drop default"
+    )
+    case(_, AlterColumnSetNotNull(name)) = _words(
+        "alter column", _name(name), "set not null"
+    )
+    case(_, AlterColumnDropNotNull(name)) = _words(
+        "alter column", _name(name), "drop not null"
+    )
+    case(_, AlterColumnSetDataType(name, typ)) = _words(
+        "alter column", _name(name), "set data type", _type(typ)
+    )
+    case(_, DropColumn(name, behaviour)) = _dropped("column", [name], behaviour)
+    case(d, AddTableConstraintDef(name, constraint)) = _words(
+        "add", _constraint(name), _table_constraint(d, constraint)
+    )
+    case(_, DropTableConstraintDef(names, behaviour)) = (
+        _dropped("constraint", names, behaviour)
+    )
+
+
+case def _domain_action:
+    type(d: Dialect, action: AlterDomainAction) -> Doc
+    case(d, ADSetDefault(x)) = pretty("set default") <+> _expr(d, x)
+    case(_, ADDropDefault()) = pretty("drop default")
+    case(d, ADAddConstraint(name, x)) = _words("add", _constraint(name), _check(d, x))
+    case(_, ADDropConstraint(names)) = pretty("drop constraint") <+> _names(names)
+
+
+case def _privilege:
+    type(action: PrivilegeAction) -> Doc
+    case(PrivAll()) = pretty("all privileges")
+    case(PrivSelect(columns)) = _on_columns("select", columns)
+    case(PrivInsert(columns)) = _on_columns("insert", columns)
+    case(PrivUpdate(columns)) = _on_columns("update", columns)
+    case(PrivReferences(columns)) = _on_columns("references", columns)
+    case(PrivDelete()) = pretty("delete")
+    case(PrivUsage()) = pretty("usage")
+    case(PrivTrigger()) = pretty("trigger")
+    case(PrivExecute()) = pretty("execute")
+
+
+def _on_columns(word: str, columns: Name[]) -> Doc =
+    pretty(word) <+> (_columns(columns) if columns else emptyDoc)
+
+
+case def _privilege_object:
+    type(on: PrivilegeObject) -> Doc
+    case(PrivTable(names)) = _names(names)
+    case(PrivDomain(names)) = pretty("domain") <+> _names(names)
+    case(PrivType(names)) = pretty("type") <+> _names(names)
+    case(PrivSequence(names)) = pretty("sequence") <+> _names(names)
+    case(PrivFunction(names)) = pretty("specific function") <+> _names(names)
+
+
+__all__ = ["prettyQueryExpr", "prettyScalarExpr", "prettyStatement", "prettyStatements"]

@@ -1,0 +1,1104 @@
+"""
+Language.SQL.SimpleSQL.Syntax: SQL as data. Each type's fields are in the
+order of Haskell's, so that read understands the values that Haskell shows.
+Haskell has types and constructors of the same name, such as TypeName: here
+that's the constructor, and the type is AnyTypeName.
+"""
+
+from prelude.base.deriving import deriving, Read
+from prelude.base.types import Maybe, nothing
+
+
+@deriving(Read)
+union ScalarExpr:
+    """
+    data ScalarExpr
+    -- an expression: in a select list, a where clause, and so on
+    """
+    data NumLit(text: str)
+    data StringLit(start: str, end: str, text: str)
+
+    data IntervalLit(
+        ilSign: Maybe[Sign],
+        ilLiteral: str,
+        ilFrom: IntervalTypeField,
+        ilTo: Maybe[IntervalTypeField],
+    ):
+        __record_syntax__ = True
+
+    data TypedLit(typ: AnyTypeName, text: str)
+    data Iden(names: Name[])
+    data Star()
+    data QStar(names: Name[])
+    data Parameter()
+    data PositionalArg(n: int)
+    data HostParameter(name: str, indicator: Maybe[str])
+    data BinOp(left: ScalarExpr, op: Name[], right: ScalarExpr)
+    data PrefixOp(op: Name[], arg: ScalarExpr)
+    data PostfixOp(op: Name[], arg: ScalarExpr)
+    data SpecialOp(op: Name[], args: ScalarExpr[])
+    data App(func: Name[], args: ScalarExpr[])
+
+    data AggregateApp(
+        aggName: Name[],
+        aggDistinct: SetQuantifier,
+        aggArgs: ScalarExpr[],
+        aggOrderBy: SortSpec[],
+        aggFilter: Maybe[ScalarExpr],
+    ):
+        __record_syntax__ = True
+
+    data AggregateAppGroup(aggName: Name[], aggArgs: ScalarExpr[], aggGroup: SortSpec[]):
+        __record_syntax__ = True
+
+    data WindowApp(
+        wnName: Name[],
+        wnArgs: ScalarExpr[],
+        wnPartition: ScalarExpr[],
+        wnOrderBy: SortSpec[],
+        wnFrame: Maybe[Frame],
+    ):
+        __record_syntax__ = True
+
+    data SpecialOpK(op: Name[], first: Maybe[ScalarExpr], args: (str; ScalarExpr)[])
+    data Cast(arg: ScalarExpr, typ: AnyTypeName)
+    data Convert(typ: AnyTypeName, arg: ScalarExpr, style: Maybe[int])
+
+    data Case(
+        caseTest: Maybe[ScalarExpr],
+        caseWhens: (ScalarExpr[]; ScalarExpr)[],
+        caseElse: Maybe[ScalarExpr],
+    ):
+        __record_syntax__ = True
+
+    data Parens(arg: ScalarExpr)
+    data In(is_in: bool, arg: ScalarExpr, choices: InPredValue)
+    data SubQueryExpr(kind: SubQueryExprType, query: QueryExpr)
+
+    data QuantifiedComparison(
+        arg: ScalarExpr,
+        op: Name[],
+        quantifier: CompPredQuantifier,
+        query: QueryExpr,
+    )
+
+    data Match(arg: ScalarExpr, unique: bool, query: QueryExpr)
+    data Array(array: ScalarExpr, args: ScalarExpr[])
+    data ArrayCtor(query: QueryExpr)
+    data Collate(arg: ScalarExpr, collation: Name[])
+
+    data MultisetBinOp(
+        left: ScalarExpr,
+        op: SetOperatorName,
+        quantifier: SetQuantifier,
+        right: ScalarExpr,
+    )
+
+    data MultisetCtor(args: ScalarExpr[])
+    data MultisetQueryCtor(query: QueryExpr)
+    data NextValueFor(names: Name[])
+    data VEComment(comments: Comment[], arg: ScalarExpr)
+    data OdbcLiteral(kind: OdbcLiteralType, text: str)
+    data OdbcFunc(func: ScalarExpr)
+
+
+@deriving(Read)
+data Name(quotes: Maybe[(str; str)], text: str):
+    """
+    data Name = Name
+    -- a name, and what it's quoted with, if it is: Name(Just(('"', '"')), "a b")
+    """
+
+
+@deriving(Read)
+union AnyTypeName:
+    """
+    data TypeName = TypeName | PrecTypeName | PrecScaleTypeName | PrecLengthTypeName | CharTypeName | TimeTypeName | RowTypeName | IntervalTypeName | ArrayTypeName | MultisetTypeName
+    -- a type, as in a cast or a column's definition
+    """
+    data TypeName(names: Name[])
+    data PrecTypeName(names: Name[], precision: int)
+    data PrecScaleTypeName(names: Name[], precision: int, scale: int)
+
+    data PrecLengthTypeName(
+        names: Name[],
+        length: int,
+        multiplier: Maybe[PrecMultiplier],
+        units: Maybe[PrecUnits],
+    )
+
+    data CharTypeName(
+        names: Name[],
+        length: Maybe[int],
+        charset: Name[],
+        collation: Name[],
+    )
+
+    data TimeTypeName(names: Name[], precision: Maybe[int], with_zone: bool)
+    data RowTypeName(fields: (Name; AnyTypeName)[])
+    data IntervalTypeName(start: IntervalTypeField, end: Maybe[IntervalTypeField])
+    data ArrayTypeName(typ: AnyTypeName, size: Maybe[int])
+    data MultisetTypeName(typ: AnyTypeName)
+
+
+@deriving(Read)
+data Itf(unit: str, precisions: Maybe[(int; Maybe[int])]):
+    """
+    data IntervalTypeField = Itf
+    -- a unit of an interval, such as day (3), with its precisions
+    """
+
+
+type IntervalTypeField = Itf
+
+
+@deriving(Read)
+union Sign:
+    """
+    data Sign = Plus | Minus
+    """
+    data Plus()
+    data Minus()
+
+
+@deriving(Read)
+union PrecMultiplier:
+    """
+    data PrecMultiplier = PrecK | PrecM | PrecG | PrecT | PrecP
+    """
+    data PrecK()
+    data PrecM()
+    data PrecG()
+    data PrecT()
+    data PrecP()
+
+
+@deriving(Read)
+union PrecUnits:
+    """
+    data PrecUnits = PrecCharacters | PrecOctets
+    """
+    data PrecCharacters()
+    data PrecOctets()
+
+
+@deriving(Read)
+union InPredValue:
+    """
+    data InPredValue = InList | InQueryExpr
+    -- what's after in
+    """
+    data InList(args: ScalarExpr[])
+    data InQueryExpr(query: QueryExpr)
+
+
+@deriving(Read)
+union SubQueryExprType:
+    """
+    data SubQueryExprType = SqExists | SqUnique | SqSq
+    -- what's before a subquery; SqSq is for none
+    """
+    data SqExists()
+    data SqUnique()
+    data SqSq()
+
+
+@deriving(Read)
+union CompPredQuantifier:
+    """
+    data CompPredQuantifier = CPAny | CPSome | CPAll
+    """
+    data CPAny()
+    data CPSome()
+    data CPAll()
+
+
+@deriving(Read)
+data SortSpec(arg: ScalarExpr, direction: Direction, nulls: NullsOrder):
+    """
+    data SortSpec = SortSpec
+    -- one part of an order by
+    """
+
+
+@deriving(Read)
+union NullsOrder:
+    """
+    data NullsOrder = NullsOrderDefault | NullsFirst | NullsLast
+    """
+    data NullsOrderDefault()
+    data NullsFirst()
+    data NullsLast()
+
+
+@deriving(Read)
+union Frame:
+    """
+    data Frame = FrameFrom | FrameBetween
+    -- which rows a window function sees
+    """
+    data FrameFrom(rows: AnyFrameRows, start: FramePos)
+    data FrameBetween(rows: AnyFrameRows, start: FramePos, end: FramePos)
+
+
+@deriving(Read)
+union AnyFrameRows:
+    """
+    data FrameRows = FrameRows | FrameRange
+    """
+    data FrameRows()
+    data FrameRange()
+
+
+@deriving(Read)
+union FramePos:
+    """
+    data FramePos = UnboundedPreceding | Preceding | Current | Following | UnboundedFollowing
+    """
+    data UnboundedPreceding()
+    data Preceding(distance: ScalarExpr)
+    data Current()
+    data Following(distance: ScalarExpr)
+    data UnboundedFollowing()
+
+
+@deriving(Read)
+union OdbcLiteralType:
+    """
+    data OdbcLiteralType = OLDate | OLTime | OLTimestamp
+    """
+    data OLDate()
+    data OLTime()
+    data OLTimestamp()
+
+
+@deriving(Read)
+union QueryExpr:
+    """
+    data QueryExpr = Select | QueryExprSetOp | With | Values | Table | QueryExprParens | QEComment
+    -- a query. toQueryExpr(makeSelect._replace(...)) makes a Select from only some of its parts
+    """
+
+    data Select(
+        qeSetQuantifier: SetQuantifier,
+        qeSelectList: (ScalarExpr; Maybe[Name])[],
+        qeFrom: TableRef[],
+        qeWhere: Maybe[ScalarExpr],
+        qeGroupBy: GroupingExpr[],
+        qeHaving: Maybe[ScalarExpr],
+        qeOrderBy: SortSpec[],
+        qeOffset: Maybe[ScalarExpr],
+        qeFetchFirst: Maybe[ScalarExpr],
+    ):
+        __record_syntax__ = True
+
+    data QueryExprSetOp(
+        qe0: QueryExpr,
+        qeCombOp: SetOperatorName,
+        qeSetQuantifier: SetQuantifier,
+        qeCorresponding: AnyCorresponding,
+        qe1: QueryExpr,
+    ):
+        __record_syntax__ = True
+
+    data With(
+        qeWithRecursive: bool,
+        qeViews: (Alias; QueryExpr)[],
+        qeQueryExpression: QueryExpr,
+    ):
+        __record_syntax__ = True
+
+    data Values(rows: ScalarExpr[][])
+    data Table(names: Name[])
+    data QueryExprParens(query: QueryExpr)
+    data QEComment(comments: Comment[], query: QueryExpr)
+
+
+@deriving(Read)
+union SetQuantifier:
+    """
+    data SetQuantifier = SQDefault | Distinct | All
+    -- distinct or all
+    """
+    data SQDefault()
+    data Distinct()
+    data All()
+
+
+@deriving(Read)
+union Direction:
+    """
+    data Direction = DirDefault | Asc | Desc
+    """
+    data DirDefault()
+    data Asc()
+    data Desc()
+
+
+@deriving(Read)
+union SetOperatorName:
+    """
+    data SetOperatorName = Union | Except | Intersect
+    """
+    data Union()
+    data Except()
+    data Intersect()
+
+
+@deriving(Read)
+union AnyCorresponding:
+    """
+    data Corresponding = Corresponding | Respectively
+    """
+    data Corresponding()
+    data Respectively()
+
+
+@deriving(Read)
+union GroupingExpr:
+    """
+    data GroupingExpr = GroupingParens | Cube | Rollup | GroupingSets | SimpleGroup
+    """
+    data GroupingParens(parts: GroupingExpr[])
+    data Cube(parts: GroupingExpr[])
+    data Rollup(parts: GroupingExpr[])
+    data GroupingSets(parts: GroupingExpr[])
+    data SimpleGroup(arg: ScalarExpr)
+
+
+@deriving(Read)
+union TableRef:
+    """
+    data TableRef = TRSimple | TRJoin | TRParens | TRAlias | TRQueryExpr | TRFunction | TRLateral | TROdbc
+    -- what's in a from clause; TRJoin's bool is whether it's a natural join
+    """
+    data TRSimple(names: Name[])
+
+    data TRJoin(
+        left: TableRef,
+        natural: bool,
+        kind: JoinType,
+        right: TableRef,
+        condition: Maybe[JoinCondition],
+    )
+
+    data TRParens(table: TableRef)
+    data TRAlias(table: TableRef, alias: Alias)
+    data TRQueryExpr(query: QueryExpr)
+    data TRFunction(func: Name[], args: ScalarExpr[])
+    data TRLateral(table: TableRef)
+    data TROdbc(table: TableRef)
+
+
+@deriving(Read)
+data Alias(name: Name, columns: Maybe[Name[]]):
+    """
+    data Alias = Alias
+    -- a name for a table, and maybe its columns
+    """
+
+
+@deriving(Read)
+union JoinType:
+    """
+    data JoinType = JInner | JLeft | JRight | JFull | JCross
+    """
+    data JInner()
+    data JLeft()
+    data JRight()
+    data JFull()
+    data JCross()
+
+
+@deriving(Read)
+union JoinCondition:
+    """
+    data JoinCondition = JoinOn | JoinUsing
+    """
+    data JoinOn(condition: ScalarExpr)
+    data JoinUsing(columns: Name[])
+
+
+@deriving(Read)
+union Statement:
+    """
+    data Statement
+    -- a statement. CreateIndex's bool is for unique, CreateView's for recursive, and CreateTable's for without rowid
+    """
+    data CreateSchema(names: Name[])
+    data DropSchema(names: Name[], behaviour: DropBehaviour)
+    data CreateTable(names: Name[], elements: TableElement[], without_rowid: bool)
+    data AlterTable(names: Name[], action: AlterTableAction)
+    data DropTable(names: Name[], behaviour: DropBehaviour)
+    data CreateIndex(unique: bool, names: Name[], table: Name[], columns: Name[])
+
+    data CreateView(
+        recursive: bool,
+        names: Name[],
+        columns: Maybe[Name[]],
+        query: QueryExpr,
+        check_option: Maybe[CheckOption],
+    )
+
+    data DropView(names: Name[], behaviour: DropBehaviour)
+
+    data CreateDomain(
+        names: Name[],
+        typ: AnyTypeName,
+        default: Maybe[ScalarExpr],
+        constraints: (Maybe[Name[]]; ScalarExpr)[],
+    )
+
+    data AlterDomain(names: Name[], action: AlterDomainAction)
+    data DropDomain(names: Name[], behaviour: DropBehaviour)
+    data CreateAssertion(names: Name[], arg: ScalarExpr)
+    data DropAssertion(names: Name[], behaviour: DropBehaviour)
+    data CreateSequence(names: Name[], options: SequenceGeneratorOption[])
+    data AlterSequence(names: Name[], options: SequenceGeneratorOption[])
+    data DropSequence(names: Name[], behaviour: DropBehaviour)
+    data SelectStatement(query: QueryExpr)
+    data Delete(names: Name[], alias: Maybe[Name], condition: Maybe[ScalarExpr])
+    data Truncate(names: Name[], restart: IdentityRestart)
+    data Insert(names: Name[], columns: Maybe[Name[]], source: InsertSource)
+
+    data Update(
+        names: Name[],
+        alias: Maybe[Name],
+        clauses: SetClause[],
+        condition: Maybe[ScalarExpr],
+    )
+
+    data GrantPrivilege(
+        actions: PrivilegeAction[],
+        on: PrivilegeObject,
+        to: Name[],
+        grant_option: GrantOption,
+    )
+
+    data GrantRole(roles: Name[], to: Name[], admin_option: AdminOption)
+    data CreateRole(name: Name)
+    data DropRole(name: Name)
+
+    data RevokePrivilege(
+        option_for: AnyGrantOptionFor,
+        actions: PrivilegeAction[],
+        on: PrivilegeObject,
+        revokees: Name[],
+        behaviour: DropBehaviour,
+    )
+
+    data RevokeRole(
+        option_for: AnyAdminOptionFor,
+        roles: Name[],
+        revokees: Name[],
+        behaviour: DropBehaviour,
+    )
+
+    data StartTransaction()
+    data Savepoint(name: Name)
+    data ReleaseSavepoint(name: Name)
+    data Commit()
+    data Rollback(savepoint: Maybe[Name])
+    data StatementComment(comments: Comment[])
+    data EmptyStatement()
+
+
+@deriving(Read)
+union DropBehaviour:
+    """
+    data DropBehaviour = Restrict | Cascade | DefaultDropBehaviour
+    """
+    data Restrict()
+    data Cascade()
+    data DefaultDropBehaviour()
+
+
+@deriving(Read)
+union IdentityRestart:
+    """
+    data IdentityRestart = ContinueIdentity | RestartIdentity | DefaultIdentityRestart
+    """
+    data ContinueIdentity()
+    data RestartIdentity()
+    data DefaultIdentityRestart()
+
+
+@deriving(Read)
+union InsertSource:
+    """
+    data InsertSource = InsertQuery | DefaultInsertValues
+    """
+    data InsertQuery(query: QueryExpr)
+    data DefaultInsertValues()
+
+
+@deriving(Read)
+union SetClause:
+    """
+    data SetClause = Set | SetMultiple
+    """
+    data Set(names: Name[], arg: ScalarExpr)
+    data SetMultiple(targets: Name[][], args: ScalarExpr[])
+
+
+@deriving(Read)
+union TableElement:
+    """
+    data TableElement = TableColumnDef | TableConstraintDef
+    """
+    data TableColumnDef(column: ColumnDef)
+    data TableConstraintDef(name: Maybe[Name[]], constraint: TableConstraint)
+
+
+@deriving(Read)
+data ColumnDef(name: Name, typ: Maybe[AnyTypeName], constraints: ColConstraintDef[]):
+    """
+    data ColumnDef = ColumnDef
+    """
+
+
+@deriving(Read)
+data ColConstraintDef(name: Maybe[Name[]], constraint: ColConstraint):
+    """
+    data ColConstraintDef = ColConstraintDef
+    """
+
+
+@deriving(Read)
+union ColConstraint:
+    """
+    data ColConstraint = ColNullableConstraint | ColNotNullConstraint | ColUniqueConstraint | ColPrimaryKeyConstraint | ColReferencesConstraint | ColCheckConstraint | ColDefaultClause
+    -- a constraint on a column; ColPrimaryKeyConstraint's bool is for autoincrement
+    """
+    data ColNullableConstraint()
+    data ColNotNullConstraint()
+    data ColUniqueConstraint()
+    data ColPrimaryKeyConstraint(autoincrement: bool)
+
+    data ColReferencesConstraint(
+        table: Name[],
+        column: Maybe[Name],
+        matching: ReferenceMatch,
+        on_update: ReferentialAction,
+        on_delete: ReferentialAction,
+    )
+
+    data ColCheckConstraint(arg: ScalarExpr)
+    data ColDefaultClause(clause: AnyDefaultClause)
+
+
+@deriving(Read)
+union TableConstraint:
+    """
+    data TableConstraint = TableUniqueConstraint | TablePrimaryKeyConstraint | TableReferencesConstraint | TableCheckConstraint
+    """
+    data TableUniqueConstraint(columns: Name[])
+    data TablePrimaryKeyConstraint(columns: Name[])
+
+    data TableReferencesConstraint(
+        columns: Name[],
+        table: Name[],
+        table_columns: Maybe[Name[]],
+        matching: ReferenceMatch,
+        on_update: ReferentialAction,
+        on_delete: ReferentialAction,
+    )
+
+    data TableCheckConstraint(arg: ScalarExpr)
+
+
+@deriving(Read)
+union ReferenceMatch:
+    """
+    data ReferenceMatch = DefaultReferenceMatch | MatchFull | MatchPartial | MatchSimple
+    """
+    data DefaultReferenceMatch()
+    data MatchFull()
+    data MatchPartial()
+    data MatchSimple()
+
+
+@deriving(Read)
+union ReferentialAction:
+    """
+    data ReferentialAction = DefaultReferentialAction | RefCascade | RefSetNull | RefSetDefault | RefRestrict | RefNoAction
+    """
+    data DefaultReferentialAction()
+    data RefCascade()
+    data RefSetNull()
+    data RefSetDefault()
+    data RefRestrict()
+    data RefNoAction()
+
+
+@deriving(Read)
+union AlterTableAction:
+    """
+    data AlterTableAction = AddColumnDef | AlterColumnSetDefault | AlterColumnDropDefault | AlterColumnSetNotNull | AlterColumnDropNotNull | AlterColumnSetDataType | DropColumn | AddTableConstraintDef | DropTableConstraintDef
+    """
+    data AddColumnDef(column: ColumnDef)
+    data AlterColumnSetDefault(name: Name, arg: ScalarExpr)
+    data AlterColumnDropDefault(name: Name)
+    data AlterColumnSetNotNull(name: Name)
+    data AlterColumnDropNotNull(name: Name)
+    data AlterColumnSetDataType(name: Name, typ: AnyTypeName)
+    data DropColumn(name: Name, behaviour: DropBehaviour)
+    data AddTableConstraintDef(name: Maybe[Name[]], constraint: TableConstraint)
+    data DropTableConstraintDef(names: Name[], behaviour: DropBehaviour)
+
+
+@deriving(Read)
+union AnyDefaultClause:
+    """
+    data DefaultClause = DefaultClause | IdentityColumnSpec | GenerationClause
+    """
+    data DefaultClause(arg: ScalarExpr)
+    data IdentityColumnSpec(when: IdentityWhen, options: SequenceGeneratorOption[])
+    data GenerationClause(arg: ScalarExpr)
+
+
+@deriving(Read)
+union IdentityWhen:
+    """
+    data IdentityWhen = GeneratedAlways | GeneratedByDefault
+    """
+    data GeneratedAlways()
+    data GeneratedByDefault()
+
+
+@deriving(Read)
+union SequenceGeneratorOption:
+    """
+    data SequenceGeneratorOption = SGODataType | SGOStartWith | SGORestart | SGOIncrementBy | SGOMaxValue | SGONoMaxValue | SGOMinValue | SGONoMinValue | SGOCycle | SGONoCycle
+    """
+    data SGODataType(typ: AnyTypeName)
+    data SGOStartWith(n: int)
+    data SGORestart(n: Maybe[int])
+    data SGOIncrementBy(n: int)
+    data SGOMaxValue(n: int)
+    data SGONoMaxValue()
+    data SGOMinValue(n: int)
+    data SGONoMinValue()
+    data SGOCycle()
+    data SGONoCycle()
+
+
+@deriving(Read)
+union CheckOption:
+    """
+    data CheckOption = DefaultCheckOption | CascadedCheckOption | LocalCheckOption
+    """
+    data DefaultCheckOption()
+    data CascadedCheckOption()
+    data LocalCheckOption()
+
+
+@deriving(Read)
+union AlterDomainAction:
+    """
+    data AlterDomainAction = ADSetDefault | ADDropDefault | ADAddConstraint | ADDropConstraint
+    """
+    data ADSetDefault(arg: ScalarExpr)
+    data ADDropDefault()
+    data ADAddConstraint(name: Maybe[Name[]], arg: ScalarExpr)
+    data ADDropConstraint(names: Name[])
+
+
+@deriving(Read)
+union AdminOption:
+    """
+    data AdminOption = WithAdminOption | WithoutAdminOption
+    """
+    data WithAdminOption()
+    data WithoutAdminOption()
+
+
+@deriving(Read)
+union GrantOption:
+    """
+    data GrantOption = WithGrantOption | WithoutGrantOption
+    """
+    data WithGrantOption()
+    data WithoutGrantOption()
+
+
+@deriving(Read)
+union AnyAdminOptionFor:
+    """
+    data AdminOptionFor = AdminOptionFor | NoAdminOptionFor
+    """
+    data AdminOptionFor()
+    data NoAdminOptionFor()
+
+
+@deriving(Read)
+union AnyGrantOptionFor:
+    """
+    data GrantOptionFor = GrantOptionFor | NoGrantOptionFor
+    """
+    data GrantOptionFor()
+    data NoGrantOptionFor()
+
+
+@deriving(Read)
+union PrivilegeObject:
+    """
+    data PrivilegeObject = PrivTable | PrivDomain | PrivType | PrivSequence | PrivFunction
+    """
+    data PrivTable(names: Name[])
+    data PrivDomain(names: Name[])
+    data PrivType(names: Name[])
+    data PrivSequence(names: Name[])
+    data PrivFunction(names: Name[])
+
+
+@deriving(Read)
+union PrivilegeAction:
+    """
+    data PrivilegeAction = PrivAll | PrivSelect | PrivDelete | PrivInsert | PrivUpdate | PrivReferences | PrivUsage | PrivTrigger | PrivExecute
+    """
+    data PrivAll()
+    data PrivSelect(columns: Name[])
+    data PrivDelete()
+    data PrivInsert(columns: Name[])
+    data PrivUpdate(columns: Name[])
+    data PrivReferences(columns: Name[])
+    data PrivUsage()
+    data PrivTrigger()
+    data PrivExecute()
+
+
+@deriving(Read)
+data BlockComment(text: str):
+    """
+    data Comment = BlockComment
+    -- for SQL that a program makes: parsers never return one
+    """
+
+
+type Comment = BlockComment
+
+
+data MakeSelect(
+    msSetQuantifier: SetQuantifier = SQDefault(),
+    msSelectList: (ScalarExpr; Maybe[Name])[] = [],  # NOQA (never mutated)
+    msFrom: TableRef[] = [],  # NOQA (never mutated)
+    msWhere: Maybe[ScalarExpr] = nothing,
+    msGroupBy: GroupingExpr[] = [],  # NOQA (never mutated)
+    msHaving: Maybe[ScalarExpr] = nothing,
+    msOrderBy: SortSpec[] = [],  # NOQA (never mutated)
+    msOffset: Maybe[ScalarExpr] = nothing,
+    msFetchFirst: Maybe[ScalarExpr] = nothing,
+):
+    """
+    data MakeSelect
+    -- a Select whose parts can all be left out
+    """
+
+
+#: makeSelect :: MakeSelect
+#: -- with nothing in it: use makeSelect._replace(msFrom=...), or
+#: --  MakeSelect(msFrom=...)
+makeSelect: MakeSelect = MakeSelect()
+
+
+def toQueryExpr(parts: MakeSelect) -> QueryExpr =
+    """toQueryExpr :: MakeSelect -> QueryExpr"""
+    Select(*parts)
+
+
+__all__ = [
+    "ScalarExpr",
+    "NumLit",
+    "StringLit",
+    "IntervalLit",
+    "TypedLit",
+    "Iden",
+    "Star",
+    "QStar",
+    "Parameter",
+    "PositionalArg",
+    "HostParameter",
+    "BinOp",
+    "PrefixOp",
+    "PostfixOp",
+    "SpecialOp",
+    "App",
+    "AggregateApp",
+    "AggregateAppGroup",
+    "WindowApp",
+    "SpecialOpK",
+    "Cast",
+    "Convert",
+    "Case",
+    "Parens",
+    "In",
+    "SubQueryExpr",
+    "QuantifiedComparison",
+    "Match",
+    "Array",
+    "ArrayCtor",
+    "Collate",
+    "MultisetBinOp",
+    "MultisetCtor",
+    "MultisetQueryCtor",
+    "NextValueFor",
+    "VEComment",
+    "OdbcLiteral",
+    "OdbcFunc",
+    "Name",
+    "AnyTypeName",
+    "TypeName",
+    "PrecTypeName",
+    "PrecScaleTypeName",
+    "PrecLengthTypeName",
+    "CharTypeName",
+    "TimeTypeName",
+    "RowTypeName",
+    "IntervalTypeName",
+    "ArrayTypeName",
+    "MultisetTypeName",
+    "IntervalTypeField",
+    "Itf",
+    "Sign",
+    "Plus",
+    "Minus",
+    "PrecMultiplier",
+    "PrecK",
+    "PrecM",
+    "PrecG",
+    "PrecT",
+    "PrecP",
+    "PrecUnits",
+    "PrecCharacters",
+    "PrecOctets",
+    "InPredValue",
+    "InList",
+    "InQueryExpr",
+    "SubQueryExprType",
+    "SqExists",
+    "SqUnique",
+    "SqSq",
+    "CompPredQuantifier",
+    "CPAny",
+    "CPSome",
+    "CPAll",
+    "SortSpec",
+    "NullsOrder",
+    "NullsOrderDefault",
+    "NullsFirst",
+    "NullsLast",
+    "Frame",
+    "FrameFrom",
+    "FrameBetween",
+    "AnyFrameRows",
+    "FrameRows",
+    "FrameRange",
+    "FramePos",
+    "UnboundedPreceding",
+    "Preceding",
+    "Current",
+    "Following",
+    "UnboundedFollowing",
+    "OdbcLiteralType",
+    "OLDate",
+    "OLTime",
+    "OLTimestamp",
+    "QueryExpr",
+    "Select",
+    "QueryExprSetOp",
+    "With",
+    "Values",
+    "Table",
+    "QueryExprParens",
+    "QEComment",
+    "SetQuantifier",
+    "SQDefault",
+    "Distinct",
+    "All",
+    "Direction",
+    "DirDefault",
+    "Asc",
+    "Desc",
+    "SetOperatorName",
+    "Union",
+    "Except",
+    "Intersect",
+    "AnyCorresponding",
+    "Corresponding",
+    "Respectively",
+    "GroupingExpr",
+    "GroupingParens",
+    "Cube",
+    "Rollup",
+    "GroupingSets",
+    "SimpleGroup",
+    "TableRef",
+    "TRSimple",
+    "TRJoin",
+    "TRParens",
+    "TRAlias",
+    "TRQueryExpr",
+    "TRFunction",
+    "TRLateral",
+    "TROdbc",
+    "Alias",
+    "JoinType",
+    "JInner",
+    "JLeft",
+    "JRight",
+    "JFull",
+    "JCross",
+    "JoinCondition",
+    "JoinOn",
+    "JoinUsing",
+    "Statement",
+    "CreateSchema",
+    "DropSchema",
+    "CreateTable",
+    "AlterTable",
+    "DropTable",
+    "CreateIndex",
+    "CreateView",
+    "DropView",
+    "CreateDomain",
+    "AlterDomain",
+    "DropDomain",
+    "CreateAssertion",
+    "DropAssertion",
+    "CreateSequence",
+    "AlterSequence",
+    "DropSequence",
+    "SelectStatement",
+    "Delete",
+    "Truncate",
+    "Insert",
+    "Update",
+    "GrantPrivilege",
+    "GrantRole",
+    "CreateRole",
+    "DropRole",
+    "RevokePrivilege",
+    "RevokeRole",
+    "StartTransaction",
+    "Savepoint",
+    "ReleaseSavepoint",
+    "Commit",
+    "Rollback",
+    "StatementComment",
+    "EmptyStatement",
+    "DropBehaviour",
+    "Restrict",
+    "Cascade",
+    "DefaultDropBehaviour",
+    "IdentityRestart",
+    "ContinueIdentity",
+    "RestartIdentity",
+    "DefaultIdentityRestart",
+    "InsertSource",
+    "InsertQuery",
+    "DefaultInsertValues",
+    "SetClause",
+    "Set",
+    "SetMultiple",
+    "TableElement",
+    "TableColumnDef",
+    "TableConstraintDef",
+    "ColumnDef",
+    "ColConstraintDef",
+    "ColConstraint",
+    "ColNullableConstraint",
+    "ColNotNullConstraint",
+    "ColUniqueConstraint",
+    "ColPrimaryKeyConstraint",
+    "ColReferencesConstraint",
+    "ColCheckConstraint",
+    "ColDefaultClause",
+    "TableConstraint",
+    "TableUniqueConstraint",
+    "TablePrimaryKeyConstraint",
+    "TableReferencesConstraint",
+    "TableCheckConstraint",
+    "ReferenceMatch",
+    "DefaultReferenceMatch",
+    "MatchFull",
+    "MatchPartial",
+    "MatchSimple",
+    "ReferentialAction",
+    "DefaultReferentialAction",
+    "RefCascade",
+    "RefSetNull",
+    "RefSetDefault",
+    "RefRestrict",
+    "RefNoAction",
+    "AlterTableAction",
+    "AddColumnDef",
+    "AlterColumnSetDefault",
+    "AlterColumnDropDefault",
+    "AlterColumnSetNotNull",
+    "AlterColumnDropNotNull",
+    "AlterColumnSetDataType",
+    "DropColumn",
+    "AddTableConstraintDef",
+    "DropTableConstraintDef",
+    "AnyDefaultClause",
+    "DefaultClause",
+    "IdentityColumnSpec",
+    "GenerationClause",
+    "IdentityWhen",
+    "GeneratedAlways",
+    "GeneratedByDefault",
+    "SequenceGeneratorOption",
+    "SGODataType",
+    "SGOStartWith",
+    "SGORestart",
+    "SGOIncrementBy",
+    "SGOMaxValue",
+    "SGONoMaxValue",
+    "SGOMinValue",
+    "SGONoMinValue",
+    "SGOCycle",
+    "SGONoCycle",
+    "CheckOption",
+    "DefaultCheckOption",
+    "CascadedCheckOption",
+    "LocalCheckOption",
+    "AlterDomainAction",
+    "ADSetDefault",
+    "ADDropDefault",
+    "ADAddConstraint",
+    "ADDropConstraint",
+    "AdminOption",
+    "WithAdminOption",
+    "WithoutAdminOption",
+    "GrantOption",
+    "WithGrantOption",
+    "WithoutGrantOption",
+    "AnyAdminOptionFor",
+    "AdminOptionFor",
+    "NoAdminOptionFor",
+    "AnyGrantOptionFor",
+    "GrantOptionFor",
+    "NoGrantOptionFor",
+    "PrivilegeObject",
+    "PrivTable",
+    "PrivDomain",
+    "PrivType",
+    "PrivSequence",
+    "PrivFunction",
+    "PrivilegeAction",
+    "PrivAll",
+    "PrivSelect",
+    "PrivDelete",
+    "PrivInsert",
+    "PrivUpdate",
+    "PrivReferences",
+    "PrivUsage",
+    "PrivTrigger",
+    "PrivExecute",
+    "Comment",
+    "BlockComment",
+    "MakeSelect",
+    "makeSelect",
+    "toQueryExpr",
+]

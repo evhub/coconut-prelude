@@ -1,0 +1,124 @@
+"""
+Data.Duration (the human-readable-duration package): seconds, as people say them.
+
+    humanReadableDuration(1002012.002) == "11 days 14 hours 20 min 12s 2ms"
+    humanReadableDuration(4 * hour + 2 * minute) == "4 hours 2 min"
+    approximativeDuration(1002012.002) == "11 days"
+"""
+
+import typing as T
+
+from prelude.Data.Fixed import Micro, div_, mod_
+
+
+#: type Seconds = Micro
+Seconds = Micro
+
+type _Real = Micro | float
+
+#: ms :: Seconds
+ms: Micro = Micro("0.001")
+
+#: oneSecond :: Seconds
+oneSecond: Micro = Micro(1)
+
+#: minute :: Seconds
+minute: Micro = Micro(60)
+
+#: hour :: Seconds
+hour: Micro = Micro(60 * 60)
+
+#: day :: Seconds
+day: Micro = Micro(24 * 60 * 60)
+
+#: year :: Seconds
+#: -- 365 days
+year: Micro = Micro(365 * 24 * 60 * 60)
+
+# what a number of each is called, and of one of them
+_UNITS: (Micro; str; str)[] = [
+    (year, " years", " year"),
+    (day, " days", " day"),
+    (hour, " hours", " hour"),
+    (minute, " min", " min"),
+    (oneSecond, "s", "s"),
+    (ms, "ms", "ms"),
+]
+
+
+def _parts(n: _Real) -> T.List[str]:
+    """How many of each unit there are, without those that there are none of."""
+    rests = [Micro(max(n, 0)), *(mod_(Micro(max(n, 0)), unit) for unit, _, _ in _UNITS)]
+    return [
+        str(many_of) + (one if many_of == 1 else many)
+        for rest, (unit, many, one) in zip(rests, _UNITS)
+        for many_of in [div_(rest, unit)]
+        if many_of
+    ]
+
+
+def humanReadableDuration(n: _Real) -> str =
+    """
+    humanReadableDuration :: Seconds -> String
+    -- nothing at all if it's less than a millisecond
+    """
+    " ".join(_parts(n))
+
+
+#: humanReadableDuration' :: Real a => a -> String
+humanReadableDuration_ = humanReadableDuration
+
+
+def approximativeDuration(n: _Real) -> str =
+    """approximativeDuration :: Seconds -> String -- only the largest unit"""
+    (_parts(n) or ["0ms"])[0]
+
+
+def getMs(n: _Real) -> int =
+    """getMs :: Seconds -> Integer"""
+    div_(Micro(n), ms)
+
+
+def getSeconds(n: _Real) -> int =
+    """getSeconds :: Seconds -> Integer"""
+    div_(Micro(n), oneSecond)
+
+
+def getMinutes(n: _Real) -> int =
+    """getMinutes :: Seconds -> Integer"""
+    div_(Micro(n), minute)
+
+
+def getHours(n: _Real) -> int =
+    """getHours :: Seconds -> Integer"""
+    div_(Micro(n), hour)
+
+
+def getDays(n: _Real) -> int =
+    """getDays :: Seconds -> Integer"""
+    div_(Micro(n), day)
+
+
+def getYears(n: _Real) -> int =
+    """getYears :: Seconds -> Integer"""
+    div_(Micro(n), year)
+
+
+__all__ = [
+    "humanReadableDuration",
+    "humanReadableDuration_",
+    "approximativeDuration",
+    "Seconds",
+    "ms",
+    "oneSecond",
+    "minute",
+    "hour",
+    "day",
+    "year",
+    "getMs",
+    "getSeconds",
+    "getMinutes",
+    "getHours",
+    "getDays",
+    "getYears",
+]

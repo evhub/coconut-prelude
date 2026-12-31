@@ -1,0 +1,74 @@
+"""
+Data.Discrimination (the discrimination package): grouping, sorting, and joining
+without comparing every element with others.
+
+    group(["b", "a", "b"]) == [["b", "b"], ["a"]]
+    inner(sorting, (,), .[0], .[1], people, pets)
+
+grouping puts equal values together in one pass, and sorting has them in order
+too: Python's dicts find which values are equal, and only one of each is
+compared with <. Both work on whatever has == and <, so there's no class to
+define. An order of your own is made from these with contramap, divide, choose,
+desc, and mappend (from Data.Functor.Contravariant and its Divisible):
+
+    byAge = divide(user => (user.age, user.name), desc(sorting), sorting)
+    byAge.runSort([(user, user) for user in users])
+
+Import it qualified, as its nub, group, and sort have the names of Data.List's.
+"""
+
+from prelude.Data.Discrimination.Class import (
+    disc, joining, inner, outer, leftOuter, rightOuter
+)
+from prelude.Data.Discrimination.Grouping import (
+    Group, grouping, nub, nubWith, group, groupWith, groupingEq, runGroup, hashing
+)
+from prelude.Data.Discrimination.Sorting import (
+    Sort,
+    sorting,
+    sort,
+    sortWith,
+    desc,
+    sortingCompare,
+    toMap,
+    toMapWith,
+    toMapWithKey,
+    toIntMap,
+    toIntMapWith,
+    toIntMapWithKey,
+    toSet,
+    toIntSet,
+    sortingNat,
+    sortingBag,
+    sortingSet,
+)
+
+__all__ = [
+    "disc", "joining", "inner", "outer", "leftOuter", "rightOuter",
+    "Group",
+    "grouping",
+    "nub",
+    "nubWith",
+    "group",
+    "groupWith",
+    "groupingEq",
+    "runGroup",
+    "hashing",
+    "Sort",
+    "sorting",
+    "sort",
+    "sortWith",
+    "desc",
+    "sortingCompare",
+    "toMap",
+    "toMapWith",
+    "toMapWithKey",
+    "toIntMap",
+    "toIntMapWith",
+    "toIntMapWithKey",
+    "toSet",
+    "toIntSet",
+    "sortingNat",
+    "sortingBag",
+    "sortingSet",
+]

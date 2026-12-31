@@ -1,0 +1,257 @@
+"""
+Web.Hashids (the hashids package): short texts that stand for lists of numbers,
+which can be turned back into them by whoever knows the salt.
+
+    context = hashidsSimple(b"this is my salt")
+    encodeList(context, [1, 2, 3]) == b"laHquq"
+    decode(context, b"laHquq") == [1, 2, 3]
+
+They're the same as those that the other languages' Hashids make. This hides how
+many of something there are from a glance, but isn't encryption. Sqids, in
+prelude.Web.Sqids, are what its authors made to replace it.
+"""
+
+import math
+import re
+import typing as T
+
+from prelude.base.types import error
+
+
+data HashidsContext(
+    guards: bytes,
+    seps: bytes,
+    salt: bytes,
+    minHashLength: int,
+    alphabet: bytes,
+):
+    """data HashidsContext -- made by createHashidsContext, hashidsSimple, or hashidsMinimum"""
+
+
+#: version :: String
+version = "1.0.2"
+
+_SEPARATORS = b"cfhistuCFHISTU"
+_LEAST_ALPHABET = 16
+
+#: the default alphabet, whose order matters
+_ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"
+
+
+def createHashidsContext(salt: bytes, minLength: int, alphabet: str) -> HashidsContext:
+    """
+    createHashidsContext :: ByteString -> Int -> String -> HashidsContext
+    -- with at least 16 different characters, and no spaces, in the alphabet
+    """
+    chars = "".join(dict.fromkeys(alphabet)).encode("latin-1")
+    if len(chars) < _LEAST_ALPHABET:
+        return error(
+            f"alphabet must contain at least {_LEAST_ALPHABET} unique characters"
+        )
+    if b" " in chars:
+        return error("alphabet cannot contain spaces")
+    seps = _shuffled(bytes(c for c in _SEPARATORS if c in chars), salt)
+    letters = bytes(c for c in chars if c not in _SEPARATORS)
+    # (there are at least 2 separators for every 7 letters)
+    wanted = max(math.ceil(len(letters) / 3.5), 2)
+    missing = max(wanted - len(seps), 0)
+    enough = seps + letters[:missing]
+    shuffled = _shuffled(letters[missing:], salt)
+    guards = math.ceil(len(shuffled) / 12)
+    return (
+        HashidsContext(enough[:guards], enough[guards:], salt, minLength, shuffled)
+        if len(shuffled) < 3
+        else HashidsContext(
+            shuffled[:guards], enough, salt, minLength, shuffled[guards:]
+        )
+    )
+
+
+def hashidsSimple(salt: bytes) -> HashidsContext =
+    """hashidsSimple :: ByteString -> HashidsContext"""
+    hashidsMinimum(salt, 0)
+
+
+def hashidsMinimum(salt: bytes, minLength: int) -> HashidsContext =
+    """hashidsMinimum :: ByteString -> Int -> HashidsContext -- for hashes of at least that length"""
+    createHashidsContext(salt, minLength, _ALPHABET)
+
+
+def _shuffled(chars: bytes, salt: bytes) -> bytes:
+    """The characters in another order, which depends only on the salt."""
+    if not salt:
+        return chars
+    rounds = enumerate(range(len(chars) - 1, 0, -1))
+
+    def swap(state: (int; bytes), at: (int; int)) -> (int; bytes):
+        total, order = state
+        turn, i = at
+        v = turn % len(salt)
+        so_far = total + salt[v]
+        j = (salt[v] + v + so_far) % i
+        return (
+            so_far,
+            order[:j] + order[i : i + 1] + order[j + 1 : i] + order[j : j + 1] + order[
+                i + 1 :
+            ],
+        )
+
+    return reduce(swap, rounds, (0, chars))[1]
+
+
+case def _digits:
+    """A number in base len(alphabet), with its characters as digits."""
+    type(n: int, alphabet: bytes, so_far: bytes = ...) -> bytes
+    case(n, alphabet, so_far=b"" if n < len(alphabet)) = alphabet[n : n + 1] + so_far
+    case(n, alphabet, so_far=b"") = _digits(
+        n // len(alphabet), alphabet, alphabet[n % len(alphabet) :][:1] + so_far
+    )
+
+
+def encodeList(context: HashidsContext, numbers: int[]) -> bytes:
+    """encodeList :: HashidsContext -> [Int] -> ByteString"""
+    if not numbers:
+        return error("encodeList: empty list")
+    if min(numbers) < 0:
+        return error("all numbers must be non-negative")
+    guards, seps, salt, least, letters = context
+    hashed = sum(n % (100 + i) for i, n in enumerate(numbers))
+    lottery = letters[hashed % len(letters) :][:1]
+
+    def step(state: (bytes; bytes), numbered: (int; int)) -> (bytes; bytes):
+        text, alphabet = state
+        i, n = numbered
+        order = _shuffled(alphabet, (lottery + salt + alphabet)[: len(alphabet)])
+        digits = _digits(n, order)
+        sep = seps[n % (digits[0] + i) % len(seps) :][:1]
+        return (text + digits + sep, order)
+
+    encoded, alphabet = reduce(step, enumerate(numbers), (lottery, letters))
+    text = encoded[:-1]
+    before = guards[(hashed + text[0]) % len(guards) :][:1] if len(text) < least else b""
+    longer = before + text
+    after = (
+        guards[(hashed + longer[2]) % len(guards) :][:1] if len(longer) < least else b""
+    )
+    return _padded(longer + after, alphabet, least)
+
+
+case def _padded:
+    """With halves of the alphabet around it until it's long enough."""
+    type(text: bytes, alphabet: bytes, least: int) -> bytes
+    case(text, _, least if len(text) >= least) = text
+    case(text, alphabet, least):
+        order = _shuffled(alphabet, alphabet)
+        half = len(order) // 2
+        longer = order[half:] + text + order[:half]
+        extra = max(len(longer) - least, 0)
+        return _padded(longer[extra // 2 :][:least] if extra else longer, order, least)
+
+
+def encode(context: HashidsContext, n: int) -> bytes =
+    """encode :: HashidsContext -> Int -> ByteString"""
+    encodeList(context, [n])
+
+
+def decode(context: HashidsContext, text: bytes) -> T.List[int]:
+    """
+    decode :: HashidsContext -> ByteString -> [Int]
+    -- an empty list if the text isn't one that encodeList makes
+    """
+    parts = _split_on(context.guards, text)
+    main = parts[1 if len(parts) in (2, 3) else 0]
+    if not main:
+        return []
+
+    def step(
+        state: (T.List[int?]; bytes),
+        digits: bytes,
+    ) -> (T.List[int?]; bytes):
+        numbers, alphabet = state
+        order = _shuffled(
+            alphabet, (main[:1] + context.salt + alphabet)[: len(alphabet)]
+        )
+        return ([*numbers, _number(digits, order)], order)
+
+    start: (T.List[int?]; bytes) = ([], context.alphabet)
+    found = reduce(step, _split_on(context.seps, main[1:]), start)[0]
+    numbers = [n for n in found if n is not None]
+    return (
+        numbers
+        if len(numbers) == len(found) and encodeList(context, numbers) == text
+        else []
+    )
+
+
+def _split_on(chars: bytes, text: bytes) -> T.List[bytes] =
+    re.split(b"[" + re.escape(chars) + b"]", text)
+
+
+def _number(digits: bytes, alphabet: bytes) -> int? =
+    """What _digits was given, or None if there's something else among its digits."""
+    None if any(c not in alphabet for c in digits) else (
+        reduce((n, c) => n * len(alphabet) + alphabet.index(c), digits, 0)
+    )
+
+
+def encodeHex(context: HashidsContext, text: str) -> bytes =
+    """
+    encodeHex :: HashidsContext -> String -> ByteString
+    -- hexadecimal digits, or nothing if there's anything else among them
+    """
+    (
+        encodeList(
+            context, [int("1" + piece, 16) for piece in re.findall(".{1,12}", text)]
+        )
+        if re.fullmatch("[0-9a-fA-F]+", text)
+        else b""
+    )
+
+
+def decodeHex(context: HashidsContext, text: bytes) -> str =
+    """decodeHex :: HashidsContext -> ByteString -> String -- in lowercase"""
+    "".join(f"{n:x}"[1:] for n in decode(context, text))
+
+
+def encodeUsingSalt(salt: bytes, n: int) -> bytes =
+    """encodeUsingSalt :: ByteString -> Int -> ByteString"""
+    encode(hashidsSimple(salt), n)
+
+
+def encodeListUsingSalt(salt: bytes, numbers: int[]) -> bytes =
+    """encodeListUsingSalt :: ByteString -> [Int] -> ByteString"""
+    encodeList(hashidsSimple(salt), numbers)
+
+
+def decodeUsingSalt(salt: bytes, text: bytes) -> T.List[int] =
+    """decodeUsingSalt :: ByteString -> ByteString -> [Int]"""
+    decode(hashidsSimple(salt), text)
+
+
+def encodeHexUsingSalt(salt: bytes, text: str) -> bytes =
+    """encodeHexUsingSalt :: ByteString -> String -> ByteString"""
+    encodeHex(hashidsSimple(salt), text)
+
+
+def decodeHexUsingSalt(salt: bytes, text: bytes) -> str =
+    """decodeHexUsingSalt :: ByteString -> ByteString -> String"""
+    decodeHex(hashidsSimple(salt), text)
+
+
+__all__ = [
+    "HashidsContext",
+    "version",
+    "createHashidsContext",
+    "hashidsSimple",
+    "hashidsMinimum",
+    "encodeHex",
+    "decodeHex",
+    "encode",
+    "encodeList",
+    "decode",
+    "encodeUsingSalt",
+    "encodeListUsingSalt",
+    "decodeUsingSalt",
+    "encodeHexUsingSalt",
+    "decodeHexUsingSalt",
+]

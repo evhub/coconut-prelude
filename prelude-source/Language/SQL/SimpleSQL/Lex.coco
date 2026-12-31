@@ -1,0 +1,587 @@
+"""
+Language.SQL.SimpleSQL.Lex: the tokens of SQL.
+
+    lexSQL(ansi2011, False, "", nothing, "select 'a'")
+    # Right([Identifier(Nothing(), 'select'), Whitespace(' '), SqlString("'", "'", 'a')])
+
+Nothing is lost: prettyTokens gives back the text that was lexed.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.types import Either, Just, Maybe, Nothing, nothing
+from prelude.Language.SQL.SimpleSQL.Dialect import ansi2011, Dialect
+from prelude.Text.Megaparsec import (
+    anySingle,
+    choice,
+    chunk,
+    eof,
+    fancyFailure,
+    getOffset,
+    \hidden,
+    label,
+    lazy,
+    lookAhead,
+    many,
+    match_,
+    notFollowedBy,
+    oneOf,
+    option,
+    \optional,
+    Parsec,
+    ParseErrorBundle,
+
+    region,
+    runParser_,
+    satisfy,
+    takeWhile1P,
+    takeWhileP,
+    try_,
+)
+from prelude.Text.Megaparsec.Error import attachSourcePos, ErrorFail, setErrorOffset
+from prelude.Text.Megaparsec.Pos import SourcePos
+from prelude.Text.Megaparsec.State import initialState, PosState
+from prelude import operator *>, operator <*, operator <|>
+
+
+@deriving(Ord, Read)
+union Token:
+    """
+    data Token = Symbol Text
+               | Identifier (Maybe (Text, Text)) Text  -- what it's quoted with, and it, with its quotes still doubled
+               | PrefixedVariable Char Text            -- :a, @a, #a
+               | PositionalArg Int                     -- $1
+               | SqlString Text Text Text              -- how it starts, how it ends, and what's inside
+               | SqlNumber Text
+               | Whitespace Text
+               | LineComment Text                      -- with its --, and its newline if it has one
+               | BlockComment Text                     -- with its /* and */
+               | InvalidToken Text                     -- only if it's asked for
+    """
+    data Symbol(text: str)
+    data Identifier(quotes: Maybe[(str; str)], text: str)
+    data PrefixedVariable(prefix: str, text: str)
+    data PositionalArg(n: int)
+    data SqlString(start: str, end: str, text: str)
+    data SqlNumber(text: str)
+    data Whitespace(text: str)
+    data LineComment(text: str)
+    data BlockComment(text: str)
+    data InvalidToken(text: str)
+
+
+data WithPos(startPos: SourcePos, endPos: SourcePos, tokenLength: int, tokenVal: Token):
+    """
+    data WithPos a = WithPos {startPos :: SourcePos, endPos :: SourcePos, tokenLength :: Int, tokenVal :: a}
+    -- a token, and where it was
+    """
+    def __str__(self) -> str = prettyToken(ansi2011, self.tokenVal)
+    def __sourcePos__(self) -> SourcePos = self.startPos
+    def __endPos__(self) -> SourcePos = self.endPos
+    def __tokenLength__(self) -> int = self.tokenLength
+
+
+@derive_data_methods
+data SQLStream(tokens: WithPos[], source: str, firstLine: int, dialect: Dialect):
+    """
+    data SQLStream = SQLStream {sqlStreamInput :: String, unSQLStream :: [WithPos Token]}
+    -- tokens to parse with Text.Megaparsec, for parsers of your own: errors
+    --  show the lines of source, the first of which has the number firstLine,
+    --  and parsers can ask for the dialect with getInput.__fmap__(.dialect)
+    """
+    def __len__(self) -> int = len(self.tokens)
+    def __iter__(self) = iter(self.tokens)
+    def __contains__(self, tok) -> bool = tok in self.tokens
+
+    def __getitem__(self, i) = (
+        self._replace(tokens=self.tokens[i]) if i `isinstance` slice else self.tokens[i]
+    )
+
+    def __sourceLine__(self, n: int) -> Maybe[str] =
+        Just(lines[n - self.firstLine] or "<empty line>") where:
+            lines = self.source.split("\n") + [""]
+
+
+#: type ParseError = ParseErrorBundle Text Void
+type ParseError = ParseErrorBundle
+
+
+# Lexing:
+
+
+def lexSQLWithPositions(
+    dialect: Dialect,
+    invalid: bool,
+    filename: str,
+    start: Maybe[(int; int)],
+    text: str,
+) -> Either[ParseError, T.List[WithPos]] =
+    """
+    lexSQLWithPositions :: Dialect -> Bool -> Text -> Maybe (Int, Int) -> Text -> Either ParseError [WithPos Token]
+    -- lexSQL, with where each token was
+    """
+    result.__fmap__(_placed$(state.statePosState)) where:
+        line, column = start.x if start `isinstance` Just else (1, 1)
+        initial = initialState(filename, text)
+        state = initial._replace(
+            statePosState=initial.statePosState._replace(
+                pstateSourcePos=SourcePos(filename, line, column)
+            )
+        )
+        _, result = runParser_(_all_tokens(_hashable(dialect), invalid), state)
+
+
+def lexSQL(
+    dialect: Dialect,
+    invalid: bool,
+    filename: str,
+    start: Maybe[(int; int)],
+    text: str,
+) -> Either[ParseError, T.List[Token]] =
+    """
+    lexSQL :: Dialect -> Bool -> Text -> Maybe (Int, Int) -> Text -> Either ParseError [Token]
+    -- the tokens of some SQL. If invalid is true, the first character that
+    --  isn't part of one ends them, as an InvalidToken, instead of being an
+    --  error. The filename is only for errors, as is the line and column
+    --  that the text starts at, if that isn't 1 and 1
+    """
+    lexSQLWithPositions(dialect, invalid, filename, start, text).__fmap__(
+        toks => [tok.tokenVal for tok in toks]
+    )
+
+
+def prettyError(err: ParseError) -> str =
+    """
+    prettyError :: ParseError -> Text
+    """
+    str(err)
+
+
+def _hashable(dialect: Dialect) -> Dialect =
+    """The dialect, with tuples for its lists, so that its lexer can be remembered."""
+    Dialect(*map(x => T.cast(T.Any, tuple(x) if x `isinstance` list else x), dialect))
+
+
+def _placed(start: PosState, toks: (Token; int)[]) -> T.List[WithPos]:
+    """Tokens and the offsets that they end at, with positions."""
+    placed, _ = attachSourcePos(ident, [0, *map(.[1], toks)], start)
+    return [
+        WithPos(before, after, end - begin, tok) for (tok, _), (
+            (begin, before),
+            (end, after),
+        ) in zip(toks, windowsof(2, placed))
+    ]
+
+
+@memoize(64)
+def _all_tokens(d: Dialect, invalid: bool) -> Parsec[(Token; int)[]] =
+    many(_ended(_token(d))).__bind__(
+        toks => (
+            choice([ended.__fmap__(const(toks)), \hidden(_ended(_invalid)).__fmap__(tok => [*toks, tok])]) if invalid
+            else ended.__fmap__(const(toks))
+        )
+    ) where:
+        ended = \hidden(eof)
+
+
+def _ended(p: Parsec[Token]) -> Parsec[(Token; int)] =
+    p.__bind__(tok => getOffset.__fmap__(end => (tok, end)))
+
+
+_invalid: Parsec[Token] = anySingle.__fmap__(InvalidToken)
+
+
+def _token(d: Dialect) -> Parsec[Token] =
+    \hidden(
+        choice([
+            _string(d),
+            _identifier(d),
+            _line_comment,
+            _block_comment,
+            _number(d),
+            *([_positional] if d.diPositionalArg else []),
+            _fail_on("*/", "comment end without comment start"),
+            _prefixed(d),
+            _symbol(d).__fmap__(Symbol),
+            _white_space,
+        ])
+    )
+
+
+# What lexers are made from:
+
+
+def _matched(p: Parsec[T.Any]) -> Parsec[str] =
+    """The text that p matches."""
+    match_(p).__fmap__(.[0])
+
+
+def _maybe(p: Parsec[T.Any]) -> Parsec[T.Any] =
+    \hidden(\optional(p))
+
+
+def _fail_on(text: str, message: str) -> Parsec[T.Any] =
+    """Fails, at the start of text, if that's what's next."""
+    getOffset.__bind__(
+        start => \hidden(chunk(text)) *> region(
+            setErrorOffset$(start), fancyFailure([ErrorFail(message)])
+        )
+    )
+
+
+def _is_digit(c: str) -> bool = "0" <= c <= "9"
+
+
+def _in_identifier(c: str) -> bool = c == "_" or c.isalnum()
+
+
+def _made(con: (...) -> Token, *args: T.Any) -> (str -> Token) = con$(*args)
+
+
+# Strings:
+
+
+def _string(d: Dialect) -> Parsec[Token] =
+    choice([
+        *([_dollar_string] if d.diDollarString else []),
+        *([_quoted_string(("e'", "E'"), _with_backslashes)] if d.diEString else []),
+        _quoted_string(_PREFIXES, _without_backslashes),
+        (_quote *> _without_backslashes).__fmap__(_made(SqlString, "'", "'")),
+    ])
+
+
+_PREFIXES: str[] = (*(c + "'" for c in "nNbBxX"), "u&'", "U&'")
+
+_quote: Parsec[str] = label("'", chunk("'"))
+
+
+def _quoted_string(starts: str[], rest: Parsec[str]) -> Parsec[Token] =
+    try_(choice(map(chunk, starts))).__bind__(
+        start => rest.__fmap__(_made(SqlString, start, "'"))
+    )
+
+
+def _until_quote(special: str) -> Parsec[str]:
+    """A string after its first quote: special has the characters that aren't on their own part of it."""
+    escaped = \hidden(chunk("''")) <|> \hidden(chunk("\\'")) <|> \hidden(chunk("\\"))
+    more: Parsec[T.Any] = takeWhileP(nothing, c => c not in special) *> option(
+        None, escaped *> lazy(() => more)
+    )
+    return label("'", _matched(more) <* _quote)
+
+
+_with_backslashes: Parsec[str] = _until_quote("'\\")
+_without_backslashes: Parsec[str] = _until_quote("'")
+
+
+def _dollar_rest(delimiter: str) -> Parsec[Token]:
+    """A string in dollar signs, after its first delimiter."""
+    ended = chunk(delimiter)
+    more: Parsec[T.Any] = label(
+        delimiter,
+        takeWhileP(nothing, c => c != "$") *> label(
+            delimiter,
+            lookAhead(ended) <|> (chunk("$") *> lazy(() => more)),
+        ),
+    )
+    return (_matched(more) <* ended).__fmap__(_made(SqlString, delimiter, delimiter))
+
+
+# Names:
+
+
+_first_letter: Parsec[str] = satisfy(c => c == "_" or c.isalpha())
+
+_name: Parsec[str] = label(
+    "identifier", _matched(_first_letter *> takeWhileP(nothing, _in_identifier))
+)
+
+_dollar_string: Parsec[Token] = (
+    _matched(try_(chunk("$") *> _maybe(_name) *> chunk("$"))).__bind__(_dollar_rest)
+)
+
+_EMPTY = "empty identifier"
+
+
+def _until_double_quote() -> Parsec[str]:
+    """A name in double quotes, any of which are doubled inside it."""
+    more: Parsec[T.Any] = label(
+        '"',
+        takeWhileP(nothing, c => c != '"') *> _maybe(chunk('""') *> lazy(() => more)),
+    )
+    return chunk('"') *> (_fail_on('"', _EMPTY) <|> (_matched(more) <* chunk('"')))
+
+
+_double_quoted: Parsec[str] = _until_double_quote()
+
+_backquoted: Parsec[Token] = (
+    chunk("`") *> (
+        _fail_on("`", _EMPTY)
+        <|> (takeWhile1P(nothing, c => c != "`") <* chunk("`"))
+    )
+).__fmap__(_made(Identifier, Just(("`", "`"))))
+
+_bracketed: Parsec[Token] = (
+    chunk("[") *> (
+        _fail_on("]", _EMPTY)
+        <|> (
+            takeWhileP(nothing, c => c not in "[]")
+            <* (chunk("]") <|> _fail_on("[", "unexpected ["))
+        )
+    )
+).__fmap__(_made(Identifier, Just(("[", "]"))))
+
+
+def _identifier(d: Dialect) -> Parsec[Token] =
+    choice([
+        _double_quoted.__fmap__(_made(Identifier, Just(('"', '"')))),
+        try_(chunk("u&") <|> chunk("U&")).__bind__(
+            start => _double_quoted.__fmap__(
+                _made(Identifier, Just((start + '"', '"')))
+            )
+        ),
+        _name.__fmap__(_made(Identifier, nothing)),
+        *([_backquoted] if d.diBackquotedIden else []),
+        *([_bracketed] if d.diSquareBracketQuotedIden else []),
+    ])
+
+
+def _prefixed(d: Dialect) -> Parsec[Token] =
+    try_(
+        choice([
+            chunk(c) *> _name.__fmap__(_made(PrefixedVariable, c))
+            for c, allowed in (
+                (":", True),
+                ("@", d.diAtIdentifier),
+                ("#", d.diHashIdentifier),
+            )
+            if allowed
+        ])
+    )
+
+
+# Comments and spaces:
+
+
+_line_comment: Parsec[Token] = _matched(
+    \hidden(chunk("--"))
+    *> takeWhileP(nothing, c => c != "\n")
+    *> _maybe(chunk("\n"))
+).__fmap__(LineComment)
+
+
+def _comment_part(p: Parsec[T.Any]) -> Parsec[T.Any] = label("*/", p)
+
+
+_nested: Parsec[T.Any] = chunk("/*") *> lazy(() => _more_comment)
+
+_more_comment: Parsec[T.Any] = _comment_part(
+    _comment_part(takeWhileP(nothing, c => c not in "*/")) *> choice([
+        _comment_part(chunk("*/")),
+        _comment_part(_nested) *> lazy(() => _more_comment),
+        _comment_part(chunk("*") <|> chunk("/")) *> lazy(() => _more_comment),
+    ])
+)
+
+_block_comment: Parsec[Token] = _matched(_nested).__fmap__(BlockComment)
+
+_white_space: Parsec[Token] = takeWhile1P(nothing, str.isspace).__fmap__(Whitespace)
+
+
+# Numbers:
+
+
+_digits: Parsec[str] = label("digits", takeWhile1P(nothing, _is_digit))
+
+_positional: Parsec[Token] = try_(chunk("$") *> _digits.__fmap__(int)).__fmap__(
+    PositionalArg
+)
+
+
+def _number(d: Dialect) -> Parsec[Token]:
+    dot = chunk(".") <* notFollowedBy(chunk("."))
+    # (1..2 is a range in PostgreSQL)
+    point = try_(dot) if d.diPostgresSymbols else dot
+    alone = notFollowedBy(oneOf("eE."))
+    exponent = oneOf("eE") *> \optional(oneOf("-+")) *> _digits
+    return _matched(
+        (
+            (_digits *> _maybe(point *> _maybe(_digits)))
+            <|> try_(point *> _digits)
+        )
+        *> _maybe(exponent)
+        *> (
+            lookAhead(\hidden(chunk(".."))) <|> alone if d.diPostgresSymbols else alone
+        )
+    ).__fmap__(SqlNumber)
+
+
+# Symbols:
+
+
+def _symbol(d: Dialect) -> Parsec[str] =
+    choice([
+        takeWhile1P(nothing, (.==".")),
+        *(_POSTGRES_COLONS if d.diPostgresSymbols else ()),
+        *map(
+            chunk,
+            ",;():?" if d.diSqlServerSymbols
+            else "[],;()" if d.diPostgresSymbols
+            else "[],;():?",
+        ),
+        *(map(chunk, "{}") if d.diOdbc else ()),
+        *(_POSTGRES_OPERATORS if d.diPostgresSymbols else _ANSI_OPERATORS),
+    ])
+
+
+_not_colon: Parsec[T.Any] = notFollowedBy(chunk(":"))
+
+_POSTGRES_COLONS: Parsec[str][] = (
+    chunk(":="),
+    try_(chunk("::") <* _not_colon),
+    try_(chunk(":") <* _not_colon),
+)
+
+_ANSI_OPERATORS: Parsec[str][] = (
+    *map(chunk, (">=", "<=", "!=", "<>")),
+    *map(chunk, "+-^*/%~&<>="),
+    chunk("|") *> (
+        (chunk("|") <* notFollowedBy(chunk("|"))).__fmap__(const("||")) <|> pure("|")
+    ),
+)
+
+# PostgreSQL's operators can be any of these characters, as long as there's no
+# comment in them, and they only end in + or - if they have some of the others:
+
+_IN_OPERATORS = "+-*/<>=~!@#%^&|`?"
+_UNUSUAL = "~!@#%^&|`?"
+
+
+def _but_not_before(c: str, after: str) -> Parsec[str] =
+    try_(chunk(c) <* notFollowedBy(chunk(after)))
+
+
+_not_a_comment: Parsec[str] = (
+    _but_not_before("/", "*")
+    <|> _but_not_before("-", "-")
+    <|> _but_not_before("*", "/")
+)
+
+_operator_rest: Parsec[T.Any] = many(
+    oneOf([c for c in _IN_OPERATORS if c not in "-/*"]) <|> _not_a_comment
+)
+
+_usual_operator: Parsec[T.Any] = choice([
+    oneOf(_UNUSUAL) *> _operator_rest,
+    choice([
+        try_(chunk("+") <* lookAhead(oneOf(_IN_OPERATORS))),
+        try_(chunk("-") <* notFollowedBy(chunk("-")) <* lookAhead(oneOf(_IN_OPERATORS))),
+        _but_not_before("/", "*"),
+        _but_not_before("*", "/"),
+        oneOf("<>="),
+    ])
+    *> option(None, lazy(() => _usual_operator)),
+])
+
+_POSTGRES_OPERATORS: Parsec[str][] = (
+    try_(oneOf("+-") <* notFollowedBy(oneOf(_IN_OPERATORS))),
+    _matched(_usual_operator),
+)
+
+
+# Showing tokens:
+
+
+case def prettyToken:
+    """
+    prettyToken :: Dialect -> Token -> Text
+    """
+    type(dialect: Dialect, tok: Token) -> str
+    case(_, Identifier(Just((start, end)), text)) = start + text + end
+    case(_, PrefixedVariable(prefix, text)) = prefix + text
+    case(_, PositionalArg(n)) = f"${n}"
+    case(_, SqlString(start, end, text)) = start + text + end
+    case(_, tok) = tok.text  # type: ignore
+
+
+def prettyTokens(dialect: Dialect, toks: Token$[]) -> str =
+    """
+    prettyTokens :: Dialect -> [Token] -> Text
+    """
+    "".join(map(prettyToken$(dialect), toks))
+
+
+def tokenListWillPrintAndLex(dialect: Dialect, toks: Token[]) -> bool =
+    """
+    tokenListWillPrintAndLex :: Dialect -> [Token] -> Bool
+    -- whether lexing what prettyTokens gives makes the same tokens again: two
+    --  names next to each other, for one, would become a single one
+    """
+    all(_stay_apart(dialect, x, y) for x, y in windowsof(2, toks))
+
+
+_JOINED = fs{
+    ("<", ">"),
+    ("<", "="),
+    (">", "="),
+    ("!", "="),
+    ("|", "|"),
+    ("||", "|"),
+    ("|", "||"),
+    ("||", "||"),
+    ("<", ">="),
+}
+
+
+def _stay_apart(d: Dialect, x: Token, y: Token) -> bool:
+    last = prettyToken(d, x)[-1:]
+    first = prettyToken(d, y)[:1]
+    if last + first in ("--", "/*", "*/", "::"):
+        return False
+    return match (x, y):
+        case (Symbol(":"), _) if first and (
+            _in_identifier(first) or first in ":="
+        ) = False
+        case (Symbol(a), Symbol(b)) if d.diPostgresSymbols and (
+            b not in ("+", "-") or any(c in _UNUSUAL for c in a)
+        ) = False
+        case (Symbol(a), Symbol(b)) if (a, b) in _JOINED = False
+        case (Symbol(_), _) = first != "."
+        case (Whitespace(_), Whitespace(_)) = False
+        case (LineComment(_), _) = last == "\n"
+        case (Identifier(Nothing(), _), _) = not (first and _in_identifier(first))
+        case (Identifier(Just((_, '"')), _), _) = first != '"'
+        case (PrefixedVariable(_, _), _) = not (first and _in_identifier(first))
+        case (PositionalArg(_), _) = not (first and _is_digit(first))
+        case (SqlString(_, "'", _), _) = first != "'"
+        case (SqlNumber(_), SqlNumber(_)) = False
+        case (SqlNumber(_), _) = first not in (".", "e", "E")
+        case _ = True
+
+
+__all__ = [
+    "Token",
+    "Symbol",
+    "Identifier",
+    "PrefixedVariable",
+    "PositionalArg",
+    "SqlString",
+    "SqlNumber",
+    "Whitespace",
+    "LineComment",
+    "BlockComment",
+    "InvalidToken",
+    "WithPos",
+    "SQLStream",
+    "ParseError",
+    "lexSQL",
+    "lexSQLWithPositions",
+    "prettyToken",
+    "prettyTokens",
+    "prettyError",
+    "tokenListWillPrintAndLex",
+    "Dialect",
+    "ansi2011",
+]

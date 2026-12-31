@@ -1,0 +1,131 @@
+"""Tests for Data.Discrimination."""
+
+import random
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.types import EQ, GT, LT, Just, Left, Right, nothing
+from prelude.Data.Discrimination import (
+    Group,
+    Sort,
+    disc,
+    inner,
+    joining,
+    leftOuter,
+    outer,
+    rightOuter,
+    grouping,
+    groupingEq,
+    hashing,
+    runGroup,
+    sorting,
+    sortingBag,
+    sortingCompare,
+    sortingNat,
+    sortingSet,
+    sortWith,
+    toMap,
+    toMapWith,
+    toMapWithKey,
+    toSet,
+    desc,
+    groupWith,
+    nubWith,
+)
+import prelude.Data.Discrimination as D
+from prelude.Data.Functor.Contravariant import contramap
+from prelude.Data.Functor.Contravariant.Divisible import choose, conquer, divide, lose
+
+
+def _numbered(xs): return [(x, i) for i, x in enumerate(xs)]
+
+
+def test_grouping():
+    assert D.group(["b", "a", "b"]) == [["b", "b"], ["a"]] and D.group([]) == []
+    assert groupWith((.%3), range(7)) == [[0, 3, 6], [1, 4], [2, 5]]
+    assert D.nub([3, 1, 3, 2, 1]) == [3, 1, 2]
+    assert nubWith(len, ["a", "b", "cc"]) == ["a", "cc"]
+    # (whatever has == in Haskell, hashable or not)
+    odd = [[1, [2]], (1, [2]), {"a": [1]}, Just([1]), Just([2]), {1, 2}]
+    assert [len(xs) for xs in D.group(odd[1:] * 2)] == [2] * 5
+    assert groupingEq([1, [2]], [1, [2]]) and not groupingEq(Left([1]), Right([1]))
+    assert runGroup(hashing, [(1, "a"), (1.0, "b")]) == [["a", "b"]]
+
+
+def test_group_is_divisible():
+    both = divide(ident, contramap(.lower(), grouping), conquer)
+    assert runGroup(both, _numbered([("a", 1), ("B", 2), ("A", 3)])) == [[0, 2], [1]]
+    either = choose(x => Left(x) if x < 0 else Right(x), conquer, grouping)
+    assert runGroup(either, _numbered([-1, 1, -2, 2, 1])) == [[0, 2], [1, 4], [3]]
+    assert runGroup(
+        mappend(contramap((.%2), grouping), contramap((.%3), grouping)),
+        _numbered(range(7)),
+    ) == [[0, 6], [1], [2], [3], [4], [5]]
+    assert runGroup(mappend(mempty, grouping), _numbered([1, 2])) == [[0], [1]]
+
+
+def test_sorting():
+    rng = random.Random(1)
+    numbers = [rng.randrange(-50, 50) for _ in range(500)]
+    texts = [rng.choice(["", "a", "ab", "b", "ba"]) for _ in range(100)]
+    lists = [[rng.randrange(3) for _ in range(rng.randrange(4))] for _ in range(100)]
+    assert [D.sort(xs) for xs in [numbers, texts, lists, []]] == [
+        sorted(xs) for xs in [numbers, texts, lists, []]
+    ]
+    # (it's stable)
+    assert sortWith(abs, [2, -1, 1, -2]) == [-1, 1, 2, -2]
+    assert D.sort([Just(2), nothing, Just(1)]) == [nothing, Just(1), Just(2)]
+    assert sorting.runSort(_numbered("bab")) == [[1], [0, 2]]
+    assert sortingNat(3).runSort(_numbered([3, 0, 3])) == [[1], [0, 2]]
+    assert desc(sorting).runSort(_numbered("bab")) == [[0, 2], [1]]
+    assert [sortingCompare(1, y) for y in (0, 1, 2)] == [GT(), EQ(), LT()]
+
+
+def test_sort_is_divisible():
+    rows = [("x", 1), ("y", 2), ("x", 2), ("y", 1), ("x", 2)]
+    order = divide(ident, desc(sorting), sorting)
+    assert order.runSort(_numbered(rows)) == [[3], [1], [0], [2, 4]]
+    assert divide(ident, conquer, sorting).runSort(_numbered(rows)) == [
+        [0, 3],
+        [1, 2, 4],
+    ]
+    by_parity = mappend(contramap((.%2), sorting), desc(sorting))
+    assert by_parity.runSort(_numbered(range(4))) == [[2], [0], [3], [1]]
+    either = choose(x => Left(x) if x > 0 else Right(-x), sorting, sorting)
+    assert either.runSort(_numbered([-1, 1, -2, 2])) == [[1], [3], [0], [2]]
+    assert choose(Right, lose(ident), sorting).runSort(_numbered([2, 1])) == [[1], [0]]
+    assert mappend(mempty, sorting).runSort(_numbered([2, 1])) == [[1], [0]]
+    assert Sort.__mempty__().runSort([]) == []
+
+
+def test_sorting_collections():
+    bags = [[2, 1], [1, 2, 1], [1, 2], [], [2, 1, 1], [1, 1]]
+    assert sortingBag(sorting).runSort(_numbered(bags)) == [[3], [5], [1, 4], [0, 2]]
+    assert sortingSet(sorting).runSort(_numbered(bags)) == [[3], [5], [0, 1, 2, 4]]
+
+
+def test_containers():
+    pairs = [("b", 1), ("a", 2), ("b", 3)]
+    assert list(toMap(pairs).items()) == [("a", 2), ("b", 3)]
+    assert toMapWith((-), pairs) == {"a": 2, "b": 2}
+    assert toMapWithKey((k, new, old) => len(k) * 100 + new * 10 + old, pairs) == {
+        "a": 2, "b": 131
+    }
+    assert toSet([1, 2, 1]) == {1, 2}
+
+
+def test_joining():
+    people = [("ann", 1), ("bob", 2), ("cat", 3), ("dan", 1)]
+    pets = [(1, "rex"), (3, "tom"), (3, "kit"), (4, "sam")]
+    name = (def ((who, _), (_, pet)) => who + "-" + pet)
+    args = (.[1], .[0], people, pets)
+    together = [["ann-rex", "dan-rex"], ["cat-tom", "cat-kit"]]
+    assert inner(sorting, name, *args) == together == inner(grouping, name, *args)
+    assert leftOuter(sorting, name, .[0], *args) == [together[0], ["bob"], together[1]]
+    assert rightOuter(sorting, name, .[1], *args) == [*together, ["sam"]]
+    assert outer(sorting, name, .[0], .[1], *args) == [
+        together[0], ["bob"], together[1], ["sam"]
+    ]
+    assert joining(grouping, (xs, ys) => (len(xs), len(ys)), *args) == [
+        (2, 1), (1, 0), (1, 2), (0, 1)
+    ]
+    assert disc(Group(ident), [(1, 2)]) == [[2]]

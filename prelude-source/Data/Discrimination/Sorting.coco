@@ -1,0 +1,221 @@
+"""
+Data.Discrimination.Sorting: sorting where only the different values are ever
+compared with each other, and orders that are made from those of a type's parts.
+"""
+
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.types import EQ, GT, LT, Either, Left, Ordering, Right
+from prelude.Data.Discrimination.Grouping import _collected, grouping
+
+
+data Sort[A](runSort: (A; T.Any)$[] -> T.List[T.List[T.Any]]):
+    """
+    newtype Sort a = Sort { runSort :: forall b. [(a,b)] -> [[b]] }
+    -- an order: runSort puts the second elements in the order of the first
+    --  ones, with those for equal ones together. It's Divisible and
+    --  Decidable, and a Monoid (what the first one finds equal, the second
+    --  one sorts).
+    """
+
+    def __contramap__[B](self, func: B -> A) -> Sort[B] =
+        Sort(xs => self.runSort([(func(key), x) for key, x in xs]))
+
+    @staticmethod
+    def __conquer__() -> Sort[T.Any] = Sort(xs => _some([x for _, x in xs]))
+
+    def __divide__(self, func: T.Any -> (T.Any; T.Any), other: T.Any) -> Sort[T.Any] =
+        _then(self, other, func)
+
+    @staticmethod
+    def __lose__(func: T.Any -> T.Any) -> Sort[T.Any] =
+        Sort(xs => [[func(key)] for key, _ in xs])
+
+    def __choose__(
+        self,
+        func: T.Any -> Either[T.Any, T.Any],
+        other: T.Any,
+    ) -> Sort[T.Any] =
+        Sort(_choosing$(self, other, func))
+
+    def __mappend__(self, other: Sort[A]) -> Sort[A] = _then(self, other, x => (x, x))
+
+    @staticmethod
+    def __mempty__() -> Sort[T.Any] = Sort.__conquer__()
+
+
+def _some(xs: T.List[T.Any]) -> T.List[T.List[T.Any]] = [xs] if xs else []
+
+
+def _then(
+    first: Sort[T.Any],
+    second: Sort[T.Any],
+    func: T.Any -> (T.Any; T.Any),
+) -> Sort[T.Any] = (
+    Sort(xs => [
+        block
+        for rest in first.runSort([split(key, x) for key, x in xs])
+        for block in second.runSort(rest)
+    ])
+) where:
+    def split(key: T.Any, x: T.Any) -> (T.Any; (T.Any; T.Any)):
+        one, two = func(key)
+        return (one, (two, x))
+
+
+def _choosing(
+    on_left: Sort[T.Any],
+    on_right: Sort[T.Any],
+    func: T.Any -> Either[T.Any, T.Any],
+    xs: (T.Any; T.Any)$[],
+) -> T.List[T.List[T.Any]]:
+    chosen = [(func(key), x) for key, x in xs]
+    return (
+        on_left.runSort([(key.x, x) for key, x in chosen if key `isinstance` Left])
+        + on_right.runSort([(key.x, x) for key, x in chosen if key `isinstance` Right])
+    )
+
+
+def _sorted_blocks(xs: (T.Any; T.Any)$[]) -> T.List[T.List[T.Any]]:
+    keyed = list(xs)
+    # (the first key of each block stands for all of them)
+    blocks = _collected([(grouping.getKey(key), (key, x)) for key, x in keyed]).values()
+    return [[x for _, x in block] for block in sorted(blocks, key=.[0][0])]
+
+
+#: sorting :: Sorting a => Sort a
+#: -- for any values with <
+sorting: Sort[T.Any] = Sort(_sorted_blocks)
+
+
+def sortingNat(n: int) -> Sort[int] =
+    """
+    sortingNat :: Int -> Sort Int
+    -- numbers from 0 to n, with a bucket for each and no comparisons
+    """
+    Sort(_in_buckets$(n))
+
+
+def _in_buckets(n: int, xs: (int; T.Any)$[]) -> T.List[T.List[T.Any]]:
+    found = _collected(list(xs))
+    return [found[i] for i in range(n + 1) if i in found]
+
+
+def sortingBag(order: Sort[T.Any]) -> Sort[T.Any] =
+    """
+    sortingBag :: Foldable f => Sort k -> Sort (f k)
+    -- collections by what's in them, in any order: [1, 2, 1] and [2, 1, 1]
+    --  are equal
+    """
+    Sort(_by_contents$(order, ident))
+
+
+def sortingSet(order: Sort[T.Any]) -> Sort[T.Any] =
+    """
+    sortingSet :: Foldable f => Sort k -> Sort (f k)
+    -- collections by what's in them, in any order and any number of times
+    """
+    Sort(_by_contents$(order, dict.fromkeys))
+
+
+def _by_contents(
+    order: Sort[T.Any],
+    chosen: int$[] -> int$[],
+    xs: (T.Any; T.Any)$[],
+) -> T.List[T.List[T.Any]]:
+    keyed = list(xs)
+    # (every element of all the collections is sorted at once, and then each
+    #  collection is the places of its elements)
+    blocks = order.runSort([
+        (element, i) for i, (key, _) in enumerate(keyed) for element in toList(key)
+    ])
+    places = _collected(
+        [(i, place) for place, block in enumerate(blocks) for i in block]
+    )
+    return sorting.runSort([
+        (tuple(chosen(places.get(i, []))), x) for i, (_, x) in enumerate(keyed)
+    ])
+
+
+def desc[A](order: Sort[A]) -> Sort[A] =
+    """desc :: Sort a -> Sort a -- the other way around, though what's equal stays in order"""
+    Sort(xs => order.runSort(xs)[::-1])
+
+
+def sortingCompare(x: T.Any, y: T.Any) -> Ordering:
+    """sortingCompare :: Sorting a => a -> a -> Ordering"""
+    first = sorting.runSort([(x, LT()), (y, GT())])[0]
+    return first[0] if len(first) == 1 else EQ()
+
+
+def \sort[A](xs: A$[]) -> T.List[A] =
+    """sort :: Sorting a => [a] -> [a]"""
+    sortWith(ident, xs)
+
+
+def sortWith[A](func: A -> T.Any, xs: A$[]) -> T.List[A] =
+    """sortWith :: Sorting b => (a -> b) -> [a] -> [a]"""
+    [x for block in sorting.runSort([(func(x), x) for x in xs]) for x in block]
+
+
+def toMap[K, V](xs: (K; V)$[]) -> T.Mapping[K, V] =
+    """toMap :: Sorting k => [(k, v)] -> Map k v -- the last value for each key"""
+    toMapWith((new, _) => new, xs)
+
+
+def toMapWith[K, V](func: (V, V) -> V, xs: (K; V)$[]) -> T.Mapping[K, V] =
+    """
+    toMapWith :: Sorting k => (v -> v -> v) -> [(k, v)] -> Map k v
+    -- func gets the later value first, as in Data.Map's fromListWith
+    """
+    toMapWithKey((_, new, old) => func(new, old), xs)
+
+
+def toMapWithKey[K, V](func: (K, V, V) -> V, xs: (K; V)$[]) -> T.Mapping[K, V] =
+    """toMapWithKey :: Sorting k => (k -> v -> v -> v) -> [(k, v)] -> Map k v"""
+    frozendict(
+        (key, reduce((old, new) => func(key, new, old), [x for _, x in block]))
+        for block in sorting.runSort([(kv[0], kv) for kv in xs])
+        for key in [block[0][0]]
+    )
+
+
+#: toIntMap :: [(Int, v)] -> IntMap v
+toIntMap = toMap
+
+#: toIntMapWith :: (v -> v -> v) -> [(Int, v)] -> IntMap v
+toIntMapWith = toMapWith
+
+#: toIntMapWithKey :: (Int -> v -> v -> v) -> [(Int, v)] -> IntMap v
+toIntMapWithKey = toMapWithKey
+
+
+def toSet[A](xs: A$[]) -> T.FrozenSet[A] =
+    """toSet :: Sorting k => [k] -> Set k"""
+    frozenset(xs)
+
+
+#: toIntSet :: [Int] -> IntSet
+toIntSet: int$[] -> T.FrozenSet[int] = toSet
+
+
+__all__ = [
+    "Sort",
+    "sorting",
+    "sort",
+    "sortWith",
+    "desc",
+    "sortingCompare",
+    "toMap",
+    "toMapWith",
+    "toMapWithKey",
+    "toIntMap",
+    "toIntMapWith",
+    "toIntMapWithKey",
+    "toSet",
+    "toIntSet",
+    "sortingNat",
+    "sortingBag",
+    "sortingSet",
+]

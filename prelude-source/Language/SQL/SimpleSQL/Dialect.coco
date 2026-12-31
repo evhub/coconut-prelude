@@ -1,0 +1,153 @@
+"""
+Language.SQL.SimpleSQL.Dialect: what's different from one database's SQL to
+another's. For a dialect of your own, change one of these:
+
+    sqlite = ansi2011._replace(diLimit=True, diAutoincrement=True, diWithoutRowidTables=True)
+"""
+
+
+data Dialect(
+    diKeywords: str[],
+    diIdentifierKeywords: str[] = (),
+    diAppKeywords: str[] = (),
+    diSpecialTypeNames: str[] = (),
+    diFetchFirst: bool = False,
+    diLimit: bool = False,
+    diOdbc: bool = False,
+    diBackquotedIden: bool = False,
+    diSquareBracketQuotedIden: bool = False,
+    diAtIdentifier: bool = False,
+    diHashIdentifier: bool = False,
+    diPositionalArg: bool = False,
+    diDollarString: bool = False,
+    diEString: bool = False,
+    diPostgresSymbols: bool = False,
+    diSqlServerSymbols: bool = False,
+    diConvertFunction: bool = False,
+    diAutoincrement: bool = False,
+    diNonCommaSeparatedConstraints: bool = False,
+    diWithoutRowidTables: bool = False,
+    diOptionalColumnTypes: bool = False,
+    diDefaultClausesAsConstraints: bool = False,
+):
+    """
+    data Dialect
+    -- diKeywords can't be names unless they're quoted, diIdentifierKeywords
+    --  can still be expressions on their own, and diAppKeywords functions.
+    --  diSpecialTypeNames are the types whose names are keywords or more
+    --  than one word. The rest is what the dialect has: fetch first and
+    --  limit, {d '...'}, `names`, [names], @names, #names, $1, $$strings$$,
+    --  e'strings', and so on
+    """
+
+
+_KEYWORDS: str[] = tuple("""
+    all allocate alter and are array as asensitive asymmetric at atomic authorization
+    begin between bigint binary blob boolean both by call called cascaded case cast char
+    character check clob close collate column commit condition connect constraint
+    corresponding create cross cube current cursor cycle date deallocate dec decimal
+    declare delete deref describe deterministic disconnect distinct double drop dynamic
+    each else end end-exec equals escape except exec execute exists exp external extract
+    fetch filter float for foreign free from full function get global grant group groups
+    having hold identity in indicator inner inout insensitive insert int integer
+    intersect interval into is join language large lateral leading left like like_regex
+    local localtime localtimestamp match member merge method modifies multiset national
+    natural nchar nclob new no none normalize not ntile numeric octet_length
+    occurrences_regex of offset old on only open or order out outer over overlaps
+    overlay parameter partition percent period portion position position_regex precedes
+    precision prepare primary procedure range reads real recursive ref references
+    referencing release result return returns revoke right rollback rollup rows
+    savepoint scope scroll search select sensitive set similar smallint specific
+    specifictype sql sqlexception sqlstate sqlwarning static submultiset substring_regex
+    succeeds symmetric system table tablesample then time timestamp timezone_hour
+    timezone_minute to trailing translate translate_regex translation treat trigger
+    truncate uescape union unique unnest update upper using values value_of varbinary
+    varchar varying versioning when whenever where window with within without
+""".split())
+
+_TYPE_NAMES: str[] = (
+    "double precision",
+    "character varying",
+    "char varying",
+    "character large object",
+    "char large object",
+    "national character",
+    "national char",
+    "national character varying",
+    "national char varying",
+    "national character large object",
+    "nchar large object",
+    "nchar varying",
+    "bit varying",
+    "binary large object",
+    "binary varying",
+    "array",
+    "bigint",
+    "binary",
+    "blob",
+    "boolean",
+    "char",
+    "character",
+    "clob",
+    "date",
+    "dec",
+    "decimal",
+    "double",
+    "float",
+    "int",
+    "integer",
+    "nchar",
+    "nclob",
+    "numeric",
+    "real",
+    "smallint",
+    "time",
+    "timestamp",
+    "varchar",
+    "varbinary",
+)
+
+
+#: ansi2011 :: Dialect
+ansi2011: Dialect = Dialect(
+    diKeywords=_KEYWORDS,
+    diAppKeywords=("set",),
+    diSpecialTypeNames=_TYPE_NAMES,
+    diFetchFirst=True,
+)
+
+_with_limit: Dialect = ansi2011._replace(diKeywords=("limit", *_KEYWORDS), diLimit=True)
+
+#: mysql :: Dialect
+mysql: Dialect = _with_limit._replace(diFetchFirst=False, diBackquotedIden=True)
+
+#: postgres :: Dialect
+postgres: Dialect = _with_limit._replace(
+    diPositionalArg=True,
+    diDollarString=True,
+    diEString=True,
+    diPostgresSymbols=True,
+)
+
+#: oracle :: Dialect
+oracle: Dialect = ansi2011
+
+#: sqlserver :: Dialect
+sqlserver: Dialect = ansi2011._replace(
+    diSquareBracketQuotedIden=True,
+    diAtIdentifier=True,
+    diHashIdentifier=True,
+    diOdbc=True,
+    diSqlServerSymbols=True,
+    diConvertFunction=True,
+)
+
+
+__all__ = [
+    "Dialect",
+    "ansi2011",
+    "mysql",
+    "postgres",
+    "oracle",
+    "sqlserver",
+]

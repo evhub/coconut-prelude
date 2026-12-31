@@ -1,0 +1,125 @@
+"""
+Data.Discrimination.Grouping: putting what's equal together, in one pass over a
+list, wherever in it the equal elements are.
+"""
+
+import typing as T
+
+from prelude.base.classes import _is_plain_tuple
+from prelude.base.types import Either, Left, Right
+
+
+data Group[A](getKey: A -> T.Hashable):
+    """
+    newtype Group a = Group { getGroup :: forall m b. PrimMonad m => (b -> m (b -> m ())) -> m (a -> b -> m ()) }
+    -- a way to tell which values belong together: those whose getKeys are
+    --  equal. It's Divisible and Decidable, so the ones for a type's parts
+    --  can be made into one for all of it.
+    """
+
+    def __contramap__[B](self, func: B -> A) -> Group[B] = Group(func ..> self.getKey)
+
+    @staticmethod
+    def __conquer__() -> Group[T.Any] = Group(const(()))
+
+    def __divide__(self, func: T.Any -> (T.Any; T.Any), other: T.Any) -> Group[T.Any] =
+        Group(func ..> (def ((x, y)) => (self.getKey(x), other.getKey(y))))
+
+    @staticmethod
+    def __lose__(func: T.Any -> T.Any) -> Group[T.Any] = Group(func)
+
+    def __choose__(self, func: T.Any -> T.Any, other: T.Any) -> Group[T.Any] =
+        Group(func ..> _either_key$(self.getKey, other.getKey))
+
+    def __mappend__(self, other: Group[A]) -> Group[A] =
+        Group(x => (self.getKey(x), other.getKey(x)))
+
+    @staticmethod
+    def __mempty__() -> Group[T.Any] = Group.__conquer__()
+
+
+case def _either_key:
+    type(
+        on_left: T.Any -> T.Hashable,
+        on_right: T.Any -> T.Hashable,
+        x: Either[T.Any, T.Any],
+    ) -> T.Hashable
+    case(on_left, _, Left(x)) = (0, on_left(x))
+    case(_, on_right, Right(y)) = (1, on_right(y))
+
+
+case def _hashable:
+    """Something hashable that's equal for the same values, even if they have lists in them."""
+    type(x: T.Any) -> T.Hashable
+    case(x if x `isinstance` list or _is_plain_tuple(x)) = tuple(map(_hashable, x))
+    case(x `isinstance` tuple) = (type(x), *map(_hashable, x))
+    case(x `isinstance` T.Mapping) =
+        frozenset((key, _hashable(value)) for key, value in x.items())
+    case(x `isinstance` T.AbstractSet) = frozenset(x)
+    case(x) = x
+
+
+#: grouping :: Grouping a => Group a
+#: -- for any values with ==, including lists and mappings
+grouping: Group[T.Any] = Group(_hashable)
+
+#: hashing :: Hashable a => Group a
+#: -- values with the same hash
+hashing: Group[T.Any] = Group(hash)
+
+
+def runGroup[A, B](g: Group[A], xs: (A; B)$[]) -> T.List[T.List[B]] =
+    """
+    runGroup :: Group a -> [(a,b)] -> [[b]]
+    -- the second elements for each different first one, in the order that
+    --  they first appear in
+    """
+    list(_collected([(g.getKey(key), x) for key, x in xs]).values())
+
+
+def _collected[K, B](xs: (K; B)[]) -> T.Dict[K, T.List[B]]:
+    found: T.Dict[K, T.List[B]] = {}
+    consume(found.setdefault(key, []).append(x) for key, x in xs)  # NOQA (local)
+    return found
+
+
+def group[A](xs: A$[]) -> T.List[T.List[A]] =
+    """
+    group :: Grouping a => [a] -> [[a]]
+    -- unlike Data.List's, it finds all of the elements that are equal:
+    --  group([1, 2, 1]) == [[1, 1], [2]]
+    """
+    groupWith(ident, xs)
+
+
+def groupWith[A](func: A -> T.Any, xs: A$[]) -> T.List[T.List[A]] =
+    """groupWith :: Grouping b => (a -> b) -> [a] -> [[a]]"""
+    runGroup(grouping, [(func(x), x) for x in xs])
+
+
+def nub[A](xs: A$[]) -> T.List[A] =
+    """nub :: Grouping a => [a] -> [a] -- the first of each"""
+    nubWith(ident, xs)
+
+
+def nubWith[A](func: A -> T.Any, xs: A$[]) -> T.List[A] =
+    """nubWith :: Grouping b => (a -> b) -> [a] -> [a]"""
+    [same[0] for same in groupWith(func, xs)]
+
+
+def groupingEq(x: T.Any, y: T.Any) -> bool =
+    """groupingEq :: Grouping a => a -> a -> Bool"""
+    grouping.getKey(x) == grouping.getKey(y)
+
+
+__all__ = [
+    "Group",
+    "grouping",
+    "nub",
+    "nubWith",
+    "group",
+    "groupWith",
+    "groupingEq",
+    "runGroup",
+    "hashing",
+]

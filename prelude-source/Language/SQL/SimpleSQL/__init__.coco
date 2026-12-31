@@ -1,0 +1,34 @@
+"""
+Language.SQL.SimpleSQL (the simple-sql-parser package): a parser of SQL, in
+the dialects of several databases, and a printer that lays it out.
+
+    from prelude.Language.SQL.SimpleSQL import *
+
+    query = parseQueryExpr(postgres, "", nothing, "select a, sum(b) from t group by a limit 3")
+    # Right(Select(...)), or a Left of an error whose str says what's wrong and where
+
+    prettyQueryExpr(postgres, query.x)
+
+Dialect says what each of ansi2011, mysql, postgres, oracle, and sqlserver
+has, Syntax holds the types, Parse makes them from text, Pretty turns them
+back, and Lex splits text into tokens, for uses that don't need trees.
+
+The package has no module of this name itself: this one has everything but
+Lex, some of whose tokens have the same names as parts of the syntax.
+"""
+
+import prelude.Language.SQL.SimpleSQL.Dialect as _Dialect
+import prelude.Language.SQL.SimpleSQL.Parse as _Parse
+import prelude.Language.SQL.SimpleSQL.Pretty as _Pretty
+import prelude.Language.SQL.SimpleSQL.Syntax as _Syntax
+from prelude.Language.SQL.SimpleSQL.Dialect import *  # NOQA (re-exported)
+from prelude.Language.SQL.SimpleSQL.Parse import *  # NOQA (re-exported)
+from prelude.Language.SQL.SimpleSQL.Pretty import *  # NOQA (re-exported)
+from prelude.Language.SQL.SimpleSQL.Syntax import *  # NOQA (re-exported)
+
+__all__ = [
+    *_Dialect.__all__,
+    *_Parse.__all__,
+    *_Pretty.__all__,
+    *_Syntax.__all__,
+]

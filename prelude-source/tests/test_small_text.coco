@@ -1,0 +1,148 @@
+"""Tests for Text.Numeral.Roman, Text.Fuzzy, Data.Duration, and Web.Hashids."""
+
+import pytest
+
+from prelude.base.types import Just, nothing
+from prelude.Data.Duration import (
+    approximativeDuration,
+    day,
+    getDays,
+    getHours,
+    getMinutes,
+    getMs,
+    getSeconds,
+    getYears,
+    hour,
+    humanReadableDuration,
+    minute,
+    ms,
+    oneSecond,
+    year,
+)
+import prelude.Text.Fuzzy as Fuzzy
+from prelude.Text.Numeral.Roman import (
+    convertFrom, convertTo, fromRoman, mkNumConfig, modernRoman, simpleRoman, toRoman
+)
+from prelude.Web.Hashids import (
+    createHashidsContext,
+    decode,
+    decodeHexUsingSalt,
+    decodeUsingSalt,
+    encode,
+    encodeHexUsingSalt,
+    encodeList,
+    encodeListUsingSalt,
+    encodeUsingSalt,
+    hashidsMinimum,
+    hashidsSimple,
+)
+from prelude.tests.helpers import raised
+
+
+# Text.Numeral.Roman:
+
+
+def test_roman():
+    assert [toRoman(n) for n in (0, 1, 4, 9, 1984, 3999)] == [
+        "", "I", "IV", "IX", "MCMLXXXIV", "MMMCMXCIX"
+    ]
+    assert [fromRoman(toRoman(n)) for n in range(1200)] == [Just(n) for n in range(1200)]
+    assert [fromRoman(s) for s in ("IIII", "IC", "abc", "XM", "VX")] == [nothing] * 5
+    assert convertTo(simpleRoman, 1984) == "MDCCCCLXXXIIII"
+    assert convertFrom(simpleRoman, "IIII") == Just(4)
+    assert fromRoman("M" * 5000) == Just(5000000) and toRoman(-3) == ""
+
+
+def test_other_numerals():
+    tallies = mkNumConfig([0], ["|"], [(["+"], 5)])
+    assert convertTo(tallies, 7) == ["+", "|", "|"] and convertTo(tallies, 0) == [0]
+    assert (
+        convertFrom(tallies, ["+", "|"]) == Just(6)
+        and convertFrom(tallies, []) == nothing
+    )
+    assert convertTo(modernRoman._replace(ncZero="N"), 0) == "N"
+    assert raised(() => convertTo(modernRoman, 1.5)) is not None
+
+
+# Text.Fuzzy:
+
+
+def test_fuzzy():
+    assert Fuzzy.match("fnt", "infinite") == Just(Fuzzy.Fuzzy("infinite", "infinite", 3))
+    assert Fuzzy.match("hsk", ("Haskell", 1995), "<", ">", .[0]) == Just(
+        Fuzzy.Fuzzy(("Haskell", 1995), "<H>a<s><k>ell", 5)
+    )
+    languages = [("Standard ML", 1990), ("OCaml", 1996), ("Scala", 2003)]
+    assert [
+        (x.rendered, x.score) for x in Fuzzy.filter("ML", languages, "<", ">", .[0])
+    ] == [("Standard <M><L>", 4), ("OCa<m><l>", 4)]
+    assert [
+        x.rendered for x in Fuzzy.filter("ML", languages, "<", ">", .[0], True)
+    ] == ["Standard <M><L>"]
+    names = ["vim", "emacs", "virtual machine"]
+    assert Fuzzy.simpleFilter("vm", names) == ["vim", "virtual machine"]
+    assert Fuzzy.test("brd", "bread") and not Fuzzy.test("bread", "brd")
+    assert Fuzzy.test("", "") and not Fuzzy.test("a", "")
+
+
+# Data.Duration:
+
+
+def test_duration():
+    assert humanReadableDuration(1002012.002) == "11 days 14 hours 20 min 12s 2ms"
+    assert humanReadableDuration(4 * hour + 2 * minute + 3 * ms) == "4 hours 2 min 3ms"
+    one = 4 * hour + 2 * minute + 3 * ms
+    two = 8 * hour + 33 * minute + 5 * oneSecond
+    assert humanReadableDuration(4 * one + 2 * two) == "1 day 9 hours 14 min 10s 12ms"
+    assert humanReadableDuration(year + 2 * day) == "1 year 2 days"
+    assert [humanReadableDuration(n) for n in (0, 0.0005, -5)] == ["", "", ""]
+    assert [approximativeDuration(n) for n in (0, 1.5, 7200, 2 * year)] == [
+        "0ms", "1s", "2 hours", "2 years"
+    ]
+    assert [
+        f(2 * year) for f in (getMs, getSeconds, getMinutes, getHours, getDays, getYears)
+    ] == [63072000000, 63072000, 1051200, 17520, 730, 2]
+
+
+# Web.Hashids (the expected values are the reference implementations'):
+
+
+def test_hashids():
+    salt = b"this is my salt"
+    assert encodeListUsingSalt(salt, [1, 2, 3]) == b"laHquq"
+    assert encodeUsingSalt(salt, 12345) == b"NkK9"
+    assert encodeListUsingSalt(salt, [683, 94108, 123, 5]) == b"aBMswoO2UB3Sj"
+    assert encode(hashidsMinimum(salt, 8), 1) == b"gB0NV05e"
+    hexadecimal = createHashidsContext(salt, 0, "0123456789abcdef")
+    assert encodeList(hexadecimal, [1234567]) == b"b332db5"
+    assert encodeListUsingSalt(salt, [5, 5, 5, 5]) == b"1Wc8cwcE"
+    assert encodeHexUsingSalt(salt, "FA") == b"lzY"
+    assert encodeHexUsingSalt(salt, "xyz") == b"" == encodeHexUsingSalt(salt, "")
+    assert (
+        decodeHexUsingSalt(salt, encodeHexUsingSalt(salt, "deadBEEF" * 5))
+        == "deadbeef" * 5
+    )
+
+
+@pytest.mark.parametrize("least", [0, 5, 20, 100])
+def test_hashids_decode(least):
+    context = hashidsMinimum(b"pepper", least)
+    lists = [[0], [1, 2, 3], [0, 0, 0], [2**63 - 1], list(range(30)), [99] * 7]
+    texts = [encodeList(context, xs) for xs in lists]
+    assert [decode(context, text) for text in texts] == lists
+    assert min(map(len, texts)) >= least
+    assert decode(hashidsSimple(b"salt"), texts[1]) == []
+    assert (
+        [decode(context, text) for text in (b"", b"!", b"a-b", texts[1] + b"a")]
+        == [[]] * 4
+    )
+
+
+def test_hashids_errors():
+    assert decodeUsingSalt(b"", encodeUsingSalt(b"", 7)) == [7]
+    assert None not in [
+        raised(() => createHashidsContext(b"", 0, "abc")),
+        raised(() => createHashidsContext(b"", 0, "abcdefghijklmnop ")),
+        raised(() => encodeUsingSalt(b"", -1)),
+        raised(() => encodeListUsingSalt(b"", [])),
+    ]

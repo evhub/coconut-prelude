@@ -11,7 +11,13 @@ original text they were:
         def __str__(self) = self.value
         def __sourcePos__(self) = self.pos
 
-Without it, the position of a token is its index in the sequence.
+Without it, the position of a token is its index in the sequence. Two more
+methods of tokens and one of the sequence itself (whose slices need to have
+it too) make the errors as good as those of a parser of text:
+
+    def __endPos__(self) = self.end            # where the token ends, for errors at the end of the input
+    def __tokenLength__(self) = len(self.text) # how many columns to underline
+    def __sourceLine__(self, n) = Just(line)   # the text of line n, to show above the error
 """
 
 import typing as T
@@ -116,7 +122,11 @@ def tokensLength(toks: T.Any) -> int =
     tokensLength :: VisualStream s => NonEmpty (Token s) -> Int
     -- how many columns some tokens take up
     """
-    stringLength(toks) if toks `isinstance` str else len(toks)
+    stringLength(toks) if toks `isinstance` str else sum(map(_token_length, toks))
+
+
+def _token_length(tok: T.Any) -> int =
+    method(tok, "__tokenLength__")() if tok `defines` "__tokenLength__" else 1
 
 
 # Finding positions:
@@ -197,20 +207,23 @@ def _moves(offsets: int$[], src: _Source) -> T.List[_Source] =
     list(scan((acc, offset) => _move_to(offset, acc), T.cast(T.Any, offsets), src))[1:]
 
 
-def _token_pos(offset: int, src: _Source) -> SourcePos =
+def _token_pos(offset: int, src: _Source) -> SourcePos:
     """The position of the token at offset (or at the end, of the last one)."""
-    (
-        method(tok[0], "__sourcePos__")() if tok and tok[0] `defines` "__sourcePos__"
-        else src.pos._replace(
-            sourceColumn=src.pos.sourceColumn + max(offset - src.offset, 0)
-        )
-    ) where:
-        at = min(offset - src.base, len(src.inp) - 1)
-        tok = src.inp[at : at + 1] if at >= 0 else ()
+    at = min(offset - src.base, len(src.inp) - 1)
+    tok = src.inp[at] if at >= 0 else None
+    if at < offset - src.base and tok `defines` "__endPos__":
+        return method(tok, "__endPos__")()
+    if tok `defines` "__sourcePos__":
+        return method(tok, "__sourcePos__")()
+    return src.pos._replace(
+        sourceColumn=src.pos.sourceColumn + max(offset - src.offset, 0)
+    )
 
 
 def _line_at(src: _Source) -> Maybe[str]:
-    """The whole line that src is on, if the input is text."""
+    """The whole line that src is on, if the input is text or knows its lines."""
+    if src.inp `defines` "__sourceLine__":
+        return method(src.inp, "__sourceLine__")(src.pos.sourceLine)
     start = src.offset - src.base
     match _text(src.inp[start : _line_end(src.inp, start)]):
         case Nothing():

@@ -1,0 +1,260 @@
+"""
+Data.List.PointedList (the pointedlist package): lists that always have an
+element in focus, which can be moved.
+
+    menu = fromJust(fromList(["open", "save", "quit"]))
+    fromJust(next(menu)).focus == "save"
+
+What's before the focus is kept from nearest to furthest. In
+prelude.Data.List.PointedList.Circular, moving past the end goes on from the
+start. Many names are the same as builtins, so import it qualified.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, error, nothing
+from prelude.Control.Lens.Lens import lens
+
+
+data PointedList[A](
+    reversedPrefix: T.Tuple[A, ...],
+    focus: A,
+    suffix: T.Tuple[A, ...],
+):
+    """
+    data PointedList a = PointedList { _reversedPrefix :: [a], _focus :: a, _suffix :: [a] }
+    -- instance Functor, Foldable, Traversable, Eq, Show
+    """
+
+    def __repr__(self) -> str = show(self)
+
+    def __show__(self) -> str = " ".join([
+        show(list(self.reversedPrefix[::-1])), show(self.focus), show(list(self.suffix))
+    ])
+
+    def __fmap__[B](self, func: A -> B) -> PointedList[B] = PointedList(
+        tuple(map(func, self.reversedPrefix)),
+        func(self.focus),
+        tuple(map(func, self.suffix)),
+    )
+
+    def __toList__(self) -> T.List[A] =
+        [*self.reversedPrefix[::-1], self.focus, *self.suffix]
+
+    def __traverse__(self, func: A -> T.Any) -> T.Any = (
+        traverse(func, self.__toList__()) |> fmap$(xs => _pointing(xs, index(self)))
+    )
+
+
+def _pointing[A](xs: A[], at: int) -> PointedList[A] =
+    """The list with its element at a position in focus, which has to be there."""
+    PointedList(tuple(xs[:at][::-1]), xs[at], tuple(xs[at + 1 :]))
+
+
+#: reversedPrefix :: Functor f => ([a] -> f [a]) -> PointedList a -> f (PointedList a)
+#: -- a lens, like prefix, focus, and suffix
+reversedPrefix = lens(
+    .reversedPrefix, (xs, new) => xs._replace(reversedPrefix=tuple(new))
+)
+
+#: prefix :: Functor f => ([a] -> f [a]) -> PointedList a -> f (PointedList a)
+prefix = lens(
+    xs => xs.reversedPrefix[::-1],
+    (xs, new) => xs._replace(reversedPrefix=tuple(new)[::-1]),
+)
+
+#: focus :: Functor f => (a -> f a) -> PointedList a -> f (PointedList a)
+focus = lens(.focus, (xs, new) => xs._replace(focus=new))
+
+#: suffix :: Functor f => ([a] -> f [a]) -> PointedList a -> f (PointedList a)
+suffix = lens(.suffix, (xs, new) => xs._replace(suffix=tuple(new)))
+
+
+def singleton[A](x: A) -> PointedList[A] =
+    """singleton :: a -> PointedList a"""
+    PointedList((), x, ())
+
+
+def fromList[A](xs: A$[]) -> Maybe[PointedList[A]]:
+    """fromList :: [a] -> Maybe (PointedList a) -- with the first in focus"""
+    items = tuple(xs)
+    return Just(_pointing(items, 0)) if items else nothing
+
+
+def fromListEnd[A](xs: A$[]) -> Maybe[PointedList[A]]:
+    """fromListEnd :: [a] -> Maybe (PointedList a) -- with the last in focus"""
+    items = tuple(xs)
+    return Just(_pointing(items, len(items) - 1)) if items else nothing
+
+
+def replace[A](x: A, xs: PointedList[A]) -> PointedList[A] =
+    """replace :: a -> PointedList a -> PointedList a -- what's in focus"""
+    xs._replace(focus=x)
+
+
+def \next[A](xs: PointedList[A]) -> Maybe[PointedList[A]] =
+    """next :: PointedList a -> Maybe (PointedList a)"""
+    moveN(1, xs)
+
+
+def tryNext[A](xs: PointedList[A]) -> PointedList[A] =
+    """tryNext :: PointedList a -> PointedList a -- an error at the end"""
+    error("cannot move to next element") if atEnd(xs) else PointedList(
+        (xs.focus, *xs.reversedPrefix), xs.suffix[0], xs.suffix[1:]
+    )
+
+
+def previous[A](xs: PointedList[A]) -> Maybe[PointedList[A]] =
+    """previous :: PointedList a -> Maybe (PointedList a)"""
+    moveN(-1, xs)
+
+
+def tryPrevious[A](xs: PointedList[A]) -> PointedList[A] =
+    """tryPrevious :: PointedList a -> PointedList a -- an error at the start"""
+    error("cannot move to previous element") if atStart(xs) else PointedList(
+        xs.reversedPrefix[1:], xs.reversedPrefix[0], (xs.focus, *xs.suffix)
+    )
+
+
+def insertLeft[A](x: A, xs: PointedList[A]) -> PointedList[A] =
+    """insertLeft :: a -> PointedList a -> PointedList a -- it's in focus, before what was"""
+    PointedList(xs.reversedPrefix, x, (xs.focus, *xs.suffix))
+
+
+def insertRight[A](x: A, xs: PointedList[A]) -> PointedList[A] =
+    """insertRight :: a -> PointedList a -> PointedList a -- it's in focus, after what was"""
+    PointedList((xs.focus, *xs.reversedPrefix), x, xs.suffix)
+
+
+#: insert :: a -> PointedList a -> PointedList a
+insert = insertRight
+
+
+def deleteLeft[A](xs: PointedList[A]) -> Maybe[PointedList[A]]:
+    """
+    deleteLeft :: PointedList a -> Maybe (PointedList a)
+    -- without what's in focus; what's to the left is, if there's anything there
+    """
+    others = [*xs.reversedPrefix[::-1], *xs.suffix]
+    return Just(_pointing(others, max(index(xs) - 1, 0))) if others else nothing
+
+
+def deleteRight[A](xs: PointedList[A]) -> Maybe[PointedList[A]]:
+    """
+    deleteRight :: PointedList a -> Maybe (PointedList a)
+    -- without what's in focus; what's to the right is, if there's anything there
+    """
+    others = [*xs.reversedPrefix[::-1], *xs.suffix]
+    return (
+        Just(_pointing(others, min(index(xs), len(others) - 1))) if others else nothing
+    )
+
+
+#: delete :: PointedList a -> Maybe (PointedList a)
+delete = deleteRight
+
+
+def deleteOthers[A](xs: PointedList[A]) -> PointedList[A] =
+    """deleteOthers :: PointedList a -> PointedList a"""
+    singleton(xs.focus)
+
+
+def length(xs: PointedList[T.Any]) -> int =
+    """length :: PointedList a -> Int"""
+    len(xs.reversedPrefix) + 1 + len(xs.suffix)
+
+
+def atStart(xs: PointedList[T.Any]) -> bool =
+    """atStart :: PointedList a -> Bool"""
+    not xs.reversedPrefix
+
+
+def atEnd(xs: PointedList[T.Any]) -> bool =
+    """atEnd :: PointedList a -> Bool"""
+    not xs.suffix
+
+
+def positions[A](xs: PointedList[A]) -> PointedList[PointedList[A]]:
+    """
+    positions :: PointedList a -> PointedList (PointedList a)
+    -- the list with each of its elements in focus, at that element's place
+    """
+    items = xs.__toList__()
+    return _pointing([_pointing(items, i) for i in range(len(items))], index(xs))
+
+
+def contextMap[A, B](func: PointedList[A] -> B, xs: PointedList[A]) -> PointedList[B] =
+    """contextMap :: (PointedList a -> b) -> PointedList a -> PointedList b"""
+    positions(xs).__fmap__(func)
+
+
+def withFocus[A](xs: PointedList[A]) -> PointedList[(A; bool)] =
+    """withFocus :: PointedList a -> PointedList (a, Bool) -- whether each is in focus"""
+    PointedList(
+        tuple((x, False) for x in xs.reversedPrefix),
+        (xs.focus, True),
+        tuple((x, False) for x in xs.suffix),
+    )
+
+
+def moveTo[A](n: int, xs: PointedList[A]) -> Maybe[PointedList[A]] =
+    """moveTo :: Int -> PointedList a -> Maybe (PointedList a) -- to a position, from 0"""
+    Just(_pointing(xs.__toList__(), n)) if 0 <= n < length(xs) else nothing
+
+
+def moveN[A](n: int, xs: PointedList[A]) -> Maybe[PointedList[A]] =
+    """moveN :: Int -> PointedList a -> Maybe (PointedList a) -- by n to the right"""
+    moveTo(index(xs) + n, xs)
+
+
+def find[A](x: A, xs: PointedList[A]) -> Maybe[PointedList[A]]:
+    """
+    find :: Eq a => a -> PointedList a -> Maybe (PointedList a)
+    -- with the one that's equal to x and nearest to the focus in focus, or
+    --  the one on the left if two are as near
+    """
+    at = index(xs)
+    found = [i for i, y in enumerate(xs.__toList__()) if y == x]
+    return moveTo(min(found, key=i => abs(i - at)), xs) if found else nothing
+
+
+def index(xs: PointedList[T.Any]) -> int =
+    """index :: PointedList a -> Int -- where the focus is, from 0"""
+    len(xs.reversedPrefix)
+
+
+__all__ = [
+    "PointedList",
+    "reversedPrefix",
+    "prefix",
+    "focus",
+    "suffix",
+    "singleton",
+    "fromList",
+    "fromListEnd",
+    "replace",
+    "next",
+    "tryNext",
+    "previous",
+    "tryPrevious",
+    "insert",
+    "insertLeft",
+    "insertRight",
+    "delete",
+    "deleteLeft",
+    "deleteRight",
+    "deleteOthers",
+    "length",
+    "atStart",
+    "atEnd",
+    "positions",
+    "contextMap",
+    "withFocus",
+    "moveTo",
+    "moveN",
+    "find",
+    "index",
+]

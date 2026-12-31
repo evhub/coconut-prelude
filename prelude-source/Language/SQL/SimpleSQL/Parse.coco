@@ -1,0 +1,1841 @@
+"""
+Language.SQL.SimpleSQL.Parse: parsers of SQL, into the types of
+prelude.Language.SQL.SimpleSQL.Syntax.
+
+    parseQueryExpr(ansi2011, "", nothing, "select a from t")
+    parseStatement(postgres, "schema.sql", Just((3, 1)), "drop table t")
+
+Each takes a dialect, a filename, the line and column that the text starts at
+(1 and 1 if that's Nothing), and the text. The filename and the position are
+only for errors, whose str is the message:
+
+    1:8:
+      |
+    1 | select from t
+      |        ^^^^
+    unexpected keyword from
+"""
+
+import typing as T
+
+from prelude.base.classes import empty, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import sequenceA
+from prelude.base.types import Either, Just, Maybe, nothing
+from prelude.Control.Monad.Combinators.Expr import (
+    InfixL,
+    InfixN,
+    InfixR,
+    makeExprParser,
+    Operator,
+    Postfix,
+    Prefix,
+)
+from prelude.Control.Monad.Permutations import runPermutation, toPermutationWithDefault
+from prelude.Data.Maybe import catMaybes, fromMaybe
+from prelude.Language.SQL.SimpleSQL.Dialect import Dialect
+from prelude.Language.SQL.SimpleSQL.Lex import (
+    BlockComment,
+    Identifier,
+    LineComment,
+    ParseError,
+    PositionalArg as PositionalArgToken,
+    PrefixedVariable,
+    SqlNumber,
+    SQLStream,
+    SqlString,
+    Symbol,
+    Token,
+    Whitespace,
+    lexSQLWithPositions,
+    prettyError,
+)
+from prelude.Language.SQL.SimpleSQL.Syntax import (
+    ADAddConstraint,
+    ADDropConstraint,
+    ADDropDefault,
+    ADSetDefault,
+    AddColumnDef,
+    AddTableConstraintDef,
+    AdminOptionFor,
+    AggregateApp,
+    AggregateAppGroup,
+    Alias,
+    All,
+    AlterColumnDropDefault,
+    AlterColumnDropNotNull,
+    AlterColumnSetDataType,
+    AlterColumnSetDefault,
+    AlterColumnSetNotNull,
+    AlterDomain,
+    AlterSequence,
+    AlterTable,
+    AnyTypeName,
+    App,
+    Array,
+    ArrayCtor,
+    ArrayTypeName,
+    Asc,
+    BinOp,
+    CPAll,
+    CPAny,
+    CPSome,
+    Cascade,
+    CascadedCheckOption,
+    Case,
+    Cast,
+    CharTypeName,
+    ColCheckConstraint,
+    ColConstraintDef,
+    ColDefaultClause,
+    ColNotNullConstraint,
+    ColNullableConstraint,
+    ColPrimaryKeyConstraint,
+    ColReferencesConstraint,
+    ColUniqueConstraint,
+    Collate,
+    ColumnDef,
+    Commit,
+    ContinueIdentity,
+    Convert,
+    Corresponding,
+    CreateAssertion,
+    CreateDomain,
+    CreateIndex,
+    CreateRole,
+    CreateSchema,
+    CreateSequence,
+    CreateTable,
+    CreateView,
+    Cube,
+    Current,
+    DefaultCheckOption,
+    DefaultClause,
+    DefaultDropBehaviour,
+    DefaultIdentityRestart,
+    DefaultInsertValues,
+    DefaultReferenceMatch,
+    DefaultReferentialAction,
+    Delete,
+    Desc,
+    DirDefault,
+    Distinct,
+    DropAssertion,
+    DropBehaviour,
+    DropColumn,
+    DropDomain,
+    DropRole,
+    DropSchema,
+    DropSequence,
+    DropTable,
+    DropTableConstraintDef,
+    DropView,
+    EmptyStatement,
+    Except,
+    Following,
+    FrameBetween,
+    FrameFrom,
+    FrameRange,
+    FrameRows,
+    GeneratedAlways,
+    GeneratedByDefault,
+    GenerationClause,
+    GrantOptionFor,
+    GrantPrivilege,
+    GrantRole,
+    GroupingExpr,
+    GroupingParens,
+    GroupingSets,
+    HostParameter,
+    Iden,
+    IdentityColumnSpec,
+    In,
+    InList,
+    InQueryExpr,
+    Insert,
+    InsertQuery,
+    Intersect,
+    IntervalLit,
+    IntervalTypeName,
+    Itf,
+    JCross,
+    JFull,
+    JInner,
+    JLeft,
+    JRight,
+    JoinOn,
+    JoinType,
+    JoinUsing,
+    LocalCheckOption,
+    Match,
+    MatchFull,
+    MatchPartial,
+    MatchSimple,
+    Minus,
+    MultisetBinOp,
+    MultisetCtor,
+    MultisetQueryCtor,
+    MultisetTypeName,
+    Name,
+    NextValueFor,
+    NoAdminOptionFor,
+    NoGrantOptionFor,
+    NullsFirst,
+    NullsLast,
+    NullsOrderDefault,
+    NumLit,
+    OLDate,
+    OLTime,
+    OLTimestamp,
+    OdbcFunc,
+    OdbcLiteral,
+    Parameter,
+    Parens,
+    Plus,
+    PositionalArg,
+    PostfixOp,
+    PrecCharacters,
+    PrecG,
+    PrecK,
+    PrecLengthTypeName,
+    PrecM,
+    PrecOctets,
+    PrecP,
+    PrecScaleTypeName,
+    PrecT,
+    PrecTypeName,
+    Preceding,
+    PrefixOp,
+    PrivAll,
+    PrivDelete,
+    PrivDomain,
+    PrivExecute,
+    PrivFunction,
+    PrivInsert,
+    PrivReferences,
+    PrivSelect,
+    PrivSequence,
+    PrivTable,
+    PrivTrigger,
+    PrivType,
+    PrivUpdate,
+    PrivUsage,
+    PrivilegeAction,
+    PrivilegeObject,
+    QStar,
+    QuantifiedComparison,
+    QueryExpr,
+    QueryExprParens,
+    QueryExprSetOp,
+    RefCascade,
+    RefNoAction,
+    RefRestrict,
+    RefSetDefault,
+    RefSetNull,
+    ReferenceMatch,
+    ReferentialAction,
+    ReleaseSavepoint,
+    Respectively,
+    RestartIdentity,
+    Restrict,
+    RevokePrivilege,
+    RevokeRole,
+    Rollback,
+    Rollup,
+    RowTypeName,
+    SGOCycle,
+    SGODataType,
+    SGOIncrementBy,
+    SGOMaxValue,
+    SGOMinValue,
+    SGONoCycle,
+    SGONoMaxValue,
+    SGONoMinValue,
+    SGORestart,
+    SGOStartWith,
+    SQDefault,
+    Savepoint,
+    ScalarExpr,
+    Select,
+    SelectStatement,
+    SequenceGeneratorOption,
+    Set,
+    SetClause,
+    SetMultiple,
+    SetQuantifier,
+    SimpleGroup,
+    SortSpec,
+    SpecialOp,
+    SpecialOpK,
+    SqExists,
+    SqSq,
+    SqUnique,
+    Star,
+    StartTransaction,
+    Statement,
+    StringLit,
+    SubQueryExpr,
+    TRAlias,
+    TRFunction,
+    TRJoin,
+    TRLateral,
+    TROdbc,
+    TRParens,
+    TRQueryExpr,
+    TRSimple,
+    Table,
+    TableCheckConstraint,
+    TableColumnDef,
+    TableConstraint,
+    TableConstraintDef,
+    TablePrimaryKeyConstraint,
+    TableRef,
+    TableReferencesConstraint,
+    TableUniqueConstraint,
+    TimeTypeName,
+    Truncate,
+    TypeName,
+    TypedLit,
+    UnboundedFollowing,
+    UnboundedPreceding,
+    Union,
+    Update,
+    Values,
+    WindowApp,
+    With,
+    WithAdminOption,
+    WithGrantOption,
+    WithoutAdminOption,
+    WithoutGrantOption,
+)
+from prelude.Text.Megaparsec import (
+    choice,
+    eof,
+    failure,
+    fancyFailure,
+    getInput,
+    \hidden,
+    label,
+    lazy,
+    lookAhead,
+    many,
+    option,
+    \optional,
+    Parsec,
+
+    runParser,
+    sepBy,
+    sepBy1,
+    some,
+    token,
+    try_,
+)
+from prelude.Text.Megaparsec.Error import ErrorFail, Label
+from prelude import operator *>, operator <*, operator <|>
+
+type _Names = T.List[Name]
+
+
+# What parsers are made from:
+
+
+def _made[A](func: (...) -> A, *parsers: Parsec[T.Any]) -> Parsec[A] =
+    """func of the results of some parsers, one after another."""
+    _results(parsers, ()).__fmap__(xs => func(*xs))
+
+
+case def _results:
+    type(parsers: T.Any, done: T.Any) -> Parsec[T.Any]
+    case((), done) = pure(done)
+    case((p,) + rest, done) = p.__bind__(x => _results(rest, (*done, x)))
+
+
+def _maybe[A](p: Parsec[A]) -> Parsec[Maybe[A]] = \hidden(\optional(p))
+
+
+def _or[A, B](default: B, p: Parsec[A]) -> Parsec[A | B] = \hidden(option(default, p))
+
+
+def _asked[A](func: Dialect -> A) -> Parsec[A] =
+    """Something about the dialect."""
+    getInput.__fmap__(inp => func(inp.dialect))
+
+
+def _only_if(func: Dialect -> bool) -> Parsec[T.Any] =
+    """Fails in dialects that don't have something."""
+    _asked(func).__bind__(ok => pure(()) if ok else empty)
+
+
+def _tok[A](test: Token -> Maybe[A]) -> Parsec[A] = token(tok => test(tok.tokenVal), ())
+
+
+def _failing(message: str) -> Parsec[T.Any] = fancyFailure([ErrorFail(message)])
+
+
+# Tokens:
+
+
+def _word(words: T.Any) -> (Token -> Maybe[str]):
+    """The text of an unquoted name that's one of words."""
+
+    case def test:
+        case(Identifier(quotes, text) if quotes == nothing and text.lower() in words) = (
+            Just(text)
+        )
+        case(_) = nothing
+
+    return test
+
+
+@memoize(None)
+def _kw(phrase: str) -> Parsec[str]:
+    """One or more keywords, in order."""
+    words = phrase.split()
+    each = [label(word, _tok(_word((word,)))) for word in words]
+    return each[0] if len(each) == 1 else label(phrase, reduce((*>), each))
+
+
+def _is[A](phrase: str, x: A) -> Parsec[A] = _kw(phrase).__fmap__(const(x))
+
+
+def _one_of(phrases: T.Mapping[str, T.Any]) -> Parsec[T.Any] =
+    choice([_is(phrase, x) for phrase, x in phrases.items()])
+
+
+def _tried(phrases: T.Mapping[str, T.Any]) -> Parsec[T.Any] =
+    choice([try_(_is(phrase, x)) for phrase, x in phrases.items()])
+
+
+@memoize(None)
+def _sym(text: str) -> Parsec[str]:
+    case def test:
+        case(Symbol(==text)) = Just(text)
+        case(_) = nothing
+
+    return label(text, _tok(test))
+
+
+@memoize(256)
+def _phrases(phrases: T.Tuple[str, ...]) -> Parsec[str] =
+    """Any of some phrases, which can start with the same words."""
+    label(", ".join(phrases), _tree(sorted(p.split() for p in phrases)))
+
+
+def _tree(phrases: T.List[T.List[str]]) -> Parsec[str] =
+    choice(
+        [
+            _branch(word, [p[1:] for p in phrases if p[0] == word])
+            for word in dict.fromkeys(p[0] for p in phrases)
+        ]
+        or [empty]
+    )
+
+
+def _branch(word: str, tails: T.List[T.List[str]]) -> Parsec[str] =
+    _kw(word) *> (rest <|> pure(word) if [] in tails else rest) where:
+        rest = _tree([tail for tail in tails if tail]).__fmap__((word + " " + .))
+
+
+def _parens[A](p: Parsec[A]) -> Parsec[A] = _open *> p <* _close
+
+
+def _brackets[A](p: Parsec[A]) -> Parsec[A] = _sym("[") *> p <* _sym("]")
+
+
+def _braces[A](p: Parsec[A]) -> Parsec[A] = _sym("{") *> p <* _sym("}")
+
+
+_open: Parsec[str] = _sym("(")
+_close: Parsec[str] = _sym(")")
+_comma: Parsec[str] = _sym(",")
+_semi: Parsec[str] = _sym(";")
+
+
+def _commas[A](p: Parsec[A]) -> Parsec[T.List[A]] = sepBy(p, \hidden(_comma))
+
+
+def _commas1[A](p: Parsec[A]) -> Parsec[T.List[A]] = sepBy1(p, \hidden(_comma))
+
+
+case def _string_parts:
+    type(tok: Token) -> Maybe[(str; str; str)]
+    case(SqlString(start, end, text)) = Just((start, end, text))
+    case(_) = nothing
+
+
+case def _plain_text:
+    type(tok: Token) -> Maybe[str]
+    case(SqlString("'", "'", text)) = Just(text)
+    case(_) = nothing
+
+
+case def _param:
+    type(tok: Token) -> Maybe[str]
+    case(PrefixedVariable(prefix, text)) = Just(prefix + text)
+    case(_) = nothing
+
+
+case def _position:
+    type(tok: Token) -> Maybe[int]
+    case(PositionalArgToken(n)) = Just(n)
+    case(_) = nothing
+
+
+case def _number_text:
+    type(tok: Token) -> Maybe[str]
+    case(SqlNumber(text)) = Just(text)
+    case(_) = nothing
+
+
+case def _whole:
+    type(tok: Token) -> Maybe[int]
+    case(SqlNumber(text) if text.isdecimal()) = Just(int(text))
+    case(_) = nothing
+
+
+_plain_string: Parsec[str] = label("string literal", _tok(_plain_text))
+_host_param: Parsec[str] = label("host param", _tok(_param))
+_natural: Parsec[int] = label("natural number", _tok(_whole))
+_integer: Parsec[int] = _made((*), option(1, _sign), _natural) where:
+    _sign = _sym("+").__fmap__(const(1)) <|> _sym("-").__fmap__(const(-1))
+
+
+# Names:
+
+
+@memoize(64)
+def _name_except(keywords: T.Tuple[str, ...]) -> Parsec[Name]:
+    reserved = frozenset(keywords)
+
+    case def test:
+        case(
+            Identifier(quotes, text),
+            if quotes != nothing or text.lower() not in reserved
+        ) = (
+            Just(Name(quotes, text))
+        )
+        case(_) = nothing
+
+    return _tok(test)
+
+
+_any_name: Parsec[Name] = _asked(d => _name_except(tuple(d.diKeywords))).__bind__(ident)
+
+
+@memoize(None)
+def _name(what: str) -> Parsec[Name] = label(what, _any_name)
+
+
+@memoize(None)
+def _names(what: str) -> Parsec[_Names] =
+    label(
+        what,
+        _made(
+            (first, rest) => [first, *rest],
+            _name(what),
+            many(\hidden(try_(_sym(".") *> _name(what)))),
+        ),
+    )
+
+
+def _columns(what: str = "column name") -> Parsec[_Names] =
+    _parens(_commas1(_name(what)))
+
+
+# (these are defined further down, but used from here on)
+_expr: Parsec[ScalarExpr] = lazy(() => _scalar_expr)
+_expr_without_and: Parsec[ScalarExpr] = lazy(() => _scalar_expr_b)
+_query: Parsec[QueryExpr] = lazy(() => _query_expr)
+_query_without_parens: Parsec[QueryExpr] = lazy(() => _bare_query_expr)
+
+
+# Types:
+
+
+_time_zone: Parsec[bool] = _one_of({"with time zone": True, "without time zone": False})
+_char_set: Parsec[_Names] = _kw("character set") *> _names("character set name")
+_collation: Parsec[_Names] = _kw("collate") *> _names("collation name")
+
+_length_multiplier: Parsec[T.Any] = _one_of(
+    {"k": PrecK(), "m": PrecM(), "g": PrecG(), "t": PrecT(), "p": PrecP()}
+)
+_length_units: Parsec[T.Any] = _one_of(
+    {
+        "characters": PrecCharacters(),
+        "char": PrecCharacters(),
+        "octets": PrecOctets(),
+        "byte": PrecOctets(),
+    }
+)
+
+_interval_field: Parsec[Itf] = _made(
+    Itf,
+    label(
+        "datetime field",
+        choice(map(_kw, ("year", "month", "day", "hour", "minute", "second"))),
+    ),
+    \optional(_parens(_made((,), _natural, \optional(_comma *> _natural)))),
+)
+
+_interval: Parsec[(Itf; Maybe[Itf])] = _made(
+    (,), _interval_field, \optional(_kw("to") *> _interval_field)
+)
+
+
+def _time_or_char(names: _Names, length: Maybe[int]) -> Parsec[AnyTypeName] =
+    """A type's time zone, or its characters and collation."""
+    choice([
+        _time_zone.__fmap__(TimeTypeName$(names, length)),
+        _made(CharTypeName$(names, length), _char_set, option([], _collation)),
+        _collation.__fmap__(CharTypeName$(names, length, [])),
+    ])
+
+
+@do
+async def _type_in_parens(names: _Names, natural: Parsec[int]) -> Parsec[AnyTypeName]:
+    n = await natural
+    return choice([
+        _close *> \hidden(
+            _time_or_char(names, Just(n)) <|> pure(PrecTypeName(names, n))
+        ),
+        \hidden(
+            choice([
+                _comma *> natural.__fmap__(PrecScaleTypeName$(names, n)),
+                _made(
+                    PrecLengthTypeName$(names, n),
+                    _length_multiplier.__fmap__(Just),
+                    \optional(_length_units),
+                ),
+                _length_units.__fmap__(
+                    units => PrecLengthTypeName(names, n, nothing, Just(units))
+                ),
+            ])
+        )
+        <* _close,
+    ])
+
+
+def _named_type(natural: Parsec[int]) -> Parsec[AnyTypeName] =
+    (special <|> _names("type name")).__bind__(
+        names => choice([
+            \hidden(_open) *> lazy(() => _type_in_parens(names, natural)),
+            \hidden(_time_or_char(names, nothing)),
+            pure(TypeName(names)),
+        ])
+    ) where:
+        special = _asked(d => _phrases(tuple(d.diSpecialTypeNames))).__bind__(
+            p => p.__fmap__(name => [Name(nothing, name)])
+        )
+
+
+_type_suffix: Parsec[AnyTypeName -> AnyTypeName] = (
+    _is("multiset", MultisetTypeName)
+    <|> (
+        _kw("array") *> \optional(_brackets(_natural)).__fmap__(
+            size => ArrayTypeName$(?, size)
+        )
+    )
+)
+
+
+def _field(name: Name, typ: AnyTypeName) -> (Name; AnyTypeName) = (name, typ)
+
+
+def _type_with(natural: Parsec[int]) -> Parsec[AnyTypeName] =
+    label(
+        "typename",
+        _made(
+            (typ, suffixes) => reduce((t, f) => f(t), suffixes, typ),
+            choice([
+                \hidden(_kw("row")) *> _parens(
+                    _commas1(_made(_field, _name("type name"), lazy(() => _type)))
+                ).__fmap__(RowTypeName),
+                \hidden(_kw("interval")) *> _interval.__fmap__(
+                    fields => IntervalTypeName(*fields)
+                ),
+                _named_type(natural),
+            ]),
+            many(\hidden(_type_suffix)),
+        ),
+    )
+
+
+_type: Parsec[AnyTypeName] = _type_with(_natural)
+
+
+# Expressions that start with a keyword or a symbol:
+
+
+_literal: Parsec[ScalarExpr] = (
+    label("number", _tok(_number_text)).__fmap__(NumLit)
+    <|> label("string literal", _tok(_string_parts)).__bind__(
+        def ((start, end, text)) => (
+            many(_plain_string).__fmap__(
+                more => StringLit(start, end, "".join([text, *more]))
+            )
+            if (start, end) == ("'", "'")
+            else pure(StringLit(start, end, text))
+        )
+    )
+)
+
+_star: Parsec[ScalarExpr] = \hidden(
+    _sym("*").__fmap__(const(Star()))
+    <|> try_((_names("qualified star") <* _sym(".") <* _sym("*")).__fmap__(QStar))
+)
+
+_expr_or_star: Parsec[ScalarExpr] = _star <|> _expr
+
+_parameter: Parsec[ScalarExpr] = choice([
+    label("question mark", _sym("?")).__fmap__(const(Parameter())),
+    _made(HostParameter, _host_param, _maybe(_kw("indicator") *> _host_param)),
+    label("positional arg", _tok(_position)).__fmap__(PositionalArg),
+])
+
+_in_parens: Parsec[ScalarExpr] = _parens(
+    _query_without_parens.__fmap__(SubQueryExpr$(SqSq()))
+    <|> _commas1(_expr).__fmap__(
+        args => (
+            Parens(args[0]) if len(args) == 1
+            else SpecialOp([Name(nothing, "rowctor")], args)
+        )
+    )
+)
+
+_case: Parsec[ScalarExpr] = _made(
+    Case,
+    _kw("case") *> \optional(_expr),
+    some(
+        _made((,), _kw("when") *> _commas1(_expr), _kw("then") *> _expr)
+    ),
+    \optional(_kw("else") *> _expr) <* _kw("end"),
+)
+
+_cast: Parsec[ScalarExpr] = _kw("cast") *> _parens(
+    _made(Cast, _expr <* _kw("as"), _type)
+)
+
+_convert: Parsec[ScalarExpr] = _only_if(.diConvertFunction) *> _kw("convert") *> _parens(
+    _made(Convert, _type, _comma *> _expr, \optional(_comma *> _natural))
+)
+
+_subquery: Parsec[ScalarExpr] = _made(
+    SubQueryExpr,
+    _one_of({"exists": SqExists(), "unique": SqUnique()}),
+    _parens(_query),
+)
+
+_array: Parsec[ScalarExpr] = _kw("array") *> (
+    _parens(_query).__fmap__(ArrayCtor)
+    <|> _brackets(_commas(_expr)).__fmap__(Array$(Iden([Name(nothing, "array")])))
+)
+
+_multiset: Parsec[ScalarExpr] = (
+    _kw("multiset") *> (
+        _parens(_query).__fmap__(MultisetQueryCtor)
+        <|> _brackets(_commas(_expr)).__fmap__(MultisetCtor)
+    )
+    <|> (_kw("table") *> _parens(_query).__fmap__(MultisetQueryCtor))
+)
+
+_next_value: Parsec[ScalarExpr] = _kw("next value for") *> _names(
+    "sequence generator name"
+).__fmap__(NextValueFor)
+
+
+@do
+async def _interval_after() -> Parsec[ScalarExpr]:
+    sign = await _maybe(
+        _sym("+").__fmap__(const(Plus())) <|> _sym("-").__fmap__(const(Minus()))
+    )
+    text = await _plain_string
+    fields = await _maybe(_interval)
+    match fields:
+        case Just((start, end)):
+            return pure(IntervalLit(sign, text, start, end))
+        case _ if sign == nothing:
+            return pure(TypedLit(TypeName([Name(nothing, "interval")]), text))
+        case _:
+            return _failing("cannot use sign without interval qualifier")
+
+
+_interval_lit: Parsec[ScalarExpr] = label(
+    "interval literal", try_(_kw("interval") *> _interval_after())
+)
+
+
+# Functions that have keywords between their arguments:
+
+
+def _after(word: str) -> Parsec[(str; ScalarExpr)] =
+    _kw(word) *> _expr.__fmap__(x => (word, x))
+
+
+@do
+async def _special_args(name: str, words: (str; bool)[]) -> Parsec[ScalarExpr]:
+    """The first argument, and those after each word (which can be left out if its bool is False)."""
+    first = await (_open *> _expr)
+    match first:
+        case Iden([Name(quotes, text)]) if (
+            quotes == nothing and text.lower() == words[0][0]
+        ):
+            return _failing(f"unexpected {text}")
+        case _:
+            pass
+    given: Parsec[Maybe[(str; ScalarExpr)][]] = sequenceA([
+        _after(word).__fmap__(Just) if needed else \optional(try_(_after(word)))
+        for word, needed in words
+    ])
+    args = await (given <* _close)
+    return pure(SpecialOpK([Name(nothing, name)], Just(first), list(catMaybes(args))))
+
+
+_trim: Parsec[ScalarExpr] = _kw("trim") *> _parens(
+    _made(
+        (sides, chars, arg) => SpecialOpK(
+            [Name(nothing, "trim")],
+            nothing,
+            [(sides, StringLit("'", "'", chars)), ("from", arg)],
+        ),
+        option("both", _one_of({s: s for s in ("leading", "trailing", "both")})),
+        option(" ", _plain_string),
+        _kw("from") *> _expr,
+    )
+)
+
+_SPECIAL_WORDS: T.Dict[str, (str; bool)[]] = {
+    "extract": [("from", True)],
+    "position": [("in", True)],
+    "substring": [("from", False), ("for", False)],
+    "convert": [("using", True)],
+    "translate": [("using", True)],
+    "overlay": [("placing", True), ("from", True), ("for", False)],
+}
+
+_special_ops: T.Dict[str, Parsec[ScalarExpr]] = {
+    **{
+        name: try_(_kw(name) *> _special_args(name, words))
+        for name, words in _SPECIAL_WORDS.items()
+    },
+    "trim": try_(_trim),
+}
+
+
+# Names, functions, and literals with a type before them:
+
+
+_filter: Parsec[ScalarExpr] = _kw("filter") *> _parens(_kw("where") *> _expr)
+
+_duplicates: Parsec[SetQuantifier] = _one_of({"all": All(), "distinct": Distinct()})
+
+_order_by: Parsec[T.List[SortSpec]] = label(
+    "order by",
+    _kw("order by") *> _commas1(
+        _made(
+            SortSpec,
+            _expr,
+            _or(DirDefault(), _one_of({"asc": Asc(), "desc": Desc()})),
+            _or(
+                NullsOrderDefault(),
+                _kw("nulls") *> _one_of({"first": NullsFirst(), "last": NullsLast()}),
+            ),
+        )
+    ),
+)
+
+
+def _frame_limit(distance: Parsec[ScalarExpr]) -> Parsec[T.Any] =
+    choice([
+        _is("current row", Current()),
+        _kw("unbounded") *> _one_of(
+            {"preceding": UnboundedPreceding(), "following": UnboundedFollowing()}
+        ),
+        _made(
+            (x, direction) => direction(x),
+            distance,
+            _one_of({"preceding": Preceding, "following": Following}),
+        ),
+    ])
+
+
+_frame: Parsec[T.Any] = label(
+    "frame clause",
+    _one_of({"rows": FrameRows(), "range": FrameRange()}).__bind__(
+        rows => (
+            _made(
+                FrameBetween$(rows),
+                _kw("between") *> _frame_limit(_expr_without_and),
+                _kw("and") *> _frame_limit(_expr_without_and),
+            )
+            <|> _frame_limit(_expr).__fmap__(FrameFrom$(rows))
+        )
+    ),
+)
+
+_window: Parsec[T.Any] = _kw("over") *> _open *> _made(
+    (,),
+    option(
+        [], label("partition by", _kw("partition by") *> _commas1(_expr))
+    ),
+    option([], _order_by),
+    \optional(_frame) <* _close,
+)
+
+_within_group: Parsec[T.List[SortSpec]] = _kw("within group") *> _parens(_order_by)
+
+
+def _after_args(func: _Names, args: T.List[ScalarExpr]) -> T.List[Parsec[ScalarExpr]] = [
+    _window.__fmap__(parts => WindowApp(func, args, *parts)),
+    _within_group.__fmap__(AggregateAppGroup$(func, args)),
+]
+
+
+def _args(func: _Names) -> Parsec[ScalarExpr] =
+    """The rest of a call of func, after its parenthesis."""
+    choice([
+        \hidden(_duplicates).__bind__(
+            quantifier => _made(
+                AggregateApp$(func, quantifier),
+                _commas1(_expr_or_star),
+                _or([], _order_by) <* _close,
+                _maybe(_filter),
+            )
+        ),
+        _commas1(_expr_or_star).__bind__(
+            args => (
+                _close *> \hidden(
+                    choice([
+                        *_after_args(func, args),
+                        _filter.__fmap__(
+                            cond => AggregateApp(func, SQDefault(), args, [], Just(cond))
+                        ),
+                        pure(App(func, args)),
+                    ])
+                )
+                <|> _made(
+                    AggregateApp$(func, SQDefault(), args),
+                    \hidden(_order_by) <* _close,
+                    _maybe(_filter),
+                )
+            )
+        ),
+        _close *> choice([*_after_args(func, []), pure(App(func, []))]),
+    ])
+
+
+def _call(func: _Names) -> Parsec[ScalarExpr] = \hidden(_open) *> lazy(() => _args(func))
+
+
+def _call_or_name(names: _Names) -> Parsec[ScalarExpr] =
+    \hidden(_call(names)) <|> pure(Iden(names))
+
+
+@do
+async def _keyword_name() -> Parsec[ScalarExpr]:
+    """A keyword that can be a function or a name of its own in this dialect."""
+    d = await _asked(ident)
+    text = await \hidden(_tok(_word((*d.diIdentifierKeywords, *d.diAppKeywords))))
+    names = [Name(nothing, text)]
+    if text.lower() not in d.diAppKeywords:
+        return pure(Iden(names))
+    return (
+        _call_or_name(names) if text.lower() in d.diIdentifierKeywords else _call(names)
+    )
+
+
+def _as_type(e: ScalarExpr) -> Maybe[AnyTypeName] = match e:
+    case Iden(names) = Just(TypeName(names))
+    case App(names, [NumLit(n)]) if n.isdecimal() = Just(PrecTypeName(names, int(n)))
+    case App(names, [NumLit(n), NumLit(m)]) if n.isdecimal() and m.isdecimal() = Just(
+        PrecScaleTypeName(names, int(n), int(m))
+    )
+    case _ = nothing
+
+
+def _maybe_typed(e: ScalarExpr) -> Parsec[ScalarExpr] = match _as_type(e):
+    case Just(typ) = \hidden(_plain_string).__fmap__(TypedLit$(typ)) <|> pure(e)
+    case _ = pure(e)
+
+
+_name_or_call: Parsec[ScalarExpr] = (
+    try_(_made(TypedLit, \hidden(_type_with(\hidden(_natural))), _plain_string))
+    <|> (
+        _keyword_name() <|> _names("identifier").__bind__(_call_or_name)
+    ).__bind__(_maybe_typed)
+)
+
+_odbc: Parsec[ScalarExpr] = _braces(
+    _made(
+        OdbcLiteral,
+        _one_of({"d": OLDate(), "t": OLTime(), "ts": OLTimestamp()}),
+        _plain_string,
+    )
+    <|> (_kw("fn") *> _expr.__fmap__(OdbcFunc))
+)
+
+
+# Operators:
+
+
+def _named(op: str) -> _Names = [Name(nothing, op)]
+
+
+def _operator[A](made: str -> A, *ops: str) -> Parsec[A]:
+    """What made gives for any of some operators, which are symbols or keywords."""
+    found = {op: Just(made(op)) for op in ops}
+
+    case def test:
+        case(Symbol(text)) = found.get(text, nothing)
+        case(Identifier(quotes, text) if quotes == nothing) = (
+            found.get(text.lower(), nothing)
+        )
+        case(_) = nothing
+
+    return \hidden(_tok(test))
+
+
+def _binary(op: str) -> ((ScalarExpr, ScalarExpr) -> ScalarExpr) =
+    (x, y) => BinOp(x, _named(op), y)
+
+
+def _unary(op: str) -> (ScalarExpr -> ScalarExpr) = PrefixOp$(_named(op))
+
+
+def _binary_phrases(*ops: str) -> Parsec[T.Any] =
+    \hidden(try_(_phrases(ops)).__fmap__(_binary))
+
+
+def _prefix(*ops: str) -> Operator =
+    Prefix(some(_operator(_unary, *ops)).__fmap__(fs => (
+        x => reduce((acc, f) => f(acc), reversed(fs), x)
+    )))
+
+
+def _postfix(*suffixes: Parsec[ScalarExpr -> ScalarExpr]) -> Operator =
+    Postfix(some(choice(map(\hidden, suffixes))).__fmap__(fs => (
+        x => reduce((acc, f) => f(acc), fs, x)
+    )))
+
+
+_comparison: Parsec[ScalarExpr -> ScalarExpr] = _made(
+    (op, quantifier, query) => QuantifiedComparison$(?, _named(op), quantifier, query),
+    choice(map(_sym, ("=", "<>", "<=", "<", ">", ">="))),
+    _one_of({"any": CPAny(), "some": CPSome(), "all": CPAll()}),
+    _parens(_query),
+)
+
+_match: Parsec[ScalarExpr -> ScalarExpr] = _made(
+    (unique, query) => Match$(?, unique, query),
+    _kw("match") *> option(False, _is("unique", True)),
+    _parens(_query),
+)
+
+_in: Parsec[ScalarExpr -> ScalarExpr] = _made(
+    (is_in, choices) => In$(is_in, ?, choices),
+    _one_of({"in": True, "not in": False}),
+    _parens(_query.__fmap__(InQueryExpr) <|> _commas1(_expr).__fmap__(InList)),
+)
+
+_between: Parsec[ScalarExpr -> ScalarExpr] = _made(
+    (op, low, high) => (x => SpecialOp(_named(op), [x, low, high])),
+    _is("between", "between") <|> try_(_is("not between", "not between")),
+    _expr_without_and,
+    _kw("and") *> _expr_without_and,
+)
+
+_multiset_op: Parsec[T.Any] = \hidden(
+    _made(
+        (op, quantifier) => ((x, y) => MultisetBinOp(x, op, quantifier, y)),
+        _kw("multiset") *> _one_of(
+            {"union": Union(), "intersect": Intersect(), "except": Except()}
+        ),
+        _or(SQDefault(), _duplicates),
+    )
+)
+
+
+def _operators(with_and: bool) -> T.List[T.List[Operator]] = [
+    [_postfix(try_(_comparison), _match)],
+    [InfixL(_operator(_binary, "."))],
+    [
+        _postfix(
+            _brackets(_commas(_expr)).__fmap__(args => Array$(?, args)),
+            _kw("collate") *> _names("collation name").__fmap__(
+                names => Collate$(?, names)
+            ),
+        )
+    ],
+    [_prefix("+", "-")],
+    [InfixL(_operator(_binary, "^"))],
+    [InfixL(_operator(_binary, "*", "/", "%"))],
+    [InfixL(_operator(_binary, "+", "-"))],
+    [InfixR(_operator(_binary, "||", "&", "|")), _prefix("~")],
+    [InfixN(_operator(_binary, "overlaps"))],
+    [
+        InfixN(_operator(_binary, "like")),
+        _postfix(try_(_in), _between),
+        InfixN(_binary_phrases("not like", "is similar to", "is not similar to")),
+        InfixL(_multiset_op),
+    ],
+    [
+        InfixN(_operator(_binary, "<", ">", ">=", "<=")),
+        InfixR(_operator(_binary, "!=", "<>", "=")),
+    ],
+    [
+        _postfix(
+            try_(
+                _phrases((
+                    "is null",
+                    "is not null",
+                    "is true",
+                    "is not true",
+                    "is false",
+                    "is not false",
+                    "is unknown",
+                    "is not unknown",
+                ))
+            ).__fmap__(op => PostfixOp$(_named(op)))
+        ),
+        InfixN(_binary_phrases("is distinct from", "is not distinct from")),
+    ],
+    [_prefix("not")],
+    *([[InfixL(_operator(_binary, "and"))]] if with_and else []),
+    [InfixL(_operator(_binary, "or"))],
+]
+
+
+#: Says which keyword it was that a name was expected instead of.
+_no_keyword: Parsec[T.Any] = (
+    _asked(d => frozenset(d.diKeywords))
+    .__bind__(keywords => lookAhead(_tok(_word(keywords))))
+    .__bind__(text => failure(Just(Label("keyword " + text)), ()))
+)
+
+
+def _expression(p: Parsec[ScalarExpr]) -> Parsec[ScalarExpr] =
+    label("expression", p) <|> _no_keyword
+
+
+# (each of these can fail without parsing anything, for a function or a name)
+_BY_FIRST_WORD: T.Dict[str, Parsec[ScalarExpr]] = {
+    **_special_ops,
+    "case": _case,
+    "cast": _cast,
+    "convert": _convert <|> _special_ops["convert"],
+    "array": _array,
+    "multiset": _multiset,
+    "table": _multiset,
+    "next": _next_value,
+    "exists": _subquery,
+    "unique": _subquery,
+    "interval": _interval_lit,
+}
+
+
+case def _term_from:
+    """A parser of the terms that can start with a token, which is quicker than trying all of them."""
+    type(tok: Token) -> Parsec[ScalarExpr]
+    case(SqlNumber(_) | SqlString(_, _, _)) = _literal
+    case(PrefixedVariable(_, _) | PositionalArgToken(_) | Symbol("?")) = _parameter
+    case(Symbol("(")) = _in_parens
+    case(Symbol(_)) = _odbc
+    case(
+        Identifier(quotes, text),
+        if quotes == nothing and text.lower() in _BY_FIRST_WORD
+    ) = (
+        _BY_FIRST_WORD[text.lower()] <|> _name_or_call
+    )
+    case(_) = _name_or_call
+
+
+_term: Parsec[ScalarExpr] = _expression(
+    lookAhead(_tok(Just)).__bind__(_term_from)
+)
+_scalar_expr: Parsec[ScalarExpr] = _expression(makeExprParser(_term, _operators(True)))
+_scalar_expr_b: Parsec[ScalarExpr] = label(
+    "expression", makeExprParser(_term, _operators(False))
+)
+
+
+# Queries:
+
+
+_select_list: Parsec[T.List[(ScalarExpr; Maybe[Name])]] = _commas1(
+    label(
+        "select item",
+        _star.__fmap__(star => (star, nothing))
+        <|> _made(
+            (,),
+            _expr,
+            \optional(label("alias", \optional(_kw("as")) *> _name("alias"))),
+        ),
+    )
+)
+
+_alias: Parsec[Alias] = _made(
+    Alias, _maybe(_kw("as")) *> _name("alias"), _maybe(_columns())
+)
+
+_table_with_joins: Parsec[TableRef] = _made(
+    (table, joins) => reduce((t, f) => f(t), joins, table),
+    lazy(() => _table_ref),
+    many(\hidden(lazy(() => _join))),
+)
+
+_table_ref: Parsec[TableRef] = _made(
+    (table, alias) => TRAlias(table, alias.x) if alias `isinstance` Just else table,
+    label(
+        "table ref",
+        choice([
+            \hidden(
+                _parens(
+                    _query_without_parens.__fmap__(TRQueryExpr)
+                    <|> _table_with_joins.__fmap__(TRParens)
+                )
+            ),
+            \hidden(_kw("lateral")) *> lazy(() => _table_ref).__fmap__(TRLateral),
+            _names("table name").__bind__(
+                names => (
+                    \hidden(_parens(_commas(_expr))).__fmap__(TRFunction$(names))
+                    <|> pure(TRSimple(names))
+                )
+            ),
+            \hidden(_braces(_kw("oj") *> _table_with_joins)).__fmap__(TROdbc),
+        ]),
+    ),
+    \optional(_alias),
+)
+
+_join_type: Parsec[JoinType] = choice([
+    _is("cross", JCross()) <* _kw("join"),
+    _is("inner", JInner()) <* _kw("join"),
+    *(
+        _is(side, kind) <* \optional(_kw("outer")) <* _kw("join")
+        for side, kind in (("left", JLeft()), ("right", JRight()), ("full", JFull()))
+    ),
+    _is("join", JInner()),
+])
+
+_join: Parsec[TableRef -> TableRef] = _made(
+    (natural, kind, right, condition) => TRJoin$(?, natural, kind, right, condition),
+    option(False, _is("natural", True)),
+    _join_type,
+    _table_ref,
+    _maybe(
+        _kw("on") *> _expr.__fmap__(JoinOn)
+        <|> (_kw("using") *> _columns().__fmap__(JoinUsing))
+    ),
+)
+
+_from: Parsec[T.List[TableRef]] = label(
+    "from", _kw("from") *> _commas1(_table_with_joins)
+)
+
+_where: Parsec[ScalarExpr] = label("where", _kw("where") *> _expr)
+_having: Parsec[ScalarExpr] = label("having", _kw("having") *> _expr)
+
+_group: Parsec[GroupingExpr] = label(
+    "grouping expression",
+    choice([
+        _kw("cube") *> _groups.__fmap__(Cube),
+        _kw("rollup") *> _groups.__fmap__(Rollup),
+        _groups.__fmap__(GroupingParens),
+        _kw("grouping sets") *> _groups.__fmap__(GroupingSets),
+        _expr.__fmap__(SimpleGroup),
+    ]),
+) where:
+    _groups = _parens(_commas(lazy(() => _group)))
+
+_group_by: Parsec[T.List[GroupingExpr]] = label(
+    "group by", _kw("group by") *> _commas1(_group)
+)
+
+
+def _in_any_order(*parts: Parsec[T.Any]) -> Parsec[T.List[Maybe[T.Any]]] =
+    """The results of the parts that are there, whose order is free."""
+    runPermutation(
+        sequenceA([toPermutationWithDefault(nothing, p.__fmap__(Just)) for p in parts])
+    )
+
+
+_offset: Parsec[ScalarExpr] = label(
+    "offset",
+    _kw("offset") *> _expr <* option("", _kw("rows") <|> _kw("row")),
+)
+
+_fetch: Parsec[ScalarExpr] = (
+    _only_if(.diFetchFirst)
+    *> _phrases(("fetch first", "fetch next"))
+    *> _expr
+    <* _phrases(("rows only", "row only"))
+) <|> (_only_if(.diLimit) *> _kw("limit") *> _expr)
+
+_after_select_list: Parsec[T.Any] = label(
+    "from",
+    _made(
+        (*parts) => (*parts[:-1], *parts[-1]),
+        _from,
+        \optional(_where),
+        option([], _group_by),
+        \optional(_having),
+        option([], _order_by),
+        \hidden(_in_any_order(_offset, _fetch)),
+    ),
+)
+
+_select: Parsec[QueryExpr] = _kw("select") *> _made(
+    (quantifier, items, rest) => Select(quantifier, items, *rest),
+    _or(SQDefault(), _duplicates),
+    _select_list,
+    option(([], nothing, [], nothing, [], nothing, nothing), _after_select_list),
+)
+
+_with: Parsec[QueryExpr] = _kw("with") *> _made(
+    With,
+    _or(False, _is("recursive", True)),
+    _commas1(
+        _made(
+            (,),
+            _made(Alias, _name("alias"), _maybe(_columns("column alias"))) <* _kw("as"),
+            _parens(_query),
+        )
+    ),
+    _query,
+)
+
+_values: Parsec[QueryExpr] = _kw("values") *> _commas(_parens(_commas(_expr))).__fmap__(
+    Values
+)
+
+_table: Parsec[QueryExpr] = _kw("table") *> _names("table name").__fmap__(Table)
+
+
+def _set_op(op: str, made: T.Any) -> Operator =
+    InfixL(
+        \hidden(
+            _made(
+                (quantifier, corresponding) => (
+                    (q1, q2) => QueryExprSetOp(q1, made, quantifier, corresponding, q2)
+                ),
+                _kw(op) *> _or(SQDefault(), _duplicates),
+                _or(Respectively(), _is("corresponding", Corresponding())),
+            )
+        )
+    )
+
+
+def _queries(*more: Parsec[QueryExpr]) -> Parsec[QueryExpr] =
+    label(
+        "query expr",
+        makeExprParser(
+            label("query expr", choice([_with, _select, _table, _values, *more])),
+            [
+                [_set_op("intersect", Intersect())],
+                [_set_op("except", Except()), _set_op("union", Union())],
+            ],
+        ),
+    )
+
+
+_query_expr: Parsec[QueryExpr] = _queries(_parens(_query).__fmap__(QueryExprParens))
+_bare_query_expr: Parsec[QueryExpr] = _queries()
+
+
+# Tables:
+
+
+_behaviour: Parsec[DropBehaviour] = option(
+    DefaultDropBehaviour(), _one_of({"restrict": Restrict(), "cascade": Cascade()})
+)
+
+_constraint_name: Parsec[Maybe[_Names]] = \optional(
+    _kw("constraint") *> _names("constraint name")
+)
+
+_check: Parsec[ScalarExpr] = _kw("check") *> _parens(_expr)
+
+_reference_match: Parsec[ReferenceMatch] = _or(
+    DefaultReferenceMatch(),
+    _kw("match") *> _one_of(
+        {"full": MatchFull(), "partial": MatchPartial(), "simple": MatchSimple()}
+    ),
+)
+
+_referential_action: Parsec[ReferentialAction] = choice([
+    _is("cascade", RefCascade()),
+    _tried({"set null": RefSetNull(), "set default": RefSetDefault()}),
+    _is("restrict", RefRestrict()),
+    _is("no action", RefNoAction()),
+])
+
+#: What to do on update, and on delete.
+_reference_actions: Parsec[T.List[ReferentialAction]] = _in_any_order(
+    try_(_kw("on update")) *> _referential_action,
+    try_(_kw("on delete")) *> _referential_action,
+).__fmap__(actions => [fromMaybe(DefaultReferentialAction(), x) for x in actions])
+
+_table_constraint: Parsec[(Maybe[_Names]; TableConstraint)] = label(
+    "table constraint",
+    _made(
+        (,),
+        _constraint_name,
+        choice([
+            _kw("unique") *> _columns().__fmap__(TableUniqueConstraint),
+            _kw("primary key") *> _columns().__fmap__(TablePrimaryKeyConstraint),
+            _check.__fmap__(TableCheckConstraint),
+            _kw("foreign key") *> _made(
+                (columns, table, others, matching, actions) => (
+                    TableReferencesConstraint(columns, table, others, matching, *actions)
+                ),
+                _columns(),
+                _kw("references") *> _names("table name"),
+                _maybe(_columns()),
+                _reference_match,
+                _reference_actions,
+            ),
+        ]),
+    ),
+)
+
+_sequence_options: Parsec[T.List[SequenceGeneratorOption]] = _in_any_order(
+    _kw("start with") *> _integer.__fmap__(SGOStartWith),
+    _kw("as") *> _type.__fmap__(SGODataType),
+    _kw("restart") *> \optional(_kw("with") *> _integer).__fmap__(SGORestart),
+    _kw("increment by") *> _integer.__fmap__(SGOIncrementBy),
+    _kw("maxvalue") *> _integer.__fmap__(SGOMaxValue),
+    try_(_is("no maxvalue", SGONoMaxValue())),
+    _kw("minvalue") *> _integer.__fmap__(SGOMinValue),
+    try_(_is("no minvalue", SGONoMinValue())),
+    _is("cycle", SGOCycle()),
+    try_(_is("no cycle", SGONoCycle())),
+).__fmap__(catMaybes ..> list)
+
+_column_constraint: Parsec[ColConstraintDef] = _made(
+    ColConstraintDef,
+    _constraint_name,
+    choice([
+        _is("null", ColNullableConstraint()),
+        _is("not null", ColNotNullConstraint()),
+        _is("unique", ColUniqueConstraint()),
+        _kw("primary key") *> _asked(.diAutoincrement).__bind__(
+            allowed => (
+                option(False, _is("autoincrement", True)) if allowed else pure(False)
+            )
+        ).__fmap__(ColPrimaryKeyConstraint),
+        _check.__fmap__(ColCheckConstraint),
+        _kw("references") *> _made(
+            (table, column, matching, actions) => (
+                ColReferencesConstraint(table, column, matching, *actions)
+            ),
+            _names("table name"),
+            \optional(_parens(_name("column name"))),
+            _reference_match,
+            _reference_actions,
+        ),
+        label(
+            "column default clause",
+            choice([
+                _kw("default") *> _expr.__fmap__(DefaultClause),
+                try_(
+                    _kw("generated always as")
+                    *> _parens(_expr).__fmap__(GenerationClause)
+                ),
+                _kw("generated") *> _made(
+                    IdentityColumnSpec,
+                    _one_of(
+                        {"always": GeneratedAlways(), "by default": GeneratedByDefault()}
+                    ),
+                    _kw("as identity") *> option([], _parens(_sequence_options)),
+                ),
+            ]),
+        ).__fmap__(ColDefaultClause),
+    ]),
+)
+
+_column: Parsec[ColumnDef] = _made(
+    ColumnDef,
+    _name("column name"),
+    _asked(.diOptionalColumnTypes).__bind__(
+        not_needed => \optional(_type) if not_needed else _type.__fmap__(Just)
+    ),
+    many(_column_constraint),
+)
+
+
+@do
+async def _table_definition() -> Parsec[Statement]:
+    d = await _asked(ident)
+    constraints: Parsec[T.List[T.Any]] = sepBy(
+        _table_constraint.__fmap__(parts => TableConstraintDef(*parts)),
+        \hidden(
+            \optional(_comma) if d.diNonCommaSeparatedConstraints
+            else _comma.__fmap__(Just)
+        ),
+    )
+    elements: Parsec[T.List[T.Any]] = _made(
+        (column, rest) => [TableColumnDef(column), *rest],
+        _column,
+        (_comma *> lazy(() => elements)) <|> pure([]),
+    ) <|> constraints
+    return _made(
+        CreateTable,
+        _names("table name"),
+        _parens(elements),
+        option(False, _is("without rowid", True)) if d.diWithoutRowidTables
+        else pure(False),
+    )
+
+
+_alter_column: Parsec[T.Any] = _name("column name").__bind__(
+    name => choice([
+        try_(_kw("set default")) *> _expr.__fmap__(AlterColumnSetDefault$(name)),
+        _tried({
+            "drop default": AlterColumnDropDefault(name),
+            "set not null": AlterColumnSetNotNull(name),
+            "drop not null": AlterColumnDropNotNull(name),
+        }),
+        try_(_kw("set data type")) *> _type.__fmap__(AlterColumnSetDataType$(name)),
+    ])
+)
+
+_maybe_column: Parsec[T.Any] = \optional(_kw("column"))
+
+_alter_table: Parsec[Statement] = _made(
+    AlterTable,
+    _names("table name"),
+    choice([
+        try_(
+            _kw("add")
+            *> _table_constraint.__fmap__(parts => AddTableConstraintDef(*parts))
+        ),
+        try_(_kw("drop constraint")) *> _made(
+            DropTableConstraintDef, _names("constraint name"), _behaviour
+        ),
+        try_(_kw("add") *> _maybe_column) *> _column.__fmap__(AddColumnDef),
+        _kw("alter") *> _maybe_column *> _alter_column,
+        try_(_kw("drop") *> _maybe_column) *> _made(
+            DropColumn, _name("column name"), _behaviour
+        ),
+    ]),
+)
+
+
+# Other statements:
+
+
+_create_index: Parsec[Statement] = _made(
+    CreateIndex,
+    _one_of({"index": False, "unique index": True}),
+    _names("index name"),
+    _kw("on") *> _names("table name"),
+    _columns(),
+)
+
+_create_view: Parsec[Statement] = _made(
+    CreateView,
+    _or(False, _is("recursive", True)) <* _kw("view"),
+    _names("view name"),
+    \optional(_columns()),
+    _kw("as") *> _query,
+    _maybe(
+        _tried({
+            "with check option": DefaultCheckOption(),
+            "with cascaded check option": CascadedCheckOption(),
+            "with local check option": LocalCheckOption(),
+        })
+    ),
+)
+
+_create_domain: Parsec[Statement] = _kw("domain") *> _made(
+    CreateDomain,
+    _names("domain name"),
+    label("alias", \optional(_kw("as")) *> _type),
+    \optional(_kw("default") *> _expr),
+    many(_made((,), _constraint_name, _check)),
+)
+
+_alter_domain: Parsec[Statement] = _kw("domain") *> _made(
+    AlterDomain,
+    _names("domain name"),
+    choice([
+        _kw("set default") *> _expr.__fmap__(ADSetDefault),
+        _kw("add") *> _made(ADAddConstraint, _constraint_name, _check),
+        _kw("drop") *> (
+            _is("default", ADDropDefault())
+            <|> (
+                _kw("constraint") *> _names("constraint name").__fmap__(ADDropConstraint)
+            )
+        ),
+    ]),
+)
+
+
+def _sequence(made: T.Any) -> Parsec[Statement] =
+    _kw("sequence") *> _made(made, _names("sequence name"), _sequence_options)
+
+
+def _drop(kind: str, made: T.Any) -> Parsec[Statement] =
+    _kw(kind) *> _made(made, _names(f"{kind} name"), _behaviour)
+
+
+def _role(made: T.Any) -> Parsec[Statement] =
+    _kw("role") *> _name("role name").__fmap__(made)
+
+
+_condition: Parsec[Maybe[ScalarExpr]] = \optional(_kw("where") *> _expr)
+
+_insert: Parsec[Statement] = _kw("insert into") *> _made(
+    Insert,
+    _names("table name"),
+    _maybe(_columns()),
+    label("values", _is("default values", DefaultInsertValues()))
+    <|> _query.__fmap__(InsertQuery),
+)
+
+_set_clause: Parsec[SetClause] = label(
+    "set clause",
+    _made(
+        SetMultiple,
+        _parens(_commas1(_names("column name"))),
+        _sym("=") *> _parens(_commas1(_expr)),
+    )
+    <|> _made(Set, _names("column name"), _sym("=") *> _expr),
+)
+
+_update: Parsec[Statement] = _kw("update") *> _made(
+    Update,
+    _names("table name"),
+    label("alias", \optional(\optional(_kw("as")) *> _name("alias"))),
+    _kw("set") *> _commas1(_set_clause),
+    _condition,
+)
+
+_delete: Parsec[Statement] = _kw("delete from") *> _made(
+    Delete,
+    _names("table name"),
+    \optional(_maybe(_kw("as")) *> _name("alias")),
+    _condition,
+)
+
+_truncate: Parsec[Statement] = _kw("truncate table") *> _made(
+    Truncate,
+    _names("table name"),
+    _or(
+        DefaultIdentityRestart(),
+        _one_of(
+            {
+                "continue identity": ContinueIdentity(),
+                "restart identity": RestartIdentity(),
+            }
+        ),
+    ),
+)
+
+_roles: Parsec[_Names] = _commas(_name("role name"))
+
+_some_columns: Parsec[_Names] = option([], _parens(_commas(_name("column name"))))
+
+_privileges: Parsec[T.List[PrivilegeAction]] = _commas(
+    choice([
+        _is("all privileges", PrivAll()),
+        _kw("select") *> _some_columns.__fmap__(PrivSelect),
+        _is("delete", PrivDelete()),
+        _is("usage", PrivUsage()),
+        _is("trigger", PrivTrigger()),
+        _is("execute", PrivExecute()),
+        _kw("insert") *> _some_columns.__fmap__(PrivInsert),
+        _kw("update") *> _some_columns.__fmap__(PrivUpdate),
+        _kw("references") *> _some_columns.__fmap__(PrivReferences),
+    ])
+)
+
+_privilege_object: Parsec[PrivilegeObject] = _kw("on") *> choice([
+    _kw("domain") *> _names("domain name").__fmap__(PrivDomain),
+    _kw("type") *> _names("type name").__fmap__(PrivType),
+    _kw("sequence") *> _names("sequence name").__fmap__(PrivSequence),
+    _kw("specific function") *> _names("function name").__fmap__(PrivFunction),
+    \optional(_kw("table")) *> _names("table name").__fmap__(PrivTable),
+])
+
+_grant: Parsec[Statement] = _kw("grant") *> (
+    try_(
+        _made(
+            GrantPrivilege,
+            _privileges,
+            _privilege_object,
+            _kw("to") *> _roles,
+            option(WithoutGrantOption(), _is("with grant option", WithGrantOption())),
+        )
+    )
+    <|> _made(
+        GrantRole,
+        _roles,
+        _kw("to") *> _roles,
+        option(WithoutAdminOption(), _is("with admin option", WithAdminOption())),
+    )
+)
+
+_revoke: Parsec[Statement] = _kw("revoke") *> (
+    try_(
+        _made(
+            RevokePrivilege,
+            option(NoGrantOptionFor(), _is("grant option for", GrantOptionFor())),
+            _privileges,
+            _privilege_object,
+            _kw("from") *> _roles,
+            _behaviour,
+        )
+    )
+    <|> _made(
+        RevokeRole,
+        option(NoAdminOptionFor(), _is("admin option for", AdminOptionFor())),
+        _roles,
+        _kw("from") *> _roles,
+        _behaviour,
+    )
+)
+
+_maybe_work: Parsec[T.Any] = _maybe(_kw("work"))
+
+_statement: Parsec[Statement] = (
+    label(
+        "statement",
+        choice([
+            _kw("create") *> choice([
+                _kw("schema") *> _names("schema name").__fmap__(CreateSchema),
+                _kw("table") *> _table_definition(),
+                _create_index,
+                _create_view,
+                _create_domain,
+                _sequence(CreateSequence),
+                _role(CreateRole),
+                _kw("assertion") *> _made(
+                    CreateAssertion, _names("assertion name"), _check
+                ),
+            ]),
+            _kw("alter") *> choice([
+                _kw("table") *> _alter_table,
+                _alter_domain,
+                _sequence(AlterSequence),
+            ]),
+            _kw("drop") *> choice([
+                _drop("schema", DropSchema),
+                _drop("table", DropTable),
+                _drop("view", DropView),
+                _drop("domain", DropDomain),
+                _drop("sequence", DropSequence),
+                _role(DropRole),
+                _drop("assertion", DropAssertion),
+            ]),
+            _delete,
+            _truncate,
+            _insert,
+            _update,
+            _is("start transaction", StartTransaction()),
+            _kw("savepoint") *> _name("savepoint name").__fmap__(Savepoint),
+            _kw("release savepoint") *> _name("savepoint name").__fmap__(
+                ReleaseSavepoint
+            ),
+            _is("commit", Commit()) <* _maybe_work,
+            _kw("rollback") *> _maybe_work *> \optional(
+                _kw("to savepoint") *> _name("savepoint name")
+            ).__fmap__(Rollback),
+            _grant,
+            _revoke,
+            _query.__fmap__(SelectStatement),
+        ]),
+    )
+    <* \optional(_semi)
+) <|> \hidden(_semi).__fmap__(const(EmptyStatement()))
+
+
+# Running them:
+
+
+def _parse[A](
+    p: Parsec[A],
+    dialect: Dialect,
+    filename: str,
+    start: Maybe[(int; int)],
+    text: str,
+) -> Either[ParseError, A] =
+    lexSQLWithPositions(dialect, True, filename, start, text).__bind__(
+        toks => runParser(
+            p <* \hidden(eof),
+            filename,
+            SQLStream(
+                [
+                    tok for tok in toks
+                    if not tok.tokenVal `isinstance` (
+                        Whitespace,
+                        LineComment,
+                        BlockComment,
+                    )
+                ],
+                text,
+                start.x[0] if start `isinstance` Just else 1,
+                dialect,
+            ),
+        )
+    )
+
+
+def parseQueryExpr(
+    dialect: Dialect,
+    filename: str,
+    start: Maybe[(int; int)],
+    text: str,
+) -> Either[ParseError, QueryExpr] =
+    """
+    parseQueryExpr :: Dialect -> Text -> Maybe (Int, Int) -> Text -> Either ParseError QueryExpr
+    -- a query, which can end with a semicolon
+    """
+    _parse(_query <* _maybe(_semi), dialect, filename, start, text)
+
+
+def parseScalarExpr(
+    dialect: Dialect,
+    filename: str,
+    start: Maybe[(int; int)],
+    text: str,
+) -> Either[ParseError, ScalarExpr] =
+    """
+    parseScalarExpr :: Dialect -> Text -> Maybe (Int, Int) -> Text -> Either ParseError ScalarExpr
+    """
+    _parse(_expr, dialect, filename, start, text)
+
+
+def parseStatement(
+    dialect: Dialect,
+    filename: str,
+    start: Maybe[(int; int)],
+    text: str,
+) -> Either[ParseError, Statement] =
+    """
+    parseStatement :: Dialect -> Text -> Maybe (Int, Int) -> Text -> Either ParseError Statement
+    -- a query is one too (a SelectStatement)
+    """
+    _parse(_statement, dialect, filename, start, text)
+
+
+def parseStatements(
+    dialect: Dialect,
+    filename: str,
+    start: Maybe[(int; int)],
+    text: str,
+) -> Either[ParseError, T.List[Statement]] =
+    """
+    parseStatements :: Dialect -> Text -> Maybe (Int, Int) -> Text -> Either ParseError [Statement]
+    -- statements with semicolons between them
+    """
+    _parse(many(_statement), dialect, filename, start, text)
+
+
+__all__ = [
+    "parseQueryExpr",
+    "parseScalarExpr",
+    "parseStatement",
+    "parseStatements",
+    "ParseError",
+    "prettyError",
+]

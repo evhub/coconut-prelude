@@ -162,8 +162,10 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Map.Ordered`, `prelude.Data.Set.Ordered`, `prelude.Data.SortedList` | Maps and sets that keep the order of insertion (ordered-containers): `menu >\| ("tea", 1)`, `m1 \|<> m2`, …; and lists that are always sorted, and can be infinite (sorted-list) |
 | `prelude.Data.BloomFilter` (`.Easy`, `.Mutable`, `.Hash`) | Sets in very little memory that are sometimes wrong about what's in them (the bloomfilter package): `easyList(0.01, words)` |
 | `prelude.Text.EditDistance` | How many edits there are between two strings, with a cost for each kind (the edit-distance package) |
+| `prelude.Text.Fuzzy`, `prelude.Text.Numeral.Roman`, `prelude.Data.Duration` | Searches as an editor's for files, `simpleFilter("vm", names)` (the fuzzy package); Roman numerals, `toRoman(1999) == "MCMXCIX"` (roman-numerals); and lengths of time as people say them, `humanReadableDuration(4 * hour + 2 * minute) == "4 hours 2 min"` (human-readable-duration) |
 | `prelude.Data.Text.Metrics` | How different two texts are (the text-metrics package): `levenshtein`, `damerauLevenshtein`, `hamming`, `jaro`, `jaroWinkler`, `overlap`, `jaccard` |
 | `prelude.Algorithms.NaturalSort` | Sorting text with the numbers in it by their size, so that `file9` is before `file10` (the natural-sort package): `sorted(files, key=sortKey)` |
+| `prelude.Data.Discrimination` | Grouping, sorting, and joining by how values are made rather than by comparing every pair (the discrimination package): `group`, `sort`, `nub`, `toMap`, `inner`/`outer`/`leftOuter`/`rightOuter` joins, and orders of your own from `contramap`, `divide`, `choose`, and `desc` |
 | `prelude.Data.ByteString` (`.Char8`, `.Lazy`, `.Short`, `.Builder`) | The bytestring API on `bytes` (import it qualified): Word8 elements as ints, or as one-character strs in `Char8` (`pack`/`unpack`, `split`, `breakSubstring`, `spanEnd`, `unfoldrN`, `readInt`, `words`/`lines`, binary file and handle I/O, …); `Builder` puts a long ByteString together in linear time, with encodings for every size of number (`word16BE`, `doubleLE`, `intDec`, `wordHex`, …) |
 | `prelude.Data.Hashable` | `hash`, `hashWithSalt`, and `Hashed`: hashes that are the same every time a program runs |
 | `prelude.Data.UUID` (`.V1`, `.V3`, `.V4`, `.V5`, `.Util`) | The uuid package: `UUID`, `nextRandom`, `generateNamed`, `fromString`, `toByteString`, `version`, …; `UUID`s are `Read`, `Random`, `Binary`, and JSON values and keys |
@@ -173,6 +175,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Password` (`.Scrypt`, `.PBKDF2`, `.Validate`) | Passwords, kept as hashes that are slow to guess, and policies for new ones (the password package) |
 | `prelude.Web.JWT` | JSON web tokens, signed with a secret or an RSA key (the jwt package): `encodeSigned`, `decodeAndVerifySignature` |
 | `prelude.Web.Sqids` | Short IDs for numbers, and the numbers again (the sqids package): `sqids(encode([1, 2, 3])) == Right("86Rf07")`, with an alphabet, a length, and words to leave out |
+| `prelude.Web.Hashids` | The older form of Sqids, with a salt (the hashids package): `encodeList(hashidsSimple(b"this is my salt"), [1, 2, 3]) == b"laHquq"` |
 | `prelude.Data.ByteArray` (`.Encoding`) | Functions of anything made of bytes (the memory package): `convert`, `constEq`, `xor`, `ScrubbedBytes`, `convertToBase(Base64URLUnpadded(), b)` |
 | `prelude.Data.Binary` (`.Get`, `.Put`, `.Builder`) | Binary serialization (the binary package), in the same format as Haskell's: `encode(x)` and `decode(tp, bs)` with conversions chosen by type, down to a data type's `Word8` fields; the `Get` monad (`getWord16be`, `isolate`, `lookAhead`, `label`, `runGetIncremental` for input that arrives in pieces; stack-safe) and the `Put` monad |
 | `prelude.Data.Aeson` | JSON (the aeson package): the `Value` sum type, `encode`/`decode`/`eitherDecode` with conversions chosen by type (`decode(T.List[Person], s)`), Generic-style encodings of `data` types and unions, aeson's error messages with paths (`Error in $[0].age: …`), `withObject`, `field` (`.:`), `fieldMaybe` (`.:?`), and `.!=`; `Options` for how a type converts (`deriveJSON`, `genericToJSON`, `fieldLabelModifier`, `sumEncoding`, …), instances for `Data.Time` and the prelude's containers, and `.Types`, `.Key`, `.KeyMap`, `.Text`, and `.TH` |
@@ -374,6 +377,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Database.Redis` (`.Sentinel`, `.Cluster`) | The Redis database (the hedis package): `Redis.set("hello", "world")`, with commands that don't depend on each other sent together, transactions, scripts, streams, publishing and subscribing, clusters, and sentinels |
 | `prelude.Database.Persist` (`.Sqlite`, `.Postgresql`, `.Postgresql.JSON`, `.Sql`) | An SQLite or PostgreSQL database whose tables are data types (the persistent, persistent-sqlite, and persistent-postgresql packages): `insert(Person("Ann", 30))`, `selectList(Person, [P.age >=. 18], [Desc(P.age)])`, `updateWhere`, `getBy`, and migrations that make the tables fit the types |
 | `prelude.Database.Esqueleto` (`.Experimental`, `.SQLite`, `.PostgreSQL`, `.PostgreSQL.JSON`) | SQL's queries as `do` blocks over those tables (the esqueleto package): joins, subqueries, aggregates, unions, and recursive queries; and PostgreSQL's arrays, JSON, `DISTINCT ON`, `LATERAL`, `ON CONFLICT`, and locks |
+| `prelude.Language.SQL.SimpleSQL` (`.Parse`, `.Pretty`, `.Syntax`, `.Dialect`, `.Lex`) | A parser of SQL into data types, and a printer that lays it out (the simple-sql-parser package), in the dialects of the SQL:2011 standard, PostgreSQL, MySQL, Oracle, SQL Server, or your own: `parseQueryExpr(postgres, "", nothing, "select a from t limit 3")` |
 | `prelude.Turtle` (`.Prelude`, `.Shell`, `.Pattern`, `.Format`, `.Options`) | Shell scripts (the turtle package): `stdout(grep(has("err"), input("app.log")))`, `find`, `cp`, `inproc`, `inshell`, `fold`, and `do` blocks that go through a `Shell`'s values, stopping commands whose output isn't needed any more |
 | `prelude.Path` (`.IO`) | File paths whose types say if they're absolute, and if they're of files or directories (the path and path-io packages): `absdir("/home/ann") </> relfile("notes.md")` is a `Path[Abs, File]`; `listDirRecur`, `walkDir`, `withSystemTempDir`, … |
 | `prelude.Control.Monad.Managed` (`.Safe`) | Resources without a level of nesting for each (the managed package): `reader = await managed(withFile("a", ReadMode))` in a `do` block that `runManaged` runs |
@@ -385,6 +389,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Colour` (`.SRGB`, `.Names`, `.RGBSpace.HSL`, `.RGBSpace.HSV`) | Colors that blend as light does (the colour package): `blend(0.5, lime, red)`, `withOpacity`, `over`, `sRGB24show` |
 | `prelude.Data.Ini.Config` (`.Bidir`, `.Raw`) | INI files (the config-ini package): `section("server", ...)` and `fieldOf("port", number)`, or a specification that reads and writes, and keeps the comments and order of a file that it updates |
 | `prelude.Data.Text.Zipper`, `prelude.Text.Wrap`, `prelude.Data.CircularList`, `prelude.Data.IMap` | Text with a cursor (the text-zipper package), breaking lines (word-wrap), lists that go around (data-clist), and maps with the same value for a run of keys (brick) |
+| `prelude.Data.List.PointedList` (`.Circular`) | Lists that always have an element in focus (the pointedlist package), as for a menu or tabs: `next`, `previous`, `moveTo`, `insert`, `delete`, `find` |
 | `prelude.Data.DList`, `prelude.Data.List.Ordered` | Lists with a cheap append (the dlist package), and sorted lists as sets and bags, lazily enough for infinite ones (the data-ordlist package): `union`, `minus`, `mergeAll`, `nubSort` |
 | `prelude.System.Random` (`.Stateful`) | The random package: the SplitMix `StdGen` (`mkStdGen 42` and its outputs match Haskell's), `randomR`, `random`, `randomRs`/`randoms` (infinite iterators), `split`, `uniformR`, `uniformShuffleList`, seeds that can be saved, `randomRIO`/`getStdRandom` in IO, and generators that live in IO, ST, STM, or State (`uniformRM`, `runStateGen`) |
 | `prelude.System.Clock`, `.Clock.Seconds` | The system's clocks (the clock package): `getTime(Monotonic())` is a `TimeSpec`, or a number of seconds |
@@ -541,6 +546,13 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.61.0
+
+- New: `Language.SQL.SimpleSQL` (**simple-sql-parser**), a parser and a printer of SQL: queries, and statements that define, change, and grant things, in the dialects of several databases. It gives the same trees as Haskell's for each of that package's tests, and what it prints parses to the same tree again. Its errors show the line and what was expected, also when the text is a part of a file.
+- New: `Data.Discrimination` (**discrimination**), for grouping, sorting, and joining. Python's dicts find which values are equal, so it works on whatever has `==` and `<`, without instances.
+- New: `Data.List.PointedList` (**pointedlist**), `Web.Hashids` (**hashids**), `Text.Fuzzy` (**fuzzy**), `Text.Numeral.Roman` (**roman-numerals**), and `Data.Duration` (**human-readable-duration**). Fuzzy's `caseSensitive` does what it says, unlike in Haskell.
+- `Text.Megaparsec`'s errors for tokens from a separate lexer can be as good as those for text: if the tokens define `__tokenLength__` and `__endPos__`, and their sequence `__sourceLine__`, they show the line with the whole token underlined.
 
 ## Changes in 0.60.1
 

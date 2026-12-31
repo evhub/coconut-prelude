@@ -1,0 +1,89 @@
+"""Tests for Data.List.PointedList."""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import toList, traverse
+from prelude.base.show import show
+from prelude.base.types import Just, nothing
+from prelude.Control.Lens import \over, set as put, view
+from prelude.Data.Maybe import fromJust
+import prelude.Data.List.PointedList as P
+import prelude.Data.List.PointedList.Circular as C
+from prelude.tests.helpers import raised
+
+
+def at(i: int, xs: T.Any = "abcde") -> P.PointedList[T.Any]:
+    return fromJust(P.moveTo(i, fromJust(P.fromList(xs))))
+
+
+def test_making():
+    assert P.fromList([]) == nothing == P.fromListEnd([])
+    assert show(at(2, [1, 2, 3, 4])) == "[1,2] 3 [4]" == repr(at(2, [1, 2, 3, 4]))
+    assert fromJust(P.fromListEnd("abc")) == P.PointedList(("b", "a"), "c", ())
+    assert P.singleton(1) == P.PointedList((), 1, ())
+
+
+def test_moving():
+    start = at(0)
+    assert P.previous(start) == nothing and P.next(start) == Just(at(1))
+    assert P.tryNext(start) == at(1) and P.tryPrevious(at(3)) == at(2)
+    assert None not in [
+        raised(() => P.tryPrevious(start)), raised(() => P.tryNext(at(4)))
+    ]
+    assert P.moveN(3, at(1)) == Just(at(4)) and P.moveN(-1, at(1)) == Just(start)
+    assert P.moveN(4, at(1)) == nothing == P.moveTo(-1, start)
+    assert (P.atStart(start), P.atEnd(start), P.atEnd(at(4))) == (True, False, True)
+    assert (P.index(at(3)), P.length(at(3))) == (3, 5)
+
+
+def test_changing():
+    assert P.insertLeft("x", at(1)) == at(1, "axbcde")
+    assert P.insert("x", at(1)) == at(2, "abxcde")
+    assert P.delete(at(1)) == Just(at(1, "acde")) and P.delete(at(4)) == Just(
+        at(3, "abcd")
+    )
+    assert P.deleteLeft(at(1)) == Just(at(0, "acde")) == P.deleteLeft(at(1))
+    assert P.deleteLeft(at(0)) == Just(at(0, "bcde"))
+    assert P.delete(P.singleton(1)) == nothing == P.deleteLeft(P.singleton(1))
+    assert P.replace("x", at(1)) == at(1, "axcde")
+    assert P.deleteOthers(at(1)) == P.singleton("b")
+
+
+def test_instances():
+    assert toList(at(2)) == list("abcde")
+    assert fmap(.upper(), at(2)) == at(2, "ABCDE")
+    assert traverse(x => Just(x + "!"), at(1, "ab")) == Just(at(1, ["a!", "b!"]))
+
+
+def test_lenses():
+    xs = at(2)
+    assert view(P.prefix, xs) == ("a", "b") and view(P.reversedPrefix, xs) == ("b", "a")
+    assert over(P.focus, .upper(), xs) == at(2, "abCde")
+    assert put(P.prefix, "xyz", xs) == at(3, "xyzcde")
+    assert put(P.suffix, "", xs) == at(2, "abc")
+
+
+def test_all_positions():
+    assert P.positions(at(1, "abc")) == at(1, [at(i, "abc") for i in range(3)])
+    assert P.contextMap(P.index, at(1, "abc")) == at(1, [0, 1, 2])
+    assert toList(P.withFocus(at(1, "abc"))) == [("a", False), ("b", True), ("c", False)]
+
+
+def test_find():
+    xs = at(3, "abcdbca")
+    assert P.find("b", xs) == Just(at(4, "abcdbca")) and P.find("z", xs) == nothing
+    # (the one on the left, if they're as near)
+    assert P.find("a", xs) == Just(at(0, "abcdbca"))
+    assert P.find("d", xs) == Just(xs)
+
+
+def test_circular():
+    assert C.next(at(4)) == at(0) and C.previous(at(0)) == at(4)
+    assert C.next(C.singleton(1)) == C.singleton(1)
+    assert C.moveN(12, at(1)) == at(3) and C.moveN(-7, at(1)) == at(4)
+    assert C.delete(at(4)) == Just(at(0, "abcd")) and C.delete(at(1)) == Just(
+        at(1, "acde")
+    )
+    assert C.deleteLeft(at(0)) == Just(at(3, "bcde"))
+    assert C.deleteLeft(C.singleton(1)) == nothing

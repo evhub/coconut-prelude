@@ -1,0 +1,85 @@
+"""
+Data.List.PointedList.Circular: pointed lists whose end is followed by their
+start, so that there's always a next element.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.List.PointedList import (
+    PointedList,
+    focus,
+    singleton,
+    fromList,
+    fromListEnd,
+    replace,
+    insert,
+    insertLeft,
+    insertRight,
+    deleteOthers,
+    length,
+    positions,
+    contextMap,
+    withFocus,
+    find,
+    index,
+    _pointing,
+)
+
+
+def \next[A](xs: PointedList[A]) -> PointedList[A] =
+    """next :: PointedList a -> PointedList a"""
+    moveN(1, xs)
+
+
+def previous[A](xs: PointedList[A]) -> PointedList[A] =
+    """previous :: PointedList a -> PointedList a"""
+    moveN(-1, xs)
+
+
+def moveN[A](n: int, xs: PointedList[A]) -> PointedList[A] =
+    """moveN :: Int -> PointedList a -> PointedList a"""
+    _pointing(xs.__toList__(), (index(xs) + n) % length(xs))
+
+
+def deleteLeft[A](xs: PointedList[A]) -> Maybe[PointedList[A]] =
+    """deleteLeft :: PointedList a -> Maybe (PointedList a) -- what's to the left is in focus"""
+    _without(xs, index(xs) - 1)
+
+
+def deleteRight[A](xs: PointedList[A]) -> Maybe[PointedList[A]] =
+    """deleteRight :: PointedList a -> Maybe (PointedList a) -- what's to the right is in focus"""
+    _without(xs, index(xs))
+
+
+def _without[A](xs: PointedList[A], at: int) -> Maybe[PointedList[A]]:
+    others = [*xs.reversedPrefix[::-1], *xs.suffix]
+    return Just(_pointing(others, at % len(others))) if others else nothing
+
+
+#: delete :: PointedList a -> Maybe (PointedList a)
+delete = deleteRight
+
+
+__all__ = [
+    "PointedList",
+    "focus",
+    "singleton",
+    "fromList",
+    "fromListEnd",
+    "replace",
+    "insert",
+    "insertLeft",
+    "insertRight",
+    "deleteOthers",
+    "length",
+    "positions",
+    "contextMap",
+    "withFocus",
+    "find",
+    "index",
+    "next",
+    "previous",
+    "delete",
+    "deleteLeft",
+    "deleteRight",
+    "moveN",
+]

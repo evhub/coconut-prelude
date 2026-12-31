@@ -1,0 +1,151 @@
+"""
+Data.Discrimination.Class: joining two tables on what their rows have in common,
+with either kind of discriminator.
+"""
+
+import typing as T
+
+from prelude.Data.Discrimination.Grouping import Group, runGroup
+from prelude.Data.Discrimination.Sorting import Sort
+
+
+case def disc:
+    """
+    class Decidable f => Discriminating f where
+        disc :: f a -> [(a, b)] -> [[b]]
+    -- the second elements for each different first one: sorted, for a Sort,
+    --  and in the order that they're found in, for a Group
+    """
+    type(by: Sort[T.Any] | Group[T.Any], xs: (T.Any; T.Any)$[]) -> T.List[T.List[T.Any]]
+    case(Sort(run), xs) = run(xs)
+    case(by `isinstance` Group, xs) = runGroup(by, xs)
+
+
+type _By = Sort[T.Any] | Group[T.Any]
+
+
+def joining[A, B, C](
+    by: _By,
+    func: (T.List[A], T.List[B]) -> C,
+    left: A -> T.Any,
+    right: B -> T.Any,
+    xs: A$[],
+    ys: B$[],
+) -> T.List[C] =
+    """
+    joining :: Discriminating f => f d -> ([a] -> [b] -> c) -> (a -> d) -> (b -> d) -> [a] -> [b] -> [c]
+    -- func(the left table's rows, the right one's) for each different key
+    """
+    [
+        func(
+            [x for is_left, x in rows if is_left],
+            [y for is_left, y in rows if not is_left],
+        )
+        for rows in disc(
+            by, [(left(x), (True, x)) for x in xs] + [(right(y), (False, y)) for y in ys]
+        )
+    ]
+
+
+def inner[A, B, C](
+    by: _By,
+    func: (A, B) -> C,
+    left: A -> T.Any,
+    right: B -> T.Any,
+    xs: A$[],
+    ys: B$[],
+) -> T.List[T.List[C]] =
+    """
+    inner :: Discriminating f => f d -> (a -> b -> c) -> (a -> d) -> (b -> d) -> [a] -> [b] -> [[c]]
+    -- each row on the left with each one on the right that has the same key
+    """
+    _present(joining(by, _pairs$(func), left, right, xs, ys))
+
+
+def outer[A, B, C](
+    by: _By,
+    func: (A, B) -> C,
+    only_left: A -> C,
+    only_right: B -> C,
+    left: A -> T.Any,
+    right: B -> T.Any,
+    xs: A$[],
+    ys: B$[],
+) -> T.List[T.List[C]] =
+    """
+    outer :: Discriminating f => f d -> (a -> b -> c) -> (a -> c) -> (b -> c) -> (a -> d) -> (b -> d) -> [a] -> [b] -> [[c]]
+    -- also rows that are only on the left, or only on the right
+    """
+    _present(joining(
+        by,
+        (some, others) => (
+            _pairs(func, some, others)
+            or [only_left(x) for x in some] + [only_right(y) for y in others]
+        ),
+        left,
+        right,
+        xs,
+        ys,
+    ))
+
+
+def leftOuter[A, B, C](
+    by: _By,
+    func: (A, B) -> C,
+    only_left: A -> C,
+    left: A -> T.Any,
+    right: B -> T.Any,
+    xs: A$[],
+    ys: B$[],
+) -> T.List[T.List[C]] =
+    """
+    leftOuter :: Discriminating f => f d -> (a -> b -> c) -> (a -> c) -> (a -> d) -> (b -> d) -> [a] -> [b] -> [[c]]
+    """
+    _present(joining(
+        by,
+        (some, others) => _pairs(func, some, others) or [only_left(x) for x in some],
+        left,
+        right,
+        xs,
+        ys,
+    ))
+
+
+def rightOuter[A, B, C](
+    by: _By,
+    func: (A, B) -> C,
+    only_right: B -> C,
+    left: A -> T.Any,
+    right: B -> T.Any,
+    xs: A$[],
+    ys: B$[],
+) -> T.List[T.List[C]] =
+    """
+    rightOuter :: Discriminating f => f d -> (a -> b -> c) -> (b -> c) -> (a -> d) -> (b -> d) -> [a] -> [b] -> [[c]]
+    """
+    _present(joining(
+        by,
+        (some, others) => _pairs(func, some, others) or [only_right(y) for y in others],
+        left,
+        right,
+        xs,
+        ys,
+    ))
+
+
+def _pairs[A, B, C](func: (A, B) -> C, xs: A[], ys: B[]) -> T.List[C] =
+    [func(x, y) for x in xs for y in ys]
+
+
+def _present[A](blocks: T.List[T.List[A]]) -> T.List[T.List[A]] =
+    [block for block in blocks if block]
+
+
+__all__ = [
+    "disc",
+    "joining",
+    "inner",
+    "outer",
+    "leftOuter",
+    "rightOuter",
+]

@@ -1,0 +1,90 @@
+"""
+Text.Fuzzy (the fuzzy package): finding texts that have a pattern's characters
+in them, in order, as an editor's search for files does.
+
+    simpleFilter("vm", ["vim", "emacs", "virtual machine"]) == ["vim", "virtual machine"]
+    match("fnt", "infinite") == Just(Fuzzy("infinite", "infinite", 3))
+
+Import it qualified, for the sake of its filter.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+
+
+data Fuzzy[A](original: A, rendered: str, score: int):
+    """data Fuzzy t s = Fuzzy { original :: t, rendered :: s, score :: Int }"""
+
+
+def match[A](
+    pattern: str,
+    x: A,
+    pre: str = "",
+    post: str = "",
+    extract: A -> str = ident,  # type: ignore
+    caseSensitive: bool = False,
+) -> Maybe[Fuzzy[A]]:
+    """
+    match :: TextualMonoid s => s -> t -> s -> s -> (t -> s) -> Bool -> Maybe (Fuzzy t s)
+    -- the text that extract finds in x, with pre and post around each character
+    --  that's in the pattern, and a score that's higher the more of them are
+    --  next to each other. (Haskell's never looks at caseSensitive.)
+    """
+    normal: str -> str = ident if caseSensitive else .lower()
+
+    def step(
+        state: (int; int; T.Tuple[str, ...]; int),
+        c: str,
+    ) -> (int; int; T.Tuple[str, ...]; int):
+        total, run, shown, at = state
+        if at == len(pattern) or normal(pattern[at]) != normal(c):
+            return (total, 0, (*shown, c), at)
+        longer = run * 2 + 1
+        return (total + longer, longer, (*shown, pre + c + post), at + 1)
+
+    start: (int; int; T.Tuple[str, ...]; int) = (0, 0, (), 0)
+    score, _, shown, found = reduce(step, extract(x), start)
+    return Just(Fuzzy(x, "".join(shown), score)) if found == len(pattern) else nothing
+
+
+def \filter[A](
+    pattern: str,
+    xs: A$[],
+    pre: str = "",
+    post: str = "",
+    extract: A -> str = ident,  # type: ignore
+    caseSensitive: bool = False,
+) -> T.List[Fuzzy[A]] =
+    """
+    filter :: TextualMonoid s => s -> [t] -> s -> s -> (t -> s) -> Bool -> [Fuzzy t s]
+    -- those that match, with the highest scores first
+    """
+    sorted(
+        [
+            found.x
+            for x in xs
+            for found in [match(pattern, x, pre, post, extract, caseSensitive)]
+            if found `isinstance` Just
+        ],
+        key=x => -x.score,
+    )
+
+
+def simpleFilter(pattern: str, xs: str$[]) -> T.List[str] =
+    """simpleFilter :: TextualMonoid s => s -> [s] -> [s]"""
+    [x.original for x in \filter(pattern, xs)]
+
+
+def test(pattern: str, text: str) -> bool =
+    """test :: TextualMonoid s => s -> s -> Bool -- whether they match"""
+    match(pattern, text) != nothing
+
+
+__all__ = [
+    "Fuzzy",
+    "match",
+    "filter",
+    "simpleFilter",
+    "test",
+]

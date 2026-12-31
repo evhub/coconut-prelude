@@ -1,0 +1,130 @@
+"""
+Text.Numeral.Roman (the roman-numerals package): numbers as Roman numerals.
+
+    toRoman(1984) == "MCMLXXXIV"
+    fromRoman("XLII") == Just(42)
+
+mkNumConfig makes other notations, whose symbols can be strs, bytes, or lists.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, error, nothing
+
+
+data NumeralConfig[S](ncZero: S, ncTable: T.Tuple[(S; T.Any), ...]):
+    """data NumeralConfig s n -- the symbol for zero, and the others with their values, largest first"""
+
+
+def mkNumConfig[S](zero: S, one: S, table: (S; T.Any)[]) -> NumeralConfig[S] =
+    """mkNumConfig :: (Ord n, Num n) => s -> s -> [(s, n)] -> NumeralConfig s n"""
+    NumeralConfig(zero, tuple(sorted([(one, 1), *table], key=.[1], reverse=True)))
+
+
+def convertTo[S](config: NumeralConfig[S], n: T.Any) -> S:
+    """
+    convertTo :: (Monoid s, Ord n, Num n) => NumeralConfig s n -> n -> s
+    -- the empty text if n is negative
+    """
+    nothing_yet: T.Any = config.ncZero[:0]  # type: ignore
+    if n == 0:
+        return config.ncZero
+    text, rest = reduce(
+        (def ((text, left), (symbol, value)) => (
+            text + symbol * int(left // value), left % value
+        )),
+        T.cast(T.Any, config.ncTable),
+        (nothing_yet, max(n, 0)),
+    )
+    return text if rest == 0 else error("Roman.convertTo: out of symbols")
+
+
+case def spStripPrefix:
+    """
+    class StripPrefix s where
+        spNull :: s -> Bool
+        spStripPrefix :: s -> s -> Maybe s
+    """
+    type(prefix: T.Any, xs: T.Any) -> Maybe[T.Any]
+    case(prefix, xs if xs[: len(prefix)] == prefix) = Just(xs[len(prefix) :])
+    case(_, _) = nothing
+
+
+def spNull(xs: T.Any) -> bool =
+    """spNull :: StripPrefix s => s -> Bool"""
+    not xs
+
+
+def convertFrom[S](config: NumeralConfig[S], text: S) -> Maybe[T.Any]:
+    """
+    convertFrom :: (Monoid s, StripPrefix s, Eq s, Ord n, Num n) => NumeralConfig s n -> s -> Maybe n
+    -- nothing unless it's just as convertTo would write it
+    """
+    if text == config.ncZero:
+        return Just(0)
+    n = _total(0, config.ncTable, text)
+    return Just(n) if n and convertTo(config, n) == text else nothing
+
+
+case def _total:
+    """The sum of the symbols that text is made of, or None if there's anything else."""
+    type(n: T.Any, table: T.Any, text: T.Any) -> T.Any
+    case(n, _, text if not text) = n
+    case(_, (), _) = None
+    case(n, ((symbol, value),) + rest, text) = (
+        _total(n, rest, text) if text[: len(symbol)] != symbol
+        else _total(n + value, ((symbol, value), *rest), text[len(symbol) :])
+    )
+
+
+#: modernRoman :: (IsString s, Ord n, Num n) => NumeralConfig s n
+#: -- with subtraction: 4 is IV
+modernRoman: NumeralConfig[str] = mkNumConfig("", "I", [
+    ("IV", 4),
+    ("V", 5),
+    ("IX", 9),
+    ("X", 10),
+    ("XL", 40),
+    ("L", 50),
+    ("XC", 90),
+    ("C", 100),
+    ("CD", 400),
+    ("D", 500),
+    ("CM", 900),
+    ("M", 1000),
+])
+
+#: simpleRoman :: (IsString s, Ord n, Num n) => NumeralConfig s n
+#: -- without it: 4 is IIII
+simpleRoman: NumeralConfig[str] = mkNumConfig("", "I", [
+    ("V", 5),
+    ("X", 10),
+    ("L", 50),
+    ("C", 100),
+    ("D", 500),
+    ("M", 1000),
+])
+
+
+def toRoman(n: int) -> str =
+    """toRoman :: (IsString s, Monoid s, Ord n, Num n) => n -> s"""
+    convertTo(modernRoman, n)
+
+
+def fromRoman(text: str) -> Maybe[int] =
+    """fromRoman :: (IsString s, Monoid s, StripPrefix s, Eq s, Ord n, Num n) => s -> Maybe n"""
+    convertFrom(modernRoman, text)
+
+
+__all__ = [
+    "NumeralConfig",
+    "mkNumConfig",
+    "convertTo",
+    "spNull",
+    "spStripPrefix",
+    "convertFrom",
+    "modernRoman",
+    "simpleRoman",
+    "toRoman",
+    "fromRoman",
+]
