@@ -520,7 +520,7 @@ make watch    # recompile on changes
 
 ## Changes in 0.54.2
 
-- Fixed: `__all__` was missing some names that modules re-export, so `import *` left them out: most of `RIO.Process`, `RIO.Prelude.Extra`, and `RIO.Prelude.Trace`; the positions in `Commonmark.Types`; `(***)` and `(&&&)` in `Data.Tuple.Extra`; `(!?)` in `Data.List.Extra`; `some`, `many`, and `optional` in `Text.Regex.Applicative`; and a few more.
+- Fixed: `__all__` was missing some names that modules re-export, so `import *` left them out: a third of `RIO.Process`, and some of `RIO.Prelude.Extra` and `RIO.Prelude.Trace`; the positions in `Commonmark.Types`; `(***)` and `(&&&)` in `Data.Tuple.Extra`; `(!?)` in `Data.List.Extra`; `some`, `many`, and `optional` in `Text.Regex.Applicative`; and a few more.
 - It's built with coconut-develop dev116.
 
 ## Changes in 0.54.1
