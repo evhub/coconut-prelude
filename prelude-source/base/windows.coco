@@ -5,6 +5,7 @@ what's written to a pipe any more; log files that can be renamed; and output
 that's in an old encoding when it isn't to a console.
 Windows' select only takes sockets, so pipes and consoles are looked at again
 and again there.
+What programs would find in /etc/resolv.conf elsewhere is there too.
 """
 
 import errno as _errno
@@ -12,6 +13,7 @@ import importlib as _importlib
 import os as _os
 import select as _select
 import stat as _stat
+import struct as _struct
 import sys as _sys
 import time as _time
 import typing as T
@@ -112,3 +114,31 @@ __all__ = [
     "open_appending",
     "write_report",
 ]
+
+
+def dns_servers() -> str[]:
+    """The addresses of the servers that Windows asks for the addresses of hosts."""
+    ctypes: T.Any = _importlib.import_module("ctypes")
+    get_params = ctypes.windll.iphlpapi.GetNetworkParams
+    size = ctypes.c_ulong(0)
+    # (first, it only says how much room it needs)
+    get_params(None, ctypes.byref(size))
+    info = ctypes.create_string_buffer(size.value)
+    failed = get_params(info, ctypes.byref(size))
+    if failed:
+        raise ctypes.WinError(failed)
+    return _addresses_in(info.raw, ctypes.addressof(info), _SERVERS)
+
+
+#: where a FIXED_INFO has its first IP_ADDR_STRING: after two names of 132 bytes, and a
+#: pointer
+_SERVERS = 264 + _struct.calcsize("P")
+
+
+def _addresses_in(raw: bytes, base: int, start: int) -> str[]:
+    """A list of IP_ADDR_STRINGs: each has a pointer to the next, and an address in 16 bytes."""
+    pointer = _struct.calcsize("P")
+    (following,) = _struct.unpack_from("P", raw, start)
+    address = raw[start + pointer : start + pointer + 16].split(b"\0")[0].decode("ascii")
+    others = _addresses_in(raw, base, following - base) if following else ()
+    return [address, *others] if address else others

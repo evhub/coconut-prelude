@@ -601,6 +601,11 @@ def _types_of_fields(
     return (None,) * len(cls._fields) if types is None else tuple(types.values())
 
 
+def _classes_in(typ: T.Any) -> T.List[T.Any] =
+    """The classes in a union, each once, without their arguments."""
+    list(dict.fromkeys(type_parts(tp)[0] for tp in type_parts(typ)[1]))
+
+
 case def _reads_as:
     """reads, for a type that might have a Read instance: its own __readsPrec__(d, s)."""
     type(typ: T.Any, s: str) -> (T.Any; str)[]
@@ -609,6 +614,13 @@ case def _reads_as:
         s,
         if typ is not None and unalias(typ) `defines` "__readsPrec__"
     ) = method(unalias(typ), "__readsPrec__")(0, s)
+    # (a value of a union of such types is any that one of them can read)
+    case(
+        typ,
+        s,
+        if type_parts(typ)[0] is T.Union
+        and all(cls `defines` "__readsPrec__" for cls in _classes_in(typ))
+    ) = [found for cls in _classes_in(typ) for found in _reads_as(cls, s)]
     case(_, s) = _reads_prec(0, s)
 
 

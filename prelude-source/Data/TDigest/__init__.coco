@@ -1,0 +1,23 @@
+"""
+Data.TDigest (the tdigest package): a lot of numbers in little space, to find
+out about their quantiles, which are the most precise near the ends.
+
+    latencies = tdigest(100, times)
+    quantile(0.99, latencies)  # Just(...)
+    cdf(0.5, latencies)  # which part of them took less than half a second
+
+Digests are a Monoid, so parts of the numbers can be digested on their own.
+Their first argument is how much to keep, which is part of their type in
+Haskell.
+
+It's a tree (Data.TDigest.Tree). Data.TDigest.Vector is another kind, with the
+same functions, that is faster to make from many numbers, and
+Data.TDigest.NonEmpty has digests of at least one, whose statistics aren't in a
+Maybe.
+"""
+
+import prelude.Data.TDigest.Tree as _Tree
+from prelude.Data.TDigest.Tree import *  # NOQA (re-exported)
+
+
+__all__ = [*_Tree.__all__]

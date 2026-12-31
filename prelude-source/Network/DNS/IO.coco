@@ -1,0 +1,170 @@
+"""
+Network.DNS.IO (the dns package): sending and receiving messages, for clients
+and servers.
+"""
+
+import time as _time
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.ioerror import eofErrorType, mkIOError
+from prelude.base.types import Either, Unit, either, nothing
+from prelude.Control.Exception import handle, throwIO
+from prelude.Data.IP import IPv4, IPv6
+from prelude.Network.DNS.Decode import decodeAt
+from prelude.Network.DNS.Encode import encode
+from prelude.Network.DNS.Types import (
+    A,
+    AAAA,
+    DNSError,
+    DNSMessage,
+    Identifier,
+    NetworkFailure,
+    QueryControls,
+    Question,
+    RD_A,
+    RD_AAAA,
+    RData,
+    ResourceRecord,
+    TYPE,
+    classIN,
+    makeQuery,
+    makeResponse,
+    maxUdpSize,
+)
+from prelude.Network.Socket.ByteString import recv, recvFrom
+from prelude.Network.Socket.ByteString import send as _send
+from prelude.Network.Socket.ByteString import sendAll, sendAllTo
+from prelude.Network.Socket.Types import SockAddr, Socket
+
+
+def _over_the_network[R](io: IO[R]) -> IO[R] =
+    """io, whose IOErrors are NetworkFailures."""
+    handle((def (err: OSError) => throwIO(NetworkFailure(err))), io)
+
+
+def _decoded(raw: bytes) -> IO[DNSMessage] =
+    """A message that has just arrived."""
+    IO(() => decodeAt(int(_time.time()), raw)).__bind__(_or_throw)
+
+
+def _or_throw(result: Either[DNSError, DNSMessage]) -> IO[DNSMessage] =
+    either(throwIO, IO.__pure__, result)
+
+
+def receive(sock: Socket) -> IO[DNSMessage] =
+    """
+    receive :: Socket -> IO DNSMessage
+    -- over UDP. Throws a DNSError if it isn't a message, as the others here do
+    """
+    _over_the_network(recv(sock, maxUdpSize)).__bind__(_decoded)
+
+
+@do
+async def receiveFrom(sock: Socket) -> IO[(DNSMessage; SockAddr)]:
+    """receiveFrom :: Socket -> IO (DNSMessage, SockAddr)"""
+    raw, client = await _over_the_network(recvFrom(sock, maxUdpSize))
+    return _decoded(raw).__fmap__(msg => (msg, client))
+
+
+@do
+async def receiveVC(sock: Socket) -> IO[DNSMessage]:
+    """
+    receiveVC :: Socket -> IO DNSMessage
+    -- over TCP (a "virtual circuit"), which has a message's length before it
+    """
+    size = await _over_the_network(_receive_all(sock, 2, b""))
+    raw = await _over_the_network(_receive_all(sock, int.from_bytes(size, "big"), b""))
+    return _decoded(raw)
+
+
+@do
+async def _receive_all(sock: Socket, size: int, before: bytes) -> IO[bytes]:
+    """That many bytes, some of which might be there already."""
+    if len(before) == size:
+        return IO.__pure__(before)
+    piece = await recv(sock, size - len(before))
+    return (
+        _receive_all(sock, size, before + piece)
+        if piece
+        else throwIO(
+            mkIOError(eofErrorType, "connection terminated", nothing, nothing)
+        )
+    )
+
+
+def send(sock: Socket, raw: bytes) -> IO[Unit] =
+    """
+    send :: Socket -> ByteString -> IO ()
+    -- over UDP, to what the socket is connected to
+    """
+    _send(sock, raw).__fmap__(_ => ())
+
+
+def sendTo(sock: Socket, raw: bytes, address: SockAddr) -> IO[Unit] =
+    """sendTo :: Socket -> ByteString -> SockAddr -> IO ()"""
+    sendAllTo(sock, raw, address)
+
+
+def sendVC(sock: Socket, raw: bytes) -> IO[Unit] =
+    """
+    sendVC :: Socket -> ByteString -> IO ()
+    -- over TCP
+    """
+    sendAll(sock, encodeVC(raw))
+
+
+def encodeVC(raw: bytes) -> bytes =
+    """
+    encodeVC :: ByteString -> ByteString
+    -- with its length before it
+    """
+    len(raw).to_bytes(2, "big") + raw
+
+
+def encodeQuestion(number: Identifier, q: Question, ctls: QueryControls) -> bytes =
+    """
+    encodeQuestion :: Identifier -> Question -> QueryControls -> ByteString
+    """
+    encode(makeQuery(number, q, ctls))
+
+
+def _response(
+    number: Identifier,
+    q: Question,
+    tp: TYPE,
+    answers: RData$[],
+) -> DNSMessage =
+    """A response with those answers, which can be kept for five minutes."""
+    makeResponse(
+        number, q, [ResourceRecord(q.qname, tp, classIN, 300, rd) for rd in answers]
+    )
+
+
+def responseA(number: Identifier, q: Question, ips: IPv4$[]) -> DNSMessage =
+    """
+    responseA :: Identifier -> Question -> [IPv4] -> DNSMessage
+    """
+    _response(number, q, A, map(RD_A, ips))
+
+
+def responseAAAA(number: Identifier, q: Question, ips: IPv6$[]) -> DNSMessage =
+    """
+    responseAAAA :: Identifier -> Question -> [IPv6] -> DNSMessage
+    """
+    _response(number, q, AAAA, map(RD_AAAA, ips))
+
+
+__all__ = [
+    "receive",
+    "receiveFrom",
+    "receiveVC",
+    "send",
+    "sendTo",
+    "sendVC",
+    "sendAll",
+    "encodeVC",
+    "encodeQuestion",
+    "responseA",
+    "responseAAAA",
+]

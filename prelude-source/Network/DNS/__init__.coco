@@ -1,0 +1,49 @@
+"""
+Network.DNS (the dns package): a client of the Domain Name System, and what a
+server needs to read questions and write answers.
+
+    @do
+    async def mail_servers(dom: Domain) -> IO[Either[DNSError, T.List[(Domain; int)]]]:
+        seed = await makeResolvSeed(defaultResolvConf)
+        return withResolver(seed, lookupMX$(?, dom))
+
+A resolver asks the servers of /etc/resolv.conf (or Windows' own), unless its
+ResolvConf says otherwise. It can have a cache:
+
+    defaultResolvConf._replace(resolvCache=Just(defaultCacheConf))
+
+The modules are Lookup, for the usual types of records; LookupRaw, for any of
+them, and whole messages; Resolver, with what a resolver can be told; Types;
+Utils, for domains; and Decode, Encode, and IO, for messages. This module has
+all of them but the last three, as well as encode, decode, and the like.
+
+Names in answers are as the server wrote them, in upper or lower case, so
+compare them with normalize.
+"""
+
+import prelude.Network.DNS.Lookup as _Lookup
+import prelude.Network.DNS.LookupRaw as _LookupRaw
+import prelude.Network.DNS.Resolver as _Resolver
+import prelude.Network.DNS.Types as _Types
+import prelude.Network.DNS.Utils as _Utils
+from prelude.Network.DNS.Decode import decode, decodeAt, decodeMany, decodeManyAt
+from prelude.Network.DNS.Encode import encode
+from prelude.Network.DNS.Lookup import *  # NOQA (re-exported)
+from prelude.Network.DNS.LookupRaw import *  # NOQA (re-exported)
+from prelude.Network.DNS.Resolver import *  # NOQA (re-exported)
+from prelude.Network.DNS.Types import *  # NOQA (re-exported)
+from prelude.Network.DNS.Utils import *  # NOQA (re-exported)
+
+
+__all__ = [
+    *_Lookup.__all__,
+    *_LookupRaw.__all__,
+    *_Resolver.__all__,
+    *_Types.__all__,
+    *_Utils.__all__,
+    "decode",
+    "decodeAt",
+    "decodeMany",
+    "decodeManyAt",
+    "encode",
+]

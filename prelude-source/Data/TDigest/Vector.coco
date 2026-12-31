@@ -1,0 +1,228 @@
+"""
+Data.TDigest.Vector (the tdigest package): digests that are a list of
+centroids, in order, which new numbers are merged into, many at a time.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.types import Either, Left, Maybe, Right
+from prelude.Data.TDigest.Internal import Centroid, Mean, Weight, _combined
+from prelude.Data.TDigest.Postprocess import (
+    HistBin,
+    cdf,
+    histogram,
+    histogramFromCentroids,
+    icdf,
+    mean,
+    median,
+    quantile,
+    stddev,
+    variance,
+)
+
+
+#: how many centroids to have for each unit of compression
+sizeCoefficient = 32
+
+
+data TDigest(
+    compression: int,
+    centroids: Centroid[] = (),
+    buffer: T.Any = (),
+    buffered: int = 0,
+    fromTheLeft: bool = True,
+):
+    """
+    data TDigest (compression :: Nat)
+    -- a digest of numbers, some of which aren't among its centroids yet: they're in the
+    --  buffer, which is a linked list. It's merged from either end in turn, since that
+    --  has an effect on what is put together
+    """
+    def __mempty__(self) -> TDigest = TDigest(self.compression)
+
+    def __mappend__(self, other: TDigest) -> TDigest = TDigest(
+        self.compression,
+        _merged(
+            self.compression * sizeCoefficient,
+            True,
+            [*self.centroids, *other.centroids, *_waiting(self), *_waiting(other)],
+        ),
+        fromTheLeft=self.fromTheLeft != other.fromTheLeft,
+    )
+
+    def __histogram__(self) -> Maybe[HistBin[]] =
+        histogram(histogramFromCentroids(getCentroids(self)))
+
+    def __totalWeight__(self) -> Weight = totalWeight(self)
+
+
+def _waiting(td: TDigest) -> T.List[Centroid] =
+    """The numbers in the buffer, the last one first."""
+    (
+        unfold(cell => cell or None, td.buffer)
+        |> map$(x => (x, 1.0))
+        |> list
+    )
+
+
+def _merged(comp: float, from_the_left: bool, centroids: Centroid[]) -> Centroid[]:
+    """All of them, in order, where those that are close together are one."""
+    if not centroids:
+        return ()
+    first, *others = sorted(centroids, key=.[0], reverse=not from_the_left)
+    total = _math.fsum(w for _, w in centroids)
+
+    def limit(q: float) -> float =
+        """Where a centroid that starts at q has to end."""
+        k = _index(comp, q) + 1
+        1.0 if k > comp else 0.5 * (_math.sin((k / comp - 0.5) * _math.pi) + 1)
+
+    def step(state: T.Any, centroid: Centroid) -> T.Any =
+        """What's done, if that's the end of it, and the one that's being put together."""
+        _, start, end, sofar = state
+        after = start + sofar[1] / total
+        if after + centroid[1] / total <= end then (
+            (None, start, end, _combined(sofar, centroid))
+        ) else (sofar, after, limit(after), centroid)
+
+    states = scan(step, others, (None, 0.0, limit(0.0), first)) |> list
+    done = [
+        *(sofar for sofar, _, _, _ in states if sofar is not None),
+        states[-1][3],
+    ]
+    return tuple(done if from_the_left else reversed(done))
+
+
+def _index(comp: float, q: float) -> float =
+    """
+    Which centroid a quantile is in, if there are comp of them, that are smaller near the
+    ends.
+    """
+    comp * (_math.asin(2 * min(max(q, 0.0), 1.0) - 1) / _math.pi + 0.5)
+
+
+def emptyTDigest(compression: int) -> TDigest =
+    """emptyTDigest :: TDigest comp"""
+    TDigest(compression)
+
+
+def tdigest(compression: int, xs: float$[]) -> TDigest =
+    """
+    tdigest :: (Foldable f, KnownNat comp) => f Double -> TDigest comp
+    """
+    reduce((td, x) => insert(x, td), toList(xs), TDigest(compression))
+
+
+def singleton(compression: int, x: float) -> TDigest =
+    """singleton :: Double -> TDigest comp"""
+    TDigest(compression, ((float(x), 1.0),))
+
+
+def insert(x: float, td: TDigest) -> TDigest =
+    """insert :: KnownNat comp => Double -> TDigest comp -> TDigest comp"""
+    compress(insert_(x, td))
+
+
+def insert_(x: float, td: TDigest) -> TDigest =
+    """
+    insert' :: KnownNat comp => Double -> TDigest comp -> TDigest comp
+    -- which only puts it into the buffer
+    """
+    td._replace(buffer=(float(x), td.buffer), buffered=td.buffered + 1)
+
+
+def compress(td: TDigest) -> TDigest =
+    """
+    compress :: KnownNat comp => TDigest comp -> TDigest comp
+    -- if there's a lot in the buffer
+    """
+    forceCompress(td) if td.buffered > 2 * td.compression * sizeCoefficient else td
+
+
+def forceCompress(td: TDigest) -> TDigest =
+    """forceCompress :: KnownNat comp => TDigest comp -> TDigest comp"""
+    TDigest(
+        td.compression,
+        _merged(
+            td.compression * sizeCoefficient,
+            td.fromTheLeft,
+            [*td.centroids, *_waiting(td)],
+        ),
+        fromTheLeft=not td.fromTheLeft,
+    )
+
+
+def getCentroids(td: TDigest) -> Centroid[] =
+    """
+    getCentroids :: TDigest comp -> [Centroid]
+    -- in order, with those that were in the buffer
+    """
+    (forceCompress(td) if td.buffered else td).centroids
+
+
+def totalWeight(td: TDigest) -> Weight =
+    """totalWeight :: TDigest comp -> Weight"""
+    _math.fsum(w for _, w in td.centroids) + td.buffered
+
+
+def size(td: TDigest) -> int =
+    """
+    size :: TDigest comp -> Int
+    -- how many centroids there are, and numbers in the buffer
+    """
+    len(td.centroids) + td.buffered
+
+
+def minimumValue(td: TDigest) -> Mean =
+    """minimumValue :: KnownNat comp => TDigest comp -> Mean"""
+    next((x for x, _ in getCentroids(td)), _math.inf)
+
+
+def maximumValue(td: TDigest) -> Mean =
+    """maximumValue :: KnownNat comp => TDigest comp -> Mean"""
+    next((x for x, _ in reversed(getCentroids(td))), -_math.inf)
+
+
+def valid(td: TDigest) -> bool =
+    """valid :: TDigest comp -> Bool"""
+    validate(td) `isinstance` Right
+
+
+def validate(td: TDigest) -> Either[str, TDigest]:
+    """validate :: TDigest comp -> Either String (TDigest comp)"""
+    return (
+        Left(f"Buffer length doesn't match: {(td.buffered, len(_waiting(td)))}")
+        if td.buffered != len(_waiting(td))
+        else Left("Data buffer isn't ordered")
+        if any(a[0] > b[0] for a, b in windowsof(2, td.centroids))
+        else Right(td)
+    )
+
+
+__all__ = [
+    "TDigest",
+    "emptyTDigest",
+    "sizeCoefficient",
+    "tdigest",
+    "singleton",
+    "insert",
+    "insert_",
+    "compress",
+    "forceCompress",
+    "getCentroids",
+    "totalWeight",
+    "minimumValue",
+    "maximumValue",
+    "median",
+    "quantile",
+    "mean",
+    "variance",
+    "stddev",
+    "cdf",
+    "icdf",
+    "size",
+    "valid",
+    "validate",
+]

@@ -1,0 +1,176 @@
+"""
+Network.DNS.LookupRaw (the dns package): looking up any type of record, and
+whole messages.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Right, Unit
+from prelude.Network.DNS.IO import receive
+from prelude.Network.DNS.Resolver import (
+    Cache,
+    CacheConf,
+    Entry,
+    Key,
+    Resolver,
+    insertCache,
+    lookupCache,
+)
+from prelude.Network.DNS.Transport import resolve
+from prelude.Network.DNS.Types import *  # NOQA (many of them)
+from prelude.Network.Socket.Types import Socket
+
+
+@do
+async def lookup(resolver: Resolver, dom: Domain, tp: TYPE) -> IO[Entry]:
+    """
+    lookup :: Resolver -> Domain -> TYPE -> IO (Either DNSError [RData])
+    -- the answers of that type, which might be none. They're kept, as a name that
+    --  isn't there is, if the resolver has a cache
+    """
+    match (resolver.resolvseed.resolvconf.resolvCache, resolver.cache):
+        case (Just(conf), Just(cache)):
+            found = await lookupCache((dom, tp), cache)
+            return (
+                IO.__pure__(found.x[1])
+                if found `isinstance` Just
+                else _look_up(resolver, conf, cache, (dom, tp))
+            )
+        case _:
+            return lookupRaw(resolver, dom, tp).__fmap__(
+                .__bind__(_records_in$(?, .answer, tp))
+            )
+
+
+def lookupAuth(resolver: Resolver, dom: Domain, tp: TYPE) -> IO[Entry] =
+    """
+    lookupAuth :: Resolver -> Domain -> TYPE -> IO (Either DNSError [RData])
+    -- the records of that type about who would know. These are never kept
+    """
+    lookupRaw(resolver, dom, tp).__fmap__(.__bind__(_records_in$(?, .authority, tp)))
+
+
+def _records_in(
+    msg: DNSMessage,
+    section: DNSMessage -> ResourceRecord[],
+    tp: TYPE,
+) -> Entry =
+    fromDNSMessage(msg, section ..> _of_type$(tp) ..> map$(.rdata) ..> list)
+
+
+def _of_type(tp: TYPE, records: ResourceRecord[]) -> T.List[ResourceRecord] = [
+    rr for rr in records if rr.rrtype == tp
+]
+
+
+@do
+async def _look_up(
+    resolver: Resolver,
+    conf: CacheConf,
+    cache: Cache,
+    key: Key,
+) -> IO[Entry]:
+    """What isn't in the cache, which then goes there."""
+    res = await lookupRaw(resolver, *key)
+    if res `isinstance` Left:
+        return IO.__pure__(Left(res.x))
+    msg: DNSMessage = res.x
+    entry = _records_in(msg, .answer, key[1])
+    await _keep(conf, cache, key, entry, _time_to_live(msg, key[1], entry))
+    return IO.__pure__(entry)
+
+
+case def _time_to_live:
+    """How long something can be kept. That there's nothing is good for as long as the zone says."""
+    type(msg: DNSMessage, tp: TYPE, entry: Entry) -> TTL
+    case(msg, tp, Right(rds) if rds) = min(rr.rrttl for rr in _of_type(tp, msg.answer))
+    case(msg, _, Right(_) or Left(NameError_())) = next(
+        (rr.rrttl for rr in _of_type(SOA, msg.authority)), 0
+    )
+    case(_, _, _) = 0
+
+
+def _keep(
+    conf: CacheConf,
+    cache: Cache,
+    key: Key,
+    entry: Entry,
+    ttl: TTL,
+) -> IO[Unit] = (
+    insertCache(key, min(conf.maximumTTL, ttl), entry, cache)
+    if ttl
+    else IO.__pure__(())
+)
+
+
+def lookupRaw(
+    resolver: Resolver,
+    dom: Domain,
+    tp: TYPE,
+) -> IO[Either[DNSError, DNSMessage]] =
+    """
+    lookupRaw :: Resolver -> Domain -> TYPE -> IO (Either DNSError DNSMessage)
+    -- the whole response, even if it says that something went wrong
+    """
+    lookupRawCtl(resolver, dom, tp, QueryControls())
+
+
+def lookupRawCtl(
+    resolver: Resolver,
+    dom: Domain,
+    tp: TYPE,
+    ctls: QueryControls,
+) -> IO[Either[DNSError, DNSMessage]] =
+    """
+    lookupRawCtl :: Resolver -> Domain -> TYPE -> QueryControls -> IO (Either DNSError DNSMessage)
+    -- with changes to the question, which come before the resolver's
+    """
+    lookupRawCtlRecv(resolver, dom, tp, ctls, receive)
+
+
+def lookupRawCtlRecv(
+    resolver: Resolver,
+    dom: Domain,
+    tp: TYPE,
+    ctls: QueryControls,
+    get: Socket -> IO[DNSMessage],
+) -> IO[Either[DNSError, DNSMessage]] =
+    """
+    lookupRawCtlRecv :: Resolver -> Domain -> TYPE -> QueryControls -> (Socket -> IO DNSMessage) -> IO (Either DNSError DNSMessage)
+    -- with something else than receive to get a message from a socket
+    """
+    resolve(resolver, dom, tp, ctls, get)
+
+
+_errors: T.Dict[int, () -> DNSError] = {
+    FormatErr.fromRCODE: FormatError,
+    ServFail.fromRCODE: ServerFailure,
+    NameErr.fromRCODE: NameError_,
+    NotImpl.fromRCODE: NotImplemented_,
+    Refused.fromRCODE: OperationRefused,
+    BadVers.fromRCODE: BadOptRecord,
+    BadRCODE.fromRCODE: () => DecodeError("Malformed EDNS message"),
+}
+
+
+def fromDNSMessage[R](msg: DNSMessage, func: DNSMessage -> R) -> Either[DNSError, R] =
+    """
+    fromDNSMessage :: DNSMessage -> (DNSMessage -> a) -> Either DNSError a
+    -- func(msg), or what the message says went wrong
+    """
+    Right(func(msg)) if rcode == NoErr else Left(
+        _errors.get(rcode.fromRCODE, UnknownDNSError)()
+    ) where:
+        rcode = msg.header.flags.rcode
+
+
+__all__ = [
+    "lookup",
+    "lookupAuth",
+    "lookupRaw",
+    "lookupRawCtl",
+    "lookupRawCtlRecv",
+    "fromDNSMessage",
+]

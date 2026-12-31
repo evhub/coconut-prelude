@@ -137,7 +137,7 @@ def _set_mask(me: int, state: MaskingState, unwinding: bool = False) -> None:
     Sets this thread's masking state. Afterwards, no exception from before
     is still on its way: it's raised from here, as is the first exception
     waiting for the thread if this unmasks it (unless another one is unwinding,
-    whose handler comes first: see _after_handler).
+    whose handler comes first, and then masks, so that it's raised after that).
     """
     _mask_states[me] = state  # NOQA (per-thread masking state)
     _wait_for_throws((tid, _) => tid == me)
@@ -145,13 +145,6 @@ def _set_mask(me: int, state: MaskingState, unwinding: bool = False) -> None:
     if me in _arriving:
         _recover(me)
     if state `isinstance` Unmasked and not unwinding:
-        _raise_pending(me)
-
-
-def _after_handler() -> None:
-    """Raises what has been waiting for an unmasked thread while it handled something else."""
-    me = _threading.get_ident()
-    if me in _pending and _mask_states.get(me, Unmasked()) `isinstance` Unmasked:
         _raise_pending(me)
 
 

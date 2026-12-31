@@ -1,0 +1,249 @@
+"""
+Data.IP.RouteTable (the iproute package): maps from ranges of addresses, in
+which looking up a range (or an address, as a range of one) finds the longest
+that has all of it, as routing does.
+
+    from prelude.Data.IP import IPv4, IPv6, AddrRange
+    from prelude.Data.IP.RouteTable import fromList, lookup
+
+    \\range = read$(?, AddrRange[IPv4])
+    table = fromList([(range("10.0.0.0/8"), "office"), (range("10.1.0.0/16"), "lab")])
+    lookup(range("10.1.2.3"), table) == Just("lab")
+    lookup(range("10.2.2.3"), table) == Just("office")
+    lookup(range("127.0.0.1"), table) == nothing
+
+A table is a tree by the bits of its keys, so what this takes depends only on
+how long an address is. The keys of a table are all of one kind: IPv4 or IPv6.
+
+Import this qualified: its names are those that maps have.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Foldable, Functor, Traversable, deriving
+from prelude.base.types import Just, Maybe, Nothing, error, maybe, nothing
+from prelude.Data.IP import (
+    AddrRange,
+    IP,
+    addrBits,
+    makeAddrRange,
+    operator >.>,
+)
+
+
+@deriving(Functor, Foldable, Traversable)
+union IPRTable[K <: IP, A]:
+    """
+    data IPRTable k a
+    -- with Haskell's constructors: a node's subtrees are those of the keys whose next
+    --  bit is a zero, and those whose next bit is a one
+    """
+    data Nil()
+
+    data Node(
+        key: AddrRange[K],
+        val: Maybe[A],
+        zeros: IPRTable[K, A],
+        ones: IPRTable[K, A],
+    )
+
+    with:
+        def __mappend__[B](self, other: IPRTable[K, B]) -> IPRTable[K, A | B] =
+            foldlWithKey((table, k, v) => insert(k, v, table), self, other)
+
+        def __mempty__(self) -> IPRTable[K, A] = empty
+
+
+#: empty :: Routable k => IPRTable k a
+empty: IPRTable[T.Any, T.Any] = Nil()
+
+
+def _is_left(k: AddrRange[T.Any], parent: AddrRange[T.Any]) -> bool =
+    """Whether the first bit that comes after the parent's range is a zero."""
+    k.addr.word >> addrBits(k.addr) - 1 - parent.mlen & 1 == 0
+
+
+case def insert[K <: IP, A, B]:
+    """
+    insert :: Routable k => AddrRange k -> a -> IPRTable k a -> IPRTable k a
+    -- replaces what the range had, if it was there; an error if its length isn't
+    --  one that a mask can have
+    """
+    type(k: AddrRange[K], val: B, table: IPRTable[K, A]) -> IPRTable[K, A | B]
+    case(k, _, _ if not 0 <= k.mlen <= addrBits(k.addr)) = error(
+        f"Data.IP.RouteTable.insert: mask length out of range: {k.mlen}"
+    )
+    case(k, val, table) = _insert(makeAddrRange(k.addr, k.mlen), val, table)
+
+
+case def _insert:
+    """insert, for a range without any bits after its mask."""
+    type(
+        k: AddrRange[T.Any],
+        val: T.Any,
+        table: IPRTable[T.Any, T.Any],
+    ) -> IPRTable[T.Any, T.Any]
+    case(k, val, Nil()) = Node(k, Just(val), empty, empty)
+    case(k, val, Node(key, _, zeros, ones) if k == key) = Node(k, Just(val), zeros, ones)
+    case(k, val, Node(key, old, zeros, ones) if key >.> k) = (
+        Node(key, old, _insert(k, val, zeros), ones)
+        if k `_is_left` key
+        else Node(key, old, zeros, _insert(k, val, ones))
+    )
+    case(k, val, Node(key, _, _, _) as table if k >.> key) = (
+        Node(k, Just(val), table, empty)
+        if key `_is_left` k
+        else Node(k, Just(val), empty, table)
+    )
+    case(k, val, Node(key, _, _, _) as table) =
+        both = _common(k, key)
+        new = Node(k, Just(val), empty, empty)
+        (
+            Node(both, nothing, new, table)
+            if k `_is_left` both
+            else Node(both, nothing, table, new)
+        )
+
+
+def _common[K](x: AddrRange[K], y: AddrRange[K]) -> AddrRange[K] =
+    """The longest range that has both."""
+    makeAddrRange(
+        first, addrBits(first) - (first.word ^ second.word).bit_length()
+    ) where:
+        first: T.Any = x.addr
+        second: T.Any = y.addr
+
+
+case def delete[K <: IP, A]:
+    """
+    delete :: Routable k => AddrRange k -> IPRTable k a -> IPRTable k a
+    -- only that range, not those in it
+    """
+    type(k: AddrRange[K], table: IPRTable[K, A]) -> IPRTable[K, A]
+    case(k, Node(key, _, zeros, ones) if k == key) = _node(key, nothing, zeros, ones)
+    case(k, Node(key, val, zeros, ones) if key >.> k) = (
+        _node(key, val, delete(k, zeros), ones)
+        if k `_is_left` key
+        else _node(key, val, zeros, delete(k, ones))
+    )
+    case(_, table) = table
+
+
+case def _node:
+    """A node, if one is needed."""
+    type(
+        key: AddrRange[T.Any],
+        val: Maybe[T.Any],
+        zeros: IPRTable[T.Any, T.Any],
+        ones: IPRTable[T.Any, T.Any],
+    ) -> IPRTable[T.Any, T.Any]
+    case(_, Nothing(), Nil(), ones) = ones
+    case(_, Nothing(), zeros, Nil()) = zeros
+    case(key, val, zeros, ones) = Node(key, val, zeros, ones)
+
+
+def lookup[K <: IP, A](k: AddrRange[K], table: IPRTable[K, A]) -> Maybe[A] =
+    """
+    lookup :: Routable k => AddrRange k -> IPRTable k a -> Maybe a
+    -- for the longest range that has all of that one
+    """
+    lookupKeyValue(k, table).__fmap__(.[1])
+
+
+def lookupKeyValue[K <: IP, A](
+    k: AddrRange[K],
+    table: IPRTable[K, A],
+) -> Maybe[(AddrRange[K]; A)] =
+    """lookupKeyValue :: Routable k => AddrRange k -> IPRTable k a -> Maybe (AddrRange k, a)"""
+    Just(found[0]) if (found := lookupAll(k, table)) else nothing
+
+
+def lookupAll[K <: IP, A](
+    k: AddrRange[K],
+    table: IPRTable[K, A],
+) -> T.List[(AddrRange[K]; A)] =
+    """
+    lookupAll :: Routable k => AddrRange k -> IPRTable k a -> [(AddrRange k, a)]
+    -- for each range that has all of that one, from the longest
+    """
+    _covering(k, table, [])
+
+
+case def _covering:
+    """lookupAll, after what's been found so far."""
+    type(
+        k: AddrRange[T.Any],
+        table: IPRTable[T.Any, T.Any],
+        found: T.List[(AddrRange[T.Any]; T.Any)],
+    ) -> T.List[(AddrRange[T.Any]; T.Any)]
+    case(k, Node(key, val, zeros, ones), found if key >.> k) =
+        all_found = [(key, x) for x in val] + found
+        (
+            all_found
+            if key == k
+            else _covering(k, zeros if k `_is_left` key else ones, all_found)
+        )
+    case(_, _, found) = found
+
+
+case def findMatch[K <: IP, A]:
+    """
+    findMatch :: (Alternative m, Routable k) => AddrRange k -> IPRTable k a -> m (AddrRange k, a)
+    -- the ranges that are in that one: all of them, as a list
+    """
+    type(k: AddrRange[K], table: IPRTable[K, A]) -> T.List[(AddrRange[K]; A)]
+    case(k, Node(key, val, zeros, ones) if k >.> key or key >.> k) = (
+        ([(key, x) for x in val] if k >.> key else [])
+        + findMatch(k, zeros)
+        + findMatch(k, ones)
+    )
+    case(_, _) = []
+
+
+def fromList[K <: IP, A](items: (AddrRange[K]; A)$[]) -> IPRTable[K, A] =
+    """fromList :: Routable k => [(AddrRange k, a)] -> IPRTable k a"""
+    reduce((table, item) => insert(item[0], item[1], table), items, empty)
+
+
+def toList[K <: IP, A](table: IPRTable[K, A]) -> T.List[(AddrRange[K]; A)] =
+    """
+    toList :: IPRTable k a -> [(AddrRange k, a)]
+    -- sorted
+    """
+    foldrWithKey((k, x, rest) => [(k, x)] :: rest, T.cast(T.Any, []), table) |> list
+
+
+case def foldlWithKey[K <: IP, A, B]:
+    """foldlWithKey :: (b -> AddrRange k -> a -> b) -> b -> IPRTable k a -> b"""
+    type(func: (B, AddrRange[K], A) -> B, init: B, table: IPRTable[K, A]) -> B
+    case(_, init, Nil()) = init
+    case(func, init, Node(key, val, zeros, ones)) =
+        here = maybe(init, func$(init, key), val)
+        foldlWithKey(func, foldlWithKey(func, here, zeros), ones)
+
+
+case def foldrWithKey[K <: IP, A, B]:
+    """foldrWithKey :: (AddrRange k -> a -> b -> b) -> b -> IPRTable k a -> b"""
+    type(func: (AddrRange[K], A, B) -> B, init: B, table: IPRTable[K, A]) -> B
+    case(_, init, Nil()) = init
+    case(func, init, Node(key, val, zeros, ones)) =
+        below = foldrWithKey(func, foldrWithKey(func, init, ones), zeros)
+        maybe(below, func$(key, ?, below), val)
+
+
+__all__ = [
+    "IPRTable",
+    "Nil",
+    "Node",
+    "empty",
+    "insert",
+    "delete",
+    "lookup",
+    "lookupKeyValue",
+    "lookupAll",
+    "findMatch",
+    "fromList",
+    "toList",
+    "foldlWithKey",
+    "foldrWithKey",
+]

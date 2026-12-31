@@ -1,0 +1,513 @@
+"""
+Network.DNS.Decode (the dns package): messages from bytes.
+
+A record's time (that of a signature) has only 32 bits, so a time has to be
+known that it isn't far from: decodeAt takes that, and decode goes by a time
+that works until 2136.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, liftA2
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM
+from prelude.base.types import Either, Just, Left, Right
+from prelude.Control.Monad import replicateM
+from prelude.Data.Binary.Get import (
+    Get,
+    bytesRead,
+    getByteString,
+    getWord8,
+    getWord16be,
+    getRemainingLazyByteString,
+    getWord32be,
+    isEmpty,
+    isolate,
+    runGetOrFail,
+    skip,
+)
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IP import IPv4, IPv6, makeAddrRange
+from prelude.Network.DNS.Types import *  # NOQA (nearly all of them)
+from prelude.Network.DNS.Utils import _unparse_label
+
+
+#: the time that decode goes by: 2^32 - 868306448 seconds, halfway to when it wouldn't work
+_MIDDLE = 3426660848
+
+
+data _Message(raw: bytes, now: int, start: int = 0):
+    """All of a message, for the names that are elsewhere in it, and the time."""
+
+
+def _failed(message: str) -> Get[T.Any] = Get.__fail__(message)
+
+
+# Domains:
+
+
+#: how long a name can be, and how many times it can be continued elsewhere
+_MAX_LENGTH = 255
+_MAX_HOPS = 127
+
+
+case def _name_at:
+    """
+    The name at a position, or why there's none, the length that it would have if it
+    were all in one place, and the position after it. A pointer can only be to
+    something before the name that it's in.
+    """
+    type(raw: bytes, pos: int, sep: str, limit: int, hops: int) -> (str; int; int)
+    case(raw, pos, _, _, _ if pos >= len(raw)) = _bad_name(
+        "malformed or truncated input"
+    )
+    case(raw, pos, _, _, _ if raw[pos] == 0) = (".", 1, pos + 1)
+    case(raw, pos, sep, limit, hops if raw[pos] >= 0xc0) =
+        target = int.from_bytes(raw[pos : pos + 2], "big") & 0x3fff
+        problem = (
+            "malformed or truncated input"
+            if pos + 2 > len(raw)
+            else "invalid name compression pointer"
+            if target >= limit
+            else "too many name compression pointers"
+            if hops >= _MAX_HOPS
+            else None
+        )
+        name, size, _ = (
+            _name_at(raw, target, sep, target, hops + 1)
+            if problem is None
+            else _bad_name(problem)
+        )
+        (name, size, pos + 2)
+    # (labels of another kind, that nobody uses)
+    case(raw, pos, _, _, _ if raw[pos] >= 0x40) = ("", 1, pos + 1)
+    case(raw, pos, sep, limit, hops) =
+        start = pos + 1
+        end = start + raw[pos]
+        label = (
+            _unparse_label(sep, raw[start:end])
+            if end <= len(raw)
+            else _bad_name("malformed or truncated input")
+        )
+        rest, size, after = _name_at(raw, end, ".", limit, hops)
+        full_size = end - pos + size
+        (
+            (label + "." if rest == "." else label + sep + rest, full_size, after)
+            if full_size <= _MAX_LENGTH
+            else _bad_name("domain name too long")
+        )
+
+
+def _bad_name(message: str) -> T.Never:
+    raise DecodeError(message)
+
+
+@do
+async def _get_name(msg: _Message, sep: str) -> Get[Domain]:
+    pos = msg.start + await bytesRead
+    found = safe_call(_name_at, msg.raw, pos, sep, pos, 0)
+    if found.error is not None:
+        return _failed(found.error.args[0])
+    name, _, end = T.cast(type (str; int; int), found.result)
+    return skip(end - pos).__fmap__(_ => name)
+
+
+def _domain(msg: _Message) -> Get[Domain] = _get_name(msg, ".")
+
+
+def _mailbox(msg: _Message) -> Get[Mailbox] = _get_name(msg, "@")
+
+
+# Messages:
+
+
+@do
+async def _response(msg: _Message) -> Get[DNSMessage]:
+    hd = await _header
+    qdCount, anCount, nsCount, arCount = await replicateM(4, getWord16be)
+    questions = await _exactly(qdCount, _question(msg))
+    answers = await _exactly(anCount, _record(msg))
+    authorities = await _exactly(nsCount, _record(msg))
+    additional = await _exactly(arCount, _record(msg))
+    options = [rr for rr in additional if rr.rrtype == OPT]
+    eh, rcode = _edns(hd.flags.rcode, options)
+    return Get.__pure__(
+        DNSMessage(
+            hd._replace(flags=hd.flags._replace(rcode=rcode)),
+            eh,
+            questions,
+            answers,
+            authorities,
+            [rr for rr in additional if rr.rrtype != OPT]
+            if eh `isinstance` EDNSheader
+            else additional,
+        )
+    )
+
+
+case def _edns:
+    """EDNS's settings from the records that could have them, and the whole result."""
+    type(rcode: RCODE, options: ResourceRecord[]) -> (AnyEDNSheader; RCODE)
+    case(rcode, []) = (NoEDNS(), rcode)
+    case(rcode, [ResourceRecord(".", _, size, ttl, RD_OPT(options))]) = (
+        EDNSheader(EDNS(ttl >> 16 & 0xff, size, bool(ttl >> 15 & 1), options)),
+        RCODE(ttl >> 24 << 4 | rcode.fromRCODE),
+    )
+    case(_, _) = (InvalidEDNS(), BadRCODE)
+
+
+@do
+async def _get_flags() -> Get[DNSFlags]:
+    word = await getWord16be
+    match toOPCODE(word >> 11 & 0xf):
+        case Just(op):
+            return Get.__pure__(
+                DNSFlags(
+                    QR_Response() if bit(15) else QR_Query(),
+                    op,
+                    bit(10),
+                    bit(9),
+                    bit(8),
+                    bit(7),
+                    RCODE(word & 0xf),
+                    bit(5),
+                    bit(4),
+                )
+            ) where:
+                bit = n => bool(word >> n & 1)
+        case _:
+            return _failed(f"Unsupported header opcode: {word >> 11 & 0xf}")
+
+
+_flags: Get[DNSFlags] = _get_flags()
+
+_header: Get[DNSHeader] = liftA2(DNSHeader, getWord16be, _flags)
+
+_type: Get[TYPE] = getWord16be.__fmap__(TYPE)
+
+
+@do
+async def _question(msg: _Message) -> Get[Question]:
+    name = await _domain(msg)
+    tp = await _type
+    return getWord16be.__fmap__(_ => Question(name, tp))
+
+
+@do
+async def _record(msg: _Message) -> Get[ResourceRecord]:
+    name = await _domain(msg)
+    tp = await _type
+    cls = await getWord16be
+    ttl = await getWord32be
+    size = await getWord16be
+    # (in an isolate, bytesRead starts again)
+    start = msg.start + await bytesRead
+    rd = await isolate(size, _rdata(msg._replace(start=start), tp, size))
+    return Get.__pure__(ResourceRecord(name, tp, cls, ttl, rd))
+
+
+def _counted() -> Get[bytes] = getWord8.__bind__(getByteString)
+
+
+def _cons[X](x: X, xs: T.List[X]) -> T.List[X] = [x, *xs]
+
+
+def _many[X](p: Get[X]) -> Get[T.List[X]] =
+    """As many as there are in what's been isolated."""
+    isEmpty.__bind__(
+        ended => Get.__pure__([]) if ended else liftA2(_cons, p, _many(p))
+    )
+
+
+@do
+async def _exactly[X](
+    n: int,
+    p: Get[X],
+    found: T.Tuple[X, ...] = (),
+) -> Get[T.List[X]]:
+    """That many, unless one of them can't be read (so a wrong number costs nothing)."""
+    if n == len(found):
+        return Get.__pure__(list(found))
+    x = await p
+    return _exactly(n, p, (*found, x))
+
+
+case def _rdata:
+    type(msg: _Message, tp: TYPE, size: int) -> Get[RData]
+    case(_, ==A, _) = getWord32be.__fmap__(RD_A <.. IPv4)
+    case(_, ==AAAA, _) = getByteString(16).__fmap__(
+        bs => RD_AAAA(IPv6(int.from_bytes(bs, "big")))
+    )
+    case(msg, ==NS, _) = _domain(msg).__fmap__(RD_NS)
+    case(msg, ==CNAME, _) = _domain(msg).__fmap__(RD_CNAME)
+    case(msg, ==DNAME, _) = _domain(msg).__fmap__(RD_DNAME)
+    case(msg, ==PTR, _) = _domain(msg).__fmap__(RD_PTR)
+    case(msg, ==MX, _) = liftA2(RD_MX, getWord16be, _domain(msg))
+    case(_, ==TXT, _) = _many(_counted()).__fmap__(b"".join ..> RD_TXT)
+    case(msg, ==RP, _) = liftA2(RD_RP, _mailbox(msg), _domain(msg))
+    case(msg, ==SOA, _) = _soa(msg)
+    case(msg, ==SRV, _) = _srv(msg)
+    case(_, ==OPT, _) = _many(_option()).__fmap__(RD_OPT)
+    case(_, ==DS, _) = _digest(RD_DS)
+    case(_, ==CDS, _) = _digest(RD_CDS)
+    case(_, ==DNSKEY, _) = _key(RD_DNSKEY)
+    case(_, ==CDNSKEY, _) = _key(RD_CDNSKEY)
+    case(_, ==TLSA, _) = _tlsa()
+    case(msg, ==RRSIG, _) = _rrsig(msg)
+    case(_, ==NULL, size) = getByteString(size).__fmap__(RD_NULL)
+    case(msg, ==NSEC, _) = liftA2(RD_NSEC, _domain(msg), _bitmaps)
+    case(_, ==NSEC3, _) = _nsec3()
+    case(_, ==NSEC3PARAM, _) = _nsec3param()
+    case(_, ==CAA, _) = _caa()
+    case(_, _, size) = getByteString(size).__fmap__(UnknownRData)
+
+
+@do
+async def _soa(msg: _Message) -> Get[RData]:
+    mname = await _domain(msg)
+    rname = await _mailbox(msg)
+    times = await replicateM(5, getWord32be)
+    return Get.__pure__(RD_SOA(mname, rname, *times))
+
+
+@do
+async def _srv(msg: _Message) -> Get[RData]:
+    priority, weight, port = await replicateM(3, getWord16be)
+    return _domain(msg).__fmap__(RD_SRV$(priority, weight, port))
+
+
+@do
+async def _digest(con: (int, int, int, bytes) -> RData) -> Get[RData]:
+    tag = await getWord16be
+    algorithm, kind = await replicateM(2, getWord8)
+    return getRemainingLazyByteString.__fmap__(con$(tag, algorithm, kind))
+
+
+@do
+async def _key(con: (int, int, int, bytes) -> RData) -> Get[RData]:
+    flags = await getWord16be
+    protocol, algorithm = await replicateM(2, getWord8)
+    return getRemainingLazyByteString.__fmap__(con$(flags, protocol, algorithm))
+
+
+@do
+async def _tlsa() -> Get[RData]:
+    usage, selector, matching = await replicateM(3, getWord8)
+    return getRemainingLazyByteString.__fmap__(RD_TLSA$(usage, selector, matching))
+
+
+@do
+async def _rrsig(msg: _Message) -> Get[RData]:
+    tp = await _type
+    algorithm, labels = await replicateM(2, getWord8)
+    ttl, expiration, inception = await replicateM(3, getWord32be)
+    tag = await getWord16be
+    zone = await _domain(msg)
+    signature = await getRemainingLazyByteString
+    return Get.__pure__(
+        RD_RRSIG(
+            RDREP_RRSIG(
+                tp,
+                algorithm,
+                labels,
+                ttl,
+                dnsTime(expiration, msg.now),
+                dnsTime(inception, msg.now),
+                tag,
+                zone,
+                signature,
+            )
+        )
+    )
+
+
+@do
+async def _nsec3() -> Get[RData]:
+    algorithm, flags = await replicateM(2, getWord8)
+    iterations = await getWord16be
+    salt = await _counted()
+    name = await _counted()
+    return _bitmaps.__fmap__(RD_NSEC3$(algorithm, flags, iterations, salt, name))
+
+
+@do
+async def _nsec3param() -> Get[RData]:
+    algorithm, flags = await replicateM(2, getWord8)
+    iterations = await getWord16be
+    return _counted().__fmap__(RD_NSEC3PARAM$(algorithm, flags, iterations))
+
+
+@do
+async def _caa() -> Get[RData]:
+    flags = await getWord8
+    tag = await _counted()
+    return getRemainingLazyByteString.__fmap__(RD_CAA$(flags, mk(tag)))
+
+
+@do
+async def _bitmap() -> Get[T.List[TYPE]]:
+    """The types in one window of 256, each of which is a bit."""
+    window = await getWord8
+    size = await getWord8
+    bits = (
+        await _failed(f"NSEC bitmap block too long: {size}")
+        if size > 32
+        else await getByteString(size)
+    )
+    return Get.__pure__(
+        [
+            TYPE(window << 8 | 8 * i + j)
+            for i, byte in enumerate(bits)
+            for j in range(8)
+            if byte >> 7 - j & 1
+        ]
+    )
+
+
+_bitmaps: Get[T.List[TYPE]] = _many(_bitmap()).__fmap__(
+    flatten ..> list
+)
+
+
+@do
+async def _option() -> Get[OData]:
+    code = await getWord16be
+    size = await getWord16be
+    value = await getByteString(size)
+    if code == ClientSubnet.fromOptCode and size < 4:
+        return _failed("malformed or truncated input")
+    return Get.__pure__(_known_option(OptCode(code), value))
+
+
+case def _known_option:
+    type(code: OptCode, value: bytes) -> OData
+    case(==NSID, value) = OD_NSID(value)
+    case(==DAU, value) = OD_DAU(list(value))
+    case(==DHU, value) = OD_DHU(list(value))
+    case(==N3U, value) = OD_N3U(list(value))
+    case(==ClientSubnet, value) = _subnet(
+        int.from_bytes(value[:2], "big"), value[2], value[3], value[4:]
+    )
+    case(OptCode(code), value) = UnknownOData(code, value)
+
+
+def _subnet(family: int, src: int, scp: int, address: bytes) -> OData:
+    """A subnet, if it's as it should be."""
+    kind: T.Any = {1: IPv4, 2: IPv6}.get(family)
+    size = {1: 4, 2: 16}.get(family, 0)
+    if kind is None or len(address) != (src + 7) // 8 or max(src, scp) > size * 8:
+        return OD_ECSgeneric(family, src, scp, address)
+    ip = kind(int.from_bytes(address.ljust(size, b"\0"), "big"))
+    return (
+        OD_ClientSubnet(src, scp, ip)
+        if makeAddrRange(ip, src).addr == ip
+        else OD_ECSgeneric(family, src, scp, address)
+    )
+
+
+# Decoding:
+
+
+def _run[X](p: Get[X], raw: bytes) -> Either[DNSError, (X; bytes)] =
+    """What's decoded, and the rest of the input."""
+    match runGetOrFail(p, raw):
+        case Right((rest, _, x)) = Right((x, rest))
+        case Left((_, _, message)) = Left(DecodeError(message))
+
+
+def _run_message[X](
+    p: _Message -> Get[X],
+    raw: bytes,
+    now: int = _MIDDLE,
+) -> Either[DNSError, X] =
+    _run(p(_Message(raw, now)), raw).__fmap__(.[0])
+
+
+def decodeAt(now: int, raw: bytes) -> Either[DNSError, DNSMessage] =
+    """
+    decodeAt :: Int64 -> ByteString -> Either DNSError DNSMessage
+    -- at a time, in seconds since 1970
+    """
+    _run_message(_response ..> isolate$(len(raw)), raw, now)
+
+
+def decode(raw: bytes) -> Either[DNSError, DNSMessage] =
+    """
+    decode :: ByteString -> Either DNSError DNSMessage
+    """
+    decodeAt(_MIDDLE, raw)
+
+
+def decodeManyAt(
+    now: int,
+    raw: bytes,
+) -> Either[DNSError, (T.List[DNSMessage]; bytes)] =
+    """
+    decodeManyAt :: Int64 -> ByteString -> Either DNSError ([DNSMessage], ByteString)
+    -- each with its length in two bytes before it, as they're sent over TCP, and the
+    --  start of one that isn't all there
+    """
+    messages, rest = _split_messages(raw)
+    asTypeOf(mapM(decodeAt$(now), messages), Right(())).__fmap__(
+        decoded => (list(decoded), rest)
+    )
+
+
+def _split_messages(raw: bytes, found: T.Tuple[bytes, ...] = ()) -> (bytes[]; bytes):
+    end = 2 + int.from_bytes(raw[:2], "big")
+    return (
+        (found, raw)
+        if len(raw) < end
+        else _split_messages(raw[end:], (*found, raw[2:end]))
+    )
+
+
+def decodeMany(raw: bytes) -> Either[DNSError, (T.List[DNSMessage]; bytes)] =
+    """
+    decodeMany :: ByteString -> Either DNSError ([DNSMessage], ByteString)
+    """
+    decodeManyAt(_MIDDLE, raw)
+
+
+def decodeDNSFlags(raw: bytes) -> Either[DNSError, DNSFlags] =
+    """decodeDNSFlags :: ByteString -> Either DNSError DNSFlags"""
+    _run_message(const(_flags), raw)
+
+
+def decodeDNSHeader(raw: bytes) -> Either[DNSError, DNSHeader] =
+    """decodeDNSHeader :: ByteString -> Either DNSError DNSHeader"""
+    _run_message(const(_header), raw)
+
+
+def decodeDomain(raw: bytes) -> Either[DNSError, Domain] =
+    """decodeDomain :: ByteString -> Either DNSError Domain"""
+    _run_message(_domain, raw)
+
+
+def decodeMailbox(raw: bytes) -> Either[DNSError, Mailbox] =
+    """decodeMailbox :: ByteString -> Either DNSError Mailbox"""
+    _run_message(_mailbox, raw)
+
+
+def decodeResourceRecord(raw: bytes) -> Either[DNSError, ResourceRecord] =
+    """decodeResourceRecord :: ByteString -> Either DNSError ResourceRecord"""
+    _run_message(_record, raw)
+
+
+def decodeResourceRecordAt(now: int, raw: bytes) -> Either[DNSError, ResourceRecord] =
+    """decodeResourceRecordAt :: Int64 -> ByteString -> Either DNSError ResourceRecord"""
+    _run_message(_record, raw, now)
+
+
+__all__ = [
+    "decodeAt",
+    "decode",
+    "decodeManyAt",
+    "decodeMany",
+    "decodeDNSFlags",
+    "decodeDNSHeader",
+    "decodeDomain",
+    "decodeMailbox",
+    "decodeResourceRecord",
+    "decodeResourceRecordAt",
+]

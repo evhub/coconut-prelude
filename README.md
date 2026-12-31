@@ -393,6 +393,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Euterpea` (`.Music`, `.IO.MIDI`, `.IO.Audio`) | Music (the Euterpea package): notes and rests joined with `+` (one after another) and `|` (at once), transformations, phrases, and forever; to and from MIDI files, and to WAVE files with instruments made from signal functions: `writeMidi("tune.mid", instrument(Flute, line([c(4, qn), e(4, qn), g(4, hn)])))` |
 | `prelude.Codec.Midi`, `prelude.Codec.Wav`, `prelude.Data.Audio` | MIDI and WAVE files, and arrays of samples (the HCodecs package) |
 | `prelude.Network.Socket` (`.ByteString`), `prelude.Network.Run.TCP`, `.UDP` | Sockets (the network package), whose waits can be interrupted, and servers and clients on them (network-run): `runTCPServer(nothing, "8080", s => recv(s, 1024).__bind__(sendAll$(s)))` |
+| `prelude.Network.DNS` (`.Lookup`, `.LookupRaw`, `.Resolver`, `.Types`, `.Utils`, `.Encode`, `.Decode`, `.IO`) | A client of the Domain Name System, and its messages (the dns package): `withResolver(seed, lookupA$(?, "example.com"))`, `lookupMX`, `lookupTXT`, `lookupSRV`, … |
+| `prelude.Data.IP` (`.RouteTable`) | IP addresses, ranges of them, and routing tables (the iproute package): `read("192.0.2.0/24", AddrRange[IPv4])`, `address `isMatchedTo` addresses`, `lookup(address, table)` |
 | `prelude.Network.Transport` (`.TCP`, `.InMemory`) | Connections between end points, which carry whole messages in order, and say when they're lost (the network-transport packages) |
 | `prelude.Control.Distributed.Process` (`.Node`, `.Closure`, `.Backend.SimpleLocalnet`), `prelude.Control.Distributed.Static` | Cloud Haskell (the distributed-process packages): processes that send each other messages, on any number of computers. `spawn(node, mkClosure(func)(x))` starts one somewhere else, `expect(tp)` and `receiveWait([match(tp, handler), …])` wait for a message of some type, and `link` and `monitor` find out how others end |
 | `prelude.Control.Distributed.Process.ManagedProcess` (`.Client`, `.Server`, `.Server.Priority`, `.Server.Restricted`), `.Extras` (`.Time`, `.Timer`), `.Async` | Servers for Cloud Haskell (distributed-process-client-server), as with Erlang's gen_server: `ProcessDefinition(apiHandlers=[handleCall(Total, (total, _) => reply(total, total)), …])` says what one does with each type of message, `serve` runs it, and `call(int, server, Total())` asks it something, wherever it is. `.Priority` sorts and checks messages first. Timers, names as addresses, and processes that work something out, which can be waited for and cancelled (-extras, -async) |
@@ -438,6 +440,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Numeric.Log` (`.Signed`), `prelude.Data.ExactPi` | Numbers kept as their logarithms, for products of many probabilities (the log-domain package), and exact multiples of powers of pi (exact-pi) |
 | `prelude.Data.Interval`, `.IntegerInterval`, `.IntervalSet`, `.IntervalMap.Lazy`, `.IntervalRelation`, `.ExtendedReal` | Intervals, whose ends can be open, closed, or infinite (data-interval, extended-reals): `0 <=..< 10`, arithmetic, `member`, `intersection`, comparisons of all their elements (`<!`) or of some (`<?`), Allen's relations, sets of intervals, and maps from them |
 | `prelude.Numeric.Interval` (`.NonEmpty`) | Arithmetic with intervals, for everything that a calculation can give (the intervals package): `(10 +/- 0.5) * (3 `through` 4)`, `1 / (0 `through` 4)`, and comparisons that are certain (`<!`) or possible (`<?`) |
+| `prelude.Data.TDigest` (`.Vector`, `.NonEmpty`, `.Postprocess`) | Quantiles of more numbers than there's room for (the tdigest package): `tdigest(100, times) \|> quantile$(0.99)` |
 | `prelude.Data.Poly` (`.Sparse`, `.Multi`, `.Laurent`, `.Multi.Laurent`, `.Orthogonal`, …) | Polynomials (the poly package), in one variable or many, whose coefficients can be from any semiring: `(X + Y) ** 2`, `eval`, `subst`, `deriv`, `integral`, `gcd`, `quotRem`, negative powers, and Legendre's, Chebyshev's, Hermite's, … |
 | `prelude.Data.Mod` | Integers by a modulus (the mod package): `Mod(3, 10) ** -1` |
 | `prelude.Math.NumberTheory` (`.Primes`, `.ArithmeticFunctions`, `.Moduli`, `.Quadratic.GaussianIntegers`, `.Recurrences`, `.Zeta`, `.DirichletCharacters`, `.Roots`, …) | Number theory (arithmoi, integer-roots): `factorise(2 ** 64 + 1)`, `primes$[10 ** 6]`, primality with a proof, counting primes, totients and divisors (also by a sieve, or backwards), square roots, equations, and discrete logarithms by a modulus, Gaussian and Eisenstein integers, and sequences such as `partition`, `bernoulli`, and `stirling2` |
@@ -581,6 +584,14 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.69.0
+
+- New: `Network.DNS` (**dns**), a client of the Domain Name System: `makeResolvSeed(defaultResolvConf)` finds the system's servers (also on Windows), and `withResolver(seed, lookupA$(?, "example.com"))` asks them, over UDP, and over TCP if the answer doesn't fit. A resolver can keep the answers for as long as they say. `encode` and `decode` are for whole messages, for servers too. A `Domain` is a `str`, written as in a zone's file, and `lookupRDNS` also takes IPv6 addresses.
+- New: `Data.IP` and `Data.IP.RouteTable` (**iproute**): addresses, ranges, and tables that find the longest range that an address is in. Haskell's `>:>` is `>.>`, since an operator here can't contain a colon.
+- New: `Data.TDigest`, `.Vector`, `.NonEmpty`, and `.Postprocess` (**tdigest**): the quantiles of a lot of numbers from a small digest of them, which can be made in parts. How much a digest keeps, which is part of its type in Haskell, is the first argument.
+- `catch`, `handle`, and the like now run their handlers with asynchronous exceptions masked, as GHC does, so that a handler which cleans up can't be cut off by a second one. A handler can still be interrupted where it waits, and `handler(e)`'s own `catch`es work as before.
+- `read` works at a union of types that each say how they're read, such as `read("::1", type IP)`.
 
 ## Changes in 0.68.0
 

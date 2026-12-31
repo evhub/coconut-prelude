@@ -1,0 +1,98 @@
+"""
+Network.DNS.Utils (the dns package): taking domains apart, and making them
+the same if they mean the same.
+"""
+
+import re as _re
+
+from prelude.base.types import Either, Left, Right
+from prelude.Network.DNS.Types import DecodeError, DNSError, Domain, Mailbox
+
+
+def normalize(dom: Domain) -> Domain =
+    """
+    normalize :: Domain -> Domain
+    -- in lower case, with a dot at the end: normalize("Example.COM") == "example.com."
+    """
+    normalizeCase(normalizeRoot(dom))
+
+
+def normalizeCase(dom: Domain) -> Domain =
+    """normalizeCase :: Domain -> Domain"""
+    dom.lower()
+
+
+def normalizeRoot(dom: Domain) -> Domain =
+    """
+    normalizeRoot :: Domain -> Domain
+    -- with a dot at the end
+    """
+    dom if dom.endswith(".") else dom + "."
+
+
+#: a label and what separates it from the rest, by the separator
+_label_patterns = {
+    sep: _re.compile(
+        rf"((?:[^\\{sep}]|\\(?:[01]\d\d|2[0-4]\d|25[0-5]|\D))*)(?:[{sep}](.*)|\Z)",
+        _re.DOTALL | _re.ASCII,
+    )
+    for sep in ".@"
+}
+
+_escape_pattern = _re.compile(r"\\(\d{3}|.)|([^\\]+)", _re.DOTALL | _re.ASCII)
+
+
+def _parse_label(sep: str, dom: Domain) -> Either[DNSError, (bytes; Domain)]:
+    """The first label of a domain, without its escapes, and the rest."""
+    found = _label_patterns[sep].fullmatch(dom)
+    if found is None or not found.group(1) and found.group(2):
+        return Left(DecodeError(f"invalid domain: {dom}"))
+    return Right(
+        (
+            b"".join(
+                bytes([int(escaped)])
+                if len(escaped) == 3
+                else (escaped or plain).encode()
+                for escaped, plain in _escape_pattern.findall(found.group(1))
+            ),
+            found.group(2) ?? "",
+        )
+    )
+
+
+def _unparse_label(sep: str, label: bytes) -> str =
+    """A label as a part of a domain, with escapes where they're needed."""
+    "".join(
+        f"\\{c:03}"
+        if c <= 32 or c >= 127
+        else f"\\{chr(c)}"
+        if chr(c) in sep + '"$();@\\'
+        else chr(c)
+        for c in label
+    )
+
+
+def splitDomain(dom: Domain) -> Either[DNSError, (bytes; Domain)] =
+    """
+    splitDomain :: Domain -> Either DNSError (ByteString, Domain)
+    -- splitDomain("www.example.com") == Right((b"www", "example.com")). There are no
+    --  escapes in a label by itself
+    """
+    _parse_label(".", dom)
+
+
+def splitMailbox(mailbox: Mailbox) -> Either[DNSError, (bytes; Domain)] =
+    """
+    splitMailbox :: Mailbox -> Either DNSError (ByteString, Domain)
+    -- at the @
+    """
+    _parse_label("@", mailbox)
+
+
+__all__ = [
+    "normalize",
+    "normalizeCase",
+    "normalizeRoot",
+    "splitDomain",
+    "splitMailbox",
+]

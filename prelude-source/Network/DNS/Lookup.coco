@@ -1,0 +1,200 @@
+"""
+Network.DNS.Lookup (the dns package): looking up names.
+
+    from prelude.Network.DNS import (
+        defaultResolvConf, lookupA, makeResolvSeed, withResolver
+    )
+
+    @do
+    async def main() -> IO[Unit]:
+        seed = await makeResolvSeed(defaultResolvConf)
+        return withResolver(seed, lookupA$(?, "example.com")).__bind__(print)
+
+An answer without any records is a Right of an empty list, and a name that
+isn't there is a Left(NameError_()).
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM, sequenceA
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right
+from prelude.Data.IP import IPv4, IPv6
+from prelude.Data.String import fromString
+from prelude.Network.DNS.LookupRaw import lookup, lookupAuth
+from prelude.Network.DNS.Resolver import Entry, Resolver
+from prelude.Network.DNS.Types import (
+    A,
+    AAAA,
+    DNSError,
+    Domain,
+    MX,
+    Mailbox,
+    NS,
+    PTR,
+    RD_A,
+    RD_AAAA,
+    RD_MX,
+    RD_NS,
+    RD_PTR,
+    RD_SOA,
+    RD_SRV,
+    RD_TXT,
+    SOA,
+    SRV,
+    TXT,
+    UnexpectedRDATA,
+)
+
+
+#: IO (Either DNSError [a])
+type _Found[X] = IO[Either[DNSError, T.List[X]]]
+
+
+def _only(
+    kind: T.Any,
+    convert: T.Any -> T.Any,
+    entry: Entry,
+) -> Either[DNSError, T.Any] =
+    """The records of an answer, which should all be of the same kind."""
+    entry.__bind__(
+        rds => (
+            Right([convert(rd) for rd in rds])
+            if all(rd `isinstance` kind for rd in rds)
+            else Left(UnexpectedRDATA())
+        )
+    )
+
+
+def lookupA(resolver: Resolver, dom: Domain) -> _Found[IPv4] =
+    """lookupA :: Resolver -> Domain -> IO (Either DNSError [IPv4])"""
+    lookup(resolver, dom, A).__fmap__(_only$(RD_A, .address))
+
+
+def lookupAAAA(resolver: Resolver, dom: Domain) -> _Found[IPv6] =
+    """lookupAAAA :: Resolver -> Domain -> IO (Either DNSError [IPv6])"""
+    lookup(resolver, dom, AAAA).__fmap__(_only$(RD_AAAA, .address))
+
+
+def lookupMX(resolver: Resolver, dom: Domain) -> _Found[(Domain; int)] =
+    """
+    lookupMX :: Resolver -> Domain -> IO (Either DNSError [(Domain, Int)])
+    -- where its mail goes, and in which order to try them: from the lowest number
+    """
+    lookup(resolver, dom, MX).__fmap__(_only$(RD_MX, rd => (rd.exchange, rd.preference)))
+
+
+def lookupAviaMX(resolver: Resolver, dom: Domain) -> _Found[IPv4] =
+    """
+    lookupAviaMX :: Resolver -> Domain -> IO (Either DNSError [IPv4])
+    -- the addresses of where its mail goes
+    """
+    _via_mx(resolver, dom, lookupA$(resolver))
+
+
+def lookupAAAAviaMX(resolver: Resolver, dom: Domain) -> _Found[IPv6] =
+    """lookupAAAAviaMX :: Resolver -> Domain -> IO (Either DNSError [IPv6])"""
+    _via_mx(resolver, dom, lookupAAAA$(resolver))
+
+
+@do
+async def _via_mx(
+    resolver: Resolver,
+    dom: Domain,
+    func: Domain -> _Found[T.Any],
+) -> _Found[T.Any]:
+    match await lookupMX(resolver, dom):
+        case Right(hosts):
+            found = await mapM(func, [host for host, _ in hosts])
+            return IO.__pure__(
+                asTypeOf(sequenceA(found), Right(())).__fmap__(flatten ..> list)
+            )
+        case Left(err):
+            return IO.__pure__(Left(err))
+
+
+def lookupNS(resolver: Resolver, dom: Domain) -> _Found[Domain] =
+    """
+    lookupNS :: Resolver -> Domain -> IO (Either DNSError [Domain])
+    -- its zone's servers
+    """
+    lookup(resolver, dom, NS).__fmap__(_only$(RD_NS, .name))
+
+
+def lookupNSAuth(resolver: Resolver, dom: Domain) -> _Found[Domain] =
+    """
+    lookupNSAuth :: Resolver -> Domain -> IO (Either DNSError [Domain])
+    -- the servers to ask instead, according to one that isn't the zone's own, such
+    --  as that of the zone above it
+    """
+    lookupAuth(resolver, dom, NS).__fmap__(_only$(RD_NS, .name))
+
+
+def lookupTXT(resolver: Resolver, dom: Domain) -> _Found[bytes] =
+    """lookupTXT :: Resolver -> Domain -> IO (Either DNSError [ByteString])"""
+    lookup(resolver, dom, TXT).__fmap__(_only$(RD_TXT, .text))
+
+
+def lookupSOA(
+    resolver: Resolver,
+    dom: Domain,
+) -> _Found[(Domain; Mailbox; int; int; int; int; int)] =
+    """
+    lookupSOA :: Resolver -> Domain -> IO (Either DNSError [(Domain, Mailbox, Word32, Word32, Word32, Word32, Word32)])
+    -- the main server, who is responsible, the serial number, and the seconds until
+    --  another server should look for changes, try that again, and give up, and for
+    --  which it can be kept that a name isn't there
+    """
+    lookup(resolver, dom, SOA).__fmap__(_only$(RD_SOA, tuple))
+
+
+def lookupPTR(resolver: Resolver, dom: Domain) -> _Found[Domain] =
+    """
+    lookupPTR :: Resolver -> Domain -> IO (Either DNSError [Domain])
+    -- lookupPTR(resolver, "1.2.0.192.in-addr.arpa")
+    """
+    lookup(resolver, dom, PTR).__fmap__(_only$(RD_PTR, .name))
+
+
+def lookupRDNS(resolver: Resolver, ip: str) -> _Found[Domain] =
+    """
+    lookupRDNS :: Resolver -> Domain -> IO (Either DNSError [Domain])
+    -- the names of an address: lookupRDNS(resolver, "192.0.2.1"). (Haskell's is only
+    --  for IPv4)
+    """
+    lookupPTR(resolver, _reversed_name(ip))
+
+
+def _reversed_name(ip: str) -> Domain = (
+    ip.split(".") |> reversed |> ".".join |> (.+".in-addr.arpa")
+    if ":" not in ip
+    else f"{'.'.join(reversed(f'{fromString(ip, IPv6).word:032x}'))}.ip6.arpa"
+)
+
+
+def lookupSRV(resolver: Resolver, dom: Domain) -> _Found[(int; int; int; Domain)] =
+    """
+    lookupSRV :: Resolver -> Domain -> IO (Either DNSError [(Word16, Word16, Word16, Domain)])
+    -- where a service is, as in lookupSRV(resolver, "_sip._tcp.example.com"): the
+    --  priority (the lowest is first), the weight among those with the same priority, the
+    --  port, and the host
+    """
+    lookup(resolver, dom, SRV).__fmap__(_only$(RD_SRV, tuple))
+
+
+__all__ = [
+    "lookupA",
+    "lookupAAAA",
+    "lookupMX",
+    "lookupAviaMX",
+    "lookupAAAAviaMX",
+    "lookupNS",
+    "lookupNSAuth",
+    "lookupTXT",
+    "lookupSOA",
+    "lookupPTR",
+    "lookupRDNS",
+    "lookupSRV",
+]

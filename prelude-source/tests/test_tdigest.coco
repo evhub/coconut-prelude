@@ -1,0 +1,154 @@
+"""
+Tests for Data.TDigest (the tdigest package).
+"""
+
+import math
+import typing as T
+from bisect import bisect_left
+from random import Random
+
+import pytest
+
+import prelude.Data.TDigest as Tree
+import prelude.Data.TDigest.NonEmpty as NE
+import prelude.Data.TDigest.Vector as Vec
+from prelude import mappend, mconcat
+from prelude.base.types import Just, Right, nothing
+from prelude.Data.Binary import decode, encode
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.TDigest.Postprocess import (
+    HistBin,
+    histogram,
+    histogramFromCentroids,
+    totalWeight,
+    validateHistogram,
+)
+from prelude.tests.helpers import raised
+
+
+both = pytest.mark.parametrize("D", [Tree, Vec])
+
+
+def _numbers(n: int, seed: int = 1) -> T.List[float] =
+    rng = Random(seed)
+    [rng.gauss(0, 1) for _ in range(n)]
+
+
+def _normal_cdf(x: float) -> float = (1 + math.erf(x / math.sqrt(2))) / 2
+
+
+@both
+def test_few_numbers(D: T.Any) -> None:
+    td = D.tdigest(25, [3, 1, 2])
+    assert D.getCentroids(td) |> list == [(1.0, 1.0), (2.0, 1.0), (3.0, 1.0)]
+    assert (D.median(td), D.mean(td), D.variance(td)) == (
+        Just(2.0),
+        Just(2.0),
+        Just(1.0),
+    )
+    assert D.stddev(td) == Just(1.0)
+    assert (D.minimumValue(td), D.maximumValue(td), D.size(td)) == (1.0, 3.0, 3)
+    assert (D.quantile(0, td), D.quantile(1, td)) == (Just(1.0), Just(3.0))
+    assert (D.cdf(0.5, td), D.cdf(3, td), D.cdf(2, td)) == (0, 1, 0.5)
+    assert D.quantile(1 / 3, td) == Just(1.5)
+
+
+@both
+def test_nothing_and_one_number(D: T.Any) -> None:
+    td = D.emptyTDigest(25)
+    assert (D.median(td), D.mean(td), D.size(td)) == (nothing, nothing, 0)
+    assert D.cdf(1, td) == 1
+    assert (D.minimumValue(td), D.maximumValue(td)) == (math.inf, -math.inf)
+    one = D.singleton(25, 5)
+    assert (D.median(one), D.mean(one), D.totalWeight(one)) == (Just(5.0), Just(5.0), 1)
+    assert math.isnan(D.variance(one).x)
+    assert (D.cdf(4, one), D.cdf(5, one), D.cdf(6, one)) == (0, 1, 1)
+
+
+@both
+@pytest.mark.parametrize("shape", ["random", "sorted", "reversed"])
+def test_many_numbers(D: T.Any, shape: str) -> None:
+    given = _numbers(20000)
+    xs = {
+        "random": given, "sorted": sorted(given), "reversed": sorted(given, reverse=True)
+    }[shape]
+    td = D.tdigest(50, xs)
+    assert D.valid(td)
+    assert D.totalWeight(td) == pytest.approx(20000)
+    assert D.size(td) < 5000
+    ordered = sorted(xs)
+    qs = [0.001, 0.01, 0.1, 0.25, 0.5, 0.75, 0.9, 0.99, 0.999]
+    # what's really below what it says
+    actual = [bisect_left(ordered, D.quantile(q, td).x) / 20000 for q in qs]
+    assert all(
+        abs(a - q) < 0.01 * max(4 * q * (1 - q), 0.05) for a, q in zip(actual, qs)
+    )
+    assert D.cdf(1, td) == pytest.approx(_normal_cdf(1), abs=0.01)
+    assert D.mean(td).x == pytest.approx(sum(xs) / 20000, abs=1e-6)
+    assert D.stddev(td).x == pytest.approx(1, abs=0.02)
+    assert D.valid(D.forceCompress(td))
+
+
+@both
+def test_monoid(D: T.Any) -> None:
+    parts = [D.tdigest(25, _numbers(1500, i)) for i in range(4)]
+    td = mconcat(parts)
+    assert D.valid(td)
+    assert D.totalWeight(td) == pytest.approx(6000)
+    assert D.median(td).x == pytest.approx(0, abs=0.05)
+    assert mappend(D.emptyTDigest(25), parts[0]) |> D.median == D.median(parts[0])
+    assert mconcat([D.tdigest(25, [1, 2]), D.tdigest(25, [])]) |> D.mean == Just(1.5)
+
+
+@both
+def test_the_same_number_again(D: T.Any) -> None:
+    td = D.tdigest(10, [7] * 5000)
+    assert D.valid(td)
+    assert (D.median(td), D.quantile(0.99, td)) == (Just(7.0), Just(7.0))
+
+
+def test_inserting_one_at_a_time() -> None:
+    xs = _numbers(3000)
+    td = reduce((td, x) => Tree.insert(x, td), xs, Tree.emptyTDigest(5))
+    assert Tree.validate(td) == Right(td)
+    assert Tree.size(td) <= 1000
+    assert T.cast(T.Any, Tree.median(td)).x == pytest.approx(sorted(xs)[1500], abs=0.05)
+
+
+def test_binary() -> None:
+    td = Tree.tdigest(25, _numbers(100))
+    assert decode(Tree.TDigest, encode(td)) == td
+
+
+def test_nonempty() -> None:
+    td = NE.tdigest(25, NonEmpty(1, [2, 6]))
+    assert (NE.median(td), NE.mean(td), NE.variance(td)) == (2.75, 3.0, 7.0)
+    assert NE.stddev(td) == math.sqrt(7)
+    assert NE.quantile(1, NE.insert(9, td)) == 9
+    assert NE.cdf(1.5, td) == 1 / 3
+    assert NE.totalWeight(mappend(td, NE.singleton(25, 1))) == 4
+    assert NE.valid(td)
+
+
+def test_histograms() -> None:
+    bins = histogramFromCentroids([(1.0, 2.0), (3.0, 1.0), (4.0, 5.0)])
+    assert bins == [
+        HistBin(1, 2, 1, 2, 0), HistBin(2, 3.5, 3, 1, 2), HistBin(3.5, 4, 4, 5, 3)
+    ]
+    assert totalWeight(bins) == 8
+    assert histogram(Tree.tdigest(25, [1, 2])).__fmap__(len) == Just(2)
+    assert histogram([]) == nothing
+    assert validateHistogram(bins) == Right(bins)
+    assert "gap" in validateHistogram([bins[0], bins[2]]).x
+    assert raised(() => histogram(3)) `isinstance` TypeError
+
+
+def test_validating() -> None:
+    td = Tree.tdigest(25, range(5))
+    tree: T.Any = td.tree
+    assert Tree.validate(td._replace(tree=tree._replace(size=7))).x == "invalid sizes"
+    assert Tree.validate(td._replace(tree=tree._replace(total=0))).x == "invalid weights"
+    assert (
+        Tree.validate(td._replace(tree=tree._replace(center=100))).x
+        == "invalid ordering"
+    )

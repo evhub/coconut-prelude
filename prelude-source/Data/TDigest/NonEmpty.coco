@@ -1,0 +1,153 @@
+"""
+Data.TDigest.NonEmpty (the tdigest package): digests of at least one number,
+whose statistics are always there.
+"""
+
+import typing as T
+
+import prelude.Data.TDigest.Tree as _Tree
+from prelude.base.io import IO
+from prelude.base.types import Either, Maybe, Unit
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.TDigest.Internal import Mean, Weight
+from prelude.Data.TDigest.Postprocess import HistBin
+
+
+data TDigest(unEmpty: _Tree.TDigest):
+    """
+    newtype TDigest comp
+    """
+
+    def __mappend__(self, other: TDigest) -> TDigest =
+        TDigest(self.unEmpty.__mappend__(other.unEmpty))
+
+    def __histogram__(self) -> Maybe[HistBin[]] = self.unEmpty.__histogram__()
+
+    def __totalWeight__(self) -> Weight = totalWeight(self)
+
+
+def _always(x: Maybe[float]) -> float = x.__toList__()[0]
+
+
+def tdigest(compression: int, xs: NonEmpty[float]) -> TDigest =
+    """tdigest :: (Foldable1 f, KnownNat comp) => f Double -> TDigest comp"""
+    TDigest(_Tree.tdigest(compression, T.cast(T.Any, xs)))
+
+
+def singleton(compression: int, x: float) -> TDigest =
+    """singleton :: KnownNat comp => Double -> TDigest comp"""
+    TDigest(_Tree.singleton(compression, x))
+
+
+def insert(x: float, td: TDigest) -> TDigest =
+    """insert :: KnownNat comp => Double -> TDigest comp -> TDigest comp"""
+    TDigest(_Tree.insert(x, td.unEmpty))
+
+
+def insert_(x: float, td: TDigest) -> TDigest =
+    """insert' :: KnownNat comp => Double -> TDigest comp -> TDigest comp"""
+    TDigest(_Tree.insert_(x, td.unEmpty))
+
+
+def compress(td: TDigest) -> TDigest =
+    """compress :: KnownNat comp => TDigest comp -> TDigest comp"""
+    TDigest(_Tree.compress(td.unEmpty))
+
+
+def forceCompress(td: TDigest) -> TDigest =
+    """forceCompress :: KnownNat comp => TDigest comp -> TDigest comp"""
+    TDigest(_Tree.forceCompress(td.unEmpty))
+
+
+def totalWeight(td: TDigest) -> Weight =
+    """totalWeight :: TDigest comp -> Weight"""
+    _Tree.totalWeight(td.unEmpty)
+
+
+def minimumValue(td: TDigest) -> Mean =
+    """minimumValue :: TDigest comp -> Mean"""
+    _Tree.minimumValue(td.unEmpty)
+
+
+def maximumValue(td: TDigest) -> Mean =
+    """maximumValue :: TDigest comp -> Mean"""
+    _Tree.maximumValue(td.unEmpty)
+
+
+def median(td: TDigest) -> float =
+    """median :: TDigest comp -> Double"""
+    _always(_Tree.median(td))
+
+
+def quantile(q: float, td: TDigest) -> float =
+    """quantile :: Double -> TDigest comp -> Double"""
+    _always(_Tree.quantile(q, td))
+
+
+#: icdf :: Double -> TDigest comp -> Double
+icdf = quantile
+
+
+def mean(td: TDigest) -> float =
+    """mean :: TDigest comp -> Double"""
+    _always(_Tree.mean(td))
+
+
+def variance(td: TDigest) -> float =
+    """variance :: TDigest comp -> Double"""
+    _always(_Tree.variance(td))
+
+
+def stddev(td: TDigest) -> float =
+    """stddev :: TDigest comp -> Double"""
+    _always(_Tree.stddev(td))
+
+
+def cdf(x: float, td: TDigest) -> float =
+    """cdf :: Double -> TDigest comp -> Double"""
+    _Tree.cdf(x, td)
+
+
+def size(td: TDigest) -> int =
+    """size :: TDigest comp -> Int"""
+    _Tree.size(td.unEmpty)
+
+
+def valid(td: TDigest) -> bool =
+    """valid :: TDigest comp -> Bool"""
+    _Tree.valid(td.unEmpty)
+
+
+def validate(td: TDigest) -> Either[str, TDigest] =
+    """validate :: TDigest comp -> Either String (TDigest comp)"""
+    _Tree.validate(td.unEmpty).__fmap__(TDigest)
+
+
+def debugPrint(td: TDigest) -> IO[Unit] =
+    """debugPrint :: TDigest comp -> IO ()"""
+    _Tree.debugPrint(td.unEmpty)
+
+
+__all__ = [
+    "TDigest",
+    "tdigest",
+    "singleton",
+    "insert",
+    "insert_",
+    "compress",
+    "forceCompress",
+    "totalWeight",
+    "minimumValue",
+    "maximumValue",
+    "median",
+    "quantile",
+    "mean",
+    "variance",
+    "stddev",
+    "cdf",
+    "icdf",
+    "size",
+    "valid",
+    "validate",
+    "debugPrint",
+]

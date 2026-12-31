@@ -1,0 +1,310 @@
+"""
+Tests for Data.IP and Data.IP.RouteTable (the iproute package).
+"""
+
+import typing as T
+from random import Random
+
+import prelude.Data.IP.RouteTable as Table
+from prelude import enumFrom, enumFromThen, enumFromThenTo, enumFromTo, fromEnum
+from prelude import \fmap, maxBound, minBound, \pred, read, show, \succ, toEnum
+from prelude import foldl, foldr, toList
+from prelude.base.types import ErrorCall, Just, nothing
+from prelude.Data.IP import *  # NOQA (all of it is tested)
+from prelude.Data.IP import operator >.>
+from prelude.Data.String import fromString
+from prelude.Network.Socket import SockAddrInet, SockAddrUnix, tupleToHostAddress
+from prelude.tests.helpers import raised
+from prelude.Text.Read import readMaybe
+
+
+v4 = read$(?, IPv4)
+v6 = read$(?, IPv6)
+range4 = read$(?, AddrRange[IPv4])
+range6 = read$(?, AddrRange[IPv6])
+
+
+def _some[A](make: Random -> A, n: int = 60) -> T.List[A] =
+    rng = Random(9)
+    [make(rng) for _ in range(n)]
+
+
+def _v4(rng: Random) -> IPv4 = IPv4(rng.getrandbits(rng.choice([1, 9, 32])))
+
+
+def _v6(rng: Random) -> IPv6 = IPv6(
+    rng.getrandbits(128) & rng.getrandbits(128) & rng.choice([-1, 0xffff, ~(2**90)])
+)
+
+
+def _range4(rng: Random) -> AddrRange[IPv4] = makeAddrRange(_v4(rng), rng.randrange(33))
+
+
+def _range6(rng: Random) -> AddrRange[IPv6] = makeAddrRange(_v6(rng), rng.randrange(129))
+
+
+def test_showing() -> None:
+    assert show(toIPv4([192, 0, 2, 1])) == "192.0.2.1"
+    shown = {
+        (0x2001, 0xdb8, 0, 0, 0, 0, 0, 1): "2001:db8::1",
+        (0, 0, 0, 0, 0, 0, 0, 0): "::",
+        (0, 0, 0, 0, 0, 0, 0, 1): "::1",
+        (0, 0, 0, 0, 0, 0, 1, 0): "::0.1.0.0",
+        (0, 0, 0, 0, 0, 0xffff, 0xc000, 0x201): "::ffff:192.0.2.1",
+        (1, 0, 0, 2, 0, 0, 0, 3): "1:0:0:2::3",
+        (1, 0, 0, 2, 3, 0, 0, 4): "1::2:3:0:0:4",
+        (1, 0, 2, 3, 4, 5, 6, 7): "1:0:2:3:4:5:6:7",
+    }
+    assert [show(toIPv6(parts)) for parts in shown] == list(shown.values())
+    assert show(makeAddrRange(v4("127.0.2.1"), 8)) == "127.0.0.0/8"
+    assert repr([v4("1.2.3.4"), v6("::1")]) == "[1.2.3.4, ::1]"
+
+
+def test_reading_what_is_shown() -> None:
+    assert all(v4(show(ip)) == ip for ip in _some(_v4))
+    assert all(v6(show(ip)) == ip for ip in _some(_v6))
+    assert all(range4(show(r)) == r for r in _some(_range4))
+    assert all(range6(show(r)) == r for r in _some(_range6))
+
+
+def test_reading() -> None:
+    assert v4(" 127.0.0.1") == v4("127.0.0.1")
+    assert v6(" ::1") == v6("::1")
+    assert v6("1:2:3:4:5:6:192.0.2.1") == toIPv6([1, 2, 3, 4, 5, 6, 0xc000, 0x201])
+    assert readMaybe("127.0.0.18446744073709551617", IPv4) == nothing
+    assert readMaybe("127.0.0.01", IPv4) == nothing
+    assert readMaybe("192.0.2.1a", IPv4) == nothing
+    assert readMaybe("192.0.2.1.", IPv4) == nothing
+    assert readMaybe("1:2:3:4:5:6:7:8:9", IPv6) == nothing
+    assert readMaybe("1::2::3", IPv6) == nothing
+    assert readMaybe("192.168.0.1/18446744073709551648", AddrRange[IPv4]) == nothing
+    assert readMaybe("192.168.0.1/33", AddrRange[IPv4]) == nothing
+    assert readMaybe("192.168.0.1/-1", AddrRange[IPv4]) == nothing
+    assert readMaybe("192.168.0.1 /8", AddrRange[IPv4]) == nothing
+    assert range4("192.168.0.1") == AddrRange(v4("192.168.0.1"), 32)
+    assert range6("::ffff:192.0.2.0/120").mlen == 120
+    assert IPv4.__readsPrec__(0, "192.0.2.1 x") == [(v4("192.0.2.1"), " x")]
+    assert AddrRange.__readsPrec__(0, "192.0.2.0/24 x") == [
+        (range4("192.0.2.0/24"), " x")
+    ]
+
+
+def test_reading_either_kind() -> None:
+    assert type(read("192.0.2.1", type IP)) is IPv4
+    assert type(read("::1", type IP)) is IPv6
+    assert readMaybe("x", type IP) == nothing
+    assert type(read("10.0.0.0/8", type IPRange).addr) is IPv4
+    assert type(read("fe80::/10", type IPRange).addr) is IPv6
+
+
+def test_strings() -> None:
+    assert fromString("192.0.2.1", IPv4) == toIPv4([192, 0, 2, 1])
+    assert fromString("::1", IPv6) == toIPv6b([0] * 15 + [1])
+    assert fromString("10.0.0.0/8", AddrRange).mlen == 8
+    assert str(raised(() => fromString("elsewhere", IPv4))) == (
+        "Data.IP: cannot parse 'elsewhere' as IPv4"
+    )
+
+
+def test_parts() -> None:
+    ip = v6("2001:db8::1:2")
+    assert fromIPv4(v4("192.0.2.1")) == [192, 0, 2, 1]
+    assert toIPv4w(0xc0000201) == v4("192.0.2.1")
+    assert fromIPv4w(v4("192.0.2.1")) == 0xc0000201
+    assert fromIPv6(ip) == [0x2001, 0xdb8, 0, 0, 0, 0, 1, 2]
+    assert toIPv6b(fromIPv6b(ip)) == ip
+    assert fromIPv6w(ip) == (0x20010db8, 0, 0, 0x10002)
+    assert toIPv6w(fromIPv6w(ip)) == ip
+    # (only the bits that fit are kept)
+    assert toIPv4([256, 257, -1, 4]) == v4("0.1.255.4")
+    assert raised(() => toIPv4([1, 2, 3])) `isinstance` ErrorCall
+    assert raised(() => toIPv6([1])) `isinstance` ErrorCall
+    assert raised(() => toIPv6b([1])) `isinstance` ErrorCall
+
+
+def test_socket_addresses() -> None:
+    host = tupleToHostAddress((192, 0, 2, 1))
+    assert fromHostAddress(host) == v4("192.0.2.1")
+    assert toHostAddress(v4("192.0.2.1")) == host
+    assert fromSockAddr(SockAddrInet(80, host)) == Just((v4("192.0.2.1"), 80))
+    assert toSockAddr((v4("192.0.2.1"), 80)) == SockAddrInet(80, host)
+    ip = v6("2001:db8::1")
+    assert fromHostAddress6(toHostAddress6(ip)) == ip
+    assert show(toSockAddr((ip, 80))) == "[2001:db8::1]:80"
+    assert fromSockAddr(toSockAddr((ip, 80))) == Just((ip, 80))
+    assert fromSockAddr(SockAddrUnix("/tmp/here")) == nothing
+
+
+def test_mapped_addresses() -> None:
+    assert all(ipv6ToIPv4(ipv4ToIPv6(ip)) == Just(ip) for ip in _some(_v4))
+    assert ipv6ToIPv4(v6("::192.0.2.1")) == nothing
+    assert ipv6ToIPv4(v6("::1:ffff:c000:201")) == nothing
+    # either kind of an address is the same one
+    assert v4("192.0.2.1") == v6("::ffff:192.0.2.1")
+    assert hash(v4("192.0.2.1")) == hash(v6("::ffff:192.0.2.1"))
+    assert v4("192.0.2.1") != v6("::192.0.2.1") < v4("0.0.0.0") < v6("1::")
+    assert v4("0.0.0.1") != 1
+    rs = _some(_range4)
+    assert all(
+        (x == y, x < y) == (x == ipv4RangeToIPv6(y), x < ipv4RangeToIPv6(y))
+        for x, y in zip(rs, reversed(rs))
+    )
+    assert ipv4RangeToIPv6(range4("192.0.2.0/24")) == range6("::ffff:192.0.2.0/120")
+
+
+def test_enumerating() -> None:
+    assert list(enumFrom(maxBound(IPv4))) == [v4("255.255.255.255")]
+    assert list(enumFrom(maxBound(IPv6))) == [maxBound(IPv6)]
+    assert list(enumFromThen(\pred(maxBound(IPv4)), maxBound(IPv4))) == [
+        v4("255.255.255.254"), v4("255.255.255.255")
+    ]
+    assert list(enumFromThen(\succ(minBound(IPv6)), minBound(IPv6))) == [
+        v6("::1"), v6("::")
+    ]
+    assert list(enumFromTo(v6("::2"), v6("::1"))) == []
+    assert list(enumFromTo(v4("10.0.0.254"), v4("10.0.1.1"))) == list(
+        map(v4, ["10.0.0.254", "10.0.0.255", "10.0.1.0", "10.0.1.1"])
+    )
+    assert list(enumFromThenTo(v4("10.0.0.0"), v4("10.0.1.0"), v4("10.0.2.9"))) == list(
+        map(v4, ["10.0.0.0", "10.0.1.0", "10.0.2.0"])
+    )
+    mixed: T.List[T.Any] = list(
+        enumFromTo(T.cast(T.Any, v4("192.0.2.1")), v6("::ffff:192.0.2.2"))
+    )
+    assert mixed == [v6("::ffff:192.0.2.1"), v6("::ffff:192.0.2.2")]
+    assert type(mixed[0]) is IPv6
+    assert fromEnum(v6("::1:0")) == 0x10000
+    assert toEnum(0x10000, IPv6) == v6("::1:0")
+    assert raised(() => toEnum(-1, IPv6)) `isinstance` ErrorCall
+    assert raised(() => \succ(maxBound(IPv4))) is not None
+
+
+def test_masks() -> None:
+    assert show(intToMask(IPv4, 24)) == "255.255.255.0"
+    assert [intToMask(IPv4, n) for n in (0, 32)] == [minBound(IPv4), maxBound(IPv4)]
+    assert mask(range6("fe80::/10")) == v6("ffc0::")
+    assert masked(v4("192.0.2.1"), v4("255.255.0.0")) == v4("192.0.0.0")
+    assert (addrBits(v4("1.1.1.1")), addrBits(v6("::"))) == (32, 128)
+
+
+def test_ranges() -> None:
+    home = v4("192.0.2.1")
+    assert makeAddrRange(home, 40) == range4("192.0.2.1/32")
+    assert makeAddrRange(home, -1) == range4("0.0.0.0/0")
+    assert makeAddrRange(v6("2001:db8::1"), 200) == range6("2001:db8::1/128")
+    assert [addrRange(home, n) for n in (-1, 33)] == [nothing, nothing]
+    assert addrRange(home, 24) == Just(range4("192.0.2.0/24"))
+    assert addrRangePair(range4("192.0.2.9/24")) == (v4("192.0.2.0"), 24)
+    assert home `isMatchedTo` range4("192.0.0.0/16")
+    assert not home `isMatchedTo` range4("192.1.0.0/16")
+    assert range4("127.0.0.0/8") >.> range4("127.0.2.0/24")
+    assert range4("127.0.0.0/8") >.> range4("127.0.0.0/8")
+    assert not range4("127.0.2.0/24") >.> range4("127.0.0.0/8")
+    assert not range4("127.0.0.0/8") >.> range4("128.0.0.0/24")
+
+
+# Route tables:
+
+
+_words = [_some(_range4, 40), _some(_range6, 40)]
+
+
+def test_a_table_is_the_same_in_any_order() -> None:
+    assert all(
+        Table.fromList(zip(rs, rs)) == Table.fromList(zip(sorted(rs), sorted(rs)))
+        for rs in _words
+    )
+
+
+def test_a_table_is_sorted() -> None:
+    assert all(
+        list(map(.[0], Table.toList(Table.fromList(zip(rs, rs))))) == sorted({*rs})
+        for rs in _words
+    )
+
+
+def test_longest_matches() -> None:
+    table = Table.fromList(
+        [
+            (range4("0.0.0.0/0"), "world"),
+            (range4("10.0.0.0/8"), "office"),
+            (range4("10.1.0.0/16"), "lab"),
+            (range4("10.1.2.3"), "me"),
+        ]
+    )
+    asked = ["10.1.2.3", "10.1.2.4", "10.9.9.9", "10.1.0.0/12", "8.8.8.8"]
+    assert [Table.lookup(range4(r), table) for r in asked] == list(
+        map(Just, ["me", "lab", "office", "office", "world"])
+    )
+    assert Table.lookupKeyValue(range4("10.1.2.4"), table) == Just(
+        (range4("10.1.0.0/16"), "lab")
+    )
+    assert [x for _, x in Table.lookupAll(range4("10.1.2.4"), table)] == [
+        "lab", "office", "world"
+    ]
+    assert [x for _, x in Table.findMatch(range4("10.0.0.0/8"), table)] == [
+        "office", "lab", "me"
+    ]
+    smaller = Table.delete(range4("10.1.0.0/16"), table)
+    assert Table.lookup(range4("10.1.2.4"), smaller) == Just("office")
+    assert Table.lookup(range4("10.1.2.3"), smaller) == Just("me")
+    assert Table.delete(range4("9.0.0.0/8"), table) == table
+    assert Table.lookup(range4("1.2.3.4"), Table.empty) == nothing
+
+
+def test_every_lookup_against_a_search() -> None:
+    def longest(k: AddrRange[T.Any], rs: AddrRange[T.Any]$[]) -> T.Any =
+        max((r for r in rs if r >.> k), key=.mlen, default=None)
+
+    def \all_right(rs: T.List[T.Any], more: T.List[T.Any]) -> bool =
+        table = Table.fromList((r, r) for r in rs)
+        all(
+            Table.lookup(k, table) == (nothing if found is None else Just(found))
+            for k in more
+            for found in (longest(k, rs),)
+        ) and all(
+            sorted(map(.[0], Table.findMatch(k, table))) == sorted(
+                {r for r in rs if k >.> r}
+            )
+            for k in more
+        ) and reduce((t, k) => Table.delete(k, t), rs, table) == Table.empty
+
+    assert all_right(_words[0], _some(_range4, 150))
+    assert all_right(_words[1], _some(_range6, 150))
+
+
+def test_folding_tables() -> None:
+    items = [
+        (range4("10.0.0.0/8"), 1),
+        (range4("10.128.0.0/9"), 2),
+        (range4("9.0.0.0/8"), 4),
+    ]
+    table = Table.fromList(items)
+    assert list(toList(table)) == [4, 1, 2]
+    assert foldl((-), 0, table) == -7
+    assert foldr((xs, x) => (xs, x), (), table) == (4, (1, (2, ())))
+    assert (
+        Table.foldlWithKey((n, k, x) => n * k.mlen + x, 0, table) == (4 * 8 + 1) * 9 + 2
+    )
+    assert (
+        Table.foldrWithKey((k, x, n) => n * k.mlen + x, 0, table) == (2 * 8 + 1) * 8 + 4
+    )
+    assert \fmap((.*2), table) == Table.fromList([(k, x * 2) for k, x in items])
+
+
+def test_tables_are_monoids() -> None:
+    (xs, ys) = (list(zip(_words[0][i::2], (i,) * 20)) for i in range(2))
+    x, y = Table.fromList(xs), Table.fromList(ys)
+    assert Table.empty.__mappend__(x) == x == x.__mappend__(Table.empty)
+    assert x.__mappend__(y) == Table.fromList(xs + ys)
+
+
+def test_ranges_with_other_bits() -> None:
+    home = v4("10.0.0.1")
+    table = Table.fromList([(AddrRange(home, 8), 1), (AddrRange(home, 16), 2)])
+    assert Table.toList(table) == [(range4("10.0.0.0/8"), 1), (range4("10.0.0.0/16"), 2)]
+    errors = [
+        raised(() => Table.insert(AddrRange(ip, n), 0, Table.empty))
+        for ip, n in ((home, -1), (home, 33), (v6("::"), 129))
+    ]
+    assert all(e `isinstance` ErrorCall for e in errors)

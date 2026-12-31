@@ -1,0 +1,276 @@
+"""
+Network.DNS.Encode (the dns package): messages as bytes.
+
+A name that has been in the message already, or the end of one, is only a
+pointer to where it was. (So a message is made of pieces, some of which can
+only be written when it's known what comes before them.)
+"""
+
+import typing as T
+
+from prelude.base.types import Left, Right
+from prelude.Data.IP import IPv4, addrBits, makeAddrRange
+from prelude.Network.DNS.Types import *  # NOQA (nearly all of them)
+from prelude.Network.DNS.Utils import _parse_label
+
+
+# Pieces:
+
+
+data _Name(dom: Domain, sep: str = "."):
+    """A domain, whose first label ends with that separator."""
+
+
+data _Sized(pieces: T.Any):
+    """Pieces with their length (in two bytes) before them."""
+
+
+type _Piece = bytes | _Name | _Sized
+
+#: what's written, and where the names in it are
+type _Written = (bytes; T.Dict[str, int])
+
+
+def _assembled(pieces: _Piece$[]) -> bytes = reduce(_write, pieces, (b"", {}))[0]
+
+
+case def _write:
+    """What's written with another piece after it."""
+    type(written: _Written, piece: _Piece) -> _Written
+    case((out, names), bytes() as piece) = (out + piece, names)
+    case((out, names), _Name(dom, sep)) = _write_name(out, names, dom, sep)
+    case((out, names), _Sized(pieces)) =
+        full, new_names = reduce(_write, pieces, (out + b"\0\0", names))
+        (out + _word(len(full) - len(out) - 2) + full[len(out) + 2 :], new_names)
+
+
+case def _write_name:
+    type(out: bytes, names: T.Dict[str, int], dom: Domain, sep: str) -> _Written
+    case(out, names, "" or ".", _) = (out + b"\0", names)
+    case(out, names, dom, _ if dom in names) = (out + _word(names[dom] | 0xc000), names)
+    case(out, names, dom, sep) =
+        label, rest = _first_label(sep, dom)
+        # (a pointer has no room for what's further on)
+        new_names = names if len(out) > 0x3fff else names | {dom: len(out)}
+        _write_name(out + _with_length(label), new_names, rest, ".")
+
+
+def _first_label(sep: str, dom: Domain) -> (bytes; Domain):
+    """The first label of a domain, or of a mailbox, which might be written with a dot."""
+    match _parse_label(sep, dom):
+        case Left(err):
+            raise err
+        case Right((_, "")) if sep != ".":
+            return _first_label(".", dom)
+        case Right((label, _)) if len(label) > 63:
+            raise IllegalDomain()
+        case Right(split):
+            return split
+
+
+def _byte(n: int) -> bytes = (n % 2**8).to_bytes(1, "big")
+
+
+def _word(n: int) -> bytes = (n % 2**16).to_bytes(2, "big")
+
+
+def _long(n: int) -> bytes = (n % 2**32).to_bytes(4, "big")
+
+
+def _with_length(value: bytes) -> bytes = _byte(len(value)) + value
+
+
+# What messages are made of:
+
+
+def _message(msg: DNSMessage) -> T.List[_Piece] = [
+    *_header(msg.header._replace(flags=msg.header.flags._replace(rcode=rcode))),
+    *map(len ..> _word, (msg.question, msg.answer, msg.authority, additional)),
+    *flatten(map(_question, msg.question)),
+    *flatten(map(_record, [*msg.answer, *msg.authority, *additional])),
+] where:
+    # (without EDNS, there's no room for a number over 15)
+    rcode = (
+        FormatErr
+        if msg.ednsHeader `isinstance` NoEDNS and msg.header.flags.rcode.fromRCODE >= 16
+        else msg.header.flags.rcode
+    )
+    additional = [
+        *mapEDNS(msg.ednsHeader, edns => [_edns(rcode, edns)], []),
+        *msg.additional,
+    ]
+
+
+def _edns(rcode: RCODE, edns: EDNS) -> ResourceRecord =
+    """The record that has EDNS's settings, in place of its class and its time to live."""
+    ResourceRecord(
+        ".",
+        OPT,
+        max(minUdpSize, min(edns.ednsUdpSize, maxUdpSize)),
+        (rcode.fromRCODE & 0xff0) << 20
+        | edns.ednsVersion << 16
+        | edns.ednsDnssecOk << 15,
+        RD_OPT(edns.ednsOptions),
+    )
+
+
+def _header(hd: DNSHeader) -> T.List[_Piece] = [_word(hd.identifier), _flags(hd.flags)]
+
+
+def _flags(flags: DNSFlags) -> bytes = _word(
+    (flags.qOrR `isinstance` QR_Response) << 15
+    | fromOPCODE(flags.opcode) << 11
+    | flags.authAnswer << 10
+    | flags.trunCation << 9
+    | flags.recDesired << 8
+    | flags.recAvailable << 7
+    | flags.authenData << 5
+    | flags.chkDisable << 4
+    | flags.rcode.fromRCODE & 0xf
+)
+
+
+def _question(q: Question) -> T.List[_Piece] = [
+    _Name(q.qname), _word(q.qtype.fromTYPE), _word(classIN)
+]
+
+
+def _record(rr: ResourceRecord) -> T.List[_Piece] = [
+    _Name(rr.rrname),
+    _word(rr.rrtype.fromTYPE),
+    _word(rr.rrclass),
+    _long(rr.rrttl),
+    _Sized(_rdata(rr.rdata)),
+]
+
+
+case def _rdata:
+    type(rd: RData) -> T.List[_Piece]
+    case(RD_A(ip) or RD_AAAA(ip)) = [ip.word.to_bytes(addrBits(ip) // 8, "big")]
+    case(
+        RD_NS(name) or RD_CNAME(name) or RD_PTR(name) or RD_DNAME(name),
+    ) = [_Name(name)]
+    case(RD_SOA(mname, rname, *times)) = [
+        _Name(mname), _Name(rname, "@"), *map(_long, times)
+    ]
+    case(RD_NULL(value) or UnknownRData(value)) = [value]
+    case(RD_MX(preference, exchange)) = [_word(preference), _Name(exchange)]
+    # (even no text at all is a string)
+    case(RD_TXT(text)) = [
+        _with_length(text[i : i + 255]) for i in range(0, max(1, len(text)), 255)
+    ]
+    case(RD_RP(mailbox, name)) = [_Name(mailbox, "@"), _Name(name)]
+    case(RD_SRV(priority, weight, port, target)) = [
+        _word(priority), _word(weight), _word(port), _Name(target)
+    ]
+    case(RD_OPT(options)) = list(map(_option, options))
+    case(RD_DS(tag, a, kind, digest) or RD_CDS(tag, a, kind, digest)) = [
+        _word(tag), _byte(a), _byte(kind), digest
+    ]
+    case(RD_RRSIG(sig)) = [
+        _word(sig.rrsigType.fromTYPE),
+        _byte(sig.rrsigKeyAlg),
+        _byte(sig.rrsigNumLabels),
+        _long(sig.rrsigTTL),
+        _long(sig.rrsigExpiration),
+        _long(sig.rrsigInception),
+        _word(sig.rrsigKeyTag),
+        _Name(sig.rrsigZone),
+        sig.rrsigValue,
+    ]
+    case(RD_NSEC(name, types)) = [_Name(name), _bitmap(types)]
+    case(RD_DNSKEY(f, p, a, key) or RD_CDNSKEY(f, p, a, key)) = [
+        _word(f), _byte(p), _byte(a), key
+    ]
+    case(RD_NSEC3(a, f, n, salt, name, types)) = [
+        _byte(a),
+        _byte(f),
+        _word(n),
+        _with_length(salt),
+        _with_length(name),
+        _bitmap(types),
+    ]
+    case(RD_NSEC3PARAM(a, f, n, salt)) = [
+        _byte(a), _byte(f), _word(n), _with_length(salt)
+    ]
+    case(RD_TLSA(usage, selector, matching, association)) = [
+        _byte(usage), _byte(selector), _byte(matching), association
+    ]
+    case(RD_CAA(flags, tag, value)) = [_byte(flags), _with_length(tag.original), value]
+
+
+def _bitmap(types: TYPE[]) -> bytes = b"".join(
+    _byte(window) + _with_length(_bits({n & 0xff for n in numbers if n >> 8 == window}))
+    for window in sorted({n >> 8 for n in numbers})
+) where:
+    numbers = list(map(.fromTYPE, types))
+
+
+def _bits(places: T.Set[int]) -> bytes = (
+    sum(1 << 8 * size - 1 - place for place in places).to_bytes(size, "big")
+) where:
+    size = max(places) // 8 + 1
+
+
+def _option(option: OData) -> bytes = (
+    _word(odataToOptCode(option).fromOptCode) + _word(len(value)) + value
+) where:
+    value = _option_value(option)
+
+
+case def _option_value:
+    type(option: OData) -> bytes
+    case(OD_NSID(value) or UnknownOData(_, value)) = value
+    case(OD_DAU(numbers) or OD_DHU(numbers) or OD_N3U(numbers)) = bytes(numbers)
+    case(OD_ClientSubnet(src, scp, ip)) = (
+        _word(1 if ip `isinstance` IPv4 else 2)
+        + bytes([src, scp])
+        + subnet.word.to_bytes(addrBits(ip) // 8, "big")[: (src + 7) // 8]
+    ) where:
+        subnet: T.Any = makeAddrRange(ip, src).addr
+    case(OD_ECSgeneric(family, src, scp, address)) = (
+        _word(family) + bytes([src, scp]) + address
+    )
+
+
+def encode(msg: DNSMessage) -> bytes =
+    """
+    encode :: DNSMessage -> ByteString
+    -- raises a DNSError if a domain in it can't be one
+    """
+    _assembled(_message(msg))
+
+
+def encodeDNSHeader(hd: DNSHeader) -> bytes =
+    """encodeDNSHeader :: DNSHeader -> ByteString"""
+    _assembled(_header(hd))
+
+
+def encodeDNSFlags(flags: DNSFlags) -> bytes =
+    """encodeDNSFlags :: DNSFlags -> ByteString"""
+    _flags(flags)
+
+
+def encodeDomain(dom: Domain) -> bytes =
+    """encodeDomain :: Domain -> ByteString"""
+    _assembled([_Name(dom)])
+
+
+def encodeMailbox(mailbox: Mailbox) -> bytes =
+    """encodeMailbox :: Mailbox -> ByteString"""
+    _assembled([_Name(mailbox, "@")])
+
+
+def encodeResourceRecord(rr: ResourceRecord) -> bytes =
+    """encodeResourceRecord :: ResourceRecord -> ByteString"""
+    _assembled(_record(rr))
+
+
+__all__ = [
+    "encode",
+    "encodeDNSHeader",
+    "encodeDNSFlags",
+    "encodeDomain",
+    "encodeMailbox",
+    "encodeResourceRecord",
+]

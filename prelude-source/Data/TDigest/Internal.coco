@@ -1,0 +1,28 @@
+"""
+Data.TDigest.Internal (the tdigest package): what both kinds of digests are
+made of.
+"""
+
+
+#: type Mean = Double
+type Mean = float
+
+#: type Weight = Double
+type Weight = float
+
+#: type Centroid = (Mean, Weight)
+#: -- some of the numbers, by their mean and how many there are
+type Centroid = (Mean; Weight)
+
+
+def _combined(a: Centroid, b: Centroid) -> Centroid =
+    """Both of them as one."""
+    ((a[0] * a[1] + b[0] * b[1]) / weight, weight) where:
+        weight = a[1] + b[1]
+
+
+__all__ = [
+    "Mean",
+    "Weight",
+    "Centroid",
+]

@@ -1,0 +1,1180 @@
+"""
+Network.DNS.Types (the dns package): messages, and what's in them.
+
+A Domain is a str in the form that's written in zones' files, whose special
+characters are escaped: a dot that's in a label is \\., and a byte that can't be
+printed is \\ and three digits. In the names that come from a server, there's
+always a dot at the end. A Mailbox is a Domain with an @ after its first label.
+
+Haskell's constants (A, NoErr, NSID, ...) are values here too, but the
+constructors of sum types are called: FlagSet(), QR_Query(), NameError_().
+"""
+
+import typing as T
+from base64 import b32encode, b64encode
+from datetime import datetime, timedelta
+
+from prelude.base.deriving import Bounded, Enum, Ord, deriving
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Data.CaseInsensitive import CI
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.IP import IPv4, IPv6
+
+
+#: type Domain = ByteString
+type Domain = str
+
+#: type Mailbox = ByteString
+type Mailbox = str
+
+# Types of records:
+
+
+@deriving(Ord)
+data TYPE(fromTYPE: int):
+    """
+    newtype TYPE = TYPE { fromTYPE :: Word16 }
+    -- a type of record: the ones that have names here, or any other number
+    """
+
+    def __show__(self) -> str = _type_names.get(self.fromTYPE) ?? f"TYPE{self.fromTYPE}"
+
+    def __repr__(self) -> str = self.__show__()
+
+
+#: toTYPE :: Word16 -> TYPE
+toTYPE = TYPE
+
+#: A :: TYPE -- an IPv4 address
+A: TYPE = TYPE(1)
+#: NS :: TYPE -- a name server
+NS: TYPE = TYPE(2)
+#: CNAME :: TYPE -- an alias
+CNAME: TYPE = TYPE(5)
+#: SOA :: TYPE -- where a zone's authority starts
+SOA: TYPE = TYPE(6)
+#: NULL :: TYPE -- anything, for experiments (RFC 1035)
+NULL: TYPE = TYPE(10)
+#: PTR :: TYPE -- a pointer to a name
+PTR: TYPE = TYPE(12)
+#: MX :: TYPE -- where mail goes
+MX: TYPE = TYPE(15)
+#: TXT :: TYPE -- text
+TXT: TYPE = TYPE(16)
+#: RP :: TYPE -- who is responsible (RFC 1183)
+RP: TYPE = TYPE(17)
+#: AAAA :: TYPE -- an IPv6 address
+AAAA: TYPE = TYPE(28)
+#: SRV :: TYPE -- where a service is (RFC 2782)
+SRV: TYPE = TYPE(33)
+#: DNAME :: TYPE -- an alias of everything below (RFC 6672)
+DNAME: TYPE = TYPE(39)
+#: OPT :: TYPE -- EDNS's options (RFC 6891)
+OPT: TYPE = TYPE(41)
+#: DS :: TYPE -- who signs a zone (RFC 4034)
+DS: TYPE = TYPE(43)
+#: RRSIG :: TYPE -- a signature (RFC 4034)
+RRSIG: TYPE = TYPE(46)
+#: NSEC :: TYPE -- the next name (RFC 4034)
+NSEC: TYPE = TYPE(47)
+#: DNSKEY :: TYPE -- a zone's key (RFC 4034)
+DNSKEY: TYPE = TYPE(48)
+#: NSEC3 :: TYPE -- the next name's hash (RFC 5155)
+NSEC3: TYPE = TYPE(50)
+#: NSEC3PARAM :: TYPE -- how names are hashed (RFC 5155)
+NSEC3PARAM: TYPE = TYPE(51)
+#: TLSA :: TYPE -- a service's certificate (RFC 6698)
+TLSA: TYPE = TYPE(52)
+#: CDS :: TYPE -- a child's DS (RFC 7344)
+CDS: TYPE = TYPE(59)
+#: CDNSKEY :: TYPE -- a child's DNSKEY (RFC 7344)
+CDNSKEY: TYPE = TYPE(60)
+#: CSYNC :: TYPE -- what a child wants its parent to have (RFC 7477)
+CSYNC: TYPE = TYPE(62)
+#: AXFR :: TYPE -- a whole zone (RFC 5936)
+AXFR: TYPE = TYPE(252)
+#: ANY :: TYPE -- every record there is
+ANY: TYPE = TYPE(255)
+#: CAA :: TYPE -- which authorities may make certificates (RFC 6844)
+CAA: TYPE = TYPE(257)
+
+_type_names: T.Dict[int, str] = {
+    1: "A",
+    2: "NS",
+    5: "CNAME",
+    6: "SOA",
+    10: "NULL",
+    12: "PTR",
+    15: "MX",
+    16: "TXT",
+    17: "RP",
+    28: "AAAA",
+    33: "SRV",
+    39: "DNAME",
+    41: "OPT",
+    43: "DS",
+    46: "RRSIG",
+    47: "NSEC",
+    48: "DNSKEY",
+    50: "NSEC3",
+    51: "NSEC3PARAM",
+    52: "TLSA",
+    59: "CDS",
+    60: "CDNSKEY",
+    62: "CSYNC",
+    252: "AXFR",
+    255: "ANY",
+    257: "CAA",
+}
+
+# Results:
+
+
+data RCODE(fromRCODE: int):
+    """
+    newtype RCODE = RCODE { fromRCODE :: Word16 }
+    -- what a response says about how it went
+    """
+
+    def __show__(self) -> str = (
+        _rcode_names.get(self.fromRCODE) ?? f"RCODE {self.fromRCODE}"
+    )
+
+    def __repr__(self) -> str = self.__show__()
+
+    def __fromEnum__(self) -> int = self.fromRCODE
+
+    @staticmethod
+    def __toEnum__(n: int) -> RCODE = RCODE(n)
+
+
+#: toRCODE :: Word16 -> RCODE
+toRCODE = RCODE
+
+#: NoErr :: RCODE -- it all went well
+NoErr: RCODE = RCODE(0)
+#: FormatErr :: RCODE -- the server couldn't read the question
+FormatErr: RCODE = RCODE(1)
+#: ServFail :: RCODE -- something is wrong with the server
+ServFail: RCODE = RCODE(2)
+#: NameErr :: RCODE -- there's no such name
+NameErr: RCODE = RCODE(3)
+#: NotImpl :: RCODE -- the server can't do that
+NotImpl: RCODE = RCODE(4)
+#: Refused :: RCODE -- the server won't do that
+Refused: RCODE = RCODE(5)
+#: YXDomain :: RCODE -- a name is there that shouldn't be
+YXDomain: RCODE = RCODE(6)
+#: YXRRSet :: RCODE -- records are there that shouldn't be
+YXRRSet: RCODE = RCODE(7)
+#: NXRRSet :: RCODE -- records that should be there aren't
+NXRRSet: RCODE = RCODE(8)
+#: NotAuth :: RCODE -- the server isn't the zone's, or nobody that may do that asked
+NotAuth: RCODE = RCODE(9)
+#: NotZone :: RCODE -- a name isn't in the zone
+NotZone: RCODE = RCODE(10)
+#: BadVers :: RCODE -- no such version of EDNS, or a bad signature
+BadVers: RCODE = RCODE(16)
+#: BadKey :: RCODE
+BadKey: RCODE = RCODE(17)
+#: BadTime :: RCODE
+BadTime: RCODE = RCODE(18)
+#: BadMode :: RCODE
+BadMode: RCODE = RCODE(19)
+#: BadName :: RCODE
+BadName: RCODE = RCODE(20)
+#: BadAlg :: RCODE
+BadAlg: RCODE = RCODE(21)
+#: BadTrunc :: RCODE
+BadTrunc: RCODE = RCODE(22)
+#: BadCookie :: RCODE
+BadCookie: RCODE = RCODE(23)
+#: BadRCODE :: RCODE -- a message whose EDNS makes no sense: no server sends this
+BadRCODE: RCODE = RCODE(0x1001)
+
+_rcode_names: T.Dict[int, str] = {
+    0: "NoError",
+    1: "FormErr",
+    2: "ServFail",
+    3: "NXDomain",
+    4: "NotImp",
+    5: "Refused",
+    6: "YXDomain",
+    7: "YXRRSet",
+    9: "NotAuth",
+    10: "NotZone",
+    16: "BadVers",
+    17: "BadKey",
+    18: "BadTime",
+    19: "BadMode",
+    20: "BadName",
+    21: "BadAlg",
+    22: "BadTrunc",
+    23: "BadCookie",
+}
+
+# What can go wrong:
+
+
+class DNSError(Exception):
+    """
+    data DNSError = SequenceNumberMismatch | QuestionMismatch | ...
+    -- each constructor is a class of its own
+    """
+
+    def __eq__(self, other: object) -> bool = (
+        type(self) is type(other) and self.args == T.cast(DNSError, other).args
+    )
+
+    def __hash__(self) -> int = hash((type(self), self.args))
+
+
+class SequenceNumberMismatch(DNSError):
+    """The response's number isn't the question's: maybe a delayed answer, or a forged one."""
+
+
+class QuestionMismatch(DNSError):
+    """The response's question isn't the one that was asked."""
+
+
+class InvalidAXFRLookup(DNSError):
+    """A whole zone can't be looked up like a name."""
+
+
+class RetryLimitExceeded(DNSError):
+    """The server didn't answer, however often it was asked."""
+
+
+class TimeoutExpired(DNSError):
+    """The server didn't answer over TCP in time."""
+
+
+class UnexpectedRDATA(DNSError):
+    """An answer has something else than its type says."""
+
+
+class IllegalDomain(DNSError):
+    """A domain that nobody should ask for, such as one without any dots."""
+
+
+class FormatError(DNSError):
+    """The server couldn't read the question."""
+
+
+class ServerFailure(DNSError):
+    """Something is wrong with the server."""
+
+
+class NameError_(DNSError):
+    """NameError: there's no such name."""
+
+
+class NotImplemented_(DNSError):
+    """NotImplemented: the server can't do that."""
+
+
+class OperationRefused(DNSError):
+    """The server won't do that."""
+
+
+class BadOptRecord(DNSError):
+    """The server doesn't know this version of EDNS."""
+
+
+class BadConfiguration(DNSError):
+    """There are no servers to ask."""
+
+
+class NetworkFailure(DNSError):
+    """NetworkFailure IOException: the network didn't work."""
+
+    def __init__(self, error: OSError) -> None:
+        super().__init__(error)
+
+    def __eq__(self, other: object) -> bool =
+        # (exceptions are only the same as themselves in Python)
+        other `isinstance` NetworkFailure and str(self) == str(other)
+
+    def __hash__(self) -> int = hash(str(self))
+
+
+class DecodeError(DNSError):
+    """DecodeError String: the message isn't one."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+
+
+class UnknownDNSError(DNSError):
+    """The server says something that isn't in this list."""
+
+
+# EDNS:
+
+
+@deriving(Ord)
+data OptCode(fromOptCode: int):
+    """
+    newtype OptCode = OptCode { fromOptCode :: Word16 }
+    -- the number of an option of EDNS
+    """
+
+    def __show__(self) -> str = (
+        _option_names.get(self.fromOptCode) ?? f"OptCode{self.fromOptCode}"
+    )
+
+    def __repr__(self) -> str = self.__show__()
+
+
+#: toOptCode :: Word16 -> OptCode
+toOptCode = OptCode
+
+#: NSID :: OptCode -- which server it is (RFC 5001)
+NSID: OptCode = OptCode(3)
+#: DAU :: OptCode -- the algorithms that are understood (RFC 6975)
+DAU: OptCode = OptCode(5)
+#: DHU :: OptCode
+DHU: OptCode = OptCode(6)
+#: N3U :: OptCode
+N3U: OptCode = OptCode(7)
+#: ClientSubnet :: OptCode -- where the client is (RFC 7871)
+ClientSubnet: OptCode = OptCode(8)
+
+_option_names: T.Dict[int, str] = {
+    3: "NSID",
+    5: "DAU",
+    6: "DHU",
+    7: "N3U",
+    8: "ClientSubnet",
+}
+
+
+union OData:
+    """
+    data OData
+    -- an option of EDNS. A subnet that isn't as it should be (too few bytes, or too
+    --  many, or bits that should be zeros) is an OD_ECSgeneric
+    """
+    data OD_NSID(nsid: bytes)
+
+    data OD_DAU(algorithms: int[])
+
+    data OD_DHU(algorithms: int[])
+
+    data OD_N3U(algorithms: int[])
+
+    data OD_ClientSubnet(srcBits: int, scpBits: int, address: IPv4 | IPv6)
+
+    data OD_ECSgeneric(family: int, srcBits: int, scpBits: int, address: bytes)
+
+    data UnknownOData(code: int, value: bytes)
+
+    with:
+        def __show__(self) -> str = _show_option(self)
+
+
+case def odataToOptCode:
+    """odataToOptCode :: OData -> OptCode"""
+    type(option: OData) -> OptCode
+    case(OD_NSID(_)) = NSID
+    case(OD_DAU(_)) = DAU
+    case(OD_DHU(_)) = DHU
+    case(OD_N3U(_)) = N3U
+    case(OD_ClientSubnet(_, _, _)) = ClientSubnet
+    case(OD_ECSgeneric(_, _, _, _)) = ClientSubnet
+    case(UnknownOData(code, _)) = OptCode(code)
+
+
+case def _show_option:
+    type(option: OData) -> str
+    case(OD_NSID(nsid)) =
+        printable = "".join(chr(c) if 32 <= c < 127 else "?" for c in nsid)
+        f"NSID {nsid.hex()};{printable}"
+    case(OD_ClientSubnet(src, scp, address)) =
+        f"{1 if address `isinstance` IPv4 else 2} {src} {scp} {address!r}"
+    case(OD_ECSgeneric(family, src, scp, address)) =
+        f"{family} {src} {scp} {address.hex()}"
+    case(UnknownOData(code, value)) = f"UnknownOData {code} {value.hex()}"
+    # (the lists of algorithms)
+    case(option) =
+        f"{odataToOptCode(option)!r} {','.join(map(str, T.cast(T.Any, option).algorithms))}"
+
+
+data EDNS(
+    ednsVersion: int = 0,
+    ednsUdpSize: int = 1232,
+    ednsDnssecOk: bool = False,
+    ednsOptions: OData[] = [],
+):
+    """
+    data EDNS = EDNS
+        { ednsVersion :: Word8
+        , ednsUdpSize :: Word16   -- how much can be received at once
+        , ednsDnssecOk :: Bool    -- whether to send signatures
+        , ednsOptions :: [OData]
+        }
+    """
+
+
+#: defaultEDNS :: EDNS
+#: -- version 0, with messages that fit into IPv6's packets
+defaultEDNS: EDNS = EDNS()
+
+#: maxUdpSize :: Word16
+maxUdpSize: int = 16384
+
+#: minUdpSize :: Word16
+minUdpSize: int = 512
+
+
+union AnyEDNSheader:
+    """
+    data EDNSheader = EDNSheader EDNS | NoEDNS | InvalidEDNS
+    -- whether a message has EDNS, which is InvalidEDNS if there's more than one, or
+    --  it makes no sense
+    """
+    data EDNSheader(edns: EDNS)
+
+    data NoEDNS()
+
+    data InvalidEDNS()
+
+
+def ifEDNS[X, Y](eh: AnyEDNSheader, yes: X, no: Y) -> X | Y =
+    """ifEDNS :: EDNSheader -> a -> a -> a"""
+    yes if eh `isinstance` EDNSheader else no
+
+
+case def mapEDNS[X, Y]:
+    """mapEDNS :: EDNSheader -> (EDNS -> a) -> a -> a"""
+    type(eh: AnyEDNSheader, func: EDNS -> X, default: Y) -> X | Y
+    case(EDNSheader(edns), func, _) = func(edns)
+    case(_, _, default) = default
+
+
+# Messages:
+
+
+@deriving(Enum, Bounded)
+union QorR:
+    """data QorR = QR_Query | QR_Response"""
+    data QR_Query()
+
+    data QR_Response()
+
+
+@deriving(Enum, Bounded)
+union OPCODE:
+    """
+    data OPCODE = OP_STD | OP_INV | OP_SSR | OP_NOTIFY | OP_UPDATE
+    -- a question, an inverse one, asking for the server's status, telling it of a
+    --  change, or making one
+    """
+    data OP_STD()
+
+    data OP_INV()
+
+    data OP_SSR()
+
+    data OP_NOTIFY()
+
+    data OP_UPDATE()
+
+
+_opcodes: T.Dict[int, OPCODE] = {
+    0: OP_STD(),
+    1: OP_INV(),
+    2: OP_SSR(),
+    4: OP_NOTIFY(),
+    5: OP_UPDATE(),
+}
+
+
+def toOPCODE(n: int) -> Maybe[OPCODE] =
+    """toOPCODE :: Word16 -> Maybe OPCODE"""
+    Just(_opcodes[n]) if n in _opcodes else nothing
+
+
+def fromOPCODE(op: OPCODE) -> int =
+    """fromOPCODE :: OPCODE -> Word16"""
+    {code: n for n, code in _opcodes.items()}[op]
+
+
+data DNSFlags(
+    qOrR: QorR = QR_Query(),
+    opcode: OPCODE = OP_STD(),
+    authAnswer: bool = False,
+    trunCation: bool = False,
+    recDesired: bool = True,
+    recAvailable: bool = False,
+    rcode: RCODE = NoErr,
+    authenData: bool = False,
+    chkDisable: bool = False,
+):
+    """
+    data DNSFlags = DNSFlags
+        { qOrR :: QorR
+        , opcode :: OPCODE
+        , authAnswer :: Bool     -- AA: it's from the zone's own server
+        , trunCation :: Bool     -- TC: it didn't fit, so ask again over TCP
+        , recDesired :: Bool     -- RD: ask others too
+        , recAvailable :: Bool   -- RA: the server does ask others
+        , rcode :: RCODE
+        , authenData :: Bool     -- AD: the server checked the signatures
+        , chkDisable :: Bool     -- CD: the server shouldn't
+        }
+    """
+
+
+#: defaultDNSFlags :: DNSFlags
+defaultDNSFlags: DNSFlags = DNSFlags()
+
+#: type Identifier = Word16
+type Identifier = int
+
+
+data DNSHeader(identifier: Identifier = 0, flags: DNSFlags = defaultDNSFlags):
+    """data DNSHeader = DNSHeader { identifier :: Identifier, flags :: DNSFlags }"""
+
+
+data Question(qname: Domain, qtype: TYPE):
+    """data Question = Question { qname :: Domain, qtype :: TYPE }"""
+
+
+#: type CLASS = Word16
+type CLASS = int
+
+#: classIN :: CLASS
+#: -- the internet
+classIN: CLASS = 1
+
+#: type TTL = Word32
+#: -- for how many seconds something can be kept
+type TTL = int
+
+
+data RDREP_RRSIG(
+    rrsigType: TYPE,
+    rrsigKeyAlg: int,
+    rrsigNumLabels: int,
+    rrsigTTL: int,
+    rrsigExpiration: int,
+    rrsigInception: int,
+    rrsigKeyTag: int,
+    rrsigZone: Domain,
+    rrsigValue: bytes,
+):
+    """
+    data RD_RRSIG = RDREP_RRSIG
+        { rrsigType :: TYPE         -- what it signs
+        , rrsigKeyAlg :: Word8
+        , rrsigNumLabels :: Word8
+        , rrsigTTL :: Word32
+        , rrsigExpiration :: Int64  -- in seconds since 1970
+        , rrsigInception :: Int64
+        , rrsigKeyTag :: Word16
+        , rrsigZone :: Domain
+        , rrsigValue :: ByteString
+        }
+    """
+
+    def __show__(self) -> str = " ".join(
+        [
+            repr(self.rrsigType),
+            str(self.rrsigKeyAlg),
+            str(self.rrsigNumLabels),
+            str(self.rrsigTTL),
+            _show_time(self.rrsigExpiration),
+            _show_time(self.rrsigInception),
+            str(self.rrsigKeyTag),
+            self.rrsigZone,
+            _base64(self.rrsigValue),
+        ]
+    )
+
+
+def _show_time(seconds: int) -> str = (
+    datetime(1970, 1, 1) + timedelta(seconds=seconds)
+).strftime("%Y%m%d%H%M%S")
+
+
+def dnsTime(tdns: int, tnow: int) -> int =
+    """
+    dnsTime :: Word32 -> Int64 -> Int64
+    -- the time that a 32-bit number stands for, which is the one nearest to a time
+    """
+    tnow + delta - (2**32 if delta > 0x7fffffff else 0) where:
+        delta = (tdns - tnow) % 2**32
+
+
+union RData:
+    """
+    data RData
+    -- what a record says. One is shown as it would be in a zone's file
+    """
+    data RD_A(address: IPv4)
+
+    data RD_NS(name: Domain)
+
+    data RD_CNAME(name: Domain)
+
+    data RD_SOA(
+        mname: Domain,
+        rname: Mailbox,
+        serial: int,
+        refresh: int,
+        retry: int,
+        expire: int,
+        minimum: int,
+    )
+
+    data RD_NULL(value: bytes)
+
+    data RD_PTR(name: Domain)
+
+    data RD_MX(preference: int, exchange: Domain)
+
+    data RD_TXT(text: bytes)
+
+    data RD_RP(mailbox: Mailbox, name: Domain)
+
+    data RD_AAAA(address: IPv6)
+
+    data RD_SRV(priority: int, weight: int, port: int, target: Domain)
+
+    data RD_DNAME(name: Domain)
+
+    data RD_OPT(options: OData[])
+
+    data RD_DS(keyTag: int, algorithm: int, digestType: int, digest: bytes)
+
+    data RD_RRSIG(signature: RDREP_RRSIG)
+
+    data RD_NSEC(next: Domain, types: TYPE[])
+
+    data RD_DNSKEY(flags: int, protocol: int, algorithm: int, key: bytes)
+
+    data RD_NSEC3(
+        algorithm: int,
+        flags: int,
+        iterations: int,
+        salt: bytes,
+        next: bytes,
+        types: TYPE[],
+    )
+
+    data RD_NSEC3PARAM(algorithm: int, flags: int, iterations: int, salt: bytes)
+
+    data RD_TLSA(usage: int, selector: int, matching: int, association: bytes)
+
+    data RD_CDS(keyTag: int, algorithm: int, digestType: int, digest: bytes)
+
+    data RD_CDNSKEY(flags: int, protocol: int, algorithm: int, key: bytes)
+
+    data RD_CAA(flags: int, tag: CI[bytes], value: bytes)
+
+    data UnknownRData(value: bytes)
+
+    with:
+        def __show__(self) -> str = " ".join(_shown(self))
+
+
+case def _shown:
+    """The words of a record, as a zone's file has them."""
+    type(rd: RData) -> str[]
+    case(RD_NULL(value) or UnknownRData(value)) = ["\\#", str(len(value)), value.hex()]
+    case(RD_TXT(text)) = [_quoted(text)]
+    case(RD_OPT(options)) = [f"[{','.join(o.__show__() for o in options)}]"]
+    case(RD_RRSIG(signature)) = [signature.__show__()]
+    case(RD_NSEC(name, types)) = [name, *map(repr, types)]
+    case(RD_DNSKEY(f, p, a, key) or RD_CDNSKEY(f, p, a, key)) = [
+        str(f), str(p), str(a), _base64(key)
+    ]
+    case(RD_NSEC3(a, f, n, salt, name, types)) = [
+        str(a), str(f), str(n), salt.hex() or "-", _base32hex(name), *map(repr, types)
+    ]
+    case(RD_NSEC3PARAM(a, f, n, salt)) = [str(a), str(f), str(n), salt.hex() or "-"]
+    case(RD_CAA(flags, tag, value)) = [
+        str(flags), tag.original.decode("latin-1"), _quoted(value)
+    ]
+    # the rest have only names, numbers, addresses, and digests
+    case(rd) = [
+        x.hex() if x `isinstance` bytes else str(x) if x `isinstance` str else repr(x)
+        for x in tuple.__iter__(T.cast(T.Any, rd))
+    ]
+
+
+def _quoted(text: bytes) -> str =
+    f'"{"".join(map(escape, text))}"' where:
+        def escape(c: int) -> str = (
+            f"\\{chr(c)}"
+            if c in b'"\\'
+            else chr(c)
+            if 32 <= c < 127
+            else f"\\{c:03}"
+        )
+
+
+def _base64(value: bytes) -> str = b64encode(value).decode()
+
+
+#: from the letters and digits of base 32 to those of its other alphabet, which are in order
+_hex_digits: T.Dict[int, int?] = str.maketrans(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", "0123456789ABCDEFGHIJKLMNOPQRSTUV", "="
+)
+
+
+def _base32hex(value: bytes) -> str = (
+    b32encode(value).decode().translate(_hex_digits)
+)
+
+
+data ResourceRecord(
+    rrname: Domain,
+    rrtype: TYPE,
+    rrclass: CLASS,
+    rrttl: TTL,
+    rdata: RData,
+):
+    """
+    data ResourceRecord = ResourceRecord
+        { rrname :: Domain
+        , rrtype :: TYPE
+        , rrclass :: CLASS
+        , rrttl :: TTL
+        , rdata :: RData
+        }
+    """
+
+
+#: type Answers = [ResourceRecord]
+type Answers = ResourceRecord[]
+
+#: type AuthorityRecords = [ResourceRecord]
+type AuthorityRecords = ResourceRecord[]
+
+#: type AdditionalRecords = [ResourceRecord]
+type AdditionalRecords = ResourceRecord[]
+
+
+data DNSMessage(
+    header: DNSHeader = DNSHeader(),
+    ednsHeader: AnyEDNSheader = NoEDNS(),
+    question: Question[] = [],
+    answer: Answers = [],
+    authority: AuthorityRecords = [],
+    additional: AdditionalRecords = [],
+):
+    """
+    data DNSMessage = DNSMessage
+        { header :: DNSHeader
+        , ednsHeader :: EDNSheader
+        , question :: [Question]
+        , answer :: Answers                -- to the question
+        , authority :: AuthorityRecords    -- who would know
+        , additional :: AdditionalRecords  -- what else may help
+        }
+    """
+
+
+#: defaultQuery :: DNSMessage
+defaultQuery: DNSMessage = DNSMessage(ednsHeader=EDNSheader(defaultEDNS))
+
+#: defaultResponse :: DNSMessage
+defaultResponse: DNSMessage = DNSMessage(
+    DNSHeader(0, DNSFlags(QR_Response(), authAnswer=True, recAvailable=True))
+)
+
+
+# What to change in a question:
+
+
+union FlagOp:
+    """
+    data FlagOp = FlagSet | FlagClear | FlagReset | FlagKeep
+    -- sets a flag, clears it, gives it its default, or leaves it to the next
+    --  FlagOp (a Monoid of the first that isn't FlagKeep)
+    """
+    data FlagSet()
+
+    data FlagClear()
+
+    data FlagReset()
+
+    data FlagKeep()
+
+    with:
+        def __mappend__(self, other: FlagOp) -> FlagOp = (
+            other if self `isinstance` FlagKeep else self
+        )
+
+        @staticmethod
+        def __mempty__() -> FlagOp = FlagKeep()
+
+
+union ODataOp:
+    """
+    data ODataOp = ODataAdd [OData] | ODataSet [OData]
+    -- adds options, or replaces them all
+    """
+    data ODataAdd(options: OData[])
+
+    data ODataSet(options: OData[])
+
+    with:
+        case def __mappend__:
+            type(self, other: ODataOp) -> ODataOp
+            case(ODataAdd(xs), ODataAdd(ys)) = ODataAdd([*xs, *ys])
+            case(ODataAdd(xs), ODataSet(ys)) = ODataSet([*xs, *ys])
+            case(op, _) = op
+
+        @staticmethod
+        def __mempty__() -> ODataOp = ODataAdd([])
+
+
+def _one_of_each(options: OData[]) -> T.List[OData] =
+    """The first option with each code."""
+    (
+        options
+        |> map$(odataToOptCode)
+        |> dict.fromkeys
+        |> map$(firsts.__getitem__)
+        |> list
+    ) where:
+        firsts = {odataToOptCode(option): option for option in reversed(options)}
+
+
+data QueryControls(
+    rdBit: FlagOp = FlagKeep(),
+    adBit: FlagOp = FlagKeep(),
+    cdBit: FlagOp = FlagKeep(),
+    extEn: FlagOp = FlagKeep(),
+    extVn: Maybe[int] = nothing,
+    extSz: Maybe[int] = nothing,
+    extDO: FlagOp = FlagKeep(),
+    extOd: ODataOp = ODataAdd([]),
+):
+    """
+    data QueryControls
+    -- a Monoid of changes to the header of a question, made by rdFlag and the others:
+    --  rdFlag(FlagClear()) <> doFlag(FlagSet())
+    """
+
+    def __mappend__(self, other: QueryControls) -> QueryControls = QueryControls(
+        self.rdBit.__mappend__(other.rdBit),
+        self.adBit.__mappend__(other.adBit),
+        self.cdBit.__mappend__(other.cdBit),
+        self.extEn.__mappend__(other.extEn),
+        self.extVn if self.extVn `isinstance` Just else other.extVn,
+        self.extSz if self.extSz `isinstance` Just else other.extSz,
+        self.extDO.__mappend__(other.extDO),
+        self.extOd.__mappend__(other.extOd),
+    )
+
+    @staticmethod
+    def __mempty__() -> QueryControls = QueryControls()
+
+    def __show__(self) -> str = (
+        [
+            _show_flag("rd", self.rdBit),
+            _show_flag("ad", self.adBit),
+            _show_flag("cd", self.cdBit),
+            _show_flag("edns.enabled", self.extEn),
+            maybe("", "edns.version:{}".format, self.extVn),
+            maybe("", "edns.udpsize:{}".format, self.extSz),
+            _show_flag("edns.dobit", self.extDO),
+            f"edns.options:[{','.join(codes)}]" if codes else "",
+        ]
+        |> filter$(bool)
+        |> ",".join
+    ) where:
+        codes = [
+            repr(odataToOptCode(option)) for option in _one_of_each(self.extOd.options)
+        ]
+
+
+case def _show_flag:
+    type(name: str, op: FlagOp) -> str
+    case(name, FlagSet()) = f"{name}:1"
+    case(name, FlagClear()) = f"{name}:0"
+    case(_, _) = ""
+
+
+def rdFlag(op: FlagOp) -> QueryControls =
+    """
+    rdFlag :: FlagOp -> QueryControls
+    -- whether the server should ask others
+    """
+    QueryControls(rdBit=op)
+
+
+def adFlag(op: FlagOp) -> QueryControls =
+    """
+    adFlag :: FlagOp -> QueryControls
+    -- whether to say if the signatures were checked
+    """
+    QueryControls(adBit=op)
+
+
+def cdFlag(op: FlagOp) -> QueryControls =
+    """
+    cdFlag :: FlagOp -> QueryControls
+    -- whether the server shouldn't check signatures
+    """
+    QueryControls(cdBit=op)
+
+
+def doFlag(op: FlagOp) -> QueryControls =
+    """
+    doFlag :: FlagOp -> QueryControls
+    -- whether to send the signatures
+    """
+    QueryControls(extDO=op)
+
+
+def ednsEnabled(op: FlagOp) -> QueryControls =
+    """ednsEnabled :: FlagOp -> QueryControls"""
+    QueryControls(extEn=op)
+
+
+def ednsSetVersion(version: Maybe[int]) -> QueryControls =
+    """ednsSetVersion :: Maybe Word8 -> QueryControls"""
+    QueryControls(extVn=version)
+
+
+def ednsSetUdpSize(size: Maybe[int]) -> QueryControls =
+    """ednsSetUdpSize :: Maybe Word16 -> QueryControls"""
+    QueryControls(extSz=size)
+
+
+def ednsSetOptions(op: ODataOp) -> QueryControls =
+    """ednsSetOptions :: ODataOp -> QueryControls"""
+    QueryControls(extOd=op)
+
+
+case def _applied:
+    """The flag after a FlagOp."""
+    type(op: FlagOp, default: bool) -> bool
+    case(FlagSet(), _) = True
+    case(FlagClear(), _) = False
+    case(_, default) = default
+
+
+# Making messages:
+
+
+def makeEmptyQuery(ctls: QueryControls) -> DNSMessage =
+    """
+    makeEmptyQuery :: QueryControls -> DNSMessage
+    -- without a question
+    """
+    defaultQuery._replace(
+        header=DNSHeader(
+            0,
+            defaultDNSFlags._replace(
+                recDesired=_applied(ctls.rdBit, defaultDNSFlags.recDesired),
+                authenData=_applied(ctls.adBit, defaultDNSFlags.authenData),
+                chkDisable=_applied(ctls.cdBit, defaultDNSFlags.chkDisable),
+            ),
+        ),
+        ednsHeader=NoEDNS() if ctls.extEn `isinstance` FlagClear else EDNSheader(
+            EDNS(
+                fromMaybe(defaultEDNS.ednsVersion, ctls.extVn),
+                fromMaybe(defaultEDNS.ednsUdpSize, ctls.extSz),
+                _applied(ctls.extDO, defaultEDNS.ednsDnssecOk),
+                _one_of_each(ctls.extOd.options),
+            )
+        ),
+    )
+
+
+def makeQuery(number: Identifier, q: Question, ctls: QueryControls) -> DNSMessage =
+    """
+    makeQuery :: Identifier -> Question -> QueryControls -> DNSMessage
+    """
+    query._replace(header=query.header._replace(identifier=number), question=[q]) where:
+        query = makeEmptyQuery(ctls)
+
+
+def makeResponse(number: Identifier, q: Question, answers: Answers) -> DNSMessage =
+    """
+    makeResponse :: Identifier -> Question -> Answers -> DNSMessage
+    """
+    defaultResponse._replace(
+        header=defaultResponse.header._replace(identifier=number),
+        question=[q],
+        answer=answers,
+    )
+
+
+__all__ = [
+    "Domain",
+    "Mailbox",
+    "TYPE",
+    "toTYPE",
+    "A",
+    "NS",
+    "CNAME",
+    "SOA",
+    "NULL",
+    "PTR",
+    "MX",
+    "TXT",
+    "RP",
+    "AAAA",
+    "SRV",
+    "DNAME",
+    "OPT",
+    "DS",
+    "RRSIG",
+    "NSEC",
+    "DNSKEY",
+    "NSEC3",
+    "NSEC3PARAM",
+    "TLSA",
+    "CDS",
+    "CDNSKEY",
+    "CSYNC",
+    "AXFR",
+    "ANY",
+    "CAA",
+    "RCODE",
+    "toRCODE",
+    "NoErr",
+    "FormatErr",
+    "ServFail",
+    "NameErr",
+    "NotImpl",
+    "Refused",
+    "YXDomain",
+    "YXRRSet",
+    "NXRRSet",
+    "NotAuth",
+    "NotZone",
+    "BadVers",
+    "BadKey",
+    "BadTime",
+    "BadMode",
+    "BadName",
+    "BadAlg",
+    "BadTrunc",
+    "BadCookie",
+    "BadRCODE",
+    "DNSError",
+    "SequenceNumberMismatch",
+    "QuestionMismatch",
+    "InvalidAXFRLookup",
+    "RetryLimitExceeded",
+    "TimeoutExpired",
+    "UnexpectedRDATA",
+    "IllegalDomain",
+    "FormatError",
+    "ServerFailure",
+    "NameError_",
+    "NotImplemented_",
+    "OperationRefused",
+    "BadOptRecord",
+    "BadConfiguration",
+    "NetworkFailure",
+    "DecodeError",
+    "UnknownDNSError",
+    "OptCode",
+    "toOptCode",
+    "NSID",
+    "DAU",
+    "DHU",
+    "N3U",
+    "ClientSubnet",
+    "OData",
+    "OD_NSID",
+    "OD_DAU",
+    "OD_DHU",
+    "OD_N3U",
+    "OD_ClientSubnet",
+    "OD_ECSgeneric",
+    "UnknownOData",
+    "odataToOptCode",
+    "EDNS",
+    "defaultEDNS",
+    "maxUdpSize",
+    "minUdpSize",
+    "AnyEDNSheader",
+    "EDNSheader",
+    "NoEDNS",
+    "InvalidEDNS",
+    "ifEDNS",
+    "mapEDNS",
+    "QorR",
+    "QR_Query",
+    "QR_Response",
+    "OPCODE",
+    "OP_STD",
+    "OP_INV",
+    "OP_SSR",
+    "OP_NOTIFY",
+    "OP_UPDATE",
+    "toOPCODE",
+    "fromOPCODE",
+    "DNSFlags",
+    "defaultDNSFlags",
+    "Identifier",
+    "DNSHeader",
+    "Question",
+    "CLASS",
+    "classIN",
+    "TTL",
+    "RDREP_RRSIG",
+    "RD_RRSIG",
+    "dnsTime",
+    "RData",
+    "RD_A",
+    "RD_NS",
+    "RD_CNAME",
+    "RD_SOA",
+    "RD_NULL",
+    "RD_PTR",
+    "RD_MX",
+    "RD_TXT",
+    "RD_RP",
+    "RD_AAAA",
+    "RD_SRV",
+    "RD_DNAME",
+    "RD_OPT",
+    "RD_DS",
+    "RD_NSEC",
+    "RD_DNSKEY",
+    "RD_NSEC3",
+    "RD_NSEC3PARAM",
+    "RD_TLSA",
+    "RD_CDS",
+    "RD_CDNSKEY",
+    "RD_CAA",
+    "UnknownRData",
+    "ResourceRecord",
+    "Answers",
+    "AuthorityRecords",
+    "AdditionalRecords",
+    "DNSMessage",
+    "defaultQuery",
+    "defaultResponse",
+    "FlagOp",
+    "FlagSet",
+    "FlagClear",
+    "FlagReset",
+    "FlagKeep",
+    "ODataOp",
+    "ODataAdd",
+    "ODataSet",
+    "QueryControls",
+    "rdFlag",
+    "adFlag",
+    "cdFlag",
+    "doFlag",
+    "ednsEnabled",
+    "ednsSetVersion",
+    "ednsSetUdpSize",
+    "ednsSetOptions",
+    "makeEmptyQuery",
+    "makeQuery",
+    "makeResponse",
+]

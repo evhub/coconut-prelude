@@ -1,0 +1,530 @@
+"""
+Data.IP (the iproute package): the addresses of the internet, and ranges of
+them.
+
+    from prelude.Data.IP import AddrRange, IP, IPv4, isMatchedTo, toIPv4
+
+    home = toIPv4([192, 168, 0, 1])
+    show(home) == "192.168.0.1"
+    read("192.168.0.1", IPv4) == home
+    isMatchedTo(home, read("192.168.0.0/16", AddrRange[IPv4]))
+
+An IPv4 is an IP as it is, without a constructor around it, and so is an IPv6;
+likewise, an IPRange is an AddrRange of either. In Haskell, those are types of
+their own, in which an IPv4 address is the same as its IPv4-mapped IPv6
+address (::ffff:192.168.0.1), and so they are here.
+
+prelude.Data.IP.RouteTable has maps from ranges, which find the longest that
+matches an address.
+"""
+
+import re as _re
+import sys as _sys
+import typing as T
+from ipaddress import IPv4Address, IPv6Address
+
+from prelude.base.enum import enumFromThenTo, enumFromTo
+from prelude.base.types import Just, Maybe, error, nothing
+from prelude.Network.Socket.Types import (
+    HostAddress,
+    HostAddress6,
+    PortNumber,
+    SockAddr,
+    SockAddrInet,
+    SockAddrInet6,
+)
+
+
+# Addresses:
+
+
+def _bytes_to_int(parts: int$[], size: int) -> int = int.from_bytes(
+    b"".join((part % 256**size).to_bytes(size, "big") for part in parts), "big"
+)
+
+
+def _int_to_parts(word: int, size: int, count_: int) -> T.List[int] = [
+    word >> 8 * size * i & 256**size - 1 for i in reversed(range(count_))
+]
+
+
+#: what's added to an IPv4 address to map it into IPv6
+_MAPPED = 0xffff << 32
+
+
+class _Address:
+    """What both kinds of addresses, which hold their bits as an int, have in common."""
+    __slots__ = ()
+
+    word: int
+    #: how many bits there are
+    _bits: T.ClassVar[int]
+
+    def __show__(self) -> str: ...
+
+    def __fromEnum__(self) -> int = self.word
+
+    @classmethod
+    def __toEnum__(cls, n: int) -> T.Any = (
+        cls(n)  # type: ignore
+        if 0 <= n < 2**cls._bits
+        else error(f"Prelude.Enum.{cls.__name__}.toEnum: bad argument")
+    )
+
+    @classmethod
+    def __minBound__(cls) -> T.Any = cls(0)  # type: ignore
+
+    @classmethod
+    def __maxBound__(cls) -> T.Any = cls(2**cls._bits - 1)  # type: ignore
+
+
+def _wide(address: T.Any) -> int =
+    """The bits of an address as IPv6, by which addresses are compared."""
+    address.word + _MAPPED if address `isinstance` IPv4 else address.word
+
+
+def _same(x: T.Any, y: T.Any) -> bool = y `isinstance` _Address and _wide(x) == _wide(y)
+
+
+@derive_data_methods
+data IPv4(word: int) from _Address:
+    """
+    newtype IPv4
+    -- show(ip) is 192.0.2.1, and read("192.0.2.1", IPv4) makes one
+    """
+    _bits = 32
+
+    def __eq__(self, other: T.Any) -> bool = _same(self, other)
+
+    def __ne__(self, other: T.Any) -> bool = not _same(self, other)
+
+    def __lt__(self, other: T.Any) -> bool = _wide(self) < _wide(other)
+
+    def __le__(self, other: T.Any) -> bool = _wide(self) <= _wide(other)
+
+    def __gt__(self, other: T.Any) -> bool = _wide(self) > _wide(other)
+
+    def __ge__(self, other: T.Any) -> bool = _wide(self) >= _wide(other)
+
+    def __hash__(self) -> int = hash(_wide(self))
+
+    def __show__(self) -> str = str(IPv4Address(self.word))
+
+    def __repr__(self) -> str = self.__show__()
+
+    def __enumFromTo__(self, last: IP) -> IP$[] = (
+        enumFromTo(ipv4ToIPv6(self), last)
+        if last `isinstance` IPv6
+        else map(IPv4, range(self.word, last.word + 1))
+    )
+
+    def __enumFromThenTo__(self, then: IP, last: IP) -> IP$[] = (
+        _enumerated(IPv4, self, then, last)
+        if then `isinstance` IPv4 and last `isinstance` IPv4
+        else enumFromThenTo(ipv4ToIPv6(self), _as_v6(then), _as_v6(last))
+    )
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (IPv4; str)[] = _reads(IPv4, IPv4Address, s)
+
+    @staticmethod
+    def __fromString__(s: str) -> IPv4 = _read_or_error(IPv4, "IPv4", s)
+
+
+@derive_data_methods
+data IPv6(word: int) from _Address:
+    """
+    data IPv6
+    -- show(ip) is 2001:db8::1, and read("2001:db8::1", IPv6) makes one
+    """
+    _bits = 128
+
+    def __eq__(self, other: T.Any) -> bool = _same(self, other)
+
+    def __ne__(self, other: T.Any) -> bool = not _same(self, other)
+
+    def __lt__(self, other: T.Any) -> bool = _wide(self) < _wide(other)
+
+    def __le__(self, other: T.Any) -> bool = _wide(self) <= _wide(other)
+
+    def __gt__(self, other: T.Any) -> bool = _wide(self) > _wide(other)
+
+    def __ge__(self, other: T.Any) -> bool = _wide(self) >= _wide(other)
+
+    def __hash__(self) -> int = hash(_wide(self))
+
+    def __show__(self) -> str = (
+        # (Python's versions differ in how they show an IPv4 address that's in one)
+        f"::ffff:{IPv4Address(self.word & 0xffffffff)}"
+        if self.word >> 32 == 0xffff
+        else f"::{IPv4Address(self.word)}"
+        if 0x10000 <= self.word < 2**32
+        else str(IPv6Address(self.word))
+    )
+
+    def __repr__(self) -> str = self.__show__()
+
+    def __enumFromTo__(self, last: IP) -> IPv6$[] = map(
+        IPv6, range(self.word, _wide(last) + 1)
+    )
+
+    def __enumFromThenTo__(self, then: IP, last: IP) -> IPv6$[] = _enumerated(
+        IPv6, self, _as_v6(then), _as_v6(last)
+    )
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (IPv6; str)[] = _reads(IPv6, IPv6Address, s)
+
+    @staticmethod
+    def __fromString__(s: str) -> IPv6 = _read_or_error(IPv6, "IPv6", s)
+
+
+#: data IP = IPv4 IPv4 | IPv6 IPv6
+#: -- read("::1", type IP) reads either
+type IP = IPv4 | IPv6
+
+
+def _as_v6(address: IP) -> IPv6 = IPv6(_wide(address))
+
+
+def _enumerated[A](
+    kind: int -> A,
+    first: _Address,
+    then: _Address,
+    last: _Address,
+) -> A$[] = map(kind, range(first.word, last.word + (1 if step > 0 else -1), step)) where:
+    # (in Haskell, enumerating the same address over and over never ends)
+    step = then.word - first.word or error("Data.IP: enumerating by nothing")
+
+
+# Reading:
+
+
+#: an address, with nothing right after it that could be more of one
+_address_pattern = _re.compile(r" *([0-9A-Fa-f:.]+)")
+
+#: the length of a range's mask
+_length_pattern = _re.compile(r"/(0|[1-9][0-9]*)")
+
+
+def _reads[A](kind: int -> A, parse: str -> T.Any, s: str) -> (A; str)[]:
+    """reads, for an address of that kind."""
+    found = _address_pattern.match(s)
+    if found is None:
+        return []
+    parsed = safe_call(parse, found.group(1))
+    return (
+        [(kind(int(T.cast(T.Any, parsed.result))), s[found.end() :])] if parsed else []
+    )
+
+
+def _read_or_error(tp: T.Any, name: str, s: str) -> T.Any =
+    match [x for x, rest in tp.__readsPrec__(0, s) if not rest.strip()]:
+        case [x] = x
+        case _ = error(f"Data.IP: cannot parse {s!r} as {name}")
+
+
+# What they're made of:
+
+
+def toIPv4(parts: int[]) -> IPv4 =
+    """
+    toIPv4 :: [Int] -> IPv4
+    -- toIPv4([192, 0, 2, 1])
+    """
+    IPv4(_bytes_to_int(parts, 1)) if len(parts) == 4 else error(
+        "IPv4 field list length != 4"
+    )
+
+
+def toIPv4w(word: int) -> IPv4 =
+    """toIPv4w :: Word32 -> IPv4 -- toIPv4w(0xc0000201) is 192.0.2.1"""
+    IPv4(word % 2**32)
+
+
+def fromIPv4(ip: IPv4) -> T.List[int] =
+    """fromIPv4 :: IPv4 -> [Int]"""
+    _int_to_parts(ip.word, 1, 4)
+
+
+def fromIPv4w(ip: IPv4) -> int =
+    """fromIPv4w :: IPv4 -> Word32"""
+    ip.word
+
+
+def toIPv6(parts: int[]) -> IPv6 =
+    """
+    toIPv6 :: [Int] -> IPv6
+    -- toIPv6([0x2001, 0xdb8, 0, 0, 0, 0, 0, 1])
+    """
+    IPv6(_bytes_to_int(parts, 2)) if len(parts) == 8 else error(
+        "toIPv6 field list length != 8"
+    )
+
+
+def toIPv6b(parts: int[]) -> IPv6 =
+    """toIPv6b :: [Int] -> IPv6 -- from sixteen bytes"""
+    IPv6(_bytes_to_int(parts, 1)) if len(parts) == 16 else error(
+        "toIPv6b field list length != 16"
+    )
+
+
+def toIPv6w(words: (int; int; int; int)) -> IPv6 =
+    """toIPv6w :: (Word32, Word32, Word32, Word32) -> IPv6"""
+    IPv6(_bytes_to_int(words, 4))
+
+
+def fromIPv6(ip: IPv6) -> T.List[int] =
+    """fromIPv6 :: IPv6 -> [Int]"""
+    _int_to_parts(ip.word, 2, 8)
+
+
+def fromIPv6b(ip: IPv6) -> T.List[int] =
+    """fromIPv6b :: IPv6 -> [Int] -- sixteen bytes"""
+    _int_to_parts(ip.word, 1, 16)
+
+
+def fromIPv6w(ip: IPv6) -> (int; int; int; int) =
+    """fromIPv6w :: IPv6 -> (Word32, Word32, Word32, Word32)"""
+    T.cast(type (int; int; int; int), tuple(_int_to_parts(ip.word, 4, 4)))
+
+
+# Sockets' addresses:
+
+
+def fromHostAddress(host: HostAddress) -> IPv4 =
+    """fromHostAddress :: HostAddress -> IPv4"""
+    IPv4(int.from_bytes(host.to_bytes(4, _sys.byteorder), "big"))
+
+
+def toHostAddress(ip: IPv4) -> HostAddress =
+    """toHostAddress :: IPv4 -> HostAddress"""
+    int.from_bytes(ip.word.to_bytes(4, "big"), _sys.byteorder)
+
+
+#: fromHostAddress6 :: HostAddress6 -> IPv6
+fromHostAddress6: HostAddress6 -> IPv6 = toIPv6w
+
+#: toHostAddress6 :: IPv6 -> HostAddress6
+toHostAddress6: IPv6 -> HostAddress6 = fromIPv6w
+
+
+def ipv4ToIPv6(ip: IPv4) -> IPv6 =
+    """
+    ipv4ToIPv6 :: IPv4 -> IPv6
+    -- the IPv4-mapped address: ::ffff:192.0.2.1
+    """
+    _as_v6(ip)
+
+
+def ipv6ToIPv4(ip: IPv6) -> Maybe[IPv4] =
+    """
+    ipv6ToIPv4 :: IPv6 -> Maybe IPv4
+    -- if it's IPv4-mapped
+    """
+    Just(IPv4(ip.word - _MAPPED)) if ip.word >> 32 == 0xffff else nothing
+
+
+case def fromSockAddr:
+    """fromSockAddr :: SockAddr -> Maybe (IP, PortNumber)"""
+    type(address: SockAddr) -> Maybe[(IP; PortNumber)]
+    case(SockAddrInet(port, host)) = Just((fromHostAddress(host), port))
+    case(SockAddrInet6(port, _, host, _)) = Just((fromHostAddress6(host), port))
+    case(_) = nothing
+
+
+def toSockAddr(address: (IP; PortNumber)) -> SockAddr =
+    """toSockAddr :: (IP, PortNumber) -> SockAddr"""
+    match address:
+        case (ip `isinstance` IPv4, port) = SockAddrInet(port, toHostAddress(ip))
+        case (ip, port) = SockAddrInet6(port, 0, toHostAddress6(_as_v6(ip)), 0)
+
+
+# Ranges:
+
+
+class Addr(T.Protocol):
+    """
+    class Eq a => Addr a where
+        masked :: a -> a -> a
+        intToMask :: Int -> a
+        addrBits :: a -> Int
+    -- IPv4 and IPv6
+    """
+    word: int
+
+
+def masked[A <: IP](ip: A, m: A) -> A =
+    """
+    masked :: Addr a => a -> a -> a
+    -- the bits of an address that are in a mask
+    """
+    type(ip)(ip.word & m.word)
+
+
+def addrBits(ip: IP) -> int =
+    """
+    addrBits :: Addr a => a -> Int
+    -- 32 or 128
+    """
+    ip._bits
+
+
+def intToMask[A <: IP](tp: type[A], length: int) -> A =
+    """
+    intToMask :: Addr a => Int -> a
+    -- the mask with that many bits: intToMask(IPv4, 24) is 255.255.255.0
+    """
+    tp(2**tp._bits - 2 ** (tp._bits - max(0, min(length, tp._bits))))
+
+
+@derive_data_methods
+data AddrRange[A](addr: A, mlen: int):
+    """
+    data AddrRange a = AddrRange { addr :: a, mlen :: Int }
+    -- the addresses that start with an address's first bits. makeAddrRange makes one
+    --  without the rest of its bits, as reading one does; it's shown as 192.0.2.0/24
+    """
+
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` AddrRange and _range_key(self) == _range_key(other)
+    )
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __lt__(self, other: T.Any) -> bool = _range_key(self) < _range_key(other)
+
+    def __le__(self, other: T.Any) -> bool = _range_key(self) <= _range_key(other)
+
+    def __gt__(self, other: T.Any) -> bool = _range_key(self) > _range_key(other)
+
+    def __ge__(self, other: T.Any) -> bool = _range_key(self) >= _range_key(other)
+
+    def __hash__(self) -> int = hash(_range_key(self))
+
+    def __show__(self) -> str = f"{self.addr!r}/{self.mlen}"
+
+    def __repr__(self) -> str = self.__show__()
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (AddrRange[T.Any]; str)[] = [
+        found
+        for ip, rest in IPv4.__readsPrec__(d, s) :: IPv6.__readsPrec__(d, s)
+        for found in _with_length(ip, rest)
+    ]
+
+    @staticmethod
+    def __fromString__(s: str) -> AddrRange[T.Any] = _read_or_error(
+        AddrRange, "AddrRange", s
+    )
+
+
+def _range_key(r: AddrRange[T.Any]) -> (int; int) = (
+    _wide(r.addr), r.mlen + 128 - r.addr._bits
+)
+
+
+def _with_length(ip: T.Any, rest: str) -> (AddrRange[T.Any]; str)[]:
+    """The range that starts with that address and goes on with its length, if it's a possible one."""
+    found = _length_pattern.match(rest)
+    length = int(found.group(1)) if found else addrBits(ip)
+    return [(makeAddrRange(ip, length), rest[found.end() if found else 0 :])] if (
+        length <= addrBits(ip)
+    ) else []
+
+
+#: data IPRange = IPv4Range (AddrRange IPv4) | IPv6Range (AddrRange IPv6)
+type IPRange = AddrRange[IPv4] | AddrRange[IPv6]
+
+
+def makeAddrRange[A <: IP](ip: A, length: int) -> AddrRange[A] =
+    """
+    makeAddrRange :: Addr a => a -> Int -> AddrRange a
+    -- makeAddrRange(read("127.0.2.1", IPv4), 8) is 127.0.0.0/8
+    """
+    AddrRange(masked(ip, intToMask(type(ip), kept)), kept) where:
+        kept = max(0, min(addrBits(ip), length))
+
+
+def addrRange[A <: IP](ip: A, length: int) -> Maybe[AddrRange[A]] =
+    """
+    addrRange :: Addr a => a -> Int -> Maybe (AddrRange a)
+    -- if a mask can have that length
+    """
+    Just(makeAddrRange(ip, length)) if 0 <= length <= addrBits(ip) else nothing
+
+
+def mask[A <: IP](r: AddrRange[A]) -> A =
+    """mask :: Addr a => AddrRange a -> a"""
+    intToMask(type(r.addr), r.mlen)
+
+
+operator >.>
+
+
+def (>.>)[A <: IP](outer: AddrRange[A], inner: AddrRange[A]) -> bool =
+    """
+    (>:>) :: Addr a => AddrRange a -> AddrRange a -> Bool
+    -- whether the first range has all of the second (Coconut's operators can't
+    --  have a colon)
+    """
+    outer.mlen <= inner.mlen and masked(inner.addr, mask(outer)) == outer.addr
+
+
+def isMatchedTo[A <: IP](ip: A, r: AddrRange[A]) -> bool =
+    """
+    isMatchedTo :: Addr a => a -> AddrRange a -> Bool
+    -- whether an address is in a range
+    """
+    masked(ip, mask(r)) == r.addr
+
+
+def addrRangePair[A](r: AddrRange[A]) -> (A; int) =
+    """addrRangePair :: AddrRange a -> (a, Int)"""
+    (r.addr, r.mlen)
+
+
+def ipv4RangeToIPv6(r: AddrRange[IPv4]) -> AddrRange[IPv6] =
+    """
+    ipv4RangeToIPv6 :: AddrRange IPv4 -> AddrRange IPv6
+    -- 192.0.2.0/24 as ::ffff:192.0.2.0/120
+    """
+    makeAddrRange(ipv4ToIPv6(r.addr), r.mlen + 96)
+
+
+__all__ = [
+    "IP",
+    "IPv4",
+    "toIPv4",
+    "toIPv4w",
+    "fromIPv4",
+    "fromIPv4w",
+    "fromHostAddress",
+    "toHostAddress",
+    "IPv6",
+    "toIPv6",
+    "toIPv6b",
+    "toIPv6w",
+    "fromIPv6",
+    "fromIPv6b",
+    "fromIPv6w",
+    "fromHostAddress6",
+    "toHostAddress6",
+    "ipv4ToIPv6",
+    "ipv6ToIPv4",
+    "fromSockAddr",
+    "toSockAddr",
+    "IPRange",
+    "AddrRange",
+    "mask",
+    "Addr",
+    "masked",
+    "intToMask",
+    "addrBits",
+    "makeAddrRange",
+    "addrRange",
+    (>.>).__name__,
+    "isMatchedTo",
+    "addrRangePair",
+    "ipv4RangeToIPv6",
+]

@@ -38,6 +38,7 @@ from prelude.base.types import (
     Left,
     Right,
     Just,
+    Nothing,
     nothing,
 )
 from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError
@@ -45,7 +46,6 @@ from prelude.base.classes import Monadic, \fmap, bind, seqM, pure
 from prelude.base.masking import (
     MaskingState,
     Unmasked,
-    _after_handler,
     MaskedInterruptible,
     MaskedUninterruptible,
     _interruptible_point,
@@ -56,7 +56,6 @@ from prelude.base.masking import (
     _run_forked,
     _throw_to,
 )
-from prelude.Data.Either import fromExpected
 
 
 SomeException = Exception
@@ -236,35 +235,37 @@ case def evaluate[A]:
     case(x) = IO(const(x))
 
 
-def _attempt(action: T.Any) -> Expected:
+def _recovering[A](action: () -> A, handle: BaseException -> A) -> A:
     """
-    safe_call(unIO, action), except that it also catches BaseExceptions
-    (safe_call only catches Exceptions), so that handlers for
-    KeyboardInterrupt or ThreadKilled work; the callers re-raise anything
-    they don't handle
+    What action gives, or handle, given an exception that it raised (any one,
+    so that handlers of KeyboardInterrupt or ThreadKilled work). As in GHC,
+    that's masked, so nothing comes between the exception and its handler, or
+    ends that early unless it waits. (Something else that has been thrown to
+    this thread meanwhile is raised after that.)
     """
     try:
-        return Expected(unIO(action))
+        return action()
     except BaseException as err:
-        return Expected(error=err)  # type: ignore
+        exc = err
+    return _masked(() => handle(exc))
 
 
 def _catching(io: T.Any, handler: T.Any -> T.Any) -> T.Any =
-    _attempt(io).handle(_handled_type(handler), _handling$(handler)).unwrap()
+    _recovering(() => unIO(io), exc => _handling(handler, exc))
 
 
-def _handling(handler: T.Any -> T.Any, exc: T.Any) -> T.Any:
-    """Handles an exception, and then lets the next one that's waiting for this thread arrive."""
-    result = unIO(handler(exc))
-    _after_handler()
-    return result
+def _handling(handler: T.Any -> T.Any, exc: BaseException) -> T.Any:
+    if not exc `isinstance` _handled_type(handler):
+        raise exc
+    return unIO(handler(exc))
 
 
 def catch[A, B](action: IO[A], handler: T.Any -> IO[B]) -> IO[A | B] =
     """
     catch :: Exception e => IO a -> (e -> IO a) -> IO a
     -- catches the exception type that handler's parameter is annotated with
-    --  (any Exception if it isn't)
+    --  (any Exception if it isn't). As in GHC, handler runs masked, so go on
+    --  with something long after the catch, not in it, or use try_
     """
     # (checked now, since the action of await m `catch` f, which is (await m) `catch` f, isn't one)
     IO(_catching$(asIO(action), handler))
@@ -318,13 +319,15 @@ def handle[A, B](handler: T.Any -> IO[B], action: IO[A]) -> IO[A | B] =
     catch(action, handler)
 
 
-def _catch_just(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) -> T.Any:
-    result = _attempt(action)
-    if result:
-        return result.result
-    match Just(b) in pred(result.error):
-        return _handling(handler, b)
-    return result.unwrap()
+def _catch_just(pred: T.Any -> T.Any, action: T.Any, handler: T.Any -> T.Any) -> T.Any =
+    _recovering(() => unIO(action), exc => _handling_just(pred(exc), handler, exc))
+
+
+case def _handling_just:
+    type(found: Maybe[T.Any], handler: T.Any -> T.Any, exc: BaseException) -> T.Any
+    case(Just(b), handler, _) = unIO(handler(b))
+    case(Nothing(), _, exc):
+        raise exc
 
 
 def catchJust[B, A](
@@ -351,11 +354,14 @@ def handleJust[B, A](
     catchJust(pred, action, handler)
 
 
-def _trying(action: T.Any, exc_type: T.Any) -> Either[T.Any, T.Any]:
-    result = _attempt(action).expect_error(exc_type)
-    if not result:
-        _after_handler()
-    return fromExpected(result)
+def _trying(action: T.Any, exc_type: T.Any) -> Either[T.Any, T.Any] =
+    _recovering(() => Right(unIO(action)), exc => _left(exc_type, exc))
+
+
+def _left(exc_type: T.Any, exc: BaseException) -> Either[T.Any, T.Any]:
+    if not exc `isinstance` exc_type:
+        raise exc
+    return Left(exc)
 
 
 def try_[A](action: IO[A], exc_type: T.Any = Exception) -> IO[Either[T.Any, A]] =

@@ -8,6 +8,8 @@ import typing as T
 
 import pytest
 
+from prelude.tests.helpers import raised
+
 from prelude import do, Left, Right, Just, nothing, pure, seqM, bind, \fmap
 from prelude.base.io import IO, unIO
 from prelude.Control.Concurrent import (
@@ -30,6 +32,7 @@ from prelude.Control.Exception import (
     Handler,
     catches,
     catch,
+    catchJust,
     try_,
     throwTo,
     displayException,
@@ -334,6 +337,40 @@ def test_a_timeout_never_arrives_late() -> None:
     assert unIO(getMaskingState) == Unmasked()
 
 
+def test_handlers_are_masked() -> None:
+    def state(_: ValueError) -> IO[T.Any] = getMaskingState
+    failing = throwIO(ValueError())
+    masked = MaskedInterruptible()
+    assert unIO(failing `catch` state) == masked
+    assert unIO(failing `catches` [Handler(state)]) == masked
+    assert unIO(catchJust(Just, failing, state)) == masked
+    assert unIO(uninterruptibleMask_(failing `catch` state)) == MaskedUninterruptible()
+    # (an exception of another type doesn't leave anything behind)
+    assert raised(() => unIO(throwIO(KeyError()) `catch` state)) `isinstance` KeyError
+    assert unIO(try_(failing) `seqM` getMaskingState) == Unmasked()
+
+
+def test_a_handler_gets_to_its_end() -> None:
+    """killThread waits for a handler that doesn't."""
+    log: T.List[str] = []
+
+    def slowly(_: ValueError) -> IO[T.Any]:
+        def work() -> None:
+            log.append("began")  # NOQA (test log)
+            time.sleep(0.1)
+            log.append("ended")  # NOQA (test log)
+
+        return IO(work)
+
+    thread = unIO(forkIO(
+        catch(throwIO(ValueError()), slowly) `seqM` _record(log, "went on")
+    ))
+    while not log: time.sleep(0.001)
+    unIO(killThread(thread))
+    thread.thread.join(10)
+    assert log == ["began", "ended"]
+
+
 def test_an_exception_never_leaves_a_thread_masked() -> None:
     # many timeouts at different points of masking and unmasking
     churn = (n => IO(() => consume(unIO(mask_(IO.__pure__(0))) for _ in range(n))))
@@ -391,7 +428,7 @@ class _First(Exception): ...
 class _Second(Exception): ...
 
 
-def _throwing_two(waits: (IO -> IO) -> IO[T.Any], masked: bool) -> T.List[str]:
+def _throwing_two(waits: IO[T.Any], masked: bool) -> T.List[str]:
     """What a thread that waits, handling each _First, says about two exceptions at once."""
 
     @do
@@ -402,10 +439,9 @@ def _throwing_two(waits: (IO -> IO) -> IO[T.Any], masked: bool) -> T.List[str]:
 
         def say(what: str) -> IO[T.Any] = modifyIORef(said, (. + [what]))
 
-        def handled(action: IO[T.Any]) -> IO[T.Any] =
-            action `catch` (def (_: _First) => say("first") `seqM` waits(handled))
+        def said_first(_: _First) -> IO[T.Any] = say("first")
 
-        thread = putMVar(started, ()) `seqM` handled(waits(ident))
+        thread = putMVar(started, ()) `seqM` forever(waits `catch` said_first)
         tid = await (
             forkFinally(
                 mask_(thread) if masked else thread,
@@ -425,8 +461,7 @@ def _throwing_two(waits: (IO -> IO) -> IO[T.Any], masked: bool) -> T.List[str]:
 
 @pytest.mark.parametrize("masked", [False, True])
 def test_two_exceptions_at_once(masked: bool) -> None:
-    def blocked(_: T.Any) -> IO[T.Any] = threadDelay(60 * 10**6)
-    said = [_throwing_two(blocked, masked) for _ in range(10)]
+    said = [_throwing_two(threadDelay(60 * 10**6), masked) for _ in range(10)]
     # (unless it's masked, the second can come before the first's handler has said anything)
     assert all(
         x == ["first", "_Second"] or (not masked and x == ["_Second"]) for x in said
@@ -490,6 +525,6 @@ def test_an_exception_while_a_handler_is_chosen() -> None:
 
 
 def test_two_exceptions_at_once_in_a_busy_thread() -> None:
-    def busy(_: T.Any) -> IO[T.Any] = forever(IO(() => sum(range(100))))
+    busy: IO[T.Any] = forever(IO(() => sum(range(100))))
     said = [_throwing_two(busy, False) for _ in range(10)]
     assert all(x in (["first", "_Second"], ["_Second"]) for x in said)

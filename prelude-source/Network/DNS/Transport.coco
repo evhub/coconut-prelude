@@ -1,0 +1,276 @@
+"""
+Network.DNS.Transport (the dns package): asking servers, over UDP first, and
+over TCP if the answer doesn't fit.
+"""
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.ioerror import annotateIOError
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
+from prelude.Control.Concurrent.Async import async_, waitAnyCancel
+from prelude.Control.Exception import bracket, catch, handle, throwIO, try_
+from prelude.base.foldable import mapM
+from prelude.Network.DNS.IO import encodeQuestion, receiveVC, send, sendVC
+from prelude.Network.DNS.Resolver import Resolver
+from prelude.Network.DNS.Types import (
+    AXFR,
+    DecodeError,
+    DNSError,
+    DNSMessage,
+    Domain,
+    FlagClear,
+    FormatErr,
+    Identifier,
+    IllegalDomain,
+    InvalidAXFRLookup,
+    NetworkFailure,
+    NoEDNS,
+    QueryControls,
+    Question,
+    QuestionMismatch,
+    RetryLimitExceeded,
+    SequenceNumberMismatch,
+    TimeoutExpired,
+    TYPE,
+    ednsEnabled,
+)
+from prelude.Network.Socket.Info import AddrInfo
+from prelude.Network.Socket.Syscall import close, connect, socket
+from prelude.Network.Socket.Types import Socket, Stream, defaultProtocol
+from prelude.System.Timeout import timeout
+
+
+class _TCPFallback(Exception):
+    """The answer was cut off."""
+
+
+data _Asking(
+    q: Question,
+    number: IO[Identifier],
+    timeout: int,
+    retry: int,
+    receive: Socket -> IO[DNSMessage],
+):
+    """What's the same for every server that's asked."""
+
+
+def resolve(
+    resolver: Resolver,
+    dom: Domain,
+    tp: TYPE,
+    ctls: QueryControls,
+    receive: Socket -> IO[DNSMessage],
+) -> IO[Either[DNSError, DNSMessage]]:
+    """
+    resolve :: Resolver -> Domain -> TYPE -> QueryControls -> (Socket -> IO DNSMessage) -> IO (Either DNSError DNSMessage)
+    -- receive is for UDP: it gets each message
+    """
+    if _is_illegal(dom):
+        return IO.__pure__(Left(IllegalDomain()))
+    if tp == AXFR:
+        return IO.__pure__(Left(InvalidAXFRLookup()))
+    conf = resolver.resolvseed.resolvconf
+    asking = _Asking(
+        Question(dom if dom.endswith(".") else dom + ".", tp),
+        resolver.genIds,
+        conf.resolvTimeout,
+        conf.resolvRetry,
+        receive,
+    )
+    answers = [
+        _ask(asking, server, ctls.__mappend__(conf.resolvQueryControls))
+        for server in resolver.resolvseed.nameservers
+    ]
+    return _first_of_all(answers) if (
+        conf.resolvConcurrent and len(answers) > 1
+    ) else _first_right(answers)
+
+
+def _is_illegal(dom: Domain) -> bool = (
+    not dom
+    or len(dom) > (254 if dom.endswith(".") else 253)
+    or "." not in dom
+    or ":" in dom
+    or "/" in dom
+    or any(len(label) > 63 for label in dom.split("."))
+)
+
+
+type _Answer = Either[DNSError, DNSMessage]
+
+
+@do
+async def _first_right(answers: IO[_Answer][]) -> IO[_Answer]:
+    """The first answer that there is, or how the last server failed."""
+    answer = await answers[0]
+    return (
+        IO.__pure__(answer)
+        if answer `isinstance` Right or len(answers) == 1
+        else _first_right(answers[1:])
+    )
+
+
+@do
+async def _first_of_all(answers: IO[_Answer][]) -> IO[_Answer]:
+    """Whatever the fastest server says."""
+    asyncs = await mapM(async_, answers)
+    return waitAnyCancel(asyncs).__fmap__(.[1])
+
+
+def _ask(asking: _Asking, server: AddrInfo, ctls: QueryControls) -> IO[_Answer] =
+    try_(
+        _over_udp(asking, server, ctls) `catch` (
+            def (_: _TCPFallback) => _over_tcp(asking, server, ctls)
+        ),
+        DNSError,
+    )
+
+
+def _reporting[R](server: AddrInfo, protocol: str, io: IO[R]) -> IO[R] =
+    """io, whose IOErrors are NetworkFailures that say where they happened."""
+    handle(
+        (
+            def (err: OSError) => throwIO(
+                NetworkFailure(annotateIOError(err, place, nothing, nothing))
+            )
+        ),
+        io,
+    ) where:
+        place = f"{protocol}@{server.addrAddress!r}"
+
+
+def _without_edns(res: DNSMessage, ctls: QueryControls) -> Maybe[QueryControls]:
+    """What to ask instead, if the server seems too old to know EDNS."""
+    plain = ednsEnabled(FlagClear()).__mappend__(ctls)
+    return (
+        Just(plain)
+        if res.header.flags.rcode == FormatErr
+        and res.ednsHeader `isinstance` NoEDNS
+        and plain != ctls
+        else nothing
+    )
+
+
+def _mismatch(q: Question, number: Identifier, res: DNSMessage) -> Maybe[DNSError] =
+    """Why something isn't the answer to a question, if it isn't."""
+    if res.header.identifier != number then (
+        Just(SequenceNumberMismatch())
+    ) else if (
+        res.question == [q] or not res.question and res.header.flags.rcode == FormatErr
+    ) then nothing else Just(QuestionMismatch())
+
+
+# UDP:
+
+
+@do
+async def _over_udp(
+    asking: _Asking,
+    server: AddrInfo,
+    ctls: QueryControls,
+) -> IO[DNSMessage]:
+    number = await asking.number
+    return _reporting(
+        server,
+        "udp",
+        bracket(
+            _open_udp(server),
+            close,
+            _ask_again$(asking, number, ctls, asking.retry),
+        ),
+    )
+
+
+@do
+async def _open_udp(server: AddrInfo) -> IO[Socket]:
+    sock = await socket(server.addrFamily, server.addrSocketType, server.addrProtocol)
+    return connect(sock, server.addrAddress).__fmap__(_ => sock)
+
+
+@do
+async def _ask_again(
+    asking: _Asking,
+    number: Identifier,
+    ctls: QueryControls,
+    tries: int,
+    sock: Socket,
+) -> IO[DNSMessage]:
+    if tries == 0:
+        return throwIO(RetryLimitExceeded())
+    asked = send(sock, encodeQuestion(number, asking.q, ctls))
+    answer = await timeout(
+        asking.timeout, asked.__bind__(_ => _wait(asking, number, sock))
+    )
+    if answer `isinstance` Nothing:
+        return _ask_again(asking, number, ctls, tries - 1, sock)
+    res = answer.x
+    return (
+        throwIO(_TCPFallback())
+        if res.header.flags.trunCation
+        else maybe(
+            IO.__pure__(res),
+            plain => _ask_again(asking, number, plain, tries, sock),
+            _without_edns(res, ctls),
+        )
+    )
+
+
+@do
+async def _wait(asking: _Asking, number: Identifier, sock: Socket) -> IO[DNSMessage]:
+    """The answer, however much else arrives before it."""
+    res = await try_(asking.receive(sock), DecodeError)
+    return (
+        IO.__pure__(res.x)
+        if res `isinstance` Right
+        and _mismatch(asking.q, number, res.x) `isinstance` Nothing
+        else _wait(asking, number, sock)
+    )
+
+
+# TCP:
+
+
+@do
+async def _over_tcp(
+    asking: _Asking,
+    server: AddrInfo,
+    ctls: QueryControls,
+) -> IO[DNSMessage]:
+    res = await _reporting(server, "tcp", _ask_once(asking, server, ctls))
+    return maybe(
+        IO.__pure__(res),
+        plain => _reporting(server, "tcp", _ask_once(asking, server, plain)),
+        _without_edns(res, ctls),
+    )
+
+
+def _ask_once(
+    asking: _Asking,
+    server: AddrInfo,
+    ctls: QueryControls,
+) -> IO[DNSMessage] = bracket(
+    socket(server.addrFamily, Stream, defaultProtocol),
+    close,
+    _ask_on$(asking, server, ctls),
+)
+
+
+@do
+async def _ask_on(
+    asking: _Asking,
+    server: AddrInfo,
+    ctls: QueryControls,
+    sock: Socket,
+) -> IO[DNSMessage]:
+    number = await asking.number
+    raw = encodeQuestion(number, asking.q, ctls)
+    asked = connect(sock, server.addrAddress).__bind__(_ => sendVC(sock, raw))
+    answer = await timeout(asking.timeout, asked.__bind__(_ => receiveVC(sock)))
+    return throwIO(TimeoutExpired()) if answer `isinstance` Nothing else maybe(
+        IO.__pure__(answer.x), throwIO, _mismatch(asking.q, number, answer.x)
+    )
+
+
+__all__ = [
+    "resolve",
+]

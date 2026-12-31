@@ -1,0 +1,426 @@
+"""
+Data.TDigest.Tree (the tdigest package): digests that are balanced trees of
+centroids, in order.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.io import IO, putStr
+from prelude.base.types import Either, Left, Maybe, Right, Unit
+from prelude.Data.TDigest.Internal import Centroid, Mean, Weight, _combined
+from prelude.Data.TDigest.Postprocess import (
+    HistBin,
+    cdf,
+    histogram,
+    histogramFromCentroids,
+    icdf,
+    mean,
+    median,
+    quantile,
+    stddev,
+    variance,
+)
+
+
+union _Tree:
+    """
+    A centroid, between those with lower and higher means, with how many there are and
+    how much they weigh together.
+    """
+    data _Nil()
+
+    data _Node(
+        size: int,
+        center: Mean,
+        weight: Weight,
+        total: Weight,
+        left: _Tree,
+        right: _Tree,
+    )
+
+
+data TDigest(compression: int, tree: _Tree = _Nil()):
+    """
+    data TDigest (compression :: Nat)
+    -- a digest of numbers, which are close together at the ends and further apart in
+    --  the middle. The higher compression is, the more it keeps: 25 is good for most
+    --  uses, and 100 for percentiles that have to be close. (In Haskell, that's part of
+    --  its type)
+    """
+    def __mempty__(self) -> TDigest = TDigest(self.compression)
+
+    def __mappend__(self, other: TDigest) -> TDigest = self._replace(
+        tree=_compressed(
+            self.compression, _merged(self.compression, self.tree, other.tree)
+        )
+    )
+
+    def __histogram__(self) -> Maybe[HistBin[]] =
+        histogram(histogramFromCentroids(getCentroids(self)))
+
+    def __totalWeight__(self) -> Weight = _total(self.tree)
+
+
+# Trees:
+
+
+def _size(tree: _Tree) -> int = tree.size if tree `isinstance` _Node else 0
+
+
+def _total(tree: _Tree) -> Weight = tree.total if tree `isinstance` _Node else 0.0
+
+
+def _node(x: Mean, w: Weight, left: _Tree, right: _Tree) -> _Tree = _Node(
+    1 + _size(left) + _size(right), x, w, w + _total(left) + _total(right), left, right
+)
+
+
+case def _balanced:
+    """
+    _node(x, w, left, right), turned if one side has more than three times as much as the
+    other.
+    """
+    type(x: Mean, w: Weight, left: _Tree, right: _Tree) -> _Tree
+    case(x, w, left, right if _size(left) + _size(right) <= 1) =
+        _node(x, w, left, right)
+    case(
+        x,
+        w,
+        left,
+        _Node(_, rx, rw, _, near, far) as right,
+        if right.size > 3 * _size(left)
+    ) = (
+        _node(rx, rw, _node(x, w, left, near), far)
+        if near `isinstance` _Nil or near.size < 2 * _size(far)
+        else _node(
+            near.center,
+            near.weight,
+            _node(x, w, left, near.left),
+            _node(rx, rw, near.right, far),
+        )
+    )
+    case(
+        x,
+        w,
+        _Node(_, lx, lw, _, far, near) as left,
+        right,
+        if left.size > 3 * _size(right)
+    ) = (
+        _node(lx, lw, far, _node(x, w, near, right))
+        if near `isinstance` _Nil or near.size < 2 * _size(far)
+        else _node(
+            near.center,
+            near.weight,
+            _node(lx, lw, far, near.left),
+            _node(x, w, near.right, right),
+        )
+    )
+    case(x, w, left, right) = _node(x, w, left, right)
+
+
+def _centroids(tree: _Tree) -> T.Iterator[Centroid]:
+    if tree `isinstance` _Node:
+        yield from _centroids(tree.left)
+        yield (tree.center, tree.weight)
+        yield from _centroids(tree.right)
+
+
+case def _lowest:
+    type(tree: _Tree) -> Mean
+    case(_Nil()) = _math.inf
+    case(_Node(_, x, _, _, _Nil(), _)) = x
+    case(_Node(_, _, _, _, left, _)) = _lowest(left)
+
+
+case def _highest:
+    type(tree: _Tree) -> Mean
+    case(_Nil()) = -_math.inf
+    case(_Node(_, x, _, _, _, _Nil())) = x
+    case(_Node(_, _, _, _, _, right)) = _highest(right)
+
+
+def _threshold(n: Weight, before: Weight, w: Weight, compression: float) -> Weight =
+    """
+    How much a centroid can have, if it has w after that much out of n: a lot in the
+    middle, and little at the ends.
+    """
+    4 * n * q * (1 - q) / compression where:
+        q = (w / 2 + before) / n
+
+
+def _insert(compression: int, tree: _Tree, centroid: Centroid) -> _Tree =
+    """tree with a centroid, which might become a part of those that are there."""
+    _into(
+        _total(tree) + centroid[1],
+        compression,
+        0.0,
+        False,
+        tree,
+        centroid[0],
+        centroid[1],
+    )
+
+
+case def _into:
+    """
+    A part of the tree, with this much before it. Once a centroid has been split up, the
+    rest of it isn't, so everything goes in.
+    """
+    type(
+        n: Weight,
+        compression: int,
+        before: Weight,
+        whole: bool,
+        tree: _Tree,
+        x: Mean,
+        w: Weight,
+    ) -> _Tree
+    case(_, _, _, _, _Nil(), x, w) = _Node(1, x, w, w, _Nil(), _Nil())
+    case(
+        n,
+        compression,
+        before,
+        whole,
+        _Node(n_there, center, weight, total, left, right),
+        x,
+        w,
+    ):
+        if x == center:
+            return _Node(n_there, center, weight + w, total + w, left, right)
+        is_lower = x < center
+        side = left if is_lower else right
+        here = before + _total(left)
+        limit = _threshold(n, here, weight, compression)
+
+        def deeper(x0: Mean, w0: Weight, w1: Weight, all_of_it: bool) -> _Tree =
+            """This centroid as (x0, w0), and w1 of the new one next to it."""
+            if is_lower then _balanced(
+                x0,
+                w0,
+                _into(n, compression, before, all_of_it, left, x, w1),
+                right,
+            ) else _balanced(
+                x0,
+                w0,
+                left,
+                _into(n, compression, here + w0, all_of_it, right, x, w1),
+            )
+
+        neighbor = _highest(left) if is_lower else _lowest(right)
+        is_nearest = side `isinstance` _Nil or (
+            (neighbor < x < center or center < x < neighbor)
+            and abs(x - center) < abs(x - neighbor)
+        )
+        if limit <= weight or whole or not is_nearest:
+            return deeper(center, weight, w, whole)
+        added = min(w, limit - weight)
+        x1, w1 = _combined((center, weight), (x, added))
+        return (
+            _Node(n_there, x1, w1, total + w, left, right)
+            if added == w
+            else deeper(x1, w1, w - added, True)
+        )
+
+
+def _merged(compression: int, a: _Tree, b: _Tree) -> _Tree =
+    """The centroids of the smaller one in the other."""
+    reduce(_insert$(compression), _centroids(small), big) where:
+        small, big = (a, b) if _size(a) < _size(b) else (b, a)
+
+
+def _compressed(compression: int, tree: _Tree) -> _Tree = (
+    _recompressed(compression, tree)
+    if _size(tree) > max(25 * compression, 1000)
+    else tree
+)
+
+
+def _recompressed(compression: int, tree: _Tree) -> _Tree =
+    """Puts the centroids in again, starting from those with the least room."""
+    reduce(
+        _insert$(compression),
+        sorted(centroids, key=c => rooms[c]),
+        _Nil(),
+    ) where:
+        centroids = list(_centroids(tree))
+        befores = scan((acc, c) => acc + c[1], centroids, 0.0)
+        rooms = {
+            c: _threshold(_total(tree), before, c[1], compression) - c[1]
+            for c, before in zip(centroids, befores)
+        }
+
+
+# Digests:
+
+
+def emptyTDigest(compression: int) -> TDigest =
+    """
+    emptyTDigest :: TDigest comp
+    """
+    TDigest(compression)
+
+
+def tdigest(compression: int, xs: float$[]) -> TDigest =
+    """
+    tdigest :: (Foldable f, KnownNat comp) => f Double -> TDigest comp
+    -- tdigest(25, [1, 2, 3]) |> median is Just(2.0)
+    """
+    TDigest(
+        compression,
+        reduce(
+            (tree, chunk) => _compressed(
+                compression,
+                reduce(_insert$(compression), [(float(x), 1.0) for x in chunk], tree),
+            ),
+            groupsof(1000, toList(xs)),
+            _Nil(),
+        ),
+    )
+
+
+def singleton(compression: int, x: float) -> TDigest =
+    """singleton :: KnownNat comp => Double -> TDigest comp"""
+    insert(x, TDigest(compression))
+
+
+def insert(x: float, td: TDigest) -> TDigest =
+    """
+    insert :: KnownNat comp => Double -> TDigest comp -> TDigest comp
+    """
+    compress(insert_(x, td))
+
+
+def insert_(x: float, td: TDigest) -> TDigest =
+    """
+    insert' :: KnownNat comp => Double -> TDigest comp -> TDigest comp
+    -- without compressing it, however much there is
+    """
+    td._replace(tree=_insert(td.compression, td.tree, (float(x), 1.0)))
+
+
+def compress(td: TDigest) -> TDigest =
+    """
+    compress :: KnownNat comp => TDigest comp -> TDigest comp
+    -- if there's a lot
+    """
+    td._replace(tree=_compressed(td.compression, td.tree))
+
+
+def forceCompress(td: TDigest) -> TDigest =
+    """forceCompress :: KnownNat comp => TDigest comp -> TDigest comp"""
+    td._replace(tree=_recompressed(td.compression, td.tree))
+
+
+def getCentroids(td: TDigest) -> T.List[Centroid] =
+    """
+    getCentroids :: TDigest comp -> [Centroid]
+    -- in order
+    """
+    list(_centroids(td.tree))
+
+
+def totalWeight(td: TDigest) -> Weight =
+    """
+    totalWeight :: TDigest comp -> Weight
+    -- how many numbers there are
+    """
+    _total(td.tree)
+
+
+def size(td: TDigest) -> int =
+    """
+    size :: TDigest comp -> Int
+    -- how many centroids there are
+    """
+    _size(td.tree)
+
+
+def minimumValue(td: TDigest) -> Mean =
+    """
+    minimumValue :: TDigest comp -> Mean
+    -- the lowest centroid's mean, or infinity
+    """
+    _lowest(td.tree)
+
+
+def maximumValue(td: TDigest) -> Mean =
+    """maximumValue :: TDigest comp -> Mean"""
+    _highest(td.tree)
+
+
+def valid(td: TDigest) -> bool =
+    """valid :: TDigest comp -> Bool"""
+    validate(td) `isinstance` Right
+
+
+def validate(td: TDigest) -> Either[str, TDigest] =
+    """validate :: TDigest comp -> Either String (TDigest comp)"""
+    Right(td) if problem is None else Left(problem) where:
+        problem = _problem(td.tree)
+
+
+def _problem(tree: _Tree) -> str?:
+    if tree `isinstance` _Nil:
+        return None
+    left, right = tree.left, tree.right
+    sizes = _size(left), _size(right)
+    total = tree.weight + _total(left) + _total(right)
+    return (
+        "invalid sizes"
+        if tree.size != sum(sizes) + 1
+        else "invalid weights"
+        if abs(tree.total - total) >= 1e-6
+        else "invalid ordering"
+        if not _highest(left) < tree.center < _lowest(right)
+        else "tree is ill-balanced"
+        if max(sizes) > max(1, 3 * min(sizes))
+        else _problem(left) or _problem(right)
+    )
+
+
+def debugPrint(td: TDigest) -> IO[Unit] =
+    """
+    debugPrint :: TDigest comp -> IO ()
+    -- the tree, from left to right
+    """
+    putStr(_drawn(0, td.tree))
+
+
+case def _drawn:
+    type(depth: int, tree: _Tree) -> str
+    case(depth, _Nil()) = "   " * depth + "Nil\n"
+    case(depth, _Node(n_there, center, weight, total, left, right)) = (
+        _drawn(depth + 1, left)
+        + "   " * depth
+        + f"Node {(n_there, center, weight, total)}\n"
+        + _drawn(depth + 1, right)
+    )
+
+
+__all__ = [
+    "TDigest",
+    "emptyTDigest",
+    "tdigest",
+    "singleton",
+    "insert",
+    "insert_",
+    "compress",
+    "forceCompress",
+    "getCentroids",
+    "totalWeight",
+    "minimumValue",
+    "maximumValue",
+    "median",
+    "quantile",
+    "mean",
+    "variance",
+    "stddev",
+    "cdf",
+    "icdf",
+    "size",
+    "valid",
+    "validate",
+    "debugPrint",
+]

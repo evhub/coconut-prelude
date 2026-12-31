@@ -1,0 +1,183 @@
+"""
+Data.TDigest.Postprocess (the tdigest package): statistics of anything that has
+a histogram, as digests do.
+
+A type has one if it defines __histogram__, which is a Maybe of a list of
+HistBins that isn't empty, and __totalWeight__.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.instances import method
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe, nothing
+from prelude.Data.TDigest.Internal import Centroid, Mean, Weight
+
+
+data HistBin(
+    hbMin: Mean,
+    hbMax: Mean,
+    hbValue: Mean,
+    hbWeight: Weight,
+    hbCumWeight: Weight,
+):
+    """
+    data HistBin = HistBin
+        { hbMin :: Mean           -- where the bar starts
+        , hbMax :: Mean           -- and ends
+        , hbValue :: Mean         -- the mean of what's in it
+        , hbWeight :: Weight      -- how much that is
+        , hbCumWeight :: Weight   -- how much is in the bars before it
+        }
+    """
+
+
+case def histogram:
+    """
+    histogram :: HasHistogram a f => a -> f (NonEmpty HistBin)
+    -- the bars, or Nothing if there aren't any. (A list of bars has a histogram too)
+    """
+    type(x: T.Any) -> Maybe[HistBin[]]
+    case(x `isinstance` list) = Just(x) if x else nothing
+    case(x) = method(x, "__histogram__")()
+
+
+case def totalWeight:
+    """
+    totalWeight :: HasHistogram a f => a -> Weight
+    """
+    type(x: T.Any) -> Weight
+    case(x `isinstance` list) = sum(b.hbWeight for b in x)
+    case(x) = method(x, "__totalWeight__")()
+
+
+def histogramFromCentroids(centroids: Centroid[]) -> T.List[HistBin] =
+    """
+    histogramFromCentroids :: NonEmpty Centroid -> NonEmpty HistBin
+    -- with borders halfway between them
+    """
+    [
+        HistBin(low, high, x, w, before)
+        for low, high, (x, w), before in zip(
+            [*means[:1], *middles],
+            [*middles, *means[-1:]],
+            centroids,
+            scan((acc, c) => acc + c[1], centroids, 0.0),
+        )
+    ] where:
+        means = [x for x, _ in centroids]
+        middles = [(x + y) / 2 for x, y in zip(means, means[1:])]
+
+
+def median(x: T.Any) -> Maybe[float] =
+    """median :: HasHistogram a f => a -> f Double"""
+    quantile(0.5, x)
+
+
+def quantile(q: float, x: T.Any) -> Maybe[float] =
+    """
+    quantile :: HasHistogram a f => Double -> a -> f Double
+    -- the number that this part of them (from 0 to 1) are below
+    """
+    histogram(x).__fmap__(_quantile$(q * totalWeight(x)))
+
+
+def _quantile(weight: Weight, bins: HistBin[]) -> float =
+    """Where there's that much before it."""
+    b.hbMin + (b.hbMax - b.hbMin) * (weight - b.hbCumWeight) / b.hbWeight where:
+        b = next((b for b in bins if weight < b.hbCumWeight + b.hbWeight), bins[-1])
+
+
+#: icdf :: HasHistogram a f => Double -> a -> f Double
+icdf = quantile
+
+
+def mean(x: T.Any) -> Maybe[float] =
+    """mean :: HasHistogram a f => a -> f Double"""
+    histogram(x).__fmap__(_mean)
+
+
+def _mean(bins: HistBin[]) -> float =
+    _math.fsum(b.hbValue * b.hbWeight for b in bins) / _math.fsum(
+        b.hbWeight for b in bins
+    )
+
+
+def variance(x: T.Any) -> Maybe[float] =
+    """
+    variance :: HasHistogram a f => a -> f Double
+    -- which is NaN for one number
+    """
+    histogram(x).__fmap__(_variance)
+
+
+def _variance(bins: HistBin[]) -> float =
+    squares / (weight - 1) if weight != 1 else _math.nan where:
+        middle = _mean(bins)
+        squares = _math.fsum(b.hbWeight * (b.hbValue - middle) ** 2 for b in bins)
+        weight = _math.fsum(b.hbWeight for b in bins)
+
+
+def stddev(x: T.Any) -> Maybe[float] =
+    """stddev :: HasHistogram a f => a -> f Double"""
+    variance(x).__fmap__(_math.sqrt)
+
+
+def cdf(value: float, x: T.Any) -> float =
+    """
+    cdf :: HasHistogram a f => Double -> a -> Double
+    -- which part of them are below value
+    """
+    maybe(1.0, _below$(value) ..> (. / totalWeight(x)), histogram(x))
+
+
+def _below(value: float, bins: HistBin[]) -> Weight:
+    """How much is below value."""
+    after = next((b for b in bins if value < b.hbMax), None)
+    return (
+        bins[-1].hbCumWeight + bins[-1].hbWeight
+        if after is None
+        else 0.0
+        if value < after.hbMin
+        else after.hbCumWeight
+        + after.hbWeight * (value - after.hbMin) / (after.hbMax - after.hbMin)
+    )
+
+
+def validateHistogram(bins: HistBin[]) -> Either[str, HistBin[]] =
+    """
+    validateHistogram :: Foldable f => f HistBin -> Either String (f HistBin)
+    -- each has to start where the last one ends
+    """
+    Right(bins) if problem is None else Left(problem) where:
+        problem = next(
+            (
+                f"{message} {(a, b)}"
+                for a, b in zip(bins, bins[1:])
+                for wrong, message in (
+                    (a.hbMax != b.hbMin, "gap between bins"),
+                    (
+                        a.hbCumWeight + a.hbWeight != b.hbCumWeight,
+                        "mismatch in weight cumulation",
+                    ),
+                )
+                if wrong
+            ),
+            None,
+        )
+
+
+__all__ = [
+    "HistBin",
+    "histogram",
+    "totalWeight",
+    "histogramFromCentroids",
+    "median",
+    "quantile",
+    "icdf",
+    "mean",
+    "variance",
+    "stddev",
+    "cdf",
+    "validateHistogram",
+]

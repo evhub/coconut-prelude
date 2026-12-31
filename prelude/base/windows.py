@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c619149
+# __coconut_hash__ = 0xa4f77b6d
 
 # Compiled with Coconut version 3.4.0-post_dev130
 # This file was compiled from ../../prelude-source/base/windows.coco by the Coconut compiler; edit that file rather than this one.
@@ -13,6 +13,7 @@ what's written to a pipe any more; log files that can be renamed; and output
 that's in an old encoding when it isn't to a console.
 Windows' select only takes sockets, so pipes and consoles are looked at again
 and again there.
+What programs would find in /etc/resolv.conf elsewhere is there too.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -94,132 +95,167 @@ if not TYPE_CHECKING:
 
 
 
-import errno as _errno  #10 (line in Coconut source)
-import importlib as _importlib  #11 (line in Coconut source)
-import os as _os  #12 (line in Coconut source)
-import select as _select  #13 (line in Coconut source)
-import stat as _stat  #14 (line in Coconut source)
-import sys as _sys  #15 (line in Coconut source)
-import time as _time  #16 (line in Coconut source)
-if TYPE_CHECKING:  #17 (line in Coconut source)
-    import typing as T  #17 (line in Coconut source)
-else:  #17 (line in Coconut source)
-    try:  #17 (line in Coconut source)
-        T = _coconut.typing  #17 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #17 (line in Coconut source)
-        raise _coconut.missing_package(_coconut_imp_err)  #17 (line in Coconut source)
+import errno as _errno  #11 (line in Coconut source)
+import importlib as _importlib  #12 (line in Coconut source)
+import os as _os  #13 (line in Coconut source)
+import select as _select  #14 (line in Coconut source)
+import stat as _stat  #15 (line in Coconut source)
+import struct as _struct  #16 (line in Coconut source)
+import sys as _sys  #17 (line in Coconut source)
+import time as _time  #18 (line in Coconut source)
+if TYPE_CHECKING:  #19 (line in Coconut source)
+    import typing as T  #19 (line in Coconut source)
+else:  #19 (line in Coconut source)
+    try:  #19 (line in Coconut source)
+        T = _coconut.typing  #19 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #19 (line in Coconut source)
+        raise _coconut.missing_package(_coconut_imp_err)  #19 (line in Coconut source)
 
-from prelude.base.masking import _interruptible_point  #19 (line in Coconut source)
-from prelude.base.types import Unit  #20 (line in Coconut source)
-
-
-@_coconut_tco  #23 (line in Coconut source)
-def is_pipe(fd: int) -> bool:  #23 (line in Coconut source)
-    return _coconut_tail_call_of(_stat.S_ISFIFO)(_os.fstat(fd).st_mode)  #23 (line in Coconut source)
+from prelude.base.masking import _interruptible_point  #21 (line in Coconut source)
+from prelude.base.types import Unit  #22 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_pipe)  #23 (line in Coconut source)
+@_coconut_tco  #25 (line in Coconut source)
+def is_pipe(fd: int) -> bool:  #25 (line in Coconut source)
+    return _coconut_tail_call_of(_stat.S_ISFIFO)(_os.fstat(fd).st_mode)  #25 (line in Coconut source)
 
 
-def can_read(fd: int, seconds: _coconut.typing.Optional[float]) -> bool:  #26 (line in Coconut source)
-    """Whether there's something to read, or the end, within some seconds (or at some time)."""  #27 (line in Coconut source)
-    if _os.name != "nt":  #28 (line in Coconut source)
-        return bool(_select.select([fd,], [], [], seconds)[0])  #29 (line in Coconut source)
-    start = _time.monotonic()  #30 (line in Coconut source)
-    while not _has_arrived(fd):  #31 (line in Coconut source)
-        if seconds is not None and _time.monotonic() - start >= seconds:  #32 (line in Coconut source)
-            return False  #33 (line in Coconut source)
-        _interruptible_point()  #34 (line in Coconut source)
-        _time.sleep(0.005)  #35 (line in Coconut source)
-    return True  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_pipe)  #25 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(can_read)  #26 (line in Coconut source)
+def can_read(fd: int, seconds: _coconut.typing.Optional[float]) -> bool:  #28 (line in Coconut source)
+    """Whether there's something to read, or the end, within some seconds (or at some time)."""  #29 (line in Coconut source)
+    if _os.name != "nt":  #30 (line in Coconut source)
+        return bool(_select.select([fd,], [], [], seconds)[0])  #31 (line in Coconut source)
+    start = _time.monotonic()  #32 (line in Coconut source)
+    while not _has_arrived(fd):  #33 (line in Coconut source)
+        if seconds is not None and _time.monotonic() - start >= seconds:  #34 (line in Coconut source)
+            return False  #35 (line in Coconut source)
+        _interruptible_point()  #36 (line in Coconut source)
+        _time.sleep(0.005)  #37 (line in Coconut source)
+    return True  #38 (line in Coconut source)
 
 
-def is_closed(err: OSError) -> bool:  #39 (line in Coconut source)
-    """Whether writing failed because nothing reads from the pipe any more."""  #40 (line in Coconut source)
-    return (isinstance)(err, BrokenPipeError) or _os.name == "nt" and err.errno == _errno.EINVAL  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(can_read)  #28 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_closed)  #39 (line in Coconut source)
+def is_closed(err: OSError) -> bool:  #41 (line in Coconut source)
+    """Whether writing failed because nothing reads from the pipe any more."""  #42 (line in Coconut source)
+    return (isinstance)(err, BrokenPipeError) or _os.name == "nt" and err.errno == _errno.EINVAL  #43 (line in Coconut source)
 
 
-def _has_arrived(fd: int) -> bool:  #44 (line in Coconut source)
-    """can_read(fd, 0), on Windows."""  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_closed)  #41 (line in Coconut source)
+
+
+def _has_arrived(fd: int) -> bool:  #46 (line in Coconut source)
+    """can_read(fd, 0), on Windows."""  #47 (line in Coconut source)
     # (Pyright only knows about these there)
-    msvcrt: T.Any = _importlib.import_module("msvcrt")  #47 (line in Coconut source)
-    ctypes: T.Any = _importlib.import_module("ctypes")  #48 (line in Coconut source)
-    if not is_pipe(fd):  #49 (line in Coconut source)
-        return not _os.isatty(fd) or bool(msvcrt.kbhit())  #50 (line in Coconut source)
-    available = ctypes.c_ulong(0)  #51 (line in Coconut source)
-    is_open = ctypes.windll.kernel32.PeekNamedPipe(  #52 (line in Coconut source)
-        ctypes.c_void_p(msvcrt.get_osfhandle(fd)),  #53 (line in Coconut source)
-        None,  #54 (line in Coconut source)
-        0,  #55 (line in Coconut source)
+    msvcrt: T.Any = _importlib.import_module("msvcrt")  #49 (line in Coconut source)
+    ctypes: T.Any = _importlib.import_module("ctypes")  #50 (line in Coconut source)
+    if not is_pipe(fd):  #51 (line in Coconut source)
+        return not _os.isatty(fd) or bool(msvcrt.kbhit())  #52 (line in Coconut source)
+    available = ctypes.c_ulong(0)  #53 (line in Coconut source)
+    is_open = ctypes.windll.kernel32.PeekNamedPipe(  #54 (line in Coconut source)
+        ctypes.c_void_p(msvcrt.get_osfhandle(fd)),  #55 (line in Coconut source)
         None,  #56 (line in Coconut source)
-        ctypes.byref(available),  #57 (line in Coconut source)
-        None)  #58 (line in Coconut source)
-    return available.value > 0 or not is_open  #60 (line in Coconut source)
+        0,  #57 (line in Coconut source)
+        None,  #58 (line in Coconut source)
+        ctypes.byref(available),  #59 (line in Coconut source)
+        None)  #60 (line in Coconut source)
+    return available.value > 0 or not is_open  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_has_arrived)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_has_arrived)  #46 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def open_appending(path: str) -> int:  #63 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def open_appending(path: str) -> int:  #65 (line in Coconut source)
     """
     A file descriptor that writes to the end of a file, which is made if there
     isn't one, and which can still be renamed or removed (which Windows
     doesn't let anybody do to a file that Python opened).
-    """  #68 (line in Coconut source)
-    if _os.name != "nt":  #69 (line in Coconut source)
-        return _coconut_tail_call_of(_os.open)(path, _os.O_CREAT | _os.O_WRONLY | _os.O_APPEND, 0o644)  #70 (line in Coconut source)
-    msvcrt: T.Any = _importlib.import_module("msvcrt")  #71 (line in Coconut source)
-    ctypes: T.Any = _importlib.import_module("ctypes")  #72 (line in Coconut source)
-    create = ctypes.WinDLL("kernel32", use_last_error=True).CreateFileW  #73 (line in Coconut source)
-    create.restype = ctypes.c_void_p  # NOQA (how ctypes is told)  #74 (line in Coconut source)
-    handle = create(  #75 (line in Coconut source)
-        path,  #76 (line in Coconut source)
-        _FILE_APPEND_DATA | _SYNCHRONIZE,  #77 (line in Coconut source)
-        _FILE_SHARE_ALL,  #78 (line in Coconut source)
-        None,  #79 (line in Coconut source)
-        _OPEN_ALWAYS,  #80 (line in Coconut source)
-        _FILE_ATTRIBUTE_NORMAL,  #81 (line in Coconut source)
-        None)  #82 (line in Coconut source)
-    if handle in (None, ctypes.c_void_p(-1).value):  #84 (line in Coconut source)
-        raise ctypes.WinError(ctypes.get_last_error(), path)  #85 (line in Coconut source)
-    return _coconut_tail_call_of(msvcrt.open_osfhandle)(handle, _os.O_APPEND)  #86 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    if _os.name != "nt":  #71 (line in Coconut source)
+        return _coconut_tail_call_of(_os.open)(path, _os.O_CREAT | _os.O_WRONLY | _os.O_APPEND, 0o644)  #72 (line in Coconut source)
+    msvcrt: T.Any = _importlib.import_module("msvcrt")  #73 (line in Coconut source)
+    ctypes: T.Any = _importlib.import_module("ctypes")  #74 (line in Coconut source)
+    create = ctypes.WinDLL("kernel32", use_last_error=True).CreateFileW  #75 (line in Coconut source)
+    create.restype = ctypes.c_void_p  # NOQA (how ctypes is told)  #76 (line in Coconut source)
+    handle = create(  #77 (line in Coconut source)
+        path,  #78 (line in Coconut source)
+        _FILE_APPEND_DATA | _SYNCHRONIZE,  #79 (line in Coconut source)
+        _FILE_SHARE_ALL,  #80 (line in Coconut source)
+        None,  #81 (line in Coconut source)
+        _OPEN_ALWAYS,  #82 (line in Coconut source)
+        _FILE_ATTRIBUTE_NORMAL,  #83 (line in Coconut source)
+        None)  #84 (line in Coconut source)
+    if handle in (None, ctypes.c_void_p(-1).value):  #86 (line in Coconut source)
+        raise ctypes.WinError(ctypes.get_last_error(), path)  #87 (line in Coconut source)
+    return _coconut_tail_call_of(msvcrt.open_osfhandle)(handle, _os.O_APPEND)  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(open_appending)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(open_appending)  #65 (line in Coconut source)
 
 
-_FILE_APPEND_DATA = 0x4  #89 (line in Coconut source)
+_FILE_APPEND_DATA = 0x4  #91 (line in Coconut source)
 
 
-def write_report(text: str) -> Unit:  #92 (line in Coconut source)
+def write_report(text: str) -> Unit:  #94 (line in Coconut source)
     """
     Writes to stdout, with a ? for each character that its encoding doesn't have,
     since a report with a ✓ in it shouldn't fail because of where it goes.
-    """  #96 (line in Coconut source)
-    encoding = ("utf-8" if (__coconut_none_coalesce_0__ := getattr(_sys.stdout, "encoding", None)) is None else __coconut_none_coalesce_0__)  #97 (line in Coconut source)
-    _sys.stdout.write(text.encode(encoding, "replace").decode(encoding))  #98 (line in Coconut source)
-    return ()  #99 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    encoding = ("utf-8" if (__coconut_none_coalesce_0__ := getattr(_sys.stdout, "encoding", None)) is None else __coconut_none_coalesce_0__)  #99 (line in Coconut source)
+    _sys.stdout.write(text.encode(encoding, "replace").decode(encoding))  #100 (line in Coconut source)
+    return ()  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_report)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_report)  #94 (line in Coconut source)
 
 
-_SYNCHRONIZE = 0x100000  #102 (line in Coconut source)
-_FILE_SHARE_ALL = 0x7  #103 (line in Coconut source)
-_OPEN_ALWAYS = 4  #104 (line in Coconut source)
-_FILE_ATTRIBUTE_NORMAL = 0x80  #105 (line in Coconut source)
+_SYNCHRONIZE = 0x100000  #104 (line in Coconut source)
+_FILE_SHARE_ALL = 0x7  #105 (line in Coconut source)
+_OPEN_ALWAYS = 4  #106 (line in Coconut source)
+_FILE_ATTRIBUTE_NORMAL = 0x80  #107 (line in Coconut source)
 
 
-__all__ = [  #108 (line in Coconut source)
-    "is_pipe",  #109 (line in Coconut source)
-    "can_read",  #110 (line in Coconut source)
-    "is_closed",  #111 (line in Coconut source)
-    "open_appending",  #112 (line in Coconut source)
-    "write_report"]  #113 (line in Coconut source)
+__all__ = [  #110 (line in Coconut source)
+    "is_pipe",  #111 (line in Coconut source)
+    "can_read",  #112 (line in Coconut source)
+    "is_closed",  #113 (line in Coconut source)
+    "open_appending",  #114 (line in Coconut source)
+    "write_report"]  #115 (line in Coconut source)
+
+
+@_coconut_tco  #119 (line in Coconut source)
+def dns_servers() -> _coconut.typing.Sequence[str]:  #119 (line in Coconut source)
+    """The addresses of the servers that Windows asks for the addresses of hosts."""  #120 (line in Coconut source)
+    ctypes: T.Any = _importlib.import_module("ctypes")  #121 (line in Coconut source)
+    get_params = ctypes.windll.iphlpapi.GetNetworkParams  #122 (line in Coconut source)
+    size = ctypes.c_ulong(0)  #123 (line in Coconut source)
+    # (first, it only says how much room it needs)
+    get_params(None, ctypes.byref(size))  #125 (line in Coconut source)
+    info = ctypes.create_string_buffer(size.value)  #126 (line in Coconut source)
+    failed = get_params(info, ctypes.byref(size))  #127 (line in Coconut source)
+    if failed:  #128 (line in Coconut source)
+        raise ctypes.WinError(failed)  #129 (line in Coconut source)
+    return _coconut_tail_call_of(_addresses_in)(info.raw, ctypes.addressof(info), _SERVERS)  #130 (line in Coconut source)
+
+
+#: where a FIXED_INFO has its first IP_ADDR_STRING: after two names of 132 bytes, and a
+#: pointer
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dns_servers)  #119 (line in Coconut source)
+
+
+_SERVERS = 264 + _struct.calcsize("P")  #135 (line in Coconut source)
+
+
+def _addresses_in(raw: bytes, base: int, start: int) -> _coconut.typing.Sequence[str]:  #138 (line in Coconut source)
+    """A list of IP_ADDR_STRINGs: each has a pointer to the next, and an address in 16 bytes."""  #139 (line in Coconut source)
+    pointer = _struct.calcsize("P")  #140 (line in Coconut source)
+    (following,) = _struct.unpack_from("P", raw, start)  #141 (line in Coconut source)
+    address = raw[start + pointer:start + pointer + 16].split(b"\0")[0].decode("ascii")  #142 (line in Coconut source)
+    others = _addresses_in(raw, base, following - base) if following else ()  #143 (line in Coconut source)
+    return [address, *others] if address else others  #144 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_addresses_in)  #138 (line in Coconut source)

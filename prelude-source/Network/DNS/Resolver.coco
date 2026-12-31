@@ -1,0 +1,266 @@
+"""
+Network.DNS.Resolver (the dns package): what's known about the servers that
+are asked, and the answers that are kept.
+"""
+
+import os as _os
+import secrets as _secrets
+import time as _time
+
+import prelude.Data.OrdPSQ as _PSQ
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM
+from prelude.base.io import IO, readFile
+from prelude.base.types import Either, Just, Maybe, Unit, maybe, nothing
+from prelude.base.windows import dns_servers
+from prelude.Control.Exception import throwIO
+from prelude.Control.Reaper import Reaper, ReaperSettings, mkReaper
+from prelude.Network.DNS.Types import (
+    TTL,
+    TYPE,
+    BadConfiguration,
+    DNSError,
+    Domain,
+    Identifier,
+    QueryControls,
+    RData,
+)
+from prelude.Network.Socket.Info import (
+    AI_ADDRCONFIG,
+    AI_NUMERICHOST,
+    AI_NUMERICSERV,
+    AI_PASSIVE,
+    AddrInfo,
+    defaultHints,
+    getAddrInfo,
+)
+from prelude.Network.Socket.Types import Datagram, HostName, PortNumber
+
+
+union FileOrNumericHost:
+    """
+    data FileOrNumericHost
+        = RCFilePath FilePath               -- a file like /etc/resolv.conf
+        | RCHostName HostName               -- the address of a server
+        | RCHostNames [HostName]
+        | RCHostPort HostName PortNumber
+    -- where to find servers. (On Windows, RCFilePath's are the system's servers,
+    --  whatever the file is)
+    """
+    data RCFilePath(path: str)
+
+    data RCHostName(host: HostName)
+
+    data RCHostNames(hosts: HostName[])
+
+    data RCHostPort(host: HostName, port: PortNumber)
+
+
+data CacheConf(maximumTTL: TTL = 300, pruningDelay: int = 10):
+    """
+    data CacheConf = CacheConf
+        { maximumTTL :: TTL    -- in seconds: nothing is kept for longer
+        , pruningDelay :: Int  -- the seconds between throwing old answers away
+        }
+    """
+
+
+#: defaultCacheConf :: CacheConf
+defaultCacheConf: CacheConf = CacheConf()
+
+
+data ResolvConf(
+    resolvInfo: FileOrNumericHost = RCFilePath("/etc/resolv.conf"),
+    resolvTimeout: int = 3000000,
+    resolvRetry: int = 3,
+    resolvConcurrent: bool = False,
+    resolvCache: Maybe[CacheConf] = nothing,
+    resolvQueryControls: QueryControls = QueryControls(),
+):
+    """
+    data ResolvConf = ResolvConf
+        { resolvInfo :: FileOrNumericHost
+        , resolvTimeout :: Int       -- in microseconds
+        , resolvRetry :: Int         -- how many times to ask a server
+        , resolvConcurrent :: Bool   -- whether to ask all of the servers at once
+        , resolvCache :: Maybe CacheConf
+        , resolvQueryControls :: QueryControls
+        }
+    """
+
+
+#: defaultResolvConf :: ResolvConf
+defaultResolvConf: ResolvConf = ResolvConf()
+
+
+data ResolvSeed(resolvconf: ResolvConf, nameservers: AddrInfo[]):
+    """
+    data ResolvSeed
+    -- a configuration whose servers have been found
+    """
+
+
+# The cache:
+
+
+#: type Key = (ByteString, TYPE)
+type Key = (Domain; TYPE)
+
+#: type Entry = Either DNSError [RData]
+type Entry = Either[DNSError, RData[]]
+
+#: type Cache = Reaper DB (Key, Prio, Entry)
+#: -- a queue of what's been found, by when it has to go (in seconds)
+type Cache = Reaper[_Queue, (Key; float; Entry)]
+
+type _Queue = _PSQ.OrdPSQ[Key, float, Entry]
+
+
+def _insert(item: (Key; float; Entry), queue: _Queue) -> _Queue =
+    _PSQ.insert(item[0], item[1], item[2], queue)
+
+
+def newCache(delay: int) -> IO[Cache] =
+    """
+    newCache :: Int -> IO Cache
+    -- which throws old entries away after that many seconds
+    """
+    mkReaper(
+        ReaperSettings(
+            _prune,
+            delay * 1000000,
+            _insert,
+            _PSQ.null,
+            _PSQ.empty,
+            "DNS cache",
+        )
+    )
+
+
+def _prune(old: _Queue) -> IO[_Queue -> _Queue] =
+    """Throws away what's too old, and says how to add what has come since."""
+    IO(_time.monotonic).__fmap__(
+        now => new => reduce(flip(_insert), _PSQ.toList(new), kept(now))
+    ) where:
+        kept = _PSQ.atMostView$(?, old) ..> .[1]
+
+
+def lookupCache(key: Key, cache: Cache) -> IO[Maybe[(float; Entry)]] =
+    """
+    lookupCache :: Key -> Cache -> IO (Maybe (Prio, Entry))
+    """
+    cache.reaperRead.__fmap__(_PSQ.lookup$(key))
+
+
+def insertCache(key: Key, ttl: TTL, entry: Entry, cache: Cache) -> IO[Unit] =
+    """
+    insertCache :: Key -> TTL -> Entry -> Cache -> IO ()
+    -- for that many seconds
+    """
+    IO(_time.monotonic).__bind__(now => cache.reaperAdd((key, now + ttl, entry)))
+
+
+# Resolvers:
+
+
+data Resolver(resolvseed: ResolvSeed, genIds: IO[Identifier], cache: Maybe[Cache]):
+    """
+    data Resolver
+    -- what can be asked, by any number of threads at once
+    """
+
+
+def makeResolvSeed(conf: ResolvConf) -> IO[ResolvSeed] =
+    """
+    makeResolvSeed :: ResolvConf -> IO ResolvSeed
+    -- finds the servers: BadConfiguration if there are none
+    """
+    _servers(conf.resolvInfo).__fmap__(ResolvSeed$(conf))
+
+
+case def _servers:
+    type(info: FileOrNumericHost) -> IO[AddrInfo[]]
+    case(RCHostName(host)) = mapM(_address$(?, "53"), [host])
+    case(RCHostPort(host, port)) = mapM(_address$(?, str(port)), [host])
+    case(RCHostNames([])) = throwIO(BadConfiguration())
+    case(RCHostNames(hosts)) = mapM(_address$(?, "53"), hosts)
+    case(RCFilePath(path)) = (
+        getDefaultDnsServers(path).__bind__(RCHostNames ..> _servers)
+    )
+
+
+def _address(host: HostName, port: str) -> IO[AddrInfo] =
+    getAddrInfo(
+        Just(
+            defaultHints._replace(
+                addrFlags=[AI_ADDRCONFIG, AI_NUMERICHOST, AI_NUMERICSERV, AI_PASSIVE],
+                addrSocketType=Datagram,
+            )
+        ),
+        Just(host),
+        Just(port),
+    ).__fmap__(.[0])
+
+
+def getDefaultDnsServers(path: str) -> IO[HostName[]] =
+    """
+    getDefaultDnsServers :: FilePath -> IO [String]
+    -- those in a file like /etc/resolv.conf, or the system's on Windows
+    """
+    IO(dns_servers) if _os.name == "nt" else readFile(path).__fmap__(
+        contents => [
+            words[1]
+            for words in map(str.split, contents.splitlines())
+            if words[:1] == ["nameserver"] and len(words) > 1
+        ]
+    )
+
+
+@do
+async def _new_resolver(seed: ResolvSeed) -> IO[Resolver]:
+    cache = await maybe(
+        IO.__pure__(nothing),
+        conf => newCache(conf.pruningDelay).__fmap__(Just),
+        seed.resolvconf.resolvCache,
+    )
+    return IO.__pure__(Resolver(seed, IO(() => _secrets.randbits(16)), cache))
+
+
+def withResolver[R](seed: ResolvSeed, func: Resolver -> IO[R]) -> IO[R] =
+    """
+    withResolver :: ResolvSeed -> (Resolver -> IO a) -> IO a
+    -- makeResolvSeed(defaultResolvConf) `bind` (seed => withResolver(seed, lookupA$(?, "example.com")))
+    """
+    _new_resolver(seed).__bind__(func)
+
+
+def withResolvers[R](seeds: ResolvSeed$[], func: Resolver[] -> IO[R]) -> IO[R] =
+    """
+    withResolvers :: [ResolvSeed] -> ([Resolver] -> IO a) -> IO a
+    """
+    mapM(_new_resolver, seeds).__bind__(func)
+
+
+__all__ = [
+    "FileOrNumericHost",
+    "RCFilePath",
+    "RCHostName",
+    "RCHostNames",
+    "RCHostPort",
+    "CacheConf",
+    "defaultCacheConf",
+    "ResolvConf",
+    "defaultResolvConf",
+    "ResolvSeed",
+    "makeResolvSeed",
+    "Resolver",
+    "withResolver",
+    "withResolvers",
+    "Cache",
+    "Key",
+    "Entry",
+    "newCache",
+    "lookupCache",
+    "insertCache",
+    "getDefaultDnsServers",
+]
