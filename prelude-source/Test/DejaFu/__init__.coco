@@ -1,0 +1,657 @@
+"""
+Test.DejaFu: testing concurrent programs, by trying the ways in which their
+threads could be interleaved (the dejafu package).
+
+    @do
+    async def example() -> IO[int]:
+        var = await newEmptyMVar
+        await forkIO(putMVar(var, 1))
+        await forkIO(putMVar(var, 2))
+        return readMVar(var)
+
+    autocheck(example())
+    -- [pass] Successful
+    -- [fail] Deterministic
+    --     1 S0----S1--S0--
+    --
+    --     2 S0----S2--S0--
+
+A program is any IO action, whatever it uses to make threads and have them talk:
+there's no MonadConc to write it with, as there is in Haskell. MVars, IORefs,
+TVars, exceptions, masking, and threadDelay (which doesn't wait here) are all
+under the scheduler's control, and with them everything that's made from them,
+such as Chan, Async, and timeout. Any other IO is done for real, in one step,
+so it has to give the same results every time.
+"""
+
+import os as _os
+import sys as _sys
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO, putStrLn, unIO
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, nothing
+from prelude.Test.DejaFu.Conc import (
+    Invariant,
+    Program,
+    WithSetup,
+    WithSetupAndTeardown,
+    inspectIORef,
+    inspectMVar,
+    inspectTVar,
+    registerInvariant,
+    showCondition,
+    showTrace,
+    withSetup,
+    withSetupAndTeardown,
+    withTeardown,
+)
+from prelude.Test.DejaFu.SCT import runSCTWithSettings
+from prelude.Test.DejaFu.Settings import *  # NOQA (re-exported)
+from prelude.Test.DejaFu.Types import (
+    Abort,
+    CommitIORef,
+    Condition,
+    Deadlock,
+    InvariantFailure,
+    Start,
+    SwitchTo,
+    Trace,
+    UncaughtException,
+    isAbort,
+    isDeadlock,
+    isInvariantFailure,
+    isUncaughtException,
+    sameResult,
+)
+from prelude.Test.HUnit import _shown
+
+
+# Predicates:
+
+
+data Result[A](
+    passed: bool,
+    failures: T.List[(Either[Condition, A]; Trace)] = [],
+    failureMsg: str = "",
+):
+    """
+    data Result a
+    -- whether a test passed, the results that say why not, and maybe a message
+    """
+    __record_syntax__ = True
+
+    def __bool__(self) -> bool = self.passed
+
+    def __fmap__[B](self, func: A -> B) -> Result[B] =
+        self._replace(failures=[(fmap(func, x), trace) for x, trace in self.failures])  # type: ignore
+
+    def __toList__(self) -> T.List[A] =
+        [x.x for x, _ in self.failures if x `isinstance` Right]
+
+
+def defaultPass() -> Result[T.Any] =
+    """
+    defaultPass :: Result a
+    """
+    Result(True)
+
+
+def defaultFail[A](failures: T.List[(Either[Condition, A]; Trace)]) -> Result[A] =
+    """
+    defaultFail :: [(Either Condition a, Trace)] -> Result a
+    """
+    Result(False, failures)
+
+
+data ProPredicate[A, B](
+    pdiscard: Either[Condition, A] -> Discard?,
+    peval: T.List[(Either[Condition, A]; Trace)] -> Result[B],
+):
+    """
+    data ProPredicate a b
+    -- a test of all of a program's results: what it needs of each, and how to
+    --  tell whether it passes. It's a Predicate if it doesn't change them
+    """
+
+    def __dimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> ProPredicate[T.Any, T.Any] =
+        ProPredicate(
+            result => self.pdiscard(fmap(f, result)),
+            found => fmap(g, self.peval([(fmap(f, x), trace) for x, trace in found])),
+        )
+
+    def __fmap__[C](self, func: B -> C) -> ProPredicate[A, C] =
+        ProPredicate(self.pdiscard, self.peval ..> fmap$(func))
+
+
+type Predicate[A] = ProPredicate[A, A]
+
+
+def _complexity(found: (T.Any; Trace)) -> (int; int; int; int):
+    """How hard an execution is to follow: its interruptions, commits, steps, and starts."""
+    _, trace = found
+    count_of = cls => sum(1 for decision, _, _ in trace if decision `isinstance` cls)
+    commits = sum(1 for _, _, action in trace if action `isinstance` CommitIORef)
+    return (count_of(SwitchTo), commits, len(trace), count_of(Start))
+
+
+def _simplests_by(
+    same: (T.Any, T.Any) -> bool,
+    found: ((T.Any; Trace))$[],
+) -> T.List[T.Any]:
+    """The simplest execution with each different result."""
+
+    def add(groups: T.List[T.List[T.Any]], x: T.Any) -> T.List[T.List[T.Any]]:
+        i = next((i for i, group in enumerate(groups) if same(x[0], group[0][0])), None)
+        return [*groups, [x]] if i is None else [
+            *groups[:i], [x, *groups[i]], *groups[i + 1 :]
+        ]
+
+    return [min(group, key=_complexity) for group in reduce(add, found, [])]
+
+
+def representative[A, B](pred: ProPredicate[A, B]) -> ProPredicate[A, B] =
+    """
+    representative :: Eq b => ProPredicate a b -> ProPredicate a b
+    -- with only the simplest execution for each different result
+    """
+    pred._replace(peval=pred.peval ..> (
+        result => result._replace(failures=_simplests_by(sameResult, result.failures))
+    ))
+
+
+def alwaysNothing[A, B](
+    func: Either[Condition, A] -> Maybe[Either[Condition, B]],
+) -> ProPredicate[A, B] =
+    """
+    alwaysNothing :: (Either Condition a -> Maybe (Either Condition b)) -> ProPredicate a b
+    -- passes if func gives Nothing for every result, and fails with what it gives otherwise
+    """
+    ProPredicate(
+        result => DiscardResultAndTrace() if func(result) == nothing else None,
+        found => _changed(func, found) |> (failures => Result(not failures, failures)),
+    )
+
+
+def _changed(func: T.Any -> Maybe[T.Any], found: T.List[T.Any]) -> T.List[T.Any] =
+    [
+        (new.x, trace)
+        for new, trace in ((func(x), trace) for x, trace in found)
+        if new `isinstance` Just
+    ]
+
+
+def somewhereNothing[A, B](
+    func: Either[Condition, A] -> Maybe[Either[Condition, B]],
+) -> ProPredicate[A, B] =
+    """
+    somewhereNothing :: (Either Condition a -> Maybe (Either Condition b)) -> ProPredicate a b
+    -- passes if func gives Nothing for any result
+    """
+    ProPredicate(
+        result => DiscardTrace() if func(result) == nothing else None,
+        found => _changed(func, found) |> (
+            failures => Result(len(failures) < len(found), failures)
+        ),
+    )
+
+
+def alwaysTrue[A](pred: Either[Condition, A] -> bool) -> ProPredicate[A, A] =
+    """
+    alwaysTrue :: (Either Condition a -> Bool) -> Predicate a
+    """
+    alwaysNothing(result => nothing if pred(result) else Just(result))
+
+
+def somewhereTrue[A](pred: Either[Condition, A] -> bool) -> ProPredicate[A, A] =
+    """
+    somewhereTrue :: (Either Condition a -> Bool) -> Predicate a
+    """
+    somewhereNothing(result => nothing if pred(result) else Just(result))
+
+
+def _failed(pred: Condition -> bool) -> T.Any -> bool = either$(pred, const(False))
+
+
+#: successful :: Predicate a
+#: -- there's a result however it goes
+successful: ProPredicate[T.Any, T.Any] = alwaysTrue(either$(const(False), const(True)))
+
+abortsNever: ProPredicate[T.Any, T.Any] = alwaysTrue(_failed(isAbort) ..> (not))
+abortsAlways: ProPredicate[T.Any, T.Any] = alwaysTrue(_failed(isAbort))
+abortsSometimes: ProPredicate[T.Any, T.Any] = somewhereTrue(_failed(isAbort))
+deadlocksNever: ProPredicate[T.Any, T.Any] = alwaysTrue(_failed(isDeadlock) ..> (not))
+deadlocksAlways: ProPredicate[T.Any, T.Any] = alwaysTrue(_failed(isDeadlock))
+deadlocksSometimes: ProPredicate[T.Any, T.Any] = somewhereTrue(_failed(isDeadlock))
+exceptionsNever: ProPredicate[T.Any, T.Any] = alwaysTrue(
+    _failed(isUncaughtException) ..> (not)
+)
+exceptionsAlways: ProPredicate[T.Any, T.Any] = alwaysTrue(_failed(isUncaughtException))
+exceptionsSometimes: ProPredicate[T.Any, T.Any] = somewhereTrue(
+    _failed(isUncaughtException)
+)
+
+
+def _by_outcome(found: T.List[T.Any]) -> (T.List[T.Any]; T.List[T.Any]) =
+    """The simplest executions that failed in each way, and all of those that didn't."""
+    (
+        _simplests_by(sameResult, [f for f in found if f[0] `isinstance` Left]),
+        [f for f in found if f[0] `isinstance` Right],
+    )
+
+
+def _comparing(same: (T.Any, T.Any) -> bool) -> (T.Any, T.Any) -> bool =
+    """Compares two results that are both Right."""
+    (x, y) => same(x.x, y.x)
+
+
+def alwaysSameBy[A](same: (A, A) -> bool) -> ProPredicate[A, A]:
+    """
+    alwaysSameBy :: (a -> a -> Bool) -> Predicate a
+    """
+
+    def evaluate(found: T.List[T.Any]) -> Result[A]:
+        failures, successes = _by_outcome(found)
+        distinct = _simplests_by(_comparing(same), successes)
+        return (
+            defaultPass() if not failures and len(distinct) <= 1
+            else defaultFail([*failures, *distinct])
+        )
+
+    return ProPredicate(const(None), evaluate)
+
+
+def alwaysSameOn[A](func: A -> T.Any) -> ProPredicate[A, A] =
+    """
+    alwaysSameOn :: Eq b => (a -> b) -> Predicate a
+    """
+    alwaysSameBy((x, y) => func(x) == func(y))
+
+
+#: alwaysSame :: Eq a => Predicate a
+#: -- there's a result however it goes, and it's always the same one
+alwaysSame: ProPredicate[T.Any, T.Any] = alwaysSameBy((==))
+
+
+def notAlwaysSameBy[A](same: (A, A) -> bool) -> ProPredicate[A, A]:
+    """
+    notAlwaysSameBy :: (a -> a -> Bool) -> Predicate a
+    """
+
+    def evaluate(found: T.List[T.Any]) -> Result[A]:
+        failures, successes = _by_outcome(found)
+        if len(successes) == 1:
+            return defaultFail([*successes, *failures])
+        pairs = list(zip(successes, successes[1:]))
+        alike = [_comparing(same)(x[0], y[0]) for x, y in pairs]
+        repeated = [
+            one for pair, is_same in zip(pairs, alike) if is_same for one in pair
+        ]
+        return Result(not failures and not all(alike), [*failures, *repeated])
+
+    return ProPredicate(const(None), evaluate)
+
+
+def notAlwaysSameOn[A](func: A -> T.Any) -> ProPredicate[A, A] =
+    """
+    notAlwaysSameOn :: Eq b => (a -> b) -> Predicate a
+    """
+    notAlwaysSameBy((x, y) => func(x) == func(y))
+
+
+#: notAlwaysSame :: Eq a => Predicate a
+#: -- there's a result however it goes, but not always the same one
+notAlwaysSame: ProPredicate[T.Any, T.Any] = notAlwaysSameBy((==))
+
+
+def _is_in(x: T.Any, xs: T.Any$[]) -> bool = any(sameResult(x, y) for y in xs)
+
+
+def gives[A](expected: T.List[Either[Condition, A]]) -> ProPredicate[A, A]:
+    """
+    gives :: (Eq a, Show a) => [Either Condition a] -> Predicate a
+    -- the results are exactly these
+    """
+
+    def evaluate(found: T.List[T.Any]) -> Result[A]:
+        unexpected = [f for f in found if not _is_in(f[0], expected)]
+        missing = [x for x in expected if not _is_in(x, (y for y, _ in found))]
+        return Result(
+            not unexpected and not missing,
+            unexpected,
+            "" if unexpected else "\n".join(f"Expected: {_shown(x)}" for x in missing),
+        )
+
+    return ProPredicate(x => DiscardTrace() if _is_in(x, expected) else None, evaluate)
+
+
+def gives_[A](expected: T.List[A]) -> ProPredicate[A, A] =
+    """
+    gives' :: (Eq a, Show a) => [a] -> Predicate a
+    -- gives, for a program that always has a result
+    """
+    (
+        expected
+        |> map$(Right)
+        |> list
+        |> gives
+    )
+
+
+# Testing:
+
+
+#: from what's kept of a result to nothing of it
+_STRENGTHS: T.List[Discard?] = [None, DiscardTrace(), DiscardResultAndTrace()]
+
+
+def _most(*discards: Discard?) -> Discard? = max(discards, key=_STRENGTHS.index)
+
+
+def _least(*discards: Discard?) -> Discard? = min(discards, key=_STRENGTHS.index)
+
+
+def _without(discard: T.Any -> Discard?, found: T.List[T.Any]) -> T.List[T.Any] =
+    """Results without what a predicate doesn't need of them."""
+    [
+        (result, trace if keep is None else ())
+        for result, trace, keep in ((x, trace, discard(x)) for x, trace in found)
+        if keep != DiscardResultAndTrace()
+    ]
+
+
+def _run_tests(
+    settings: Settings[T.Any],
+    preds: T.List[ProPredicate[T.Any, T.Any]],
+    program: Program[T.Any],
+) -> IO[T.List[Result[T.Any]]] =
+    """The result of each predicate, which all look at the same executions."""
+    runSCTWithSettings(
+        settings._replace(discard=(x => _most(
+            None if settings.discard is None else settings.discard(x),
+            _least(*(pred.pdiscard(x) for pred in preds)),
+        ))),
+        program,
+    ).__fmap__(
+        found => [pred.peval(_without(pred.pdiscard, found)) for pred in preds]
+    )
+
+
+def runTestWithSettings[A, B](
+    settings: Settings[A],
+    pred: ProPredicate[A, B],
+    program: Program[A],
+) -> IO[Result[B]] =
+    """
+    runTestWithSettings :: MonadDejaFu n => Settings n a -> ProPredicate a b -> Program pty n a
+        -> n (Result b)
+    """
+    _run_tests(settings, [pred], program).__fmap__(.[0])
+
+
+def runTest[A, B](pred: ProPredicate[A, B], program: Program[A]) -> IO[Result[B]] =
+    """
+    runTest :: MonadDejaFu n => ProPredicate a b -> Program pty n a -> n (Result b)
+    -- the result of a test, without printing anything
+    """
+    runTestWithSettings(defaultSettings, pred, program)
+
+
+def runTestWay[A, B](
+    way: Way,
+    memtype: MemType,
+    pred: ProPredicate[A, B],
+    program: Program[A],
+) -> IO[Result[B]] =
+    """
+    runTestWay :: MonadDejaFu n => Way -> MemType -> ProPredicate a b -> Program pty n a
+        -> n (Result b)
+    """
+    runTestWithSettings(fromWayAndMemType(way, memtype), pred, program)
+
+
+def _show_failures(result: Result[T.Any]) -> str =
+    """The message and the first few failures of a test."""
+    failures = [
+        "    " + either(showCondition, _shown, x) + " " + showTrace(trace)
+        for x, trace in result.failures[:5]
+    ]
+    "\n".join([
+        *([result.failureMsg] if result.failureMsg else []),
+        *(["\n\n".join(failures)] if failures else []),
+        *(["    ..."] if len(result.failures) > 5 else []),
+    ])
+
+
+def _show_result(name: str, result: Result[T.Any]) -> str =
+    colored = _sys.stdout.isatty() and "DEJAFU_DOCTEST" not in _os.environ
+    word, color = ("[pass]", 32) if result.passed else ("[fail]", 31)
+    "\n".join([
+        (f"\033[{color}m{word}\033[0m " if colored else word + " ") + name,
+        *([_show_failures(result)] if not result.passed else []),
+    ])
+
+
+def dejafusWithSettings[A](
+    settings: Settings[A],
+    tests: T.List[(str; ProPredicate[A, T.Any])],
+    program: Program[A],
+) -> IO[bool]:
+    """
+    dejafusWithSettings :: (MonadDejaFu n, MonadIO n, Show b) => Settings n a
+        -> [(String, ProPredicate a b)] -> Program pty n a -> n Bool
+    """
+
+    def run() -> bool:
+        results = unIO(_run_tests(settings, [pred for _, pred in tests], program))
+        shown = "\n".join(
+            _show_result(name, result) for (name, _), result in zip(tests, results)
+        )
+        unIO(putStrLn(shown))
+        return all(results)
+
+    return IO(run)
+
+
+def dejafus[A](
+    tests: T.List[(str; ProPredicate[A, T.Any])],
+    program: Program[A],
+) -> IO[bool] =
+    """
+    dejafus :: (MonadDejaFu n, MonadIO n, Show b) => [(String, ProPredicate a b)]
+        -> Program pty n a -> n Bool
+    -- tests a program in a few ways, prints how it went, and gives whether it passed them all
+    """
+    dejafusWithSettings(defaultSettings, tests, program)
+
+
+def dejafusWay[A](
+    way: Way,
+    memtype: MemType,
+    tests: T.List[(str; ProPredicate[A, T.Any])],
+    program: Program[A],
+) -> IO[bool] =
+    """
+    dejafusWay :: (MonadDejaFu n, MonadIO n, Show b) => Way -> MemType
+        -> [(String, ProPredicate a b)] -> Program pty n a -> n Bool
+    """
+    dejafusWithSettings(fromWayAndMemType(way, memtype), tests, program)
+
+
+def dejafu[A](name: str, pred: ProPredicate[A, T.Any], program: Program[A]) -> IO[bool] =
+    """
+    dejafu :: (MonadDejaFu n, MonadIO n, Show b) => String -> ProPredicate a b -> Program pty n a
+        -> n Bool
+    """
+    dejafus([(name, pred)], program)
+
+
+def dejafuWay[A](
+    way: Way,
+    memtype: MemType,
+    name: str,
+    pred: ProPredicate[A, T.Any],
+    program: Program[A],
+) -> IO[bool] =
+    """
+    dejafuWay :: (MonadDejaFu n, MonadIO n, Show b) => Way -> MemType -> String -> ProPredicate a b
+        -> Program pty n a -> n Bool
+    """
+    dejafusWay(way, memtype, [(name, pred)], program)
+
+
+def dejafuWithSettings[A](
+    settings: Settings[A],
+    name: str,
+    pred: ProPredicate[A, T.Any],
+    program: Program[A],
+) -> IO[bool] =
+    """
+    dejafuWithSettings :: (MonadDejaFu n, MonadIO n, Show b) => Settings n a -> String
+        -> ProPredicate a b -> Program pty n a -> n Bool
+    """
+    dejafusWithSettings(settings, [(name, pred)], program)
+
+
+def autocheckWithSettings(
+    settings: Settings[T.Any],
+    program: Program[T.Any],
+) -> IO[bool] =
+    """
+    autocheckWithSettings :: (MonadDejaFu n, MonadIO n, Eq a, Show a) => Settings n a
+        -> Program pty n a -> n Bool
+    """
+    dejafusWithSettings(
+        settings,
+        [
+            ("Successful", representative(successful)),
+            ("Deterministic", representative(alwaysSame)),
+        ],
+        program,
+    )
+
+
+def autocheck(program: Program[T.Any]) -> IO[bool] =
+    """
+    autocheck :: (MonadDejaFu n, MonadIO n, Eq a, Show a) => Program pty n a -> n Bool
+    -- tests that a program never deadlocks or raises an exception, and always has the same result
+    """
+    autocheckWithSettings(defaultSettings, program)
+
+
+def autocheckWay(way: Way, memtype: MemType, program: Program[T.Any]) -> IO[bool] =
+    """
+    autocheckWay :: (MonadDejaFu n, MonadIO n, Eq a, Show a) => Way -> MemType -> Program pty n a
+        -> n Bool
+    """
+    autocheckWithSettings(fromWayAndMemType(way, memtype), program)
+
+
+#: the tests of testAuto, for HUnit and Tasty
+_AUTO: T.List[(str; ProPredicate[T.Any, T.Any])] = [
+    ("Never Deadlocks", representative(deadlocksNever)),
+    ("No Exceptions", representative(exceptionsNever)),
+    ("Consistent Result", alwaysSame),
+]
+
+
+__all__ = [
+    "autocheck",
+    "autocheckWay",
+    "autocheckWithSettings",
+    "dejafu",
+    "dejafuWay",
+    "dejafuWithSettings",
+    "dejafus",
+    "dejafusWay",
+    "dejafusWithSettings",
+    "Result",
+    "defaultPass",
+    "defaultFail",
+    "runTest",
+    "runTestWay",
+    "runTestWithSettings",
+    "Predicate",
+    "ProPredicate",
+    "successful",
+    "alwaysSame",
+    "notAlwaysSame",
+    "abortsNever",
+    "abortsAlways",
+    "abortsSometimes",
+    "deadlocksNever",
+    "deadlocksAlways",
+    "deadlocksSometimes",
+    "exceptionsNever",
+    "exceptionsAlways",
+    "exceptionsSometimes",
+    "alwaysSameOn",
+    "alwaysSameBy",
+    "notAlwaysSameOn",
+    "notAlwaysSameBy",
+    "alwaysTrue",
+    "somewhereTrue",
+    "alwaysNothing",
+    "somewhereNothing",
+    "gives",
+    "gives_",
+    "representative",
+    "Condition",
+    "Abort",
+    "Deadlock",
+    "UncaughtException",
+    "InvariantFailure",
+    "isAbort",
+    "isDeadlock",
+    "isUncaughtException",
+    "isInvariantFailure",
+    "Program",
+    "WithSetup",
+    "WithSetupAndTeardown",
+    "withSetup",
+    "withTeardown",
+    "withSetupAndTeardown",
+    "Invariant",
+    "registerInvariant",
+    "inspectIORef",
+    "inspectMVar",
+    "inspectTVar",
+    # from Settings:
+    "Settings",
+    "defaultSettings",
+    "fromWayAndMemType",
+    "Way",
+    "defaultWay",
+    "systematically",
+    "randomly",
+    "uniformly",
+    "Bounds",
+    "defaultBounds",
+    "defaultPreemptionBound",
+    "defaultFairBound",
+    "noBounds",
+    "MemType",
+    "SequentialConsistency",
+    "TotalStoreOrder",
+    "PartialStoreOrder",
+    "defaultMemType",
+    "Discard",
+    "DiscardTrace",
+    "DiscardResultAndTrace",
+    "lway",
+    "llengthBound",
+    "lmemtype",
+    "ldiscard",
+    "ldebugShow",
+    "ldebugPrint",
+    "ldebugFatal",
+    "learlyExit",
+    "lequality",
+    "lsimplify",
+    "lsafeIO",
+    "lshowAborts",
+]

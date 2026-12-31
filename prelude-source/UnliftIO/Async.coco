@@ -30,7 +30,8 @@ from prelude.Control.Monad.IO.Unlift import lifted, unlifted
 from prelude.base.classes import mappend, liftA2, pure, \fmap
 from prelude.base.foldable import mapM, toList
 from prelude.base.io import IO, unIO
-from prelude.base.masking import Unmasked, _with_mask
+from prelude.base.masking import Unmasked
+from prelude.Control.Exception import _running_with_mask
 from prelude.base.newtype import Wrapper
 from prelude.Control.Exception import throwIO
 from prelude.Control.Monad.IO.Unlift import _with_unmask, withRunInIO
@@ -292,7 +293,7 @@ def runConc(actions: Conc[T.Any]) -> T.Any =
 
 def _unmasked(io: IO[T.Any]) -> IO[T.Any] =
     """Runs io, which has a thread of its own, so that it can be cancelled, whatever this thread's masking state."""
-    IO(() => _with_mask(Unmasked(), () => unIO(io)))
+    IO(_running_with_mask$(Unmasked(), io))
 
 
 def _run_flat(ios: T.Tuple[IO[T.Any], ...], result: T.Any[] -> T.Any) -> IO[T.Any] =

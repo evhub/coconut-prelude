@@ -1,0 +1,354 @@
+"""
+Test.DejaFu.Refinement: whether one concurrent program can do no more than
+another, whatever else is going on.
+
+    def sig(expression: MVar[int] -> IO[T.Any]) -> Sig =
+        Sig(
+            initialise=maybe$(newEmptyMVar, newMVar),
+            observe=(var, _) => tryReadMVar(var),
+            interfere=(var, x: Maybe[int]) => tryTakeMVar(var) `seqM` mapM_(tryPutMVar$(var), x),
+            expression=expression,
+        )
+
+    check(sig(readMVar) `strictlyRefines` sig(var => takeMVar(var) `bind` putMVar$(var)))
+
+A property can also be a function whose annotated parameters it should hold for
+all of. Its values and the seeds come from SmallCheck's series.
+"""
+
+import inspect as _inspect
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.io import IO, putStrLn, unIO
+from prelude.base.types import Either, Just, Maybe, Nothing, Right, either, nothing
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Monad import void
+from prelude.Control.Monad.Logic import observeMany
+from prelude.Test.DejaFu.Conc import withSetupAndTeardown
+from prelude.Test.DejaFu.SCT import resultsSet
+from prelude.Test.DejaFu.Settings import defaultMemType, defaultWay
+from prelude.Test.DejaFu.Types import Condition, sameResult
+from prelude.Test.HUnit import _shown
+from prelude.Test.QuickCheck import _param_types
+from prelude.Test.SmallCheck.Series import runSeries, series
+
+
+# Defining properties:
+
+
+data Sig[S, O, X](
+    initialise: X -> IO[S],
+    observe: (S, X) -> IO[O],
+    interfere: (S, X) -> IO[T.Any],
+    expression: S -> IO[T.Any],
+):
+    """
+    data Sig s o x
+    -- a concurrent program to compare with others: how to make its state from a
+    --  seed, what can be seen of that when it's over, what another thread does to
+    --  it meanwhile, and what the program itself does
+    """
+
+
+union RefinementProperty[O, X]:
+    """
+    data RefinementProperty o x
+    """
+    data Refines(left: Sig[T.Any, O, X], right: Sig[T.Any, O, X])
+    data EquivalentTo(left: Sig[T.Any, O, X], right: Sig[T.Any, O, X])
+    data StrictlyRefines(left: Sig[T.Any, O, X], right: Sig[T.Any, O, X])
+    data ExpectFailure(prop: RefinementProperty[O, X])
+
+
+def refines[O, X](
+    left: Sig[T.Any, O, X],
+    right: Sig[T.Any, O, X],
+) -> RefinementProperty[O, X] =
+    """
+    refines, (=>=) :: Ord o => Sig s1 o x -> Sig s2 o x -> RefinementProperty o x
+    -- everything that can be seen of left can be seen of right
+    """
+    Refines(left, right)
+
+
+def strictlyRefines[O, X](
+    left: Sig[T.Any, O, X],
+    right: Sig[T.Any, O, X],
+) -> RefinementProperty[O, X] =
+    """
+    strictlyRefines, (->-) :: Ord o => Sig s1 o x -> Sig s2 o x -> RefinementProperty o x
+    -- refines, but the other way around doesn't hold
+    """
+    StrictlyRefines(left, right)
+
+
+def equivalentTo[O, X](
+    left: Sig[T.Any, O, X],
+    right: Sig[T.Any, O, X],
+) -> RefinementProperty[O, X] =
+    """
+    equivalentTo, (===) :: Ord o => Sig s1 o x -> Sig s2 o x -> RefinementProperty o x
+    -- what can be seen of both is the same
+    """
+    EquivalentTo(left, right)
+
+
+def expectFailure[O, X](prop: RefinementProperty[O, X]) -> RefinementProperty[O, X] =
+    """
+    expectFailure :: RefinementProperty o x -> RefinementProperty o x
+    """
+    ExpectFailure(prop)
+
+
+# Testing them:
+
+
+#: how a program ended (nothing if it was fine), and what could be seen then
+type _Seen = T.List[(Maybe[Condition]; T.Any)]
+
+
+union FailedProperty[O, X]:
+    """
+    data FailedProperty o x
+    -- the seed and arguments for which a property doesn't hold, and what can be
+    --  seen of each side
+    """
+
+    data CounterExample(
+        failingSeed: X,
+        failingArgs: T.List[str],
+        leftResults: T.List[(Maybe[Condition]; O)],
+        rightResults: T.List[(Maybe[Condition]; O)],
+    )
+
+    data NoExpectedFailure()
+
+
+def _evaluate(sig: Sig[T.Any, T.Any, T.Any], seed: T.Any) -> _Seen:
+    """Everything that can be seen of a program."""
+
+    def observe(state: T.Any, result: Either[Condition, T.Any]) -> IO[T.Any] =
+        sig.observe(state, seed).__fmap__(
+            o => (nothing if result `isinstance` Right else Just(result.x), o)
+        )
+
+    results = unIO(resultsSet(defaultWay, defaultMemType, withSetupAndTeardown(
+        sig.initialise(seed),
+        observe,
+        state => forkIO(void(sig.interfere(state, seed))) `bind` (
+            _ => void(sig.expression(state))
+        ),
+    )))
+    return [either(_couldnt_see, ident, result) for result in results]
+
+
+def _couldnt_see(condition: Condition) -> T.NoReturn:
+    raise ValueError(f"(dejafu) the state couldn't be made or observed: {condition}")
+
+
+def _within(xs: _Seen, ys: _Seen) -> bool =
+    all(any(sameResult(x, y) for y in ys) for x in xs)
+
+
+type _Failing = T.List[str] -> FailedProperty[T.Any, T.Any]
+
+
+case def _check_with_seeds:
+    """How a property fails (given its arguments), if it does for any of the seeds."""
+    type(prop: RefinementProperty[T.Any, T.Any], seeds: T.List[T.Any]) -> _Failing?
+    case(ExpectFailure(prop), seeds) = (
+        None
+        if _check_with_seeds(prop, seeds) is not None
+        else const(NoExpectedFailure())
+    )
+    case(StrictlyRefines(left, right), seeds) =
+        compared = [_compare(left, right, seed) for seed in seeds]
+        wrong = next((ce for ce, within, _ in compared if not within), None)
+        # (it's enough for there to be more to see on the right with one of the seeds)
+        same = (
+            compared[0][0] if compared and all(back for _, _, back in compared) else None
+        )
+        wrong ?? same
+    case(EquivalentTo(left, right), seeds) = next((
+        ce
+        for ce, within, back in (_compare(left, right, seed) for seed in seeds)
+        if not within or not back
+    ), None)
+    case(Refines(left, right), seeds) = next((
+        ce
+        for ce, within, _ in (_compare(left, right, seed) for seed in seeds)
+        if not within
+    ), None)
+
+
+def _compare(
+    left: Sig[T.Any, T.Any, T.Any],
+    right: Sig[T.Any, T.Any, T.Any],
+    seed: T.Any,
+) -> (_Failing; bool; bool) =
+    """A counterexample of a seed, and whether the left can do no more than the right and the other way around."""
+    lefts = _evaluate(left, seed)
+    rights = _evaluate(right, seed)
+    (
+        args => CounterExample(seed, args, lefts, rights),
+        _within(lefts, rights),
+        _within(rights, lefts),
+    )
+
+
+def _first_values(n: int, tp: T.Any) -> T.List[T.Any] =
+    """The first values of a type, from as deep as it takes to have that many."""
+    found = (observeMany(n, runSeries(depth, series(tp))) for depth in range(n + 1))
+    next((xs for xs in found if len(xs) == n), None) ?? observeMany(
+        n, runSeries(n, series(tp))
+    )
+
+
+case def _cases:
+    """The first properties that a function gives, and the arguments of each."""
+    type(prop: T.Any, n: int) -> T.List[(T.List[str]; RefinementProperty[T.Any, T.Any])]
+    case(prop `isinstance` RefinementProperty, _) = [([], prop)]
+    case(prop, n) =
+        types = tuple(_known_type(tp) for tp in _param_types(prop))
+        [
+            ([*map(_shown, args), *more], inner)
+            for args in _first_values(n, T.Tuple[types] if types else T.Tuple[()])
+            for more, inner in _cases(prop(*args), n)
+        ][:n]
+
+
+def _known_type(tp: T.Any) -> T.Any = int if tp is T.Any else tp
+
+
+def _seed_type(prop: T.Any) -> T.Any =
+    """The type of the seeds, by an annotation in one of the programs, or int."""
+    match prop:
+        case ExpectFailure(inner) = _seed_type(inner)
+        case _ = next(
+            (
+                tp
+                for sig in (prop.left, prop.right)
+                for func, i in (
+                    (sig.initialise, 0), (sig.observe, 1), (sig.interfere, 1)
+                )
+                if (tp := _annotation(func, i)) is not T.Any
+            ),
+            int,
+        )
+
+
+def _annotation(func: T.Any, i: int) -> T.Any =
+    """The type of a function's i-th parameter, if it says."""
+    types = _param_types(func) if _inspect.isfunction(func) else []
+    types[i] if len(types) > i and not types[i] `isinstance` T.TypeVar else T.Any
+
+
+def _outcomes(
+    seeds: int,
+    values: int,
+    prop: T.Any,
+    seed_type: T.Any,
+) -> (FailedProperty[T.Any, T.Any]?)$[] =
+    """How each of the properties that a function gives failed, if it did."""
+    (
+        None if failing is None else failing(args)
+        for args, failing in (
+            (args, _check_with_seeds(inner, _first_values(
+                seeds, _seed_type(inner) if seed_type is None else seed_type
+            )))
+            for args, inner in _cases(prop, values)
+        )
+    )
+
+
+def checkFor(
+    seeds: int,
+    values: int,
+    prop: T.Any,
+    seed_type: T.Any = None,
+) -> IO[Maybe[FailedProperty[T.Any, T.Any]]] =
+    """
+    checkFor :: (Testable p, Listable (X p)) => Int -> Int -> p
+        -> IO (Maybe (FailedProperty (O p) (X p)))
+    -- how a property fails, if it does for the first seeds and arguments. The
+    --  type of the seeds is an extra parameter, or found by the annotations of
+    --  the functions of a Sig, or int
+    """
+    IO(() => (failed => nothing if failed is None else Just(failed))(
+        next(filter((. is not None), _outcomes(seeds, values, prop, seed_type)), None)
+    ))
+
+
+def check_(
+    prop: T.Any,
+    seed_type: T.Any = None,
+) -> IO[Maybe[FailedProperty[T.Any, T.Any]]] =
+    """
+    check' :: (Testable p, Listable (X p)) => p -> IO (Maybe (FailedProperty (O p) (X p)))
+    -- checkFor, with 10 seeds and 100 values
+    """
+    checkFor(10, 100, prop, seed_type)
+
+
+def counterExamples(
+    seeds: int,
+    values: int,
+    prop: T.Any,
+    seed_type: T.Any = None,
+) -> IO[T.List[FailedProperty[T.Any, T.Any]]] =
+    """
+    counterExamples :: (Testable p, Listable (X p)) => Int -> Int -> p
+        -> IO [FailedProperty (O p) (X p)]
+    -- how a property fails for each of the arguments that it does for
+    """
+    IO(() => [
+        failed
+        for failed in _outcomes(seeds, values, prop, seed_type)
+        if failed is not None
+    ])
+
+
+def _show_failed(failed: FailedProperty[T.Any, T.Any]) -> str =
+    match failed:
+        case CounterExample(seed, args, lefts, rights) = "\n".join([
+            f"*** Failure: {''.join(arg + ' ' for arg in args)}(seed {_shown(seed)})",
+            "    left:  " + _shown(lefts),
+            "    right: " + _shown(rights),
+        ])
+        case NoExpectedFailure() = "*** Failure: passed, but expected failure."
+
+
+def check(prop: T.Any, seed_type: T.Any = None) -> IO[bool]:
+    """
+    check :: (Testable p, Listable (X p), Show (X p), Show (O p)) => p -> IO Bool
+    -- whether a property holds, after printing how it fails if it doesn't
+    """
+
+    def run() -> bool:
+        match unIO(check_(prop, seed_type)):
+            case Just(failed):
+                unIO(putStrLn(_show_failed(failed)))
+                return False
+            case Nothing():
+                unIO(putStrLn("+++ OK"))
+                return True
+
+    return IO(run)
+
+
+__all__ = [
+    "Sig",
+    "RefinementProperty",
+    "expectFailure",
+    "refines",
+    "strictlyRefines",
+    "equivalentTo",
+    "FailedProperty",
+    "CounterExample",
+    "NoExpectedFailure",
+    "check",
+    "check_",
+    "checkFor",
+    "counterExamples",
+]

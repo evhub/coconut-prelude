@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaab1f6d7
+# __coconut_hash__ = 0x21d7b384
 
 # Compiled with Coconut version 3.4.0-post_dev121
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TVar.coco by the Coconut compiler; edit that file rather than this one.
@@ -96,10 +96,10 @@ else:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.missing_package(_coconut_imp_err)  #5 (line in Coconut source)
-import threading as _threading  #6 (line in Coconut source)
 
+from prelude.base.classes import bind  #7 (line in Coconut source)
+from prelude.base.classes import seqM  #7 (line in Coconut source)
 from prelude.base.io import IO  #8 (line in Coconut source)
-from prelude.base.io import unIO  #8 (line in Coconut source)
 from prelude.base.types import Just  #9 (line in Coconut source)
 from prelude.System.Mem.Weak import Weak  #10 (line in Coconut source)
 from prelude.System.Mem.Weak import mkWeakPtr  #10 (line in Coconut source)
@@ -116,53 +116,47 @@ from prelude.Control.Monad.STM import swapTVar  #11 (line in Coconut source)
 from prelude.Control.Monad.STM import atomically  #11 (line in Coconut source)
 
 
-def _register_delay(microseconds: int) -> TVar:  #26 (line in Coconut source)
-    tvar = TVar(False)  #27 (line in Coconut source)
-    timer = _threading.Timer(  #28 (line in Coconut source)
-        microseconds / 10**6, lambda: unIO(atomically(writeTVar(tvar, True))))  #29 (line in Coconut source)
-    timer.daemon = True  # NOQA (configuring the timer thread)  #31 (line in Coconut source)
-    timer.start()  #32 (line in Coconut source)
-    return tvar  #33 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_register_delay)  #26 (line in Coconut source)
-
-
-@_coconut_tco  #36 (line in Coconut source)
-def registerDelay(microseconds: int) -> IO[TVar[bool]]:  #36 (line in Coconut source)
+@_coconut_tco  #26 (line in Coconut source)
+def registerDelay(microseconds: int) -> IO[TVar[bool]]:  #26 (line in Coconut source)
     """
     registerDelay :: Int -> IO (TVar Bool)
     -- a TVar that becomes True after the given number of microseconds
-    """  #40 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _register_delay(microseconds))  #41 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    from prelude.Control.Concurrent import forkIO  #31 (line in Coconut source)
+    from prelude.Control.Concurrent import threadDelay  #31 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(newTVarIO(False), (lambda tvar:  #32 (line in Coconut source)
+        (seqM)(forkIO(  #33 (line in Coconut source)
+        (seqM)  #34 (line in Coconut source)
+        (threadDelay(microseconds), atomically(writeTVar(tvar, True)))),  #33 (line in Coconut source)
+        IO.__pure__(tvar))))  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(registerDelay)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(registerDelay)  #26 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #44 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #38 (line in Coconut source)
 
-@_coconut_tco  #47 (line in Coconut source)
-def mkWeakTVar(tvar: TVar[_coconut_typevar_A_0], finalizer: IO[T.Any]) -> IO[Weak[TVar[_coconut_typevar_A_0]]]:  #44 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def mkWeakTVar(tvar: TVar[_coconut_typevar_A_0], finalizer: IO[T.Any]) -> IO[Weak[TVar[_coconut_typevar_A_0]]]:  #38 (line in Coconut source)
     """
     mkWeakTVar :: TVar a -> IO () -> IO (Weak (TVar a))
-    """  #47 (line in Coconut source)
-    return _coconut_tail_call_of(mkWeakPtr)(tvar, Just(finalizer))  #48 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    return _coconut_tail_call_of(mkWeakPtr)(tvar, Just(finalizer))  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakTVar)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakTVar)  #38 (line in Coconut source)
 
 
-__all__ = [  #51 (line in Coconut source)
-    "TVar",  #52 (line in Coconut source)
-    "newTVar",  #53 (line in Coconut source)
-    "newTVarIO",  #54 (line in Coconut source)
-    "readTVar",  #55 (line in Coconut source)
-    "readTVarIO",  #56 (line in Coconut source)
-    "writeTVar",  #57 (line in Coconut source)
-    "modifyTVar",  #58 (line in Coconut source)
-    "modifyTVar_",  #59 (line in Coconut source)
-    "stateTVar",  #60 (line in Coconut source)
-    "swapTVar",  #61 (line in Coconut source)
-    "registerDelay",  #62 (line in Coconut source)
-    "mkWeakTVar"]  #63 (line in Coconut source)
+__all__ = [  #45 (line in Coconut source)
+    "TVar",  #46 (line in Coconut source)
+    "newTVar",  #47 (line in Coconut source)
+    "newTVarIO",  #48 (line in Coconut source)
+    "readTVar",  #49 (line in Coconut source)
+    "readTVarIO",  #50 (line in Coconut source)
+    "writeTVar",  #51 (line in Coconut source)
+    "modifyTVar",  #52 (line in Coconut source)
+    "modifyTVar_",  #53 (line in Coconut source)
+    "stateTVar",  #54 (line in Coconut source)
+    "swapTVar",  #55 (line in Coconut source)
+    "registerDelay",  #56 (line in Coconut source)
+    "mkWeakTVar"]  #57 (line in Coconut source)

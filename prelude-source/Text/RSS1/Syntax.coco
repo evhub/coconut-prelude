@@ -1,0 +1,279 @@
+"""
+Text.RSS1.Syntax (the feed package): what's in an RSS 1.0 feed, whose items, images, and
+so on each have a URI, and can have Dublin Core elements (see Text.DublinCore.Types) that
+say who made them, when, and more. Text.RSS1.Import and .Export read and write them.
+"""
+
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+from prelude.base.feeds import Attr
+from prelude.base.types import Maybe, nothing
+from prelude.Data.XML.Types import Element
+from prelude.Text.DublinCore.Types import DCItem
+
+#: type URIString = Text
+type URIString = str
+#: type TitleString = Text
+type TitleString = str
+#: type TimeString = Text
+type TimeString = str
+#: type TextString = Text
+type TextString = str
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union UpdatePeriod:
+    """
+    data UpdatePeriod = Update_Hourly | Update_Daily | Update_Weekly | Update_Monthly | Update_Yearly
+    """
+    data Update_Hourly()
+    data Update_Daily()
+    data Update_Weekly()
+    data Update_Monthly()
+    data Update_Yearly()
+
+
+data Feed(
+    feedVersion: str,
+    feedChannel: Channel,
+    feedImage: Maybe[Image] = nothing,
+    feedItems: Item[] = (),
+    feedTextInput: Maybe[TextInputInfo] = nothing,
+    feedTopics: TaxonomyTopic[] = (),
+    feedOther: Element[] = (),
+    feedAttrs: Attr[] = (),
+):
+    """
+    data Feed = Feed {
+        feedVersion :: Text,
+        feedChannel :: Channel,
+        feedImage :: Maybe Image,
+        feedItems :: [Item],
+        feedTextInput :: Maybe TextInputInfo,
+        feedTopics :: [TaxonomyTopic],
+        feedOther :: [Element],
+        feedAttrs :: [Attr]
+    }
+    """
+
+
+data Channel(
+    channelURI: str,
+    channelTitle: str,
+    channelLink: str,
+    channelDesc: str,
+    channelImageURI: Maybe[str] = nothing,
+    channelItemURIs: str[] = (),
+    channelTextInputURI: Maybe[str] = nothing,
+    channelDC: DCItem[] = (),
+    channelUpdatePeriod: Maybe[UpdatePeriod] = nothing,
+    channelUpdateFreq: Maybe[int] = nothing,
+    channelUpdateBase: Maybe[str] = nothing,
+    channelContent: ContentInfo[] = (),
+    channelTopics: str[] = (),
+    channelOther: Element[] = (),
+    channelAttrs: Attr[] = (),
+):
+    """
+    data Channel = Channel {
+        channelURI :: URIString,
+        channelTitle :: TitleString,
+        channelLink :: URIString,
+        channelDesc :: TextString,
+        channelImageURI :: Maybe URIString,
+        channelItemURIs :: [URIString],
+        channelTextInputURI :: Maybe URIString,
+        channelDC :: [DCItem],
+        channelUpdatePeriod :: Maybe UpdatePeriod,
+        channelUpdateFreq :: Maybe Integer,
+        channelUpdateBase :: Maybe TimeString,  -- as "yyyy-mm-ddThh:mm"
+        channelContent :: [ContentInfo],
+        channelTopics :: [URIString],
+        channelOther :: [Element],
+        channelAttrs :: [Attr]
+    }
+    """
+
+
+data Image(
+    imageURI: str,
+    imageTitle: str,
+    imageURL: str,
+    imageLink: str,
+    imageDC: DCItem[] = (),
+    imageOther: Element[] = (),
+    imageAttrs: Attr[] = (),
+):
+    """
+    data Image = Image {
+        imageURI :: URIString,
+        imageTitle :: TextString,  -- the alternative text
+        imageURL :: URIString,
+        imageLink :: URIString,  -- what the image links to
+        imageDC :: [DCItem],
+        imageOther :: [Element],
+        imageAttrs :: [Attr]
+    }
+    """
+
+
+data Item(
+    itemURI: str,
+    itemTitle: str,
+    itemLink: str,
+    itemDesc: Maybe[str] = nothing,
+    itemDC: DCItem[] = (),
+    itemTopics: str[] = (),
+    itemContent: ContentInfo[] = (),
+    itemOther: Element[] = (),
+    itemAttrs: Attr[] = (),
+):
+    """
+    data Item = Item {
+        itemURI :: URIString,
+        itemTitle :: TextString,
+        itemLink :: URIString,
+        itemDesc :: Maybe TextString,
+        itemDC :: [DCItem],
+        itemTopics :: [URIString],
+        itemContent :: [ContentInfo],
+        itemOther :: [Element],
+        itemAttrs :: [Attr]
+    }
+    """
+
+
+data TextInputInfo(
+    textInputURI: str,
+    textInputTitle: str,
+    textInputDesc: str,
+    textInputName: str,
+    textInputLink: str,
+    textInputDC: DCItem[] = (),
+    textInputOther: Element[] = (),
+    textInputAttrs: Attr[] = (),
+):
+    """
+    data TextInputInfo = TextInputInfo {
+        textInputURI :: URIString,
+        textInputTitle :: TextString,
+        textInputDesc :: TextString,
+        textInputName :: TextString,
+        textInputLink :: URIString,
+        textInputDC :: [DCItem],
+        textInputOther :: [Element],
+        textInputAttrs :: [Attr]
+    }
+    """
+
+
+data TaxonomyTopic(
+    taxonomyURI: str,
+    taxonomyLink: str,
+    taxonomyTitle: Maybe[str] = nothing,
+    taxonomyDesc: Maybe[str] = nothing,
+    taxonomyTopics: str[] = (),
+    taxonomyDC: DCItem[] = (),
+    taxonomyOther: Element[] = (),
+):
+    """
+    data TaxonomyTopic = TaxonomyTopic {
+        taxonomyURI :: URIString,
+        taxonomyLink :: URIString,
+        taxonomyTitle :: Maybe Text,
+        taxonomyDesc :: Maybe Text,
+        taxonomyTopics :: [URIString],
+        taxonomyDC :: [DCItem],
+        taxonomyOther :: [Element]
+    }
+    """
+
+
+data ContentInfo(
+    contentURI: Maybe[str] = nothing,
+    contentFormat: Maybe[str] = nothing,
+    contentEncoding: Maybe[str] = nothing,
+    contentValue: Maybe[str] = nothing,
+):
+    """
+    data ContentInfo = ContentInfo {
+        contentURI :: Maybe URIString,
+        contentFormat :: Maybe URIString,
+        contentEncoding :: Maybe URIString,
+        contentValue :: Maybe Text
+    }
+    """
+
+
+def nullFeed(uri: str, title: str) -> Feed =
+    """
+    nullFeed :: URIString -> TitleString -> Feed
+    """
+    Feed("1.0", nullChannel(uri, title))
+
+
+def nullChannel(uri: str, title: str) -> Channel =
+    """
+    nullChannel :: URIString -> TitleString -> Channel
+    -- which links to its URI, and whose description is its title
+    """
+    Channel(uri, title, uri, title)
+
+
+def nullImage(uri: str, title: str, link: str) -> Image =
+    """
+    nullImage :: URIString -> Text -> URIString -> Image
+    """
+    Image(uri, title, uri, link)
+
+
+def nullItem(uri: str, title: str, link: str) -> Item =
+    """
+    nullItem :: URIString -> TextString -> URIString -> Item
+    """
+    Item(uri, title, link)
+
+
+def nullTextInputInfo(uri: str, title: str, name: str, link: str) -> TextInputInfo =
+    """
+    nullTextInputInfo :: URIString -> TextString -> TextString -> URIString -> TextInputInfo
+    """
+    TextInputInfo(uri, title, title, name, link)
+
+
+def nullTaxonomyTopic(uri: str, link: str) -> TaxonomyTopic =
+    """
+    nullTaxonomyTopic :: URIString -> URIString -> TaxonomyTopic
+    """
+    TaxonomyTopic(uri, link)
+
+
+#: nullContentInfo :: ContentInfo
+nullContentInfo: ContentInfo = ContentInfo()
+
+
+__all__ = [
+    "URIString",
+    "TitleString",
+    "TimeString",
+    "TextString",
+    "Feed",
+    "Channel",
+    "Image",
+    "Item",
+    "TextInputInfo",
+    "TaxonomyTopic",
+    "UpdatePeriod",
+    "Update_Hourly",
+    "Update_Daily",
+    "Update_Weekly",
+    "Update_Monthly",
+    "Update_Yearly",
+    "ContentInfo",
+    "nullFeed",
+    "nullChannel",
+    "nullImage",
+    "nullItem",
+    "nullTextInputInfo",
+    "nullTaxonomyTopic",
+    "nullContentInfo",
+]

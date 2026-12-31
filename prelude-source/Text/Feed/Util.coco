@@ -1,0 +1,26 @@
+"""
+Text.Feed.Util (the feed package): dates as each kind of feed writes them.
+"""
+
+from prelude.Data.Time import defaultTimeLocale, formatTime, UTCTime
+from prelude.Text.Feed.Types import AtomKind, FeedKind, RDFKind, RSSKind
+
+
+case def _date_format:
+    type(kind: FeedKind) -> str
+    case(RSSKind(_)) = "%a, %d %b %Y %H:%M:%S GMT"
+    case(AtomKind()) = "%Y-%m-%dT%H:%M:%SZ"
+    case(RDFKind(_)) = "%Y-%m-%dT%H:%M:%SZ"
+
+
+def toFeedDateStringUTC(kind: FeedKind, time: UTCTime) -> str =
+    """
+    toFeedDateStringUTC :: FeedKind -> UTCTime -> String
+    -- toFeedDateStringUTC(RSSKind(), time) == "Thu, 07 Jan 2016 15:33:29 GMT"
+    """
+    formatTime(defaultTimeLocale, _date_format(kind), time)
+
+
+__all__ = [
+    "toFeedDateStringUTC",
+]

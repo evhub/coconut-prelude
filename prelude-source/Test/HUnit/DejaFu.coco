@@ -1,0 +1,175 @@
+"""
+Test.HUnit.DejaFu: tests of concurrent programs for HUnit (the hunit-dejafu
+package).
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.types import Just, Maybe
+from prelude.Test.DejaFu import (
+    MemType,
+    Program,
+    ProPredicate,
+    Result,
+    Settings,
+    Way,
+    _AUTO,
+    _run_tests,
+    _show_failures,
+    defaultSettings,
+    fromWayAndMemType,
+)
+from prelude.Test.DejaFu.Refinement import FailedProperty, _show_failed, checkFor
+from prelude.Test.HUnit import (
+    Assertion,
+    Test,
+    TestCase,
+    TestLabel,
+    TestList,
+    assertString,
+)
+
+
+def _explain(result: Result[T.Any]) -> str =
+    """What's wrong with a test, or nothing if it passed."""
+    "" if result.passed else "Failed:\n" + _show_failures(result)
+
+
+def testDejafusWithSettings[A](
+    settings: Settings[A],
+    tests: T.List[(str; ProPredicate[A, T.Any])],
+    program: Program[A],
+) -> Test =
+    """
+    testDejafusWithSettings :: Show b => Settings IO a -> [(String, ProPredicate a b)]
+        -> Program pty IO a -> Test
+    """
+    found: T.List[Test] = [
+        TestLabel(name, TestCase(_run_tests(settings, [pred], program) `bind` (
+            results => assertString(_explain(results[0]))
+        )))
+        for name, pred in tests
+    ]
+    found[0] if len(found) == 1 else TestList(found)
+
+
+def testDejafus[A](
+    tests: T.List[(str; ProPredicate[A, T.Any])],
+    program: Program[A],
+) -> Test =
+    """
+    testDejafus :: Show b => [(String, ProPredicate a b)] -> Program pty IO a -> Test
+    """
+    testDejafusWithSettings(defaultSettings, tests, program)
+
+
+def testDejafusWay[A](
+    way: Way,
+    memtype: MemType,
+    tests: T.List[(str; ProPredicate[A, T.Any])],
+    program: Program[A],
+) -> Test =
+    """
+    testDejafusWay :: Show b => Way -> MemType -> [(String, ProPredicate a b)]
+        -> Program pty IO a -> Test
+    """
+    testDejafusWithSettings(fromWayAndMemType(way, memtype), tests, program)
+
+
+def testDejafu[A](name: str, pred: ProPredicate[A, T.Any], program: Program[A]) -> Test =
+    """
+    testDejafu :: Show b => String -> ProPredicate a b -> Program pty IO a -> Test
+    """
+    testDejafus([(name, pred)], program)
+
+
+def testDejafuWay[A](
+    way: Way,
+    memtype: MemType,
+    name: str,
+    pred: ProPredicate[A, T.Any],
+    program: Program[A],
+) -> Test =
+    """
+    testDejafuWay :: Show b => Way -> MemType -> String -> ProPredicate a b -> Program pty IO a -> Test
+    """
+    testDejafusWay(way, memtype, [(name, pred)], program)
+
+
+def testDejafuWithSettings[A](
+    settings: Settings[A],
+    name: str,
+    pred: ProPredicate[A, T.Any],
+    program: Program[A],
+) -> Test =
+    """
+    testDejafuWithSettings :: Show b => Settings IO a -> String -> ProPredicate a b
+        -> Program pty IO a -> Test
+    """
+    testDejafusWithSettings(settings, [(name, pred)], program)
+
+
+def testAuto(program: Program[T.Any]) -> Test =
+    """
+    testAuto :: (Eq a, Show a) => Program pty IO a -> Test
+    -- tests that a program never deadlocks or raises an exception, and always has the same result
+    """
+    testDejafus(_AUTO, program)
+
+
+def testAutoWay(way: Way, memtype: MemType, program: Program[T.Any]) -> Test =
+    """
+    testAutoWay :: (Eq a, Show a) => Way -> MemType -> Program pty IO a -> Test
+    """
+    testDejafusWay(way, memtype, _AUTO, program)
+
+
+def testAutoWithSettings(settings: Settings[T.Any], program: Program[T.Any]) -> Test =
+    """
+    testAutoWithSettings :: (Eq a, Show a) => Settings IO a -> Program pty IO a -> Test
+    """
+    testDejafusWithSettings(settings, _AUTO, program)
+
+
+def testPropertyFor(
+    seeds: int,
+    values: int,
+    name: str,
+    prop: T.Any,
+    seed_type: T.Any = None,
+) -> Test =
+    """
+    testPropertyFor :: (Testable p, Listable (X p), Eq (X p), Show (X p), Show (O p)) => Int -> Int
+        -> String -> p -> Test
+    -- a test of a property from Test.DejaFu.Refinement
+    """
+    TestLabel(
+        name, TestCase(checkFor(seeds, values, prop, seed_type) `bind` _assert_holds)
+    )
+
+
+def testProperty(name: str, prop: T.Any, seed_type: T.Any = None) -> Test =
+    """
+    testProperty :: (Testable p, Listable (X p), Eq (X p), Show (X p), Show (O p)) => String -> p -> Test
+    """
+    testPropertyFor(10, 100, name, prop, seed_type)
+
+
+def _assert_holds(failed: Maybe[FailedProperty[T.Any, T.Any]]) -> Assertion =
+    assertString(_show_failed(failed.x) if failed `isinstance` Just else "")
+
+
+__all__ = [
+    "testAuto",
+    "testDejafu",
+    "testDejafus",
+    "testAutoWay",
+    "testDejafuWay",
+    "testDejafusWay",
+    "testAutoWithSettings",
+    "testDejafuWithSettings",
+    "testDejafusWithSettings",
+    "testProperty",
+    "testPropertyFor",
+]

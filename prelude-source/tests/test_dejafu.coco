@@ -1,0 +1,981 @@
+"""
+Tests for Test.DejaFu, which are also tests of what the prelude makes from
+MVars, IORefs, TVars, and exceptions.
+"""
+
+import random
+import typing as T
+
+import pytest
+
+import prelude.Test.HUnit.DejaFu as HUnitDejaFu
+import prelude.Test.Tasty as Tasty
+import prelude.Test.Tasty.DejaFu as TastyDejaFu
+from prelude.base.classes import bind, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Maybe, Right, maybe, nothing
+from prelude.Control.Concurrent import (
+    forkIO, killThread, myThreadId, threadDelay, waitThread, yield_
+)
+from prelude.Control.Concurrent.Async import cancel, concurrently, race, wait, withAsync
+from prelude.Control.Concurrent.Chan import newChan, readChan, writeChan
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+    isEmptyMVar,
+    modifyMVar_,
+    newEmptyMVar,
+    newMVar,
+    putMVar,
+    readMVar,
+    swapMVar,
+    takeMVar,
+    tryPutMVar,
+    tryReadMVar,
+    tryTakeMVar,
+)
+from prelude.Control.Concurrent.QSem import newQSem, signalQSem, waitQSem
+from prelude.Control.Concurrent.QSemN import newQSemN, signalQSemN, waitQSemN
+from prelude.Control.Concurrent.STM import (
+    atomically,
+    check as checkSTM,
+    modifyTVar_,
+    newTQueueIO,
+    newTVarIO,
+    readTQueue,
+    readTVar,
+    readTVarIO,
+    writeTQueue,
+    writeTVar,
+)
+from prelude.Control.Exception import (
+    MaskedInterruptible,
+    Unmasked,
+    bracket_,
+    finally_,
+    getMaskingState,
+    interruptible,
+    mask,
+    mask_,
+    throwIO,
+    throwTo,
+    try_,
+    uninterruptibleMask_,
+)
+from prelude.Control.Lens import \set, view
+from prelude.Control.Monad import mapM, mapM_
+from prelude.Data.IORef import (
+    IORef,
+    atomicModifyIORef,
+    atomicWriteIORef,
+    modifyIORef,
+    newIORef,
+    readIORef,
+    writeIORef,
+)
+from prelude.System.Random import mkStdGen
+from prelude.System.Timeout import timeout
+from prelude.Test.DejaFu import *  # NOQA (all of it is tested)
+from prelude.Test.DejaFu.Conc import (
+    Scheduler,
+    _execute,
+    makeNonPreemptive,
+    randomSched,
+    randomSchedNP,
+    roundRobinSched,
+    roundRobinSchedNP,
+    runConcurrent,
+    showTrace,
+)
+from prelude.Test.DejaFu.Internal import tidOf
+from prelude.Test.DejaFu.Refinement import (
+    CounterExample,
+    NoExpectedFailure,
+    Sig,
+    check,
+    check_,
+    checkFor,
+    counterExamples,
+    equivalentTo,
+    expectFailure,
+    refines,
+    strictlyRefines,
+)
+from prelude.Test.DejaFu.SCT import (
+    resultsSet, resultsSetWithSettings, runSCT, runSCTWithSettings
+)
+from prelude.Test.DejaFu.Types import LiftIO
+from prelude.Test.HUnit import runTestTT
+from prelude.tests.helpers import raised
+
+
+def results(
+    program: Program[T.Any],
+    way: Way = defaultWay,
+    memtype: MemType = defaultMemType,
+) -> T.List[str] =
+    """All of the results of a program, sorted by how they're written."""
+    sorted(repr(x) for x in unIO(resultsSet(way, memtype, program)))
+
+
+def these(*xs: T.Any) -> T.List[str] =
+    """What results gives for a program that always has one of these results."""
+    sorted(repr(Right(x)) for x in xs)
+
+
+DEADLOCK = repr(Left(Deadlock()))
+
+
+# Programs:
+
+
+@do
+async def two_writers() -> IO[int]:
+    var = await newEmptyMVar
+    await forkIO(putMVar(var, 1))
+    await forkIO(putMVar(var, 2))
+    return readMVar(var)
+
+
+@do
+async def lost_update() -> IO[int]:
+    done = await newEmptyMVar
+    ref = await newIORef(0)
+    await forkIO(modifyIORef(ref, (.+1)) `seqM` putMVar(done, ()))
+    await modifyIORef(ref, (.+1))
+    await takeMVar(done)
+    return readIORef(ref)
+
+
+@do
+async def no_lost_update() -> IO[int]:
+    done = await newEmptyMVar
+    ref = await newIORef(0)
+    await forkIO(atomicModifyIORef(ref, x => (x + 1, ())) `seqM` putMVar(done, ()))
+    await atomicModifyIORef(ref, x => (x + 1, ()))
+    await takeMVar(done)
+    return readIORef(ref)
+
+
+@do
+async def store_buffering() -> IO[(int; int)]:
+    x, y = (await newIORef(0), await newIORef(0))
+    a, b = (await newEmptyMVar, await newEmptyMVar)
+    await forkIO(writeIORef(x, 1) `seqM` (readIORef(y) `bind` putMVar$(a)))
+    await forkIO(writeIORef(y, 1) `seqM` (readIORef(x) `bind` putMVar$(b)))
+    p = await takeMVar(a)
+    q = await takeMVar(b)
+    return pure((p, q))
+
+
+@do
+async def message_passing() -> IO[Maybe[int]]:
+    """Whether data that's written before a flag can be seen after it."""
+    data_ref, flag = (await newIORef(0), await newIORef(False))
+    await forkIO(writeIORef(data_ref, 1) `seqM` writeIORef(flag, True))
+    ready = await readIORef(flag)
+    found = await readIORef(data_ref)
+    return pure(Just(found) if ready else nothing)
+
+
+@do
+async def lock_order() -> IO[int]:
+    a, b = (await newMVar(()), await newMVar(()))
+    done = await newEmptyMVar
+    await forkIO(
+        takeMVar(a) `seqM` takeMVar(b) `seqM` putMVar(b, ()) `seqM` putMVar(a, ())
+        `seqM` putMVar(done, ())
+    )
+    await takeMVar(b)
+    await takeMVar(a)
+    await putMVar(a, ())
+    await putMVar(b, ())
+    await takeMVar(done)
+    return pure(5)
+
+
+# What programs can do:
+
+
+def test_mvars() -> None:
+    assert results(two_writers()) == these(1, 2)
+    assert results(lock_order()) == sorted([DEADLOCK, *these(5)])
+    assert results(newEmptyMVar `bind` takeMVar) == [DEADLOCK]
+    assert results(newMVar(1) `bind` (var => putMVar(var, 2))) == [DEADLOCK]
+    assert results(newMVar(1) `bind` (var => swapMVar(var, 2))) == these(1)
+    assert results(newEmptyMVar `bind` isEmptyMVar) == these(True)
+    assert results(newEmptyMVar `bind` tryTakeMVar) == these(nothing)
+
+
+def test_iorefs() -> None:
+    assert results(lost_update()) == these(1, 2)
+    assert results(no_lost_update()) == these(2)
+
+
+def test_memory_models() -> None:
+    models = [SequentialConsistency(), TotalStoreOrder(), PartialStoreOrder()]
+    in_order = these((0, 1), (1, 0), (1, 1))
+    assert [results(store_buffering(), memtype=m) for m in models] == [
+        in_order,
+        these((0, 0), (0, 1), (1, 0), (1, 1)),
+        these((0, 0), (0, 1), (1, 0), (1, 1)),
+    ]
+    assert [results(message_passing(), memtype=m) for m in models] == [
+        these(nothing, Just(1)),
+        these(nothing, Just(1)),
+        these(nothing, Just(0), Just(1)),
+    ]
+
+
+@do
+async def waiting_for_both() -> IO[int]:
+    a, b = (await newTVarIO(0), await newTVarIO(0))
+    await forkIO(atomically(writeTVar(a, 1)))
+    await forkIO(atomically(writeTVar(b, 2)))
+    return atomically(readTVar(a) `bind` (x => readTVar(b) `bind` (
+        y => checkSTM(x > 0 and y > 0) `seqM` pure(x + y)
+    )))
+
+
+@do
+async def queued() -> IO[T.Any]:
+    queue = await newTQueueIO
+    await forkIO(mapM_(x => atomically(writeTQueue(queue, x)), [1, 2]))
+    x = await atomically(readTQueue(queue))
+    y = await atomically(readTQueue(queue))
+    return pure((x, y))
+
+
+def test_stm() -> None:
+    assert results(waiting_for_both()) == these(3)
+    assert results(newTVarIO(0) `bind` (
+        tvar => atomically(readTVar(tvar) `bind` (x => checkSTM(x > 0)))
+    )) == [DEADLOCK]
+    assert results(newTVarIO(0) `bind` (
+        tvar => forkIO(atomically(modifyTVar_(tvar, (.+1)))) `seqM` readTVarIO(tvar)
+    )) == these(0, 1)
+    assert results(queued()) == these((1, 2))
+
+
+@do
+async def killed(wrap: IO[T.Any] -> IO[T.Any]) -> IO[str]:
+    """What a thread that's killed does, if wrap changes how it runs."""
+    log = await newIORef("")
+    say = x => atomicModifyIORef(log, xs => (xs + x, ()))
+    tid = await forkIO(wrap(finally_(say("a") `seqM` say("b"), say("c"))))
+    await killThread(tid)
+    await waitThread(tid)
+    said = await readIORef(log)
+    return pure(said)
+
+
+def test_asynchronous_exceptions() -> None:
+    assert results(killed(ident)) == these("", "abc", "ac", "c")
+    # (it can still be killed before the mask, but not inside of it)
+    assert results(killed(mask_)) == these("", "abc")
+    assert results(killed(uninterruptibleMask_)) == these("", "abc")
+    assert results(killed(io => mask_(interruptible(io)))) == these("", "abc", "ac", "c")
+    assert results(
+        myThreadId `bind` (tid => try_(throwTo(tid, ValueError("me")), ValueError))
+    ) == these(Left(ValueError("me")))
+
+
+@do
+async def forked_masked() -> IO[T.Any]:
+    var = await newEmptyMVar
+    await mask(restore => forkIO(getMaskingState `bind` (
+        inside => restore(getMaskingState) `bind` (
+            outside => putMVar(var, (inside, outside))
+        )
+    )))
+    return takeMVar(var)
+
+
+def test_masking() -> None:
+    assert results(getMaskingState) == these(Unmasked())
+    assert results(mask_(getMaskingState)) == these(MaskedInterruptible())
+    assert results(mask_(interruptible(getMaskingState))) == these(Unmasked())
+    assert results(forked_masked()) == these((MaskedInterruptible(), Unmasked()))
+
+
+def test_exceptions() -> None:
+    assert results(throwIO(KeyError("no"))) == [
+        repr(Left(UncaughtException(KeyError("no"))))
+    ]
+    assert results(try_(throwIO(KeyError("no")), KeyError)) == these(
+        Left(KeyError("no"))
+    )
+    # (raised by functions, not by throwIO)
+    empty: T.Dict[str, int] = {}
+    assert results(try_(yield_ `bind` (_ => pure(empty["no"])), KeyError)) == these(
+        Left(KeyError("no"))
+    )
+    assert results(try_(newIORef(0) `bind` (
+        ref => atomicModifyIORef(ref, x => (empty["no"] + x, ()))
+    ), KeyError)) == these(Left(KeyError("no")))
+    # an exception in another thread doesn't matter to the main one
+    assert results(forkIO(throwIO(ValueError())) `seqM` yield_ `seqM` pure(1)) == these(
+        1
+    )
+
+
+# The prelude's own abstractions:
+
+
+@do
+async def channel() -> IO[(int; int)]:
+    chan = await newChan
+    await forkIO(writeChan(chan, 1) `seqM` writeChan(chan, 2))
+    x = await readChan(chan)
+    y = await readChan(chan)
+    return pure((x, y))
+
+
+@do
+async def excluded(acquire: IO[T.Any], release: IO[T.Any]) -> IO[(int; int)]:
+    """The most threads that are inside of a section at once, and how many got there."""
+    inside, most, total = (await newIORef(0), await newIORef(0), await newIORef(0))
+    enter = atomicModifyIORef(inside, n => (n + 1, n + 1)) `bind` (
+        n => atomicModifyIORef(most, m => (max(m, n), ()))
+    )
+    leave = atomicModifyIORef(inside, n => (n - 1, ()))
+    section = bracket_(
+        acquire,
+        release,
+        enter `seqM` atomicModifyIORef(total, n => (n + 1, ())) `seqM` leave,
+    )
+    other = await forkIO(section)
+    await section
+    await waitThread(other)
+    m = await readIORef(most)
+    n = await readIORef(total)
+    return pure((m, n))
+
+
+def test_prelude_abstractions() -> None:
+    assert results(channel()) == these((1, 2))
+    assert (
+        results(newQSem(1) `bind` (s => excluded(waitQSem(s), signalQSem(s))))
+        == these((1, 2))
+    )
+    assert results(newQSemN(2) `bind` (
+        s => excluded(waitQSemN(s, 2), signalQSemN(s, 2))
+    )) == these((1, 2))
+    assert results(excluded(pure(()), pure(()))) == these((1, 2), (2, 2))
+    assert results(newMVar(()) `bind` (
+        lock => excluded(takeMVar(lock), putMVar(lock, ()))
+    )) == these((1, 2))
+
+
+@do
+async def taken_by_killed(acquire: IO[T.Any], release: IO[T.Any]) -> IO[str]:
+    """Whether something can be acquired after a thread that wanted it too is killed."""
+    section = bracket_(acquire, release, yield_)
+    one = await forkIO(section)
+    two = await forkIO(section)
+    await killThread(one)
+    await mapM_(waitThread, [one, two])
+    await acquire
+    return pure("fine")
+
+
+@do
+async def read_by_killed() -> IO[int]:
+    chan = await newChan
+    tid = await forkIO(readChan(chan))
+    await killThread(tid)
+    await writeChan(chan, 1)
+    await writeChan(chan, 2)
+    return readChan(chan)
+
+
+def test_nothing_is_lost_with_a_thread() -> None:
+    """Threads that are killed while they wait for something, or just after they get it."""
+    sem = newQSem(1) `bind` (s => taken_by_killed(waitQSem(s), signalQSem(s)))
+    sem_n = newQSemN(1) `bind` (s => taken_by_killed(waitQSemN(s, 1), signalQSemN(s, 1)))
+    assert results(sem, memtype=SequentialConsistency()) == these("fine")
+    assert results(sem_n, memtype=SequentialConsistency()) == these("fine")
+    assert results(read_by_killed()) == these(1)
+    assert results(newMVar(0) `bind` (
+        var => forkIO(modifyMVar_(var, x => yield_ `seqM` pure(x + 1))) `bind` (
+            tid => killThread(tid) `seqM` takeMVar(var)
+        )
+    )) == these(0, 1)
+
+
+def test_async() -> None:
+    one, two = (yield_ `seqM` pure(1), pure(2))
+    assert results(concurrently(one, two)) == these((1, 2))
+    assert results(race(one, two)) == these(Left(1), Right(2))
+    assert results(concurrently(throwIO(ValueError("a")), two)) == [
+        repr(Left(UncaughtException(ValueError("a"))))
+    ]
+    assert results(withAsync(one, wait)) == these(1)
+    assert results(withAsync(newEmptyMVar `bind` takeMVar, cancel)) == these(())
+
+
+def test_timeout() -> None:
+    # (delays don't take any time, so either can come first)
+    assert results(timeout(1000, threadDelay(500) `seqM` pure(5))) == these(
+        nothing, Just(5)
+    )
+    assert results(timeout(1000, newEmptyMVar `bind` takeMVar)) == these(nothing)
+
+
+# How schedules are found:
+
+
+type Step = (T.Any, T.Any) -> IO[T.Any]
+
+STEPS: T.Dict[str, int -> Step] = {
+    "take": _ => (var, _) => takeMVar(var),
+    "put": x => (var, _) => putMVar(var, x),
+    "read": _ => (var, _) => readMVar(var),
+    "tryTake": _ => (var, _) => tryTakeMVar(var),
+    "tryPut": x => (var, _) => tryPutMVar(var, x),
+    "tryRead": _ => (var, _) => tryReadMVar(var),
+    "get": _ => (_var, ref) => readIORef(ref),
+    "set": x => (_var, ref) => writeIORef(ref, x),
+    "modify": x => (_var, ref) => atomicModifyIORef(ref, old => (old * 2 + x, old)),
+    "swap": x => (_var, ref) => atomicWriteIORef(ref, x),
+    "throw": x => (_var, _ref) => throwIO(ValueError(x)),
+    "yield": _ => (_var, _ref) => yield_,
+}
+
+WRAPPERS: T.Dict[str, IO[T.Any] -> IO[T.Any]] = {
+    "": ident, "mask": mask_, "try": try_$(?, ValueError)
+}
+
+
+def random_program(
+    rng: random.Random,
+    lengths: (int; int),
+    steps: str[],
+    wrappers: str[],
+) -> Program[T.Any]:
+    """A program of two threads that do a few things with an MVar and two IORefs."""
+    threads = [
+        (
+            rng.choice(wrappers),
+            [
+                (STEPS[rng.choice(steps)](rng.randrange(1, 9)), rng.randrange(2))
+                for _ in range(rng.randrange(1, most + 1))
+            ],
+        )
+        for most in lengths
+    ]
+    kill = rng.randrange(3) == 0 and len(wrappers) > 1
+
+    @do
+    async def setup() -> IO[T.Any]:
+        var = await (newMVar(0) if rng.random() < 0.5 else newEmptyMVar)
+        a = await newIORef(0)
+        b = await newIORef(0)
+        done = await newEmptyMVar
+        return pure((var, (a, b), done))
+
+    def thread(i: int, var: MVar[int], refs: (IORef[int]; IORef[int])) -> IO[T.Any] =
+        wrapper, chosen = threads[i]
+        try_(WRAPPERS[wrapper](mapM(
+            (def ((step, at)) => step(var, refs[at])), chosen
+        )), BaseException)
+
+    @do
+    async def main(state: T.Any) -> IO[T.Any]:
+        var, refs, done = state
+        tid = await forkIO(thread(0, var, refs) `bind` putMVar$(done))
+        await (killThread(tid) if kill else pure(()))
+        mine = await thread(1, var, refs)
+        other = await takeMVar(done)
+        a = await readIORef(refs[0])
+        b = await readIORef(refs[1])
+        return pure((mine, other, a, b))
+
+    start = setup()
+    return withSetup(start, main)
+
+
+def all_results(program: Program[T.Any], memtype: MemType, limit: int) -> T.List[str]? =
+    """The results of every schedule there is, unless there are too many."""
+
+    def explore(todo: T.Any, found: frozenset[str], n: int) -> T.List[str]?:
+        if todo is None:
+            return sorted(found)
+        elif n == 0:
+            return None
+        prefix, rest = todo
+
+        def follow(_prior: T.Any, threads: T.Any, _state: T.Any, i: int) -> (int; int) =
+            (prefix[i] if i < len(prefix) else threads[0][0], i + 1)
+
+        execution = _execute(Scheduler(follow), memtype, 0, program)
+        steps = execution.trace
+        chosen = [
+            *scan((def (tid, (decision, _, _)) => tidOf(tid, decision)), steps, 0)
+        ][1:]
+        new = [
+            (*chosen[:i], tid)
+            for i in range(len(prefix), len(steps))
+            for tid, _ in steps[i][1]
+        ]
+        return explore(
+            reduce((others, path) => (path, others), new, rest),
+            found | {repr(execution.result)},
+            n - 1,
+        )
+
+    explore(((), None), frozenset(), limit)
+
+
+@pytest.mark.parametrize(
+    "lengths, steps, wrappers, memtype",
+    [
+        (
+            (3, 3),
+            ["take", "put", "read", "tryTake", "tryPut", "tryRead"],
+            [""],
+            SequentialConsistency(),
+        ),
+        ((1, 1), ["get", "set", "set", "modify", "swap"], [""], TotalStoreOrder()),
+        ((1, 1), ["get", "set", "set", "tryPut"], [""], PartialStoreOrder()),
+        (
+            (3, 3),
+            ["take", "put", "get", "set", "throw", "yield"],
+            ["", "mask", "try"],
+            SequentialConsistency(),
+        ),
+    ],
+)
+def test_no_result_is_missed(
+    lengths: (int; int),
+    steps: T.List[str],
+    wrappers: T.List[str],
+    memtype: MemType,
+) -> None:
+    """What's found is what every single schedule gives, with far fewer of them."""
+    programs = [
+        random_program(random.Random(seed), lengths, steps, wrappers)
+        for seed in range(8)
+    ]
+    every = [all_results(program, memtype, 500) for program in programs]
+    found = [results(program, systematically(noBounds), memtype) for program in programs]
+    assert sum(1 for xs in every if xs is not None) >= 2
+    assert (
+        [(xs, ys) for xs, ys in zip(every, found) if xs is not None and xs != ys] == []
+    )
+
+
+def test_schedules_are_few() -> None:
+    # threads that have nothing to do with each other only need one order, except
+    # that each could still not have started when the main thread ends
+    apart = mapM(i => newMVar(i) `bind` (
+        var => forkIO(
+            modifyMVar_(var, x => pure(x + 1)) `seqM` modifyMVar_(var, x => pure(x * 2))
+        )
+    ), range(4)) `seqM` pure(0)
+    assert len(unIO(runSCT(defaultWay, defaultMemType, apart))) == 5
+    assert len(unIO(runSCT(defaultWay, SequentialConsistency(), lost_update()))) < 10
+
+
+def test_bounds() -> None:
+    # a bug that takes an interruption to find
+    way = bound => systematically(Bounds(bound, None))
+    assert results(lost_update(), way(0), SequentialConsistency()) == these(2)
+    assert results(lost_update(), way(1), SequentialConsistency()) == these(1, 2)
+
+    @do
+    async def spinning() -> IO[int]:
+        flag = await newIORef(False)
+        await forkIO(atomicWriteIORef(flag, True))
+        await until(flag)
+        return pure(1)
+
+    def until(flag: IORef[bool]) -> IO[T.Any] =
+        readIORef(flag) `bind` (
+            ready => pure(()) if ready else yield_ `seqM` until(flag)
+        )
+
+    assert results(spinning(), systematically(Bounds(None, 3))) == these(1)
+    aborting = Settings(lengthBound=20, showAborts=True, way=systematically(noBounds))
+    spun = unIO(resultsSetWithSettings(aborting, spinning()))
+    assert Left(Abort()) in spun and Right(1) in spun
+    assert (
+        unIO(resultsSetWithSettings(aborting._replace(showAborts=False), spinning()))
+        == [Right(1)]
+    )
+
+
+@pytest.mark.parametrize("way", [randomly(mkStdGen(3), 60), uniformly(mkStdGen(3), 60)])
+def test_random_schedules(way: Way) -> None:
+    assert results(two_writers(), way) == these(1, 2)
+    assert len(unIO(runSCT(way, defaultMemType, two_writers()))) == 60
+    # (the same generator gives the same schedules)
+    assert unIO(runSCT(way, defaultMemType, two_writers())) == unIO(
+        runSCT(way, defaultMemType, two_writers())
+    )
+
+
+def test_settings() -> None:
+    def found(**settings: T.Any) -> T.List[T.Any] =
+        unIO(runSCTWithSettings(Settings(**settings), two_writers()))
+
+    assert len(found()) > 2
+    assert sorted(x.x for x, _ in found(equality=(==))) == [1, 2]
+    assert [x.x for x, _ in found(earlyExit=(. == Right(1)))][-1] == 1
+    assert {trace for _, trace in found(discard=const(DiscardTrace()))} == {()}
+    assert found(discard=const(DiscardResultAndTrace())) == []
+    said: T.List[str] = []
+    printed = message => IO(() => said.append(message))  # NOQA (what the test looks at)
+    simple = found(simplify=True, equality=(==), debugPrint=printed, debugShow=str)
+    assert [(x.x, showTrace(trace)) for x, trace in simple] == [
+        (1, "S0----S1--S0--"), (2, "S0----S2--S0--")
+    ]
+    assert len(said) == 2 and "Simplifying new result '1'" in said[0]
+    # with safeIO, the other actions of IO can be in any order
+    busy = forkIO(IO(() => 1)) `seqM` IO(() => 2)
+    counts = [
+        len(unIO(runSCTWithSettings(Settings(safeIO=safe), busy)))
+        for safe in (False, True)
+    ]
+    assert counts[1] < counts[0]
+
+
+def test_lenses() -> None:
+    values: T.List[(T.Any; T.Any)] = [
+        (lway, systematically(noBounds)),
+        (llengthBound, 3),
+        (lmemtype, SequentialConsistency()),
+        (ldiscard, const(None)),
+        (ldebugShow, str),
+        (ldebugPrint, print),
+        (ldebugFatal, True),
+        (learlyExit, const(True)),
+        (lequality, (==)),
+        (lsimplify, True),
+        (lsafeIO, True),
+        (lshowAborts, True),
+    ]
+    assert all(view(l, set(l, x, defaultSettings)) is x for l, x in values)
+    assert set(lsimplify, True, defaultSettings) == Settings(simplify=True)
+    assert fromWayAndMemType(defaultWay, defaultMemType) == defaultSettings
+    assert defaultBounds == Bounds(defaultPreemptionBound, defaultFairBound)
+    assert repr(defaultWay).startswith("Systematic")
+
+
+# Running once:
+
+
+def test_running_once() -> None:
+    def ran(
+        sched: Scheduler[T.Any],
+        state: T.Any,
+        program: T.Any = two_writers(),
+    ) -> T.Any =
+        unIO(runConcurrent(sched, defaultMemType, state, program))
+
+    assert ran(roundRobinSched(), ())[0] == Right(1)
+    assert ran(roundRobinSchedNP(), ())[0] == Right(1)
+    seeds = list(range(30))
+    assert {ran(randomSched(), mkStdGen(n))[0].x for n in seeds} == {1, 2}
+    assert {ran(randomSchedNP(), mkStdGen(n))[0].x for n in seeds} == {1, 2}
+    last = Scheduler((_prior, threads, _cstate, n) => (threads[-1][0], n + 1))
+    result, n, trace = ran(last, 0)
+    assert (result, len(trace)) == (Right(1), n)
+    assert "P" in showTrace(trace)
+    assert "P" not in showTrace(ran(makeNonPreemptive(last), 0)[2])
+    assert ran(Scheduler((_prior, _threads, _cstate, s) => (None, s)), ())[0] == Left(
+        Abort()
+    )
+    assert showTrace(()) == "<trace discarded>"
+    lifted = ran(roundRobinSched(), (), IO(() => 7) `bind` (x => pure(x + 1)))
+    assert lifted[0] == Right(8)
+    assert [action for _, _, action in lifted[2]][0] == LiftIO()
+
+
+def test_setup_and_teardown() -> None:
+    program = withSetup(
+        newMVar(0),
+        var => forkIO(modifyMVar_(var, x => pure(x + 1))) `seqM` readMVar(var),
+    )
+    assert results(program) == these(0, 1)
+    ended = withTeardown(
+        (var, result) => tryReadMVar(var).__fmap__(x => (result, x)), program
+    )
+    assert (Right(0), Just(0)) in [x.x for x in unIO(resultsSet(defaultWay, defaultMemType, ended))] or (
+        (Right(0), Just(1))
+        in [x.x for x in unIO(resultsSet(defaultWay, defaultMemType, ended))]
+    )
+    stuck = withSetupAndTeardown(
+        newEmptyMVar,
+        (var, result) => tryReadMVar(var).__fmap__(x => (result, x)),
+        takeMVar,
+    )
+    assert results(stuck) == these((Left(Deadlock()), nothing))
+    assert results(withSetup(throwIO(ValueError("setup")), pure)) == [
+        repr(Left(UncaughtException(ValueError("setup"))))
+    ]
+
+
+def test_invariants() -> None:
+    def positive(ref: IORef[int]) -> Invariant[T.Any] =
+        inspectIORef(ref) `bind` (x => throwIO(ValueError(x)) if x < 0 else pure(()))
+
+    @do
+    async def program(change: IORef[int] -> IO[T.Any]) -> IO[int]:
+        ref = await newIORef(0)
+        await registerInvariant(positive(ref))
+        await forkIO(change(ref))
+        return readIORef(ref)
+
+    fine = program(ref => atomicWriteIORef(ref, 1))
+    broken = program(ref => atomicWriteIORef(ref, -1))
+    assert results(fine) == these(0, 1)
+    assert repr(Left(InvariantFailure(ValueError(-1)))) in results(broken)
+    assert unIO(fine) in (0, 1)
+    seen = newMVar(1) `bind` (var => newTVarIO(2) `bind` (
+        tvar => inspectMVar(var) `bind` (
+            x => inspectTVar(tvar).__fmap__(y => (x, y))
+        )
+    ))
+    assert results(seen) == these((Just(1), 2))
+
+
+# Predicates:
+
+
+def test_predicates() -> None:
+    def passes(
+        pred: ProPredicate[T.Any, T.Any],
+        *programs: Program[T.Any],
+    ) -> T.List[bool] =
+        [bool(unIO(runTest(pred, program))) for program in programs]
+
+    fails = throwIO(ValueError("x"))
+    programs = (pure(1), two_writers(), lock_order(), fails)
+    assert passes(successful, *programs) == [True, True, False, False]
+    assert passes(alwaysSame, *programs) == [True, False, False, False]
+    assert passes(notAlwaysSame, *programs) == [False, True, False, False]
+    assert passes(alwaysSameOn(const(0)), *programs) == [True, True, False, False]
+    assert passes(alwaysSameBy((x, y) => x > 0 and y > 0), *programs) == [
+        True,
+        True,
+        False,
+        False,
+    ]
+    assert passes(notAlwaysSameOn(x => x % 2), *programs) == [False, True, False, False]
+    assert passes(notAlwaysSameBy(const(True)), *programs) == [
+        False,
+        False,
+        False,
+        False,
+    ]
+    assert passes(deadlocksNever, *programs) == [True, True, False, True]
+    assert passes(deadlocksSometimes, *programs) == [False, False, True, False]
+    assert passes(deadlocksAlways, newEmptyMVar `bind` takeMVar, lock_order()) == [
+        True,
+        False,
+    ]
+    assert passes(exceptionsNever, *programs) == [True, True, True, False]
+    assert passes(exceptionsSometimes, *programs) == [False, False, False, True]
+    assert passes(exceptionsAlways, *programs) == [False, False, False, True]
+    assert passes(abortsNever, *programs) == [True] * 4
+    assert passes(abortsSometimes, *programs) == [False] * 4
+    assert passes(abortsAlways, *programs) == [False] * 4
+    assert passes(gives_([1, 2]), *programs) == [False, True, False, False]
+    assert passes(gives([Left(Deadlock()), Right(5)]), *programs) == [
+        False,
+        False,
+        True,
+        False,
+    ]
+    assert passes(gives([Left(UncaughtException(ValueError("x")))]), *programs) == [
+        False, False, False, True
+    ]
+    assert passes(alwaysTrue(. == Right(1)), *programs) == [True, False, False, False]
+    assert passes(somewhereTrue(. == Right(1)), *programs) == [True, True, False, False]
+    assert passes(alwaysNothing(const(nothing)), *programs) == [True] * 4
+    assert passes(somewhereNothing(Just), *programs) == [False] * 4
+
+
+def test_condition_predicates() -> None:
+    conditions = [
+        Abort(),
+        Deadlock(),
+        UncaughtException(ValueError()),
+        InvariantFailure(ValueError()),
+    ]
+    tests = [isAbort, isDeadlock, isUncaughtException, isInvariantFailure]
+    assert [[test(c) for c in conditions] for test in tests] == [
+        [i == j for j in range(4)] for i in range(4)
+    ]
+
+
+def test_results_of_tests() -> None:
+    result = unIO(runTest(representative(alwaysTrue(. == Right(3))), two_writers()))
+    assert not result.passed
+    assert [(x.x, showTrace(trace)) for x, trace in result.failures] == [
+        (1, "S0----S1--S0--"), (2, "S0----S2--S0--")
+    ]
+    assert result.__fmap__((.+1)).__toList__() == [2, 3]
+    assert unIO(runTestWay(defaultWay, defaultMemType, gives_([1, 2, 3]), two_writers())).failureMsg == (
+        "Expected: Right 3"
+    )
+    assert defaultPass().passed and not defaultFail([]).passed
+    changed = alwaysSame.__dimap__(const(1), (.+1))
+    assert unIO(runTest(changed, two_writers())).passed
+    assert alwaysSame.__fmap__((.+1)) `isinstance` ProPredicate
+
+
+def test_printing(capsys: pytest.CaptureFixture[str]) -> None:
+    assert not unIO(autocheck(two_writers()))
+    assert capsys.readouterr().out == "\n".join([
+        "[pass] Successful",
+        "[fail] Deterministic",
+        "    1 S0----S1--S0--",
+        "",
+        "    2 S0----S2--S0--",
+        "",
+    ])
+    assert unIO(dejafu("both", gives_([1, 2]), two_writers()))
+    assert not unIO(
+        dejafus([("a", successful), ("b", deadlocksSometimes)], lost_update())
+    )
+    shown = capsys.readouterr().out
+    assert (
+        shown.startswith("[pass] both\n[pass] a\n[fail] b\n    ") and "    ..." in shown
+    )
+    assert not unIO(dejafu("stuck", successful, lock_order()))
+    assert "    [deadlock] S0" in capsys.readouterr().out
+    way = randomly(mkStdGen(0), 5)
+    fine = pure(1)
+    assert all(map(unIO, [
+        autocheckWay(way, defaultMemType, fine),
+        autocheckWithSettings(defaultSettings, fine),
+        dejafuWay(way, defaultMemType, "x", successful, fine),
+        dejafuWithSettings(defaultSettings, "x", successful, fine),
+        dejafusWay(way, defaultMemType, [("x", successful)], fine),
+        dejafusWithSettings(defaultSettings, [("x", successful)], fine),
+        runTestWithSettings(defaultSettings, successful, fine).__fmap__(bool),
+    ]))
+
+
+# Refinement:
+
+
+def interfere(var: MVar[int], x: Maybe[int]) -> IO[T.Any] =
+    tryTakeMVar(var) `seqM` mapM_(tryPutMVar$(var), x)
+
+
+def sig(expression: MVar[int] -> IO[T.Any]) -> Sig =
+    Sig(
+        initialise=maybe$(newEmptyMVar, newMVar),
+        observe=(var, _) => tryReadMVar(var),
+        interfere=interfere,
+        expression=expression,
+    )
+
+
+def adding(expression: MVar[int] -> IO[T.Any]) -> Sig =
+    Sig(
+        initialise=newMVar,
+        observe=(var, _) => readMVar(var),
+        interfere=(var, x) => modifyMVar_(var, const(pure(x))),
+        expression=expression,
+    )
+
+
+def plus(n: int) -> T.Any =
+    add = k => adding(
+        var => modifyMVar_(var, x => pure(x + k))
+    )
+    add(n) `equivalentTo` add(1)
+
+
+def test_refinement(capsys: pytest.CaptureFixture[str]) -> None:
+    reading = sig(readMVar)
+    replacing = sig(var => takeMVar(var) `bind` putMVar$(var))
+    assert unIO(check(reading `strictlyRefines` replacing))
+    assert unIO(check(reading `refines` replacing))
+    assert not unIO(check(reading `strictlyRefines` reading))
+    assert unIO(check(reading `equivalentTo` reading))
+    assert unIO(check(expectFailure(reading `equivalentTo` replacing)))
+    capsys.readouterr()
+    assert not unIO(check(replacing `refines` reading))
+    assert capsys.readouterr().out == "\n".join([
+        "*** Failure: (seed Just 0)",
+        "    left:  [(Nothing,Just 0),(Just Deadlock,Just 0)]",
+        "    right: [(Nothing,Just 0)]",
+        "",
+    ])
+    failed = unIO(check_(expectFailure(reading `refines` replacing)))
+    assert failed == Just(NoExpectedFailure())
+
+
+def test_refinement_of_functions() -> None:
+    def same(_a: bool, _b: bool) -> T.Any = sig(readMVar) `equivalentTo` sig(readMVar)
+    assert unIO(checkFor(2, 1, x => plus(x + 1))) == nothing
+    match unIO(checkFor(2, 5, plus)):
+        case Just(CounterExample(seed, args, _, _)):
+            assert (seed, args) == (0, ["0"])
+        case _:
+            assert False
+    # (the values are 0, 1, and -1, and only 1 is right)
+    wrong: T.List[T.Any] = unIO(counterExamples(1, 3, plus))
+    assert [ce.failingArgs for ce in wrong] in (
+        [["0"], ["-1"]], [["-1"], ["0"]]
+    )
+    assert unIO(checkFor(2, 2, same)) == nothing
+
+
+# HUnit and Tasty:
+
+
+def test_hunit(capsys: pytest.CaptureFixture[str]) -> None:
+    counts = unIO(runTestTT(HUnitDejaFu.testAuto(two_writers())))
+    assert (counts.cases, counts.failures) == (3, 1)
+    way = randomly(mkStdGen(0), 5)
+    fine = pure(1)
+    tests = [
+        HUnitDejaFu.testAutoWay(way, defaultMemType, fine),
+        HUnitDejaFu.testAutoWithSettings(defaultSettings, fine),
+        HUnitDejaFu.testDejafu("x", successful, fine),
+        HUnitDejaFu.testDejafuWay(way, defaultMemType, "x", successful, fine),
+        HUnitDejaFu.testDejafuWithSettings(defaultSettings, "x", successful, fine),
+        HUnitDejaFu.testDejafus([("x", successful)], fine),
+        HUnitDejaFu.testDejafusWay(way, defaultMemType, [("x", successful)], fine),
+        HUnitDejaFu.testProperty("same", sig(readMVar) `equivalentTo` sig(readMVar)),
+    ]
+    assert [unIO(runTestTT(test)).failures for test in tests] == [0] * 8
+    assert unIO(runTestTT(HUnitDejaFu.testPropertyFor(1, 1, "plus", plus))).failures == 1
+
+
+def test_tasty(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def ran(*args: str) -> (T.Any; str) =
+        monkeypatch.setattr("sys.argv", ["tests", "--color=never", *args])
+        code = raised(() => unIO(Tasty.defaultMain(tests)))
+        (T.cast(T.Any, code).code, capsys.readouterr().out)
+
+    way = randomly(mkStdGen(0), 5)
+    fine = pure(1)
+    tests = Tasty.testGroup("all", [
+        TastyDejaFu.testProgram("program", store_buffering() `bind` (
+            x => throwIO(ValueError("weak")) if x == (0, 0) else pure(())
+        )),
+        TastyDejaFu.testAuto("auto", fine),
+        TastyDejaFu.testAutoWay(way, defaultMemType, "way", fine),
+        TastyDejaFu.testDejafu("one", successful, fine),
+        TastyDejaFu.testDejafuWay(way, defaultMemType, "one", successful, fine),
+        TastyDejaFu.testDejafus("some", [("one", successful)], fine),
+        TastyDejaFu.testDejafusWay(
+            way, defaultMemType, "some", [("one", successful)], fine
+        ),
+        TastyDejaFu.testProperty("same", sig(readMVar) `equivalentTo` sig(readMVar)),
+        TastyDejaFu.testPropertyFor(1, 1, "plus", expectFailure(plus(2))),
+    ])
+    code, out = ran()
+    assert "[weak] S0" in out and "1 out of" in out
+    assert ran("--memory-model=sc")[1].splitlines()[-1].startswith("All ")
+    assert "Unrecognised" in out or ran("--way=randomly")[1]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbc008e5d
+# __coconut_hash__ = 0x1a049b7b
 
 # Compiled with Coconut version 3.4.0-post_dev121
 # This file was compiled from ../../prelude-source/System/Timeout.coco by the Coconut compiler; edit that file rather than this one.
@@ -138,7 +138,7 @@ if TYPE_CHECKING:  #28 (line in Coconut source)
             _coconut_case_n_0 = microseconds  #37 (line in Coconut source)
             return fmap(Just, _coconut_case_io_0)  #37 (line in Coconut source)
         if microseconds == 0:  #38 (line in Coconut source)
-            return IO(lambda: nothing)  #38 (line in Coconut source)
+            return IO.__pure__(nothing)  #38 (line in Coconut source)
         _coconut_case_n_1 = microseconds  #39 (line in Coconut source)
         from prelude.Control.Concurrent import myThreadId  #40 (line in Coconut source)
         from prelude.Control.Concurrent import forkIOWithUnmask  #40 (line in Coconut source)
@@ -147,7 +147,7 @@ if TYPE_CHECKING:  #28 (line in Coconut source)
         return (bind)(myThreadId, (lambda me: (bind)(IO(Timeout), (lambda ex:  #46 (line in Coconut source)
             handleJust(  #47 (line in Coconut source)
                 lambda e: Just(()) if e is ex else nothing,  #48 (line in Coconut source)
-                lambda _: IO(lambda: nothing),  #49 (line in Coconut source)
+                lambda _: IO.__pure__(nothing),  #49 (line in Coconut source)
                 bracket(  #50 (line in Coconut source)
                     forkIOWithUnmask(  #51 (line in Coconut source)
                         lambda unmask: unmask((seqM)(threadDelay(_coconut_case_n_1), throwTo(me, ex)))),  #52 (line in Coconut source)
@@ -199,7 +199,7 @@ else:  #28 (line in Coconut source)
                         _coconut_match_check_0 = True  #38 (line in Coconut source)
             if _coconut_match_check_0:  #38 (line in Coconut source)
 
-                return _coconut_tail_call_of(IO)(lambda: nothing)  #38 (line in Coconut source)
+                return _coconut_tail_call_of(IO.__pure__)(nothing)  #38 (line in Coconut source)
 
         if not _coconut_match_check_0:  #39 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #39 (line in Coconut source)
@@ -221,7 +221,7 @@ else:  #28 (line in Coconut source)
                 return _coconut_tail_call_of((bind))(myThreadId, (lambda me: (bind)(IO(Timeout), (lambda ex:  #46 (line in Coconut source)
                     handleJust(  #47 (line in Coconut source)
                         lambda e: Just(()) if e is ex else nothing,  #48 (line in Coconut source)
-                        lambda _: IO(lambda: nothing),  #49 (line in Coconut source)
+                        lambda _: IO.__pure__(nothing),  #49 (line in Coconut source)
                         bracket(  #50 (line in Coconut source)
                             forkIOWithUnmask(  #51 (line in Coconut source)
                                 lambda unmask: unmask((seqM)(threadDelay(n), throwTo(me, ex)))),  #52 (line in Coconut source)

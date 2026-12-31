@@ -1,0 +1,180 @@
+"""
+Test.DejaFu.Settings: how to look for the results of a concurrent program.
+
+Haskell sets these with lenses, and so can you, as in
+defaultSettings `set_` … with Control.Lens, or just replace a field:
+
+    defaultSettings._replace(way=systematically(noBounds), safeIO=True)
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.Control.Lens import Lens, lens
+from prelude.System.Random import randomR
+from prelude.Test.DejaFu.Types import (
+    Bounds,
+    Discard,
+    DiscardResultAndTrace,
+    DiscardTrace,
+    MemType,
+    PartialStoreOrder,
+    Result,
+    SequentialConsistency,
+    TotalStoreOrder,
+)
+
+
+union Way:
+    """
+    data Way
+    -- which schedules to try: see systematically, randomly, and uniformly
+    """
+    data Systematic(bounds: Bounds)
+    data Randomly(weigh: T.Any -> (int; T.Any), gen: T.Any, count: int)
+
+    with:
+        def __show__(self) -> str =
+            match self:
+                case Systematic(bounds) = f"Systematic ({bounds})"
+                case Randomly(_, _, n) = f"Randomly <f> <gen> {n}"
+
+
+def systematically(bounds: Bounds) -> Way =
+    """
+    systematically :: Bounds -> Way
+    -- all of the schedules that are different within the bounds, so that no
+    --  result that they allow is missed
+    """
+    Systematic(bounds)
+
+
+def randomly(gen: T.Any, n: int) -> Way =
+    """
+    randomly :: RandomGen g => g -> Int -> Way
+    -- n schedules that are chosen at random, in each of which some threads are
+    --  likelier than others to go on
+    """
+    Randomly(randomR$((1, 50)), gen, n)
+
+
+def uniformly(gen: T.Any, n: int) -> Way =
+    """
+    uniformly :: RandomGen g => g -> Int -> Way
+    -- n schedules that are chosen at random, with every thread equally likely
+    """
+    Randomly(g => (1, g), gen, n)
+
+
+defaultPreemptionBound = 2
+defaultFairBound = 5
+
+#: defaultBounds :: Bounds
+#: -- at most 2 interruptions, which is enough for most bugs, and yields that differ by at most 5
+defaultBounds = Bounds(defaultPreemptionBound, defaultFairBound)
+
+#: noBounds :: Bounds
+#: -- everything, which might not end if threads can wait for each other in a loop
+noBounds = Bounds(None, None)
+
+#: defaultWay :: Way
+defaultWay: Way = systematically(defaultBounds)
+
+#: defaultMemType :: MemType
+defaultMemType: MemType = TotalStoreOrder()
+
+
+data Settings[A](
+    way: Way = defaultWay,
+    lengthBound: int? = None,
+    memtype: MemType = defaultMemType,
+    discard: (Result[A] -> Discard?)? = None,
+    debugShow: (A -> str)? = None,
+    debugPrint: (str -> IO[T.Any])? = None,
+    debugFatal: bool = False,
+    earlyExit: (Result[A] -> bool)? = None,
+    equality: ((A, A) -> bool)? = None,
+    simplify: bool = False,
+    safeIO: bool = False,
+    showAborts: bool = False,
+):
+    """
+    data Settings n a
+    -- way: which schedules to try
+    -- lengthBound: how many steps an execution can have (no bound by default)
+    -- memtype: when a write to an IORef is seen by other threads
+    -- discard: what not to keep of a result, which saves memory
+    -- earlyExit: whether to stop at a result, without looking for any others
+    -- equality: when two results are the same, to only keep the first of each
+    -- simplify: whether to look for a simpler execution with each result
+    -- safeIO: whether the IO that's not of MVars, IORefs, … can be done in any
+    --  order, which makes for fewer schedules
+    -- showAborts: whether to keep the executions that went over a bound
+    -- debugShow, debugPrint, debugFatal: for finding out what simplify does
+    """
+
+
+#: defaultSettings :: Applicative n => Settings n a
+defaultSettings: Settings[T.Any] = Settings()
+
+
+def fromWayAndMemType(way: Way, memtype: MemType) -> Settings[T.Any] =
+    """
+    fromWayAndMemType :: Applicative n => Way -> MemType -> Settings n a
+    """
+    Settings(way=way, memtype=memtype)
+
+
+def _field(name: str) -> Lens =
+    lens(getattr$(?, name), (settings, x) => settings._replace(**{name: x}))
+
+
+lway: Lens = _field("way")
+llengthBound: Lens = _field("lengthBound")
+lmemtype: Lens = _field("memtype")
+ldiscard: Lens = _field("discard")
+ldebugShow: Lens = _field("debugShow")
+ldebugPrint: Lens = _field("debugPrint")
+ldebugFatal: Lens = _field("debugFatal")
+learlyExit: Lens = _field("earlyExit")
+lequality: Lens = _field("equality")
+lsimplify: Lens = _field("simplify")
+lsafeIO: Lens = _field("safeIO")
+lshowAborts: Lens = _field("showAborts")
+
+
+__all__ = [
+    "Settings",
+    "defaultSettings",
+    "fromWayAndMemType",
+    "Way",
+    "defaultWay",
+    "systematically",
+    "randomly",
+    "uniformly",
+    "Bounds",
+    "defaultBounds",
+    "defaultPreemptionBound",
+    "defaultFairBound",
+    "noBounds",
+    "MemType",
+    "SequentialConsistency",
+    "TotalStoreOrder",
+    "PartialStoreOrder",
+    "defaultMemType",
+    "Discard",
+    "DiscardTrace",
+    "DiscardResultAndTrace",
+    "lway",
+    "llengthBound",
+    "lmemtype",
+    "ldiscard",
+    "ldebugShow",
+    "ldebugPrint",
+    "ldebugFatal",
+    "learlyExit",
+    "lequality",
+    "lsimplify",
+    "lsafeIO",
+    "lshowAborts",
+]

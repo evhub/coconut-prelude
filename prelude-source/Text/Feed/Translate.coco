@@ -1,0 +1,263 @@
+"""
+Text.Feed.Translate (the feed package): turning one kind of feed into another.
+
+    textFeed(translateFeedTo(AtomKind(), feed))
+
+Haskell's can only make Atom's items, and only from RSS 2.0's; this one can make any kind
+from any other, which keeps what Text.Feed.Query's functions find. Dates are rewritten as
+the new kind has them, if they can be read.
+"""
+
+import typing as T
+
+from prelude.base.feeds import allText, mb, renderFeedWith
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.XML.Types import Element
+from prelude.Text.Atom.Feed import Entry, HTMLString, XHTMLContent, XHTMLString
+from prelude.Text.Feed.Constructor import (
+    newFeed,
+    newItem,
+    withFeedCategories,
+    withFeedDescription,
+    withFeedGenerator,
+    withFeedHome,
+    withFeedHTML,
+    withFeedItems,
+    withFeedLanguage,
+    withFeedLastUpdate,
+    withFeedLogoLink,
+    withFeedPubDate,
+    withFeedTitle,
+    withItemAuthor,
+    withItemCategories,
+    withItemCommentLink,
+    withItemContent,
+    withItemDescription,
+    withItemEnclosure,
+    withItemId,
+    withItemLink,
+    withItemPubDate,
+    withItemRights,
+    withItemTitle,
+)
+from prelude.Text.Feed.Query import (
+    feedItems,
+    getFeedCategories,
+    getFeedDescription,
+    getFeedGenerator,
+    getFeedHome,
+    getFeedHTML,
+    getFeedLanguage,
+    getFeedLastUpdate,
+    getFeedLogoLink,
+    getFeedPubDate,
+    getFeedTitle,
+    getItemAuthor,
+    getItemCategories,
+    getItemCommentLink,
+    getItemContent,
+    getItemDescription,
+    getItemEnclosure,
+    getItemId,
+    getItemLink,
+    getItemPublishDateString,
+    getItemRights,
+    getItemTitle,
+    parseFeedDate,
+)
+from prelude.Text.Feed.Types import (
+    AtomFeed,
+    AtomItem,
+    AtomKind,
+    Feed,
+    FeedKind,
+    Item,
+    RDFKind,
+    RSS1Feed,
+    RSS1Item,
+    RSSFeed,
+    RSSItem,
+    RSSKind,
+)
+from prelude.Text.Feed.Util import toFeedDateStringUTC
+import prelude.Text.RSS.Syntax as _RSS
+import prelude.Text.RSS1.Syntax as _RSS1
+from prelude.Text.XML.Stream.Internal import RenderSettings
+
+
+case def withAtomEntry:
+    """
+    withAtomEntry :: (Atom.Entry -> Atom.Entry) -> Item -> Item
+    -- changes an item if it's Atom's
+    """
+    type(func: Entry -> Entry, item: Item) -> Item
+    case(func, AtomItem(entry)) = AtomItem(func(entry))
+    case(_, item) = item
+
+
+case def withRSSItem:
+    """
+    withRSSItem :: (RSS.RSSItem -> RSS.RSSItem) -> Item -> Item
+    """
+    type(func: _RSS.RSSItem -> _RSS.RSSItem, item: Item) -> Item
+    case(func, RSSItem(rss_item)) = RSSItem(func(rss_item))
+    case(_, item) = item
+
+
+case def withRSS1Item:
+    """
+    withRSS1Item :: (RSS1.Item -> RSS1.Item) -> Item -> Item
+    """
+    type(func: _RSS1.Item -> _RSS1.Item, item: Item) -> Item
+    case(func, RSS1Item(rdf_item)) = RSS1Item(func(rdf_item))
+    case(_, item) = item
+
+
+# Everything that one kind says, put into another:
+
+
+def _setting[A, X](setter: (A, X) -> X, value: Maybe[A]) -> T.List[X -> X] = mb(
+    x => setter$(x), value
+)
+
+
+def _through[X](steps: (X -> X)$[], start: X) -> X = reduce(
+    (x, step) => step(x), steps, start
+)
+
+
+def _date_for(kind: FeedKind, date: str) -> str = maybe(
+    date, toFeedDateStringUTC$(kind), parseFeedDate(date)
+)
+
+
+case def _is_kind:
+    type(kind: FeedKind, x: Feed | Item) -> bool
+    case(AtomKind(), x) = x `isinstance` (AtomFeed, AtomItem)
+    case(RSSKind(_), x) = x `isinstance` (RSSFeed, RSSItem)
+    case(RDFKind(_), x) = x `isinstance` (RSS1Feed, RSS1Item)
+
+
+def _markup(element: Element) -> str =
+    """XHTML as it would be written."""
+    fromMaybe(allText(element), renderFeedWith(
+        RenderSettings(rsXMLDeclaration=False), ident, element
+    ))
+
+
+case def _html_content:
+    """An item's content as HTML, as far as it's known to be."""
+    type(item: Item) -> Maybe[str]
+    case(
+        AtomItem(class Entry(entryContent=Just(XHTMLContent(element)))),
+    ) = Just(_markup(element))
+    case(item) = getItemContent(item)
+
+
+case def _html_description:
+    """An item's description, in the same way."""
+    type(item: Item) -> Maybe[str]
+    case(
+        AtomItem(class Entry(entrySummary=Just(XHTMLString(element)))),
+    ) = Just(_markup(element))
+    case(item) = getItemDescription(item)
+
+
+def _item_id(item: Item) -> Maybe[(bool; str)] =
+    """An identifier, and whether it's an address that can be opened, which Atom's needn't be."""
+    getItemId(item).__fmap__(
+        found => (found[0] and found[1].startswith(("http://", "https://")), found[1])
+    )
+
+
+def translateItemTo(kind: FeedKind, item: Item) -> Item =
+    """
+    translateItemTo :: FeedKind -> Item -> Item
+    """
+    item if _is_kind(kind, item) else _through([
+        *_setting(withItemTitle, getItemTitle(item)),
+        *_setting(withItemLink, getItemLink(item)),
+        *_setting(_with_uri, getItemLink(item)),
+        *_setting(_with_html, _html_description(item)),
+        *_setting(withItemContent, _html_content(item)),
+        *_setting(withItemAuthor, getItemAuthor(item)),
+        withItemCategories$(
+            [(category, nothing) for category in getItemCategories(item)]
+        ),
+        *mb(found => withItemId$(*found), _item_id(item)),
+        *_setting(withItemCommentLink, getItemCommentLink(item)),
+        *mb(found => withItemEnclosure$(*found), getItemEnclosure(item)),
+        *_setting(
+            withItemPubDate, getItemPublishDateString(item).__fmap__(_date_for$(kind))
+        ),
+        *_setting(withItemRights, getItemRights(item)),
+    ], newItem(kind))
+
+
+def _with_uri(uri: str, item: Item) -> Item =
+    """An item's identifier where there has to be one, until there's a better one."""
+    (
+        item
+        |> withAtomEntry$(._replace(entryId=uri))
+        |> withRSS1Item$(._replace(itemURI=uri))
+    )
+
+
+def _with_html(html: str, item: Item) -> Item =
+    """A description, which is HTML in RSS, so Atom's has to say that it is."""
+    withItemDescription(html, item) |> withAtomEntry$(
+        ._replace(entrySummary=Just(HTMLString(html)))
+    )
+
+
+case def _own_uri:
+    """Where a feed is, as far as it says: RSS 2.0's link is to the page that it's about."""
+    type(feed: Feed) -> Maybe[str]
+    case(RSSFeed(_)) = nothing
+    case(feed) = getFeedHome(feed)
+
+
+case def _with_feed_uri:
+    """A feed's identifier, where there has to be one."""
+    type(uri: str, feed: Feed) -> Feed
+    case(uri, AtomFeed(f)) = AtomFeed(f._replace(feedId=uri))
+    case(uri, RSS1Feed(_) as feed) = withFeedHome(uri, feed)
+    case(_, feed) = feed
+
+
+def translateFeedTo(kind: FeedKind, feed: Feed) -> Feed =
+    """
+    translateFeedTo :: FeedKind -> Feed -> Feed
+    -- with all of its items (this isn't in Haskell's module)
+    """
+    feed if _is_kind(kind, feed) else _through([
+        withFeedTitle$(getFeedTitle(feed)),
+        *_setting(_with_feed_uri, _own_uri(feed).__alt__(getFeedHTML(feed))),
+        *_setting(withFeedHome, _own_uri(feed)),
+        *_setting(withFeedHTML, getFeedHTML(feed)),
+        *_setting(withFeedDescription, getFeedDescription(feed)),
+        *_setting(withFeedPubDate, getFeedPubDate(feed).__fmap__(_date_for$(kind))),
+        *_setting(
+            withFeedLastUpdate, getFeedLastUpdate(feed).__fmap__(_date_for$(kind))
+        ),
+        *_setting(withFeedLanguage, getFeedLanguage(feed)),
+        withFeedCategories$(getFeedCategories(feed)),
+        *_setting(
+            withFeedGenerator, getFeedGenerator(feed).__fmap__(name => (name, nothing))
+        ),
+        *mb(
+            image => withFeedLogoLink$(image, fromMaybe(image, getFeedHTML(feed))),
+            getFeedLogoLink(feed),
+        ),
+        withFeedItems$([*map(translateItemTo$(kind), feedItems(feed))]),
+    ], newFeed(kind))
+
+
+__all__ = [
+    "translateItemTo",
+    "translateFeedTo",
+    "withAtomEntry",
+    "withRSSItem",
+    "withRSS1Item",
+]

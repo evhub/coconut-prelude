@@ -1,0 +1,286 @@
+"""
+Test.DejaFu.Conc: running a concurrent program once, with a scheduler of your
+choice.
+
+A program is an IO action, or one with a setup, whose threads aren't
+interrupted, and maybe a teardown too.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.masking import (
+    MaskingState, Unmasked, MaskedInterruptible, MaskedUninterruptible
+)
+from prelude.base.types import Either, Left, Maybe, Right, Unit, either
+from prelude.base.classes import bind
+from prelude.Control.Exception import displayException
+from prelude.Control.Concurrent.MVar import MVar, tryReadMVar
+from prelude.Control.Monad.STM import TVar, readTVarIO
+from prelude.Data.IORef import IORef, readIORef
+from prelude.Test.DejaFu.Conc.Internal import (
+    Execution,
+    _Context,
+    _Names,
+    _alone,
+    _go,
+    _register,
+    _starting,
+)
+from prelude.Test.DejaFu.Schedule import (
+    Scheduler,
+    makeNonPreemptive,
+    randomSched,
+    randomSchedNP,
+    roundRobinSched,
+    roundRobinSchedNP,
+)
+from prelude.Test.DejaFu.Internal import didYield
+from prelude.Test.DejaFu.Types import *  # NOQA (re-exported)
+
+
+# Programs:
+
+
+data WithSetup[X, A](setup: IO[X], program: X -> IO[A]):
+    """
+    A program that starts by setting something up, which isn't what's being
+    tested, so no threads are interrupted there.
+    """
+
+
+data WithSetupAndTeardown[X, A, B](
+    setup: IO[X],
+    program: X -> IO[A],
+    teardown: (X, Either[Condition, A]) -> IO[B],
+):
+    """
+    A program that also ends with something to look at how it went, even if it
+    failed, whose result is the program's.
+    """
+
+
+type Program[A] = IO[A] | WithSetup[T.Any, A] | WithSetupAndTeardown[T.Any, T.Any, A]
+
+
+def withSetup[X, A](setup: IO[X], program: X -> IO[A]) -> WithSetup[X, A] =
+    """
+    withSetup :: Program Basic n x -> (x -> Program Basic n a) -> Program (WithSetup x) n a
+    """
+    WithSetup(setup, program)
+
+
+def withTeardown[X, A, B](
+    teardown: (X, Either[Condition, A]) -> IO[B],
+    program: WithSetup[X, A],
+) -> WithSetupAndTeardown[X, A, B] =
+    """
+    withTeardown :: (x -> Either Condition y -> Program Basic n a) -> Program (WithSetup x) n y
+        -> Program (WithSetupAndTeardown x y) n a
+    """
+    WithSetupAndTeardown(program.setup, program.program, teardown)
+
+
+def withSetupAndTeardown[X, A, B](
+    setup: IO[X],
+    teardown: (X, Either[Condition, A]) -> IO[B],
+    program: X -> IO[A],
+) -> WithSetupAndTeardown[X, A, B] =
+    """
+    withSetupAndTeardown :: Program Basic n x -> (x -> Either Condition y -> Program Basic n a)
+        -> (x -> Program Basic n y) -> Program (WithSetupAndTeardown x y) n a
+    """
+    WithSetupAndTeardown(setup, program, teardown)
+
+
+# Invariants:
+
+
+#: an action that raises an exception if something isn't as it should be, and that only looks
+type Invariant[A] = IO[A]
+
+
+def registerInvariant(invariant: Invariant[T.Any]) -> IO[Unit] =
+    """
+    registerInvariant :: Invariant n a -> Program Basic n ()
+    -- checks invariant after every step from here on (or from the end of the
+    --  setup, if it's in one), and fails if it ever raises an exception. In a
+    --  program that isn't being tested, this does nothing
+    """
+    IO(_register$(invariant))
+
+
+def inspectIORef[A](ref: IORef[A]) -> Invariant[A] =
+    """
+    inspectIORef :: ModelIORef n a -> Invariant n a
+    -- what's in it, ignoring any writes that only some of the threads can see
+    """
+    readIORef(ref)
+
+
+def inspectMVar[A](mvar: MVar[A]) -> Invariant[Maybe[A]] =
+    """
+    inspectMVar :: ModelMVar n a -> Invariant n (Maybe a)
+    """
+    tryReadMVar(mvar)
+
+
+def inspectTVar[A](tvar: TVar[A]) -> Invariant[A] =
+    """
+    inspectTVar :: ModelTVar n a -> Invariant n a
+    """
+    readTVarIO(tvar)
+
+
+# Running programs:
+
+
+type _Start = (_Context; Execution[T.Any, T.Any] -> Execution[T.Any, T.Any])
+
+
+case def _prepare:
+    """
+    The context in which a program starts, after its setup, and what to do with
+    its execution, unless the setup failed.
+    """
+    type(
+        program: Program[T.Any],
+        memtype: MemType,
+    ) -> Either[Execution[T.Any, T.Any], _Start]
+    case(WithSetup(setup, program), memtype) = _set_up(
+        _alone(_Context(_Names(), memtype), setup), memtype, program, _ => ident
+    )
+    case(WithSetupAndTeardown(setup, program, teardown), memtype) = _set_up(
+        _alone(_Context(_Names(), memtype), setup),
+        memtype,
+        program,
+        x => _torn_down$(teardown$(x)),
+    )
+    case(io, memtype) = Right((_starting(_Context(_Names(), memtype), io), ident))
+
+
+case def _set_up:
+    type(
+        setup: Execution[T.Any, T.Any],
+        memtype: MemType,
+        program: T.Any -> IO[T.Any],
+        finish: T.Any -> T.Any,
+    ) -> Either[Execution[T.Any, T.Any], _Start]
+    case(Execution(Right(x), _, _, ctx), memtype, program, finish) = Right((
+        _starting(ctx._replace(memtype=memtype), IO.__pure__(x) `bind` program),
+        finish(x),
+    ))
+    case(failed, _, _, _) = Left(failed)
+
+
+def _torn_down(
+    teardown: T.Any -> IO[T.Any],
+    execution: Execution[T.Any, T.Any],
+) -> Execution[T.Any, T.Any] =
+    ctx = execution.context.flushed()._replace(threads={}, invariants=())
+    execution._replace(result=_alone(ctx, teardown(execution.result)).result)
+
+
+def _execute(
+    sched: Scheduler[T.Any],
+    memtype: MemType,
+    state: T.Any,
+    program: Program[T.Any],
+) -> Execution[T.Any, T.Any] =
+    either(
+        failed => failed._replace(state=state),
+        (def ((ctx, finish)) => finish(_go(sched, True, ctx, state, None, ()))),
+        _prepare(program, memtype),
+    )
+
+
+def runConcurrent[S, A](
+    sched: Scheduler[S],
+    memtype: MemType,
+    state: S,
+    program: Program[A],
+) -> IO[(Either[Condition, A]; S; Trace)] =
+    """
+    runConcurrent :: MonadDejaFu n => Scheduler s -> MemType -> s -> Program pty n a
+        -> n (Either Condition a, s, Trace)
+    -- runs program once, with a scheduler and its state
+    """
+    IO(() => _execute(sched, memtype, state, program)[:3])
+
+
+# Showing executions:
+
+
+def showCondition(condition: Condition) -> str =
+    """
+    showCondition :: Condition -> String
+    """
+    match condition:
+        case Abort() = "[abort]"
+        case Deadlock() = "[deadlock]"
+        case UncaughtException(exc) = f"[{displayException(exc)}]"
+        case InvariantFailure(_) = "[invariant failure]"
+
+
+case def _shown_step:
+    """A step, after one that yielded or didn't."""
+    type(yielded: bool, decision: Decision, action: ThreadAction) -> str
+    case(_, _, CommitIORef(_, _)) = "C-"
+    case(_, Start(t), _) = f"S{t}-"
+    case(yielded, SwitchTo(t), _) = f"{'p' if yielded else 'P'}{t}-"
+    case(_, Continue(), _) = "-"
+
+
+def showTrace(trace: Trace) -> str =
+    """
+    showTrace :: Trace -> String
+    -- S0 is where thread 0 started, P1 where thread 1 interrupted another (or p1
+    --  if that had yielded), C where a write was committed, and - is any step
+    """
+    "".join(
+        _shown_step(yielded, decision, action)
+        for yielded, (decision, _, action) in zip(
+            [False, *(didYield(action) for _, _, action in trace)], trace
+        )
+    ) or "<trace discarded>"
+
+
+__all__ = [
+    "Program",
+    "WithSetup",
+    "WithSetupAndTeardown",
+    "withSetup",
+    "withTeardown",
+    "withSetupAndTeardown",
+    "Invariant",
+    "registerInvariant",
+    "inspectIORef",
+    "inspectMVar",
+    "inspectTVar",
+    "runConcurrent",
+    "Scheduler",
+    "randomSched",
+    "roundRobinSched",
+    "randomSchedNP",
+    "roundRobinSchedNP",
+    "makeNonPreemptive",
+    "MemType",
+    "SequentialConsistency",
+    "TotalStoreOrder",
+    "PartialStoreOrder",
+    "Condition",
+    "Abort",
+    "Deadlock",
+    "UncaughtException",
+    "InvariantFailure",
+    "Trace",
+    "Decision",
+    "ThreadAction",
+    "Lookahead",
+    "MaskingState",
+    "Unmasked",
+    "MaskedInterruptible",
+    "MaskedUninterruptible",
+    "showTrace",
+    "showCondition",
+]

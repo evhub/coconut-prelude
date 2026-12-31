@@ -1,0 +1,243 @@
+"""
+Text.RSS.Export (the feed package): RSS 2.0 feeds as XML.
+"""
+
+from prelude.base.feeds import leaf, mb, mkAttr, node, renderFeedWith
+from prelude.base.types import Just, Maybe
+from prelude.Data.XML.Types import Element, Name, Node
+from prelude.Text.RSS.Syntax import (
+    RSS,
+    RSSCategory,
+    RSSChannel,
+    RSSCloud,
+    RSSEnclosure,
+    RSSGuid,
+    RSSImage,
+    RSSItem,
+    RSSSource,
+    RSSTextInput,
+)
+from prelude.Text.XML.Stream.Internal import RenderSettings
+
+#: where RSS's content:encoded is from
+contentNS: str = "http://purl.org/rss/1.0/modules/content/"
+#: content:encoded, which most feeds have an item's content in
+contentEncoded: Name = Name("encoded", Just(contentNS), Just("content"))
+
+
+def qualName(name: str) -> Name =
+    """
+    qualName :: Text -> Name
+    -- without a namespace, as all of RSS 2.0's are
+    """
+    Name(name)
+
+
+def qualNode(name: str, nodes: Node[]) -> Element =
+    """
+    qualNode :: Text -> [Node] -> Element
+    """
+    Element(Name(name), (), nodes)
+
+
+#: xmlAttr :: Text -> Text -> Attr
+xmlAttr = mkAttr
+
+
+def xmlLeaf(name: str, text: str) -> Element =
+    """
+    xmlLeaf :: Text -> Text -> Element
+    """
+    leaf(Name(name), text)
+
+
+def _number(name: str, n: int) -> Element = xmlLeaf(name, str(n))
+
+
+def xmlRSS(feed: RSS) -> Element =
+    """
+    xmlRSS :: RSS -> Element
+    """
+    node(
+        Name("rss"),
+        [mkAttr("version", feed.rssVersion), *feed.rssAttrs],
+        [xmlChannel(feed.rssChannel), *feed.rssOther],
+    )
+
+
+def textRSS(feed: RSS) -> Maybe[str] =
+    """
+    textRSS :: RSS -> Maybe Text
+    """
+    renderFeedWith(RenderSettings(), xmlRSS, feed)
+
+
+def xmlChannel(channel: RSSChannel) -> Element =
+    """
+    xmlChannel :: RSSChannel -> Element
+    """
+    node(Name("channel"), (), [
+        xmlLeaf("title", channel.rssTitle),
+        xmlLeaf("link", channel.rssLink),
+        xmlLeaf("description", channel.rssDescription),
+        *map(xmlItem, channel.rssItems),
+        *mb(xmlLeaf$("language"), channel.rssLanguage),
+        *mb(xmlLeaf$("copyright"), channel.rssCopyright),
+        *mb(xmlLeaf$("managingEditor"), channel.rssEditor),
+        *mb(xmlLeaf$("webMaster"), channel.rssWebMaster),
+        *mb(xmlLeaf$("pubDate"), channel.rssPubDate),
+        *mb(xmlLeaf$("lastBuildDate"), channel.rssLastUpdate),
+        *map(xmlCategory, channel.rssCategories),
+        *mb(xmlLeaf$("generator"), channel.rssGenerator),
+        *mb(xmlLeaf$("docs"), channel.rssDocs),
+        *mb(xmlCloud, channel.rssCloud),
+        *mb(_number$("ttl"), channel.rssTTL),
+        *mb(xmlImage, channel.rssImage),
+        *mb(xmlLeaf$("rating"), channel.rssRating),
+        *mb(xmlTextInput, channel.rssTextInput),
+        *mb(xmlSkipHours, channel.rssSkipHours),
+        *mb(xmlSkipDays, channel.rssSkipDays),
+        *channel.rssChannelOther,
+    ])
+
+
+def xmlItem(item: RSSItem) -> Element =
+    """
+    xmlItem :: RSSItem -> Element
+    -- whose content is written as content:encoded (Haskell's leaves it out)
+    """
+    node(Name("item"), item.rssItemAttrs, [
+        *mb(xmlLeaf$("title"), item.rssItemTitle),
+        *mb(xmlLeaf$("link"), item.rssItemLink),
+        *mb(xmlLeaf$("description"), item.rssItemDescription),
+        *mb(xmlLeaf$("author"), item.rssItemAuthor),
+        *map(xmlCategory, item.rssItemCategories),
+        *mb(xmlLeaf$("comments"), item.rssItemComments),
+        *mb(leaf$(contentEncoded), item.rssItemContent),
+        *mb(xmlEnclosure, item.rssItemEnclosure),
+        *mb(xmlGuid, item.rssItemGuid),
+        *mb(xmlLeaf$("pubDate"), item.rssItemPubDate),
+        *mb(xmlSource, item.rssItemSource),
+        *item.rssItemOther,
+    ])
+
+
+def xmlSource(source: RSSSource) -> Element =
+    """
+    xmlSource :: RSSSource -> Element
+    """
+    leaf(Name("source"), source.rssSourceTitle, [
+        mkAttr("url", source.rssSourceURL), *source.rssSourceAttrs
+    ])
+
+
+def xmlEnclosure(enclosure: RSSEnclosure) -> Element =
+    """
+    xmlEnclosure :: RSSEnclosure -> Element
+    """
+    node(Name("enclosure"), [
+        mkAttr("url", enclosure.rssEnclosureURL),
+        mkAttr("type", enclosure.rssEnclosureType),
+        *mb(n => mkAttr("length", str(n)), enclosure.rssEnclosureLength),
+        *enclosure.rssEnclosureAttrs,
+    ])
+
+
+def xmlCategory(category: RSSCategory) -> Element =
+    """
+    xmlCategory :: RSSCategory -> Element
+    """
+    leaf(Name("category"), category.rssCategoryValue, [
+        *mb(mkAttr$("domain"), category.rssCategoryDomain), *category.rssCategoryAttrs
+    ])
+
+
+def xmlGuid(guid: RSSGuid) -> Element =
+    """
+    xmlGuid :: RSSGuid -> Element
+    """
+    leaf(Name("guid"), guid.rssGuidValue, [
+        *mb(
+            permanent => mkAttr("isPermaLink", "true" if permanent else "false"),
+            guid.rssGuidPermanentURL,
+        ),
+        *guid.rssGuidAttrs,
+    ])
+
+
+def xmlImage(image: RSSImage) -> Element =
+    """
+    xmlImage :: RSSImage -> Element
+    """
+    node(Name("image"), (), [
+        xmlLeaf("url", image.rssImageURL),
+        xmlLeaf("title", image.rssImageTitle),
+        xmlLeaf("link", image.rssImageLink),
+        *mb(_number$("width"), image.rssImageWidth),
+        *mb(_number$("height"), image.rssImageHeight),
+        *mb(xmlLeaf$("description"), image.rssImageDesc),
+        *image.rssImageOther,
+    ])
+
+
+def xmlCloud(cloud: RSSCloud) -> Element =
+    """
+    xmlCloud :: RSSCloud -> Element
+    """
+    node(Name("cloud"), [
+        *mb(mkAttr$("domain"), cloud.rssCloudDomain),
+        *mb(mkAttr$("port"), cloud.rssCloudPort),
+        *mb(mkAttr$("path"), cloud.rssCloudPath),
+        *mb(mkAttr$("registerProcedure"), cloud.rssCloudRegisterProcedure),
+        *mb(mkAttr$("protocol"), cloud.rssCloudProtocol),
+        *cloud.rssCloudAttrs,
+    ])
+
+
+def xmlTextInput(text_input: RSSTextInput) -> Element =
+    """
+    xmlTextInput :: RSSTextInput -> Element
+    """
+    node(Name("textInput"), text_input.rssTextInputAttrs, [
+        xmlLeaf("title", text_input.rssTextInputTitle),
+        xmlLeaf("description", text_input.rssTextInputDesc),
+        xmlLeaf("name", text_input.rssTextInputName),
+        xmlLeaf("link", text_input.rssTextInputLink),
+        *text_input.rssTextInputOther,
+    ])
+
+
+def xmlSkipHours(hours: int[]) -> Element =
+    """
+    xmlSkipHours :: [Integer] -> Element
+    """
+    node(Name("skipHours"), (), [*map(_number$("hour"), hours)])
+
+
+def xmlSkipDays(days: str[]) -> Element =
+    """
+    xmlSkipDays :: [Text] -> Element
+    """
+    node(Name("skipDays"), (), [*map(xmlLeaf$("day"), days)])
+
+
+__all__ = [
+    "qualNode",
+    "qualName",
+    "xmlRSS",
+    "textRSS",
+    "xmlChannel",
+    "xmlItem",
+    "xmlSource",
+    "xmlEnclosure",
+    "xmlCategory",
+    "xmlGuid",
+    "xmlImage",
+    "xmlCloud",
+    "xmlTextInput",
+    "xmlSkipHours",
+    "xmlSkipDays",
+    "xmlAttr",
+    "xmlLeaf",
+    "mb",
+]

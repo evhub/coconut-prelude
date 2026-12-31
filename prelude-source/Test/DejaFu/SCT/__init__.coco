@@ -1,0 +1,281 @@
+"""
+Test.DejaFu.SCT: systematic concurrency testing, which finds all of the results
+that a concurrent program can have.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Left, Right, either
+from prelude.Test.DejaFu.Conc import Program, _execute, _prepare, showCondition
+from prelude.Test.DejaFu.Schedule import Scheduler
+from prelude.Test.DejaFu.SCT.Internal import (
+    _Exploring,
+    _Point,
+    _Simplifier,
+    _Weighted,
+    _conservatively,
+    _explore,
+    _first_point,
+    _follow,
+    _incorporate,
+    _listed,
+    _next_prefix,
+    _out_of_bounds,
+    _races,
+    _random_scheduler,
+    _renumbered,
+    _steps,
+    _with_todo,
+)
+from prelude.Test.DejaFu.Settings import *  # NOQA (re-exported)
+from prelude.Test.DejaFu.Settings import Randomly, Systematic
+from prelude.Test.DejaFu.Internal import tidsOf
+from prelude.Test.DejaFu.Types import (
+    Abort,
+    Bounds,
+    Condition,
+    DiscardResultAndTrace,
+    DiscardTrace,
+    MemType,
+    Result,
+    Trace,
+    sameResult,
+)
+
+
+type _Found = (Result[T.Any]; Trace)
+#: runs a program with a scheduler and its state
+type _Run = (Scheduler[T.Any], T.Any) -> T.Any
+
+
+def _systematic(
+    settings: Settings[T.Any],
+    bounds: Bounds,
+    start: T.Any,
+    run: _Run,
+    points: _Point[],
+) -> (_Found?; _Point[])?:
+    """Explores one more schedule: its result, unless it had nothing new, and all of the points after it."""
+    following = _next_prefix(points)
+    if following is None:
+        return None
+    i, prefix, conservative, sleep = following
+    execution = run(
+        Scheduler(_explore$(settings.safeIO, bounds, settings.lengthBound)),
+        _Exploring(sleep, prefix, start.cstate),
+    )
+    state = execution.state
+    if len(execution.trace) <= i:
+        return (None, _out_of_bounds(points, i, prefix[-1]))
+    steps = _steps(settings.memtype, start.cstate, execution.trace)
+    explored = _incorporate(settings.safeIO, conservative, steps, points, i)
+    if state.ignore:
+        return (None, explored)
+    choices = _listed(state.choices)
+    races = _races(
+        settings.safeIO, steps, [threads for threads, _ in choices], state.bound_kill
+    )
+    todo = (
+        [(at, tid, False) for at, tid in races]
+        if bounds.boundPreemp is None
+        else [point for race in races for point in _conservatively(steps, race)]
+    )
+    untried = [left for _, left in choices[: len(steps)]]
+    return ((execution.result, execution.trace), _with_todo(explored, todo, untried))
+
+
+def _random(
+    settings: Settings[T.Any],
+    sched: Scheduler[T.Any],
+    run: _Run,
+    state: (T.Any; int),
+) -> (_Found?; (T.Any; int))?:
+    """Tries one more random schedule."""
+    gen, left = state
+    if left <= 0:
+        return None
+    execution = run(sched, _Weighted({}, settings.lengthBound, gen))
+    return ((execution.result, execution.trace), (execution.state.gen, left - 1))
+
+
+def _attempts(settings: Settings[T.Any], start: T.Any, run: _Run) -> (_Found?)$[] =
+    """The results of the schedules to try."""
+    match settings.way:
+        case Systematic(bounds) = unfold(
+            _systematic$(settings, bounds, start, run), [_first_point(
+                t for t, thread in start.threads.items() if thread.blocked is None
+            )]
+        )
+        case Randomly(weigh, gen, n) = unfold(
+            _random$(settings, _random_scheduler(weigh), run), (gen, n)
+        )
+
+
+def _same(settings: Settings[T.Any], x: Result[T.Any], y: Result[T.Any]) -> bool =
+    match (x, y):
+        case (Right(a), Right(b)) = settings.equality is None or settings.equality(a, b)
+        case (Left(a), Left(b)) = a == b
+        case _ = False
+
+
+def _simpler(
+    settings: Settings[T.Any],
+    start: T.Any,
+    run: _Run,
+    found: _Found,
+) -> _Found:
+    """simplifyExecution: a simpler execution with the same result, if there is one."""
+    result, trace = found
+    path = tuple(zip(tidsOf(trace), (action for _, _, action in trace)))
+    simplified = _Simplifier(settings.safeIO, settings.memtype, start.cstate).simplified(
+        path
+    )
+    shown = either(showCondition, settings.debugShow ?? const("_"), result)
+    if simplified == path:
+        _debug(
+            settings, f"Simplifying new result '{shown}': no simplification possible!"
+        )
+        return found
+    _debug(settings, f"Simplifying new result '{shown}': OK!")
+    execution = run(Scheduler(_follow), _renumbered(
+        settings.memtype, start.forked + 1, start.names.count("IORef"), simplified
+    ))
+    if _same(settings, result, execution.result):
+        return (execution.result, execution.trace)
+    problem = f"Got a different result after simplifying: '{shown}'"
+    if settings.debugFatal:
+        raise RuntimeError("(dejafu) " + problem)
+    _debug(settings, problem)
+    return found
+
+
+def _debug(settings: Settings[T.Any], message: str) -> None:
+    if settings.debugPrint is not None:
+        unIO(settings.debugPrint(message))
+
+
+def _keep(
+    settings: Settings[T.Any],
+    start: T.Any,
+    run: _Run,
+    seen: T.List[Result[T.Any]],
+    found: _Found,
+) -> _Found$[]:
+    """What to give back of a result, which might be nothing."""
+    result, trace = found
+    discard = None if settings.discard is None else settings.discard(result)
+    if result == Left(Abort()) and not settings.showAborts:
+        return []
+    elif discard == DiscardResultAndTrace():
+        return []
+    elif settings.equality is not None:
+        if any(_same(settings, result, other) for other in seen):
+            return []
+        seen.append(result)  # NOQA (what's been seen, while looking for results)
+    if discard == DiscardTrace():
+        return [(result, ())]
+    return [_simpler(settings, start, run, found) if settings.simplify else found]
+
+
+def _search(settings: Settings[T.Any], program: Program[T.Any]) -> T.List[_Found] =
+    either(
+        failed => [(failed.result, failed.trace)],
+        (def ((start, _)) => _results(settings, program, start)),
+        _prepare(program, settings.memtype),
+    )
+
+
+def _results(
+    settings: Settings[T.Any],
+    program: Program[T.Any],
+    start: T.Any,
+) -> T.List[_Found]:
+    run = (sched, state) => _execute(sched, settings.memtype, state, program)
+    found = filter((. is not None), _attempts(settings, start, run))
+    stop = settings.earlyExit ?? const(False)
+    seen: T.List[Result[T.Any]] = []
+    return [
+        kept
+        for result in unfold(_next_until$(stop), iter(found))
+        for kept in _keep(settings, start, run, seen, result)
+    ]
+
+
+case def _next_until:
+    """The next result, unless there was one that stop holds for already, for unfold."""
+    type(
+        stop: Result[T.Any] -> bool,
+        found: T.Iterator[_Found]?,
+    ) -> (_Found; T.Iterator[_Found]?)?
+    case(_, None) = None
+    case(stop, found) =
+        first = next(found, None)
+        None if first is None else (first, None if stop(first[0]) else found)
+
+
+# The interface:
+
+
+def runSCTWithSettings[A](
+    settings: Settings[A],
+    program: Program[A],
+) -> IO[T.List[(Either[Condition, A]; Trace)]] =
+    """
+    runSCTWithSettings :: MonadDejaFu n => Settings n a -> Program pty n a -> n [(Either Condition a, Trace)]
+    """
+    IO(() => _search(settings, program))
+
+
+def runSCT[A](
+    way: Way,
+    memtype: MemType,
+    program: Program[A],
+) -> IO[T.List[(Either[Condition, A]; Trace)]] =
+    """
+    runSCT :: MonadDejaFu n => Way -> MemType -> Program pty n a -> n [(Either Condition a, Trace)]
+    -- how a program can go, in the order that it's found out
+    """
+    runSCTWithSettings(fromWayAndMemType(way, memtype), program)
+
+
+def _distinct(xs: T.Any$[]) -> T.List[T.Any] =
+    reduce(
+        (seen, x) => seen if any(sameResult(x, y) for y in seen) else [*seen, x], xs, []
+    )
+
+
+def resultsSetWithSettings[A](
+    settings: Settings[A],
+    program: Program[A],
+) -> IO[T.List[Either[Condition, A]]] =
+    """
+    resultsSetWithSettings :: (MonadDejaFu n, Ord a) => Settings n a -> Program pty n a
+        -> n (Set (Either Condition a))
+    """
+    discard = settings.discard ?? const(None)
+    runSCTWithSettings(
+        settings._replace(discard=(result => discard(result) ?? DiscardTrace())), program
+    ).__fmap__(found => _distinct(result for result, _ in found))
+
+
+def resultsSet[A](
+    way: Way,
+    memtype: MemType,
+    program: Program[A],
+) -> IO[T.List[Either[Condition, A]]] =
+    """
+    resultsSet :: (MonadDejaFu n, Ord a) => Way -> MemType -> Program pty n a
+        -> n (Set (Either Condition a))
+    -- the different results that a program can have (in a list, since not all
+    --  values can be in one of Python's sets)
+    """
+    resultsSetWithSettings(fromWayAndMemType(way, memtype), program)
+
+
+__all__ = [
+    "runSCT",
+    "resultsSet",
+    "runSCTWithSettings",
+    "resultsSetWithSettings",
+]

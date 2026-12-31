@@ -1,0 +1,409 @@
+"""
+Text.Atom.Feed.Import (the feed package): Atom feeds from XML.
+
+    elementFeed(toXMLElement(document.documentRoot))  # Just(Feed(...)), from Text.XML
+
+Elements that a feed has and Atom doesn't are in the fields whose names end with Other.
+"""
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.feeds import (
+    allText,
+    firstNamed,
+    leafNamed,
+    manyNamed,
+    named,
+    otherAttrs,
+    otherElements,
+    readInt,
+    strContent,
+)
+from prelude.base.types import Just, Maybe, nothing, Right
+from prelude.Data.Maybe import fromMaybe, listToMaybe
+from prelude.Data.XML.Types import attributeText, Element, elementChildren, Name
+from prelude.Text.Atom.Feed import (
+    Category,
+    Entry,
+    EntryContent,
+    ExternalContent,
+    Feed,
+    Generator,
+    HTMLContent,
+    HTMLString,
+    InReplyTo,
+    InReplyTotal,
+    Link,
+    MixedContent,
+    Person,
+    PlainContent,
+    Source,
+    TextContent,
+    TextString,
+    XHTMLContent,
+    XHTMLString,
+)
+from prelude.Text.Atom.Feed.Export import atomName, atomThreadName
+
+
+# Finding elements by their names in Atom's namespace:
+
+
+def pNodes(name: str, elements: Element[]) -> Element[] =
+    """
+    pNodes :: Text -> [Element] -> [Element]
+    """
+    named(atomName(name), elements)
+
+
+def pQNodes(name: Name, elements: Element[]) -> Element[] =
+    """
+    pQNodes :: Name -> [Element] -> [Element]
+    """
+    named(name, elements)
+
+
+def pNode(name: str, elements: Element[]) -> Maybe[Element] =
+    """
+    pNode :: Text -> [Element] -> Maybe Element
+    """
+    firstNamed(atomName(name), elements)
+
+
+def pQNode(name: Name, elements: Element[]) -> Maybe[Element] =
+    """
+    pQNode :: Name -> [Element] -> Maybe Element
+    """
+    firstNamed(name, elements)
+
+
+def pLeaf(name: str, elements: Element[]) -> Maybe[str] =
+    """
+    pLeaf :: Text -> [Element] -> Maybe Text
+    """
+    leafNamed(atomName(name), elements)
+
+
+def pQLeaf(name: Name, elements: Element[]) -> Maybe[str] =
+    """
+    pQLeaf :: Name -> [Element] -> Maybe Text
+    """
+    leafNamed(name, elements)
+
+
+def pAttr(name: str, element: Element) -> Maybe[str] =
+    """
+    pAttr :: Text -> Element -> Maybe Text
+    -- an attribute without a namespace, or with Atom's
+    """
+    listToMaybe(pAttrs(name, element))
+
+
+def pAttrs(name: str, element: Element) -> str[] =
+    """
+    pAttrs :: Text -> Element -> [Text]
+    """
+    [
+        fromMaybe("", attributeText(key, element))
+        for key, _ in element.elementAttributes
+        if key in (name, atomName(name))
+    ]
+
+
+def pQAttr(name: Name, element: Element) -> Maybe[str] =
+    """
+    pQAttr :: Name -> Element -> Maybe Text
+    """
+    attributeText(name, element)
+
+
+def pMany[A](name: str, func: Element -> Maybe[A], elements: Element[]) -> A[] =
+    """
+    pMany :: Text -> (Element -> Maybe a) -> [Element] -> [a]
+    """
+    manyNamed(atomName(name), func, elements)
+
+
+#: children :: Element -> [Element]
+children: Element -> Element[] = elementChildren
+
+
+# Feeds:
+
+
+_PERSON = ("name", "uri", "email")
+_SOURCE = (
+    "author",
+    "category",
+    "generator",
+    "icon",
+    "id",
+    "link",
+    "logo",
+    "rights",
+    "subtitle",
+    "title",
+    "updated",
+)
+_FEED = (*_SOURCE, "contributor", "entry")
+_ENTRY = (
+    "id",
+    "title",
+    "updated",
+    "author",
+    "category",
+    "content",
+    "contributor",
+    "link",
+    "published",
+    "rights",
+    "source",
+    "summary",
+)
+_REPLY = ("in-reply-to", "reply-to", "total")
+
+
+def _others(names: str$[], elements: Element[]) -> Element[] = otherElements(
+    map(atomName, names), elements
+)
+
+
+@do
+async def elementFeed(element: Element) -> Maybe[Feed]:
+    """
+    elementFeed :: Element -> Maybe Feed
+    """
+    if element.elementName != atomName("feed"):
+        return nothing
+    es = children(element)
+    uri = await pLeaf("id", es)
+    updated = await pLeaf("updated", es)
+    return pure(Feed(
+        feedId=uri,
+        feedTitle=fromMaybe(TextString("<no-title>"), pTextContent("title", es)),
+        feedUpdated=updated,
+        feedAuthors=pMany("author", pPerson, es),
+        feedCategories=pMany("category", pCategory, es),
+        feedContributors=pMany("contributor", pPerson, es),
+        feedGenerator=pNode("generator", es).__fmap__(pGenerator),
+        feedIcon=pLeaf("icon", es),
+        feedLinks=pMany("link", pLink, es),
+        feedLogo=pLeaf("logo", es),
+        feedRights=pTextContent("rights", es),
+        feedSubtitle=pTextContent("subtitle", es),
+        feedEntries=pMany("entry", pEntry, es),
+        feedAttrs=tuple(element.elementAttributes),
+        feedOther=_others(_FEED, es),
+    ))
+
+
+def _type_of(element: Element) -> str = fromMaybe("text", pAttr("type", element))
+
+
+def _text_content(element: Element) -> Maybe[TextContent] =
+    match (_type_of(element), children(element)):
+        case ("text", _) = Just(TextString(strContent(element)))
+        case ("html", _) = Just(HTMLString(strContent(element)))
+        case ("xhtml", [child]) = Just(XHTMLString(child))
+        case _ = nothing
+
+
+def pTextContent(name: str, elements: Element[]) -> Maybe[TextContent] =
+    """
+    pTextContent :: Text -> [Element] -> Maybe TextContent
+    -- Nothing if it isn't there, has a type that isn't known, or is XHTML
+    --  that isn't one element
+    """
+    pNode(name, elements).__bind__(_text_content)
+
+
+@do
+async def pPerson(element: Element) -> Maybe[Person]:
+    """
+    pPerson :: Element -> Maybe Person
+    """
+    es = children(element)
+    name = await pLeaf("name", es)
+    return pure(Person(name, pLeaf("uri", es), pLeaf("email", es), _others(_PERSON, es)))
+
+
+@do
+async def pCategory(element: Element) -> Maybe[Category]:
+    """
+    pCategory :: Element -> Maybe Category
+    """
+    term = await pAttr("term", element)
+    return pure(Category(
+        term,
+        pAttr("scheme", element),
+        pAttr("label", element),
+        tuple(children(element)),
+    ))
+
+
+def pGenerator(element: Element) -> Generator =
+    """
+    pGenerator :: Element -> Generator
+    """
+    Generator(
+        pAttr("uri", element).__alt__(pAttr("href", element)),
+        pAttr("version", element),
+        strContent(element),
+    )
+
+
+def pSource(element: Element) -> Source =
+    """
+    pSource :: Element -> Source
+    """
+    es = children(element)
+    Source(
+        sourceAuthors=pMany("author", pPerson, es),
+        sourceCategories=pMany("category", pCategory, es),
+        sourceGenerator=pNode("generator", es).__fmap__(pGenerator),
+        sourceIcon=pLeaf("icon", es),
+        sourceId=pLeaf("id", es),
+        sourceLinks=pMany("link", pLink, es),
+        sourceLogo=pLeaf("logo", es),
+        sourceRights=pTextContent("rights", es),
+        sourceSubtitle=pTextContent("subtitle", es),
+        sourceTitle=pTextContent("title", es),
+        sourceUpdated=pLeaf("updated", es),
+        sourceOther=_others(_SOURCE, es),
+    )
+
+
+_LINK = ("href", "rel", "type", "hreflang", "title", "length")
+
+
+@do
+async def pLink(element: Element) -> Maybe[Link]:
+    """
+    pLink :: Element -> Maybe Link
+    """
+    uri = await pAttr("href", element)
+    return pure(Link(
+        linkHref=uri,
+        linkRel=pAttr("rel", element).__fmap__(Right),
+        linkType=pAttr("type", element),
+        linkHrefLang=pAttr("hreflang", element),
+        linkTitle=pAttr("title", element),
+        linkLength=pAttr("length", element),
+        linkAttrs=otherAttrs([*_LINK, *map(atomName, _LINK)], element),
+        linkOther=tuple(children(element)),
+    ))
+
+
+@do
+async def pEntry(element: Element) -> Maybe[Entry]:
+    """
+    pEntry :: Element -> Maybe Entry
+    """
+    es = children(element)
+    uri = await pLeaf("id", es)
+    title = await pTextContent("title", es)
+    updated = await pLeaf("updated", es).__alt__(pLeaf("published", es))
+    return pure(Entry(
+        entryId=uri,
+        entryTitle=title,
+        entryUpdated=updated,
+        entryAuthors=pMany("author", pPerson, es),
+        entryCategories=pMany("category", pCategory, es),
+        entryContent=pNode("content", es).__bind__(pContent),
+        entryContributor=pMany("contributor", pPerson, es),
+        entryLinks=pMany("link", pLink, es),
+        entryPublished=pLeaf("published", es),
+        entryRights=pTextContent("rights", es),
+        entrySource=pNode("source", es).__fmap__(pSource),
+        entrySummary=pTextContent("summary", es),
+        entryInReplyTo=pInReplyTo(es),
+        entryInReplyTotal=pInReplyTotal(es),
+        entryAttrs=tuple(element.elementAttributes),
+        entryOther=otherElements(
+            [*map(atomName, _ENTRY), *map(atomThreadName, _REPLY)], es
+        ),
+    ))
+
+
+def pContent(element: Element) -> Maybe[EntryContent] =
+    """
+    pContent :: Element -> Maybe EntryContent
+    """
+    match (pAttr("src", element), _type_of(element), children(element)):
+        case (Just(uri), _, _) = Just(ExternalContent(pAttr("type", element), uri))
+        case (_, "text", _) = Just(PlainContent(strContent(element)))
+        case (_, "html", _) = Just(HTMLContent(strContent(element)))
+        case (_, "xhtml", []) = Just(PlainContent(""))
+        case (_, "xhtml", [child]) = Just(XHTMLContent(child))
+        case (_, "xhtml", _) = nothing
+        case (_, media_type, _) = (
+            Just(MixedContent(Just(media_type), tuple(element.elementNodes)))
+        )
+
+
+def _in_reply_total(element: Element) -> Maybe[InReplyTotal] =
+    readInt(allText(element)).__fmap__(
+        n => InReplyTotal(n, tuple(element.elementAttributes))
+    )
+
+
+def pInReplyTotal(elements: Element[]) -> Maybe[InReplyTotal] =
+    """
+    pInReplyTotal :: [Element] -> Maybe InReplyTotal
+    """
+    pQNode(atomThreadName("total"), elements).__bind__(_in_reply_total)
+
+
+_REPLY_ATTRS = ("ref", "href", "type", "source")
+
+
+def _reply_attr(name: str, element: Element) -> Maybe[str] =
+    """An attribute without a namespace, as RFC 4685 says, or with one, as Haskell's has."""
+    attributeText(name, element).__alt__(attributeText(atomThreadName(name), element))
+
+
+@do
+async def pInReplyTo(elements: Element[]) -> Maybe[InReplyTo]:
+    """
+    pInReplyTo :: [Element] -> Maybe InReplyTo
+    """
+    element = await pQNode(atomThreadName("in-reply-to"), elements).__alt__(
+        pQNode(atomThreadName("reply-to"), elements)
+    )
+    ref = await _reply_attr("ref", element)
+    return pure(InReplyTo(
+        replyToRef=ref,
+        replyToHRef=_reply_attr("href", element),
+        replyToType=_reply_attr("type", element),
+        replyToSource=_reply_attr("source", element),
+        replyToOther=otherAttrs(
+            [*_REPLY_ATTRS, *map(atomThreadName, _REPLY_ATTRS)], element
+        ),
+        replyToContent=tuple(element.elementNodes),
+    ))
+
+
+__all__ = [
+    "pNodes",
+    "pQNodes",
+    "pNode",
+    "pQNode",
+    "pLeaf",
+    "pQLeaf",
+    "pAttr",
+    "pAttrs",
+    "pQAttr",
+    "pMany",
+    "children",
+    "elementFeed",
+    "pTextContent",
+    "pPerson",
+    "pCategory",
+    "pGenerator",
+    "pSource",
+    "pLink",
+    "pEntry",
+    "pContent",
+    "pInReplyTotal",
+    "pInReplyTo",
+]

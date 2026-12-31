@@ -1,0 +1,344 @@
+"""
+Text.RSS.Syntax (the feed package): what's in an RSS 2.0 feed.
+
+    feed = nullRSS("Notes", "https://example.com/")
+    channel = feed.rssChannel._replace(rssItems=[
+        RSSItem(rssItemTitle=Just("One"), rssItemLink=Just("https://example.com/1")),
+    ])
+    textRSS(feed._replace(rssChannel=channel))  # Just('<?xml version="1.0" ...')
+
+textRSS is in Text.RSS.Export, and elementToRSS, which reads a feed, in .Import; for any
+kind of feed, see Text.Feed.
+"""
+
+from prelude.base.feeds import Attr
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.XML.Types import Element
+
+#: type URLString = Text
+type URLString = str
+#: type DateString = Text
+type DateString = str
+
+
+data RSS(
+    rssVersion: str,
+    rssAttrs: Attr[],
+    rssChannel: RSSChannel,
+    rssOther: Element[] = (),
+):
+    """
+    data RSS = RSS {
+        rssVersion :: Text,
+        rssAttrs :: [Attr],
+        rssChannel :: RSSChannel,
+        rssOther :: [Element]
+    }
+    """
+
+
+data RSSChannel(
+    rssTitle: str,
+    rssLink: str,
+    rssDescription: str,
+    rssItems: RSSItem[] = (),
+    rssLanguage: Maybe[str] = nothing,
+    rssCopyright: Maybe[str] = nothing,
+    rssEditor: Maybe[str] = nothing,
+    rssWebMaster: Maybe[str] = nothing,
+    rssPubDate: Maybe[str] = nothing,
+    rssLastUpdate: Maybe[str] = nothing,
+    rssCategories: RSSCategory[] = (),
+    rssGenerator: Maybe[str] = nothing,
+    rssDocs: Maybe[str] = nothing,
+    rssCloud: Maybe[RSSCloud] = nothing,
+    rssTTL: Maybe[int] = nothing,
+    rssImage: Maybe[RSSImage] = nothing,
+    rssRating: Maybe[str] = nothing,
+    rssTextInput: Maybe[RSSTextInput] = nothing,
+    rssSkipHours: Maybe[int[]] = nothing,
+    rssSkipDays: Maybe[str[]] = nothing,
+    rssChannelOther: Element[] = (),
+):
+    """
+    data RSSChannel = RSSChannel {
+        rssTitle :: Text,
+        rssLink :: URLString,
+        rssDescription :: Text,
+        rssItems :: [RSSItem],
+        rssLanguage :: Maybe Text,
+        rssCopyright :: Maybe Text,
+        rssEditor :: Maybe Text,
+        rssWebMaster :: Maybe Text,
+        rssPubDate :: Maybe DateString,  -- as RFC 822 has it
+        rssLastUpdate :: Maybe DateString,  -- as RFC 822 has it
+        rssCategories :: [RSSCategory],
+        rssGenerator :: Maybe Text,
+        rssDocs :: Maybe URLString,
+        rssCloud :: Maybe RSSCloud,
+        rssTTL :: Maybe Integer,
+        rssImage :: Maybe RSSImage,
+        rssRating :: Maybe Text,
+        rssTextInput :: Maybe RSSTextInput,
+        rssSkipHours :: Maybe [Integer],
+        rssSkipDays :: Maybe [Text],
+        rssChannelOther :: [Element]
+    }
+    """
+
+
+data RSSItem(
+    rssItemTitle: Maybe[str] = nothing,
+    rssItemLink: Maybe[str] = nothing,
+    rssItemDescription: Maybe[str] = nothing,
+    rssItemAuthor: Maybe[str] = nothing,
+    rssItemCategories: RSSCategory[] = (),
+    rssItemComments: Maybe[str] = nothing,
+    rssItemContent: Maybe[str] = nothing,
+    rssItemEnclosure: Maybe[RSSEnclosure] = nothing,
+    rssItemGuid: Maybe[RSSGuid] = nothing,
+    rssItemPubDate: Maybe[str] = nothing,
+    rssItemSource: Maybe[RSSSource] = nothing,
+    rssItemAttrs: Attr[] = (),
+    rssItemOther: Element[] = (),
+):
+    """
+    data RSSItem = RSSItem {
+        rssItemTitle :: Maybe Text,
+        rssItemLink :: Maybe URLString,
+        rssItemDescription :: Maybe Text,  -- there has to be this or a title
+        rssItemAuthor :: Maybe Text,
+        rssItemCategories :: [RSSCategory],
+        rssItemComments :: Maybe URLString,
+        rssItemContent :: Maybe Text,
+        rssItemEnclosure :: Maybe RSSEnclosure,
+        rssItemGuid :: Maybe RSSGuid,
+        rssItemPubDate :: Maybe DateString,
+        rssItemSource :: Maybe RSSSource,
+        rssItemAttrs :: [Attr],
+        rssItemOther :: [Element]
+    }
+    """
+
+
+data RSSSource(
+    rssSourceURL: str,
+    rssSourceAttrs: Attr[] = (),
+    rssSourceTitle: str = "",
+):
+    """
+    data RSSSource = RSSSource {
+        rssSourceURL :: URLString,
+        rssSourceAttrs :: [Attr],
+        rssSourceTitle :: Text
+    }
+    """
+
+
+data RSSEnclosure(
+    rssEnclosureURL: str,
+    rssEnclosureLength: Maybe[int] = nothing,
+    rssEnclosureType: str = "",
+    rssEnclosureAttrs: Attr[] = (),
+):
+    """
+    data RSSEnclosure = RSSEnclosure {
+        rssEnclosureURL :: URLString,
+        rssEnclosureLength :: Maybe Integer,
+        rssEnclosureType :: Text,
+        rssEnclosureAttrs :: [Attr]
+    }
+    """
+
+
+data RSSCategory(
+    rssCategoryDomain: Maybe[str] = nothing,
+    rssCategoryAttrs: Attr[] = (),
+    rssCategoryValue: str = "",
+):
+    """
+    data RSSCategory = RSSCategory {
+        rssCategoryDomain :: Maybe Text,
+        rssCategoryAttrs :: [Attr],
+        rssCategoryValue :: Text
+    }
+    """
+
+
+data RSSGuid(
+    rssGuidPermanentURL: Maybe[bool] = nothing,
+    rssGuidAttrs: Attr[] = (),
+    rssGuidValue: str = "",
+):
+    """
+    data RSSGuid = RSSGuid {
+        rssGuidPermanentURL :: Maybe Bool,
+        rssGuidAttrs :: [Attr],
+        rssGuidValue :: Text
+    }
+    """
+
+
+data RSSImage(
+    rssImageURL: str,
+    rssImageTitle: str,
+    rssImageLink: str,
+    rssImageWidth: Maybe[int] = nothing,
+    rssImageHeight: Maybe[int] = nothing,
+    rssImageDesc: Maybe[str] = nothing,
+    rssImageOther: Element[] = (),
+):
+    """
+    data RSSImage = RSSImage {
+        rssImageURL :: URLString,  -- the image itself
+        rssImageTitle :: Text,
+        rssImageLink :: URLString,  -- what the image links to
+        rssImageWidth :: Maybe Integer,
+        rssImageHeight :: Maybe Integer,
+        rssImageDesc :: Maybe Text,
+        rssImageOther :: [Element]
+    }
+    """
+
+
+data RSSCloud(
+    rssCloudDomain: Maybe[str] = nothing,
+    rssCloudPort: Maybe[str] = nothing,
+    rssCloudPath: Maybe[str] = nothing,
+    rssCloudRegisterProcedure: Maybe[str] = nothing,
+    rssCloudProtocol: Maybe[str] = nothing,
+    rssCloudAttrs: Attr[] = (),
+):
+    """
+    data RSSCloud = RSSCloud {
+        rssCloudDomain :: Maybe Text,
+        rssCloudPort :: Maybe Text,  -- (not an Integer)
+        rssCloudPath :: Maybe Text,
+        rssCloudRegisterProcedure :: Maybe Text,
+        rssCloudProtocol :: Maybe Text,
+        rssCloudAttrs :: [Attr]
+    }
+    """
+
+
+data RSSTextInput(
+    rssTextInputTitle: str,
+    rssTextInputDesc: str,
+    rssTextInputName: str,
+    rssTextInputLink: str,
+    rssTextInputAttrs: Attr[] = (),
+    rssTextInputOther: Element[] = (),
+):
+    """
+    data RSSTextInput = RSSTextInput {
+        rssTextInputTitle :: Text,
+        rssTextInputDesc :: Text,
+        rssTextInputName :: Text,
+        rssTextInputLink :: URLString,
+        rssTextInputAttrs :: [Attr],
+        rssTextInputOther :: [Element]
+    }
+    """
+
+
+def nullRSS(title: str, link: str) -> RSS =
+    """
+    nullRSS :: Text -> URLString -> RSS
+    """
+    RSS("2.0", (), nullChannel(title, link))
+
+
+def nullChannel(title: str, link: str) -> RSSChannel =
+    """
+    nullChannel :: Text -> URLString -> RSSChannel
+    -- whose description is its title
+    """
+    RSSChannel(title, link, title)
+
+
+def nullItem(title: str) -> RSSItem =
+    """
+    nullItem :: Text -> RSSItem
+    """
+    RSSItem(Just(title))
+
+
+def nullSource(url: str, title: str) -> RSSSource =
+    """
+    nullSource :: URLString -> Text -> RSSSource
+    """
+    RSSSource(url, (), title)
+
+
+def nullEnclosure(url: str, length: Maybe[int], media_type: str) -> RSSEnclosure =
+    """
+    nullEnclosure :: URLString -> Maybe Integer -> Text -> RSSEnclosure
+    """
+    RSSEnclosure(url, length, media_type)
+
+
+def newCategory(value: str) -> RSSCategory =
+    """
+    newCategory :: Text -> RSSCategory
+    """
+    RSSCategory(rssCategoryValue=value)
+
+
+def nullGuid(value: str) -> RSSGuid =
+    """
+    nullGuid :: Text -> RSSGuid
+    """
+    RSSGuid(rssGuidValue=value)
+
+
+def nullPermaGuid(url: str) -> RSSGuid =
+    """
+    nullPermaGuid :: Text -> RSSGuid
+    -- whose value is the item's permanent URL
+    """
+    RSSGuid(Just(True), (), url)
+
+
+def nullImage(url: str, title: str, link: str) -> RSSImage =
+    """
+    nullImage :: URLString -> Text -> URLString -> RSSImage
+    """
+    RSSImage(url, title, link)
+
+
+#: nullCloud :: RSSCloud
+nullCloud: RSSCloud = RSSCloud()
+
+
+def nullTextInput(title: str, name: str, link: str) -> RSSTextInput =
+    """
+    nullTextInput :: Text -> Text -> URLString -> RSSTextInput
+    """
+    RSSTextInput(title, title, name, link)
+
+
+__all__ = [
+    "RSS",
+    "URLString",
+    "DateString",
+    "RSSChannel",
+    "RSSItem",
+    "RSSSource",
+    "RSSEnclosure",
+    "RSSCategory",
+    "RSSGuid",
+    "RSSImage",
+    "RSSCloud",
+    "RSSTextInput",
+    "nullRSS",
+    "nullChannel",
+    "nullItem",
+    "nullSource",
+    "nullEnclosure",
+    "newCategory",
+    "nullGuid",
+    "nullPermaGuid",
+    "nullImage",
+    "nullCloud",
+    "nullTextInput",
+]

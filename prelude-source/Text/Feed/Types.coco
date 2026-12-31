@@ -1,0 +1,59 @@
+"""
+Text.Feed.Types (the feed package): a feed or an item of any kind.
+"""
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.types import Maybe, nothing
+import prelude.Data.XML.Types as _XML
+import prelude.Text.Atom.Feed as _Atom
+import prelude.Text.RSS.Syntax as _RSS
+import prelude.Text.RSS1.Syntax as _RSS1
+
+
+union Feed:
+    """
+    data Feed = AtomFeed Atom.Feed | RSSFeed RSS | RSS1Feed RSS1.Feed | XMLFeed Element
+    """
+    data AtomFeed(feed: _Atom.Feed)
+    data RSSFeed(feed: _RSS.RSS)
+    data RSS1Feed(feed: _RSS1.Feed)
+    data XMLFeed(feed: _XML.Element)
+
+
+union Item:
+    """
+    data Item = AtomItem Atom.Entry | RSSItem RSS.RSSItem | RSS1Item RSS1.Item | XMLItem Element
+    """
+    data AtomItem(item: _Atom.Entry)
+    data RSSItem(item: _RSS.RSSItem)
+    data RSS1Item(item: _RSS1.Item)
+    data XMLItem(item: _XML.Element)
+
+
+@deriving(Ord, Read)
+union FeedKind:
+    """
+    data FeedKind = AtomKind | RSSKind (Maybe Text) | RDFKind (Maybe Text)
+    -- with a version, which is 2.0 for RSS and 1.0 for RDF if there's none
+    """
+    data AtomKind()
+    data RSSKind(version: Maybe[str] = nothing)
+    data RDFKind(version: Maybe[str] = nothing)
+
+
+__all__ = [
+    "Feed",
+    "AtomFeed",
+    "RSSFeed",
+    "RSS1Feed",
+    "XMLFeed",
+    "Item",
+    "AtomItem",
+    "RSSItem",
+    "RSS1Item",
+    "XMLItem",
+    "FeedKind",
+    "AtomKind",
+    "RSSKind",
+    "RDFKind",
+]

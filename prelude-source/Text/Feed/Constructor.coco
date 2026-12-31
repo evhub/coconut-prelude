@@ -1,0 +1,713 @@
+"""
+Text.Feed.Constructor (the feed package): making a feed of any kind.
+
+    item = (
+        newItem(RSSKind())
+        |> withItemTitle$("One")
+        |> withItemLink$("https://example.com/1")
+        |> withItemDescription$("The first.")
+    )
+    feed = (
+        newFeed(RSSKind())
+        |> withFeedTitle$("Notes")
+        |> withFeedHome$("https://example.com/")
+        |> addItem$(item)
+    )
+    textFeed(feed)  # from Text.Feed.Export
+
+Each with... function gives a changed copy, so the same steps make an Atom feed from
+newFeed(AtomKind()). An XMLFeed is taken to be like RSS.
+"""
+
+import typing as T
+
+from prelude.base.feeds import findChild, leaf, mb, mkAttr, node, strContent
+from prelude.base.types import Just, Left, Maybe, maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.XML.Types import Element, isElement, Name, Node, NodeElement
+import prelude.Text.Atom.Feed as _Atom
+from prelude.Text.Atom.Feed import HTMLContent, TextString
+from prelude.Text.DublinCore.Types import (
+    DC_Creator,
+    DC_Date,
+    DC_Identifier,
+    DC_Language,
+    DC_Relation,
+    DC_Rights,
+    DC_Source,
+    DC_Subject,
+    DCInfo,
+    DCItem,
+)
+from prelude.Text.Feed.Query import _rel
+from prelude.Text.Feed.Types import (
+    AtomFeed,
+    AtomItem,
+    AtomKind,
+    Feed,
+    FeedKind,
+    Item,
+    RDFKind,
+    RSS1Feed,
+    RSS1Item,
+    RSSFeed,
+    RSSItem,
+    RSSKind,
+    XMLFeed,
+    XMLItem,
+)
+import prelude.Text.RSS.Syntax as _RSS
+import prelude.Text.RSS1.Syntax as _RSS1
+from prelude.Text.RSS1.Utils import conName
+
+type FeedSetter[A] = (A, Feed) -> Feed
+type ItemSetter[A] = (A, Item) -> Item
+
+
+# Changing each kind of thing:
+
+
+def _channel(feed: _RSS.RSS, **changes: T.Any) -> Feed = RSSFeed(
+    feed._replace(rssChannel=feed.rssChannel._replace(**changes))
+)
+
+
+def _channel1(feed: _RSS1.Feed, **changes: T.Any) -> Feed = RSS1Feed(
+    feed._replace(feedChannel=feed.feedChannel._replace(**changes))
+)
+
+
+def _set_dc(info: DCInfo, text: str, items: DCItem[]) -> DCItem[] =
+    """Changes the first item about something, or adds one."""
+    found = next((i for i, item in enumerate(items) if item.dcElt == info), None)
+    (
+        [DCItem(info, text), *items] if found is None
+        else [*items[:found], DCItem(info, text), *items[found + 1 :]]
+    )
+
+
+def _channel_dc(feed: _RSS1.Feed, info: DCInfo, text: str) -> Feed = _channel1(
+    feed, channelDC=_set_dc(info, text, feed.feedChannel.channelDC)
+)
+
+
+def _item_dc(item: _RSS1.Item, info: DCInfo, text: str) -> Item = RSS1Item(
+    item._replace(itemDC=_set_dc(info, text, item.itemDC))
+)
+
+
+def _is_named(name: Name, child: Node) -> bool = any(
+    element.elementName == name for element in isElement(child)
+)
+
+
+def _set_child(new: Element, element: Element) -> Element =
+    """Puts a child in the place of the ones that have its name, or after the others."""
+    nodes = element.elementNodes
+    index = next(
+        (i for i, child in enumerate(nodes) if _is_named(new.elementName, child)),
+        len(nodes),
+    )
+    element._replace(elementNodes=(
+        *nodes[:index],
+        NodeElement(new),
+        *(child for child in nodes[index:] if not _is_named(new.elementName, child)),
+    ))
+
+
+def _add_children(new: Element[], element: Element) -> Element = element._replace(
+    elementNodes=(*element.elementNodes, *map(NodeElement, new))
+)
+
+
+def _in_channel(change: Element -> Element, feed: Element) -> Feed = XMLFeed(
+    feed._replace(elementNodes=tuple(
+        NodeElement(change(child.element))
+        if child `isinstance` NodeElement and child.element.elementName == "channel"
+        else child
+        for child in feed.elementNodes
+    ))
+)
+
+
+def _set_in_channel(name: str, text: str, feed: Element) -> Feed = _in_channel(
+    _set_child$(leaf(Name(name), text)), feed
+)
+
+
+def _set_in_item(name: str, text: str, item: Element) -> Item = XMLItem(
+    _set_child(leaf(Name(name), text), item)
+)
+
+
+def _link(
+    rel: str,
+    url: str,
+    media_type: Maybe[str] = nothing,
+) -> _Atom.Link = _Atom.Link(
+    url, Just(Left(rel)), media_type
+)
+
+
+def _set_link(link: _Atom.Link, links: _Atom.Link[]) -> _Atom.Link[] =
+    """Puts a link first, in place of any with the same relation."""
+    [link, *(other for other in links if _rel(other) != _rel(link))]
+
+
+def _xml_category(category: (str; Maybe[str])) -> Element = leaf(
+    Name("category"), category[0], mb(mkAttr$("domain"), category[1])
+)
+
+
+# Feeds:
+
+
+case def newFeed:
+    """
+    newFeed :: FeedKind -> Feed
+    -- with values that say they haven't been filled in, where there have to be some
+    """
+    type(kind: FeedKind) -> Feed
+    case(AtomKind()) = AtomFeed(_Atom.nullFeed(
+        "feed-id-not-filled-in",
+        TextString("dummy-title"),
+        "dummy-and-bogus-update-date",
+    ))
+    case(RSSKind(version)) = RSSFeed(
+        _RSS.nullRSS("dummy-title", "default-channel-url")._replace(
+            rssVersion=fromMaybe("2.0", version)
+        )
+    )
+    case(RDFKind(version)) = RSS1Feed(
+        _RSS1.nullFeed("default-channel-url", "dummy-title")._replace(
+            feedVersion=fromMaybe("1.0", version)
+        )
+    )
+
+
+#: feedFromRSS :: RSS -> Feed
+feedFromRSS: _RSS.RSS -> Feed = RSSFeed
+#: feedFromAtom :: Atom.Feed -> Feed
+feedFromAtom: _Atom.Feed -> Feed = AtomFeed
+#: feedFromRDF :: RSS1.Feed -> Feed
+feedFromRDF: _RSS1.Feed -> Feed = RSS1Feed
+#: feedFromXML :: Element -> Feed
+feedFromXML: Element -> Feed = XMLFeed
+
+
+case def getFeedKind:
+    """
+    getFeedKind :: Feed -> FeedKind
+    """
+    type(feed: Feed) -> FeedKind
+    case(AtomFeed(_)) = AtomKind()
+    case(RSSFeed(f)) = RSSKind(nothing if f.rssVersion == "2.0" else Just(f.rssVersion))
+    case(RSS1Feed(f)) = RDFKind(
+        nothing if f.feedVersion == "1.0" else Just(f.feedVersion)
+    )
+    case(XMLFeed(_)) = RSSKind(Just("2.0"))
+
+
+case def addItem:
+    """
+    addItem :: Item -> Feed -> Feed
+    -- puts an item first; one of another kind has to go through
+    --  Text.Feed.Translate's translateItemTo before
+    """
+    type(item: Item, feed: Feed) -> Feed
+    case(AtomItem(entry), AtomFeed(f)) = AtomFeed(
+        f._replace(feedEntries=[entry, *f.feedEntries])
+    )
+    case(RSSItem(item), RSSFeed(f)) = _channel(
+        f, rssItems=[item, *f.rssChannel.rssItems]
+    )
+    case(RSS1Item(item), RSS1Feed(f)) = RSS1Feed(f._replace(
+        feedItems=[item, *f.feedItems],
+        feedChannel=f.feedChannel._replace(
+            channelItemURIs=[item.itemURI, *f.feedChannel.channelItemURIs]
+        ),
+    ))
+    case(XMLItem(item), XMLFeed(f)) = _in_channel(_add_first$(item), f)
+    case(item, feed):
+        raise ValueError(
+            f"addItem: can't add an item of kind {getItemKind(item)} to a feed of kind {getFeedKind(feed)}"
+        )
+
+
+def _add_first(item: Element, channel: Element) -> Element =
+    """Adds an item before the others."""
+    nodes = channel.elementNodes
+    index = next(
+        (i for i, child in enumerate(nodes) if _is_named(item.elementName, child)),
+        len(nodes),
+    )
+    channel._replace(
+        elementNodes=(*nodes[:index], NodeElement(item), *nodes[index:])
+    )
+
+
+def _without_items(channel: Element) -> Element = channel._replace(elementNodes=tuple(
+    child for child in channel.elementNodes if not _is_named(Name("item"), child)
+))
+
+
+case def _emptied:
+    type(feed: Feed) -> Feed
+    case(AtomFeed(f)) = AtomFeed(f._replace(feedEntries=()))
+    case(RSSFeed(f)) = _channel(f, rssItems=())
+    case(RSS1Feed(f)) = _channel1(f._replace(feedItems=()), channelItemURIs=())
+    case(XMLFeed(f)) = _in_channel(_without_items, f)
+
+
+def withFeedItems(items: Item[], feed: Feed) -> Feed =
+    """
+    withFeedItems :: FeedSetter [Item]
+    -- in place of the ones it has
+    """
+    reduce((changed, item) => addItem(item, changed), reversed(items), _emptied(feed))
+
+
+case def withFeedTitle:
+    """
+    withFeedTitle :: FeedSetter Text
+    """
+    type(title: str, feed: Feed) -> Feed
+    case(title, AtomFeed(f)) = AtomFeed(f._replace(feedTitle=TextString(title)))
+    case(title, RSSFeed(f)) = _channel(f, rssTitle=title)
+    case(title, RSS1Feed(f)) = _channel1(f, channelTitle=title)
+    case(title, XMLFeed(f)) = _set_in_channel("title", title, f)
+
+
+case def withFeedHome:
+    """
+    withFeedHome :: FeedSetter URLString
+    -- where the feed itself is
+    """
+    type(url: str, feed: Feed) -> Feed
+    case(url, AtomFeed(f)) = AtomFeed(f._replace(
+        feedLinks=_set_link(
+            _link("self", url, Just("application/atom+xml")), f.feedLinks
+        )
+    ))
+    case(url, RSSFeed(f)) = _channel(f, rssLink=url)
+    case(url, RSS1Feed(f)) = _channel1(f, channelURI=url)
+    case(url, XMLFeed(f)) = _set_in_channel("link", url, f)
+
+
+case def withFeedHTML:
+    """
+    withFeedHTML :: FeedSetter URLString
+    -- the page that the feed is about
+    """
+    type(url: str, feed: Feed) -> Feed
+    case(url, AtomFeed(f)) = AtomFeed(f._replace(
+        feedLinks=_set_link(_link("alternate", url, Just("text/html")), f.feedLinks)
+    ))
+    case(url, RSSFeed(f)) = _channel(f, rssLink=url)
+    case(url, RSS1Feed(f)) = _channel1(f, channelLink=url)
+    case(url, XMLFeed(f)) = _set_in_channel("link", url, f)
+
+
+case def withFeedDescription:
+    """
+    withFeedDescription :: FeedSetter Text
+    """
+    type(description: str, feed: Feed) -> Feed
+    case(description, AtomFeed(f)) = AtomFeed(
+        f._replace(feedSubtitle=Just(TextString(description)))
+    )
+    case(description, RSSFeed(f)) = _channel(f, rssDescription=description)
+    case(description, RSS1Feed(f)) = _channel1(f, channelDesc=description)
+    case(description, XMLFeed(f)) = _set_in_channel("description", description, f)
+
+
+case def withFeedPubDate:
+    """
+    withFeedPubDate :: FeedSetter Text
+    -- see Text.Feed.Util for how to write it
+    """
+    type(date: str, feed: Feed) -> Feed
+    case(date, AtomFeed(f)) = AtomFeed(f._replace(feedUpdated=date))
+    case(date, RSSFeed(f)) = _channel(f, rssPubDate=Just(date))
+    case(date, RSS1Feed(f)) = _channel_dc(f, DC_Date(), date)
+    case(date, XMLFeed(f)) = _set_in_channel("pubDate", date, f)
+
+
+case def withFeedLastUpdate:
+    """
+    withFeedLastUpdate :: FeedSetter DateString
+    """
+    type(date: str, feed: Feed) -> Feed
+    case(date, AtomFeed(f)) = AtomFeed(f._replace(feedUpdated=date))
+    case(date, RSSFeed(f)) = _channel(f, rssLastUpdate=Just(date))
+    case(date, RSS1Feed(f)) = _channel_dc(f, DC_Date(), date)
+    case(date, XMLFeed(f)) = _set_in_channel("lastBuildDate", date, f)
+
+
+def withFeedDate(date: str, feed: Feed) -> Feed =
+    """
+    withFeedDate :: FeedSetter DateString
+    -- as both of its dates
+    """
+    withFeedPubDate(date, withFeedLastUpdate(date, feed))
+
+
+case def withFeedLogoLink:
+    """
+    withFeedLogoLink :: URLString -> FeedSetter URLString
+    -- an image, and what it links to, which Atom has no place for (Haskell's
+    --  makes that the address of the feed)
+    """
+    type(image: str, link: str, feed: Feed) -> Feed
+    case(image, _, AtomFeed(f)) = AtomFeed(f._replace(feedLogo=Just(image)))
+    case(image, link, RSSFeed(f)) = _channel(
+        f, rssImage=Just(_RSS.nullImage(image, f.rssChannel.rssTitle, link))
+    )
+    case(image, link, RSS1Feed(f)) = _channel1(
+        f._replace(
+            feedImage=Just(_RSS1.nullImage(image, f.feedChannel.channelTitle, link))
+        ),
+        channelImageURI=Just(image),
+    )
+    case(image, link, XMLFeed(f)) = _in_channel(
+        channel => _set_child(node(Name("image"), (), [
+            leaf(Name("url"), image),
+            leaf(Name("title"), maybe("", strContent, findChild("title", channel))),
+            leaf(Name("link"), link),
+        ]), channel),
+        f,
+    )
+
+
+_LANG = Name("lang", Just("http://www.w3.org/XML/1998/namespace"), Just("xml"))
+
+
+case def withFeedLanguage:
+    """
+    withFeedLanguage :: FeedSetter Text
+    """
+    type(language: str, feed: Feed) -> Feed
+    case(language, AtomFeed(f)) = AtomFeed(f._replace(feedAttrs=[
+        (_LANG, mkAttr("lang", language)[1]),
+        *((name, value) for name, value in f.feedAttrs if name.nameLocalName != "lang"),
+    ]))
+    case(language, RSSFeed(f)) = _channel(f, rssLanguage=Just(language))
+    case(language, RSS1Feed(f)) = _channel_dc(f, DC_Language(), language)
+    case(language, XMLFeed(f)) = _set_in_channel("language", language, f)
+
+
+def _atom_category(category: (str; Maybe[str])) -> _Atom.Category =
+    _Atom.newCategory(category[0])._replace(catScheme=category[1])
+
+
+def _rss_category(category: (str; Maybe[str])) -> _RSS.RSSCategory = _RSS.RSSCategory(
+    category[1], (), category[0]
+)
+
+
+def _dc_subject(category: (str; Maybe[str])) -> DCItem = DCItem(
+    DC_Subject(), category[0]
+)
+
+
+case def withFeedCategories:
+    """
+    withFeedCategories :: FeedSetter [(Text, Maybe Text)]
+    -- added to the ones it has; each can come with what it's a category of
+    """
+    type(categories: (str; Maybe[str])[], feed: Feed) -> Feed
+    case(categories, AtomFeed(f)) = AtomFeed(f._replace(
+        feedCategories=[*map(_atom_category, categories), *f.feedCategories]
+    ))
+    case(categories, RSSFeed(f)) = _channel(
+        f,
+        rssCategories=[*map(_rss_category, categories), *f.rssChannel.rssCategories],
+    )
+    case(categories, RSS1Feed(f)) = _channel1(
+        f, channelDC=[*map(_dc_subject, categories), *f.feedChannel.channelDC]
+    )
+    case(categories, XMLFeed(f)) = _in_channel(
+        _add_children$([*map(_xml_category, categories)]), f
+    )
+
+
+case def withFeedGenerator:
+    """
+    withFeedGenerator :: FeedSetter (Text, Maybe URLString)
+    """
+    type(generator: (str; Maybe[str]), feed: Feed) -> Feed
+    case((name, uri), AtomFeed(f)) = AtomFeed(
+        f._replace(feedGenerator=Just(_Atom.Generator(genURI=uri, genText=name)))
+    )
+    case((name, _), RSSFeed(f)) = _channel(f, rssGenerator=Just(name))
+    case((name, _), RSS1Feed(f)) = _channel_dc(f, DC_Source(), name)
+    case((name, _), XMLFeed(f)) = _set_in_channel("generator", name, f)
+
+
+# Items:
+
+
+case def newItem:
+    """
+    newItem :: FeedKind -> Item
+    """
+    type(kind: FeedKind) -> Item
+    case(AtomKind()) = AtomItem(_Atom.nullEntry(
+        "entry-id-not-filled-in",
+        TextString("dummy-entry-title"),
+        "dummy-and-bogus-entry-update-date",
+    ))
+    case(RSSKind(_)) = RSSItem(_RSS.nullItem("dummy-rss-item-title"))
+    case(RDFKind(_)) = RSS1Item(
+        _RSS1.nullItem("dummy-item-uri", "dummy-item-title", "dummy-item-link")
+    )
+
+
+case def getItemKind:
+    """
+    getItemKind :: Item -> FeedKind
+    """
+    type(item: Item) -> FeedKind
+    case(AtomItem(_)) = AtomKind()
+    case(RSSItem(_)) = RSSKind(Just("2.0"))
+    case(RSS1Item(_)) = RDFKind(Just("1.0"))
+    case(XMLItem(_)) = RSSKind(Just("2.0"))
+
+
+#: atomEntryToItem :: Atom.Entry -> Item
+atomEntryToItem: _Atom.Entry -> Item = AtomItem
+#: rssItemToItem :: RSS.RSSItem -> Item
+rssItemToItem: _RSS.RSSItem -> Item = RSSItem
+#: rdfItemToItem :: RSS1.Item -> Item
+rdfItemToItem: _RSS1.Item -> Item = RSS1Item
+
+
+case def withItemTitle:
+    """
+    withItemTitle :: ItemSetter Text
+    """
+    type(title: str, item: Item) -> Item
+    case(title, AtomItem(e)) = AtomItem(e._replace(entryTitle=TextString(title)))
+    case(title, RSSItem(i)) = RSSItem(i._replace(rssItemTitle=Just(title)))
+    case(title, RSS1Item(i)) = RSS1Item(i._replace(itemTitle=title))
+    case(title, XMLItem(i)) = _set_in_item("title", title, i)
+
+
+case def withItemLink:
+    """
+    withItemLink :: ItemSetter URLString
+    """
+    type(url: str, item: Item) -> Item
+    case(url, AtomItem(e)) = AtomItem(
+        e._replace(entryLinks=_set_link(_link("alternate", url), e.entryLinks))
+    )
+    case(url, RSSItem(i)) = RSSItem(i._replace(rssItemLink=Just(url)))
+    case(url, RSS1Item(i)) = RSS1Item(i._replace(itemLink=url))
+    case(url, XMLItem(i)) = _set_in_item("link", url, i)
+
+
+case def withItemPubDate:
+    """
+    withItemPubDate :: ItemSetter DateString
+    """
+    type(date: str, item: Item) -> Item
+    case(date, AtomItem(e)) = AtomItem(e._replace(entryUpdated=date))
+    case(date, RSSItem(i)) = RSSItem(i._replace(rssItemPubDate=Just(date)))
+    case(date, RSS1Item(i)) = _item_dc(i, DC_Date(), date)
+    case(date, XMLItem(i)) = _set_in_item("pubDate", date, i)
+
+
+#: withItemDate :: ItemSetter DateString
+withItemDate: (str, Item) -> Item = withItemPubDate
+
+
+case def withItemAuthor:
+    """
+    withItemAuthor :: ItemSetter Text
+    """
+    type(author: str, item: Item) -> Item
+    case(author, AtomItem(e)) = AtomItem(e._replace(entryAuthors=[_Atom.Person(author)]))
+    case(author, RSSItem(i)) = RSSItem(i._replace(rssItemAuthor=Just(author)))
+    case(author, RSS1Item(i)) = _item_dc(i, DC_Creator(), author)
+    case(author, XMLItem(i)) = _set_in_item("author", author, i)
+
+
+case def withItemCommentLink:
+    """
+    withItemCommentLink :: ItemSetter Text
+    """
+    type(url: str, item: Item) -> Item
+    case(url, AtomItem(e)) = AtomItem(
+        e._replace(entryLinks=_set_link(_link("replies", url), e.entryLinks))
+    )
+    case(url, RSSItem(i)) = RSSItem(i._replace(rssItemComments=Just(url)))
+    case(url, RSS1Item(i)) = _item_dc(i, DC_Relation(), url)
+    case(url, XMLItem(i)) = _set_in_item("comments", url, i)
+
+
+case def withItemEnclosure:
+    """
+    withItemEnclosure :: Text -> Maybe Text -> ItemSetter (Maybe Integer)
+    -- attaches a file, by its address, type, and length in bytes
+    """
+    type(url: str, media_type: Maybe[str], length: Maybe[int], item: Item) -> Item
+    case(url, media_type, length, AtomItem(e)) = AtomItem(e._replace(entryLinks=[
+        _link("enclosure", url, media_type)._replace(linkLength=length.__fmap__(str)),
+        *e.entryLinks,
+    ]))
+    case(url, media_type, length, RSSItem(i)) = RSSItem(i._replace(rssItemEnclosure=Just(
+        _RSS.nullEnclosure(url, length, fromMaybe("text/html", media_type))
+    )))
+    case(url, media_type, _, RSS1Item(i)) = RSS1Item(i._replace(itemContent=[
+        _RSS1.ContentInfo(Just(url), media_type), *i.itemContent
+    ]))
+    case(url, media_type, length, XMLItem(i)) = XMLItem(_set_child(
+        node(Name("enclosure"), [
+            mkAttr("url", url),
+            mkAttr("length", str(fromMaybe(0, length))),
+            mkAttr("type", fromMaybe("text/html", media_type)),
+        ]),
+        i,
+    ))
+
+
+case def withItemFeedLink:
+    """
+    withItemFeedLink :: Text -> ItemSetter Text
+    -- the title and the address of the feed that it's from, which RSS 1.0
+    --  has no place for (Haskell's changes the item's title there)
+    """
+    type(title: str, url: str, item: Item) -> Item
+    case(title, url, AtomItem(e)) = AtomItem(e._replace(entrySource=Just(
+        _Atom.Source(sourceId=Just(url), sourceTitle=Just(TextString(title)))
+    )))
+    case(title, url, RSSItem(i)) = RSSItem(
+        i._replace(rssItemSource=Just(_RSS.nullSource(url, title)))
+    )
+    case(_, _, RSS1Item(i)) = RSS1Item(i)
+    case(title, url, XMLItem(i)) = XMLItem(
+        _set_child(leaf(Name("source"), title, [mkAttr("url", url)]), i)
+    )
+
+
+case def withItemId:
+    """
+    withItemId :: Bool -> ItemSetter Text
+    -- and whether it's a URL
+    """
+    type(is_url: bool, uri: str, item: Item) -> Item
+    case(_, uri, AtomItem(e)) = AtomItem(e._replace(entryId=uri))
+    case(is_url, uri, RSSItem(i)) = RSSItem(
+        i._replace(rssItemGuid=Just(_RSS.RSSGuid(Just(is_url), (), uri)))
+    )
+    case(_, uri, RSS1Item(i)) = _item_dc(i, DC_Identifier(), uri)
+    case(is_url, uri, XMLItem(i)) = XMLItem(_set_child(
+        leaf(Name("guid"), uri, [mkAttr("isPermaLink", "true" if is_url else "false")]),
+        i,
+    ))
+
+
+case def withItemCategories:
+    """
+    withItemCategories :: ItemSetter [(Text, Maybe Text)]
+    -- added to the ones it has
+    """
+    type(categories: (str; Maybe[str])[], item: Item) -> Item
+    case(categories, AtomItem(e)) = AtomItem(e._replace(
+        entryCategories=[*map(_atom_category, categories), *e.entryCategories]
+    ))
+    case(categories, RSSItem(i)) = RSSItem(i._replace(
+        rssItemCategories=[*map(_rss_category, categories), *i.rssItemCategories]
+    ))
+    case(categories, RSS1Item(i)) = RSS1Item(
+        i._replace(itemDC=[*map(_dc_subject, categories), *i.itemDC])
+    )
+    case(categories, XMLItem(i)) = XMLItem(
+        _add_children([*map(_xml_category, categories)], i)
+    )
+
+
+case def withItemDescription:
+    """
+    withItemDescription :: ItemSetter Text
+    """
+    type(description: str, item: Item) -> Item
+    case(description, AtomItem(e)) = AtomItem(
+        e._replace(entrySummary=Just(TextString(description)))
+    )
+    case(description, RSSItem(i)) = RSSItem(
+        i._replace(rssItemDescription=Just(description))
+    )
+    case(description, RSS1Item(i)) = RSS1Item(i._replace(itemDesc=Just(description)))
+    case(description, XMLItem(i)) = _set_in_item("description", description, i)
+
+
+case def withItemContent:
+    """
+    withItemContent :: ItemSetter Text
+    -- all of the item, as HTML (this isn't in Haskell's module)
+    """
+    type(html: str, item: Item) -> Item
+    case(html, AtomItem(e)) = AtomItem(e._replace(entryContent=Just(HTMLContent(html))))
+    case(html, RSSItem(i)) = RSSItem(i._replace(rssItemContent=Just(html)))
+    case(html, RSS1Item(i)) = RSS1Item(i._replace(itemOther=[
+        leaf(conName("encoded"), html),
+        *(e for e in i.itemOther if e.elementName != conName("encoded")),
+    ]))
+    case(html, XMLItem(i)) = _set_in_item("content", html, i)
+
+
+case def withItemRights:
+    """
+    withItemRights :: ItemSetter Text
+    -- which only Atom and RSS 1.0 have a place for
+    """
+    type(rights: str, item: Item) -> Item
+    case(rights, AtomItem(e)) = AtomItem(
+        e._replace(entryRights=Just(TextString(rights)))
+    )
+    case(rights, RSS1Item(i)) = _item_dc(i, DC_Rights(), rights)
+    case(_, item) = item
+
+
+__all__ = [
+    "newFeed",
+    "feedFromRSS",
+    "feedFromAtom",
+    "feedFromRDF",
+    "feedFromXML",
+    "getFeedKind",
+    "FeedSetter",
+    "addItem",
+    "withFeedTitle",
+    "withFeedHome",
+    "withFeedHTML",
+    "withFeedDescription",
+    "withFeedPubDate",
+    "withFeedLastUpdate",
+    "withFeedDate",
+    "withFeedLogoLink",
+    "withFeedLanguage",
+    "withFeedCategories",
+    "withFeedGenerator",
+    "withFeedItems",
+    "newItem",
+    "getItemKind",
+    "atomEntryToItem",
+    "rssItemToItem",
+    "rdfItemToItem",
+    "ItemSetter",
+    "withItemTitle",
+    "withItemLink",
+    "withItemPubDate",
+    "withItemDate",
+    "withItemAuthor",
+    "withItemCommentLink",
+    "withItemEnclosure",
+    "withItemFeedLink",
+    "withItemId",
+    "withItemCategories",
+    "withItemDescription",
+    "withItemContent",
+    "withItemRights",
+]

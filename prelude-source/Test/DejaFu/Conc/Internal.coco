@@ -1,0 +1,902 @@
+"""
+Test.DejaFu.Conc.Internal: running an IO action whose threads take turns.
+
+The primitives that threads interact by, like takeMVar, are each an IO of a
+named function with its arguments given to it by $ (see base/io). Here, _MODELS
+has what each of those functions does to a _Context, which holds the threads as
+values instead of running them. Any other primitive is just called, as a single
+step that no other thread can interrupt.
+"""
+
+import typing as T
+import functools as _functools
+
+import prelude.Control.Concurrent as _threads
+import prelude.Control.Exception as _exceptions
+import prelude.Control.Monad.STM as _stm
+import prelude.Data.IORef as _iorefs
+from prelude.base.classes import bind, \fmap
+from prelude.base.io import IO, asIO, unIO
+from prelude.base.masking import (
+    MaskingState,
+    Unmasked,
+    MaskedInterruptible,
+    _masking_state,
+    _stronger,
+)
+from prelude.base.trampoline import Bind
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+    _is_empty,
+    _new_full,
+    _put,
+    _read,
+    _take,
+    _try_put,
+    _try_read,
+    _try_take,
+)
+from prelude.Test.DejaFu.Internal import (
+    ConcurrencyState,
+    commitThreadId,
+    decisionOf,
+    initialCState,
+)
+from prelude.Test.DejaFu.Schedule import Prior, Scheduler, roundRobinSchedNP
+from prelude.Test.DejaFu.Types import *  # NOQA (all of the actions)
+
+
+# Threads:
+
+
+data _Op(lookahead: Lookahead, step: (T.Any, int) -> _Stepped):
+    """What a thread will do next: step(context, thread) does it."""
+
+
+data _Handler(
+    recover: BaseException -> Maybe[T.Any],
+    done: T.Any -> T.Any,
+    masking: MaskingState,
+):
+    """
+    A frame for catching exceptions: recover(exc) is just an action that handles
+    exc, if it does, and done(x) is the result if there was no exception but x.
+    """
+
+
+data _Restore(restoring: bool, masking: MaskingState):
+    """A frame for going back to a masking state."""
+
+
+#: what's left to do with a result, innermost first: functions, _Handlers, and _Restores
+type _Frames = T.Tuple[T.Any, ...]
+
+
+union _Blocked:
+    """What a thread is waiting for."""
+    data _OnFull(mvar: int)
+    data _OnEmpty(mvar: int)
+    data _OnTVars(tvars: frozenset[int])
+    data _OnMask(thread: int)
+    data _OnEnd(thread: int)
+
+
+data _Thread(op: _Op, frames: _Frames, masking: MaskingState, blocked: _Blocked? = None):
+    """A thread, which starts with the masking state of the one that forked it."""
+
+    @property
+    def interruptible(self) -> bool =
+        """Whether an exception that's thrown to it arrives at once."""
+        self.masking `isinstance` Unmasked or (
+            self.masking `isinstance` MaskedInterruptible and self.blocked is not None
+        )
+
+
+class _Names:
+    """
+    The numbers of what a program has made, of each kind, which it gets when
+    it's first seen (so that something that was made outside of the program can
+    be used in it).
+    """
+    __slots__ = ("_numbers",)
+
+    def __init__(self) -> None:
+        self._numbers: T.Dict[str, T.Dict[T.Any, int]] = {}  # NOQA (setting the fields of a new object)
+
+    def of(self, kind: str, x: T.Any) -> int =
+        known = self._numbers.setdefault(kind, {})
+        known.setdefault(x, len(known))  # NOQA (naming x if it's new)
+
+    def count(self, kind: str) -> int = len(self._numbers.get(kind, ()))
+
+
+data _Context(
+    names: _Names,
+    memtype: MemType,
+    threads: T.Mapping[int, _Thread] = {},
+    forked: int = 0,
+    result: Maybe[T.Any] = nothing,
+    buffers: T.Mapping[(int; int?), T.Tuple[(int; T.Any; T.Any), ...]] = {},
+    invariants: T.Tuple[IO[T.Any], ...] = (),
+    cstate: ConcurrencyState = initialCState,
+):
+    """
+    The state of an execution: the threads, how many have been forked, the main
+    one's result once it has ended, and the writes that each thread has made to
+    IORefs but that others can't see yet, as (its number, the IORef, what was
+    written), either all in one order or for one IORef.
+    """
+
+    def with_thread(self, tid: int, thread: _Thread) -> _Context =
+        self._replace(threads={**self.threads, tid: thread})
+
+    def without(self, tid: int) -> _Context =
+        """Without a thread, which has ended."""
+        self._replace(
+            threads={t: thread for t, thread in self.threads.items() if t != tid}
+        ).woken(_OnEnd(tid))[0].woken(_OnMask(tid))[0]
+
+    def going_on(
+        self,
+        tid: int,
+        op: _Op,
+        frames: _Frames,
+        masking: MaskingState? = None,
+    ) -> _Context =
+        """With what a thread will do next, and maybe a new masking state."""
+        self.with_thread(
+            tid, _Thread(op, frames, masking ?? self.threads[tid].masking)
+        )
+
+    def running(
+        self,
+        tid: int,
+        io: T.Any,
+        frames: _Frames? = None,
+        masking: MaskingState? = None,
+    ) -> _Context =
+        """With a thread about to run io, and then its frames, or some others."""
+        self.going_on(
+            tid,
+            *_settle(
+                self.names, io, self.threads[tid].frames if frames is None else frames
+            ),
+            masking=masking,
+        )
+
+    def giving(self, tid: int, result: Expected) -> _Context =
+        """With the result of what a thread did given to its frames."""
+        frames = self.threads[tid].frames
+        self.going_on(tid, *(
+            _give(self.names, result.result, frames) if result
+            else (_throwing(result.error), frames)
+        ))
+
+    def returning(self, tid: int, x: T.Any) -> _Context = self.giving(tid, Expected(x))
+
+    def blocking(self, tid: int, blocked: _Blocked) -> _Context =
+        self.with_thread(tid, self.threads[tid]._replace(blocked=blocked))
+
+    def woken(self, reason: _Blocked) -> (_Context; T.Tuple[int, ...]) =
+        """With the threads that were waiting for something woken, and which those were."""
+        waiting = tuple(
+            t for t, thread in self.threads.items()
+            if thread.blocked is not None and _ends_wait(reason, thread.blocked)
+        )
+        threads = {
+            t: thread._replace(blocked=None) if t in waiting else thread
+            for t, thread in self.threads.items()
+        }
+        (self._replace(threads=threads) if waiting else self, waiting)
+
+    def seen(self, tid: int, r: int, ref: T.Any) -> T.Any:
+        """What a thread sees in an IORef: the last thing that it wrote itself, if others can't see that yet."""
+        written = [
+            x
+            for (t, _), writes in self.buffers.items() if t == tid
+            for number, _, x in writes if number == r
+        ]
+        return written[-1] if written else ref._value
+
+    def flushed(self) -> _Context:
+        """With every write visible to all threads."""
+        if not self.buffers:
+            return self
+        consume(
+            _iorefs._set(ref, x)
+            for writes in self.buffers.values()
+            for _, ref, x in writes
+        )
+        return self._replace(buffers={})
+
+
+case def _ends_wait:
+    """Whether something that happened is what a thread is waiting for."""
+    type(happened: _Blocked, waiting: _Blocked) -> bool
+    case(_OnTVars(written), _OnTVars(read)) = bool(written & read)
+    case(happened, waiting) = happened == waiting
+
+
+data _Stepped(action: ThreadAction, context: _Context, failure: Condition? = None):
+    """What a step did, the context after it, and why it ended the program, if it did."""
+
+
+def _calling(func: (...) -> T.Any, *args: T.Any) -> Expected:
+    """
+    safe_call(func, *args) for any exception, except that the user can still
+    interrupt it.
+    """
+    try:
+        return Expected(func(*args))
+    except KeyboardInterrupt:
+        raise
+    except BaseException as err:
+        return Expected(error=err)  # type: ignore
+
+
+def _settle(names: _Names, io: T.Any, frames: _Frames) -> (_Op; _Frames):
+    """
+    The next step of io and then frames. Binds and pure results aren't steps,
+    since no other thread could tell.
+    """
+    action = _calling(asIO, io)
+    if not action:
+        return (_throwing(action.error), frames)
+    func = T.cast(T.Any, action.result)[0]
+    match func:
+        case Bind(inner, cont):
+            return _settle(names, inner, (cont, frames))
+    if func `isinstance` const:
+        return _give(names, func.value, frames)
+    return _modelled(names, func, frames)
+
+
+def _modelled(names: _Names, func: T.Any, frames: _Frames) -> (_Op; _Frames):
+    """The next step for a primitive, or for the action that it's made from."""
+    name, args = (
+        (func.func, func.args) if func `isinstance` _functools.partial else (func, ())
+    )
+    # (by identity, since func can be anything that's callable)
+    made_from = _DERIVED.get(id(name))
+    if made_from is not None:
+        return _settle(names, made_from(*args), frames)
+    model = _MODELS.get(id(name))
+    return (_calls(func) if model is None else model(names, *args), frames)
+
+
+def _give(names: _Names, x: T.Any, frames: _Frames) -> (_Op; _Frames):
+    """The next step once there's a result."""
+    if not frames:
+        return (_stopping(x), ())
+    frame, rest = frames
+    if frame `isinstance` (_Handler, _Restore):
+        return (_leaving(frame, x), rest)
+    following = _calling(frame, x)
+    if not following:
+        return (_throwing(following.error), rest)
+    return _settle(names, following.result, rest)
+
+
+# Steps:
+
+
+def _calls(func: () -> T.Any) -> _Op =
+    """A primitive that isn't modelled."""
+    _Op(WillLiftIO(), (ctx, tid) => _Stepped(LiftIO(), ctx.giving(tid, _calling(func))))
+
+
+def _stopping(x: T.Any) -> _Op =
+    """The end of a thread, whose result only matters if it's the main one."""
+    _Op(WillStop(), (ctx, tid) => _Stepped(
+        Stop(),
+        ctx.without(tid)._replace(
+            result=Just(x) if tid == initialThread else ctx.result
+        ),
+    ))
+
+
+case def _leaving:
+    """Leaving a catch or a mask, with a result."""
+    type(frame: _Handler | _Restore, x: T.Any) -> _Op
+    case(_Handler(_, done, _), x) = _Op(
+        WillPopCatching(),
+        (ctx, tid) => _Stepped(PopCatching(), ctx.returning(tid, done(x))),
+    )
+    case(_Restore(restoring, masking), x) = _Op(
+        WillResetMasking(restoring, masking),
+        (ctx, tid) => _Stepped(
+            ResetMasking(restoring, masking),
+            ctx._replace(threads={
+                **ctx.threads, tid: ctx.threads[tid]._replace(masking=masking)
+            }).returning(tid, x),
+        ),
+    )
+
+
+def _throwing(exc: BaseException) -> _Op =
+    _Op(WillThrow(), (ctx, tid) => _arriving(Throw, ctx, tid, exc))
+
+
+def _arriving(
+    action: MaskingState? -> ThreadAction,
+    ctx: _Context,
+    tid: int,
+    exc: BaseException,
+) -> _Stepped:
+    """Raises an exception in a thread, which goes to its handler, or else ends it."""
+    caught = _caught(exc, ctx.threads[tid].frames)
+    if caught is not None:
+        io, frames, masking = caught
+        return _Stepped(action(masking), ctx.running(tid, io, frames, masking))
+    if tid == initialThread:
+        return _Stepped(action(None), ctx, UncaughtException(exc))
+    return _Stepped(action(None), ctx.without(tid))
+
+
+def _caught(exc: BaseException, frames: _Frames) -> (T.Any; _Frames; MaskingState)?:
+    """How an exception is handled: the action, what's after it, and the masking state that it's in."""
+    if not frames:
+        return None
+    frame, rest = frames
+    match frame:
+        case _Handler(recover, _, masking):
+            handled = _calling(recover, exc)
+            if not handled:
+                return _caught(handled.error, rest)
+            if handled.result `isinstance` Just:
+                return (handled.result.x, rest, masking)
+        case _:
+            pass
+    return _caught(exc, rest)
+
+
+def _synchronised(lookahead: Lookahead, step: (_Context, int) -> _Stepped) -> _Op =
+    """A step that makes every write to an IORef visible first."""
+    _Op(lookahead, (ctx, tid) => step(ctx.flushed(), tid))
+
+
+def _done(
+    ctx: _Context,
+    tid: int,
+    x: T.Any,
+    action: T.Tuple[int, ...] -> ThreadAction,
+    happened: _Blocked,
+) -> _Stepped =
+    """A step with the result x, that wakes the threads that were waiting for what happened."""
+    new_ctx, woken = ctx.woken(happened)
+    _Stepped(action(woken), new_ctx.returning(tid, x))
+
+
+# MVars, which are the real ones, but which this never lets a thread wait on:
+
+
+def _makes_mvar(_: _Names, *xs: T.Any) -> _Op =
+    _Op(WillNewMVar(), (ctx, tid) =>
+        (_new_full(*xs) if xs else MVar()) |> (mvar => _Stepped(
+            NewMVar(ctx.names.of("MVar", mvar), bool(xs)), ctx.returning(tid, mvar)
+        ))
+    )
+
+
+def _puts(names: _Names, mvar: T.Any, x: T.Any) -> _Op =
+    m = names.of("MVar", mvar)
+    _synchronised(WillPutMVar(m), (ctx, tid) => (
+        _done(ctx, tid, (), PutMVar$(m), _OnFull(m))
+        if mvar._put(x, block=False)
+        else _Stepped(BlockedPutMVar(m), ctx.blocking(tid, _OnEmpty(m)))
+    ))
+
+
+def _tries_put(names: _Names, mvar: T.Any, x: T.Any) -> _Op =
+    m = names.of("MVar", mvar)
+    _synchronised(WillTryPutMVar(m), (ctx, tid) => (
+        _done(ctx, tid, True, TryPutMVar$(m, True), _OnFull(m))
+        if mvar._put(x, block=False)
+        else _Stepped(TryPutMVar(m, False, ()), ctx.returning(tid, False))
+    ))
+
+
+case def _took:
+    """What a thread that tried to take from an MVar did, if it can wait."""
+    type(taken: Maybe[T.Any], m: int, ctx: _Context, tid: int) -> _Stepped
+    case(Just(x), m, ctx, tid) = _done(ctx, tid, x, TakeMVar$(m), _OnEmpty(m))
+    case(Nothing(), m, ctx, tid) = _Stepped(
+        BlockedTakeMVar(m), ctx.blocking(tid, _OnFull(m))
+    )
+
+
+def _takes(names: _Names, mvar: T.Any) -> _Op =
+    m = names.of("MVar", mvar)
+    _synchronised(
+        WillTakeMVar(m), (ctx, tid) => _took(mvar._take(block=False), m, ctx, tid)
+    )
+
+
+case def _tried_to_take:
+    """What a thread that tried to take from an MVar did, if it doesn't wait."""
+    type(taken: Maybe[T.Any], m: int, ctx: _Context, tid: int) -> _Stepped
+    case(Just(_) as taken, m, ctx, tid) =
+        _done(ctx, tid, taken, TryTakeMVar$(m, True), _OnEmpty(m))
+    case(taken, m, ctx, tid) = _Stepped(
+        TryTakeMVar(m, False, ()), ctx.returning(tid, taken)
+    )
+
+
+def _tries_take(names: _Names, mvar: T.Any) -> _Op =
+    m = names.of("MVar", mvar)
+    _synchronised(
+        WillTryTakeMVar(m),
+        (ctx, tid) => _tried_to_take(mvar._take(block=False), m, ctx, tid),
+    )
+
+
+case def _saw:
+    """What a thread that tried to read an MVar did, if it can wait."""
+    type(found: Maybe[T.Any], m: int, ctx: _Context, tid: int) -> _Stepped
+    case(Just(x), m, ctx, tid) = _Stepped(ReadMVar(m), ctx.returning(tid, x))
+    case(Nothing(), m, ctx, tid) = _Stepped(
+        BlockedReadMVar(m), ctx.blocking(tid, _OnFull(m))
+    )
+
+
+def _reads(names: _Names, mvar: T.Any) -> _Op =
+    m = names.of("MVar", mvar)
+    _synchronised(
+        WillReadMVar(m), (ctx, tid) => _saw(mvar._read(block=False), m, ctx, tid)
+    )
+
+
+def _tries_read(names: _Names, mvar: T.Any, func: Maybe[T.Any] -> T.Any = ident) -> _Op =
+    m = names.of("MVar", mvar)
+    _synchronised(WillTryReadMVar(m), (ctx, tid) => _Stepped(
+        TryReadMVar(m, mvar._full), ctx.returning(tid, func(mvar._read(block=False)))
+    ))
+
+
+# IORefs, which are also the real ones:
+
+
+def _makes_ioref(_: _Names, x: T.Any) -> _Op =
+    _Op(WillNewIORef(), (ctx, tid) => _iorefs.IORef(x) |> (
+        ref => _Stepped(NewIORef(ctx.names.of("IORef", ref)), ctx.returning(tid, ref))
+    ))
+
+
+def _gets(names: _Names, ref: T.Any) -> _Op =
+    r = names.of("IORef", ref)
+    _Op(WillReadIORef(r), (ctx, tid) => _Stepped(
+        ReadIORef(r), ctx.returning(tid, ctx.seen(tid, r, ref))
+    ))
+
+
+def _modifies(names: _Names, ref: T.Any, func: T.Any -> (T.Any; T.Any)) -> _Op =
+    r = names.of("IORef", ref)
+    _synchronised(WillModIORef(r), (ctx, tid) => _Stepped(
+        ModIORef(r), ctx.giving(tid, _calling(_iorefs._atomic_modify, ref, func))
+    ))
+
+
+def _sets(names: _Names, ref: T.Any, x: T.Any) -> _Op =
+    r = names.of("IORef", ref)
+    _Op(WillWriteIORef(r), (ctx, tid) => _Stepped(
+        WriteIORef(r), _written(ctx.memtype, ctx, tid, (r, ref, x)).returning(tid, ())
+    ))
+
+
+case def _written:
+    """The context after a thread's write to an IORef, which others can see at once or later."""
+    type(
+        memtype: MemType,
+        ctx: _Context,
+        tid: int,
+        write: (int; T.Any; T.Any),
+    ) -> _Context
+    case(SequentialConsistency(), ctx, _, (_, ref, x)) =
+        _iorefs._set(ref, x)
+        ctx
+    case(TotalStoreOrder(), ctx, tid, write) = _buffered(ctx, (tid, None), write)
+    case(PartialStoreOrder(), ctx, tid, write) = _buffered(ctx, (tid, write[0]), write)
+
+
+def _buffered(ctx: _Context, key: (int; int?), write: (int; T.Any; T.Any)) -> _Context =
+    ctx._replace(buffers={**ctx.buffers, key: (*ctx.buffers.get(key, ()), write)})
+
+
+def _commits(key: (int; int?), writes: T.Tuple[(int; T.Any; T.Any), ...]) -> _Op =
+    """Making the first of some writes visible."""
+    r, ref, x = writes[0]
+
+    def commit(ctx: _Context, _tid: int) -> _Stepped:
+        _iorefs._set(ref, x)
+        rest = {k: ws for k, ws in ctx.buffers.items() if k != key}
+        return _Stepped(
+            CommitIORef(key[0], r),
+            ctx._replace(buffers={**rest, key: writes[1:]} if writes[1:] else rest),
+        )
+
+    _Op(WillCommitIORef(key[0], r), commit)
+
+
+# Transactions, which are run for real too:
+
+
+def _transaction(stm: T.Any) -> (Expected; T.Tuple[T.Any, ...]):
+    """The result and the writes of a transaction, or what it raised, and the TVars that it read."""
+    with _stm._lock:
+        result = _calling(_stm._run_transaction, stm, Unmasked())
+        return (result, tuple(_stm._reads[0]))
+
+
+def _transacts(_: _Names, stm: T.Any) -> _Op =
+    _synchronised(WillSTM(), (ctx, tid) => _transacted(ctx, tid, *_transaction(stm)))
+
+
+def _transacted(
+    ctx: _Context,
+    tid: int,
+    outcome: Expected,
+    reads: T.Tuple[T.Any, ...],
+) -> _Stepped:
+    read = frozenset(ctx.names.of("TVar", tvar) for tvar in reads)
+    if outcome.error `isinstance` _stm._Retry:
+        return _Stepped(BlockedSTM(read), ctx.blocking(tid, _OnTVars(read)))
+    elif not outcome:
+        return _Stepped(STM(read, frozenset(), ()), ctx.giving(tid, outcome))
+    x, log = T.cast(T.Any, outcome.result)
+    consume(_stm._write(tvar, value) for tvar, value in log.items())
+    written = frozenset(ctx.names.of("TVar", tvar) for tvar in log)
+    return _done(ctx, tid, x, STM$(read, written), _OnTVars(written))
+
+
+def _makes_tvar(_: _Names, x: T.Any) -> _Op =
+    _Op(WillNewTVar(), (ctx, tid) => _stm.TVar(x) |> (
+        tvar => _Stepped(NewTVar(ctx.names.of("TVar", tvar)), ctx.returning(tid, tvar))
+    ))
+
+
+def _reads_now(names: _Names, tvar: T.Any) -> _Op =
+    read = frozenset([names.of("TVar", tvar)])
+    _synchronised(WillSTM(), (ctx, tid) => _Stepped(
+        STM(read, frozenset(), ()), ctx.returning(tid, tvar._value)
+    ))
+
+
+# Threads:
+
+
+def _thread_id(tid: int) -> T.Any = _threads.ThreadId(T.cast(T.Any, ModelThread(tid)))
+
+
+def _forks(_: _Names, io: T.Any) -> _Op =
+    def fork(ctx: _Context, tid: int) -> _Stepped:
+        new = ctx.forked + 1
+        thread = _Thread(*_settle(ctx.names, io, ()), ctx.threads[tid].masking)
+        return _Stepped(
+            Fork(new),
+            ctx._replace(forked=new).with_thread(new, thread).returning(
+                tid, _thread_id(new)
+            ),
+        )
+
+    _Op(WillFork(), fork)
+
+
+def _knows_itself(_: _Names) -> _Op =
+    _Op(WillMyThreadId(), (ctx, tid) => _Stepped(
+        MyThreadId(), ctx.returning(tid, _thread_id(tid))
+    ))
+
+
+def _yields(_: _Names) -> _Op =
+    _Op(WillYield(), (ctx, tid) => _Stepped(Yield(), ctx.returning(tid, ())))
+
+
+def _delays(_: _Names, n: int) -> _Op =
+    _Op(
+        WillThreadDelay(n),
+        (ctx, tid) => _Stepped(ThreadDelay(n), ctx.returning(tid, ())),
+    )
+
+
+case def _waits:
+    """Waiting for a thread to end."""
+    type(names: _Names, waited: T.Any) -> _Op
+    case(_, waited if waited.thread `isinstance` ModelThread) =
+        t = waited.thread.ident
+        _synchronised(WillWaitThread(t), (ctx, tid) => (
+            _Stepped(BlockedWaitThread(t), ctx.blocking(tid, _OnEnd(t)))
+            if t in ctx.threads
+            else _Stepped(WaitThread(t), ctx.returning(tid, ()))
+        ))
+    case(_, waited) = _calls(_threads._wait_for_thread$(waited))
+
+
+case def _throws_to:
+    """Throwing an exception to a thread, which has to wait while that masks it."""
+    type(names: _Names, target: T.Any, exc: BaseException) -> _Op
+    case(names, target, exc if target `isinstance` _threads.ThreadId) =
+        _throws_to(names, target.thread, exc)
+    case(_, ModelThread(t), exc) = _synchronised(
+        WillThrowTo(t), (ctx, tid) => _thrown_to(ctx, tid, t, exc)
+    )
+    case(_, target, exc) = _calls(_exceptions._throw_to_thread$(target, exc))
+
+
+def _thrown_to(ctx: _Context, tid: int, t: int, exc: BaseException) -> _Stepped:
+    if t == tid:
+        return _arriving(ThrowTo$(t), ctx, tid, exc)
+    elif t not in ctx.threads or getattr(exc, "_withdrawn", False):
+        return _Stepped(ThrowTo(t, ctx.cstate.masking.get(t)), ctx.returning(tid, ()))
+    elif ctx.threads[t].interruptible:
+        return _arriving(ThrowTo$(t), ctx.returning(tid, ()), t, exc)
+    else:
+        return _Stepped(BlockedThrowTo(t), ctx.blocking(tid, _OnMask(t)))
+
+
+# Exceptions and masking:
+
+
+def _catches(
+    io: T.Any,
+    recover: BaseException -> Maybe[T.Any],
+    result: T.Any -> T.Any = ident,
+) -> _Op =
+    _Op(WillCatching(), (ctx, tid) => ctx.threads[tid] |> (thread => _Stepped(
+        Catching(),
+        ctx.running(
+            tid, io, (_Handler(recover, result, thread.masking), thread.frames)
+        ),
+    )))
+
+
+def _catches_type(_: _Names, io: T.Any, handler: T.Any -> T.Any) -> _Op =
+    _catches(io, e => (
+        Just(handler(e))
+        if e `isinstance` _exceptions._handled_type(handler)
+        else nothing
+    ))
+
+
+def _catches_just(
+    _: _Names,
+    pred: T.Any -> Maybe[T.Any],
+    io: T.Any,
+    handler: T.Any -> T.Any,
+) -> _Op =
+    _catches(io, e => fmap(handler, pred(e)))
+
+
+def _tries(_: _Names, io: T.Any, exc_type: T.Any) -> _Op =
+    _catches(
+        io,
+        e => Just(IO.__pure__(Left(e))) if e `isinstance` exc_type else nothing,
+        Right,
+    )
+
+
+def _cleans_up(_: _Names, io: T.Any, handler: T.Any) -> _Op =
+    _catches(io, e => Just(asIO(handler) `bind` (_ => _exceptions.throwIO(e))))
+
+
+def _sets_mask(
+    restoring: bool,
+    masking: MaskingState -> MaskingState,
+    action: MaskingState -> T.Any,
+) -> _Op =
+    """Runs an action (that depends on the old masking state) with a new one, then goes back."""
+
+    def set_mask(ctx: _Context, tid: int) -> _Stepped:
+        thread = ctx.threads[tid]
+        new = masking(thread.masking)
+        return _Stepped(
+            SetMasking(restoring, new),
+            ctx.running(
+                tid,
+                # (in a bind, since what gives the action could raise something)
+                IO.__pure__(thread.masking) `bind` action,
+                (_Restore(restoring, thread.masking), thread.frames),
+                new,
+            ),
+        )
+
+    _Op(WillSetMasking(restoring, masking(Unmasked())), set_mask)
+
+
+def _masks(_: _Names, state: MaskingState, body: (T.Any -> IO) -> IO) -> _Op =
+    _sets_mask(
+        False,
+        _stronger$(?, state),
+        old => body(io => IO(_exceptions._running_with_mask$(old, io))),
+    )
+
+
+def _is_masked(_: _Names) -> _Op =
+    _Op(WillGetMaskingState(), (ctx, tid) => ctx.threads[tid].masking |> (
+        masking => _Stepped(GetMaskingState(masking), ctx.returning(tid, masking))
+    ))
+
+
+case def _interrupting:
+    """The masking state inside of interruptible."""
+    type(old: MaskingState) -> MaskingState
+    case(MaskedInterruptible()) = Unmasked()
+    case(old) = old
+
+
+# Invariants:
+
+
+def _register(_invariant: IO[T.Any]) -> Unit = ()
+
+
+def _registers(_: _Names, invariant: IO[T.Any]) -> _Op =
+    _Op(WillRegisterInvariant(), (ctx, tid) => _Stepped(
+        RegisterInvariant(),
+        ctx._replace(invariants=(*ctx.invariants, invariant)).returning(tid, ()),
+    ))
+
+
+#: the primitives that aren't a single step: what they're made from, by the ids of their functions
+_DERIVED: T.Dict[int, (...) -> T.Any] = {
+    id(_iorefs._modify): (ref, func) => IO(_iorefs._get$(ref)) `bind` (
+        x => IO(_iorefs._set$(ref, func(x)))
+    ),
+    id(_iorefs._set_atomically): (ref, x) => IO(
+        _iorefs._atomic_modify$(ref, _ => (x, ()))
+    ),
+    id(_exceptions._allow_interrupt): () => IO(
+        _exceptions._interruptible$(IO.__pure__(()))
+    ),
+}
+
+#: the step for each of the primitives that threads interact by, by the ids of their functions
+_MODELS: T.Dict[int, (...) -> _Op] = {
+    id(MVar): _makes_mvar,
+    id(_new_full): _makes_mvar,
+    id(_take): _takes,
+    id(_put): _puts,
+    id(_read): _reads,
+    id(_try_take): _tries_take,
+    id(_try_put): _tries_put,
+    id(_try_read): _tries_read,
+    id(_is_empty): _tries_read$(func=(.==nothing)),
+    id(_iorefs.IORef): _makes_ioref,
+    id(_iorefs._get): _gets,
+    id(_iorefs._set): _sets,
+    id(_iorefs._atomic_modify): _modifies,
+    id(_stm.TVar): _makes_tvar,
+    id(_stm._read_now): _reads_now,
+    id(_stm._atomically): _transacts,
+    id(_threads._fork): _forks,
+    id(_threads._my_thread_id): _knows_itself,
+    id(_threads._yield): _yields,
+    id(_threads._delay): _delays,
+    id(_threads._wait_for_thread): _waits,
+    id(_exceptions.throw): (_, exc) => _throwing(exc),
+    id(_exceptions._throw_to_thread): _throws_to,
+    id(_exceptions._catching): _catches_type,
+    id(_exceptions._catch_just): _catches_just,
+    id(_exceptions._trying): _tries,
+    id(_exceptions._on_exception): _cleans_up,
+    id(_exceptions._masking): _masks,
+    id(_exceptions._running_with_mask): (_, state, io) => _sets_mask(
+        True, const(state), const(io)
+    ),
+    id(_exceptions._interruptible): (_, io) => _sets_mask(
+        True, _interrupting, const(io)
+    ),
+    id(_masking_state): _is_masked,
+    id(_register): _registers,
+}
+
+
+# Executions:
+
+
+data Execution[A, S](
+    result: Either[Condition, A],
+    state: S,
+    trace: Trace,
+    context: _Context,
+):
+    """How an execution went: its result, the scheduler's state at the end, and each step."""
+
+
+def _ready(ctx: _Context) -> T.Dict[int, _Op] =
+    """What each thread that isn't blocked will do, and the writes that could be committed, in order."""
+    ops = {
+        **{
+            commitThreadId(*key): _commits(key, writes)
+            for key, writes in ctx.buffers.items()
+        },
+        **{t: thread.op for t, thread in ctx.threads.items() if thread.blocked is None},
+    }
+    {t: ops[t] for t in sorted(ops)}
+
+
+def _after_step(tid: int, stepped: _Stepped) -> _Context:
+    """The context after a step, by when a thread might be one that can be interrupted."""
+    ctx = stepped.context
+    new_ctx = ctx._replace(cstate=ctx.cstate.after(ctx.memtype, tid, stepped.action))
+    if tid in ctx.threads and not ctx.threads[tid].interruptible:
+        return new_ctx
+    return new_ctx.woken(_OnMask(tid))[0]
+
+
+def _broken(ctx: _Context) -> Condition?:
+    """The first invariant that doesn't hold, if there is one."""
+    failed = next((r for r in map(_calling$(unIO), ctx.invariants) if not r), None)
+    return None if failed is None else InvariantFailure(failed.error)
+
+
+def _go(
+    sched: Scheduler[T.Any],
+    checking: bool,
+    ctx: _Context,
+    state: T.Any,
+    prior: Prior,
+    steps: T.Tuple[T.Any, ...],
+) -> Execution[T.Any, T.Any]:
+    """
+    Runs the threads of a context until the main one ends. The steps so far are
+    a linked list, (last, (the one before, …)).
+    """
+    ended = (result, last, new_state=state) => Execution(
+        result, new_state, tuple(unfold(xs => xs or None, last))[::-1], ctx
+    )
+    match ctx.result:
+        case Just(x):
+            return ended(Right(x), steps)
+        case Nothing():
+            pass
+    if all(thread.blocked is not None for thread in ctx.threads.values()):
+        return ended(Left(Deadlock()), steps)
+    ops = _ready(ctx)
+    runnable = tuple((t, op.lookahead) for t, op in ops.items())
+    chosen, new_state = sched.scheduleThread(prior, runnable, ctx.cstate, state)
+    if chosen is None:
+        return ended(Left(Abort()), steps, new_state)
+    if chosen not in ops:
+        raise SchedulerError(
+            f"thread {chosen} can't go on where it did before, so the program isn't deterministic"
+        )
+    stepped = ops[chosen].step(ctx, chosen)
+    step = (
+        decisionOf(None if prior is None else prior[0], ops, chosen),
+        tuple((t, lookahead) for t, lookahead in runnable if t != chosen),
+        stepped.action,
+    )
+    new_ctx = _after_step(chosen, stepped)
+    failure = stepped.failure ?? (_broken(new_ctx) if checking else None)
+    if failure is not None:
+        return ended(Left(failure), (step, steps), new_state)
+    return _go(
+        sched, checking, new_ctx, new_state, (chosen, stepped.action), (step, steps)
+    )
+
+
+def _starting(ctx: _Context, io: T.Any) -> _Context =
+    """With a main thread that's about to run io."""
+    ctx._replace(
+        result=nothing,
+        threads={
+            **ctx.threads,
+            initialThread: _Thread(*_settle(ctx.names, io, ()), Unmasked()),
+        },
+    )
+
+
+def _alone(ctx: _Context, io: T.Any) -> Execution[T.Any, T.Any] =
+    """Runs io without interrupting any thread that can go on, as the setup of a program is."""
+    _go(
+        roundRobinSchedNP(),
+        False,
+        _starting(ctx._replace(memtype=SequentialConsistency()), io),
+        (),
+        None,
+        (),
+    )
+
+
+__all__ = ["Execution"]

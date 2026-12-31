@@ -12,6 +12,7 @@ from prelude.Control.Monad.STM import (
     STM,
     TVar,
     newTVar,
+    newTVarIO,
     readTVar,
     writeTVar,
     retry,
@@ -42,11 +43,11 @@ def newTMVarIO[A](value: A) -> IO[TMVar[A]] =
     """
     newTMVarIO :: a -> IO (TMVar a)
     """
-    IO(() => TMVar(TVar(Just(value))))
+    fmap(TMVar, newTVarIO(Just(value)))
 
 
 #: newEmptyTMVarIO :: IO (TMVar a)
-newEmptyTMVarIO: IO[TMVar[T.Any]] = IO(() => TMVar(TVar(nothing)))
+newEmptyTMVarIO: IO[TMVar[T.Any]] = fmap(TMVar, newTVarIO(nothing))
 
 
 def tryTakeTMVar[A](m: TMVar[A]) -> STM[Maybe[A]] =

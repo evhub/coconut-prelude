@@ -1,0 +1,576 @@
+"""
+Text.Feed.Query (the feed package): what any kind of feed, or an item of one, says.
+
+    [title for item in feedItems(feed) for title in getItemTitle(item).__toList__()]
+
+Each function finds what it's named after wherever the kind of feed keeps it, and is
+Nothing if it isn't there.
+"""
+
+from prelude.base.classes import asTypeOf
+from prelude.base.feeds import allText, findChild, findElement, findElements, readInt
+from prelude.base.types import either, Just, Maybe, maybe, nothing
+from prelude.Data.Maybe import catMaybes, fromMaybe, listToMaybe
+from prelude.Data.Time import (
+    defaultTimeLocale,
+    parseTimeM,
+    rfc822DateFormat,
+    UTCTime,
+)
+from prelude.Data.XML.Types import attributeText, Element
+import prelude.Text.Atom.Feed as _Atom
+from prelude.Text.Atom.Feed import (
+    EntryContent,
+    ExternalContent,
+    HTMLContent,
+    HTMLString,
+    MixedContent,
+    PlainContent,
+    TextContent,
+    TextString,
+    XHTMLContent,
+    XHTMLString,
+)
+from prelude.Text.Atom.Feed.Export import atomName
+from prelude.Text.DublinCore.Types import (
+    DC_Creator,
+    DC_Date,
+    DC_Identifier,
+    DC_Language,
+    DC_Relation,
+    DC_Rights,
+    DC_Source,
+    DC_Subject,
+    DCInfo,
+    DCItem,
+)
+from prelude.Text.Feed.Types import (
+    AtomFeed,
+    AtomItem,
+    Feed,
+    Item,
+    RSS1Feed,
+    RSS1Item,
+    RSSFeed,
+    RSSItem,
+    XMLFeed,
+    XMLItem,
+)
+from prelude.Text.RSS1.Utils import conName
+
+type FeedGetter[A] = Feed -> Maybe[A]
+type ItemGetter[A] = Item -> Maybe[A]
+
+
+# Looking into each kind of thing:
+
+
+def _dublin_core(info: DCInfo, items: DCItem[]) -> Maybe[str] = listToMaybe(
+    [item.dcText for item in items if item.dcElt == info]
+)
+
+
+def _rel(link: _Atom.Link) -> str =
+    """A link's relation, which is that it's an alternate if it doesn't say."""
+    maybe("alternate", either$(ident, ident), link.linkRel)
+
+
+def _links(rel: str, links: _Atom.Link[]) -> Maybe[_Atom.Link] = listToMaybe(
+    [link for link in links if _rel(link) == rel]
+)
+
+
+def _html_link(links: _Atom.Link[]) -> Maybe[str] = listToMaybe([
+    link.linkHref for link in links
+    if _rel(link) == "alternate" and maybe(True, .endswith("html"), link.linkType)
+])
+
+
+def _child_text(name: str, element: Element) -> Maybe[str] = (
+    findChild(atomName(name), element).__fmap__(allText)
+)
+
+
+def _found_text(name: str, element: Element) -> Maybe[str] = (
+    findElement(name, element).__fmap__(allText)
+)
+
+
+def _anywhere(name: str, atom_name: str, element: Element) -> Maybe[str] =
+    """The text of an element that's named as RSS does, or else as Atom does."""
+    _found_text(name, element).__alt__(
+        findElement(atomName(atom_name), element).__fmap__(allText)
+    )
+
+
+def _in_channel[A](
+    rss: Element -> Maybe[A],
+    atom: Element -> Maybe[A],
+    element: Element,
+) -> Maybe[A] =
+    """What's in a feed's channel, or, if it has none, in the feed as if it's Atom's."""
+    maybe(atom(element), rss, findElement("channel", element))
+
+
+def _channel_text(
+    name: str,
+    atom_name: str,
+    element: Element,
+) -> Maybe[str] = _in_channel(
+    _found_text$(name), _child_text$(atom_name), element
+)
+
+
+case def contentToStr:
+    """
+    contentToStr :: TextContent -> Text
+    -- the text in it; HTML is as it's written
+    """
+    type(content: TextContent) -> str
+    case(TextString(text)) = text
+    case(HTMLString(html)) = html
+    case(XHTMLString(element)) = allText(element)
+
+
+case def _entry_text:
+    type(content: EntryContent) -> str
+    case(PlainContent(text)) = text
+    case(HTMLContent(html)) = html
+    case(XHTMLContent(element)) = allText(element)
+    case(MixedContent(_, nodes)) = allText(Element(atomName("content"), (), nodes))
+    case(ExternalContent(_, uri)) = uri
+
+
+# Feeds:
+
+
+case def feedItems:
+    """
+    feedItems :: Feed -> [Item]
+    """
+    type(feed: Feed) -> Item[]
+    case(AtomFeed(f)) = [*map(AtomItem, f.feedEntries)]
+    case(RSSFeed(f)) = [*map(RSSItem, f.rssChannel.rssItems)]
+    case(RSS1Feed(f)) = [*map(RSS1Item, f.feedItems)]
+    case(XMLFeed(element)) = [*map(
+        XMLItem,
+        findElements("item", element) or findElements(atomName("entry"), element),
+    )]
+
+
+#: getFeedItems :: Feed -> [Item]
+getFeedItems: Feed -> Item[] = feedItems
+
+
+case def getFeedAuthor:
+    """
+    getFeedAuthor :: FeedGetter Text
+    """
+    type(feed: Feed) -> Maybe[str]
+    case(AtomFeed(f)) = listToMaybe([*map(.personName, f.feedAuthors)])
+    case(RSSFeed(f)) = f.rssChannel.rssEditor
+    case(RSS1Feed(f)) = _dublin_core(DC_Creator(), f.feedChannel.channelDC)
+    case(XMLFeed(element)) = _in_channel(
+        channel => _found_text("managingEditor", channel).__alt__(
+            _found_text("editor", channel)
+        ),
+        _atom_author,
+        element,
+    )
+
+
+def _atom_author(element: Element) -> Maybe[str] = (
+    findChild(atomName("author"), element).__bind__(_child_text$("name"))
+)
+
+
+case def getFeedTitle:
+    """
+    getFeedTitle :: Feed -> Text
+    -- "" if there's none
+    """
+    type(feed: Feed) -> str
+    case(AtomFeed(f)) = contentToStr(f.feedTitle)
+    case(RSSFeed(f)) = f.rssChannel.rssTitle
+    case(RSS1Feed(f)) = f.feedChannel.channelTitle
+    case(XMLFeed(element)) = fromMaybe("", _channel_text("title", "title", element))
+
+
+case def getFeedHome:
+    """
+    getFeedHome :: FeedGetter URLString
+    -- where the feed itself is, as far as it says
+    """
+    type(feed: Feed) -> Maybe[str]
+    case(AtomFeed(f)) = _links("self", f.feedLinks).__fmap__(.linkHref)
+    case(RSSFeed(f)) = Just(f.rssChannel.rssLink)
+    case(RSS1Feed(f)) = Just(f.feedChannel.channelURI)
+    case(XMLFeed(element)) = _in_channel(
+        _found_text$("link"),
+        feed => findChild(atomName("link"), feed).__bind__(attributeText$("href")),
+        element,
+    )
+
+
+case def getFeedHTML:
+    """
+    getFeedHTML :: FeedGetter URLString
+    -- the page that the feed is about
+    """
+    type(feed: Feed) -> Maybe[str]
+    case(AtomFeed(f)) = _html_link(f.feedLinks)
+    case(RSSFeed(f)) = Just(f.rssChannel.rssLink)
+    case(RSS1Feed(f)) = Just(f.feedChannel.channelLink)
+    case(XMLFeed(element)) = findElement("channel", element).__bind__(
+        _found_text$("link")
+    )
+
+
+case def getFeedDescription:
+    """
+    getFeedDescription :: FeedGetter Text
+    """
+    type(feed: Feed) -> Maybe[str]
+    case(AtomFeed(f)) = f.feedSubtitle.__fmap__(contentToStr)
+    case(RSSFeed(f)) = Just(f.rssChannel.rssDescription)
+    case(RSS1Feed(f)) = Just(f.feedChannel.channelDesc)
+    case(XMLFeed(element)) = _channel_text("description", "subtitle", element)
+
+
+case def getFeedPubDate:
+    """
+    getFeedPubDate :: FeedGetter DateString
+    """
+    type(feed: Feed) -> Maybe[str]
+    case(AtomFeed(f)) = Just(f.feedUpdated)
+    case(RSSFeed(f)) = f.rssChannel.rssPubDate
+    case(RSS1Feed(f)) = _dublin_core(DC_Date(), f.feedChannel.channelDC)
+    case(XMLFeed(element)) = _channel_text("pubDate", "published", element)
+
+
+case def getFeedLastUpdate:
+    """
+    getFeedLastUpdate :: FeedGetter Text
+    """
+    type(feed: Feed) -> Maybe[str]
+    case(AtomFeed(f)) = Just(f.feedUpdated)
+    case(RSSFeed(f)) = f.rssChannel.rssLastUpdate.__alt__(f.rssChannel.rssPubDate)
+    case(RSS1Feed(f)) = _dublin_core(DC_Date(), f.feedChannel.channelDC)
+    case(XMLFeed(element)) = _channel_text("lastBuildDate", "updated", element).__alt__(
+        _channel_text("pubDate", "updated", element)
+    )
+
+
+#: getFeedDate :: FeedGetter DateString
+getFeedDate: Feed -> Maybe[str] = getFeedPubDate
+
+
+case def getFeedLogoLink:
+    """
+    getFeedLogoLink :: FeedGetter URLString
+    """
+    type(feed: Feed) -> Maybe[str]
+    case(AtomFeed(f)) = f.feedLogo
+    case(RSSFeed(f)) = f.rssChannel.rssImage.__fmap__(.rssImageURL)
+    case(RSS1Feed(f)) = f.feedImage.__fmap__(.imageURL)
+    case(XMLFeed(element)) = _in_channel(
+        channel => findElement("image", channel).__bind__(_found_text$("url")),
+        _child_text$("logo"),
+        element,
+    )
+
+
+case def getFeedLanguage:
+    """
+    getFeedLanguage :: FeedGetter Text
+    """
+    type(feed: Feed) -> Maybe[str]
+    case(AtomFeed(f)) = _language(Element(atomName("feed"), f.feedAttrs))
+    case(RSSFeed(f)) = f.rssChannel.rssLanguage
+    case(RSS1Feed(f)) = _dublin_core(DC_Language(), f.feedChannel.channelDC)
+    case(XMLFeed(element)) = _in_channel(_found_text$("language"), _language, element)
+
+
+def _language(element: Element) -> Maybe[str] = listToMaybe([
+    fromMaybe("", attributeText(name, element))
+    for name, _ in element.elementAttributes if name.nameLocalName == "lang"
+])
+
+
+case def getFeedCategories:
+    """
+    getFeedCategories :: Feed -> [(Text, Maybe Text)]
+    -- each with what it's a category of, if it says
+    """
+    type(feed: Feed) -> (str; Maybe[str])[]
+    case(AtomFeed(f)) = [(c.catTerm, c.catScheme) for c in f.feedCategories]
+    case(RSSFeed(f)) = [
+        (c.rssCategoryValue, c.rssCategoryDomain) for c in f.rssChannel.rssCategories
+    ]
+    case(RSS1Feed(f)) = [
+        (item.dcText, nothing) for item in f.feedChannel.channelDC
+        if item.dcElt == DC_Subject()
+    ]
+    case(XMLFeed(element)) = [
+        (allText(category), attributeText("domain", category))
+        for channel in findElements("channel", element)
+        for category in findElements("category", channel)
+    ]
+
+
+case def getFeedGenerator:
+    """
+    getFeedGenerator :: FeedGetter Text
+    """
+    type(feed: Feed) -> Maybe[str]
+    case(AtomFeed(f)) = f.feedGenerator.__bind__(.genURI)
+    case(RSSFeed(f)) = f.rssChannel.rssGenerator
+    case(RSS1Feed(f)) = _dublin_core(DC_Source(), f.feedChannel.channelDC)
+    case(XMLFeed(element)) = _in_channel(
+        _found_text$("generator"),
+        feed => findChild(atomName("generator"), feed).__bind__(attributeText$("uri")),
+        element,
+    )
+
+
+# Items:
+
+
+case def getItemTitle:
+    """
+    getItemTitle :: ItemGetter Text
+    """
+    type(item: Item) -> Maybe[str]
+    case(AtomItem(entry)) = Just(contentToStr(entry.entryTitle))
+    case(RSSItem(i)) = i.rssItemTitle
+    case(RSS1Item(i)) = Just(i.itemTitle)
+    case(XMLItem(element)) = _anywhere("title", "title", element)
+
+
+case def getItemLink:
+    """
+    getItemLink :: ItemGetter Text
+    """
+    type(item: Item) -> Maybe[str]
+    case(AtomItem(entry)) = _html_link(entry.entryLinks)
+    case(RSSItem(i)) = i.rssItemLink
+    case(RSS1Item(i)) = Just(i.itemLink)
+    case(XMLItem(element)) = _found_text("link", element).__alt__(
+        findChild(atomName("link"), element).__bind__(attributeText$("href"))
+    )
+
+
+_DATE_FORMATS = (
+    "%Y-%m-%dT%H:%M:%S%Q%Z",
+    "%Y-%m-%dT%H:%M%Z",
+    "%Y-%m-%d",
+    rfc822DateFormat,
+    "%_d %b %Y %H:%M:%S %Z",
+)
+
+
+def getItemPublishDate(item: Item) -> Maybe[Maybe[UTCTime]] =
+    """
+    getItemPublishDate :: ItemGetter (Maybe UTCTime)
+    -- Just(Nothing) if there's a date that isn't in a known format (Haskell's
+    --  can also give other types of times)
+    """
+    getItemPublishDateString(item).__fmap__(parseFeedDate)
+
+
+def parseFeedDate(date: str) -> Maybe[UTCTime] =
+    """
+    parseFeedDate :: DateString -> Maybe UTCTime
+    -- a date that's written as any kind of feed does (this isn't in
+    --  Haskell's module)
+    """
+    listToMaybe(catMaybes([
+        asTypeOf(parseTimeM(UTCTime, True, defaultTimeLocale, fmt, date), nothing)
+        for fmt in _DATE_FORMATS
+    ]))
+
+
+case def getItemPublishDateString:
+    """
+    getItemPublishDateString :: ItemGetter DateString
+    """
+    type(item: Item) -> Maybe[str]
+    case(AtomItem(entry)) = Just(entry.entryUpdated)
+    case(RSSItem(i)) = i.rssItemPubDate
+    case(RSS1Item(i)) = _dublin_core(DC_Date(), i.itemDC)
+    case(XMLItem(element)) = _anywhere("pubDate", "published", element)
+
+
+#: getItemDate :: ItemGetter DateString
+getItemDate: Item -> Maybe[str] = getItemPublishDateString
+
+
+case def getItemAuthor:
+    """
+    getItemAuthor :: ItemGetter Text
+    """
+    type(item: Item) -> Maybe[str]
+    case(AtomItem(entry)) = listToMaybe([*map(.personName, entry.entryAuthors)])
+    case(RSSItem(i)) = i.rssItemAuthor
+    case(RSS1Item(i)) = _dublin_core(DC_Creator(), i.itemDC)
+    case(XMLItem(element)) = _found_text("author", element).__alt__(
+        _atom_author(element)
+    )
+
+
+case def getItemCommentLink:
+    """
+    getItemCommentLink :: ItemGetter URLString
+    """
+    type(item: Item) -> Maybe[str]
+    case(AtomItem(entry)) = _links("replies", entry.entryLinks).__fmap__(.linkHref)
+    case(RSSItem(i)) = i.rssItemComments
+    case(RSS1Item(i)) = _dublin_core(DC_Relation(), i.itemDC)
+    case(XMLItem(element)) = _found_text("comments", element)
+
+
+case def getItemEnclosure:
+    """
+    getItemEnclosure :: ItemGetter (URI, Maybe Text, Maybe Integer)
+    -- an attached file's address, type, and length
+    """
+    type(item: Item) -> Maybe[(str; Maybe[str]; Maybe[int])]
+    case(AtomItem(entry)) = _links("enclosure", entry.entryLinks).__fmap__(
+        link => (link.linkHref, link.linkType, link.linkLength.__bind__(readInt))
+    )
+    case(RSSItem(i)) = i.rssItemEnclosure.__fmap__(
+        e => (e.rssEnclosureURL, Just(e.rssEnclosureType), e.rssEnclosureLength)
+    )
+    case(RSS1Item(i)) = listToMaybe([
+        (fromMaybe("", content.contentURI), content.contentFormat, nothing)
+        for content in i.itemContent
+    ])
+    case(XMLItem(element)) = findElement("enclosure", element).__fmap__(e => (
+        fromMaybe("", attributeText("url", e)),
+        attributeText("type", e),
+        attributeText("length", e).__bind__(readInt),
+    ))
+
+
+case def getItemFeedLink:
+    """
+    getItemFeedLink :: ItemGetter URLString
+    -- the feed that it's from
+    """
+    type(item: Item) -> Maybe[str]
+    case(AtomItem(entry)) = entry.entrySource.__bind__(.sourceId)
+    case(RSSItem(i)) = i.rssItemSource.__fmap__(.rssSourceURL)
+    case(RSS1Item(_)) = nothing
+    case(XMLItem(element)) = findElement("source", element).__bind__(
+        attributeText$("url")
+    )
+
+
+case def getItemId:
+    """
+    getItemId :: ItemGetter (Bool, Text)
+    -- and whether it's a URL
+    """
+    type(item: Item) -> Maybe[(bool; str)]
+    case(AtomItem(entry)) = Just((True, entry.entryId))
+    case(RSSItem(i)) = i.rssItemGuid.__fmap__(
+        guid => (fromMaybe(True, guid.rssGuidPermanentURL), guid.rssGuidValue)
+    )
+    case(RSS1Item(i)) = _dublin_core(DC_Identifier(), i.itemDC).__fmap__(
+        uri => (True, uri)
+    )
+    case(XMLItem(element)) = _anywhere("guid", "id", element).__fmap__(
+        uri => (True, uri)
+    )
+
+
+case def getItemCategories:
+    """
+    getItemCategories :: Item -> [Text]
+    """
+    type(item: Item) -> str[]
+    case(AtomItem(entry)) = [*map(.catTerm, entry.entryCategories)]
+    case(RSSItem(i)) = [*map(.rssCategoryValue, i.rssItemCategories)]
+    case(RSS1Item(i)) = [
+        word for found in i.itemDC if found.dcElt == DC_Subject()
+        for word in found.dcText.split()
+    ]
+    case(XMLItem(element)) = [*map(allText, findElements("category", element))]
+
+
+case def getItemRights:
+    """
+    getItemRights :: ItemGetter Text
+    """
+    type(item: Item) -> Maybe[str]
+    case(AtomItem(entry)) = entry.entryRights.__fmap__(contentToStr)
+    case(RSSItem(_)) = nothing
+    case(RSS1Item(i)) = _dublin_core(DC_Rights(), i.itemDC)
+    case(XMLItem(element)) = _child_text("rights", element)
+
+
+case def getItemContent:
+    """
+    getItemContent :: ItemGetter Text
+    -- all of the item, where there's more than its description
+    """
+    type(item: Item) -> Maybe[str]
+    case(AtomItem(entry)) = entry.entryContent.__fmap__(_entry_text)
+    case(RSSItem(i)) = i.rssItemContent
+    case(RSS1Item(i)) = listToMaybe([
+        allText(element) for element in i.itemOther
+        if element.elementName == conName("encoded")
+    ])
+    case(XMLItem(element)) = _anywhere("content", "content", element)
+
+
+case def getItemDescription:
+    """
+    getItemDescription :: ItemGetter Text
+    """
+    type(item: Item) -> Maybe[str]
+    case(AtomItem(entry)) = entry.entrySummary.__fmap__(contentToStr)
+    case(RSSItem(i)) = i.rssItemDescription
+    case(RSS1Item(i)) = i.itemDesc
+    case(XMLItem(element)) = _anywhere("description", "summary", element)
+
+
+#: getItemSummary :: ItemGetter Text
+getItemSummary: Item -> Maybe[str] = getItemDescription
+
+
+__all__ = [
+    "feedItems",
+    "FeedGetter",
+    "getFeedItems",
+    "getFeedAuthor",
+    "getFeedTitle",
+    "getFeedHome",
+    "getFeedHTML",
+    "getFeedDescription",
+    "getFeedPubDate",
+    "getFeedLastUpdate",
+    "getFeedDate",
+    "getFeedLogoLink",
+    "getFeedLanguage",
+    "getFeedCategories",
+    "getFeedGenerator",
+    "ItemGetter",
+    "getItemTitle",
+    "getItemLink",
+    "getItemPublishDate",
+    "getItemPublishDateString",
+    "getItemDate",
+    "getItemAuthor",
+    "getItemCommentLink",
+    "getItemEnclosure",
+    "getItemFeedLink",
+    "getItemId",
+    "getItemCategories",
+    "getItemRights",
+    "getItemContent",
+    "getItemSummary",
+    "getItemDescription",
+    "contentToStr",
+    "parseFeedDate",
+]

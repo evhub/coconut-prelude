@@ -1,0 +1,448 @@
+"""
+Test.DejaFu.Internal: which actions depend on each other, so that the order in
+which two threads do them can matter.
+"""
+
+import typing as T
+
+from prelude.base.masking import MaskingState, MaskedInterruptible, MaskedUninterruptible
+from prelude.Test.DejaFu.Types import *  # NOQA (all of the actions)
+
+
+# Looking at actions:
+
+
+case def rewind:
+    """
+    rewind :: ThreadAction -> Lookahead
+    -- what was known of an action before it was done
+    """
+    type(action: ThreadAction) -> Lookahead
+    case(Fork(_)) = WillFork()
+    case(MyThreadId()) = WillMyThreadId()
+    case(WaitThread(t) | BlockedWaitThread(t)) = WillWaitThread(t)
+    case(Yield()) = WillYield()
+    case(ThreadDelay(n)) = WillThreadDelay(n)
+    case(NewMVar(_, _)) = WillNewMVar()
+    case(PutMVar(m, _) | BlockedPutMVar(m)) = WillPutMVar(m)
+    case(TryPutMVar(m, _, _)) = WillTryPutMVar(m)
+    case(ReadMVar(m) | BlockedReadMVar(m)) = WillReadMVar(m)
+    case(TryReadMVar(m, _)) = WillTryReadMVar(m)
+    case(TakeMVar(m, _) | BlockedTakeMVar(m)) = WillTakeMVar(m)
+    case(TryTakeMVar(m, _, _)) = WillTryTakeMVar(m)
+    case(NewIORef(_)) = WillNewIORef()
+    case(ReadIORef(r)) = WillReadIORef(r)
+    case(ModIORef(r)) = WillModIORef(r)
+    case(WriteIORef(r)) = WillWriteIORef(r)
+    case(CommitIORef(t, r)) = WillCommitIORef(t, r)
+    case(NewTVar(_)) = WillNewTVar()
+    case(STM(_, _, _) | BlockedSTM(_)) = WillSTM()
+    case(Catching()) = WillCatching()
+    case(PopCatching()) = WillPopCatching()
+    case(Throw(_)) = WillThrow()
+    case(ThrowTo(t, _) | BlockedThrowTo(t)) = WillThrowTo(t)
+    case(SetMasking(b, m)) = WillSetMasking(b, m)
+    case(ResetMasking(b, m)) = WillResetMasking(b, m)
+    case(GetMaskingState(_)) = WillGetMaskingState()
+    case(LiftIO()) = WillLiftIO()
+    case(RegisterInvariant()) = WillRegisterInvariant()
+    case(Stop()) = WillStop()
+
+
+def isBlock(action: ThreadAction) -> bool =
+    """
+    isBlock :: ThreadAction -> Bool
+    """
+    action `isinstance` (
+        BlockedThrowTo,
+        BlockedTakeMVar,
+        BlockedReadMVar,
+        BlockedPutMVar,
+        BlockedSTM,
+        BlockedWaitThread,
+    )
+
+
+def didYield(action: ThreadAction) -> bool = action `isinstance` (Yield, ThreadDelay)
+
+
+def willYield(lookahead: Lookahead) -> bool =
+    lookahead `isinstance` (WillYield, WillThreadDelay)
+
+
+union ActionType:
+    """
+    data ActionType
+    -- how an action affects what other threads can see
+    """
+    data UnsynchronisedRead(ioref: int)
+    data UnsynchronisedWrite(ioref: int)
+    data UnsynchronisedOther()
+    data PartiallySynchronisedCommit(ioref: int)
+    data SynchronisedModify(ioref: int)
+    data SynchronisedRead(mvar: int)
+    data SynchronisedWrite(mvar: int)
+    data SynchronisedOther()
+
+    with:
+        @property
+        def isBarrier(self) -> bool =
+            """Whether it makes every write to an IORef visible to all of the threads."""
+            self `isinstance` (
+                SynchronisedModify,
+                SynchronisedRead,
+                SynchronisedWrite,
+                SynchronisedOther,
+            )
+
+        def synchronises(self, ref: int) -> bool =
+            """Whether it makes the writes to an IORef visible to all of the threads."""
+            self.isBarrier or self == PartiallySynchronisedCommit(ref)
+
+        @property
+        def iorefOf(self) -> int? =
+            """The IORef that it's about, if there is one."""
+            getattr(self, "ioref", None)
+
+
+case def simplifyLookahead:
+    """
+    simplifyLookahead :: Lookahead -> ActionType
+    """
+    type(lookahead: Lookahead) -> ActionType
+    case(WillPutMVar(m) | WillTryPutMVar(m)) = SynchronisedWrite(m)
+    case(
+        WillReadMVar(m) | WillTryReadMVar(m) | WillTakeMVar(m) | WillTryTakeMVar(m),
+    ) = SynchronisedRead(m)
+    case(WillReadIORef(r)) = UnsynchronisedRead(r)
+    case(WillModIORef(r)) = SynchronisedModify(r)
+    case(WillWriteIORef(r)) = UnsynchronisedWrite(r)
+    case(WillCommitIORef(_, r)) = PartiallySynchronisedCommit(r)
+    case(WillSTM() | WillThrowTo(_) | WillWaitThread(_)) = SynchronisedOther()
+    case(_) = UnsynchronisedOther()
+
+
+def simplifyAction(action: ThreadAction) -> ActionType =
+    """
+    simplifyAction :: ThreadAction -> ActionType
+    """
+    simplifyLookahead(rewind(action))
+
+
+# What the actions so far have done:
+
+
+data ConcurrencyState(
+    buffered: T.Mapping[int, int],
+    full: frozenset[int],
+    masking: T.Mapping[int, MaskingState],
+):
+    """
+    data ConcurrencyState
+    -- how many writes to each IORef haven't been committed, which MVars are
+    --  full, and the masking state of each thread that has set it
+    """
+
+    def isBuffered(self, ref: int) -> bool = ref in self.buffered
+
+    def isFull(self, mvar: int) -> bool = mvar in self.full
+
+    def after(
+        self,
+        memtype: MemType,
+        tid: int,
+        action: ThreadAction,
+    ) -> ConcurrencyState =
+        """updateCState: the state after a thread's action."""
+        ConcurrencyState(
+            _buffered_after(memtype, action, self.buffered),
+            _full_after(action, self.full),
+            _masking_after(tid, action, self.masking),
+        )
+
+    def canInterrupt(self, tid: int, action: ThreadAction) -> bool =
+        """Whether an exception thrown to a thread could arrive instead of its action."""
+        self.canInterruptL(tid, rewind(action)) and (
+            isBlock(action) or not self.masking.get(tid) `isinstance` MaskedInterruptible
+        )
+
+    def canInterruptL(self, tid: int, lookahead: Lookahead) -> bool =
+        """Whether an exception thrown to a thread could arrive instead of what it'll do."""
+        match self.masking.get(tid):
+            case MaskedInterruptible() = lookahead `isinstance` (
+                WillPutMVar,
+                WillReadMVar,
+                WillTakeMVar,
+                WillSTM,
+                WillThrowTo,
+                WillWaitThread,
+            )
+            case MaskedUninterruptible() = False
+            case _ = True
+
+
+initialCState = ConcurrencyState({}, frozenset(), {})
+
+
+case def _buffered_after:
+    type(
+        memtype: MemType,
+        action: ThreadAction,
+        buffered: T.Mapping[int, int],
+    ) -> T.Mapping[int, int]
+    case(SequentialConsistency(), _, _) = {}
+    case(_, CommitIORef(_, r), buffered) = {
+        **{ref: n for ref, n in buffered.items() if ref != r},
+        **({r: buffered[r] - 1} if buffered.get(r, 0) > 1 else {}),
+    }
+    case(_, WriteIORef(r), buffered) = {**buffered, r: buffered.get(r, 0) + 1}
+    case(_, action, buffered) = {} if simplifyAction(action).isBarrier else buffered
+
+
+case def _full_after:
+    type(action: ThreadAction, full: frozenset[int]) -> frozenset[int]
+    case(NewMVar(m, True) | PutMVar(m, _) | TryPutMVar(m, True, _), full) = full | {m}
+    case(TakeMVar(m, _) | TryTakeMVar(m, True, _), full) = full - {m}
+    case(_, full) = full
+
+
+type _Masks = T.Mapping[int, MaskingState]
+
+
+case def _with_masking:
+    """The states of the threads with one of them changed (None is for one that ended)."""
+    type(tid: int, state: MaskingState?, masks: _Masks) -> _Masks
+    case(tid, None, masks) = {t: m for t, m in masks.items() if t != tid}
+    case(tid, state, masks) = {**masks, tid: state}
+
+
+case def _masking_after:
+    type(tid: int, action: ThreadAction, masks: _Masks) -> _Masks
+    case(tid, Fork(new), masks) = _with_masking(new, masks.get(tid), masks)
+    case(
+        tid,
+        SetMasking(_, m) | ResetMasking(_, m),
+        masks,
+    ) = _with_masking(tid, m, masks)
+    case(tid, Throw(m), masks) = _with_masking(tid, m, masks)
+    case(_, ThrowTo(t, m), masks) = _with_masking(t, m, masks)
+    case(tid, Stop(), masks) = _with_masking(tid, None, masks)
+    case(_, _, masks) = masks
+
+
+# Dependency:
+
+
+case def dependentActions:
+    """
+    dependentActions :: ConcurrencyState -> ActionType -> ActionType -> Bool
+    """
+    type(cstate: ConcurrencyState, first: ActionType, second: ActionType) -> bool
+    case(_, UnsynchronisedRead(_), UnsynchronisedRead(_)) = False
+    case(
+        cstate,
+        UnsynchronisedWrite(r),
+        PartiallySynchronisedCommit(==r),
+        if cstate.isBuffered(r)
+    ) = False
+    case(
+        cstate,
+        PartiallySynchronisedCommit(r),
+        UnsynchronisedWrite(==r),
+        if cstate.isBuffered(r)
+    ) = False
+    case(
+        cstate,
+        UnsynchronisedRead(r),
+        second,
+        if second.isBarrier and cstate.isBuffered(r)
+    ) = True
+    case(
+        cstate,
+        first,
+        UnsynchronisedRead(r),
+        if first.isBarrier and cstate.isBuffered(r)
+    ) = True
+    case(_, PartiallySynchronisedCommit(r), second if second.synchronises(r)) = True
+    case(_, first, PartiallySynchronisedCommit(r) if first.synchronises(r)) = True
+    # two threads that are putting into (or taking from) the same MVar race for it
+    case(cstate, SynchronisedWrite(m), SynchronisedWrite(==m)) = not cstate.isFull(m)
+    case(cstate, SynchronisedRead(m), SynchronisedRead(==m)) = cstate.isFull(m)
+    case(_, SynchronisedWrite(m), SynchronisedRead(==m)) = True
+    case(_, SynchronisedRead(m), SynchronisedWrite(==m)) = True
+    case(_, first, second) = (
+        first.iorefOf is not None and first.iorefOf == second.iorefOf
+    )
+
+
+case def dependent_:
+    """
+    dependent' :: Bool -> ConcurrencyState -> ThreadId -> ThreadAction -> ThreadId -> Lookahead -> Bool
+    -- whether what a thread did could be affected by, or affect, what another
+    --  is about to do
+    """
+    type(
+        safe_io: bool,
+        cstate: ConcurrencyState,
+        tid1: int,
+        action1: ThreadAction,
+        tid2: int,
+        lookahead2: Lookahead,
+    ) -> bool
+    case(safe_io, _, _, LiftIO(), _, WillLiftIO()) = not safe_io
+    case(
+        _,
+        cstate,
+        t1,
+        ThrowTo(t, _) as a1,
+        t2,
+        WillThrowTo(u) as l2,
+        if t == t2 and u == t1
+    ) = (
+        cstate.canInterrupt(t1, a1) or cstate.canInterruptL(t2, l2)
+    )
+    case(_, cstate, _, ThrowTo(t, _), t2, l2 if t == t2) =
+        cstate.canInterruptL(t2, l2) and l2 != WillStop()
+    case(_, cstate, t1, a1, _, WillThrowTo(t) if t == t1) =
+        cstate.canInterrupt(t1, a1) and a1 != Stop()
+    case(_, _, _, STM(_, _, _) | BlockedSTM(_), _, WillSTM()) = True
+    case(_, cstate, _, a1, _, l2) =
+        dependentActions(cstate, simplifyAction(a1), simplifyLookahead(l2))
+
+
+case def _tvars:
+    """The TVars that an action read or wrote, and those that it wrote, if it was a transaction."""
+    type(action: ThreadAction) -> (frozenset[int]; frozenset[int])?
+    case(STM(read, written, _)) = (read | written, written)
+    case(BlockedSTM(read)) = (read, frozenset())
+    case(_) = None
+
+
+def dependent(
+    safe_io: bool,
+    cstate: ConcurrencyState,
+    tid1: int,
+    action1: ThreadAction,
+    tid2: int,
+    action2: ThreadAction,
+) -> bool:
+    """
+    dependent :: Bool -> ConcurrencyState -> ThreadId -> ThreadAction -> ThreadId -> ThreadAction -> Bool
+    -- whether the order in which two threads did two things could matter;
+    --  knowing what both of them did, this is more precise than dependent_
+    """
+    tvars1 = _tvars(action1)
+    tvars2 = _tvars(action2)
+    if tvars1 is not None and tvars2 is not None:
+        return bool(tvars1[1] & tvars2[0] or tvars2[1] & tvars1[0])
+    match (action1, action2):
+        case (ThrowTo(t, _), ThrowTo(u, _)) if t == tid2 and u == tid1:
+            return cstate.canInterrupt(tid1, action1) or cstate.canInterrupt(
+                tid2, action2
+            )
+        case (ThrowTo(t, _), _) if t == tid2:
+            return cstate.canInterrupt(tid2, action2) and action2 != Stop()
+        case (_, ThrowTo(t, _)) if t == tid1:
+            return cstate.canInterrupt(tid1, action1) and action1 != Stop()
+        case _:
+            return (
+                dependent_(safe_io, cstate, tid1, action1, tid2, rewind(action2))
+                and dependent_(safe_io, cstate, tid2, action2, tid1, rewind(action1))
+            )
+
+
+case def _concerns:
+    """Whether an action has to come before (or after) another thread's, whatever that does."""
+    type(action: ThreadAction, tid: int, other: ThreadAction) -> bool
+    case(Fork(t) | ThrowTo(t, _) | BlockedThrowTo(t), tid, _) = t == tid
+    case(WaitThread(t) | BlockedWaitThread(t), tid, _) = t == tid
+    case(WriteIORef(r), _, other) = simplifyAction(other).synchronises(r)
+    case(_, _, _) = False
+
+
+def independent(
+    safe_io: bool,
+    cstate: ConcurrencyState,
+    tid1: int,
+    action1: ThreadAction,
+    tid2: int,
+    action2: ThreadAction,
+) -> bool =
+    """
+    independent :: Bool -> ConcurrencyState -> ThreadId -> ThreadAction -> ThreadId -> ThreadAction -> Bool
+    -- whether two adjacent actions can be exchanged
+    """
+    not (
+        tid1 == tid2
+        or _concerns(action1, tid2, action2)
+        or _concerns(action2, tid1, action1)
+        or dependent(safe_io, cstate, tid1, action1, tid2, action2)
+    )
+
+
+# Schedules:
+
+
+case def tidOf:
+    """
+    tidOf :: ThreadId -> Decision -> ThreadId
+    -- the thread that was chosen, given the last one
+    """
+    type(tid: int, decision: Decision) -> int
+    case(_, Start(t) | SwitchTo(t)) = t
+    case(tid, Continue()) = tid
+
+
+case def decisionOf:
+    """
+    decisionOf :: Foldable f => Maybe ThreadId -> f ThreadId -> ThreadId -> Decision
+    -- the decision to run a thread, given the last one and all that could run
+    """
+    type(prior: int?, runnable: T.Container[int?], chosen: int) -> Decision
+    case(prior, _, ==prior) = Continue()
+    case(prior, runnable, chosen if prior in runnable) = SwitchTo(chosen)
+    case(_, _, chosen) = Start(chosen)
+
+
+def tidsOf(trace: Trace) -> T.Tuple[int, ...] =
+    """The thread of each step of an execution."""
+    tuple(
+        scan((tid, step) => tidOf(tid, step[0]), trace, initialThread)
+    )[1:]
+
+
+def commitThreadId(tid: int, ref: int?) -> int =
+    """
+    commitThreadId :: ThreadId -> Maybe IORefId -> ThreadId
+    -- the thread that commits a thread's writes, or those to one IORef
+    """
+    -(tid + 1 + (0 if ref is None else (ref + 1) * 10000))
+
+
+__all__ = [
+    "rewind",
+    "isBlock",
+    "didYield",
+    "willYield",
+    "ActionType",
+    "UnsynchronisedRead",
+    "UnsynchronisedWrite",
+    "UnsynchronisedOther",
+    "PartiallySynchronisedCommit",
+    "SynchronisedModify",
+    "SynchronisedRead",
+    "SynchronisedWrite",
+    "SynchronisedOther",
+    "simplifyLookahead",
+    "simplifyAction",
+    "ConcurrencyState",
+    "initialCState",
+    "dependentActions",
+    "dependent_",
+    "dependent",
+    "independent",
+    "tidOf",
+    "decisionOf",
+    "tidsOf",
+    "commitThreadId",
+]

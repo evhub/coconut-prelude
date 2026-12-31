@@ -1,0 +1,742 @@
+"""
+Tests of Text.Atom, Text.RSS, Text.RSS1, and Text.Feed, some of them the Haskell package's.
+"""
+
+import typing as T
+
+import pytest
+
+from prelude import *  # NOQA (all of it is tested)
+from prelude.base.feeds import leaf, mkAttr
+from prelude.Data.Maybe import fromJust
+from prelude.Data.Time import fromGregorian, secondsToDiffTime, UTCTime
+from prelude.Data.XML.Types import Element, Name
+from prelude.tests.helpers import raised
+import prelude.Text.Atom.Feed as Atom
+from prelude.Text.Atom.Feed.Export import xmlEntry
+import prelude.Text.Atom.Feed.Export as AtomExport
+from prelude.Text.Atom.Feed.Import import elementFeed, pEntry
+from prelude.Text.Atom.Feed.Link import (
+    LinkEditMedia,
+    LinkOther,
+    LinkSelf,
+    showLinkAttr,
+    showLinkRelation,
+)
+from prelude.Text.Atom.Feed.Validate import flattenT, validateEntry
+from prelude.Text.Atom.Pub import (
+    Accept,
+    CategoriesExternal,
+    CategoriesInline,
+    Collection,
+    Service,
+    Workspace,
+)
+from prelude.Text.Atom.Pub.Export import xmlService
+from prelude.Text.DublinCore.Types import (
+    DC_Creator,
+    DC_Date,
+    dc_element_names,
+    DC_Other,
+    DCItem,
+    infoToTag,
+    tagToInfo,
+)
+from prelude.Text.Feed.Constructor import *  # NOQA (all of it is tested)
+from prelude.Text.Feed.Export import textFeed
+from prelude.Text.Feed.Import import parseFeedFromFile, parseFeedSource, parseFeedString
+from prelude.Text.Feed.Query import *  # NOQA (all of it is tested)
+from prelude.Text.Feed.Translate import (
+    translateFeedTo,
+    translateItemTo,
+    withAtomEntry,
+    withRSS1Item,
+    withRSSItem,
+)
+from prelude.Text.Feed.Types import (
+    AtomFeed,
+    AtomItem,
+    AtomKind,
+    Feed,
+    FeedKind,
+    RDFKind,
+    RSS1Feed,
+    RSSFeed,
+    RSSKind,
+    XMLFeed,
+)
+from prelude.Text.Feed.Util import toFeedDateStringUTC
+import prelude.Text.RSS.Syntax as RSS
+from prelude.Text.RSS.Import import elementToCloud, elementToRSS
+from prelude.Text.RSS.Export import xmlRSS
+import prelude.Text.RSS1.Syntax as RSS1
+import prelude.Text.RSS1.Export as RSS1Export
+from prelude.Text.RSS1.Import import elementToFeed
+from prelude.Text.XML import parseText_, ParseSettings, toXMLElement
+
+_ATOM = """\
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <title type="text">Example Feed</title>
+  <id>urn:uuid:60a76c80-d399-11d9-b91C-0003939e0af6</id>
+  <updated>2003-12-13T18:30:02Z</updated>
+  <link href="http://example.org/feed/" rel="self"/>
+  <link href="http://example.org/"/>
+  <author><name>Jane Doe</name></author>
+  <category term="robots" scheme="http://example.org/topics"/>
+  <generator uri="http://example.org/made" version="2">Maker</generator>
+  <logo>http://example.org/logo.png</logo>
+  <subtitle type="text">A subtitle.</subtitle>
+  <entry>
+    <id>urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6a</id>
+    <title type="html">Atom-Powered &lt;b&gt;Robots&lt;/b&gt;</title>
+    <updated>2003-12-13T18:30:00.25+01:00</updated>
+    <author><name>John Doe</name><email>johndoe@example.com</email></author>
+    <category term="news"/>
+    <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>This is <b>it</b>.</p></div></content>
+    <link href="http://example.org/2003/12/13/atom03.html" rel="alternate" type="text/html"/>
+    <link href="http://example.org/2003/12/13/atom03/edit" rel="edit"/>
+    <link href="http://example.org/a.mp3" rel="enclosure" type="audio/mpeg" length="1337"/>
+    <link href="http://example.org/replies" rel="replies"/>
+    <rights>Mine</rights>
+    <source><id>http://example.org/other</id><title>Other</title></source>
+    <summary>All about robots.</summary>
+    <thr:in-reply-to xmlns:thr="http://purl.org/syndication/thread/1.0" ref="urn:1" href="http://example.org/1"/>
+    <thr:total xmlns:thr="http://purl.org/syndication/thread/1.0">3</thr:total>
+    <mood xmlns="http://example.org/moods">good</mood>
+  </entry>
+</feed>
+"""
+
+_RSS = """\
+<?xml version="1.0"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Notes</title>
+    <link>http://example.com/</link>
+    <description>Some notes</description>
+    <dc:language>en-us</dc:language>
+    <managingEditor>ada@example.com (Ada)</managingEditor>
+    <pubDate>Sat, 07 Sep 2002 00:00:01 GMT</pubDate>
+    <category domain="Syndic8">1765</category>
+    <generator>By hand</generator>
+    <cloud domain="rpc.example.com" port="80" path="/RPC2" registerProcedure="notify" protocol="xml-rpc"/>
+    <ttl> 60 </ttl>
+    <image><url>http://example.com/i.png</url><title>I</title><link>http://example.com/</link><width>88</width></image>
+    <textInput><title>Search</title><description>For notes</description><name>q</name><link>http://example.com/s</link></textInput>
+    <skipHours><hour>0</hour><hour>23</hour></skipHours>
+    <skipDays><day>Sunday</day></skipDays>
+    <item>
+      <title>One</title>
+      <link>http://example.com/1</link>
+      <description>&lt;p&gt;The first&lt;/p&gt;</description>
+      <content:encoded><![CDATA[<p>The first, and <b>all</b> of it</p>]]></content:encoded>
+      <dc:creator>Ada</dc:creator>
+      <category>maths</category>
+      <comments>http://example.com/1#comments</comments>
+      <enclosure url="http://example.com/1.mp3" length="12216320" type="audio/mpeg"/>
+      <guid isPermaLink="false">note-1</guid>
+      <pubDate>Sat, 07 Sep 2002 00:00:01 +0200</pubDate>
+      <source url="http://example.net/feed">Elsewhere</source>
+    </item>
+    <item><description>Only this</description></item>
+  </channel>
+</rss>
+"""
+
+_RDF = """\
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/"
+    xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+    xmlns:taxo="http://purl.org/rss/1.0/modules/taxonomy/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel rdf:about="http://example.com/rdf">
+    <title>Meerkat</title>
+    <link>http://example.com/</link>
+    <description>An open service</description>
+    <dc:publisher>The Company</dc:publisher>
+    <dc:creator>Rael</dc:creator>
+    <dc:date>2000-01-01T12:00+00:00</dc:date>
+    <sy:updatePeriod>daily</sy:updatePeriod>
+    <sy:updateFrequency>2</sy:updateFrequency>
+    <sy:updateBase>2000-01-01T12:00+00:00</sy:updateBase>
+    <image rdf:resource="http://example.com/i.jpg"/>
+    <items><rdf:Seq><rdf:li rdf:resource="http://example.com/1"/><rdf:li>http://example.com/2</rdf:li></rdf:Seq></items>
+    <textinput rdf:resource="http://example.com/search"/>
+  </channel>
+  <image rdf:about="http://example.com/i.jpg">
+    <title>Powered</title><url>http://example.com/i.jpg</url><link>http://example.com/</link>
+  </image>
+  <item rdf:about="http://example.com/1">
+    <title>One</title>
+    <link>http://example.com/1</link>
+    <description>The first</description>
+    <dc:subject>XML RSS</dc:subject>
+    <dc:rights>Copyright</dc:rights>
+    <taxo:topics><rdf:Bag><rdf:li rdf:resource="http://example.com/xml"/></rdf:Bag></taxo:topics>
+    <content:items><rdf:Bag><rdf:li>
+      <content:item rdf:about="http://example.com/1.html">
+        <content:format rdf:resource="http://www.w3.org/1999/xhtml"/>
+        <rdf:value>&lt;b&gt;1&lt;/b&gt;</rdf:value>
+      </content:item>
+    </rdf:li></rdf:Bag></content:items>
+  </item>
+  <textinput rdf:about="http://example.com/search">
+    <title>Search</title><description>For things</description><name>q</name><link>http://example.com/search</link>
+  </textinput>
+  <taxo:topic rdf:about="http://example.com/xml">
+    <taxo:link>http://example.com/xml</taxo:link>
+    <title>XML</title>
+  </taxo:topic>
+</rdf:RDF>
+"""
+
+_MADE_UP = """\
+<news><channel><title>Odd</title><link>http://example.com/</link><description>D</description>
+<item><title>I</title><link>http://example.com/i</link><guid>i</guid><category>c</category></item></channel></news>
+"""
+
+_ALL = [_ATOM, _RSS, _RDF, _MADE_UP]
+_KINDS: FeedKind[] = [AtomKind(), RSSKind(), RDFKind()]
+
+
+def _parsed(source: str) -> T.Any = fromJust(parseFeedString(source))
+
+
+def _text(feed: Feed) -> str = fromJust(textFeed(feed))
+
+
+def _root(source: str) -> Element = toXMLElement(
+    parseText_(ParseSettings(), source).documentRoot
+)
+
+
+def test_what_kind_of_feed_it_is():
+    assert [type(_parsed(s)) for s in _ALL] == [AtomFeed, RSSFeed, RSS1Feed, XMLFeed]
+    assert parseFeedString("not XML") == nothing
+    assert parseFeedSource(_ATOM.encode()) == parseFeedString(_ATOM)
+    assert [getFeedKind(_parsed(s)) for s in _ALL] == [
+        AtomKind(), RSSKind(), RDFKind(), RSSKind(Just("2.0"))
+    ]
+
+
+def test_reading_a_file(tmp_path):
+    path = tmp_path / "feed.xml"
+    path.write_bytes(_RSS.encode("utf-16"))
+    assert unIO(parseFeedFromFile(str(path))) == parseFeedString(_RSS)
+
+
+@pytest.mark.parametrize("source", _ALL)
+def test_writing_what_was_read(source):
+    feed = _parsed(source)
+    assert _parsed(_text(feed)) == feed
+
+
+def test_atom():
+    feed = _parsed(_ATOM).feed
+    entry = feed.feedEntries[0]
+    assert feed.feedGenerator == Just(
+        Atom.Generator(Just("http://example.org/made"), Just("2"), "Maker")
+    )
+    assert entry.entryTitle == Atom.HTMLString("Atom-Powered <b>Robots</b>")
+    assert entry.entryInReplyTo == Just(
+        Atom.InReplyTo("urn:1", Just("http://example.org/1"))
+    )
+    assert entry.entryInReplyTotal == Just(Atom.InReplyTotal(3))
+    assert [e.elementName.nameLocalName for e in entry.entryOther] == ["mood"]
+    assert entry.entryLinks[1] == Atom.Link(
+        "http://example.org/2003/12/13/atom03/edit", Just(Right("edit"))
+    )
+    assert (
+        entry.entryContent.x.element.elementName == "{http://www.w3.org/1999/xhtml}div"
+    )
+
+
+def test_atom_from_nothing():
+    feed = Atom.nullFeed(
+        "https://example.com/", Atom.TextString("Notes"), "2026-01-31T12:00:00Z"
+    )
+    entry = Atom.nullEntry(
+        "https://example.com/1", Atom.TextString("1 < 2"), "2026-01-31T12:00:00Z"
+    )
+    assert AtomExport.textFeed(feed._replace(feedEntries=[entry])) == Just(
+        '<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom">'
+        + '<title type="text">Notes</title><id>https://example.com/</id>'
+        + '<updated>2026-01-31T12:00:00Z</updated><entry><id>https://example.com/1</id>'
+        + '<title type="text">1 &lt; 2</title><updated>2026-01-31T12:00:00Z</updated>'
+        + "</entry></feed>"
+    )
+    assert elementFeed(AtomExport.xmlFeed(feed)) == Just(feed)
+    assert Atom.txtToString(Atom.HTMLString("<b>")) == "<b>"
+
+
+def test_atom_content():
+    div = _root('<div xmlns="http://www.w3.org/1999/xhtml">x<i>y</i></div>')
+    contents: Atom.EntryContent[] = [
+        Atom.PlainContent("a < b"),
+        Atom.HTMLContent("<b>c</b>"),
+        Atom.XHTMLContent(div),
+        Atom.MixedContent(Just("image/svg+xml"), tuple(div.elementNodes)),
+        Atom.ExternalContent(Just("image/png"), "http://example.com/i.png"),
+    ]
+    entries = [
+        Atom.Entry("i", Atom.TextString("t"), "u", entryContent=Just(content))
+        for content in contents
+    ]
+    assert [pEntry(xmlEntry(entry)) for entry in entries] == [*map(Just, entries)]
+    assert [getItemContent(AtomItem(entry)) for entry in entries] == [*map(Just, [
+        "a < b", "<b>c</b>", "xy", "xy", "http://example.com/i.png"
+    ])]
+
+
+def test_link_relations():
+    assert showLinkRelation(LinkEditMedia()) == "edit-media"
+    assert showLinkRelation(LinkOther("x")) == "x"
+    assert showLinkAttr(LinkSelf(), 'a"b') == 'self="a&quot;b"'
+
+
+_ENTRY = (
+    '<entry xmlns="http://www.w3.org/2005/Atom"><id>http://example.com</id>'
+    + '<title type="text">example</title><updated>2000-01-01T00:00:00Z</updated>'
+    + "<author><name>Nobody</name></author>"
+)
+
+
+def test_validating_entries():
+    assert flattenT(validateEntry(_root(
+        _ENTRY
+        + '<content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">This is <b>XHTML</b> content.</div></content>'
+        + '<category term="t"/></entry>'
+    ))) == []
+    assert flattenT(validateEntry(_root(_ENTRY + "</entry>"))) == [
+        (
+            True,
+            "An 'entry' element with no 'content' element must have at least one 'alternate' link",
+        )
+    ]
+    assert flattenT(validateEntry(_root(_ENTRY + '<link href="x"/></entry>'))) == []
+    assert [message for _, message in flattenT(validateEntry(_root(
+        '<entry xmlns="http://www.w3.org/2005/Atom"><id/><id/><content src="x"/>'
+        + '<content type="text"><b/></content><category/><contributor/>'
+        + '<link rel="alternate" type="t" hreflang="h"/><link type="t" hreflang="h"/></entry>'
+    )))] == [
+        "Required 'author' element missing (no 'source' either)",
+        "required attribute 'term' missing from 'category' element",
+        "expected at most one 'content' element inside 'entry', found: 2",
+        "It is advisable to provide a 'type' along with a 'src' attribute",
+        "content with type 'text' cannot have child elements, text only.",
+        "required field 'name' missing from 'author' element",
+        "only one 'id' field expected in 'entry' element, found: 2",
+        "An 'entry' element cannot have duplicate 'link-rel-alternate-type-hreflang' elements",
+        "required field 'title' missing from 'entry' element",
+        "required field 'updated' missing from 'entry' element",
+    ]
+
+
+def test_service_documents():
+    service = xmlService(Service([Workspace(Atom.TextString("Main"), [
+        Collection(
+            "http://example.com/blog",
+            Atom.TextString("Blog"),
+            [Accept("image/png")],
+            [
+                CategoriesExternal("http://example.com/cats"),
+                CategoriesInline(Just(True), nothing, [Atom.newCategory("fun")]),
+            ],
+        ),
+    ])]))
+    assert _text(XMLFeed(service)).split("?>")[1] == (
+        '<app:service xmlns:app="http://www.w3.org/2007/app"><app:workspace>'
+        + '<title type="text" xmlns="http://www.w3.org/2005/Atom">Main</title>'
+        + '<app:collection href="http://example.com/blog">'
+        + '<title type="text" xmlns="http://www.w3.org/2005/Atom">Blog</title>'
+        + "<app:accept>image/png</app:accept>"
+        + '<app:categories href="http://example.com/cats"/><app:categories fixed="yes">'
+        + '<category label="fun" term="fun" xmlns="http://www.w3.org/2005/Atom"/>'
+        + "</app:categories></app:collection></app:workspace></app:service>"
+    )
+
+
+def test_rss():
+    channel = _parsed(_RSS).feed.rssChannel
+    assert channel.rssTTL == Just(60)
+    assert channel.rssLanguage == Just("en-us")
+    assert channel.rssSkipHours == Just((0, 23))
+    assert channel.rssSkipDays == Just(("Sunday",))
+    assert channel.rssImage.x.rssImageWidth == Just(88)
+    assert channel.rssTextInput == Just(
+        RSS.RSSTextInput("Search", "For notes", "q", "http://example.com/s")
+    )
+    first, second = channel.rssItems
+    assert first.rssItemContent == Just("<p>The first, and <b>all</b> of it</p>")
+    assert first.rssItemGuid == Just(RSS.RSSGuid(Just(False), (), "note-1"))
+    assert second == RSS.RSSItem(rssItemDescription=Just("Only this"))
+
+
+def test_rss_clouds():
+    attr = mkAttr("attr", "text for attr")
+    assert elementToCloud(Element(Name("notCloud"))) == nothing
+    assert elementToCloud(leaf(Name("cloud"), "", [
+        mkAttr("domain", "domain cloud"),
+        mkAttr("port", "port cloud"),
+        mkAttr("path", "path cloud"),
+        mkAttr("registerProcedure", "register cloud"),
+        mkAttr("protocol", "protocol cloud"),
+        attr,
+    ])) == Just(RSS.RSSCloud(
+        Just("domain cloud"),
+        Just("port cloud"),
+        Just("path cloud"),
+        Just("register cloud"),
+        Just("protocol cloud"),
+        (attr,),
+    ))
+
+
+def test_rss_from_nothing():
+    feed = RSS.nullRSS("Notes", "http://example.com/")
+    assert elementToRSS(xmlRSS(feed)) == Just(feed)
+    assert elementToRSS(Element(Name("rss"))) == nothing
+
+
+def test_rss1():
+    feed = _parsed(_RDF).feed
+    channel = feed.feedChannel
+    assert channel.channelItemURIs == ("http://example.com/1", "http://example.com/2")
+    assert channel.channelImageURI == Just("http://example.com/i.jpg")
+    assert channel.channelTextInputURI == Just("http://example.com/search")
+    assert channel.channelUpdatePeriod == Just(RSS1.Update_Daily())
+    assert channel.channelUpdateFreq == Just(2)
+    assert channel.channelDC[1] == DCItem(DC_Creator(), "Rael")
+    item = feed.feedItems[0]
+    assert item.itemTopics == ("http://example.com/xml",)
+    assert item.itemContent == (RSS1.ContentInfo(
+        Just("http://example.com/1.html"),
+        Just("http://www.w3.org/1999/xhtml"),
+        nothing,
+        Just("<b>1</b>"),
+    ),)
+    assert feed.feedTopics == (RSS1.TaxonomyTopic(
+        "http://example.com/xml", "http://example.com/xml", Just("XML")
+    ),)
+    assert (channel.channelOther, item.itemOther, feed.feedOther) == ((), (), ())
+    made = RSS1.nullFeed("http://example.com/", "T")
+    assert elementToFeed(RSS1Export.xmlFeed(made)) == Just(made)
+
+
+def test_dublin_core():
+    assert [infoToTag(tagToInfo(tag)) for tag in [*dc_element_names, "x"]] == [
+        *dc_element_names, "x"
+    ]
+    assert (tagToInfo("date"), tagToInfo("x")) == (DC_Date(), DC_Other("x"))
+
+
+def test_feed_getters():
+    getters: (Feed -> T.Any)[] = [
+        getFeedTitle,
+        getFeedAuthor,
+        getFeedHome,
+        getFeedHTML,
+        getFeedDescription,
+        getFeedPubDate,
+        getFeedLastUpdate,
+        getFeedLogoLink,
+        getFeedLanguage,
+        getFeedCategories,
+        getFeedGenerator,
+    ]
+    assert [getter(_parsed(_ATOM)) for getter in getters] == [
+        "Example Feed",
+        Just("Jane Doe"),
+        Just("http://example.org/feed/"),
+        Just("http://example.org/"),
+        Just("A subtitle."),
+        Just("2003-12-13T18:30:02Z"),
+        Just("2003-12-13T18:30:02Z"),
+        Just("http://example.org/logo.png"),
+        Just("en"),
+        [("robots", Just("http://example.org/topics"))],
+        Just("http://example.org/made"),
+    ]
+    assert [getter(_parsed(_RSS)) for getter in getters] == [
+        "Notes",
+        Just("ada@example.com (Ada)"),
+        Just("http://example.com/"),
+        Just("http://example.com/"),
+        Just("Some notes"),
+        Just("Sat, 07 Sep 2002 00:00:01 GMT"),
+        Just("Sat, 07 Sep 2002 00:00:01 GMT"),
+        Just("http://example.com/i.png"),
+        Just("en-us"),
+        [("1765", Just("Syndic8"))],
+        Just("By hand"),
+    ]
+    assert [getter(_parsed(_RDF)) for getter in getters] == [
+        "Meerkat",
+        Just("Rael"),
+        Just("http://example.com/rdf"),
+        Just("http://example.com/"),
+        Just("An open service"),
+        Just("2000-01-01T12:00+00:00"),
+        Just("2000-01-01T12:00+00:00"),
+        Just("http://example.com/i.jpg"),
+        nothing,
+        [],
+        nothing,
+    ]
+    assert [getter(_parsed(_MADE_UP)) for getter in getters] == [
+        "Odd",
+        nothing,
+        Just("http://example.com/"),
+        Just("http://example.com/"),
+        Just("D"),
+        nothing,
+        nothing,
+        nothing,
+        nothing,
+        [("c", nothing)],
+        nothing,
+    ]
+
+
+def test_item_getters():
+    getters: (T.Any -> T.Any)[] = [
+        getItemTitle,
+        getItemLink,
+        getItemPublishDateString,
+        getItemAuthor,
+        getItemCommentLink,
+        getItemEnclosure,
+        getItemFeedLink,
+        getItemId,
+        getItemCategories,
+        getItemRights,
+        getItemContent,
+        getItemDescription,
+    ]
+    first = [[getter(feedItems(_parsed(s))[0]) for getter in getters] for s in _ALL]
+    assert first[0] == [
+        Just("Atom-Powered <b>Robots</b>"),
+        Just("http://example.org/2003/12/13/atom03.html"),
+        Just("2003-12-13T18:30:00.25+01:00"),
+        Just("John Doe"),
+        Just("http://example.org/replies"),
+        Just(("http://example.org/a.mp3", Just("audio/mpeg"), Just(1337))),
+        Just("http://example.org/other"),
+        Just((True, "urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6a")),
+        ["news"],
+        Just("Mine"),
+        Just("This is it."),
+        Just("All about robots."),
+    ]
+    assert first[1] == [
+        Just("One"),
+        Just("http://example.com/1"),
+        Just("Sat, 07 Sep 2002 00:00:01 +0200"),
+        Just("Ada"),
+        Just("http://example.com/1#comments"),
+        Just(("http://example.com/1.mp3", Just("audio/mpeg"), Just(12216320))),
+        Just("http://example.net/feed"),
+        Just((False, "note-1")),
+        ["maths"],
+        nothing,
+        Just("<p>The first, and <b>all</b> of it</p>"),
+        Just("<p>The first</p>"),
+    ]
+    assert first[2] == [
+        Just("One"),
+        Just("http://example.com/1"),
+        nothing,
+        nothing,
+        nothing,
+        Just(
+            ("http://example.com/1.html", Just("http://www.w3.org/1999/xhtml"), nothing)
+        ),
+        nothing,
+        nothing,
+        ["XML", "RSS"],
+        Just("Copyright"),
+        nothing,
+        Just("The first"),
+    ]
+    assert first[3][:2] + first[3][7:9] == [
+        Just("I"), Just("http://example.com/i"), Just((True, "i")), ["c"]
+    ]
+
+
+def test_dates():
+    noon = UTCTime(fromGregorian(2016, 1, 7), secondsToDiffTime(56009))
+    assert [toFeedDateStringUTC(kind, noon) for kind in _KINDS] == [
+        "2016-01-07T15:33:29Z", "Thu, 07 Jan 2016 15:33:29 GMT", "2016-01-07T15:33:29Z"
+    ]
+    assert [parseFeedDate(s) for s in [
+        "2016-01-07T15:33:29Z",
+        "2016-01-07T16:33:29.0+01:00",
+        " Thu, 07 Jan 2016 15:33:29 GMT\n",
+        "7 Jan 2016 10:33:29 EST",
+    ]] == [Just(noon)] * 4
+    assert parseFeedDate("2016-01-07") == Just(
+        UTCTime(fromGregorian(2016, 1, 7), secondsToDiffTime(0))
+    )
+    assert parseFeedDate("last Tuesday") == nothing
+    undated = feedItems(_parsed(_RDF))[0]
+    assert getItemPublishDate(undated) == nothing
+    assert getItemPublishDate(withItemPubDate("?", undated)) == Just(nothing)
+
+
+def _made(kind: FeedKind) -> Feed =
+    item = (
+        newItem(kind)
+        |> withItemTitle$("One")
+        |> withItemLink$("http://example.com/1")
+        |> withItemPubDate$("today")
+        |> withItemAuthor$("Ada")
+        |> withItemCommentLink$("http://example.com/c")
+        |> withItemEnclosure$("http://example.com/f", Just("text/x"), Just(7))
+        |> withItemFeedLink$("Other", "http://example.com/o")
+        |> withItemId$(True, "http://example.com/id")
+        |> withItemCategories$([("c", nothing)])
+        |> withItemDescription$("D")
+        |> withItemContent$("<p>C</p>")
+        |> withItemRights$("R")
+    )
+    (
+        newFeed(kind)
+        |> withFeedTitle$("Notes")
+        |> withFeedHome$("http://example.com/")
+        |> withFeedHTML$("http://example.com/")
+        |> withFeedDescription$("About")
+        |> withFeedDate$("now")
+        |> withFeedLogoLink$("http://example.com/i.png", "http://example.com/")
+        |> withFeedLanguage$("en")
+        |> withFeedLanguage$("nl")
+        |> withFeedCategories$([("x", nothing)])
+        |> withFeedGenerator$(("G", Just("http://example.com/g")))
+        |> withFeedItems$([item, item |> withItemTitle$("Two")])
+        |> addItem$(item |> withItemTitle$("Zero"))
+    )
+
+
+def test_making_feeds():
+    made = [_parsed(_text(_made(kind))) for kind in _KINDS]
+    assert [getFeedTitle(f) for f in made] == ["Notes"] * 3
+    assert [getter(f) for f in made for getter in [getFeedHome, getFeedHTML]] == (
+        [Just("http://example.com/")] * 6
+    )
+    assert [getFeedDescription(f) for f in made] == [Just("About")] * 3
+    assert [getter(f) for f in made for getter in [getFeedPubDate, getFeedLastUpdate]] == (
+        [Just("now")] * 6
+    )
+    assert [getFeedLogoLink(f) for f in made] == [Just("http://example.com/i.png")] * 3
+    assert [getFeedLanguage(f) for f in made] == [Just("nl")] * 3
+    assert [getFeedCategories(f) for f in made] == [[("x", nothing)]] * 3
+    assert [getFeedGenerator(f) for f in made] == [
+        Just("http://example.com/g"), Just("G"), Just("G")
+    ]
+    assert [[getItemTitle(item) for item in feedItems(f)] for f in made] == (
+        [[Just("Zero"), Just("One"), Just("Two")]] * 3
+    )
+    items = [feedItems(f)[1] for f in made]
+    assert [getItemLink(i) for i in items] == [Just("http://example.com/1")] * 3
+    assert [getItemDate(i) for i in items] == [Just("today")] * 3
+    assert [getItemAuthor(i) for i in items] == [Just("Ada")] * 3
+    assert [getItemCommentLink(i) for i in items] == [Just("http://example.com/c")] * 3
+    assert [getItemEnclosure(i) for i in items] == [
+        Just(("http://example.com/f", Just("text/x"), length))
+        for length in (Just(7), Just(7), nothing)
+    ]
+    assert [getItemFeedLink(i) for i in items] == [
+        Just("http://example.com/o"), Just("http://example.com/o"), nothing
+    ]
+    assert [getItemId(i) for i in items] == [Just((True, "http://example.com/id"))] * 3
+    assert [getItemCategories(i) for i in items] == [["c"]] * 3
+    assert [getItemSummary(i) for i in items] == [Just("D")] * 3
+    assert [getItemContent(i) for i in items] == [Just("<p>C</p>")] * 3
+    assert [getItemRights(i) for i in items] == [Just("R"), nothing, Just("R")]
+
+
+def test_changing_xml_that_is_not_a_known_feed():
+    feed = _parsed(_MADE_UP)
+    item = (
+        feedItems(feed)[0]
+        |> withItemTitle$("New")
+        |> withItemEnclosure$("u", nothing, Just(3))
+        |> withItemId$(False, "j")
+        |> withItemFeedLink$("t", "s")
+        |> withItemCategories$([("d", Just("e"))])
+        |> withItemPubDate$("p")
+    )
+    changed = (
+        feed
+        |> withFeedTitle$("Odder")
+        |> withFeedLanguage$("en")
+        |> withFeedLogoLink$("i", "l")
+        |> addItem$(item)
+    )
+    assert _text(changed).split("?>")[1].replace("\n", "") == (
+        "<news><channel><title>Odder</title><link>http://example.com/</link>"
+        + "<description>D</description>"
+        + "<item><title>New</title><link>http://example.com/i</link>"
+        + '<guid isPermaLink="false">j</guid><category>c</category>'
+        + '<enclosure length="3" type="text/html" url="u"/><source url="s">t</source>'
+        + '<category domain="e">d</category><pubDate>p</pubDate></item>'
+        + "<item><title>I</title><link>http://example.com/i</link><guid>i</guid>"
+        + "<category>c</category></item><language>en</language>"
+        + "<image><url>i</url><title>Odder</title><link>l</link></image></channel></news>"
+    )
+    assert feedItems(withFeedItems([item], feed)) == [item]
+    assert getFeedLogoLink(changed) == Just("i")
+
+
+def test_items_only_go_into_feeds_of_their_kind():
+    assert (
+        raised(() => addItem(newItem(RSSKind()), newFeed(AtomKind())))
+        `isinstance` ValueError
+    )
+    item = translateItemTo(AtomKind(), newItem(RSSKind()))
+    assert feedItems(addItem(item, newFeed(AtomKind()))) == [item]
+
+
+def test_translating():
+    atom = _parsed(_ATOM)
+    assert (
+        [translateFeedTo(getFeedKind(f), f) == f for f in map(_parsed, _ALL[:3])]
+        == [True] * 3
+    )
+    translated = {
+        type(kind): translateFeedTo(kind, atom) for kind in _KINDS
+    }
+    rss = _parsed(_text(translated[RSSKind]))
+    rdf = _parsed(_text(translated[RDFKind]))
+    assert [getFeedTitle(f) for f in (rss, rdf)] == ["Example Feed"] * 2
+    assert getFeedHome(rss) == Just("http://example.org/")
+    assert getFeedHome(rdf) == Just("http://example.org/feed/")
+    assert getFeedPubDate(rss) == Just("Sat, 13 Dec 2003 18:30:02 GMT")
+    item = feedItems(rss)[0]
+    assert getItemPublishDateString(item) == Just("Sat, 13 Dec 2003 17:30:00 GMT")
+    assert getItemContent(item) == Just(
+        '<div xmlns="http://www.w3.org/1999/xhtml"><p>This is <b>it</b>.</p></div>'
+    )
+    assert getItemId(item) == Just(
+        (False, "urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6a")
+    )
+    back: T.Any = translateFeedTo(AtomKind(), _parsed(_RSS))
+    assert back.feed.feedId == "http://example.com/"
+    first = back.feed.feedEntries[0]
+    assert first.entrySummary == Just(Atom.HTMLString("<p>The first</p>"))
+    assert first.entryId == "note-1"
+    assert first.entryUpdated == "2002-09-06T22:00:01Z"
+    assert back.feed.feedEntries[1].entryId == "entry-id-not-filled-in"
+
+
+def test_changing_one_kind_of_item():
+    items = [newItem(kind) for kind in _KINDS]
+    changed: T.List[T.Any] = [
+        item
+        |> withAtomEntry$(._replace(entryId="new"))
+        |> withRSSItem$(._replace(rssItemLink=Just("new")))
+        |> withRSS1Item$(._replace(itemURI="new"))
+        for item in items
+    ]
+    assert changed[0].item.entryId == "new"
+    assert changed[1].item.rssItemLink == Just("new")
+    assert changed[2].item.itemURI == "new"

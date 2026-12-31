@@ -1,0 +1,339 @@
+"""
+Test.DejaFu.Types: what happens in an execution of a concurrent program.
+
+Threads are numbered from 0, which is the main one, as are MVars, IORefs, and
+TVars, in the order in which they're made. With a relaxed memory model, a
+write that's waiting to be seen by the other threads is committed by a thread
+of its own, whose number is negative.
+"""
+
+import typing as T
+
+from prelude.base.masking import MaskingState
+from prelude.base.types import Either
+
+
+#: the main thread
+initialThread = 0
+
+
+data ModelThread(ident: int):
+    """What a ThreadId holds in a program that's being tested, instead of a thread."""
+
+
+# What threads do:
+
+
+union ThreadAction:
+    """
+    data ThreadAction
+    -- all that a thread did in one step. The threads that a step woke are its
+    --  last field; a Blocked… step did nothing, and will be tried again
+    """
+    data Fork(thread: int)
+    data MyThreadId()
+    data WaitThread(thread: int)
+    data BlockedWaitThread(thread: int)
+    data Yield()
+    data ThreadDelay(microseconds: int)
+    data NewMVar(mvar: int, full: bool)
+    data PutMVar(mvar: int, woken: T.Tuple[int, ...])
+    data BlockedPutMVar(mvar: int)
+    data TryPutMVar(mvar: int, done: bool, woken: T.Tuple[int, ...])
+    data ReadMVar(mvar: int)
+    data BlockedReadMVar(mvar: int)
+    data TryReadMVar(mvar: int, done: bool)
+    data TakeMVar(mvar: int, woken: T.Tuple[int, ...])
+    data BlockedTakeMVar(mvar: int)
+    data TryTakeMVar(mvar: int, done: bool, woken: T.Tuple[int, ...])
+    data NewIORef(ioref: int)
+    data ReadIORef(ioref: int)
+    data ModIORef(ioref: int)
+    data WriteIORef(ioref: int)
+    data CommitIORef(thread: int, ioref: int)
+    data NewTVar(tvar: int)
+    data STM(read: frozenset[int], written: frozenset[int], woken: T.Tuple[int, ...])
+    data BlockedSTM(read: frozenset[int])
+    data Catching()
+    data PopCatching()
+    data Throw(masking: MaskingState?)
+    data ThrowTo(thread: int, masking: MaskingState?)
+    data BlockedThrowTo(thread: int)
+    data SetMasking(restoring: bool, masking: MaskingState)
+    data ResetMasking(restoring: bool, masking: MaskingState)
+    data GetMaskingState(masking: MaskingState)
+    data LiftIO()
+    data RegisterInvariant()
+    data Stop()
+
+
+union Lookahead:
+    """
+    data Lookahead
+    -- what's known of a thread's next step before it's taken
+    """
+    data WillFork()
+    data WillMyThreadId()
+    data WillWaitThread(thread: int)
+    data WillYield()
+    data WillThreadDelay(microseconds: int)
+    data WillNewMVar()
+    data WillPutMVar(mvar: int)
+    data WillTryPutMVar(mvar: int)
+    data WillReadMVar(mvar: int)
+    data WillTryReadMVar(mvar: int)
+    data WillTakeMVar(mvar: int)
+    data WillTryTakeMVar(mvar: int)
+    data WillNewIORef()
+    data WillReadIORef(ioref: int)
+    data WillModIORef(ioref: int)
+    data WillWriteIORef(ioref: int)
+    data WillCommitIORef(thread: int, ioref: int)
+    data WillNewTVar()
+    data WillSTM()
+    data WillCatching()
+    data WillPopCatching()
+    data WillThrow()
+    data WillThrowTo(thread: int)
+    data WillSetMasking(restoring: bool, masking: MaskingState)
+    data WillResetMasking(restoring: bool, masking: MaskingState)
+    data WillGetMaskingState()
+    data WillLiftIO()
+    data WillRegisterInvariant()
+    data WillStop()
+
+
+union Decision:
+    """
+    data Decision = Start ThreadId | Continue | SwitchTo ThreadId
+    -- which thread had the next step: Start if the last one couldn't go on,
+    --  and SwitchTo if it was interrupted
+    """
+    data Start(thread: int)
+    data Continue()
+    data SwitchTo(thread: int)
+
+
+#: the decision for each step, the threads that could have been chosen instead, and what was done
+type Trace = T.Tuple[(Decision; T.Tuple[(int; Lookahead), ...]; ThreadAction), ...]
+
+
+# How an execution ends:
+
+
+case def _alike:
+    """
+    Whether two values are equal, except that exceptions, which Python only
+    calls equal if they're the same object, only have to look the same, since
+    each execution of a program raises its own.
+    """
+    type(x: T.Any, y: T.Any) -> bool
+    case(x `isinstance` BaseException, y) = (
+        x is y or type(x) is type(y) and _alike(x.args, y.args)
+    )
+    case(x `isinstance` tuple, y) = type(x) is type(y) and _all_alike(
+        tuple(tuple.__iter__(x)), tuple(tuple.__iter__(y))
+    )
+    case(x `isinstance` list, y `isinstance` list) = _all_alike(x, y)
+    case(x, y) = bool(x == y)
+
+
+def _all_alike(xs: T.Any[], ys: T.Any[]) -> bool =
+    len(xs) == len(ys) and all(map(_alike, xs, ys))
+
+
+def sameResult(x: T.Any, y: T.Any) -> bool =
+    """
+    Whether two results of a program are equal. Two exceptions are if they have
+    the same type and arguments, wherever they are in the results.
+    """
+    bool(x == y) or _alike(x, y)
+
+
+union Condition:
+    """
+    data Condition
+    -- why an execution has no result: it was too long, every thread was
+    --  blocked, the main thread raised an exception, or an invariant failed
+    """
+    data Abort()
+    data Deadlock()
+    data UncaughtException(exception: BaseException)
+    data InvariantFailure(exception: BaseException)
+
+    with:
+        def __eq__(self, other: object) -> bool = _alike(self, other)
+
+        def __hash__(self) -> int = hash(
+            (type(self).__name__, *map(type, tuple.__iter__(self)))
+        )
+
+
+type Result[A] = Either[Condition, A]
+
+
+def isAbort(condition: Condition) -> bool =
+    """
+    isAbort :: Condition -> Bool
+    """
+    condition `isinstance` Abort
+
+
+def isDeadlock(condition: Condition) -> bool =
+    """
+    isDeadlock :: Condition -> Bool
+    """
+    condition `isinstance` Deadlock
+
+
+def isUncaughtException(condition: Condition) -> bool =
+    """
+    isUncaughtException :: Condition -> Bool
+    """
+    condition `isinstance` UncaughtException
+
+
+def isInvariantFailure(condition: Condition) -> bool =
+    """
+    isInvariantFailure :: Condition -> Bool
+    """
+    condition `isinstance` InvariantFailure
+
+
+class SchedulerError(Exception):
+    """
+    data Error
+    -- a program did something else when it was run again in the same way, so
+    --  it can't be tested: whatever isn't deterministic in it has to be an
+    --  argument, and whatever it changes has to be made by the program itself
+    """
+
+
+# How to test a program:
+
+
+union Discard:
+    """
+    data Discard = DiscardTrace | DiscardResultAndTrace
+    -- what not to keep of a result
+    """
+    data DiscardTrace()
+    data DiscardResultAndTrace()
+
+
+union MemType:
+    """
+    data MemType = SequentialConsistency | TotalStoreOrder | PartialStoreOrder
+    -- when other threads see a write to an IORef: at once, later but in the
+    --  order that they were made in, or later and in order only for each
+    --  IORef. Synchronizing (using an MVar, a transaction, atomicWriteIORef, …)
+    --  makes them all visible
+    """
+    data SequentialConsistency()
+    data TotalStoreOrder()
+    data PartialStoreOrder()
+
+
+data Bounds(boundPreemp: int?, boundFair: int?):
+    """
+    data Bounds
+    -- how often a schedule can interrupt a thread that could have gone on, and
+    --  by how much the numbers of times that threads have yielded can differ
+    """
+
+
+__all__ = [
+    "initialThread",
+    "ModelThread",
+    "ThreadAction",
+    "Fork",
+    "MyThreadId",
+    "WaitThread",
+    "BlockedWaitThread",
+    "Yield",
+    "ThreadDelay",
+    "NewMVar",
+    "PutMVar",
+    "BlockedPutMVar",
+    "TryPutMVar",
+    "ReadMVar",
+    "BlockedReadMVar",
+    "TryReadMVar",
+    "TakeMVar",
+    "BlockedTakeMVar",
+    "TryTakeMVar",
+    "NewIORef",
+    "ReadIORef",
+    "ModIORef",
+    "WriteIORef",
+    "CommitIORef",
+    "NewTVar",
+    "STM",
+    "BlockedSTM",
+    "Catching",
+    "PopCatching",
+    "Throw",
+    "ThrowTo",
+    "BlockedThrowTo",
+    "SetMasking",
+    "ResetMasking",
+    "GetMaskingState",
+    "LiftIO",
+    "RegisterInvariant",
+    "Stop",
+    "Lookahead",
+    "WillFork",
+    "WillMyThreadId",
+    "WillWaitThread",
+    "WillYield",
+    "WillThreadDelay",
+    "WillNewMVar",
+    "WillPutMVar",
+    "WillTryPutMVar",
+    "WillReadMVar",
+    "WillTryReadMVar",
+    "WillTakeMVar",
+    "WillTryTakeMVar",
+    "WillNewIORef",
+    "WillReadIORef",
+    "WillModIORef",
+    "WillWriteIORef",
+    "WillCommitIORef",
+    "WillNewTVar",
+    "WillSTM",
+    "WillCatching",
+    "WillPopCatching",
+    "WillThrow",
+    "WillThrowTo",
+    "WillSetMasking",
+    "WillResetMasking",
+    "WillGetMaskingState",
+    "WillLiftIO",
+    "WillRegisterInvariant",
+    "WillStop",
+    "Decision",
+    "Start",
+    "Continue",
+    "SwitchTo",
+    "Trace",
+    "sameResult",
+    "Condition",
+    "Abort",
+    "Deadlock",
+    "UncaughtException",
+    "InvariantFailure",
+    "Result",
+    "isAbort",
+    "isDeadlock",
+    "isUncaughtException",
+    "isInvariantFailure",
+    "SchedulerError",
+    "Discard",
+    "DiscardTrace",
+    "DiscardResultAndTrace",
+    "MemType",
+    "SequentialConsistency",
+    "TotalStoreOrder",
+    "PartialStoreOrder",
+    "Bounds",
+]

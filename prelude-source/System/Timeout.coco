@@ -35,7 +35,7 @@ case def timeout:
     """
     type(microseconds: int, io: T.Any) -> IO
     case(n, io if n < 0) = fmap(Just, io)
-    case(0, _) = IO(() => nothing)
+    case(0, _) = IO.__pure__(nothing)
     case(n, io) =
         from prelude.Control.Concurrent import (
             myThreadId,
@@ -46,7 +46,7 @@ case def timeout:
         myThreadId `bind` (me => IO(Timeout) `bind` (ex =>
             handleJust(
                 e => Just(()) if e is ex else nothing,
-                _ => IO(() => nothing),
+                _ => IO.__pure__(nothing),
                 bracket(
                     forkIOWithUnmask(
                         unmask => unmask(threadDelay(n) `seqM` throwTo(me, ex))

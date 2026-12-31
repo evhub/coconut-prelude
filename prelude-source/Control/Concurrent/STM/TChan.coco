@@ -6,10 +6,18 @@ broadcast channels, which only their duplicates can read).
 
 import typing as T
 
-from prelude.base.classes import seqM, bind, \fmap
+from prelude.base.classes import seqM, bind, \fmap, liftA2
 from prelude.base.types import Maybe, Unit, Just, nothing, error
 from prelude.base.io import IO
-from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, retry
+from prelude.Control.Monad.STM import (
+    STM,
+    TVar,
+    newTVar,
+    newTVarIO,
+    readTVar,
+    writeTVar,
+    retry,
+)
 
 
 union _TList:
@@ -37,11 +45,10 @@ newTChan: STM[TChan[T.Any]] = newTVar(_TNil()) `bind` (
     hole => newTVar(hole) `bind` (read => newTVar(hole) |> fmap$(TChan$(read)))
 )
 
-def _new_tchan(hole: TVar) -> TChan = TChan(TVar(hole), TVar(hole))
-
-
 #: newTChanIO :: IO (TChan a)
-newTChanIO: IO[TChan[T.Any]] = IO(() => _new_tchan(TVar(_TNil())))
+newTChanIO: IO[TChan[T.Any]] = newTVarIO(_TNil()) `bind` (
+    hole => liftA2(TChan, newTVarIO(hole), newTVarIO(hole))
+)
 
 #: the read end of a broadcast channel, which can't be read
 _broadcast_read = TVar(_TNil())
@@ -55,8 +62,8 @@ newBroadcastTChan: STM[TChan[T.Any]] = newTVar(_TNil()) `bind` (
 )
 
 #: newBroadcastTChanIO :: IO (TChan a)
-newBroadcastTChanIO: IO[TChan[T.Any]] = IO(
-    () => TChan(TVar(_broadcast_read), TVar(TVar(_TNil())))
+newBroadcastTChanIO: IO[TChan[T.Any]] = liftA2(
+    TChan, newTVarIO(_broadcast_read), newTVarIO(_TNil()) `bind` newTVarIO
 )
 
 

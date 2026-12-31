@@ -1,0 +1,75 @@
+"""
+Text.Atom.Feed.Link (the feed package): the relations that a link can have to what it's in.
+"""
+
+from prelude.base.deriving import deriving, Ord, Read
+
+
+@deriving(Ord, Read)
+union LinkRelation:
+    """
+    data LinkRelation = LinkAlternate | LinkCurrent | ... | LinkVia | LinkOther String
+    """
+    data LinkAlternate()  # RFC 4287
+    data LinkCurrent()  # RFC 5005
+    data LinkEnclosure()  # RFC 4287
+    data LinkEdit()  # RFC 5023
+    data LinkEditMedia()  # RFC 5023
+    data LinkFirst()
+    data LinkLast()
+    data LinkLicense()  # RFC 4946
+    data LinkNext()  # RFC 5005
+    data LinkNextArchive()  # RFC 5005
+    data LinkPayment()
+    data LinkPrevArchive()  # RFC 5005
+    data LinkPrevious()  # RFC 5005
+    data LinkRelated()  # RFC 4287
+    data LinkReplies()  # RFC 4685
+    data LinkSelf()  # RFC 4287
+    data LinkVia()  # RFC 4287
+    data LinkOther(relation: str)
+
+
+case def showLinkRelation:
+    """
+    showLinkRelation :: LinkRelation -> String
+    """
+    type(relation: LinkRelation) -> str
+    case(LinkOther(relation)) = relation
+    case(LinkEditMedia()) = "edit-media"
+    case(LinkNextArchive()) = "next-archive"
+    case(LinkPrevArchive()) = "prev-archive"
+    case(relation) = type(relation).__name__.removeprefix("Link").lower()
+
+
+def showLinkAttr(relation: LinkRelation, value: str) -> str =
+    """
+    showLinkAttr :: LinkRelation -> String -> String
+    -- an attribute that has the relation's name
+    """
+    f'{showLinkRelation(relation)}="{value.replace('"', "&quot;")}"'
+
+
+__all__ = [
+    "LinkRelation",
+    "LinkAlternate",
+    "LinkCurrent",
+    "LinkEnclosure",
+    "LinkEdit",
+    "LinkEditMedia",
+    "LinkFirst",
+    "LinkLast",
+    "LinkLicense",
+    "LinkNext",
+    "LinkNextArchive",
+    "LinkPayment",
+    "LinkPrevArchive",
+    "LinkPrevious",
+    "LinkRelated",
+    "LinkReplies",
+    "LinkSelf",
+    "LinkVia",
+    "LinkOther",
+    "showLinkRelation",
+    "showLinkAttr",
+]

@@ -1,0 +1,3 @@
+"""
+Text.RSS: RSS 2.0 (see Text.RSS.Syntax, .Import, and .Export). For RSS 1.0, see Text.RSS1.
+"""

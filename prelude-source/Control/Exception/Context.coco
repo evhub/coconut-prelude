@@ -15,13 +15,18 @@ object, throwing the same object twice adds to the same context.
 
 import typing as T
 
-from prelude.base.types import Either, Left
+from prelude.base.types import Either, Just, Left, nothing
 from prelude.base.instances import defines, method
-from prelude.base.classes import mappend
+from prelude.base.classes import \fmap, mappend
 from prelude.base.show import show
-from prelude.base.io import IO, unIO
-from prelude.Control.Exception import SomeException, throwIO, displayException, _attempt
-from prelude.Data.Either import fromExpected
+from prelude.base.io import IO
+from prelude.Control.Exception import (
+    SomeException,
+    throwIO,
+    try_,
+    displayException,
+    _catch_just,
+)
 
 
 def displayExceptionAnnotation(ann: T.Any) -> str =
@@ -132,11 +137,7 @@ def annotateIO[A](ann: T.Any, io: IO[A]) -> IO[A] =
     annotateIO :: ExceptionAnnotation e => e -> IO a -> IO a
     -- adds ann to any exception that io raises
     """
-    IO(
-        () => _attempt(io) |> (
-            r => r if r else Expected(error=addExceptionContext(ann, r.error))
-        ) |> .unwrap()
-    )
+    IO(_catch_just$(Just, io, e => throwIO(addExceptionContext(ann, e))))
 
 
 data ExceptionWithContext[E](context: ExceptionContext, exception: E):
@@ -153,7 +154,7 @@ def tryWithContext[A](
     tryWithContext :: Exception e => IO a -> IO (Either (ExceptionWithContext e) a)
     -- try, which also returns the context of the exception
     """
-    IO(() => _attempt(action).expect_error(exc_type) |> fromExpected |> _add_context)
+    try_(action, exc_type) |> fmap$(_add_context)
 
 
 case def _add_context:
@@ -172,9 +173,13 @@ def catchNoPropagate[A, B](
     -- catch, which also gives handler the context, and doesn't chain an
     --  exception that handler raises to the one that it's handling
     """
-    IO(() => _attempt(action).handle(
-        exc_type, e => unIO(handler(ExceptionWithContext(someExceptionContext(e), e)))
-    ).unwrap())
+    IO(_catch_just$(
+        e => Just(ExceptionWithContext(someExceptionContext(e), e))
+        if e `isinstance` exc_type
+        else nothing,
+        action,
+        handler,
+    ))
 
 
 def handleNoPropagate[A, B](

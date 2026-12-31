@@ -1,0 +1,46 @@
+"""
+Text.Feed.Export (the feed package): writing a feed of any kind.
+"""
+
+from prelude.base.feeds import renderFeedWith
+from prelude.base.types import Maybe
+from prelude.Data.XML.Types import Element
+import prelude.Text.Atom.Feed.Export as _Atom
+from prelude.Text.Feed.Types import AtomFeed, Feed, RSS1Feed, RSSFeed, XMLFeed
+import prelude.Text.RSS.Export as _RSS
+import prelude.Text.RSS1.Export as _RSS1
+from prelude.Text.XML.Stream.Internal import RenderSettings
+
+
+case def xmlFeed:
+    """
+    xmlFeed :: Feed -> Element
+    """
+    type(feed: Feed) -> Element
+    case(AtomFeed(f)) = _Atom.xmlFeed(f)
+    case(RSSFeed(f)) = _RSS.xmlRSS(f)
+    case(RSS1Feed(f)) = _RSS1.xmlFeed(f)
+    case(XMLFeed(element)) = element
+
+
+def textFeed(feed: Feed) -> Maybe[str] =
+    """
+    textFeed :: Feed -> Maybe Text
+    """
+    textFeedWith(
+        _RSS1.rss1Settings if feed `isinstance` RSS1Feed else RenderSettings(), feed
+    )
+
+
+def textFeedWith(settings: RenderSettings, feed: Feed) -> Maybe[str] =
+    """
+    textFeedWith :: RenderSettings -> Feed -> Maybe Text
+    """
+    renderFeedWith(settings, xmlFeed, feed)
+
+
+__all__ = [
+    "xmlFeed",
+    "textFeed",
+    "textFeedWith",
+]

@@ -1,0 +1,202 @@
+"""
+Text.RSS1.Export (the feed package): RSS 1.0 feeds as XML.
+"""
+
+from prelude.base.feeds import Attr, leaf, mb, mkNAttr, node, renderFeedWith
+from prelude.base.types import Maybe
+from prelude.Data.XML.Types import Element, Name
+from prelude.Text.DublinCore.Types import DCItem, infoToTag
+from prelude.Text.RSS1.Syntax import (
+    Channel,
+    ContentInfo,
+    Feed,
+    Image,
+    Item,
+    TaxonomyTopic,
+    TextInputInfo,
+    UpdatePeriod,
+)
+from prelude.Text.RSS1.Utils import (
+    conName,
+    conNS,
+    conPrefix,
+    dcName,
+    dcNS,
+    dcPrefix,
+    rdfName,
+    rdfNS,
+    rdfPrefix,
+    rssName,
+    synName,
+    synNS,
+    synPrefix,
+    taxName,
+    taxNS,
+    taxPrefix,
+)
+from prelude.Text.XML.Stream.Internal import RenderSettings
+
+#: the settings with every namespace of RSS 1.0 declared on the outermost element
+rss1Settings: RenderSettings = RenderSettings(rsNamespaces=(
+    (rdfPrefix, rdfNS),
+    (synPrefix, synNS),
+    (taxPrefix, taxNS),
+    (conPrefix, conNS),
+    (dcPrefix, dcNS),
+))
+
+
+def _about(uri: str) -> Attr = mkNAttr(rdfName("about"), uri)
+
+
+def _resource(name: Name, uri: str) -> Element =
+    """An element that only refers to something."""
+    node(name, [mkNAttr(rdfName("resource"), uri)])
+
+
+def _rss(name: str, text: str) -> Element = leaf(rssName(name), text)
+
+
+def _collected(name: Name, container: str, members: Element[]) -> Element[] =
+    """An element with an RDF container (a Bag or a Seq), if there's anything in it."""
+    [node(name, (), [node(rdfName(container), (), members)])] if members else []
+
+
+def _topics(uris: str[]) -> Element[] = _collected(
+    taxName("topics"), "Bag", [*map(_resource$(rdfName("li")), uris)]
+)
+
+
+def xmlFeed(feed: Feed) -> Element =
+    """
+    xmlFeed :: Feed -> Element
+    """
+    node(rdfName("RDF"), feed.feedAttrs, [
+        _channel(feed.feedChannel),
+        *mb(_image, feed.feedImage),
+        *map(_item, feed.feedItems),
+        *mb(_text_input, feed.feedTextInput),
+        *map(_topic, feed.feedTopics),
+        *feed.feedOther,
+    ])
+
+
+def textFeed(feed: Feed) -> Maybe[str] =
+    """
+    textFeed :: Feed -> Maybe Text
+    """
+    renderFeedWith(rss1Settings, xmlFeed, feed)
+
+
+def _channel(channel: Channel) -> Element = node(
+    rssName("channel"),
+    [_about(channel.channelURI), *channel.channelAttrs],
+    [
+        _rss("title", channel.channelTitle),
+        _rss("link", channel.channelLink),
+        _rss("description", channel.channelDesc),
+        *mb(_resource$(rssName("textinput")), channel.channelTextInputURI),
+        *mb(_resource$(rssName("image")), channel.channelImageURI),
+        *_collected(
+            rssName("items"),
+            "Seq",
+            [*map(_resource$(rdfName("li")), channel.channelItemURIs)],
+        ),
+        *map(_dc, channel.channelDC),
+        *mb(_update_period, channel.channelUpdatePeriod),
+        *mb(n => leaf(synName("updateFrequency"), str(n)), channel.channelUpdateFreq),
+        *mb(leaf$(synName("updateBase")), channel.channelUpdateBase),
+        *_contents(channel.channelContent),
+        *_topics(channel.channelTopics),
+        *channel.channelOther,
+    ],
+)
+
+
+def _image(image: Image) -> Element = node(
+    rssName("image"),
+    [_about(image.imageURI), *image.imageAttrs],
+    [
+        _rss("title", image.imageTitle),
+        _rss("url", image.imageURL),
+        _rss("link", image.imageLink),
+        *map(_dc, image.imageDC),
+        *image.imageOther,
+    ],
+)
+
+
+def _text_input(info: TextInputInfo) -> Element = node(
+    rssName("textinput"),
+    [_about(info.textInputURI), *info.textInputAttrs],
+    [
+        _rss("title", info.textInputTitle),
+        _rss("description", info.textInputDesc),
+        _rss("name", info.textInputName),
+        _rss("link", info.textInputLink),
+        *map(_dc, info.textInputDC),
+        *info.textInputOther,
+    ],
+)
+
+
+def _item(item: Item) -> Element = node(
+    rssName("item"),
+    [_about(item.itemURI), *item.itemAttrs],
+    [
+        _rss("title", item.itemTitle),
+        _rss("link", item.itemLink),
+        *mb(_rss$("description"), item.itemDesc),
+        *map(_dc, item.itemDC),
+        *_topics(item.itemTopics),
+        *_contents(item.itemContent),
+        *item.itemOther,
+    ],
+)
+
+
+def _topic(topic: TaxonomyTopic) -> Element = node(
+    taxName("topic"),
+    [_about(topic.taxonomyURI)],
+    [
+        leaf(taxName("link"), topic.taxonomyLink),
+        *mb(_rss$("title"), topic.taxonomyTitle),
+        *mb(_rss$("description"), topic.taxonomyDesc),
+        *_topics(topic.taxonomyTopics),
+        *map(_dc, topic.taxonomyDC),
+        *topic.taxonomyOther,
+    ],
+)
+
+
+def _dc(item: DCItem) -> Element = leaf(dcName(infoToTag(item.dcElt)), item.dcText)
+
+
+def _update_period(period: UpdatePeriod) -> Element = leaf(
+    synName("updatePeriod"), type(period).__name__.removeprefix("Update_").lower()
+)
+
+
+def _contents(contents: ContentInfo[]) -> Element[] = _collected(
+    conName("items"),
+    "Bag",
+    [node(rdfName("li"), (), [_content(content)]) for content in contents],
+)
+
+
+def _content(content: ContentInfo) -> Element = node(
+    conName("item"),
+    mb(_about, content.contentURI),
+    [
+        *mb(_resource$(conName("format")), content.contentFormat),
+        *mb(_resource$(conName("encoding")), content.contentEncoding),
+        *mb(leaf$(rdfName("value")), content.contentValue),
+    ],
+)
+
+
+__all__ = [
+    "xmlFeed",
+    "textFeed",
+    "rss1Settings",
+]

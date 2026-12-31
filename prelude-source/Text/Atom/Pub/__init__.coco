@@ -1,0 +1,75 @@
+"""
+Text.Atom.Pub (the feed package): the service documents of the Atom Publishing Protocol
+(RFC 5023), which say what collections of entries a server has. Text.Atom.Pub.Export
+makes XML of them.
+"""
+
+from prelude.base.types import Maybe
+from prelude.Data.XML.Types import Element
+from prelude.Text.Atom.Feed import Category, TextContent
+
+
+data Accept(acceptType: str):
+    """
+    newtype Accept = Accept {acceptType :: Text}
+    -- a type of media that can be put into a collection
+    """
+
+
+union Categories:
+    """
+    data Categories = CategoriesExternal URI | Categories (Maybe Bool) (Maybe URI) [Category]
+    -- Haskell's Categories constructor is CategoriesInline here
+    """
+    data CategoriesExternal(uri: str)
+
+    data CategoriesInline(
+        fixed: Maybe[bool],
+        scheme: Maybe[str],
+        categories: Category[],
+    )
+
+
+data Collection(
+    collectionURI: str,
+    collectionTitle: TextContent,
+    collectionAccept: Accept[] = (),
+    collectionCats: Categories[] = (),
+    collectionOther: Element[] = (),
+):
+    """
+    data Collection = Collection {
+        collectionURI :: URI,
+        collectionTitle :: TextContent,
+        collectionAccept :: [Accept],
+        collectionCats :: [Categories],
+        collectionOther :: [Element]
+    }
+    """
+
+
+data Workspace(
+    workspaceTitle: TextContent,
+    workspaceCols: Collection[] = (),
+    workspaceOther: Element[] = (),
+):
+    """
+    data Workspace = Workspace {workspaceTitle :: TextContent, workspaceCols :: [Collection], workspaceOther :: [Element]}
+    """
+
+
+data Service(serviceWorkspaces: Workspace[], serviceOther: Element[] = ()):
+    """
+    data Service = Service {serviceWorkspaces :: [Workspace], serviceOther :: [Element]}
+    """
+
+
+__all__ = [
+    "Service",
+    "Workspace",
+    "Collection",
+    "Categories",
+    "CategoriesExternal",
+    "CategoriesInline",
+    "Accept",
+]

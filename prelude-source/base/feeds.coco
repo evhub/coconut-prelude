@@ -1,0 +1,196 @@
+"""
+What the modules of the feed package (Text.Atom, Text.RSS, Text.RSS1, and Text.Feed)
+share: finding things in Data.XML.Types' elements, and making and rendering them.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Left, Maybe, maybe, nothing, Right
+from prelude.Data.Maybe import catMaybes, listToMaybe
+from prelude.Data.Text.Read import decimal
+from prelude.Data.XML.Types import (
+    Attributes,
+    Content,
+    ContentEntity,
+    ContentText,
+    Document,
+    Element,
+    elementChildren,
+    elementText,
+    EventContent,
+    isNamed,
+    Name,
+    Node,
+    NodeContent,
+    NodeElement,
+    Prologue,
+    toName,
+)
+from prelude.Text.XML import fromXMLDocument
+import prelude.Text.XML as _XML
+from prelude.Text.XML.Stream.Internal import RenderSettings
+from prelude.Text.XML.Unresolved import elementToEvents
+
+#: an attribute's name and value
+type Attr = (Name; Content[])
+
+
+# Reading:
+
+
+def strContent(element: Element) -> str =
+    """The text that's right in an element, without its children's."""
+    "".join(elementText(element))
+
+
+case def _text_of:
+    type(content: Content) -> str
+    case(ContentText(text)) = text
+    case(ContentEntity(name)) = f"&{name};"
+
+
+def allText(element: Element) -> str =
+    """All of the text in an element."""
+    "".join(
+        _text_of(event.content) for event in elementToEvents(element)
+        if event `isinstance` EventContent
+    )
+
+
+def findChildren(name: Name | str, element: Element) -> Element[] = named(
+    name, elementChildren(element)
+)
+
+
+def findChild(name: Name | str, element: Element) -> Maybe[Element] = listToMaybe(
+    findChildren(name, element)
+)
+
+
+def findElements(name: Name | str, element: Element) -> Element[] =
+    """The outermost elements with a name: the element itself, or ones inside of it."""
+    [element] if element.elementName == name else [
+        found
+        for child in elementChildren(element)
+        for found in findElements(name, child)
+    ]
+
+
+def findElement(name: Name | str, element: Element) -> Maybe[Element] = listToMaybe(
+    findElements(name, element)
+)
+
+
+def named(name: Name | str, elements: Element[]) -> Element[] = [
+    found for element in elements for found in isNamed(name, element)
+]
+
+
+def firstNamed(name: Name | str, elements: Element[]) -> Maybe[Element] = listToMaybe(
+    named(name, elements)
+)
+
+
+def leafNamed(name: Name | str, elements: Element[]) -> Maybe[str] = (
+    firstNamed(name, elements).__fmap__(strContent)
+)
+
+
+def manyNamed[A](
+    name: Name | str,
+    func: Element -> Maybe[A],
+    elements: Element[],
+) -> A[] = named(name, elements) |> map$(func) |> catMaybes |> tuple
+
+
+def otherElements(known: (Name | str)$[], elements: Element[]) -> Element[] =
+    """The elements that have none of the names."""
+    names = set(map(toName, known))
+    tuple(element for element in elements if element.elementName not in names)
+
+
+def otherAttrs(known: (Name | str)$[], element: Element) -> Attributes =
+    """An element's attributes that have none of the names."""
+    names = set(map(toName, known))
+    tuple(
+        (name, value) for name, value in element.elementAttributes if name not in names
+    )
+
+
+def readInt(s: str) -> Maybe[int] =
+    """The number that a str starts with."""
+    match decimal(s.strip()):
+        case Right((n, _)) = Just(n)
+        case Left(_) = nothing
+
+
+# Making:
+
+
+def mkNAttr(name: Name, value: str) -> Attr = (name, (ContentText(value),))
+
+
+def mkAttr(name: str, value: str) -> Attr = mkNAttr(Name(name), value)
+
+
+def node(
+    name: Name,
+    attributes: Attributes = (),
+    children: Element[] = (),
+) -> Element = Element(
+    name, tuple(attributes), tuple(map(NodeElement, children))
+)
+
+
+def leaf(name: Name, text: str, attributes: Attributes = ()) -> Element =
+    nodes: Node[] = (NodeContent(ContentText(text)),)
+    Element(name, tuple(attributes), nodes)
+
+
+def mb[A, B](func: A -> B, value: Maybe[A]) -> T.List[B] =
+    """
+    mb :: (a -> b) -> Maybe a -> [b]
+    -- a list of what's made from a value, if there is one
+    """
+    maybe([], x => [func(x)], value)
+
+
+# Rendering:
+
+
+def renderFeedWith[A](
+    settings: RenderSettings,
+    make: A -> Element,
+    feed: A,
+) -> Maybe[str] =
+    """
+    renderFeedWith :: RenderSettings -> (a -> Element) -> a -> Maybe Text
+    -- Nothing if there are entities in it that XML doesn't have
+    """
+    match fromXMLDocument(Document(Prologue(), make(feed))):
+        case Left(_) = nothing
+        case Right(document) = Just(_XML.renderText(settings, document))
+
+
+__all__ = [
+    "Attr",
+    "strContent",
+    "allText",
+    "findChildren",
+    "findChild",
+    "findElements",
+    "findElement",
+    "named",
+    "firstNamed",
+    "leafNamed",
+    "manyNamed",
+    "otherElements",
+    "otherAttrs",
+    "readInt",
+    "mkNAttr",
+    "mkAttr",
+    "node",
+    "leaf",
+    "mb",
+    "renderFeedWith",
+]

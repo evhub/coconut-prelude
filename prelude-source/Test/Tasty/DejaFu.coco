@@ -1,0 +1,309 @@
+"""
+Test.Tasty.DejaFu: tests of concurrent programs for tasty (the tasty-dejafu
+package).
+
+    main = defaultMain(testAuto("my program", program))
+
+testProgram makes a test that looks for exceptions and deadlocks, and that
+--memory-model and --way change.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Options.Applicative import Parser, metavar
+from prelude.System.Random import mkStdGen
+from prelude.Test.DejaFu import (
+    MemType,
+    PartialStoreOrder,
+    Program,
+    ProPredicate,
+    SequentialConsistency,
+    Settings,
+    TotalStoreOrder,
+    Way,
+    _AUTO,
+    _run_tests,
+    defaultMemType,
+    defaultSettings,
+    defaultWay,
+    fromWayAndMemType,
+    randomly,
+    representative,
+    successful,
+)
+from prelude.Test.DejaFu.Refinement import _show_failed, checkFor
+from prelude.Test.HUnit.DejaFu import _explain
+from prelude.Test.Tasty import testGroup
+from prelude.Test.Tasty.Options import (
+    IsOption, Option, OptionSet, lookupOption, mkOptionCLParser
+)
+from prelude.Test.Tasty.Providers import (
+    IsTest,
+    Progress,
+    Result as TestResult,
+    TestName,
+    TestTree,
+    singleTest,
+    testFailed,
+    testPassed,
+)
+
+
+# Options:
+
+
+_MEMORY_MODELS: T.Dict[str, MemType] = {
+    "SC": SequentialConsistency(),
+    "TSO": TotalStoreOrder(),
+    "PSO": PartialStoreOrder(),
+}
+
+_WAYS: T.Dict[str, Way] = {
+    "SYSTEMATICALLY": defaultWay, "RANDOMLY": randomly(mkStdGen(42), 100)
+}
+
+
+def _named(options: T.Dict[str, T.Any], text: str) -> Maybe[T.Any] =
+    Just(options[text.upper()]) if text.upper() in options else nothing
+
+
+data MemoryModel(getMemType: MemType) from IsOption:
+    """
+    instance IsOption MemType
+    """
+    __optionName__ = "memory-model"
+    __optionHelp__ = (
+        'The memory model to use. This should be one of "sc", "tso", or "pso".'
+    )
+
+    @staticmethod
+    def __defaultValue__() -> MemoryModel = MemoryModel(defaultMemType)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[MemoryModel] =
+        _named(_MEMORY_MODELS, text).__fmap__(MemoryModel)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("MODEL"))
+
+
+data ExecutionWay(getWay: Way) from IsOption:
+    """
+    instance IsOption Way
+    """
+    __optionName__ = "way"
+    __optionHelp__ = (
+        'The execution method to use. This should be one of "systematically" or "randomly".'
+    )
+
+    @staticmethod
+    def __defaultValue__() -> ExecutionWay = ExecutionWay(defaultWay)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[ExecutionWay] =
+        _named(_WAYS, text).__fmap__(ExecutionWay)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("WAY"))
+
+
+# Tests:
+
+
+def _report(problem: str) -> TestResult =
+    testFailed(problem) if problem else testPassed("")
+
+
+data ConcTest(
+    settings: Settings[T.Any]?,
+    pred: ProPredicate[T.Any, T.Any],
+    program: T.Any,
+) from IsTest:
+    """A test of a program, whose settings are from the options if it has none."""
+    __testOptions__ = [Option(MemoryModel), Option(ExecutionWay)]
+
+    def __run__(
+        self,
+        options: OptionSet,
+        _report_progress: Progress -> IO[T.Any],
+    ) -> IO[TestResult] =
+        settings = self.settings ?? fromWayAndMemType(
+            lookupOption(ExecutionWay, options).getWay,
+            lookupOption(MemoryModel, options).getMemType,
+        )
+        _run_tests(settings, [self.pred], self.program).__fmap__(
+            results => _report(_explain(results[0]))
+        )
+
+
+data PropTest(seeds: int, values: int, prop: T.Any, seed_type: T.Any) from IsTest:
+    """A test of a property from Test.DejaFu.Refinement."""
+
+    def __run__(
+        self,
+        _options: OptionSet,
+        _report_progress: Progress -> IO[T.Any],
+    ) -> IO[TestResult] =
+        checkFor(self.seeds, self.values, self.prop, self.seed_type).__fmap__(
+            failed => _report(_show_failed(failed.x) if failed `isinstance` Just else "")
+        )
+
+
+def testProgram(name: TestName, program: Program[T.Any]) -> TestTree =
+    """
+    instance IsTest (ConcIO (Maybe String))
+    -- a test that a program never deadlocks or raises an exception, by the options' settings
+    """
+    singleTest(name, ConcTest(None, representative(successful), program))
+
+
+def testDejafusWithSettings[A](
+    settings: Settings[A],
+    name: TestName,
+    tests: T.List[(TestName; ProPredicate[A, T.Any])],
+    program: Program[A],
+) -> TestTree =
+    """
+    testDejafusWithSettings :: Show b => Settings IO a -> TestName -> [(TestName, ProPredicate a b)]
+        -> Program pty IO a -> TestTree
+    """
+    testGroup(name, [
+        testDejafuWithSettings(settings, each, pred, program) for each, pred in tests
+    ])
+
+
+def testDejafus[A](
+    name: TestName,
+    tests: T.List[(TestName; ProPredicate[A, T.Any])],
+    program: Program[A],
+) -> TestTree =
+    """
+    testDejafus :: Show b => TestName -> [(TestName, ProPredicate a b)] -> Program pty IO a -> TestTree
+    """
+    testDejafusWithSettings(defaultSettings, name, tests, program)
+
+
+def testDejafusWay[A](
+    way: Way,
+    memtype: MemType,
+    name: TestName,
+    tests: T.List[(TestName; ProPredicate[A, T.Any])],
+    program: Program[A],
+) -> TestTree =
+    """
+    testDejafusWay :: Show b => Way -> MemType -> TestName -> [(TestName, ProPredicate a b)]
+        -> Program pty IO a -> TestTree
+    """
+    testDejafusWithSettings(fromWayAndMemType(way, memtype), name, tests, program)
+
+
+def testDejafuWithSettings[A](
+    settings: Settings[A],
+    name: TestName,
+    pred: ProPredicate[A, T.Any],
+    program: Program[A],
+) -> TestTree =
+    """
+    testDejafuWithSettings :: Show b => Settings IO a -> TestName -> ProPredicate a b
+        -> Program pty IO a -> TestTree
+    """
+    singleTest(name, ConcTest(settings, pred, program))
+
+
+def testDejafu[A](
+    name: TestName,
+    pred: ProPredicate[A, T.Any],
+    program: Program[A],
+) -> TestTree =
+    """
+    testDejafu :: Show b => TestName -> ProPredicate a b -> Program pty IO a -> TestTree
+    """
+    testDejafuWithSettings(defaultSettings, name, pred, program)
+
+
+def testDejafuWay[A](
+    way: Way,
+    memtype: MemType,
+    name: TestName,
+    pred: ProPredicate[A, T.Any],
+    program: Program[A],
+) -> TestTree =
+    """
+    testDejafuWay :: Show b => Way -> MemType -> TestName -> ProPredicate a b
+        -> Program pty IO a -> TestTree
+    """
+    testDejafuWithSettings(fromWayAndMemType(way, memtype), name, pred, program)
+
+
+def testAutoWithSettings(
+    settings: Settings[T.Any],
+    name: TestName,
+    program: Program[T.Any],
+) -> TestTree =
+    """
+    testAutoWithSettings :: (Eq a, Show a) => Settings IO a -> TestName -> Program pty IO a -> TestTree
+    """
+    testDejafusWithSettings(settings, name, _AUTO, program)
+
+
+def testAuto(name: TestName, program: Program[T.Any]) -> TestTree =
+    """
+    testAuto :: (Eq a, Show a) => TestName -> Program pty IO a -> TestTree
+    -- tests that a program never deadlocks or raises an exception, and always has the same result
+    """
+    testAutoWithSettings(defaultSettings, name, program)
+
+
+def testAutoWay(
+    way: Way,
+    memtype: MemType,
+    name: TestName,
+    program: Program[T.Any],
+) -> TestTree =
+    """
+    testAutoWay :: (Eq a, Show a) => Way -> MemType -> TestName -> Program pty IO a -> TestTree
+    """
+    testAutoWithSettings(fromWayAndMemType(way, memtype), name, program)
+
+
+def testPropertyFor(
+    seeds: int,
+    values: int,
+    name: TestName,
+    prop: T.Any,
+    seed_type: T.Any = None,
+) -> TestTree =
+    """
+    testPropertyFor :: (Testable p, Listable (X p), Eq (X p), Show (X p), Show (O p)) => Int -> Int
+        -> TestName -> p -> TestTree
+    -- a test of a property from Test.DejaFu.Refinement
+    """
+    singleTest(name, PropTest(seeds, values, prop, seed_type))
+
+
+def testProperty(name: TestName, prop: T.Any, seed_type: T.Any = None) -> TestTree =
+    """
+    testProperty :: (Testable p, Listable (X p), Eq (X p), Show (X p), Show (O p)) => TestName -> p
+        -> TestTree
+    """
+    testPropertyFor(10, 100, name, prop, seed_type)
+
+
+__all__ = [
+    "MemoryModel",
+    "ExecutionWay",
+    "testProgram",
+    "testAuto",
+    "testDejafu",
+    "testDejafus",
+    "testAutoWay",
+    "testDejafuWay",
+    "testDejafusWay",
+    "testAutoWithSettings",
+    "testDejafuWithSettings",
+    "testDejafusWithSettings",
+    "testProperty",
+    "testPropertyFor",
+]

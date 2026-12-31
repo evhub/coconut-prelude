@@ -9,6 +9,7 @@ from prelude.Control.Monad.STM import (
     STM,
     TVar,
     newTVar,
+    newTVarIO,
     readTVar,
     writeTVar,
     modifyTVar,
@@ -35,7 +36,7 @@ def newTSemIO(n: int) -> IO[TSem] =
     """
     newTSemIO :: Integer -> IO TSem (not in the stm package)
     """
-    IO(() => TSem(TVar(n)))
+    fmap(TSem, newTVarIO(n))
 
 
 def waitTSem(sem: TSem) -> STM[Unit] =

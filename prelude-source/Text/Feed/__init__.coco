@@ -1,0 +1,15 @@
+"""
+Text.Feed (the feed package): feeds of news, in Atom, RSS 2.0, or RSS 1.0, without having
+to know which.
+
+    match parseFeedSource(contents):  # from Text.Feed.Import
+        case Just(feed):
+            print(getFeedTitle(feed))  # from Text.Feed.Query
+            print([getItemTitle(item) for item in feedItems(feed)])
+        case Nothing():
+            print("That's not XML!")
+
+Text.Feed.Constructor makes feeds, .Export writes them, and .Translate turns one kind into
+another. What only one kind has is in its own modules: Text.Atom.Feed, Text.RSS.Syntax, and
+Text.RSS1.Syntax.
+"""

@@ -115,11 +115,20 @@ def _new_full(x: T.Any) -> MVar:
     return mvar
 
 
+def _take(mvar: MVar) -> T.Any = _masked(() => mvar._take())
+def _put(mvar: MVar, x: T.Any) -> Unit = _masked(() => mvar._put(x))
+def _read(mvar: MVar) -> T.Any = _masked(() => mvar._read())
+def _try_take(mvar: MVar) -> Maybe[T.Any] = _masked(() => mvar._take(block=False))
+def _try_put(mvar: MVar, x: T.Any) -> bool = _masked(() => mvar._put(x, block=False))
+def _try_read(mvar: MVar) -> Maybe[T.Any] = _masked(() => mvar._read(block=False))
+def _is_empty(mvar: MVar) -> bool = not mvar._full
+
+
 def newMVar[A](x: A) -> IO[MVar[A]] =
     """
     newMVar :: a -> IO (MVar a)
     """
-    IO(() => _new_full(x))
+    IO(_new_full$(x))
 
 
 #: newEmptyMVar :: IO (MVar a)
@@ -130,49 +139,49 @@ def takeMVar[A](mvar: MVar[A]) -> IO[A] =
     """
     takeMVar :: MVar a -> IO a
     """
-    IO(() => _masked(() => mvar._take()))
+    IO(_take$(mvar))
 
 
 def putMVar[A](mvar: MVar[A], x: A) -> IO[Unit] =
     """
     putMVar :: MVar a -> a -> IO ()
     """
-    IO(() => _masked(() => mvar._put(x)))
+    IO(_put$(mvar, x))
 
 
 def readMVar[A](mvar: MVar[A]) -> IO[A] =
     """
     readMVar :: MVar a -> IO a
     """
-    IO(() => _masked(() => mvar._read()))
+    IO(_read$(mvar))
 
 
 def tryTakeMVar[A](mvar: MVar[A]) -> IO[Maybe[A]] =
     """
     tryTakeMVar :: MVar a -> IO (Maybe a)
     """
-    IO(() => _masked(() => mvar._take(block=False)))
+    IO(_try_take$(mvar))
 
 
 def tryPutMVar[A](mvar: MVar[A], x: A) -> IO[bool] =
     """
     tryPutMVar :: MVar a -> a -> IO Bool
     """
-    IO(() => _masked(() => mvar._put(x, block=False)))
+    IO(_try_put$(mvar, x))
 
 
 def tryReadMVar[A](mvar: MVar[A]) -> IO[Maybe[A]] =
     """
     tryReadMVar :: MVar a -> IO (Maybe a)
     """
-    IO(() => _masked(() => mvar._read(block=False)))
+    IO(_try_read$(mvar))
 
 
 def isEmptyMVar(mvar: MVar[T.Any]) -> IO[bool] =
     """
     isEmptyMVar :: MVar a -> IO Bool
     """
-    IO(() => not mvar._full)
+    IO(_is_empty$(mvar))
 
 
 # The rest are defined as in base: masked, so that an exception (even one

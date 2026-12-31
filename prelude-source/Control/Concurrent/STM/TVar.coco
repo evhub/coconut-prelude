@@ -3,9 +3,9 @@ Control.Concurrent.STM.TVar: transactional variables.
 """
 
 import typing as T
-import threading as _threading
 
-from prelude.base.io import IO, unIO
+from prelude.base.classes import bind, seqM
+from prelude.base.io import IO
 from prelude.base.types import Just
 from prelude.System.Mem.Weak import Weak, mkWeakPtr
 from prelude.Control.Monad.STM import (
@@ -23,22 +23,16 @@ from prelude.Control.Monad.STM import (
 )
 
 
-def _register_delay(microseconds: int) -> TVar:
-    tvar = TVar(False)
-    timer = _threading.Timer(
-        microseconds / 10**6, () => unIO(atomically(writeTVar(tvar, True)))
-    )
-    timer.daemon = True  # NOQA (configuring the timer thread)
-    timer.start()
-    return tvar
-
-
 def registerDelay(microseconds: int) -> IO[TVar[bool]] =
     """
     registerDelay :: Int -> IO (TVar Bool)
     -- a TVar that becomes True after the given number of microseconds
     """
-    IO(() => _register_delay(microseconds))
+    from prelude.Control.Concurrent import forkIO, threadDelay
+    newTVarIO(False) `bind` (tvar =>
+        forkIO(threadDelay(microseconds) `seqM` atomically(writeTVar(tvar, True)))
+        `seqM` IO.__pure__(tvar)
+    )
 
 
 def mkWeakTVar[A](tvar: TVar[A], finalizer: IO[T.Any]) -> IO[Weak[TVar[A]]] =

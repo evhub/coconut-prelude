@@ -1,0 +1,340 @@
+"""
+Text.Atom.Feed (the feed package): what's in an Atom feed (RFC 4287).
+
+    feed = nullFeed("https://example.com/", TextString("Notes"), "2026-01-31T12:00:00Z")._replace(
+        feedAuthors=[nullPerson._replace(personName="Ada")],
+        feedEntries=[nullEntry("https://example.com/1", TextString("One"), "2026-01-31T12:00:00Z")],
+    )
+    textFeed(feed)  # Just('<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom">...')
+
+textFeed is in Text.Atom.Feed.Export, and elementFeed, which reads one, in .Import; for
+any kind of feed, see Text.Feed. Every field that isn't required has a default, so
+Entry(..., entrySummary=Just(TextString("..."))) works as well as nullEntry does.
+"""
+
+import prelude.Text.Atom.Feed.Link  # NOQA (it has a type's name, so it has to be first)
+from prelude.base.feeds import Attr
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Maybe, nothing
+import prelude.Data.XML.Types as _XML
+
+#: type URI = Text
+type URI = str
+#: type NCName = Text
+type NCName = str
+#: type Date = Text
+#: -- as RFC 3339 has it, such as "2026-01-31T12:00:00Z"
+type Date = str
+#: type MediaType = Text
+type MediaType = str
+
+
+union TextContent:
+    """
+    data TextContent = TextString Text | HTMLString Text | XHTMLString Element
+    """
+    data TextString(text: str)
+    data HTMLString(html: str)
+    data XHTMLString(element: _XML.Element)
+
+
+union EntryContent:
+    """
+    data EntryContent = TextContent Text | HTMLContent Text | XHTMLContent Element | MixedContent (Maybe Text) [Node] | ExternalContent (Maybe MediaType) URI
+    -- Haskell's TextContent is PlainContent here, since a type has that name
+    """
+    data PlainContent(text: str)
+    data HTMLContent(html: str)
+    data XHTMLContent(element: _XML.Element)
+    data MixedContent(mediaType: Maybe[str], nodes: _XML.Node[])
+    data ExternalContent(mediaType: Maybe[str], uri: str)
+
+
+data Category(
+    catTerm: str,
+    catScheme: Maybe[str] = nothing,
+    catLabel: Maybe[str] = nothing,
+    catOther: _XML.Element[] = (),
+):
+    """
+    data Category = Category {
+        catTerm :: Text,
+        catScheme :: Maybe URI,  -- identifies the categorization scheme
+        catLabel :: Maybe Text,  -- for people to read
+        catOther :: [Element]
+    }
+    """
+
+
+data Generator(
+    genURI: Maybe[str] = nothing,
+    genVersion: Maybe[str] = nothing,
+    genText: str = "",
+):
+    """
+    data Generator = Generator {genURI :: Maybe URI, genVersion :: Maybe Text, genText :: Text}
+    """
+
+
+data Link(
+    linkHref: str,
+    linkRel: Maybe[Either[str, str]] = nothing,
+    linkType: Maybe[str] = nothing,
+    linkHrefLang: Maybe[str] = nothing,
+    linkTitle: Maybe[str] = nothing,
+    linkLength: Maybe[str] = nothing,
+    linkAttrs: Attr[] = (),
+    linkOther: _XML.Element[] = (),
+):
+    """
+    data Link = Link {
+        linkHref :: URI,
+        linkRel :: Maybe (Either NCName URI),
+        linkType :: Maybe MediaType,
+        linkHrefLang :: Maybe Text,
+        linkTitle :: Maybe Text,
+        linkLength :: Maybe Text,
+        linkAttrs :: [Attr],
+        linkOther :: [Element]
+    }
+    """
+
+
+data Person(
+    personName: str = "",
+    personURI: Maybe[str] = nothing,
+    personEmail: Maybe[str] = nothing,
+    personOther: _XML.Element[] = (),
+):
+    """
+    data Person = Person {personName :: Text, personURI :: Maybe URI, personEmail :: Maybe Text, personOther :: [Element]}
+    """
+
+
+data Source(
+    sourceAuthors: Person[] = (),
+    sourceCategories: Category[] = (),
+    sourceGenerator: Maybe[Generator] = nothing,
+    sourceIcon: Maybe[str] = nothing,
+    sourceId: Maybe[str] = nothing,
+    sourceLinks: Link[] = (),
+    sourceLogo: Maybe[str] = nothing,
+    sourceRights: Maybe[TextContent] = nothing,
+    sourceSubtitle: Maybe[TextContent] = nothing,
+    sourceTitle: Maybe[TextContent] = nothing,
+    sourceUpdated: Maybe[str] = nothing,
+    sourceOther: _XML.Element[] = (),
+):
+    """
+    data Source = Source {
+        sourceAuthors :: [Person],
+        sourceCategories :: [Category],
+        sourceGenerator :: Maybe Generator,
+        sourceIcon :: Maybe URI,
+        sourceId :: Maybe URI,
+        sourceLinks :: [Link],
+        sourceLogo :: Maybe URI,
+        sourceRights :: Maybe TextContent,
+        sourceSubtitle :: Maybe TextContent,
+        sourceTitle :: Maybe TextContent,
+        sourceUpdated :: Maybe Date,
+        sourceOther :: [Element]
+    }
+    -- the feed that an entry was copied from
+    """
+
+
+data InReplyTo(
+    replyToRef: str,
+    replyToHRef: Maybe[str] = nothing,
+    replyToType: Maybe[str] = nothing,
+    replyToSource: Maybe[str] = nothing,
+    replyToOther: Attr[] = (),
+    replyToContent: _XML.Node[] = (),
+):
+    """
+    data InReplyTo = InReplyTo {
+        replyToRef :: URI,
+        replyToHRef :: Maybe URI,
+        replyToType :: Maybe MediaType,
+        replyToSource :: Maybe URI,
+        replyToOther :: [Attr],
+        replyToContent :: [Node]
+    }
+    -- what an entry is a reply to (RFC 4685)
+    """
+
+
+data InReplyTotal(replyToTotal: int, replyToTotalOther: Attr[] = ()):
+    """
+    data InReplyTotal = InReplyTotal {replyToTotal :: Integer, replyToTotalOther :: [Attr]}
+    """
+
+
+data Entry(
+    entryId: str,
+    entryTitle: TextContent,
+    entryUpdated: str,
+    entryAuthors: Person[] = (),
+    entryCategories: Category[] = (),
+    entryContent: Maybe[EntryContent] = nothing,
+    entryContributor: Person[] = (),
+    entryLinks: Link[] = (),
+    entryPublished: Maybe[str] = nothing,
+    entryRights: Maybe[TextContent] = nothing,
+    entrySource: Maybe[Source] = nothing,
+    entrySummary: Maybe[TextContent] = nothing,
+    entryInReplyTo: Maybe[InReplyTo] = nothing,
+    entryInReplyTotal: Maybe[InReplyTotal] = nothing,
+    entryAttrs: Attr[] = (),
+    entryOther: _XML.Element[] = (),
+):
+    """
+    data Entry = Entry {
+        entryId :: URI,
+        entryTitle :: TextContent,
+        entryUpdated :: Date,
+        entryAuthors :: [Person],
+        entryCategories :: [Category],
+        entryContent :: Maybe EntryContent,
+        entryContributor :: [Person],
+        entryLinks :: [Link],
+        entryPublished :: Maybe Date,
+        entryRights :: Maybe TextContent,
+        entrySource :: Maybe Source,
+        entrySummary :: Maybe TextContent,
+        entryInReplyTo :: Maybe InReplyTo,
+        entryInReplyTotal :: Maybe InReplyTotal,
+        entryAttrs :: [Attr],
+        entryOther :: [Element]
+    }
+    """
+
+
+data Feed(
+    feedId: str,
+    feedTitle: TextContent,
+    feedUpdated: str,
+    feedAuthors: Person[] = (),
+    feedCategories: Category[] = (),
+    feedContributors: Person[] = (),
+    feedGenerator: Maybe[Generator] = nothing,
+    feedIcon: Maybe[str] = nothing,
+    feedLinks: Link[] = (),
+    feedLogo: Maybe[str] = nothing,
+    feedRights: Maybe[TextContent] = nothing,
+    feedSubtitle: Maybe[TextContent] = nothing,
+    feedEntries: Entry[] = (),
+    feedAttrs: Attr[] = (),
+    feedOther: _XML.Element[] = (),
+):
+    """
+    data Feed = Feed {
+        feedId :: URI,
+        feedTitle :: TextContent,
+        feedUpdated :: Date,
+        feedAuthors :: [Person],
+        feedCategories :: [Category],
+        feedContributors :: [Person],
+        feedGenerator :: Maybe Generator,
+        feedIcon :: Maybe URI,
+        feedLinks :: [Link],
+        feedLogo :: Maybe URI,
+        feedRights :: Maybe TextContent,
+        feedSubtitle :: Maybe TextContent,
+        feedEntries :: [Entry],
+        feedAttrs :: [Attr],
+        feedOther :: [Element]
+    }
+    """
+
+
+case def txtToString:
+    """
+    txtToString :: TextContent -> String
+    -- XHTML is shown as the Element that it is; Text.Feed.Query's contentToStr
+    --  gives its text
+    """
+    type(content: TextContent) -> str
+    case(TextString(text)) = text
+    case(HTMLString(html)) = html
+    case(XHTMLString(element)) = show(element)
+
+
+def newCategory(term: str) -> Category =
+    """
+    newCategory :: Text -> Category
+    -- whose label is its term
+    """
+    Category(term, catLabel=Just(term))
+
+
+def nullFeed(uri: str, title: TextContent, updated: str) -> Feed =
+    """
+    nullFeed :: URI -> TextContent -> Date -> Feed
+    """
+    Feed(uri, title, updated)
+
+
+def nullEntry(uri: str, title: TextContent, updated: str) -> Entry =
+    """
+    nullEntry :: URI -> TextContent -> Date -> Entry
+    """
+    Entry(uri, title, updated)
+
+
+def nullGenerator(text: str) -> Generator =
+    """
+    nullGenerator :: Text -> Generator
+    """
+    Generator(genText=text)
+
+
+def nullLink(uri: str) -> Link =
+    """
+    nullLink :: URI -> Link
+    """
+    Link(uri)
+
+
+#: nullSource :: Source
+nullSource: Source = Source()
+
+#: nullPerson :: Person
+nullPerson: Person = Person()
+
+
+__all__ = [
+    "URI",
+    "NCName",
+    "Date",
+    "MediaType",
+    "Attr",
+    "Feed",
+    "Entry",
+    "EntryContent",
+    "PlainContent",
+    "HTMLContent",
+    "XHTMLContent",
+    "MixedContent",
+    "ExternalContent",
+    "Category",
+    "Generator",
+    "Link",
+    "TextContent",
+    "TextString",
+    "HTMLString",
+    "XHTMLString",
+    "txtToString",
+    "Source",
+    "Person",
+    "InReplyTo",
+    "InReplyTotal",
+    "newCategory",
+    "nullFeed",
+    "nullEntry",
+    "nullGenerator",
+    "nullLink",
+    "nullSource",
+    "nullPerson",
+]

@@ -1,0 +1,3 @@
+"""
+Text.RSS1: RSS 1.0, which is RDF (see Text.RSS1.Syntax, .Import, and .Export).
+"""

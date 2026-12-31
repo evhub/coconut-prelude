@@ -1,0 +1,346 @@
+"""
+Text.Atom.Feed.Export (the feed package): Atom feeds as XML.
+"""
+
+from prelude.base.feeds import Attr, leaf, mb, mkNAttr, node, renderFeedWith
+from prelude.base.types import either, Just, Maybe, nothing
+from prelude.Data.XML.Types import Element, Name, Node, NodeElement
+from prelude.Text.Atom.Feed import (
+    Category,
+    Entry,
+    EntryContent,
+    ExternalContent,
+    Feed,
+    Generator,
+    HTMLContent,
+    HTMLString,
+    InReplyTo,
+    InReplyTotal,
+    Link,
+    MixedContent,
+    Person,
+    PlainContent,
+    Source,
+    TextContent,
+    TextString,
+    XHTMLContent,
+    XHTMLString,
+)
+from prelude.Text.XML.Stream.Internal import RenderSettings
+
+#: atom_prefix :: Maybe Text
+atom_prefix: Maybe[str] = nothing
+#: atom_thr_prefix :: Maybe Text
+atom_thr_prefix: Maybe[str] = Just("thr")
+
+#: atomNS :: Text
+atomNS: str = "http://www.w3.org/2005/Atom"
+#: atomThreadNS :: Text
+#: -- for the elements that say what an entry is a reply to
+atomThreadNS: str = "http://purl.org/syndication/thread/1.0"
+
+#: xmlns_atom :: Attr
+#: -- rendering declares the namespaces that are used, so nothing needs this
+xmlns_atom: Attr = mkNAttr(Name("xmlns"), atomNS)
+
+
+# The parts of XML in Atom's namespaces:
+
+
+def atomName(name: str) -> Name =
+    """
+    atomName :: Text -> Name
+    """
+    Name(name, Just(atomNS), atom_prefix)
+
+
+def atomAttr(name: str, value: str) -> Attr =
+    """
+    atomAttr :: Text -> Text -> Attr
+    """
+    mkNAttr(Name(name, nothing, atom_prefix), value)
+
+
+def atomNode(name: str, nodes: Node[]) -> Element =
+    """
+    atomNode :: Text -> [Node] -> Element
+    """
+    Element(atomName(name), (), nodes)
+
+
+def atomLeaf(name: str, text: str) -> Element =
+    """
+    atomLeaf :: Text -> Text -> Element
+    """
+    leaf(atomName(name), text)
+
+
+def atomThreadName(name: str) -> Name =
+    """
+    atomThreadName :: Text -> Name
+    """
+    Name(name, Just(atomThreadNS), atom_thr_prefix)
+
+
+def atomThreadNode(name: str, nodes: Node[]) -> Element =
+    """
+    atomThreadNode :: Text -> [Node] -> Element
+    """
+    Element(atomThreadName(name), (), nodes)
+
+
+def atomThreadLeaf(name: str, text: str) -> Element =
+    """
+    atomThreadLeaf :: Text -> Text -> Element
+    """
+    leaf(atomThreadName(name), text)
+
+
+# Feeds:
+
+
+def xmlFeed(feed: Feed) -> Element =
+    """
+    xmlFeed :: Feed -> Element
+    """
+    node(atomName("feed"), feed.feedAttrs, [
+        xmlTitle(feed.feedTitle),
+        xmlId(feed.feedId),
+        xmlUpdated(feed.feedUpdated),
+        *map(xmlLink, feed.feedLinks),
+        *map(xmlAuthor, feed.feedAuthors),
+        *map(xmlCategory, feed.feedCategories),
+        *map(xmlContributor, feed.feedContributors),
+        *mb(xmlGenerator, feed.feedGenerator),
+        *mb(xmlIcon, feed.feedIcon),
+        *mb(xmlLogo, feed.feedLogo),
+        *mb(xmlRights, feed.feedRights),
+        *mb(xmlSubtitle, feed.feedSubtitle),
+        *map(xmlEntry, feed.feedEntries),
+        *feed.feedOther,
+    ])
+
+
+def textFeed(feed: Feed) -> Maybe[str] =
+    """
+    textFeed :: Feed -> Maybe Text
+    """
+    renderFeedWith(RenderSettings(), xmlFeed, feed)
+
+
+def xmlEntry(entry: Entry) -> Element =
+    """
+    xmlEntry :: Entry -> Element
+    """
+    node(atomName("entry"), entry.entryAttrs, [
+        xmlId(entry.entryId),
+        xmlTitle(entry.entryTitle),
+        xmlUpdated(entry.entryUpdated),
+        *map(xmlAuthor, entry.entryAuthors),
+        *map(xmlCategory, entry.entryCategories),
+        *mb(xmlContent, entry.entryContent),
+        *map(xmlContributor, entry.entryContributor),
+        *map(xmlLink, entry.entryLinks),
+        *mb(xmlPublished, entry.entryPublished),
+        *mb(xmlRights, entry.entryRights),
+        *mb(xmlSource, entry.entrySource),
+        *mb(xmlSummary, entry.entrySummary),
+        *mb(xmlInReplyTo, entry.entryInReplyTo),
+        *mb(xmlInReplyTotal, entry.entryInReplyTotal),
+        *entry.entryOther,
+    ])
+
+
+case def xmlContent:
+    """
+    xmlContent :: EntryContent -> Element
+    """
+    type(content: EntryContent) -> Element
+    case(PlainContent(text)) = xmlTextContent("content", TextString(text))
+    case(HTMLContent(html)) = xmlTextContent("content", HTMLString(html))
+    case(XHTMLContent(element)) = xmlTextContent("content", XHTMLString(element))
+    case(MixedContent(media_type, nodes)) = Element(
+        atomName("content"), mb(atomAttr$("type"), media_type), nodes
+    )
+    case(ExternalContent(media_type, uri)) = Element(
+        atomName("content"),
+        [atomAttr("src", uri), *mb(atomAttr$("type"), media_type)],
+    )
+
+
+def xmlCategory(category: Category) -> Element =
+    """
+    xmlCategory :: Category -> Element
+    """
+    node(atomName("category"), [
+        atomAttr("term", category.catTerm),
+        *mb(atomAttr$("scheme"), category.catScheme),
+        *mb(atomAttr$("label"), category.catLabel),
+    ], category.catOther)
+
+
+def xmlLink(link: Link) -> Element =
+    """
+    xmlLink :: Link -> Element
+    """
+    node(atomName("link"), [
+        atomAttr("href", link.linkHref),
+        *mb(rel => atomAttr("rel", either(ident, ident, rel)), link.linkRel),
+        *mb(atomAttr$("type"), link.linkType),
+        *mb(atomAttr$("hreflang"), link.linkHrefLang),
+        *mb(atomAttr$("title"), link.linkTitle),
+        *mb(atomAttr$("length"), link.linkLength),
+        *link.linkAttrs,
+    ], link.linkOther)
+
+
+def xmlSource(source: Source) -> Element =
+    """
+    xmlSource :: Source -> Element
+    """
+    node(atomName("source"), (), [
+        *source.sourceOther,
+        *map(xmlAuthor, source.sourceAuthors),
+        *map(xmlCategory, source.sourceCategories),
+        *mb(xmlGenerator, source.sourceGenerator),
+        *mb(xmlIcon, source.sourceIcon),
+        *mb(xmlId, source.sourceId),
+        *map(xmlLink, source.sourceLinks),
+        *mb(xmlLogo, source.sourceLogo),
+        *mb(xmlRights, source.sourceRights),
+        *mb(xmlSubtitle, source.sourceSubtitle),
+        *mb(xmlTitle, source.sourceTitle),
+        *mb(xmlUpdated, source.sourceUpdated),
+    ])
+
+
+def xmlGenerator(generator: Generator) -> Element =
+    """
+    xmlGenerator :: Generator -> Element
+    """
+    leaf(atomName("generator"), generator.genText, [
+        *mb(atomAttr$("uri"), generator.genURI),
+        *mb(atomAttr$("version"), generator.genVersion),
+    ])
+
+
+def xmlAuthor(person: Person) -> Element =
+    """
+    xmlAuthor :: Person -> Element
+    """
+    atomNode("author", xmlPerson(person))
+
+
+def xmlContributor(person: Person) -> Element =
+    """
+    xmlContributor :: Person -> Element
+    """
+    atomNode("contributor", xmlPerson(person))
+
+
+def xmlPerson(person: Person) -> Node[] =
+    """
+    xmlPerson :: Person -> [Node]
+    """
+    [
+        *map(NodeElement, [
+            atomLeaf("name", person.personName),
+            *mb(atomLeaf$("uri"), person.personURI),
+            *mb(atomLeaf$("email"), person.personEmail),
+            *person.personOther,
+        ])
+    ]
+
+
+def xmlInReplyTo(reply: InReplyTo) -> Element =
+    """
+    xmlInReplyTo :: InReplyTo -> Element
+    """
+    Element(atomThreadName("in-reply-to"), [
+        atomAttr("ref", reply.replyToRef),
+        *mb(atomAttr$("href"), reply.replyToHRef),
+        *mb(atomAttr$("type"), reply.replyToType),
+        *mb(atomAttr$("source"), reply.replyToSource),
+        *reply.replyToOther,
+    ], reply.replyToContent)
+
+
+def xmlInReplyTotal(total: InReplyTotal) -> Element =
+    """
+    xmlInReplyTotal :: InReplyTotal -> Element
+    """
+    leaf(atomThreadName("total"), str(total.replyToTotal), total.replyToTotalOther)
+
+
+#: xmlId :: Text -> Element
+xmlId: str -> Element = atomLeaf$("id")
+#: xmlIcon :: URI -> Element
+xmlIcon: str -> Element = atomLeaf$("icon")
+#: xmlLogo :: URI -> Element
+xmlLogo: str -> Element = atomLeaf$("logo")
+#: xmlUpdated :: Date -> Element
+xmlUpdated: str -> Element = atomLeaf$("updated")
+#: xmlPublished :: Date -> Element
+xmlPublished: str -> Element = atomLeaf$("published")
+
+
+case def xmlTextContent:
+    """
+    xmlTextContent :: Text -> TextContent -> Element
+    """
+    type(name: str, content: TextContent) -> Element
+    case(name, TextString(text)) = leaf(atomName(name), text, [atomAttr("type", "text")])
+    case(name, HTMLString(html)) = leaf(atomName(name), html, [atomAttr("type", "html")])
+    case(name, XHTMLString(element)) = node(
+        atomName(name), [atomAttr("type", "xhtml")], [element]
+    )
+
+
+#: xmlRights :: TextContent -> Element
+xmlRights: TextContent -> Element = xmlTextContent$("rights")
+#: xmlTitle :: TextContent -> Element
+xmlTitle: TextContent -> Element = xmlTextContent$("title")
+#: xmlSubtitle :: TextContent -> Element
+xmlSubtitle: TextContent -> Element = xmlTextContent$("subtitle")
+#: xmlSummary :: TextContent -> Element
+xmlSummary: TextContent -> Element = xmlTextContent$("summary")
+
+
+__all__ = [
+    "atom_prefix",
+    "atom_thr_prefix",
+    "atomNS",
+    "atomThreadNS",
+    "xmlns_atom",
+    "atomName",
+    "atomAttr",
+    "atomNode",
+    "atomLeaf",
+    "atomThreadName",
+    "atomThreadNode",
+    "atomThreadLeaf",
+    "xmlFeed",
+    "textFeed",
+    "xmlEntry",
+    "xmlContent",
+    "xmlCategory",
+    "xmlLink",
+    "xmlSource",
+    "xmlGenerator",
+    "xmlAuthor",
+    "xmlContributor",
+    "xmlPerson",
+    "xmlInReplyTo",
+    "xmlInReplyTotal",
+    "xmlId",
+    "xmlIcon",
+    "xmlLogo",
+    "xmlUpdated",
+    "xmlPublished",
+    "xmlRights",
+    "xmlTitle",
+    "xmlSubtitle",
+    "xmlSummary",
+    "xmlTextContent",
+    "mb",
+]

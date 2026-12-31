@@ -1,0 +1,88 @@
+"""
+Text.Feed.Import (the feed package): reading a feed of any kind.
+"""
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Left, Maybe, nothing, Right
+import prelude.Data.ByteString as _B
+from prelude.Data.XML.Types import Element
+from prelude.Text.Atom.Feed.Import import elementFeed
+from prelude.Text.Feed.Types import AtomFeed, Feed, RSS1Feed, RSSFeed, XMLFeed
+from prelude.Text.RSS.Import import elementToRSS
+from prelude.Text.RSS1.Import import elementToFeed
+from prelude.Text.XML import Document, parseLBS, parseText, toXMLElement
+from prelude.Text.XML.Stream.Internal import ParseSettings
+
+#: class FeedSource
+#: -- what parseFeedSource can read: a str, or bytes that are encoded in any
+#: --  way that XML can be
+type FeedSource = str | bytes
+
+
+def readAtom(element: Element) -> Maybe[Feed] =
+    """
+    readAtom :: Element -> Maybe Feed
+    """
+    elementFeed(element).__fmap__(AtomFeed)
+
+
+def readRSS2(element: Element) -> Maybe[Feed] =
+    """
+    readRSS2 :: Element -> Maybe Feed
+    """
+    elementToRSS(element).__fmap__(RSSFeed)
+
+
+def readRSS1(element: Element) -> Maybe[Feed] =
+    """
+    readRSS1 :: Element -> Maybe Feed
+    """
+    elementToFeed(element).__fmap__(RSS1Feed)
+
+
+def _of_any_kind(document: Document) -> Maybe[Feed] =
+    element = toXMLElement(document.documentRoot)
+    (
+        readAtom(element)
+        .__alt__(readRSS2(element))
+        .__alt__(readRSS1(element))
+        .__alt__(Just(XMLFeed(element)))
+    )
+
+
+def parseFeedSource(source: FeedSource) -> Maybe[Feed] =
+    """
+    parseFeedSource :: FeedSource s => s -> Maybe Feed
+    -- Nothing if it isn't XML; XML that isn't a known kind of feed is an XMLFeed
+    """
+    match (
+        parseLBS(ParseSettings(), source) if source `isinstance` bytes
+        else parseText(ParseSettings(), source)
+    ):
+        case Left(_) = nothing
+        case Right(document) = _of_any_kind(document)
+
+
+def parseFeedString(source: str) -> Maybe[Feed] =
+    """
+    parseFeedString :: String -> Maybe Feed
+    """
+    parseFeedSource(source)
+
+
+def parseFeedFromFile(path: str) -> IO[Maybe[Feed]] =
+    """
+    parseFeedFromFile :: FilePath -> IO (Maybe Feed)
+    """
+    _B.readFile(path).__fmap__(parseFeedSource)
+
+
+__all__ = [
+    "parseFeedFromFile",
+    "parseFeedString",
+    "parseFeedSource",
+    "FeedSource",
+    "readRSS2",
+    "readRSS1",
+    "readAtom",
+]

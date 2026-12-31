@@ -1,0 +1,368 @@
+"""
+Text.Atom.Feed.Validate (the feed package): what's wrong with an entry's XML.
+
+    flattenT(validateEntry(entry))
+    # [(True, "required field 'id' missing from 'entry' element")]
+
+What's found is a tree of (is it required?, message) pairs.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Nothing
+from prelude.Data.XML.Types import Element
+from prelude.Text.Atom.Feed.Import import children, pAttr, pAttrs, pNode, pNodes
+
+
+union VTree[A]:
+    """
+    data VTree a = VNode [a] [VTree a] | VLeaf [a]
+    """
+    data VNode(values: A[], subtrees: VTree[A][])
+    data VLeaf(values: A[])
+
+
+#: type ValidatorResult = VTree (Bool, String)
+type ValidatorResult = VTree[(bool; str)]
+
+
+def advice(message: str) -> ValidatorResult =
+    """
+    advice :: String -> ValidatorResult
+    """
+    VLeaf([(False, message)])
+
+
+def demand(message: str) -> ValidatorResult =
+    """
+    demand :: String -> ValidatorResult
+    """
+    VLeaf([(True, message)])
+
+
+#: valid :: ValidatorResult
+valid: ValidatorResult = VLeaf([])
+
+
+def mkTree(values: (bool; str)[], subtrees: ValidatorResult[]) -> ValidatorResult =
+    """
+    mkTree :: [(Bool, String)] -> [ValidatorResult] -> ValidatorResult
+    """
+    VNode(values, subtrees)
+
+
+case def flattenT[A]:
+    """
+    flattenT :: VTree a -> [a]
+    """
+    type(tree: VTree[A]) -> T.List[A]
+    case(VLeaf(values)) = [*values]
+    case(VNode(values, subtrees)) = [*values, *flatten(map(flattenT, subtrees))]
+
+
+# How many there should be of each thing:
+
+
+def _at_most_one(found: T.Any[], thing: str, where_: str) -> ValidatorResult = (
+    demand(f"expected at most one '{thing}' {where_}, found: {len(found)}")
+    if len(found) > 1 else valid
+)
+
+
+def _optional(name: str, element: Element) -> ValidatorResult = _at_most_one(
+    pNodes(name, children(element)), name, "field in 'entry' element"
+)
+
+
+def _required(name: str, element: Element, parent: str) -> ValidatorResult =
+    match len(pNodes(name, children(element))):
+        case 0 = demand(f"required field '{name}' missing from '{parent}' element")
+        case 1 = valid
+        case n = (
+            demand(f"only one '{name}' field expected in '{parent}' element, found: {n}")
+        )
+
+
+# Entries:
+
+
+def validateEntry(element: Element) -> ValidatorResult =
+    """
+    validateEntry :: Element -> ValidatorResult
+    """
+    mkTree([], [check(element) for check in [
+        checkEntryAuthor,
+        checkCats,
+        checkContents,
+        checkContributor,
+        checkId,
+        checkContentLink,
+        checkLinks,
+        checkPublished,
+        checkRights,
+        checkSource,
+        checkSummary,
+        checkTitle,
+        checkUpdated,
+    ]])
+
+
+def checkEntryAuthor(element: Element) -> ValidatorResult:
+    """
+    checkEntryAuthor :: Element -> ValidatorResult
+    -- an entry needs an author, or a source that has one (Haskell's looks in
+    --  the summary for it)
+    """
+    es = children(element)
+    authors = pNodes("author", es)
+    if authors:
+        return mkTree([], [*map(checkAuthor, authors)])
+    match pNode("source", es):
+        case Nothing():
+            return demand("Required 'author' element missing (no 'source' either)")
+        case Just(source):
+            found = pNodes("author", children(source))
+            return (
+                mkTree([], [*map(checkAuthor, found)]) if found
+                else demand("Required 'author' element missing")
+            )
+
+
+def checkCats(element: Element) -> ValidatorResult =
+    """
+    checkCats :: Element -> ValidatorResult
+    """
+    mkTree([], [*map(checkCat, pNodes("category", children(element)))])
+
+
+def checkContents(element: Element) -> ValidatorResult =
+    """
+    checkContents :: Element -> ValidatorResult
+    """
+    contents = pNodes("content", children(element))
+    mkTree(
+        flattenT(_at_most_one(contents, "content", "element inside 'entry'")),
+        [*map(checkContent, contents)],
+    )
+
+
+def checkContributor(element: Element) -> ValidatorResult =
+    """
+    checkContributor :: Element -> ValidatorResult
+    """
+    mkTree([], [*map(checkPerson, pNodes("contributor", children(element)))])
+
+
+def _alternates(element: Element) -> Element[] =
+    """The links to other forms of an entry, which is what a link without a rel is too."""
+    [
+        link for link in pNodes("link", children(element))
+        if pAttr("rel", link) in (Nothing(), Just("alternate"))
+    ]
+
+
+def checkContentLink(element: Element) -> ValidatorResult =
+    """
+    checkContentLink :: Element -> ValidatorResult
+    -- an entry without content has to link to it
+    """
+    (
+        valid if pNodes("content", children(element)) or _alternates(element)
+        else demand(
+            "An 'entry' element with no 'content' element must have at least one 'alternate' link"
+        )
+    )
+
+
+def checkLinks(element: Element) -> ValidatorResult =
+    """
+    checkLinks :: Element -> ValidatorResult
+    -- two alternates can't have the same type and language
+    """
+    kinds = [
+        (pAttr("type", link), pAttr("hreflang", link)) for link in _alternates(element)
+    ]
+    known = [kind for kind in kinds if Nothing() not in kind]
+    (
+        valid if len(set(known)) == len(known)
+        else demand(
+            "An 'entry' element cannot have duplicate 'link-rel-alternate-type-hreflang' elements"
+        )
+    )
+
+
+def checkId(element: Element) -> ValidatorResult =
+    """
+    checkId :: Element -> ValidatorResult
+    """
+    _required("id", element, "entry")
+
+
+def checkPublished(element: Element) -> ValidatorResult =
+    """
+    checkPublished :: Element -> ValidatorResult
+    """
+    _optional("published", element)
+
+
+def checkRights(element: Element) -> ValidatorResult =
+    """
+    checkRights :: Element -> ValidatorResult
+    """
+    _optional("rights", element)
+
+
+def checkSource(element: Element) -> ValidatorResult =
+    """
+    checkSource :: Element -> ValidatorResult
+    """
+    _optional("source", element)
+
+
+def checkSummary(element: Element) -> ValidatorResult =
+    """
+    checkSummary :: Element -> ValidatorResult
+    """
+    _optional("summary", element)
+
+
+def checkTitle(element: Element) -> ValidatorResult =
+    """
+    checkTitle :: Element -> ValidatorResult
+    """
+    _required("title", element, "entry")
+
+
+def checkUpdated(element: Element) -> ValidatorResult =
+    """
+    checkUpdated :: Element -> ValidatorResult
+    """
+    _required("updated", element, "entry")
+
+
+# What's in them:
+
+
+def checkCat(element: Element) -> ValidatorResult =
+    """
+    checkCat :: Element -> ValidatorResult
+    """
+    mkTree([], [
+        checkTerm(element),
+        _at_most_one(pAttrs("scheme", element), "scheme", "attribute"),
+        _at_most_one(pAttrs("label", element), "label", "attribute"),
+    ])
+
+
+def checkContent(element: Element) -> ValidatorResult:
+    """
+    checkContent :: Element -> ValidatorResult
+    """
+    types = pAttrs("type", element)
+    sources = pAttrs("src", element)
+    return mkTree(
+        [
+            *flattenT(_at_most_one(types, "type", "attribute")),
+            *flattenT(_at_most_one(sources, "src", "attribute")),
+            *flattenT(
+                advice(
+                    "It is advisable to provide a 'type' along with a 'src' attribute"
+                )
+                if sources and not types else valid
+            ),
+        ],
+        [_check_children(types[0] if types else "text", len(children(element)))],
+    )
+
+
+case def _check_children:
+    type(content_type: str, child_count: int) -> ValidatorResult
+    case("xhtml", n if n > 1) = demand(
+        "content with type 'xhtml' should only contain one 'div' child."
+    )
+    case(content_type, n if n > 0 and content_type in ("text", "html")) = demand(
+        f"content with type '{content_type}' cannot have child elements, text only."
+    )
+    case(_, _) = valid
+
+
+def checkTerm(element: Element) -> ValidatorResult =
+    """
+    checkTerm :: Element -> ValidatorResult
+    -- a category's term is an attribute (Haskell's looks for an element)
+    """
+    match len(pAttrs("term", element)):
+        case 0 = demand("required attribute 'term' missing from 'category' element")
+        case 1 = valid
+        case n = (
+            demand(
+                f"only one 'term' attribute expected in 'category' element, found: {n}"
+            )
+        )
+
+
+def checkPerson(element: Element) -> ValidatorResult =
+    """
+    checkPerson :: Element -> ValidatorResult
+    """
+    mkTree(flattenT(checkName(element)), [checkEmail(element), checkUri(element)])
+
+
+#: checkAuthor :: Element -> ValidatorResult
+checkAuthor: Element -> ValidatorResult = checkPerson
+
+
+def checkName(element: Element) -> ValidatorResult =
+    """
+    checkName :: Element -> ValidatorResult
+    """
+    _required("name", element, "author")
+
+
+def checkEmail(element: Element) -> ValidatorResult =
+    """
+    checkEmail :: Element -> ValidatorResult
+    """
+    _at_most_one(pNodes("email", children(element)), "email", "in 'author' element")
+
+
+def checkUri(element: Element) -> ValidatorResult =
+    """
+    checkUri :: Element -> ValidatorResult
+    """
+    _at_most_one(pNodes("uri", children(element)), "uri", "in 'author' element")
+
+
+__all__ = [
+    "VTree",
+    "VNode",
+    "VLeaf",
+    "ValidatorResult",
+    "advice",
+    "demand",
+    "valid",
+    "mkTree",
+    "flattenT",
+    "validateEntry",
+    "checkEntryAuthor",
+    "checkCats",
+    "checkContents",
+    "checkContributor",
+    "checkContentLink",
+    "checkLinks",
+    "checkId",
+    "checkPublished",
+    "checkRights",
+    "checkSource",
+    "checkSummary",
+    "checkTitle",
+    "checkUpdated",
+    "checkCat",
+    "checkContent",
+    "checkTerm",
+    "checkAuthor",
+    "checkPerson",
+    "checkName",
+    "checkEmail",
+    "checkUri",
+]

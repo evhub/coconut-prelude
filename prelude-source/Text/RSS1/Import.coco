@@ -1,0 +1,236 @@
+"""
+Text.RSS1.Import (the feed package): RSS 1.0 feeds from XML.
+
+    elementToFeed(toXMLElement(document.documentRoot))  # Just(Feed(...)), from Text.XML
+"""
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.feeds import findChild, findChildren, readInt, strContent
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Data.Maybe import catMaybes, fromMaybe
+from prelude.Data.XML.Types import attributeText, Element
+from prelude.Text.DublinCore.Types import DCItem, tagToInfo
+from prelude.Text.RSS1.Syntax import (
+    Channel,
+    ContentInfo,
+    Feed,
+    Image,
+    Item,
+    TaxonomyTopic,
+    TextInputInfo,
+    Update_Daily,
+    Update_Hourly,
+    Update_Monthly,
+    Update_Weekly,
+    Update_Yearly,
+    UpdatePeriod,
+)
+from prelude.Text.RSS1.Utils import (
+    children,
+    conName,
+    dcNS,
+    pLeaf,
+    pNode,
+    rdfName,
+    removeKnownAttrs,
+    removeKnownElts,
+    rssName,
+    synName,
+    taxName,
+)
+
+
+def _about(element: Element) -> Maybe[str] = attributeText(rdfName("about"), element)
+
+
+def _reference(element: Element) -> str =
+    """The URI of what an element refers to, which can also be its text."""
+    fromMaybe(strContent(element), attributeText(rdfName("resource"), element))
+
+
+def _members(container: str, element: Element) -> Element[] =
+    """What's in an RDF container (a Bag or a Seq) that's in an element."""
+    maybe((), findChildren$(rdfName("li")), findChild(rdfName(container), element))
+
+
+def _uris(container: str, element: Maybe[Element]) -> str[] = maybe(
+    (), found => tuple(map(_reference, _members(container, found))), element
+)
+
+
+def _topics(element: Element) -> str[] = _uris(
+    "Bag", findChild(taxName("topics"), element)
+)
+
+
+@do
+async def elementToFeed(element: Element) -> Maybe[Feed]:
+    """
+    elementToFeed :: Element -> Maybe Feed
+    """
+    if element.elementName != rdfName("RDF"):
+        return nothing
+    channel = await pNode("channel", element).__bind__(_to_channel)
+    return pure(Feed(
+        feedVersion="1.0",
+        feedChannel=channel,
+        feedImage=pNode("image", element).__bind__(_to_image),
+        feedItems=tuple(
+            catMaybes(map(_to_item, findChildren(rssName("item"), element)))
+        ),
+        feedTextInput=pNode("textinput", element).__bind__(_to_text_input),
+        feedTopics=tuple(
+            catMaybes(map(_to_topic, findChildren(taxName("topic"), element)))
+        ),
+        feedOther=removeKnownElts(element),
+        feedAttrs=removeKnownAttrs(element),
+    ))
+
+
+@do
+async def _to_channel(element: Element) -> Maybe[Channel]:
+    uri = await _about(element)
+    title = await pLeaf("title", element)
+    link = await pLeaf("link", element)
+    description = await pLeaf("description", element)
+    return pure(Channel(
+        channelURI=uri,
+        channelTitle=title,
+        channelLink=link,
+        channelDesc=description,
+        channelImageURI=pNode("image", element).__fmap__(_reference),
+        channelItemURIs=_uris("Seq", pNode("items", element)),
+        channelTextInputURI=pNode("textinput", element).__fmap__(_reference),
+        channelDC=_dc_items(element),
+        channelUpdatePeriod=_syn("updatePeriod", element).__fmap__(_to_period),
+        channelUpdateFreq=_syn("updateFrequency", element).__bind__(readInt),
+        channelUpdateBase=_syn("updateBase", element),
+        channelContent=_contents(element),
+        channelTopics=_topics(element),
+        channelOther=removeKnownElts(element, "title", "link", "description", "items"),
+        channelAttrs=removeKnownAttrs(element),
+    ))
+
+
+def _syn(name: str, element: Element) -> Maybe[str] = (
+    findChild(synName(name), element).__fmap__(strContent)
+)
+
+
+def _to_period(s: str) -> UpdatePeriod =
+    """Haskell's gives hourly for what isn't a period too."""
+    match s.strip():
+        case "daily" = Update_Daily()
+        case "weekly" = Update_Weekly()
+        case "monthly" = Update_Monthly()
+        case "yearly" = Update_Yearly()
+        case _ = Update_Hourly()
+
+
+@do
+async def _to_image(element: Element) -> Maybe[Image]:
+    uri = await _about(element)
+    title = await pLeaf("title", element)
+    url = await pLeaf("url", element)
+    link = await pLeaf("link", element)
+    return pure(Image(
+        imageURI=uri,
+        imageTitle=title,
+        imageURL=url,
+        imageLink=link,
+        imageDC=_dc_items(element),
+        imageOther=removeKnownElts(element, "title", "url", "link"),
+        imageAttrs=removeKnownAttrs(element),
+    ))
+
+
+@do
+async def _to_text_input(element: Element) -> Maybe[TextInputInfo]:
+    uri = await _about(element)
+    title = await pLeaf("title", element)
+    description = await pLeaf("description", element)
+    name = await pLeaf("name", element)
+    link = await pLeaf("link", element)
+    return pure(TextInputInfo(
+        textInputURI=uri,
+        textInputTitle=title,
+        textInputDesc=description,
+        textInputName=name,
+        textInputLink=link,
+        textInputDC=_dc_items(element),
+        textInputOther=removeKnownElts(element, "title", "description", "name", "link"),
+        textInputAttrs=removeKnownAttrs(element),
+    ))
+
+
+@do
+async def _to_item(element: Element) -> Maybe[Item]:
+    uri = await _about(element)
+    title = await pLeaf("title", element)
+    link = await pLeaf("link", element)
+    return pure(Item(
+        itemURI=uri,
+        itemTitle=title,
+        itemLink=link,
+        itemDesc=pLeaf("description", element),
+        itemDC=_dc_items(element),
+        itemTopics=_topics(element),
+        itemContent=_contents(element),
+        itemOther=removeKnownElts(element, "title", "link", "description"),
+        itemAttrs=removeKnownAttrs(element),
+    ))
+
+
+@do
+async def _to_topic(element: Element) -> Maybe[TaxonomyTopic]:
+    uri = await _about(element)
+    link = await (
+        findChild(taxName("link"), element).__alt__(pNode("link", element))
+    )
+    return pure(TaxonomyTopic(
+        taxonomyURI=uri,
+        taxonomyLink=strContent(link),
+        taxonomyTitle=pLeaf("title", element),
+        taxonomyDesc=pLeaf("description", element),
+        taxonomyTopics=_topics(element),
+        taxonomyDC=_dc_items(element),
+        taxonomyOther=tuple(
+            child for child in removeKnownElts(element, "title", "link", "description")
+            if child.elementName != taxName("link")
+        ),
+    ))
+
+
+def _dc_items(element: Element) -> DCItem[] = tuple(
+    DCItem(tagToInfo(child.elementName.nameLocalName), strContent(child))
+    for child in children(element)
+    if child.elementName.nameNamespace == Just(dcNS)
+)
+
+
+def _contents(element: Element) -> ContentInfo[] =
+    """
+    An element's content:items, which are in a Bag, or, as Haskell's writes an item's, right
+    in the element.
+    """
+    listed = [
+        content
+        for items in findChildren(conName("items"), element)
+        for member in _members("Bag", items)
+        for content in findChildren(conName("item"), member)
+    ]
+    tuple(map(_to_content, [*listed, *findChildren(conName("item"), element)]))
+
+
+def _to_content(element: Element) -> ContentInfo = ContentInfo(
+    contentURI=_about(element),
+    contentFormat=findChild(conName("format"), element).__fmap__(_reference),
+    contentEncoding=findChild(conName("encoding"), element).__fmap__(_reference),
+    contentValue=findChild(rdfName("value"), element).__fmap__(strContent),
+)
+
+
+__all__ = [
+    "elementToFeed",
+]

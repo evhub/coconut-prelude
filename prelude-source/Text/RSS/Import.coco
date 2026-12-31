@@ -1,0 +1,371 @@
+"""
+Text.RSS.Import (the feed package): RSS 2.0 feeds from XML.
+
+    elementToRSS(toXMLElement(document.documentRoot))  # Just(RSS(...)), from Text.XML
+
+Elements that a feed has and RSS doesn't are in the fields whose names end with Other.
+Dublin Core's elements are used where RSS's own are missing.
+"""
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import \do
+from prelude.base.feeds import (
+    firstNamed,
+    leafNamed,
+    manyNamed,
+    named,
+    otherAttrs,
+    otherElements,
+    readInt,
+    strContent,
+)
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.XML.Types import attributeText, Element, elementChildren, Name
+from prelude.Text.RSS.Export import contentEncoded, qualName
+from prelude.Text.RSS.Syntax import (
+    RSS,
+    RSSCategory,
+    RSSChannel,
+    RSSCloud,
+    RSSEnclosure,
+    RSSGuid,
+    RSSImage,
+    RSSItem,
+    RSSSource,
+    RSSTextInput,
+)
+
+
+# Finding elements by their names:
+
+
+#: pNodes :: Text -> [Element] -> [Element]
+pNodes: (str, Element[]) -> Element[] = named
+#: pQNodes :: Name -> [Element] -> [Element]
+pQNodes: (Name, Element[]) -> Element[] = named
+#: pNode :: Text -> [Element] -> Maybe Element
+pNode: (str, Element[]) -> Maybe[Element] = firstNamed
+#: pQNode :: Name -> [Element] -> Maybe Element
+pQNode: (Name, Element[]) -> Maybe[Element] = firstNamed
+#: pLeaf :: Text -> [Element] -> Maybe Text
+pLeaf: (str, Element[]) -> Maybe[str] = leafNamed
+#: pQLeaf :: Name -> [Element] -> Maybe Text
+pQLeaf: (Name, Element[]) -> Maybe[str] = leafNamed
+#: pAttr :: Text -> Element -> Maybe Text
+pAttr: (str, Element) -> Maybe[str] = attributeText
+#: pMany :: Text -> (Element -> Maybe a) -> [Element] -> [a]
+pMany = manyNamed
+#: children :: Element -> [Element]
+children: Element -> Element[] = elementChildren
+
+
+def dcName(name: str) -> Name =
+    """
+    dcName :: Text -> Name
+    -- a Dublin Core element's
+    """
+    Name(name, Just("http://purl.org/dc/elements/1.1/"), Just("dc"))
+
+
+def _leaf_or_dc(name: str, dc_name: str, elements: Element[]) -> Maybe[str] = (
+    pLeaf(name, elements).__alt__(pQLeaf(dcName(dc_name), elements))
+)
+
+
+# Feeds:
+
+
+_CHANNEL = (
+    "title",
+    "link",
+    "description",
+    "item",
+    "language",
+    "copyright",
+    "managingEditor",
+    "webMaster",
+    "pubDate",
+    "lastBuildDate",
+    "category",
+    "generator",
+    "docs",
+    "cloud",
+    "ttl",
+    "image",
+    "rating",
+    "textInput",
+    "skipHours",
+    "skipDays",
+)
+_ITEM = (
+    "title",
+    "link",
+    "description",
+    "author",
+    "category",
+    "comments",
+    "content",
+    contentEncoded,
+    "enclosure",
+    "guid",
+    "pubDate",
+    "source",
+)
+
+
+@do
+async def elementToRSS(element: Element) -> Maybe[RSS]:
+    """
+    elementToRSS :: Element -> Maybe RSS
+    """
+    if element.elementName != "rss":
+        return nothing
+    es = children(element)
+    version = await pAttr("version", element)
+    channel = await pNode("channel", es).__bind__(elementToChannel)
+    return pure(RSS(
+        rssVersion=version,
+        rssAttrs=otherAttrs(["version"], element),
+        rssChannel=channel,
+        rssOther=otherElements(["channel"], es),
+    ))
+
+
+@do
+async def elementToChannel(element: Element) -> Maybe[RSSChannel]:
+    """
+    elementToChannel :: Element -> Maybe RSSChannel
+    """
+    if element.elementName != "channel":
+        return nothing
+    es = children(element)
+    title = await pLeaf("title", es)
+    link = await pLeaf("link", es)
+    return pure(RSSChannel(
+        rssTitle=title,
+        rssLink=link,
+        rssDescription=fromMaybe(title, pLeaf("description", es)),
+        rssItems=pMany("item", elementToItem, es),
+        rssLanguage=_leaf_or_dc("language", "language", es),
+        rssCopyright=pLeaf("copyright", es),
+        rssEditor=_leaf_or_dc("managingEditor", "creator", es),
+        rssWebMaster=pLeaf("webMaster", es),
+        rssPubDate=_leaf_or_dc("pubDate", "date", es),
+        rssLastUpdate=_leaf_or_dc("lastBuildDate", "date", es),
+        rssCategories=pMany("category", elementToCategory, es),
+        rssGenerator=_leaf_or_dc("generator", "source", es),
+        rssDocs=pLeaf("docs", es),
+        rssCloud=pNode("cloud", es).__bind__(elementToCloud),
+        rssTTL=pLeaf("ttl", es).__bind__(readInt),
+        rssImage=pNode("image", es).__bind__(elementToImage),
+        rssRating=pLeaf("rating", es),
+        rssTextInput=pNode("textInput", es).__bind__(elementToTextInput),
+        rssSkipHours=pNode("skipHours", es).__bind__(elementToSkipHours),
+        rssSkipDays=pNode("skipDays", es).__bind__(elementToSkipDays),
+        rssChannelOther=otherElements(_CHANNEL, es),
+    ))
+
+
+@do
+async def elementToImage(element: Element) -> Maybe[RSSImage]:
+    """
+    elementToImage :: Element -> Maybe RSSImage
+    """
+    if element.elementName != "image":
+        return nothing
+    es = children(element)
+    url = await pLeaf("url", es)
+    title = await pLeaf("title", es)
+    link = await pLeaf("link", es)
+    return pure(RSSImage(
+        rssImageURL=url,
+        rssImageTitle=title,
+        rssImageLink=link,
+        rssImageWidth=pLeaf("width", es).__bind__(readInt),
+        rssImageHeight=pLeaf("height", es).__bind__(readInt),
+        rssImageDesc=pLeaf("description", es),
+        rssImageOther=otherElements(
+            ["url", "title", "link", "width", "height", "description"], es
+        ),
+    ))
+
+
+def elementToCategory(element: Element) -> Maybe[RSSCategory] =
+    """
+    elementToCategory :: Element -> Maybe RSSCategory
+    """
+    (
+        Just(RSSCategory(
+            rssCategoryDomain=pAttr("domain", element),
+            rssCategoryAttrs=otherAttrs(["domain"], element),
+            rssCategoryValue=strContent(element),
+        ))
+        if element.elementName == "category" else nothing
+    )
+
+
+def elementToCloud(element: Element) -> Maybe[RSSCloud] =
+    """
+    elementToCloud :: Element -> Maybe RSSCloud
+    """
+    (
+        Just(RSSCloud(
+            rssCloudDomain=pAttr("domain", element),
+            rssCloudPort=pAttr("port", element),
+            rssCloudPath=pAttr("path", element),
+            rssCloudRegisterProcedure=pAttr("registerProcedure", element),
+            rssCloudProtocol=pAttr("protocol", element),
+            rssCloudAttrs=otherAttrs(
+                ["domain", "port", "path", "registerProcedure", "protocol"], element
+            ),
+        ))
+        if element.elementName == "cloud" else nothing
+    )
+
+
+def elementToItem(element: Element) -> Maybe[RSSItem]:
+    """
+    elementToItem :: Element -> Maybe RSSItem
+    """
+    if element.elementName != "item":
+        return nothing
+    es = children(element)
+    return Just(RSSItem(
+        rssItemTitle=pLeaf("title", es),
+        rssItemLink=pLeaf("link", es),
+        rssItemDescription=pLeaf("description", es),
+        rssItemAuthor=_leaf_or_dc("author", "creator", es),
+        rssItemCategories=pMany("category", elementToCategory, es),
+        rssItemComments=pLeaf("comments", es),
+        rssItemContent=pLeaf("content", es).__alt__(pQLeaf(contentEncoded, es)),
+        rssItemEnclosure=pNode("enclosure", es).__bind__(elementToEnclosure),
+        rssItemGuid=pNode("guid", es).__bind__(elementToGuid),
+        rssItemPubDate=_leaf_or_dc("pubDate", "date", es),
+        rssItemSource=pNode("source", es).__bind__(elementToSource),
+        rssItemAttrs=tuple(element.elementAttributes),
+        rssItemOther=otherElements(_ITEM, es),
+    ))
+
+
+@do
+async def elementToSource(element: Element) -> Maybe[RSSSource]:
+    """
+    elementToSource :: Element -> Maybe RSSSource
+    """
+    if element.elementName != "source":
+        return nothing
+    url = await pAttr("url", element)
+    return pure(RSSSource(url, otherAttrs(["url"], element), strContent(element)))
+
+
+@do
+async def elementToEnclosure(element: Element) -> Maybe[RSSEnclosure]:
+    """
+    elementToEnclosure :: Element -> Maybe RSSEnclosure
+    """
+    if element.elementName != "enclosure":
+        return nothing
+    url = await pAttr("url", element)
+    media_type = await pAttr("type", element)
+    return pure(RSSEnclosure(
+        rssEnclosureURL=url,
+        rssEnclosureLength=pAttr("length", element).__bind__(readInt),
+        rssEnclosureType=media_type,
+        rssEnclosureAttrs=otherAttrs(["url", "type", "length"], element),
+    ))
+
+
+def elementToGuid(element: Element) -> Maybe[RSSGuid] =
+    """
+    elementToGuid :: Element -> Maybe RSSGuid
+    """
+    (
+        Just(RSSGuid(
+            rssGuidPermanentURL=pAttr("isPermaLink", element).__bind__(readBool),
+            rssGuidAttrs=otherAttrs(["isPermaLink"], element),
+            rssGuidValue=strContent(element),
+        ))
+        if element.elementName == "guid" else nothing
+    )
+
+
+@do
+async def elementToTextInput(element: Element) -> Maybe[RSSTextInput]:
+    """
+    elementToTextInput :: Element -> Maybe RSSTextInput
+    """
+    if element.elementName != "textInput":
+        return nothing
+    es = children(element)
+    title = await pLeaf("title", es)
+    description = await pLeaf("description", es)
+    name = await pLeaf("name", es)
+    link = await pLeaf("link", es)
+    return pure(RSSTextInput(
+        rssTextInputTitle=title,
+        rssTextInputDesc=description,
+        rssTextInputName=name,
+        rssTextInputLink=link,
+        rssTextInputAttrs=tuple(element.elementAttributes),
+        rssTextInputOther=otherElements(["title", "description", "name", "link"], es),
+    ))
+
+
+def elementToSkipHours(element: Element) -> Maybe[int[]] =
+    """
+    elementToSkipHours :: Element -> Maybe [Integer]
+    """
+    (
+        Just(pMany("hour", hour => readInt(strContent(hour)), children(element)))
+        if element.elementName == "skipHours" else nothing
+    )
+
+
+def elementToSkipDays(element: Element) -> Maybe[str[]] =
+    """
+    elementToSkipDays :: Element -> Maybe [Text]
+    """
+    (
+        Just(pMany("day", day => Just(strContent(day)), children(element)))
+        if element.elementName == "skipDays" else nothing
+    )
+
+
+def readBool(s: str) -> Maybe[bool] =
+    """
+    readBool :: Text -> Maybe Bool
+    """
+    match s.strip():
+        case "true" = Just(True)
+        case "false" = Just(False)
+        case _ = nothing
+
+
+__all__ = [
+    "pNodes",
+    "pQNodes",
+    "pNode",
+    "pQNode",
+    "pLeaf",
+    "pQLeaf",
+    "pAttr",
+    "pMany",
+    "children",
+    "qualName",
+    "dcName",
+    "elementToRSS",
+    "elementToChannel",
+    "elementToImage",
+    "elementToCategory",
+    "elementToCloud",
+    "elementToItem",
+    "elementToSource",
+    "elementToEnclosure",
+    "elementToGuid",
+    "elementToTextInput",
+    "elementToSkipHours",
+    "elementToSkipDays",
+    "readInt",
+    "readBool",
+]

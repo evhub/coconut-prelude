@@ -25,45 +25,63 @@ class IORef[A]:
     def __repr__(self) -> str = "<IORef>"
 
 
-def _set(ref: IORef, value: T.Any) -> None:
+def _get(ref: IORef) -> T.Any = ref._value
+
+
+def _set(ref: IORef, value: T.Any) -> Unit:
     ref._value = value  # NOQA (IORef is mutable by design)
+    return ()
+
+
+def _set_atomically(ref: IORef, value: T.Any) -> Unit = _set(ref, value)
+
+
+def _modify(ref: IORef, func: T.Any -> T.Any) -> Unit = _set(ref, func(ref._value))
 
 
 def newIORef[A](x: A) -> IO[IORef[A]] =
     """
     newIORef :: a -> IO (IORef a)
     """
-    IO(() => IORef(x))
+    IO(IORef$(x))
 
 
 def readIORef[A](ref: IORef[A]) -> IO[A] =
     """
     readIORef :: IORef a -> IO a
     """
-    IO(() => ref._value)
+    IO(_get$(ref))
 
 
 def writeIORef[A](ref: IORef[A], x: A) -> IO[Unit] =
     """
     writeIORef :: IORef a -> a -> IO ()
     """
-    IO(() => _set(ref, x) or ())
+    IO(_set$(ref, x))
 
 
-atomicWriteIORef = writeIORef
+def atomicWriteIORef[A](ref: IORef[A], x: A) -> IO[Unit] =
+    """
+    atomicWriteIORef :: IORef a -> a -> IO ()
+    """
+    IO(_set_atomically$(ref, x))
 
 
 def modifyIORef[A](ref: IORef[A], func: A -> A) -> IO[Unit] =
     """
     modifyIORef :: IORef a -> (a -> a) -> IO ()
     """
-    IO(() => _set(ref, func(ref._value)) or ())
+    IO(_modify$(ref, func))
 
 
 modifyIORef_ = modifyIORef
 
 
-def _atomic_modify(ref: IORef, func: T.Any -> (T.Any; T.Any)) -> T.Any:
+def _atomic_modify(ref: IORef, func: T.Any -> (T.Any; T.Any)) -> T.Any =
+    _masked(() => _locked_modify(ref, func))
+
+
+def _locked_modify(ref: IORef, func: T.Any -> (T.Any; T.Any)) -> T.Any:
     with ref._lock:
         new_value, result = func(ref._value)
         _set(ref, new_value)
@@ -74,7 +92,7 @@ def atomicModifyIORef[A, B](ref: IORef[A], func: A -> (A; B)) -> IO[B] =
     """
     atomicModifyIORef :: IORef a -> (a -> (a, b)) -> IO b
     """
-    IO(() => _masked(() => _atomic_modify(ref, func)))
+    IO(_atomic_modify$(ref, func))
 
 
 atomicModifyIORef_ = atomicModifyIORef

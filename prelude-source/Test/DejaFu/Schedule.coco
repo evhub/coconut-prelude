@@ -1,0 +1,91 @@
+"""
+Test.DejaFu.Schedule: choosing which thread has the next step.
+"""
+
+import typing as T
+
+from prelude.System.Random import randomR
+from prelude.Test.DejaFu.Internal import ConcurrencyState
+from prelude.Test.DejaFu.Types import Lookahead, ThreadAction
+
+
+#: the last thread that had a step and what it did, if there was one
+type Prior = (int; ThreadAction)?
+#: the threads that can go on, in order, with what each will do (there's always one)
+type Runnable = T.Tuple[(int; Lookahead), ...]
+
+
+data Scheduler[S](
+    scheduleThread: (Prior, Runnable, ConcurrencyState, S) -> (int?; S),
+):
+    """
+    data Scheduler state
+    -- a function of the last step, the threads that can go on, and the state
+    --  so far, to one of the threads (or None, to end the execution) and a
+    --  state of its own
+    """
+
+
+def randomSched() -> Scheduler[T.Any] =
+    """
+    randomSched :: RandomGen g => Scheduler g
+    -- any thread at each step
+    """
+
+    def choose(_: Prior, threads: Runnable, _cstate: T.Any, gen: T.Any) -> (int?; T.Any):
+        choice, new_gen = randomR((0, len(threads) - 1), gen)
+        return (threads[choice][0], new_gen)
+
+    Scheduler(choose)
+
+
+def _next_after(prior: Prior, threads: Runnable) -> int =
+    """The first thread after the last one that had a step, going around."""
+    tids = tuple(map(.[0], threads))
+    (prior is not None and next((t for t in tids if t > prior[0]), None)) or tids[0]
+
+
+def roundRobinSched() -> Scheduler[T.Any] =
+    """
+    roundRobinSched :: Scheduler ()
+    -- every thread in turn
+    """
+    Scheduler((prior, threads, _, state) => (_next_after(prior, threads), state))
+
+
+def makeNonPreemptive[S](sched: Scheduler[S]) -> Scheduler[S] =
+    """
+    makeNonPreemptive :: Scheduler s -> Scheduler s
+    -- one that lets a thread go on for as long as it can
+    """
+    Scheduler((prior, threads, cstate, state) => (
+        (prior[0], state)
+        if prior is not None and any(t == prior[0] for t, _ in threads)
+        else sched.scheduleThread(prior, threads, cstate, state)
+    ))
+
+
+def randomSchedNP() -> Scheduler[T.Any] =
+    """
+    randomSchedNP :: RandomGen g => Scheduler g
+    """
+    makeNonPreemptive(randomSched())
+
+
+def roundRobinSchedNP() -> Scheduler[T.Any] =
+    """
+    roundRobinSchedNP :: Scheduler ()
+    """
+    makeNonPreemptive(roundRobinSched())
+
+
+__all__ = [
+    "Prior",
+    "Runnable",
+    "Scheduler",
+    "randomSched",
+    "roundRobinSched",
+    "randomSchedNP",
+    "roundRobinSchedNP",
+    "makeNonPreemptive",
+]

@@ -1,0 +1,103 @@
+"""
+Text.DublinCore.Types (the feed package): the Dublin Core elements, which describe a
+resource, and that RSS 1.0 uses.
+"""
+
+from prelude.base.deriving import deriving, Ord, Read
+
+
+@deriving(Ord, Read)
+union DCInfo:
+    """
+    data DCInfo = DC_Title | DC_Creator | ... | DC_Rights | DC_Other Text
+    """
+    data DC_Title()  # a name given to the resource
+    data DC_Creator()  # who's primarily responsible for making its content
+    data DC_Subject()  # the topic of its content
+    data DC_Description()  # an account of its content
+    data DC_Publisher()  # who's responsible for making it available
+    data DC_Contributor()  # who's responsible for contributions to its content
+    data DC_Date()  # a date in its life cycle, as YYYY-MM-DD
+    data DC_Type()  # the nature or genre of its content
+    data DC_Format()  # its physical or digital manifestation
+    data DC_Identifier()  # an unambiguous reference to it
+    data DC_Source()  # a reference to what it's derived from
+    data DC_Language()  # the language of its content
+    data DC_Relation()  # a reference to a related resource
+    data DC_Coverage()  # the extent or scope of its content
+    data DC_Rights()  # the rights held in and over it
+    data DC_Other(tag: str)
+
+
+@deriving(Ord, Read)
+data DCItem(dcElt: DCInfo, dcText: str):
+    """
+    data DCItem = DCItem {dcElt :: DCInfo, dcText :: Text}
+    """
+
+
+_INFOS: DCInfo[] = [
+    DC_Title(),
+    DC_Creator(),
+    DC_Subject(),
+    DC_Description(),
+    DC_Publisher(),
+    DC_Contributor(),
+    DC_Date(),
+    DC_Type(),
+    DC_Format(),
+    DC_Identifier(),
+    DC_Source(),
+    DC_Language(),
+    DC_Relation(),
+    DC_Coverage(),
+    DC_Rights(),
+]
+
+
+case def infoToTag:
+    """
+    infoToTag :: DCInfo -> Text
+    """
+    type(info: DCInfo) -> str
+    case(DC_Other(tag)) = tag
+    case(info) = type(info).__name__.removeprefix("DC_").lower()
+
+
+#: dc_element_names :: [Text]
+dc_element_names: str[] = [infoToTag(info) for info in _INFOS]
+
+_BY_TAG = dict(zip(dc_element_names, _INFOS))
+
+
+def tagToInfo(tag: str) -> DCInfo =
+    """
+    tagToInfo :: Text -> DCInfo
+    -- infoToTag's inverse (this isn't in Haskell's module)
+    """
+    _BY_TAG.get(tag) ?? DC_Other(tag)
+
+
+__all__ = [
+    "DCItem",
+    "DCInfo",
+    "DC_Title",
+    "DC_Creator",
+    "DC_Subject",
+    "DC_Description",
+    "DC_Publisher",
+    "DC_Contributor",
+    "DC_Date",
+    "DC_Type",
+    "DC_Format",
+    "DC_Identifier",
+    "DC_Source",
+    "DC_Language",
+    "DC_Relation",
+    "DC_Coverage",
+    "DC_Rights",
+    "DC_Other",
+    "infoToTag",
+    "tagToInfo",
+    "dc_element_names",
+]

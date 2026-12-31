@@ -29,6 +29,9 @@ data IO[A](io_func: (() -> A) | Bind) from Monadic[A]:
     --  returned from a function decorated with @runIO); IO is a Monad,
     --  MonadFail, Semigroup, and Monoid, and runs in constant stack space
     """
+    # The primitives that threads interact by (takeMVar, forkIO, catch, …) are
+    # each a function with a name, with its arguments given to it by $, so that
+    # Test.DejaFu can tell what an action is about to do, and do it its own way.
     @staticmethod
     def __pure__[B](x: B) -> IO[B] = IO(const(x))
 
@@ -36,7 +39,7 @@ data IO[A](io_func: (() -> A) | Bind) from Monadic[A]:
     def __fail__(msg: str) -> IO[T.Any] = ioError(userError(msg))
 
     def __fmap__[B](self, func: A -> B) -> IO[B] =
-        self.__bind__(x => IO(() => func(x)))
+        self.__bind__(x => IO(const(func(x))))
 
     def __bind__[B](self, func: A -> IO[B]) -> IO[B] =
         IO(Bind(self, func))

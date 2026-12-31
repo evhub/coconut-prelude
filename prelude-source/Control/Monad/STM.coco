@@ -192,7 +192,12 @@ def _attempt(stm: T.Any, state: MaskingState) -> T.Any:
     return result
 
 
-def _atomically(stm: T.Any, state: MaskingState) -> T.Any:
+def _atomically(stm: T.Any) -> T.Any =
+    state = _masking_state()
+    _masked(() => _commit(stm, state))
+
+
+def _commit(stm: T.Any, state: MaskingState) -> T.Any:
     if _running[0] == _threading.get_ident():
         raise NestedAtomically()
     with _lock:
@@ -206,11 +211,7 @@ def atomically[A](stm: STM[A]) -> IO[A] =
     --  retries, or raising BlockedIndefinitelyOnSTM if no thread is left
     --  that could change what it read
     """
-    IO(
-        () => _masking_state() |> (
-            state => _masked(() => _atomically(stm, state))
-        )
-    )
+    IO(_atomically$(stm))
 
 
 def _raise_retry(log: _Log) -> T.NoReturn:
@@ -290,7 +291,7 @@ def newTVarIO[A](value: A) -> IO[TVar[A]] =
     """
     newTVarIO :: a -> IO (TVar a)
     """
-    IO(() => TVar(value))
+    IO(TVar$(value))
 
 
 def _read(tvar: TVar, log: _Log) -> T.Any:
@@ -307,12 +308,15 @@ def readTVar[A](tvar: TVar[A]) -> STM[A] =
     STM(log => (_read(tvar, log), log))
 
 
+def _read_now(tvar: TVar) -> T.Any = tvar._value
+
+
 def readTVarIO[A](tvar: TVar[A]) -> IO[A] =
     """
     readTVarIO :: TVar a -> IO a
     -- reads tvar without a transaction
     """
-    IO(() => tvar._value)
+    IO(_read_now$(tvar))
 
 
 def writeTVar[A](tvar: TVar[A], value: A) -> STM[Unit] =

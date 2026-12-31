@@ -1,0 +1,783 @@
+"""
+Test.DejaFu.SCT.Internal: which schedules to try, so that every result is found
+without trying all of them.
+
+This is dynamic partial-order reduction. After an execution, each pair of steps
+of two threads that depend on each other, so that they might have gone
+differently in the other order, gives a point to come back to, where the thread
+of the later step should go on instead. What's been explored is a tuple of
+_Points, one for each step of the last execution. (In Haskell it's a tree, of
+which only one path is left at any time.)
+"""
+
+import typing as T
+
+from prelude.Data.List import partition
+from prelude.System.Random import randomR
+from prelude.Test.DejaFu.Internal import (
+    ConcurrencyState,
+    commitThreadId,
+    decisionOf,
+    dependent,
+    dependent_,
+    didYield,
+    independent,
+    isBlock,
+    simplifyAction,
+    simplifyLookahead,
+    tidOf,
+    tidsOf,
+    willYield,
+)
+from prelude.Test.DejaFu.Schedule import Prior, Runnable, Scheduler
+from prelude.Test.DejaFu.Types import *  # NOQA (all of the actions)
+
+
+#: threads that have been explored from a point, or shouldn't be, with what each did
+type _Sleep = T.Mapping[int, ThreadAction]
+
+
+# Bounds:
+
+
+data _Bounded(
+    interrupted: int = 0,
+    last: int? = None,
+    yields: T.Mapping[int, int] = {},
+    length: int = 1,
+):
+    """
+    What a schedule has used of its bounds: how many times it has interrupted
+    a thread, the last thread before those that commit writes, how many times
+    each thread has yielded, and how many steps there have been.
+    """
+
+
+def _isCommitThread(tid: int) -> bool = tid < initialThread
+
+
+def _interruptions(
+    bounded: _Bounded,
+    prior: Prior,
+    decision: Decision,
+) -> (int; int?):
+    """How many interruptions there have been after a decision (which commits don't count as)."""
+    if prior is None or decision `isinstance` Continue:
+        return bounded[:2]
+    tid, action = prior
+    tnext = tidOf(tid, decision)
+    if _isCommitThread(tnext):
+        return (bounded.interrupted, bounded.last if _isCommitThread(tid) else tid)
+    elif _isCommitThread(tid):
+        return (bounded.interrupted + (0 if bounded.last == tnext else 1), None)
+    preempts = decision `isinstance` SwitchTo and not didYield(action)
+    return (bounded.interrupted + (1 if preempts else 0), None)
+
+
+def _within(
+    bounds: Bounds,
+    length_bound: int?,
+    bounded: _Bounded,
+    prior: Prior,
+    decision: Decision,
+    actions: T.Mapping[int, Lookahead],
+) -> _Bounded?:
+    """What's been used of the bounds after a decision, or None if it's too much."""
+    if prior is None:
+        return bounded
+    interrupted, last = _interruptions(bounded, prior, decision)
+    tnext = tidOf(prior[0], decision)
+    yielding = willYield(actions[tnext])
+    yields = {
+        **bounded.yields,
+        tnext: bounded.yields.get(tnext, 0) + (1 if yielding else 0),
+    }
+    if (
+        bounds.boundPreemp is not None
+        and interrupted > bounds.boundPreemp
+        or bounds.boundFair is not None
+        and yielding
+        and any(
+            yields[tnext] - yields.get(t, 0) > bounds.boundFair
+            for t in actions
+            if not _isCommitThread(t)
+        )
+        or length_bound is not None
+        and bounded.length + 1 >= length_bound
+    ):
+        return None
+    return _Bounded(interrupted, last, yields, bounded.length + 1)
+
+
+# What's been explored:
+
+
+data _Point(
+    runnable: frozenset[int],
+    todo: T.Mapping[int, bool],
+    chosen: int?,
+    done: frozenset[int],
+    sleep: _Sleep,
+    taken: _Sleep,
+):
+    """
+    A step at which other threads could have been chosen: those that should be
+    (and whether that's only because of a bound), the one that was, those that
+    have been, those that don't need to be, and what's been done by those that
+    have been.
+    """
+
+
+def _first_point(runnable: int$[]) -> _Point =
+    _Point(frozenset(runnable), {initialThread: False}, None, frozenset(), {}, {})
+
+
+def _next_prefix(points: _Point[]) -> ((int; T.Tuple[int, ...]; bool; _Sleep))? =
+    """
+    What to explore next, from the last point that has something: its index, the
+    threads up to and including it, and what's asleep there.
+    """
+    found = next(((i, p) for i, p in reversed(tuple(enumerate(points))) if p.todo), None)
+    None if found is None else _prefix_to(points, *found)
+
+
+def _prefix_to(
+    points: _Point[],
+    i: int,
+    point: _Point,
+) -> (int; T.Tuple[int, ...]; bool; _Sleep) =
+    # (the threads that commit writes are last)
+    tid = min(point.todo, key=(t => (_isCommitThread(t), t)))
+    (
+        i,
+        (*(T.cast(int, p.chosen) for p in points[:i]), tid),
+        point.todo[tid],
+        {**point.taken, **point.sleep},
+    )
+
+
+data _Step(
+    thread: int,
+    action: ThreadAction,
+    before: ConcurrencyState,
+    after: ConcurrencyState,
+    others: T.Tuple[int, ...],
+):
+    """A step of an execution, with the state before and after, and who else could have had it."""
+
+
+def _steps(memtype: MemType, cstate: ConcurrencyState, trace: Trace) -> _Step[] =
+    tids = tidsOf(trace)
+    actions = [action for _, _, action in trace]
+    states = list(scan(
+        (def (state, (tid, action)) => state.after(memtype, tid, action)),
+        zip(tids, actions),
+        cstate,
+    ))
+    [
+        _Step(tid, action, before, after, tuple(t for t, _ in others))
+        for tid, action, before, after, (_, others, _) in zip(
+            tids, actions, states, states[1:], trace
+        )
+    ]
+
+
+def _out_of_bounds(points: _Point[], i: int, tid: int) -> _Point[] =
+    """The points without a thread that would have gone over a bound at the i-th of them."""
+    [
+        *points[:i],
+        points[i]._replace(
+            todo={t: c for t, c in points[i].todo.items() if t != tid},
+            done=points[i].done | {tid},
+        ),
+        *points[i + 1 :],
+    ]
+
+
+def _awake(safe_io: bool, step: _Step, sleep: _Sleep) -> _Sleep =
+    """What's still asleep after a step: whatever doesn't depend on it."""
+    {
+        t: action
+        for t, action in sleep.items()
+        if not dependent(safe_io, step.after, step.thread, step.action, t, action)
+    }
+
+
+def _incorporate(
+    safe_io: bool,
+    conservative: bool,
+    steps: _Step[],
+    points: _Point[],
+    i: int,
+) -> _Point[] =
+    """
+    incorporateTrace: the points after an execution that did something new at
+    the i-th of them.
+    """
+    step = steps[i]
+    point = points[i]
+    sleep = {**point.taken, **point.sleep}
+    sleeps = scan((asleep, s) => _awake(safe_io, s, asleep), steps[i:-1], sleep)$[1:]
+    [
+        *points[:i],
+        point._replace(
+            taken=point.taken if conservative else {
+                **point.taken,
+                step.thread: step.action,
+            },
+            todo={t: c for t, c in point.todo.items() if t != step.thread},
+            chosen=step.thread,
+            done=point.done | {step.thread},
+        ),
+        *(
+            _Point(
+                frozenset([s.thread, *s.others]),
+                {},
+                s.thread,
+                frozenset([s.thread]),
+                asleep,
+                {s.thread: s.action},
+            )
+            for s, asleep in zip(steps[i + 1 :], sleeps)
+        ),
+    ]
+
+
+# Points to come back to:
+
+
+def _depends_on(safe_io: bool, step: _Step, tid: int, lookahead: Lookahead) -> bool =
+    """Whether what a thread is about to do could have mattered to a step."""
+    not (isBlock(step.action) and simplifyLookahead(lookahead).isBarrier) and dependent_(
+        safe_io, step.before, step.thread, step.action, tid, lookahead
+    )
+
+
+def _last_of_each(steps: ((int; _Step))$[], tid: int, pred: _Step -> bool) -> int$[] =
+    """The index of the last step of each other thread that fits pred, given steps from the last one."""
+    nothing_yet: T.Mapping[int, int] = {}
+    reduce(
+        (def (found, (i, step)) =>
+            {**found, step.thread: i}
+            if step.thread != tid and step.thread not in found and pred(step)
+            else found
+        ),
+        steps,
+        nothing_yet,
+    ).values()
+
+
+def _races(
+    safe_io: bool,
+    steps: _Step[],
+    choices: Runnable[],
+    killed: bool,
+) -> ((int; int))$[] =
+    """
+    The points to come back to, as the index of a step and the thread that
+    could have gone on there instead: for everything that a thread was about to
+    do, the last step of each other thread that it depends on. If the execution
+    was ended by a bound, then its last point counts for everything, since
+    nobody knows what would have come after.
+    """
+
+    def look(
+        seen: T.Mapping[int, int],
+        k: int,
+    ) -> (T.Mapping[int, int]; T.List[(int; int)]):
+        # (what a thread is about to do stays the same until it does it, so only
+        #  the steps since the last look, which seen has for each thread, are new)
+        found = [
+            (i, tid)
+            for tid, lookahead in choices[k]
+            for i in _last_of_each(
+                zip(
+                    range(k, seen.get(tid, 0) - 1, -1),
+                    steps[seen.get(tid, 0) : k + 1][::-1],
+                ),
+                tid,
+                step => _depends_on(safe_io, step, tid, lookahead),
+            )
+        ]
+        looked = {tid: k + 1 for tid, _ in choices[k]}
+        return (
+            {t: at for t, at in {**seen, **looked}.items() if t != steps[k].thread},
+            found,
+        )
+
+    dependencies = (
+        pair
+        for _, pairs in scan(
+            (def ((seen, _), k) => look(seen, k)), range(len(steps)), ({}, [])
+        )
+        for pair in pairs
+    )
+    dependencies :: (
+        (i, tid)
+        for tid, _ in (choices[len(steps) - 1] if killed and steps else ())
+        for i in _last_of_each(reversed([*enumerate(steps)]), tid, const(True))
+    )
+
+
+def _before_interruption(steps: _Step[], i: int) -> int? =
+    """The start of the run of steps of one thread before a step, not counting commits."""
+    next(
+        (
+            j
+            for j in range(i - 1, 0, -1)
+            if steps[j].thread != steps[j - 1].thread
+            and not steps[j].action `isinstance` CommitIORef
+            and not steps[j - 1].action `isinstance` CommitIORef
+        ),
+        None,
+    )
+
+
+def _conservatively(steps: _Step[], race: (int; int)) -> ((int; int; bool))$[] =
+    """
+    The points to come back to when interruptions are bounded: also where the
+    thread before one started, since coming back there might not interrupt any.
+    """
+    i, tid = race
+    j = _before_interruption(steps, i)
+    [(i, tid, False)] if j is None else [(i, tid, False), (j, tid, True)]
+
+
+def _with_todo(
+    points: _Point[],
+    todo: ((int; int; bool))$[],
+    untried: T.Tuple[int, ...][],
+) -> _Point[]:
+    """
+    incorporateBacktrackSteps: the points with the threads that should also go
+    on at each, where that isn't already known to be of no use. If a thread
+    couldn't have gone on there, then any other might lead to it.
+    """
+    wanted = reduce(
+        (def (found, (i, tid, conservative)) => {
+            **found,
+            i: {
+                **found.get(i, {}),
+                **{
+                    t: conservative or found.get(i, {}).get(t, False)
+                    for t in ([tid] if tid in points[i].runnable else points[i].runnable)
+                },
+            },
+        }),
+        todo,
+        {i: {t: False for t in tids} for i, tids in enumerate(untried) if tids},
+    )
+    return [
+        point._replace(todo={
+            **{
+                t: conservative
+                for t, conservative in wanted.get(i, {}).items()
+                if t not in point.done and (conservative or t not in point.sleep)
+            },
+            **point.todo,
+        })
+        if i in wanted
+        else point
+        for i, point in enumerate(points)
+    ]
+
+
+# Schedulers:
+
+
+data _Exploring(
+    sleep: _Sleep,
+    prefix: T.Tuple[int, ...],
+    cstate: ConcurrencyState,
+    bounded: _Bounded = _Bounded(),
+    choices: T.Any = (),
+    ignore: bool = False,
+    bound_kill: bool = False,
+):
+    """
+    data DPORSchedState k
+    -- the state of a scheduler that follows a prefix and then explores: what's
+    --  asleep, the choices so far (as a linked list of the threads that could go
+    --  on, and those that were left for later), and whether it ended because
+    --  everything was asleep, or over a bound
+    """
+
+
+def _kills_others(tid: int, lookahead: Lookahead) -> bool =
+    tid == initialThread and lookahead == WillStop()
+
+
+def _last_if(pred: int -> bool, tids: int$[]) -> T.List[int] =
+    """Some threads, with those that fit pred at the end."""
+    chosen, others = partition(pred, tids)
+    [*others, *chosen]
+
+
+def _first_choices(
+    prior: Prior,
+    actions: T.Mapping[int, Lookahead],
+    possible: T.List[int],
+) -> T.List[int]:
+    """
+    Which threads to try, in order: only the last one, if it can go on, or else
+    all of them, with those that yield (or just did) last, and with the end of
+    the main thread, which ends the others, after everything else.
+    """
+    going_on = (
+        prior is not None and not didYield(prior[1]) and prior[0] in possible
+    )
+    yielding = tid => willYield(actions[tid]) or prior is not None and prior[0] == tid
+    first = (
+        [prior[0]] if prior is not None and going_on
+        else _last_if(yielding, list(actions))
+    )
+    if any(_kills_others(tid, actions[tid]) for tid in first):
+        return _last_if(tid => _kills_others(tid, actions[tid]), list(actions))
+    return first
+
+
+def _explore(
+    safe_io: bool,
+    bounds: Bounds,
+    length_bound: int?,
+    prior: Prior,
+    threads: Runnable,
+    cstate: ConcurrencyState,
+    state: _Exploring,
+) -> (int?; _Exploring):
+    """dporSched: the next step of an execution that explores something new."""
+    actions = dict(threads)
+    after = tid => _within(
+        bounds,
+        length_bound,
+        state.bounded,
+        prior,
+        decisionOf(None if prior is None else prior[0], actions, tid),
+        actions,
+    )
+    possible = [tid for tid in actions if after(tid) is not None]
+    choosing = left => state._replace(
+        cstate=cstate,
+        choices=((tuple((t, actions[t]) for t in possible), tuple(left)), state.choices),
+    )
+    if state.prefix:
+        tid = state.prefix[0]
+        bounded = after(tid) if tid in actions else state.bounded
+        if bounded is None:
+            return (None, state._replace(bound_kill=True))
+        return (tid, choosing(())._replace(prefix=state.prefix[1:], bounded=bounded))
+    wanted = _first_choices(prior, actions, possible)
+    choices = [tid for tid in wanted if tid in possible]
+    sleep = {
+        t: action
+        for t, action in state.sleep.items()
+        if prior is None or not dependent(safe_io, state.cstate, *prior, t, action)
+    }
+    awake = [tid for tid in choices if tid not in sleep]
+    if not awake:
+        return (
+            None,
+            choosing(())._replace(ignore=bool(choices), bound_kill=not choices),
+        )
+    chosen, *left = awake
+    return (chosen, choosing(left)._replace(
+        sleep=sleep, bounded=T.cast(_Bounded, after(chosen))
+    ))
+
+
+def _listed(linked: T.Any) -> T.List[T.Any] =
+    [*unfold(xs => xs or None, linked)][::-1]
+
+
+data _Weighted(weights: T.Mapping[int, int], length_bound: int?, gen: T.Any):
+    """
+    data RandSchedState g
+    """
+
+
+def _pick(weighted: ((int; int))$[], n: int) -> int =
+    """The thread whose weight is the one that covers n."""
+    tids, weights = zip(*weighted)
+    next(tid for tid, total in zip(tids, scan((+), weights)) if n < total)
+
+
+def _weigh(weigh: T.Any -> (int; T.Any), state: _Weighted, tid: int) -> _Weighted:
+    """Gives a thread a weight, if it's new."""
+    if tid in state.weights:
+        return state
+    weight, gen = weigh(state.gen)
+    return state._replace(weights={**state.weights, tid: weight}, gen=gen)
+
+
+def _random_scheduler(weigh: T.Any -> (int; T.Any)) -> Scheduler[_Weighted] =
+    """
+    randSched :: RandomGen g => (g -> (Int, g)) -> Scheduler (RandSchedState g)
+    -- chooses threads by the weights that they get when they start
+    """
+
+    def choose(
+        _prior: Prior,
+        threads: Runnable,
+        _cstate: T.Any,
+        state: _Weighted,
+    ) -> (int?; _Weighted):
+        if state.length_bound == 0:
+            return (None, state)
+        weighted = reduce((s, t) => _weigh(weigh, s, t[0]), threads, state)
+        weights = [(tid, weighted.weights[tid]) for tid, _ in threads]
+        n, gen = randomR((0, sum(w for _, w in weights) - 1), weighted.gen)
+        left = None if state.length_bound is None else state.length_bound - 1
+        return (_pick(weights, n), _Weighted(dict(weights), left, gen))
+
+    Scheduler(choose)
+
+
+# Simplification:
+
+
+#: the steps of an execution, as each one's thread and what it did
+type _Path = T.Tuple[(int; ThreadAction), ...]
+
+
+data _Simplifier(safe_io: bool, memtype: MemType, start: ConcurrencyState):
+    """How to look for a simpler execution with the same result, by changing the order of independent steps."""
+
+    def after(
+        self,
+        cstate: ConcurrencyState,
+        step: (int; ThreadAction),
+    ) -> ConcurrencyState =
+        cstate.after(self.memtype, *step)
+
+    def can_swap(
+        self,
+        cstate: ConcurrencyState,
+        first: (int; ThreadAction),
+        second: (int; ThreadAction),
+    ) -> bool =
+        independent(self.safe_io, cstate, *first, *second)
+
+    def simplified(self, path: _Path) -> _Path =
+        """Until nothing changes, as long as that takes at most as many times as there are steps."""
+        start = self.without_commits(self.sorted(path))
+        self.improved(len(start), start)
+
+    def improved(self, n: int, path: _Path) -> _Path:
+        new = self.pushed(self.pulled(path))
+        return path if n == 0 or new == path else self.improved(n - 1, new)
+
+    def sorted(self, path: _Path) -> _Path:
+        """lexicoNormalForm: with lower threads first."""
+        new = self._sorted_once(path)
+        return path if new == path else self.sorted(new)
+
+    def _sorted_once(self, path: _Path) -> _Path:
+        if not path:
+            return path
+
+        def move(state: T.Any, step: (int; ThreadAction)) -> T.Any:
+            cstate, held, _ = state
+            first, second = (
+                (step, held)
+                if self.can_swap(cstate, held, step) and held[0] > step[0]
+                else (held, step)
+            )
+            return (self.after(cstate, first), second, first)
+
+        moves = list(scan(move, path[1:], (self.start, path[0], None)))
+        return (*(first for _, _, first in moves[1:]), moves[-1][1])
+
+    def without_commits(self, path: _Path) -> _Path =
+        """dropCommits: without those that a synchronizing step just after would have made anyway."""
+        (
+            path
+            if self.memtype `isinstance` SequentialConsistency
+            else self._drop_commits(self.start, path, ())
+        )
+
+    def _drop_commits(
+        self,
+        cstate: ConcurrencyState,
+        path: _Path,
+        before: T.Any,
+    ) -> _Path:
+        if len(path) < 2:
+            return (*_listed(before), *path)
+        first, second, *rest = path
+        match first[1]:
+            case CommitIORef(_, r):
+                if simplifyAction(second[1]).isBarrier and cstate.buffered.get(r) == 1:
+                    return self._drop_commits(cstate, (second, *rest), before)
+                if self.can_swap(cstate, first, second):
+                    return self._drop_commits(
+                        self.after(cstate, second), (first, *rest), (second, before)
+                    )
+            case _:
+                pass
+        return self._drop_commits(
+            self.after(cstate, first), (second, *rest), (first, before)
+        )
+
+    def pulled(self, path: _Path) -> _Path = self._pull(self.start, path, ())
+
+    def _pull(self, cstate: ConcurrencyState, path: _Path, before: T.Any) -> _Path:
+        """pullBack: with the next step of each thread right after its last, where it can be."""
+        if len(path) < 2:
+            return (*_listed(before), *path)
+        first, *others = path
+        new_cstate = self.after(cstate, first)
+        rest = (
+            tuple(others) if first[0] == others[0][0]
+            else self._earlier(new_cstate, tuple(others), first[0])
+        )
+        return self._pull(new_cstate, rest, (first, before))
+
+    def _earlier(self, cstate: ConcurrencyState, path: _Path, tid: int) -> _Path:
+        """A path with the next step of a thread first, if it can be."""
+        i = next((i for i, (t, _) in enumerate(path) if t == tid), None)
+        if i is None:
+            return path
+        states = list(scan(self.after, path[:i], cstate))
+        if all(
+            self.can_swap(state, step, path[i]) for state, step in zip(states, path[:i])
+        ):
+            return (path[i], *path[:i], *path[i + 1 :])
+        return path
+
+    def pushed(self, path: _Path) -> _Path = self._push(self.start, path, ())
+
+    def _push(self, cstate: ConcurrencyState, path: _Path, before: T.Any) -> _Path:
+        """pushForward: with the last step of each thread right before its next, where it can be."""
+        if len(path) < 2:
+            return (*_listed(before), *path)
+        first, *others = path
+        moved = (
+            None
+            if first[0] == others[0][0]
+            else self._later(cstate, tuple(others), first)
+        )
+        if moved is None:
+            return self._push(self.after(cstate, first), tuple(others), (first, before))
+        return self._push(cstate, moved, before)
+
+    def _later(
+        self,
+        cstate: ConcurrencyState,
+        path: _Path,
+        step: (int; ThreadAction),
+    ) -> _Path?:
+        """A path with a step before the next one of its thread, if there is one and it can be."""
+        i = next((i for i, (t, _) in enumerate(path) if t == step[0]), None)
+        if i is None:
+            return None
+        states = scan(self.after, path[:i], cstate)
+        if all(
+            self.can_swap(state, step, other) for state, other in zip(states, path[:i])
+        ):
+            return (*path[:i], step, *path[i:])
+        return None
+
+
+data _Renumbering(
+    threads: T.Mapping[int, int],
+    next_thread: int,
+    iorefs: T.Mapping[int, int],
+    next_ioref: int,
+):
+    """The new numbers of the threads and the IORefs of a path whose steps are in another order."""
+
+    def thread(self, tid: int) -> int = self.threads.get(tid, tid)
+
+    def threads_of(self, tids: T.Tuple[int, ...]) -> T.Tuple[int, ...] =
+        tuple(map(self.thread, tids))
+
+
+case def _renumber:
+    """An action with the new numbers, and those after it."""
+    type(numbers: _Renumbering, action: ThreadAction) -> (_Renumbering; ThreadAction)
+    case(numbers, Fork(t)) = (
+        numbers._replace(
+            threads={**numbers.threads, t: numbers.next_thread},
+            next_thread=numbers.next_thread + 1,
+        ),
+        Fork(numbers.next_thread),
+    )
+    case(numbers, NewIORef(r)) = (
+        numbers._replace(
+            iorefs={**numbers.iorefs, r: numbers.next_ioref},
+            next_ioref=numbers.next_ioref + 1,
+        ),
+        NewIORef(numbers.next_ioref),
+    )
+    case(numbers, action) = (numbers, action._replace(**{
+        field: renumber(numbers, value)
+        for field, value in zip(action._fields, tuple.__iter__(action))
+        if (renumber := _RENUMBERED.get(field)) is not None
+    }))
+
+
+#: the new value of each field of an action that has the numbers of threads or IORefs
+_RENUMBERED: T.Dict[str, (_Renumbering, T.Any) -> T.Any] = {
+    "thread": (numbers, t) => numbers.thread(t),
+    "ioref": (numbers, r) => numbers.iorefs.get(r, r),
+    "woken": (numbers, tids) => numbers.threads_of(tids),
+}
+
+
+case def _renumbered_step:
+    type(
+        memtype: MemType,
+        numbers: _Renumbering,
+        step: (int; ThreadAction),
+    ) -> (_Renumbering; (int; ThreadAction))
+    case(memtype, numbers, (tid, action)) =
+        new_numbers, new_action = _renumber(numbers, action)
+        (new_numbers, (_new_thread(memtype, numbers, tid, new_action), new_action))
+
+
+case def _new_thread:
+    """The number of the thread of a step, which for a commit says whose write it is."""
+    type(memtype: MemType, numbers: _Renumbering, tid: int, action: ThreadAction) -> int
+    case(PartialStoreOrder(), _, _, CommitIORef(t, r)) = commitThreadId(t, r)
+    case(_, _, _, CommitIORef(t, _)) = commitThreadId(t, None)
+    case(_, numbers, tid, _) = numbers.thread(tid)
+
+
+def _renumbered(
+    memtype: MemType,
+    first_thread: int,
+    first_ioref: int,
+    path: _Path,
+) -> _Path =
+    start: T.Any = (_Renumbering({}, first_thread, {}, first_ioref), None)
+    tuple(
+        step
+        for _, step in scan(
+            (def ((numbers, _), step) => _renumbered_step(memtype, numbers, step)),
+            path,
+            start,
+        )$[1:]
+    )
+
+
+def _follow(
+    _prior: Prior,
+    threads: Runnable,
+    _cstate: T.Any,
+    path: _Path,
+) -> (int?; _Path):
+    """
+    replay: chooses the threads of a path. If one can't go on when it should,
+    that's only because it's about to end.
+    """
+    if not path:
+        return (None, ())
+    (tid, action), *rest = path
+    if any(t == tid for t, _ in threads):
+        return (tid, tuple(rest))
+    elif action == Stop():
+        return _follow(_prior, threads, _cstate, tuple(rest))
+    return (None, ())
+
+
+__all__ = []

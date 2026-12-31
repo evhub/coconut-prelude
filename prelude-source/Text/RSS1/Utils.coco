@@ -1,0 +1,226 @@
+"""
+Text.RSS1.Utils (the feed package): the namespaces that an RSS 1.0 feed's names are in,
+and finding elements by them.
+"""
+
+import typing as T
+
+from prelude.base.feeds import findChild, findChildren, otherAttrs, strContent
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Maybe import catMaybes
+from prelude.Data.XML.Types import (
+    Attributes,
+    attributeText,
+    Element,
+    elementChildren,
+    Name,
+)
+from prelude.Text.DublinCore.Types import dc_element_names
+
+#: rss10NS :: Text
+rss10NS: str = "http://purl.org/rss/1.0/"
+#: rdfPrefix, rdfNS :: Text
+rdfPrefix: str = "rdf"
+rdfNS: str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+#: synPrefix, synNS :: Text
+#: -- how often a feed changes
+synPrefix: str = "sy"
+synNS: str = "http://purl.org/rss/1.0/modules/syndication/"
+#: taxPrefix, taxNS :: Text
+#: -- topics
+taxPrefix: str = "taxo"
+taxNS: str = "http://purl.org/rss/1.0/modules/taxonomy/"
+#: conPrefix, conNS :: Text
+#: -- an item's content
+conPrefix: str = "content"
+conNS: str = "http://purl.org/rss/1.0/modules/content/"
+#: dcPrefix, dcNS :: Text
+#: -- Dublin Core
+dcPrefix: str = "dc"
+dcNS: str = "http://purl.org/dc/elements/1.1/"
+
+type _MaybeNS = (Maybe[str]; Maybe[str])
+
+
+def qualName(ns: _MaybeNS, name: str) -> Name =
+    """
+    qualName :: (Maybe Text, Maybe Text) -> Text -> Name
+    -- in a (namespace, prefix)
+    """
+    Name(name, *ns)
+
+
+def qualName_(ns: (str; str), name: str) -> Name =
+    """
+    qualName' :: (Text, Text) -> Text -> Name
+    """
+    Name(name, Just(ns[0]), Just(ns[1]))
+
+
+#: rdfName :: Text -> Name
+rdfName: str -> Name = qualName_$((rdfNS, rdfPrefix))
+#: rssName :: Text -> Name
+rssName: str -> Name = qualName$((Just(rss10NS), nothing))
+#: synName :: Text -> Name
+synName: str -> Name = qualName_$((synNS, synPrefix))
+#: taxName :: Text -> Name
+taxName: str -> Name = qualName_$((taxNS, taxPrefix))
+#: conName :: Text -> Name
+conName: str -> Name = qualName_$((conNS, conPrefix))
+#: dcName :: Text -> Name
+dcName: str -> Name = qualName_$((dcNS, dcPrefix))
+
+
+def pQNodes(name: Name, element: Element) -> Element[] =
+    """
+    pQNodes :: Name -> Element -> [Element]
+    """
+    findChildren(name, element)
+
+
+def pNode(name: str, element: Element) -> Maybe[Element] =
+    """
+    pNode :: Text -> Element -> Maybe Element
+    -- the first child with a name in RSS's namespace
+    """
+    findChild(rssName(name), element)
+
+
+def pQNode(name: Name, element: Element) -> Maybe[Element] =
+    """
+    pQNode :: Name -> Element -> Maybe Element
+    """
+    findChild(name, element)
+
+
+def pLeaf(name: str, element: Element) -> Maybe[str] =
+    """
+    pLeaf :: Text -> Element -> Maybe Text
+    """
+    pNode(name, element).__fmap__(strContent)
+
+
+def pQLeaf(ns: (str; Maybe[str]), name: str, element: Element) -> Maybe[str] =
+    """
+    pQLeaf :: (Text, Maybe Text) -> Text -> Element -> Maybe Text
+    """
+    findChild(Name(name, Just(ns[0]), ns[1]), element).__fmap__(strContent)
+
+
+def pQLeaf_(ns: (str; str), name: str, element: Element) -> Maybe[str] =
+    """
+    pQLeaf' :: (Text, Text) -> Text -> Element -> Maybe Text
+    """
+    findChild(qualName_(ns, name), element).__fmap__(strContent)
+
+
+def pAttr(ns: _MaybeNS, name: str, element: Element) -> Maybe[str] =
+    """
+    pAttr :: (Maybe Text, Maybe Text) -> Text -> Element -> Maybe Text
+    """
+    attributeText(qualName(ns, name), element)
+
+
+def pAttr_(ns: (str; str), name: str, element: Element) -> Maybe[str] =
+    """
+    pAttr' :: (Text, Text) -> Text -> Element -> Maybe Text
+    """
+    attributeText(qualName_(ns, name), element)
+
+
+def pMany[A](
+    ns: _MaybeNS,
+    name: str,
+    func: Element -> Maybe[A],
+    element: Element,
+) -> A[] =
+    """
+    pMany :: (Maybe Text, Maybe Text) -> Text -> (Element -> Maybe a) -> Element -> [a]
+    """
+    tuple(catMaybes(map(func, findChildren(qualName(ns, name), element))))
+
+
+#: children :: Element -> [Element]
+children: Element -> Element[] = elementChildren
+
+#: known_rss_elts :: [Name]
+known_rss_elts: Name[] = [*map(rssName, ["channel", "item", "image", "textinput"])]
+#: known_syn_elts :: [Name]
+known_syn_elts: Name[] = [
+    *map(synName, ["updateBase", "updateFrequency", "updatePeriod"])
+]
+#: known_dc_elts :: [Name]
+known_dc_elts: Name[] = [*map(dcName, dc_element_names)]
+#: known_tax_elts :: [Name]
+known_tax_elts: Name[] = [*map(taxName, ["topic", "topics"])]
+#: known_con_elts :: [Name]
+known_con_elts: Name[] = [*map(conName, ["items", "item", "format", "encoding"])]
+
+_KNOWN: T.FrozenSet[Name] = frozenset([
+    *known_rss_elts,
+    *known_syn_elts,
+    *known_dc_elts,
+    *known_tax_elts,
+    *known_con_elts,
+])
+
+
+def removeKnownElts(element: Element, *names: str) -> Element[] =
+    """
+    removeKnownElts :: Element -> [Element]
+    -- the children that aren't in fields of their own; names are of others
+    --  in RSS's namespace that are (Haskell's leaves those in)
+    """
+    tuple(
+        child for child in elementChildren(element)
+        if child.elementName not in _KNOWN
+        and child.elementName.nameNamespace != Just(dcNS)
+        and child.elementName not in map(rssName, names)
+    )
+
+
+def removeKnownAttrs(element: Element) -> Attributes =
+    """
+    removeKnownAttrs :: Element -> [Attr]
+    """
+    otherAttrs([rdfName("about")], element)
+
+
+__all__ = [
+    "pQNodes",
+    "pNode",
+    "pQNode",
+    "pLeaf",
+    "pQLeaf",
+    "pQLeaf_",
+    "pAttr",
+    "pAttr_",
+    "pMany",
+    "children",
+    "qualName",
+    "qualName_",
+    "rss10NS",
+    "rdfPrefix",
+    "rdfNS",
+    "synPrefix",
+    "synNS",
+    "taxPrefix",
+    "taxNS",
+    "conPrefix",
+    "conNS",
+    "dcPrefix",
+    "dcNS",
+    "rdfName",
+    "rssName",
+    "synName",
+    "taxName",
+    "conName",
+    "dcName",
+    "known_rss_elts",
+    "known_syn_elts",
+    "known_dc_elts",
+    "known_tax_elts",
+    "known_con_elts",
+    "removeKnownElts",
+    "removeKnownAttrs",
+]

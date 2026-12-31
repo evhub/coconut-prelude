@@ -42,7 +42,7 @@ from prelude.base.classes import (
     _is_plain_tuple,
     noInstance,
 )
-from prelude.base.io import IO, asIO, unIO
+from prelude.base.io import IO, asIO
 from prelude.base.types import Left, Right, Maybe, Just, Nothing, nothing
 from prelude.Data.Maybe import fromJust
 from prelude.Control.Monad.STM import STM, throwSTM, _catch as _catch_stm
@@ -55,7 +55,7 @@ from prelude.Control.Exception import (
     toException,
     fromException,
     displayException,
-    _attempt,
+    _catch_just,
     _handled_type,
 )
 
@@ -153,9 +153,7 @@ case def _catch_all:
     case(m `isinstance` _Pure, _) = m
     case(m `isinstance` Polymorphic, handler) = Deferred(m, _catch_all$(?, handler))
     case(m, handler if m `defines` "__catch__") = method(m, "__catch__")(handler)
-    case(m `isinstance` IO, handler) = IO(
-        () => _attempt(m).handle(BaseException, handler ..> asIO ..> unIO).unwrap()
-    )
+    case(m `isinstance` IO, handler) = IO(_catch_just$(Just, m, handler))
     case(m `isinstance` STM, handler) = STM(_catch_stm$(BaseException, m, handler))
     case(m `isinstance` Right, _) = m
     case(

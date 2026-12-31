@@ -1,0 +1,110 @@
+"""
+Text.Atom.Pub.Export (the feed package): Atom Publishing Protocol documents as XML.
+"""
+
+from prelude.base.feeds import leaf, mb, mkAttr, node
+from prelude.base.types import Just, Maybe
+from prelude.Data.XML.Types import Attributes, Element, Name
+from prelude.Text.Atom.Feed.Export import xmlCategory, xmlTitle
+from prelude.Text.Atom.Pub import (
+    Accept,
+    Categories,
+    CategoriesExternal,
+    CategoriesInline,
+    Collection,
+    Service,
+    Workspace,
+)
+
+#: appNS :: Text
+#: -- RFC 5023's namespace (Haskell's has the one that its drafts had)
+appNS: str = "http://www.w3.org/2007/app"
+
+
+def mkQName(namespace: Maybe[str], name: str) -> Name =
+    """
+    mkQName :: Maybe Text -> Text -> Name
+    """
+    Name(name, namespace)
+
+
+def mkElem(name: Name, attributes: Attributes, children: Element[]) -> Element =
+    """
+    mkElem :: Name -> [Attr] -> [Element] -> Element
+    """
+    node(name, attributes, children)
+
+
+def mkLeaf(name: Name, attributes: Attributes, text: str) -> Element =
+    """
+    mkLeaf :: Name -> [Attr] -> Text -> Element
+    """
+    leaf(name, text, attributes)
+
+
+def _app(name: str) -> Name = Name(name, Just(appNS), Just("app"))
+
+
+def xmlService(service: Service) -> Element =
+    """
+    xmlService :: Service -> Element
+    """
+    node(_app("service"), (), [
+        *map(xmlWorkspace, service.serviceWorkspaces), *service.serviceOther
+    ])
+
+
+def xmlWorkspace(workspace: Workspace) -> Element =
+    """
+    xmlWorkspace :: Workspace -> Element
+    """
+    node(_app("workspace"), (), [
+        xmlTitle(workspace.workspaceTitle),
+        *map(xmlCollection, workspace.workspaceCols),
+        *workspace.workspaceOther,
+    ])
+
+
+def xmlCollection(collection: Collection) -> Element =
+    """
+    xmlCollection :: Collection -> Element
+    """
+    node(_app("collection"), [mkAttr("href", collection.collectionURI)], [
+        xmlTitle(collection.collectionTitle),
+        *map(xmlAccept, collection.collectionAccept),
+        *map(xmlCategories, collection.collectionCats),
+        *collection.collectionOther,
+    ])
+
+
+case def xmlCategories:
+    """
+    xmlCategories :: Categories -> Element
+    """
+    type(categories: Categories) -> Element
+    case(CategoriesExternal(uri)) = node(_app("categories"), [mkAttr("href", uri)])
+    case(CategoriesInline(fixed, scheme, categories)) = node(_app("categories"), [
+        *mb(is_fixed => mkAttr("fixed", "yes" if is_fixed else "no"), fixed),
+        *mb(mkAttr$("scheme"), scheme),
+    ], [*map(xmlCategory, categories)])
+
+
+def xmlAccept(accept: Accept) -> Element =
+    """
+    xmlAccept :: Accept -> Element
+    """
+    leaf(_app("accept"), accept.acceptType)
+
+
+__all__ = [
+    "mkQName",
+    "mkElem",
+    "mkLeaf",
+    "mkAttr",
+    "appNS",
+    "xmlService",
+    "xmlWorkspace",
+    "xmlCollection",
+    "xmlCategories",
+    "xmlAccept",
+]
