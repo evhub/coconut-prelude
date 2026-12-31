@@ -21,6 +21,7 @@ import time as _time
 from prelude.base.classes import alt, asTypeOf, bind, \fmap, pure, seqM
 from prelude.base.do_notation import do
 from prelude.base.foldable import mapM_
+from prelude.base.windows import write_report
 from prelude.base.io import IO
 from prelude.base.types import Maybe, Just, Either, Left, Right, Unit, nothing
 from prelude.Control.Concurrent.Async import Async, async_, cancelMany, wait
@@ -750,7 +751,7 @@ def _format_config(
 
 
 def _write(text: str) -> Unit:
-    _sys.stdout.write(text)
+    write_report(text)
     _sys.stdout.flush()
     return ()
 

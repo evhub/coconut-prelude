@@ -1062,6 +1062,8 @@ def test_warp_http10() -> None:
     (b"POST /echo HTTP/1.1\r\nContent-Length: 3\r\nContent-Length: 4\r\n\r\nabcd", 400),
     (b"POST /echo HTTP/1.1\r\nContent-Length: +3\r\n\r\nabc", 400),
     (b"GET / HTTP/1.1\r\nA: " + b"a" * 100000 + b"\r\n\r\n", 431),
+], ids=[
+    "nonsense", "version", "header", "space", "chunked", "lengths", "sign", "long",
 ])
 def test_warp_bad_requests(sent: bytes, code: int) -> None:
     answer = _to_warp(sent, b"GET / HTTP/1.1\r\n\r\n", settings=_quiet)

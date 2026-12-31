@@ -20,6 +20,8 @@ from prelude.System.Timeout import timeout
 import prelude.Control.Immortal as Immortal
 
 SOON = 30_000
+#: long enough for something else to be done first, even on a busy computer
+A_WHILE = 1_000_000
 #: long enough for anything to have happened, if nothing goes wrong
 LONG = 20_000_000
 
@@ -171,7 +173,7 @@ def test_other_monads():
 def test_a_delay():
     @do
     async def program() -> IO:
-        delay = await newDelay(SOON)
+        delay = await newDelay(A_WHILE)
         before = await tryWaitDelayIO(delay)
         rung = await timeout(LONG, atomically(waitDelay(delay)))
         await updateDelay(delay, LONG)  # (too late)
@@ -197,12 +199,12 @@ def test_updating_and_cancelling():
         sooner = await newDelay(2**31 - 1)
         await updateDelay(sooner, SOON)
         rung = await timeout(LONG, atomically(waitDelay(sooner)))
-        later = await newDelay(SOON)
+        later = await newDelay(A_WHILE)
         await updateDelay(later, LONG)
-        cancelled = await newDelay(SOON)
+        cancelled = await newDelay(A_WHILE)
         await cancelDelay(cancelled)
         await updateDelay(cancelled, 0)
-        await threadDelay(3 * SOON)
+        await threadDelay(A_WHILE + SOON)
         others = [await tryWaitDelayIO(later), await tryWaitDelayIO(cancelled)]
         await cancelDelay(later)
         return pure((rung, others, sooner == sooner, sooner == later))

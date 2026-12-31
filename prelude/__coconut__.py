@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev121
+# Compiled with Coconut version 3.4.0-post_dev124
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev121', '39', True)
+_coconut_header_info = ('3.4.0-post_dev124', '39', True)
 _coconut_own_path = _coconut_sys.path.pop(0) if _coconut_sys.path and _coconut_sys.path[0] == _coconut_os.path.dirname(_coconut_os.path.abspath(__file__)) else None
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
@@ -248,14 +248,17 @@ def _coconut_lazy_get(obj):
     return obj if lazy_load is None else lazy_load(obj)
 @_coconut_wraps(_coconut_py_super)
 def _coconut_super(type=None, object_or_type=None, _methods=(classmethod, staticmethod, property)):
-    if type is None:
-        if object_or_type is not None:
+    in_comp = type is _coconut_super
+    if type is None or in_comp:
+        if object_or_type is not None and not in_comp:
             raise _coconut.TypeError("invalid use of super()")
         frame = _coconut_sys._getframe(1)
+        while in_comp and frame.f_code.co_name in ("<setcomp>", "<dictcomp>"):
+            frame = frame.f_back
         get_class = frame.f_locals.get("_coconut_get_class")
         if get_class is None:
             raise _coconut.RuntimeError("super(): __class__ cell not found")
-        self = frame.f_locals[frame.f_code.co_varnames[0]]
+        self = object_or_type if in_comp else frame.f_locals[frame.f_code.co_varnames[0]]
         classes = []
         for cls in _coconut_type(self).__mro__ + (self.__mro__ if _coconut.isinstance(self, _coconut_type) else ()):
             for func in cls.__dict__.values():
@@ -349,10 +352,20 @@ class _coconut:
     def asyncio():
         import asyncio
         return asyncio
-    _coconut_asyncio_ns = {"types": types, "functools": functools}
-    _coconut_exec('class asyncio_From(object):\n    """What a coroutine compiled for a target below Python 3.3 yields to await something."""\n    __slots__ = ("awaitable",)\n    def __init__(self, awaitable):\n        self.awaitable = awaitable\nclass asyncio_Return(StopIteration):\n    """Raised to return a value from a coroutine compiled for a target below Python 3.4."""\n@types.coroutine\ndef _coconut_yield_to_loop(value):\n    return (yield value)\ndef asyncio_coroutine(gen_func):\n    """Decorator that turns an async function compiled for a target below Python 3.5 into a native coroutine function."""\n    gen_func = types.coroutine(gen_func)\n    @functools.wraps(gen_func)\n    async def coroutine_func(*args, **kwargs):\n        gen = gen_func(*args, **kwargs)\n        resume, arg = gen.send, None\n        while True:\n            try:\n                yielded = resume(arg)\n            except StopIteration as stop:\n                return stop.value\n            except RuntimeError as err:\n                if isinstance(err.__cause__, asyncio_Return):\n                    return err.__cause__.value\n                raise\n            try:\n                if isinstance(yielded, asyncio_From):\n                    arg = await yielded.awaitable\n                else:\n                    arg = await _coconut_yield_to_loop(yielded)\n            except BaseException as err:\n                resume, arg = gen.throw, err\n            else:\n                resume = gen.send\n    return coroutine_func', _coconut_asyncio_ns)
-    asyncio_From, asyncio_Return, asyncio_coroutine = _coconut_asyncio_ns["asyncio_From"], _coconut_asyncio_ns["asyncio_Return"], _coconut_asyncio_ns["asyncio_coroutine"]
-    del _coconut_asyncio_ns
+    @_coconut_lazy_import
+    def asyncio_helpers():
+        helpers_ns = {"types": _coconut.types, "functools": _coconut.functools}
+        _coconut_exec('class asyncio_From(object):\n    """What a coroutine compiled for a target below Python 3.3 yields to await something."""\n    __slots__ = ("awaitable",)\n    def __init__(self, awaitable):\n        self.awaitable = awaitable\nclass asyncio_Return(StopIteration):\n    """Raised to return a value from a coroutine compiled for a target below Python 3.4."""\n@types.coroutine\ndef _coconut_yield_to_loop(value):\n    return (yield value)\ndef asyncio_coroutine(gen_func):\n    """Decorator that turns an async function compiled for a target below Python 3.5 into a native coroutine function."""\n    gen_func = types.coroutine(gen_func)\n    @functools.wraps(gen_func)\n    async def coroutine_func(*args, **kwargs):\n        gen = gen_func(*args, **kwargs)\n        resume, arg = gen.send, None\n        while True:\n            try:\n                yielded = resume(arg)\n            except StopIteration as stop:\n                return stop.value\n            except RuntimeError as err:\n                if isinstance(err.__cause__, asyncio_Return):\n                    return err.__cause__.value\n                raise\n            try:\n                if isinstance(yielded, asyncio_From):\n                    arg = await yielded.awaitable\n                else:\n                    arg = await _coconut_yield_to_loop(yielded)\n            except BaseException as err:\n                resume, arg = gen.throw, err\n            else:\n                resume = gen.send\n    return coroutine_func', helpers_ns)
+        return helpers_ns
+    @_coconut_lazy_import
+    def asyncio_From():
+        return _coconut.asyncio_helpers["asyncio_From"]
+    @_coconut_lazy_import
+    def asyncio_Return():
+        return _coconut.asyncio_helpers["asyncio_Return"]
+    @_coconut_lazy_import
+    def asyncio_coroutine():
+        return _coconut.asyncio_helpers["asyncio_coroutine"]
     if _coconut_sys.version_info < (3, 11):
         @staticmethod
         def import_exc_groups():
@@ -503,8 +516,16 @@ class _coconut:
     at_runtime = True
     @staticmethod
     def get_class(get_cell, get_by_name):
-        """Get what __class__ is in a method, which is given both as Python 3 has it and as what the method's class is called, for Python 2."""
+        """Get what __class__ is in a method, which is given both as Python 3 has it and as what the method's class is called, for Python 2 and for type checkers."""
         return (get_cell if _coconut_sys.version_info >= (3,) else get_by_name)()
+    @staticmethod
+    def super_class(get_cell, get_by_name):
+        """Get the class to give super() in a comprehension, which is given as Python 3 has it, and as what it's called for type checkers. (Python 2's super() finds it itself.)"""
+        return get_cell() if _coconut_sys.version_info >= (3,) else _coconut_super
+    @staticmethod
+    def super_obj(obj, get_cls):
+        """Get the given object, which type checkers see as an instance of the class that the given function returns."""
+        return obj
     class union_base:
         __slots__ = ()
         def __new__(cls, *args, **kwargs):
@@ -1211,6 +1232,8 @@ def _coconut_is_reiterable(iterable):
     """Whether iterable is known to give the same items every time it's iterated over."""
     if _coconut.isinstance(iterable, (_coconut.list, _coconut.tuple)):
         return True
+    if _coconut_type(iterable) in _coconut_iterator_types:
+        return False
     while _coconut.isinstance(iterable, _coconut_lazy_slice):
         iterable = iterable.iter
     return _coconut.isinstance(iterable, _coconut.reiterables) or _coconut.isinstance(iterable, _coconut_base_parallel_map) and not iterable.stream
@@ -1307,6 +1330,12 @@ def _coconut_get_failed_iterator():
     if traceback is None and _coconut_type(err) is _coconut.ValueError and err.args == ("generator already executing",):
         return None
     return _coconut_failed_iterator(err, traceback)
+def _coconut_get_source(iterable):
+    """Get an iterator over iterable that can be looped over in parts."""
+    source = _coconut.iter(iterable)
+    if not _coconut.hasattr(source, "__iter__") or _coconut.iter(source) is not source:
+        return _coconut.map(_coconut.next, _coconut.itertools.repeat(source))
+    return source
 class reiterable(_coconut_has_iter):
     """Allow an iterator to be iterated over multiple times with the same results.
 
@@ -1315,16 +1344,9 @@ class reiterable(_coconut_has_iter):
     __slots__ = ("lock", "cache", "source")
     _coconut_sources = None
     def __new__(cls, iterable):
-        # (generators, like the ones that lazy lists and :: make, are neither reiterable nor copyable, which is slow to check for anything else)
+        # (generators are neither reiterable nor copyable, which is slow to check for anything else)
         is_generator = _coconut_type(iterable) is _coconut.types.GeneratorType
-        if is_generator:
-            if cls is reiterable:
-                self = _coconut.object.__new__(cls)
-                self.iter = self.source = iterable
-                self.lock = _coconut.threading.RLock()
-                self.cache = []
-                return self
-        elif _coconut_is_reiterable(iterable):
+        if not is_generator and _coconut_is_reiterable(iterable):
             return iterable
         self = _coconut.super(reiterable, cls).__new__(cls, iterable)
         self.lock = _coconut.threading.RLock()
@@ -1333,7 +1355,7 @@ class reiterable(_coconut_has_iter):
             self.source = None
             self.cache = None
         else:
-            self.source = _coconut.iter(iterable)
+            self.source = iterable if is_generator else _coconut_get_source(iterable)
             self.cache = []
         return self
     def _get_copy(self):
@@ -1344,7 +1366,7 @@ class reiterable(_coconut_has_iter):
             except _coconut.TypeError:
                 with self.lock:
                     if self.cache is None:
-                        self.source = _coconut.iter(self.iter)
+                        self.source = _coconut_get_source(self.iter)
                         self.cache = []
         return _coconut_sentinel
     def _source_failed(self):
@@ -1375,33 +1397,41 @@ class reiterable(_coconut_has_iter):
     def _iter_cache(self):
         """Iterate over the cached items, caching more as needed."""
         cache = self.cache
-        acquire = self.lock.acquire
-        release = self.lock.release
+        lock = self.lock
         ind = 0
         while True:
             while ind < _coconut.len(cache):
                 yield cache[ind]
                 ind += 1
-            acquire()
+            lock.acquire()
+            has_lock = True
             try:
                 if ind < _coconut.len(cache):
                     continue
                 source = self.source
                 if source is None:
                     return
-                item = _coconut.next(source, _coconut_sentinel)
-                if item is _coconut_sentinel:
+                for item in source:
+                    cache.append(item)
+                    ind += 1
+                    has_lock = False
+                    lock.release()
+                    yield item
+                    lock.acquire()
+                    has_lock = True
+                    if ind < _coconut.len(cache) or self.source is not source:
+                        break
+                else:
                     self.source = None
                     return
-                cache.append(item)
             except:
-                self._source_failed()
+                if has_lock:
+                    self._source_failed()
                 self = source = None
                 raise
             finally:
-                release()
-            yield item
-            ind += 1
+                if has_lock:
+                    lock.release()
     def get_new_iter(self):
         """Get a new iterator over the underlying iterable, starting from the beginning."""
         new_iter = self._get_copy()
@@ -1409,8 +1439,8 @@ class reiterable(_coconut_has_iter):
             return self._iter_cache()
         return new_iter
     def __iter__(self):
-        if self.cache is not None and self.source is None:
-            return _coconut.iter(self.cache)
+        if self.cache is not None:
+            return _coconut.iter(self.cache) if self.source is None else self._iter_cache()
         return _coconut.iter(self.get_new_iter())
     def __repr__(self):
         return "reiterable(%s)" % (_coconut.repr(self.iter),)
@@ -1464,14 +1494,23 @@ class reiterable(_coconut_has_iter):
     def index(self, elem):
         """Find the index of the first occurrence of elem in the iterable."""
         return _coconut_index_in(self.get_new_iter(), elem, self)
-_coconut.reiterables = (reiterable,) + _coconut.reiterables
+# (these are the types to check for first, since asking the abstract base classes in reiterables about them takes much longer)
+_coconut_plain_reiterables = (_coconut.list, _coconut.tuple, reiterable, _coconut.range, _coconut.str, _coconut.dict, _coconut.set, _coconut.frozenset)
+_coconut.reiterables = _coconut_plain_reiterables + _coconut.reiterables
+def _coconut_lazy_list(items):
+    """Make the lazy list with the items that the given generator evaluates."""
+    self = _coconut.object.__new__(reiterable)
+    self.iter = self.source = items
+    self.lock = _coconut.threading.RLock()
+    self.cache = []
+    return self
 _coconut_reiterable_lock = _coconut.threading.RLock()
 def _coconut_reiterable_attr(obj, attr):
     """Replace the iterable in the given attribute of obj with a reiterable of it, returning that reiterable.
 
     Thread-safe, such that two threads can never wrap the same iterator in two different reiterables."""
     iterable = _coconut.getattr(obj, attr)
-    if _coconut.isinstance(iterable, (_coconut.list, _coconut.tuple)):
+    if _coconut.isinstance(iterable, _coconut_plain_reiterables):
         return iterable
     with _coconut_reiterable_lock:
         new_iter = reiterable(_coconut.getattr(obj, attr))
@@ -1481,13 +1520,19 @@ def _coconut_reiterable_attrs(obj, attr):
     """Replace the iterables in the given attribute of obj with reiterables of them, returning those reiterables.
 
     Thread-safe, such that two threads can never wrap the same iterator in two different reiterables."""
+    iterables = _coconut.getattr(obj, attr)
+    for iterable in iterables:
+        if not _coconut.isinstance(iterable, _coconut_plain_reiterables):
+            break
+    else:
+        return iterables
     with _coconut_reiterable_lock:
         new_iters = _coconut.tuple(reiterable(it) for it in _coconut.getattr(obj, attr))
         _coconut.setattr(obj, attr, new_iters)
     return new_iters
 def _coconut_is_sized(iterable):
-    """Check whether iterable is Sized, quickly for tuples and lists, since checking against the ABC is slow."""
-    return _coconut.isinstance(iterable, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(iterable, _coconut.abc.Sized)
+    """Check whether iterable is Sized, quickly for most iterables, since checking against the ABC is slow."""
+    return _coconut.isinstance(iterable, (_coconut.tuple, _coconut.list)) or _coconut.hasattr(iterable.__class__, "__len__") and _coconut.isinstance(iterable, _coconut.abc.Sized)
 def _coconut_no_len_error(obj):
     """The TypeError that len() raises for an object that doesn't know its length."""
     return _coconut.TypeError("object of type '%s' has no len()" % (obj.__class__.__name__,))
@@ -1624,7 +1669,7 @@ def _coconut_caching_reiterable(iterable):
     reit = reiterable(iterable)
     if reit is not iterable and reit.cache is None:
         # (no other thread can have this new reiterable yet)
-        reit.source = _coconut.iter(iterable)
+        reit.source = _coconut_get_source(iterable)
         reit.cache = []
     return reit
 def _coconut_is_deep_reiterable(iterable, levels):
@@ -1664,7 +1709,7 @@ def _coconut_iter_getitem(iterable, index):
                 raise
         return _coconut_iter_getitem_by_iteration(iterable, index)
     obj_iter_getitem = _coconut.getattr(iterable, "__iter_getitem__", None)
-    is_sequence_getitem = obj_iter_getitem is None and iterable_type is not _coconut.types.GeneratorType and (_coconut.isinstance(iterable, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(iterable, _coconut.abc.Sequence))
+    is_sequence_getitem = obj_iter_getitem is None and iterable_type not in _coconut_iterator_types and (_coconut.isinstance(iterable, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(iterable, _coconut.abc.Sequence))
     if is_sequence_getitem:
         obj_iter_getitem = _coconut.getattr(iterable, "__getitem__", None)
     if obj_iter_getitem is not None:
@@ -2514,11 +2559,10 @@ class flatten(_coconut_has_iter):
             if levels == 0:
                 return iterable
         if cls is flatten:
-            if iterable.__class__ is not reiterable:
-                try:
-                    _coconut_type(iterable).__iter__
-                except _coconut.AttributeError:
-                    _coconut_check_iterable(cls, iterable)
+            try:
+                _coconut_type(iterable).__iter__
+            except _coconut.AttributeError:
+                _coconut_check_iterable(cls, iterable)
             self = _coconut.object.__new__(cls)
             self.iter = iterable
         else:
@@ -2593,6 +2637,14 @@ class flatten(_coconut_has_iter):
         if self.levels == 1:
             return self.__class__(map(_coconut_partial(map, func), self.get_new_iter()))
         return map(func, self)
+def _coconut_chain(iterables):
+    """Make the :: chain of the given iterables, a lazy list or a tuple."""
+    self = _coconut.object.__new__(flatten)
+    self.iter = iterables
+    self.levels = 1
+    self.flatten_strings = False
+    self._given = _coconut_sentinel
+    return self
 class cartesian_product(_coconut_baseclass):
     __slots__ = ("iters", "repeat")
     __doc__ = getattr(_coconut.itertools.product, "__doc__", "Cartesian product of input iterables.") + "\n\nAdditionally supports Cartesian products of numpy arrays."
@@ -2607,7 +2659,7 @@ class cartesian_product(_coconut_baseclass):
             raise _coconut.ValueError("cartesian_product: repeat cannot be negative")
         if iterables:
             it_modules = [_coconut_get_base_module(it) for it in iterables]
-            if _coconut.all(mod in _coconut.numpy_modules for mod in it_modules):
+            if it_modules[0] in _coconut.numpy_modules and _coconut.all(mod in _coconut.numpy_modules for mod in it_modules):
                 iterables = _coconut.tuple((it.to_numpy() if mod in _coconut.pandas_modules else _coconut_xarray_to_numpy(it) if mod in _coconut.xarray_modules else it) for it, mod in _coconut.zip(iterables, it_modules))
                 if _coconut.any(mod in _coconut.jax_numpy_modules for mod in it_modules):
                     from jax import numpy
@@ -2719,11 +2771,12 @@ class map(_coconut_baseclass, _coconut.map):
     _coconut_sources = _coconut_iters_sources
     __doc__ = getattr(_coconut.map, "__doc__", "<see help(py_map)>")
     def __new__(cls, function, *iterables, **kwargs):
-        strict = kwargs.pop("strict", False)
         if kwargs:
-            raise _coconut.TypeError(cls.__name__ + "() got unexpected keyword arguments " + _coconut.repr(kwargs))
-        if strict and _coconut.len(iterables) > 1:
-            return starmap(function, zip(*iterables, strict=True))
+            strict = kwargs.pop("strict", False)
+            if kwargs:
+                raise _coconut.TypeError(cls.__name__ + "() got unexpected keyword arguments " + _coconut.repr(kwargs))
+            if strict and _coconut.len(iterables) > 1:
+                return starmap(function, zip(*iterables, strict=True))
         self = _coconut.map.__new__(cls, function, *iterables)
         self.func = function
         self.iters = iterables
@@ -3335,20 +3388,24 @@ class multi_enumerate(_coconut_has_iter):
                 yield multi_ind, arr[multi_ind]
         else:
             ind = [-1]
-            its = [_coconut.iter(self.iter)]
+            its = [_coconut_get_source(self.iter)]
+            item_types = _coconut.set()
             while its:
-                ind[-1] += 1
-                try:
-                    x = _coconut.next(its[-1])
-                except _coconut.StopIteration:
+                for x in its[-1]:
+                    ind[-1] += 1
+                    if _coconut_type(x) in item_types:
+                        yield _coconut.tuple(ind), x
+                    elif _coconut.isinstance(x, _coconut.abc.Iterable) and not _coconut.isinstance(x, _coconut.str_like_types):
+                        ind.append(-1)
+                        its.append(_coconut_get_source(x))
+                        break
+                    else:
+                        if x.__class__ is _coconut_type(x):
+                            item_types.add(_coconut_type(x))
+                        yield _coconut.tuple(ind), x
+                else:
                     ind.pop()
                     its.pop()
-                else:
-                    if _coconut.isinstance(x, _coconut.abc.Iterable) and not _coconut.isinstance(x, _coconut.str_like_types):
-                        ind.append(-1)
-                        its.append(_coconut.iter(x))
-                    else:
-                        yield _coconut.tuple(ind), x
     def __getitem__(self, index):
         if self.is_array and not _coconut.isinstance(index, _coconut.slice):
             index = _coconut.operator.index(index)
@@ -4337,7 +4394,7 @@ class _coconut_annotation_scope:
             if name.startswith("."):
                 import re
                 source = re.sub(r"\.\s*" + name[1:] + r"\b", "." + thunk.__code__.co_names[-1], source)
-        return _coconut.eval(source, globals, self)
+        return _coconut.eval("[" + source + "][0]" if source.startswith("*") else source, globals, self)
 class _coconut_lazy_annotations(_coconut_py_dict):
     # (this has to be the builtin dict, since Coconut's dict on older Pythons treats all dicts as instances of it)
     """The __annotations__ of a function, class, or module, which (as in Python 3.14) are only evaluated when they're accessed.
@@ -4737,6 +4794,27 @@ class _coconut_type_expr_maker:
             self.type_stmts[module] = namespace["type_stmt"]
         return self.type_stmts[module](evaluate)
 _coconut.Annotated = _coconut_type_expr_maker()
+def _coconut_could_be_type(obj):
+    """Whether typing.Union accepts the given object in a type annotation where '|' does too, at least on the newest Python."""
+    return obj is None or _coconut.isinstance(obj, (_coconut_type, _coconut.getattr(_coconut.types, "ClassType", _coconut_type), _coconut.str, _coconut_py_str)) or _coconut_type(obj).__module__ in ("typing", "typing_extensions", "types") or _coconut.hasattr(obj, "__supertype__")
+def _coconut_type_or(result, *rest):
+    """Python's '|' operator, except that it also works on the types in type annotations that only have it on later Pythons."""
+    for obj in rest:
+        try:
+            result = result | obj
+        except _coconut.TypeError:
+            is_str = [_coconut.isinstance(operand, (_coconut.str, _coconut_py_str)) for operand in (result, obj)]
+            if _coconut.all(is_str) or not (_coconut_could_be_type(result) and _coconut_could_be_type(obj)) or not _coconut.hasattr(_coconut.typing, "Union"):
+                raise
+            result = _coconut.typing.Union[result, obj]
+    return result
+class _coconut_type_or_maker:
+    """The type of _coconut.Union, where _coconut.Union[x, y] is _coconut_type_or(x, y), which type checkers see as typing.Union[x, y]."""
+    __slots__ = ()
+    def __getitem__(self, operands):
+        return _coconut_type_or(*operands)
+_coconut.type_or = _coconut_type_or
+_coconut.Union = _coconut_type_or_maker()
 def addpattern(base_func, *add_funcs, **kwargs):
     """Decorator to add new cases to a pattern-matching function (where the new case is checked last).
 
@@ -5306,8 +5384,10 @@ def fmap(func, obj, **kwargs):
 
     Override by defining obj.__fmap__(func).
     """
-    starmap_over_mappings = kwargs.pop("starmap_over_mappings", False)
-    fallback_to_init = kwargs.pop("fallback_to_init", False)
+    starmap_over_mappings = fallback_to_init = False
+    if kwargs:
+        starmap_over_mappings = kwargs.pop("starmap_over_mappings", False)
+        fallback_to_init = kwargs.pop("fallback_to_init", False)
     if kwargs:
         raise _coconut.TypeError("fmap() got unexpected keyword arguments " + _coconut.repr(kwargs))
     obj_fmap = _coconut.getattr(obj, "__fmap__", None)
@@ -5424,6 +5504,34 @@ def _coconut_memoize_helper(maxsize=None, typed=False):
         return memoizer
     else:
         return _coconut.functools.lru_cache(maxsize, typed)
+if _coconut_sys.version_info < (3, 10):
+    class _coconut_type_union(_coconut.tuple):
+        """What '|' between types gives in the second argument of isinstance or issubclass, which can be a tuple of types but not a union below Python 3.10."""
+        __slots__ = ()
+        def __or__(self, other):
+            if _coconut.len(self) == 1:
+                for left, op, right in ((self[0], "__or__", other), (other, "__ror__", self[0])):
+                    method = _coconut.getattr(_coconut_type(left), op, None)
+                    result = _coconut.NotImplemented if method is None else method(left, right)
+                    if result is not _coconut.NotImplemented:
+                        return _coconut_unionable(result)
+            other = _coconut_unionable(other)
+            if not _coconut.isinstance(other, _coconut_type_union):
+                return _coconut.NotImplemented
+            return _coconut_type_union([_coconut_type(None) if cls is None else cls for cls in self + other])
+    def _coconut_unionable(obj):
+        """Give the first operand of a '|' in the second argument of isinstance or issubclass a '|' operator if it's one of the things that only have one from Python 3.10 on."""
+        if _coconut.isinstance(obj, _coconut_type_union):
+            return obj
+        if _coconut.getattr(obj, "__origin__", None) is _coconut.getattr(_coconut.typing, "Union", _coconut_type_union):
+            return _coconut_type_union(obj.__args__)
+        if obj is None or _coconut.isinstance(obj, (_coconut_type, _coconut.getattr(_coconut.types, "ClassType", _coconut_type))) or _coconut_type(obj).__module__ in ("typing", "typing_extensions"):
+            return _coconut_type_union((obj,))
+        return obj
+else:
+    def _coconut_unionable(obj):
+        """Everything with a '|' operator has it on Python 3.10+."""
+        return obj
 def _coconut_call_set_names(cls): pass
 class _coconut_yield_from:
     """What to iterate over to yield from an iterable below Python 3.3 (PEP 380). It gives each item to yield, and has to be told
@@ -5888,6 +5996,8 @@ class Expected(_coconut.collections.namedtuple("Expected", ("result", "error")),
 
         __fmap__ should be used directly only when fmap is not available (e.g. when consuming an Expected in vanilla Python).
         """
+        if self.__class__ is Expected:
+            return self if self.error is not None else _coconut.tuple.__new__(Expected, (func(self.result), None))
         return self.__class__(func(self.result)) if self else self
     def and_then(self, func):
         """Maps a T -> Expected[U] over an Expected[T] to produce an Expected[U].
@@ -6550,6 +6660,7 @@ class _coconut_match_iterator:
         return _coconut.getattr(self.iterator, name)
     def __reduce__(self):
         return (_coconut_match_iterator, (self.iterator, self.source, self.items, self.index))
+_coconut_iterator_types = _coconut.frozenset((_coconut.types.GeneratorType, map, starmap, filter, zip, enumerate, _coconut_type(_coconut.iter([]))))
 _coconut_iterable_types = _coconut.frozenset((_coconut.tuple, _coconut.list, _coconut.types.GeneratorType, _coconut_match_iterator) + _coconut.tuple(_coconut.map(_coconut_type, (_coconut.iter([]), _coconut.iter(_coconut.range(0)), _coconut.map(None, ()), _coconut.itertools.chain(), _coconut.itertools.tee(())[0]))))
 def _coconut_match_source(iterator):
     """Get what to take more items from iterator from, which skips any _coconut_match_iterators that don't have any left, so that nothing goes through one for each match that iterator has been in."""

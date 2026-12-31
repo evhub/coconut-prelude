@@ -1,7 +1,8 @@
 """
 What Windows does differently with files and pipes: waiting for a file
 descriptor to have something to read, or its end; telling if nothing reads
-what's written to a pipe any more; and log files that can be renamed.
+what's written to a pipe any more; log files that can be renamed; and output
+that's in an old encoding when it isn't to a console.
 Windows' select only takes sockets, so pipes and consoles are looked at again
 and again there.
 """
@@ -11,10 +12,12 @@ import importlib as _importlib
 import os as _os
 import select as _select
 import stat as _stat
+import sys as _sys
 import time as _time
 import typing as T
 
 from prelude.base.masking import _interruptible_point
+from prelude.base.types import Unit
 
 
 def is_pipe(fd: int) -> bool = _stat.S_ISFIFO(_os.fstat(fd).st_mode)
@@ -84,6 +87,18 @@ def open_appending(path: str) -> int:
 
 
 _FILE_APPEND_DATA = 0x4
+
+
+def write_report(text: str) -> Unit:
+    """
+    Writes to stdout, with a ? for each character that its encoding doesn't have,
+    since a report with a ✓ in it shouldn't fail because of where it goes.
+    """
+    encoding = getattr(_sys.stdout, "encoding", None) ?? "utf-8"
+    _sys.stdout.write(text.encode(encoding, "replace").decode(encoding))
+    return ()
+
+
 _SYNCHRONIZE = 0x100000
 _FILE_SHARE_ALL = 0x7
 _OPEN_ALWAYS = 4
@@ -95,4 +110,5 @@ __all__ = [
     "can_read",
     "is_closed",
     "open_appending",
+    "write_report",
 ]

@@ -82,7 +82,7 @@ data ArithmeticFunction[N, A](
 
     def __rpow__(self, other: T.Any) -> T.Any = _both((**), other, self)
 
-    def __neg__(self) -> T.Any = self.__fmap__((-))
+    def __neg__(self) -> T.Any = self.__fmap__((-))  # type: ignore
 
     def __abs__(self) -> T.Any = self.__fmap__(abs)  # type: ignore
 

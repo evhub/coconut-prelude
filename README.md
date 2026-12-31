@@ -542,6 +542,11 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.60.1
+
+- What Hedgehog, Tasty, Hspec, and QuickCheck report no longer fails where stdout's encoding doesn't have their symbols, as when it's redirected on Windows; each such character is a `?` there.
+- Built with a newer Coconut, and tests that depended on how fast the computer is don't any more.
+
 ## Changes in 0.60.0
 
 - New: `System.IO.Streams` (**io-streams**), for reading and writing files, sockets, and processes as streams in plain `IO`. `gunzip` reads files that were joined together, and leaves what's after them in its source; it raises an exception if its input ends too soon. An empty chunk at the end doesn't make another empty line, and `concurrentMerge` goes on without a stream that has failed.

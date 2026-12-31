@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb63472f
+# __coconut_hash__ = 0xbf2397c0
 
-# Compiled with Coconut version 3.4.0-post_dev121
+# Compiled with Coconut version 3.4.0-post_dev124
 # This file was compiled from ../../prelude-source/Numeric/RootFinding.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev121', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev124', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -61,7 +61,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -932,12 +932,12 @@ def riddersIterations(bracket: (_coconut.typing.Tuple[float, float]), func: _coc
     low, high = sorted(bracket)  #160 (line in Coconut source)
     f_low, f_high = func(low), func(high)  #161 (line in Coconut source)
     if f_low == 0:  #162 (line in Coconut source)
-        return _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: RiddersRoot(low),))  #163 (line in Coconut source)
+        return _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: RiddersRoot(low),))  #163 (line in Coconut source)
     elif f_high == 0:  #164 (line in Coconut source)
-        return _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: RiddersRoot(high),))  #165 (line in Coconut source)
+        return _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: RiddersRoot(high),))  #165 (line in Coconut source)
     elif f_low * f_high > 0:  #166 (line in Coconut source)
-        return _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: RiddersNoBracket(),))  #167 (line in Coconut source)
-    return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: RiddersInterval(low, high),)), lambda: _ridders_from(  #168 (line in Coconut source)
+        return _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: RiddersNoBracket(),))  #167 (line in Coconut source)
+    return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: RiddersInterval(low, high),)), lambda: _ridders_from(  #168 (line in Coconut source)
         func, low, f_low, high, f_high))))  #169 (line in Coconut source)
 
 
@@ -953,12 +953,12 @@ def _ridders_from(  #173 (line in Coconut source)
     m = (a + b) / 2  #180 (line in Coconut source)
     fm = func(m)  #181 (line in Coconut source)
     if fm == 0:  #182 (line in Coconut source)
-        return _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: RiddersRoot(m),))  #183 (line in Coconut source)
+        return _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: RiddersRoot(m),))  #183 (line in Coconut source)
     n = m - _math.copysign(1.0, fb - fa) * (b - a) * 0.5 * fm / _math.sqrt(  #184 (line in Coconut source)
         fm * fm - fa * fb)  #185 (line in Coconut source)
     fn = func(n)  #187 (line in Coconut source)
     if fn == 0:  #188 (line in Coconut source)
-        return _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: RiddersRoot(n),))  #189 (line in Coconut source)
+        return _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: RiddersRoot(n),))  #189 (line in Coconut source)
     inside = a < n < b  #190 (line in Coconut source)
     x, fx, y, fy = (  #191 (line in Coconut source)
         ((a, fa, m, fm) if fm * fa < 0 else (m, fm, b, fb)) if not inside  #192 (line in Coconut source)
@@ -967,7 +967,7 @@ def _ridders_from(  #173 (line in Coconut source)
         ) if fn * fm < 0  #195 (line in Coconut source)
         else (a, fa, n, fn) if fn * fa < 0  #196 (line in Coconut source)
         else (n, fn, b, fb))  #197 (line in Coconut source)
-    return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (RiddersInterval if inside else RiddersBisect)(x, y),)), lambda: _ridders_from(  #199 (line in Coconut source)
+    return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: (RiddersInterval if inside else RiddersBisect)(x, y),)), lambda: _ridders_from(  #199 (line in Coconut source)
         func, x, fx, y, fy))))  #200 (line in Coconut source)
 
 
@@ -1268,11 +1268,11 @@ def newtonRaphsonIterations(  #251 (line in Coconut source)
     f_low, f_high = func(low)[0], func(high)[0]  #259 (line in Coconut source)
     start = guess if low <= guess <= high or high <= guess <= low else (low + high) / 2  #260 (line in Coconut source)
     if f_low == 0:  #261 (line in Coconut source)
-        return _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: NewtonRoot(low),))  #262 (line in Coconut source)
+        return _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: NewtonRoot(low),))  #262 (line in Coconut source)
     elif f_high == 0:  #263 (line in Coconut source)
-        return _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: NewtonRoot(high),))  #264 (line in Coconut source)
+        return _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: NewtonRoot(high),))  #264 (line in Coconut source)
     elif f_low * f_high > 0:  #265 (line in Coconut source)
-        return _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: NewtonNoBracket(),))  #266 (line in Coconut source)
+        return _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: NewtonNoBracket(),))  #266 (line in Coconut source)
     if f_low > 0:  #269 (line in Coconut source)
         return _coconut_tail_call_of(_newton_from)(func, high, start, low)  #268 (line in Coconut source)
     return _coconut_tail_call_of(_newton_from)(func, low, start, high)  #270 (line in Coconut source)
@@ -1289,12 +1289,12 @@ def _newton_from(  #274 (line in Coconut source)
     """Steps from x, where func is negative at a, and positive at b."""  #280 (line in Coconut source)
     f, slope = func(x)  #281 (line in Coconut source)
     if f == 0:  #282 (line in Coconut source)
-        return _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: NewtonRoot(x),))  #283 (line in Coconut source)
+        return _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: NewtonRoot(x),))  #283 (line in Coconut source)
     new_a, new_b = (a, x) if f > 0 else (x, b)  #284 (line in Coconut source)
     y = x - f / slope if slope != 0 else _math.nan  #285 (line in Coconut source)
     if (y - a) * (y - b) < 0:  #286 (line in Coconut source)
-        return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: NewtonMove(x, y),)), lambda: _newton_from(func, new_a, y, new_b))))  #287 (line in Coconut source)
-    return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: _coconut_reiterable(_coconut_func() for _coconut_func in (lambda: NewtonBisection(new_a, new_b),)), lambda: _newton_from(  #288 (line in Coconut source)
+        return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: NewtonMove(x, y),)), lambda: _newton_from(func, new_a, y, new_b))))  #287 (line in Coconut source)
+    return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: _coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: NewtonBisection(new_a, new_b),)), lambda: _newton_from(  #288 (line in Coconut source)
         func, new_a, (new_a + new_b) / 2, new_b))))  #289 (line in Coconut source)
 
 

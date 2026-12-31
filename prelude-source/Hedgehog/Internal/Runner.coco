@@ -9,6 +9,7 @@ import threading as _threading
 import time as _time
 
 from prelude.base.classes import mappend
+from prelude.base.windows import write_report
 from prelude.base.io import IO, unIO
 from prelude.base.types import Unit
 from prelude.Data.IORef import IORef, modifyIORef, readIORef, writeIORef
@@ -269,7 +270,7 @@ data _Display(
                 return
             old = unIO(readIORef(self.live))
             new = live() if self.is_live else ""
-            _sys.stdout.write("".join([
+            write_report("".join([
                 cursorUpLineCode(
                     old.count("\n")
                 ) + clearFromCursorToScreenEndCode if old else "",
@@ -430,7 +431,7 @@ def _checked_group(config: RunnerConfig, group: Group) -> bool:
         )
         return report.reportStatus
 
-    _sys.stdout.write(f"━━━ {group.groupName} ━━━\n")
+    write_report(f"━━━ {group.groupName} ━━━\n")
     results = _map_with(workers, check_one, enumerate(group.groupProperties))
     display.draw(renderSummary(display.paint, unIO(readIORef(summary))), const(""))
     return all(result == OK() for result in results)

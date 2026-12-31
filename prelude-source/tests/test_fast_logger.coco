@@ -16,7 +16,7 @@ from prelude.Control.AutoUpdate import (
     mkAutoUpdateWithModify,
 )
 from prelude.Control.Concurrent import threadDelay
-from prelude.Control.Concurrent.Async import forConcurrently_
+from prelude.Control.Concurrent.Async import forConcurrently_, mapConcurrently
 from prelude.Control.Debounce import (
     DebounceSettings,
     leadingEdge,
@@ -250,9 +250,9 @@ def test_timed_file(tmp_path: Path) -> None:
 def test_auto_update() -> None:
     n = unIO(newIORef(0))
     next_n = modifyIORef(n, (.+1)) `seqM` readIORef(n)
-    get = unIO(mkAutoUpdate(UpdateSettings(next_n, updateFreq=50000)))
+    get = unIO(mkAutoUpdate(UpdateSettings(next_n, updateFreq=1000000)))
     assert [unIO(get) for _ in range(5)] == [1] * 5
-    time.sleep(0.06)
+    time.sleep(1.1)
     assert [unIO(get) for _ in range(5)] == [2] * 5
     modified = unIO(
         mkAutoUpdateWithModify(UpdateSettings(pure(10), updateFreq=0), x => pure(x * 2))
@@ -265,24 +265,28 @@ def test_debounce() -> None:
     @do
     async def runs(edge: T.Any) -> IO[T.List[int]]:
         n = await newIORef(0)
-        run = await mkDebounce(DebounceSettings(modifyIORef(n, (.+1)), 100000, edge))
+        run = await mkDebounce(DebounceSettings(modifyIORef(n, (.+1)), 1000000, edge))
         await run
         await run
         await run
-        await threadDelay(30000)
+        await threadDelay(20000)
         early = await readIORef(n)
-        await threadDelay(120000)
+        await threadDelay(1500000)
         later = await readIORef(n)
-        await threadDelay(150000)
+        await threadDelay(1500000)
         await run
-        await threadDelay(200000)
+        await threadDelay(1500000)
         end = await readIORef(n)
         return pure([early, later, end])
 
-    assert unIO(runs(leadingEdge)) == [1, 2, 3]
-    assert unIO(runs(leadingMuteEdge)) == [1, 1, 2]
-    assert unIO(runs(trailingEdge)) == [0, 1, 2]
-    assert unIO(runs(trailingDelayEdge)) == [0, 1, 2]
+    # (all at once, since the times have to be long enough for a busy computer)
+    edges = [leadingEdge, leadingMuteEdge, trailingEdge, trailingDelayEdge]
+    assert unIO(mapConcurrently(runs, edges)) == [
+        [1, 2, 3],
+        [1, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+    ]
 
 
 def test_debounce_exceptions() -> None:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb50a8140
+# __coconut_hash__ = 0xe2c40c29
 
-# Compiled with Coconut version 3.4.0-post_dev121
+# Compiled with Coconut version 3.4.0-post_dev124
 # This file was compiled from ../../prelude-source/base/classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -46,7 +46,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev121', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev124', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -94,7 +94,7 @@ if TYPE_CHECKING:
         from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -3200,7 +3200,7 @@ if TYPE_CHECKING:  #778 (line in Coconut source)
         _coconut_case_instance_33 = _coconut.instance_of(_Mapping, _coconut.typing.cast(_Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #796 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_33):  #796 (line in Coconut source)
             _coconut_case_x_7 = _coconut_sentinel  #796 (line in Coconut source)
-            return rebuild(_coconut_case_x_7, (flatten)(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: y.items(), lambda: _coconut_case_x_7.items()))))  #796 (line in Coconut source)
+            return rebuild(_coconut_case_x_7, (flatten)(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: y.items(), lambda: _coconut_case_x_7.items()))))  #796 (line in Coconut source)
         _coconut_case_item_30 = x  #797 (line in Coconut source)
         if _coconut.bool():  #797 (line in Coconut source)
             f = _coconut_sentinel  #797 (line in Coconut source)
@@ -3210,20 +3210,20 @@ if TYPE_CHECKING:  #778 (line in Coconut source)
         _coconut_case_instance_34 = _coconut.instance_of(_Iterator, _coconut.typing.cast(_Iterator, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #800 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_34):  #800 (line in Coconut source)
             _coconut_case_x_8 = _coconut_sentinel  #800 (line in Coconut source)
-            return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_case_x_8), _coconut_eager_thunk(lambda: y))))  #800 (line in Coconut source)
+            return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_case_x_8), _coconut_eager_thunk(lambda: y))))  #800 (line in Coconut source)
         # (only a data type with any number of fields, data Xs(*xs), is a list of them)
         _coconut_case_item_31 = x  #802 (line in Coconut source)
         if _coconut.bool():  #803 (line in Coconut source)
             _coconut_case_x_9 = _coconut_sentinel  #802 (line in Coconut source)
             return (safe_call(  #803 (line in Coconut source)
                 _coconut_implicit_lambda(lambda _=None:  #805 (line in Coconut source)
-                rebuild(_coconut_case_x_9, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_case_x_9), _coconut_eager_thunk(lambda: y)))))))  #803 (line in Coconut source)
+                rebuild(_coconut_case_x_9, _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_case_x_9), _coconut_eager_thunk(lambda: y)))))))  #803 (line in Coconut source)
                 .expect_error(TypeError)  #804 (line in Coconut source)
                 .result_or_else(lambda _: noInstance("Semigroup", _coconut_case_x_9)))  #805 (line in Coconut source)
         _coconut_case_instance_35 = _coconut.instance_of(_Iterable, _coconut.typing.cast(_Iterable, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #807 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_35):  #807 (line in Coconut source)
             _coconut_case_x_10 = _coconut_sentinel  #807 (line in Coconut source)
-            return rebuild(_coconut_case_x_10, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_case_x_10), _coconut_eager_thunk(lambda: y)))))  #807 (line in Coconut source)
+            return rebuild(_coconut_case_x_10, _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_case_x_10), _coconut_eager_thunk(lambda: y)))))  #807 (line in Coconut source)
         _coconut_case_x_11 = _coconut_sentinel  #808 (line in Coconut source)
         return noInstance("Semigroup", _coconut_case_x_11)  #808 (line in Coconut source)
 
@@ -3370,7 +3370,7 @@ else:  #778 (line in Coconut source)
                 x = _coconut_match_set_name_x  #796 (line in Coconut source)
                 y = _coconut_match_set_name_y  #796 (line in Coconut source)
 
-                return _coconut_tail_call_of(rebuild)(x, (flatten)(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: y.items(), lambda: x.items()))))  #796 (line in Coconut source)
+                return _coconut_tail_call_of(rebuild)(x, (flatten)(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: y.items(), lambda: x.items()))))  #796 (line in Coconut source)
 
         if not _coconut_match_check_7:  #797 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #797 (line in Coconut source)
@@ -3403,7 +3403,7 @@ else:  #778 (line in Coconut source)
                 x = _coconut_match_set_name_x  #800 (line in Coconut source)
                 y = _coconut_match_set_name_y  #800 (line in Coconut source)
 
-                return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: x), _coconut_eager_thunk(lambda: y))))  #800 (line in Coconut source)
+                return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: x), _coconut_eager_thunk(lambda: y))))  #800 (line in Coconut source)
 
 
         if not _coconut_match_check_7:  #802 (line in Coconut source)
@@ -3422,7 +3422,7 @@ else:  #778 (line in Coconut source)
 
                 return _coconut_tail_call_of(safe_call(  #803 (line in Coconut source)
                     _coconut_implicit_lambda(lambda _=None:  #805 (line in Coconut source)
-                    rebuild(x, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: x), _coconut_eager_thunk(lambda: y)))))))  #803 (line in Coconut source)
+                    rebuild(x, _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: x), _coconut_eager_thunk(lambda: y)))))))  #803 (line in Coconut source)
                     .expect_error(TypeError)  #804 (line in Coconut source)
                     .result_or_else)(lambda _: noInstance("Semigroup", x))  #805 (line in Coconut source)
 
@@ -3440,7 +3440,7 @@ else:  #778 (line in Coconut source)
                 x = _coconut_match_set_name_x  #807 (line in Coconut source)
                 y = _coconut_match_set_name_y  #807 (line in Coconut source)
 
-                return _coconut_tail_call_of(rebuild)(x, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: x), _coconut_eager_thunk(lambda: y)))))  #807 (line in Coconut source)
+                return _coconut_tail_call_of(rebuild)(x, _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: x), _coconut_eager_thunk(lambda: y)))))  #807 (line in Coconut source)
 
         if not _coconut_match_check_7:  #808 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #808 (line in Coconut source)
@@ -3627,11 +3627,11 @@ if TYPE_CHECKING:  #856 (line in Coconut source)
         _coconut_case_instance_37 = _coconut.instance_of(_Iterator, _coconut.typing.cast(_Iterator, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #869 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_37):  #869 (line in Coconut source)
             _coconut_case_x_16 = _coconut_sentinel  #869 (line in Coconut source)
-            return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_case_x_16), _coconut_eager_thunk(lambda: y))))  #869 (line in Coconut source)
+            return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_case_x_16), _coconut_eager_thunk(lambda: y))))  #869 (line in Coconut source)
         _coconut_case_instance_38 = _coconut.instance_of(_Iterable, _coconut.typing.cast(_Iterable, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #870 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_38):  #870 (line in Coconut source)
             _coconut_case_x_17 = _coconut_sentinel  #870 (line in Coconut source)
-            return rebuild(_coconut_case_x_17, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_case_x_17), _coconut_eager_thunk(lambda: y)))))  #870 (line in Coconut source)
+            return rebuild(_coconut_case_x_17, _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_case_x_17), _coconut_eager_thunk(lambda: y)))))  #870 (line in Coconut source)
         _coconut_case_x_18 = _coconut_sentinel  #871 (line in Coconut source)
         return noInstance("Alternative", _coconut_case_x_18)  #871 (line in Coconut source)
 
@@ -3745,7 +3745,7 @@ else:  #856 (line in Coconut source)
                 x = _coconut_match_set_name_x  #869 (line in Coconut source)
                 y = _coconut_match_set_name_y  #869 (line in Coconut source)
 
-                return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: x), _coconut_eager_thunk(lambda: y))))  #869 (line in Coconut source)
+                return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: x), _coconut_eager_thunk(lambda: y))))  #869 (line in Coconut source)
 
         if not _coconut_match_check_9:  #870 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #870 (line in Coconut source)
@@ -3761,7 +3761,7 @@ else:  #856 (line in Coconut source)
                 x = _coconut_match_set_name_x  #870 (line in Coconut source)
                 y = _coconut_match_set_name_y  #870 (line in Coconut source)
 
-                return _coconut_tail_call_of(rebuild)(x, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: x), _coconut_eager_thunk(lambda: y)))))  #870 (line in Coconut source)
+                return _coconut_tail_call_of(rebuild)(x, _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: x), _coconut_eager_thunk(lambda: y)))))  #870 (line in Coconut source)
 
         if not _coconut_match_check_9:  #871 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #871 (line in Coconut source)

@@ -57,7 +57,7 @@ def test_numbers() -> None:
 
 def test_unions() -> None:
     assert type_parts(type int | str) == (T.Union, (int, str))
-    assert read('[1,"a"]', :type (int | str)[]) == [1, "a"]
+    assert read('[1,"a"]', :type (int | str)[]) == [1, "a"]  # type: ignore
     assert show(read("1", type float | int)) == "1"
     assert show(read("1", type float | str)) == "1.0"
     assert readMaybe("[]", type int | str) == nothing

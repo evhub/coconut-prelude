@@ -38,6 +38,7 @@ from prelude.util import type_parts, field_types, _union_variants
 from prelude.base.classes import Monadic, asActionOf, \fmap
 from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right, maybe
 from prelude.base.show import show
+from prelude.base.windows import write_report
 from prelude.base.io import IO, unIO
 from prelude.base.enum import minBound, maxBound, enumFrom
 from prelude.base.foldable import find
@@ -1180,8 +1181,8 @@ def _after_test(rose: _Rose, seed: int, size: int, run: _Run) -> _Run:
         shown = {None: "Skipped (precondition false)", True: "Passed", False: "Failed"}[
             outcome.ok
         ]
-        _builtins.print(
-            shown + ":" + "".join("\n" + line for line in _shown_args(outcome)) + "\n"
+        write_report(
+            shown + ":" + "".join("\n" + line for line in _shown_args(outcome)) + "\n\n"
         )
     return match outcome.ok:
         case None = run._replace(discarded=run.discarded + 1)
@@ -1221,7 +1222,8 @@ def _check(args: Args, prop: T.Any) -> Result = (
 
 def _report(args: Args, result: Result) -> Result =
     ident(
-        result, side_effect=_ => _builtins.print(result.output) if args.chatty else None
+        result,
+        side_effect=_ => write_report(result.output + "\n") if args.chatty else None,
     )
 
 

@@ -1,7 +1,9 @@
 """Tests for Hedgehog, many of them the package's own."""
 
-import typing as T
+import io
 import re
+import sys
+import typing as T
 import threading
 
 import pytest
@@ -235,6 +237,16 @@ async def prop_state_outside() -> PropertyT[IO, Unit]:
 @pytest.mark.parametrize("name, prop", discover().groupProperties)
 def test_property(name: str, prop: Property):
     assert report_of(prop).reportStatus == OK()
+
+
+def test_output_without_unicode(monkeypatch):
+    # (as when it's redirected on Windows)
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="cp1252"))
+    assert unIO(checkSequential(Group("été", [("good", property(success))])))
+    sys.stdout.flush()
+    text = raw.getvalue().decode("cp1252")
+    assert text.startswith("??? été ???") and "? 1 succeeded." in text
 
 
 def test_groups(capsys):

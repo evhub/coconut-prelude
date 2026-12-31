@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf298aa54
+# __coconut_hash__ = 0x6600b809
 
-# Compiled with Coconut version 3.4.0-post_dev121
+# Compiled with Coconut version 3.4.0-post_dev124
 # This file was compiled from ../../../prelude-source/Data/List/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev121', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev124', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -67,7 +67,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_unionable, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_lazy_list, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_chain, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -226,7 +226,7 @@ def cons(x: _coconut_typevar_A_1, xs: _coconut.typing.Iterable[_coconut_typevar_
     cons :: a -> [a] -> [a]
     cons = (:)
     """  #106 (line in Coconut source)
-    return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (x,), _coconut_eager_thunk(lambda: xs))))  #107 (line in Coconut source)
+    return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: (x,), _coconut_eager_thunk(lambda: xs))))  #107 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(cons)  #102 (line in Coconut source)
@@ -240,7 +240,7 @@ def chain(xs: _coconut.typing.Iterable[_coconut_typevar_A_2], ys: _coconut.typin
     chain = (++)
     -- the result is a lazy iterator, unless both are strs
     """  #115 (line in Coconut source)
-    return xs + ys if (isinstance)(xs, str) and (isinstance)(ys, str) else _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: xs), _coconut_eager_thunk(lambda: ys))))  # type: ignore  #116 (line in Coconut source)
+    return xs + ys if (isinstance)(xs, str) and (isinstance)(ys, str) else _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: xs), _coconut_eager_thunk(lambda: ys))))  # type: ignore  #116 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(chain)  #110 (line in Coconut source)
@@ -567,7 +567,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(permutations)  #269 (line in Co
 
 
 def _all_perms(xs: T.List[T.Any]) -> _coconut.typing.Iterable[T.List[T.Any]]:  #278 (line in Coconut source)
-    return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [xs,], lambda: _perms(xs, []))))  #278 (line in Coconut source)
+    return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: [xs,], lambda: _perms(xs, []))))  #278 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_perms)  #278 (line in Coconut source)
@@ -584,7 +584,7 @@ if TYPE_CHECKING:  #281 (line in Coconut source)
         if _coconut.isinstance(ts, _coconut.abc.Sequence) and _coconut.len(ts) >= 1:  #285 (line in Coconut source)
             t = ts[0]  # pyright: ignore[reportGeneralTypeIssues]  #285 (line in Coconut source)
             _coconut_case_ts_0 = _coconut.list(ts)[1:]  #286 (line in Coconut source)
-            return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in  #286 (line in Coconut source)
+            return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in  #286 (line in Coconut source)
                 (lambda: (  #285 (line in Coconut source)
                 ys[:i] + [t,] + ys[i:] + _coconut_case_ts_0 for ys in _all_perms(before) for i in range(len(ys))),  #286 (line in Coconut source)
                 lambda: _perms(_coconut_case_ts_0, [t,] + before))))  #287 (line in Coconut source)
@@ -632,7 +632,7 @@ else:  #281 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #285 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case([t] + ts, before)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #285 (line in Coconut source)
 
-                return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in  #286 (line in Coconut source)
+                return _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in  #286 (line in Coconut source)
                     (lambda: (  #285 (line in Coconut source)
                     ys[:i] + [t,] + ys[i:] + ts for ys in _all_perms(before) for i in range(len(ys))),  #286 (line in Coconut source)
                     lambda: _perms(ts, [t,] + before))))  #287 (line in Coconut source)
@@ -1060,7 +1060,7 @@ def tails(xs: _coconut.typing.Iterable[_coconut_typevar_A_40]) -> _coconut.typin
     longer = (takewhile)(  #509 (line in Coconut source)
         lambda ys: not null(ys),  #510 (line in Coconut source)
         _builtin_iterate(lambda ys: reiterable(_coconut_iter_getitem(ys, _coconut.slice(1, None))), reiterable(xs)))  #509 (line in Coconut source)
-    return _coconut_tail_call_of(_built_all)(xs, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: longer), lambda: ([],)))))  #512 (line in Coconut source)
+    return _coconut_tail_call_of(_built_all)(xs, _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: longer), lambda: ([],)))))  #512 (line in Coconut source)
 
 
 # Predicates:
@@ -1753,7 +1753,7 @@ def deleteBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_62, _coconut_
     _coconut_where_is_other_0 = lambda y: not eq_func(x, y)  #783 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_built)(xs, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: takewhile(_coconut_where_is_other_0, _coconut_where_items_11), lambda: _coconut_iter_getitem(dropwhile(_coconut_where_is_other_0, _coconut_where_items_11), _coconut.slice(1, None))))))  #781 (line in Coconut source)
+    return _coconut_tail_call_of(_built)(xs, _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: takewhile(_coconut_where_is_other_0, _coconut_where_items_11), lambda: _coconut_iter_getitem(dropwhile(_coconut_where_is_other_0, _coconut_where_items_11), _coconut.slice(1, None))))))  #781 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteBy)  #777 (line in Coconut source)
 
@@ -1810,7 +1810,7 @@ def unionBy(eq_func: _coconut.typing.Callable[[_coconut_typevar_A_66, _coconut_t
 
 
     return _coconut_tail_call_of(_built)(  #813 (line in Coconut source)
-        xs, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_items_12),  #814 (line in Coconut source)
+        xs, _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_items_12),  #814 (line in Coconut source)
         lambda: foldl(lambda acc, x: deleteBy(eq_func, x, acc), nubBy(eq_func, ys), _coconut_where_items_12)))))  #815 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionBy)  #808 (line in Coconut source)
@@ -1913,7 +1913,7 @@ def insertBy(cmp: _coconut.typing.Callable[[_coconut_typevar_A_73, _coconut_type
 
     # Generalized functions:
 
-    return _coconut_tail_call_of(_built)(xs, _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: takewhile(_coconut_where_is_less_0, _coconut_where_items_13), lambda: (x,), lambda: dropwhile(_coconut_where_is_less_0, _coconut_where_items_13)))))  #871 (line in Coconut source)
+    return _coconut_tail_call_of(_built)(xs, _coconut_chain(_coconut_lazy_list(_coconut_func() for _coconut_func in (lambda: takewhile(_coconut_where_is_less_0, _coconut_where_items_13), lambda: (x,), lambda: dropwhile(_coconut_where_is_less_0, _coconut_where_items_13)))))  #871 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertBy)  #867 (line in Coconut source)
 

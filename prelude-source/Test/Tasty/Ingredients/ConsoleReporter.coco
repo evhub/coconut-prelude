@@ -11,6 +11,7 @@ import sys as _sys
 from prelude.base.classes import bind, mappend, \fmap, pure, seqM
 from prelude.base.deriving import deriving, Ord
 from prelude.base.do_notation import do
+from prelude.base.windows import write_report
 from prelude.base.io import IO
 from prelude.base.types import Either, Left, Right, Maybe, Just, Unit, either, nothing
 from prelude.Control.Exception import finally_
@@ -201,9 +202,7 @@ data AnsiTricks(getAnsiTricks: bool) from IsOption:
 # Writing:
 
 
-def _write(text: str) -> IO[Unit] = IO(
-    () => ident((), side_effect=_ => _sys.stdout.write(text))
-)
+def _write(text: str) -> IO[Unit] = IO(() => write_report(text))
 
 
 _flush: IO[Unit] = IO(() => ident((), side_effect=_ => _sys.stdout.flush()))
