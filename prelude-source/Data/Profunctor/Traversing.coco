@@ -112,7 +112,13 @@ data _Baz(runBaz: (T.Any -> T.Any) -> T.Any):
     ).getConst
 
     def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
-        _to_baz(self.runBaz(x => Compose(fmap((y => _Bazaar(k => k(y))), func(x)))))
+        _to_baz(
+            self.runBaz(
+                x => Compose(
+                    fmap((y => _Bazaar(k => k(y))), func(x))
+                )
+            )
+        )
 
 
 case def _to_baz:

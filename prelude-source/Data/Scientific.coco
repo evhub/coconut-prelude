@@ -502,7 +502,8 @@ case def toBoundedRealFloat:
     case(x if not x) = Right(0.0)
     case(x if _magnitude(x) > _float_info.max_10_exp) = Left(_sign(x) * _math.inf)
     case(
-        x if _magnitude(x) < _float_info.min_10_exp - _float_info.dig - 2
+        x,
+        if _magnitude(x) < _float_info.min_10_exp - _float_info.dig - 2
     ) = Left(_sign(x) * 0.0)
     # (a number just above the largest float is too large to divide)
     case(x) = Right(safe_call((/), *_ratio(x)).result_or(_sign(x) * _math.inf))

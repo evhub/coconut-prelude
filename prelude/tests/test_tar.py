@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfd25698c
+# __coconut_hash__ = 0xd7079098
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_tar.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -264,6 +264,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tarfile_reads_it)  #123 (l
 
 @pytest.mark.parametrize(  #154 (line in Coconut source)
     "fmt", [tarfile.USTAR_FORMAT, tarfile.GNU_FORMAT, tarfile.PAX_FORMAT])  #155 (line in Coconut source)
+@_coconut_lazy_annotated  #157 (line in Coconut source)
 def test_reads_tarfiles(fmt: int) -> None:  #157 (line in Coconut source)
     long = "d/" * 60 + "x" * (90 if fmt == tarfile.USTAR_FORMAT else 150)  #158 (line in Coconut source)
     out = io.BytesIO()  #159 (line in Coconut source)
@@ -287,8 +288,6 @@ def test_reads_tarfiles(fmt: int) -> None:  #157 (line in Coconut source)
         ("link", SymbolicLink("a"))]  #174 (line in Coconut source)
     assert (entries[0].entryTime, entries[0].entryOwnership.ownerId) == (99, 5)  #176 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reads_tarfiles)  #154 (line in Coconut source)
 
 
 def test_large_numbers() -> None:  #179 (line in Coconut source)
@@ -535,6 +534,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(archive_of)  #371 (line in Coco
         (symlinkEntry("a/b", "../../c"), UnsafeLinkTarget("a/../../c")),  #388 (line in Coconut source)
         (symlinkEntry("a/b", "/c"), AbsoluteFileName("/c")),  #389 (line in Coconut source)
         (GenEntry("a/b", HardLink("../c")), UnsafeLinkTarget("../c"))])  #390 (line in Coconut source)
+@_coconut_lazy_annotated  #393 (line in Coconut source)
 def test_security(tmp_path: T.Any, entry: T.Any, problem: T.Any) -> None:  #393 (line in Coconut source)
     assert checkEntrySecurity(entry) == (nothing if problem is None else Just(problem))  #394 (line in Coconut source)
     checked = checkSecurity(archive_of(entry))  #395 (line in Coconut source)
@@ -548,8 +548,6 @@ def test_security(tmp_path: T.Any, entry: T.Any, problem: T.Any) -> None:  #393 
             == problem)  #404 (line in Coconut source)
         assert not (tmp_path / "out").exists()  #406 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_security)  #380 (line in Coconut source)
 
 
 def test_links_through_links(tmp_path: T.Any) -> None:  #409 (line in Coconut source)
@@ -599,6 +597,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unpack_and_check)  #424 (l
             NonPortableFileName("unix", InvalidFileName("a/../b"))), (  #457 (line in Coconut source)
             fileEntry("a", b"")._replace(entryFormat=GnuFormat()),  #460 (line in Coconut source)
             NonPortableFormat(GnuFormat()))])  #461 (line in Coconut source)
+@_coconut_lazy_annotated  #465 (line in Coconut source)
 def test_portability(entry: T.Any, problem: T.Any) -> None:  #465 (line in Coconut source)
     assert checkEntryPortability(entry) == (  #466 (line in Coconut source)
         nothing if problem is None else Just(problem))  #467 (line in Coconut source)
@@ -606,8 +605,6 @@ def test_portability(entry: T.Any, problem: T.Any) -> None:  #465 (line in Cocon
         (checkPortability(archive_of(entry)) == Tar.Next(entry, lambda: Tar.Done()))  #470 (line in Coconut source)
         == (problem is None))  #471 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_portability)  #439 (line in Coconut source)
 
 
 def test_portability_messages() -> None:  #475 (line in Coconut source)

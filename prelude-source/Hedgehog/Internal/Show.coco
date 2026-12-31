@@ -70,11 +70,13 @@ case def valueDiff:
     case(x, y if x == y) = ValueSame(x)
     case(
         Con(c, xs),
-        Con(d, ys) if c == d and len(xs) == len(ys)
+        Con(d, ys),
+        if c == d and len(xs) == len(ys)
     ) = ValueCon(c, _all_diffs(xs, ys))
     case(
         Rec(c, xs),
-        Rec(d, ys) if c == d and [name for name, _ in xs] == [name for name, _ in ys]
+        Rec(d, ys),
+        if c == d and [name for name, _ in xs] == [name for name, _ in ys]
     ) =
         ValueRec(c, [(name, valueDiff(x, y)) for (name, x), (_, y) in zip(xs, ys)])
     case(TupleOf(xs), TupleOf(ys) if len(xs) == len(ys)) = ValueTuple(_all_diffs(xs, ys))

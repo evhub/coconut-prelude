@@ -173,7 +173,8 @@ case def toMustache:
     )
     case(()) = Null()
     case(
-        x if type(x) in (list, tuple) or x `isinstance` _abc.Set
+        x,
+        if type(x) in (list, tuple) or x `isinstance` _abc.Set
     ) = Array(list(map(toMustache, x)))
     case(_Aeson.Object(fields)) = toMustache(fields)
     case(_Aeson.Array(elements)) = Array(list(map(toMustache, elements)))

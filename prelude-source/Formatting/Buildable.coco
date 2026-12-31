@@ -27,7 +27,8 @@ case def build:
     case(Just(x)) = build(x)
     case(x `isinstance` _Fraction) = f"{x.numerator}/{x.denominator}"
     case(
-        x `isinstance` _datetime.date if not x `isinstance` _datetime.datetime
+        x `isinstance` _datetime.date,
+        if not x `isinstance` _datetime.datetime
     ) = x.isoformat()
     case(x `isinstance` list) = "[" + ",".join(map(build, x)) + "]"
     case(x `isinstance` (int, float)) = show(x)

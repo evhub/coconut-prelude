@@ -418,7 +418,13 @@ def _masking(state: MaskingState, body: (IO -> IO) -> IO) -> T.Any =
     old = _masking_state()
     _with_mask(
         _stronger(old, state),
-        () => unIO(body(action => IO(() => _with_mask(old, () => unIO(action))))),
+        () => unIO(
+            body(
+                action => IO(
+                    () => _with_mask(old, () => unIO(action))
+                )
+            )
+        ),
     )
 
 

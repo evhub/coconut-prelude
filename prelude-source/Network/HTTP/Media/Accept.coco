@@ -58,7 +58,8 @@ case def moreSpecificThan:
     type(x: T.Any, other: T.Any) -> bool
     case(
         x,
-        other if x `defines` "__moreSpecificThan__"
+        other,
+        if x `defines` "__moreSpecificThan__"
     ) = method(x, "__moreSpecificThan__")(other)
     case(_, _) = False
 
@@ -69,7 +70,8 @@ case def hasExtensionParameters:
     """
     type(tp: T.Any) -> bool
     case(
-        tp if tp `defines` "__hasExtensionParameters__"
+        tp,
+        if tp `defines` "__hasExtensionParameters__"
     ) = method(tp, "__hasExtensionParameters__")()
     case(_) = False
 

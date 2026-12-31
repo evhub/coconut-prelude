@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x60525db8
+# __coconut_hash__ = 0x25aa6437
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_postgresql.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -62,7 +62,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -257,6 +257,7 @@ import prelude.Database.PostgreSQL.Simple.Vector as Vectors  #141 (line in Cocon
 
 
 @pytest.fixture(scope="module")  #144 (line in Coconut source)
+@_coconut_lazy_annotated  #145 (line in Coconut source)
 def server() -> _coconut.typing.Iterable[T.Any]:  #145 (line in Coconut source)
     if not can_run:  #146 (line in Coconut source)
         pytest.skip("there's no PostgreSQL server")  #147 (line in Coconut source)
@@ -265,18 +266,13 @@ def server() -> _coconut.typing.Iterable[T.Any]:  #145 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(server)  #144 (line in Coconut source)
-
-
 @pytest.fixture  #152 (line in Coconut source)
+@_coconut_lazy_annotated  #153 (line in Coconut source)
 def conn(server: T.Any) -> _coconut.typing.Iterable[T.Any]:  #153 (line in Coconut source)
     opened = unIO(PG.connectPostgreSQL(server.connstr))  #154 (line in Coconut source)
     yield opened  #155 (line in Coconut source)
     unIO(PG.close(opened))  #156 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(conn)  #152 (line in Coconut source)
 
 
 @_coconut_tco  #159 (line in Coconut source)
@@ -334,6 +330,7 @@ class Broken(Exception):  #185 (line in Coconut source)
 
 
 @needs_postgres  #192 (line in Coconut source)
+@_coconut_lazy_annotated  #193 (line in Coconut source)
 def test_bytea(conn: PG.Connection) -> None:  #193 (line in Coconut source)
     ascending = bytes(range(256))  #194 (line in Coconut source)
     doubled = bytes(flatten(((x, x) for x in ascending)))  #195 (line in Coconut source)
@@ -346,8 +343,6 @@ def test_bytea(conn: PG.Connection) -> None:  #193 (line in Coconut source)
     assert rows(conn, bytes, "SELECT ?::bytea", ascending) == [ascending,]  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bytea)  #192 (line in Coconut source)
-
 
 if TYPE_CHECKING:  #207 (line in Coconut source)
     Many = _coconut.TypeAliasType("Many", '(_coconut.typing.Tuple[int, str, Binary])')  # type: _coconut.typing.TypeAlias  #207 (line in Coconut source)
@@ -357,6 +352,7 @@ else:  #207 (line in Coconut source)
 
 
 @needs_postgres  #210 (line in Coconut source)
+@_coconut_lazy_annotated  #211 (line in Coconut source)
 def test_execute_many(conn: PG.Connection) -> None:  #211 (line in Coconut source)
     ran(conn, "CREATE TEMPORARY TABLE tmp_executeMany (i INT, t TEXT, b BYTEA)")  #212 (line in Coconut source)
     given = [  #213 (line in Coconut source)
@@ -372,21 +368,19 @@ def test_execute_many(conn: PG.Connection) -> None:  #211 (line in Coconut sourc
         == 0)  #225 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_execute_many)  #210 (line in Coconut source)
-
 
 @needs_postgres  #229 (line in Coconut source)
+@_coconut_lazy_annotated  #230 (line in Coconut source)
 def test_many_parameters(conn: PG.Connection) -> None:  #230 (line in Coconut source)
     marks = ", ".join(["?",] * 5000)  #231 (line in Coconut source)
     assert column(conn, int, f"SELECT cardinality(ARRAY[{marks}])", *range(5000)) == [  #232 (line in Coconut source)
         5000,]  #233 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_many_parameters)  #229 (line in Coconut source)
-
 
 def test_fold(conn: PG.Connection) -> None:  #237 (line in Coconut source)
     @do  #238 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #239 (line in Coconut source)
     async def everything() -> IO[Unit]:  #239 (line in Coconut source)
         total = await PG.fold_(  #240 (line in Coconut source)
             int, conn, "SELECT generate_series(1,10000)", [], lambda xs, x: pure([xs, x]))  #241 (line in Coconut source)
@@ -432,9 +426,6 @@ def test_fold(conn: PG.Connection) -> None:  #237 (line in Coconut source)
             PG.fold_(int, conn, "SELECT 1 WHERE FALSE", [], lambda xs, x: pure([*xs, x])))  #274 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(everything, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #238 (line in Coconut source)
-
-
     unIO(everything())  #278 (line in Coconut source)
 
 
@@ -449,6 +440,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_equal)  #281 (line in Coconut 
 
 
 @do  #285 (line in Coconut source)
+@_coconut_lazy_annotated  #286 (line in Coconut source)
 async def _breaking(conn: PG.Connection) -> IO[Unit]:  #286 (line in Coconut source)
     assert state(PG.execute_(conn, "asdf")) == "42601"  #287 (line in Coconut source)
     err = failure(PG.query_(int, conn, "SELECT 1"))  #288 (line in Coconut source)
@@ -457,12 +449,11 @@ async def _breaking(conn: PG.Connection) -> IO[Unit]:  #286 (line in Coconut sou
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_breaking)  #285 (line in Coconut source)
-
-
 @needs_postgres  #293 (line in Coconut source)
+@_coconut_lazy_annotated  #294 (line in Coconut source)
 def test_notify(server: T.Any, conn: PG.Connection) -> None:  #294 (line in Coconut source)
     @do  #295 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PG": lambda: not TYPE_CHECKING and PG, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #296 (line in Coconut source)
     async def everything(other: PG.Connection) -> IO[Unit]:  #296 (line in Coconut source)
         await PG.execute_(conn, "LISTEN foo")  #297 (line in Coconut source)
         await PG.execute_(conn, "LISTEN bar")  #298 (line in Coconut source)
@@ -481,16 +472,12 @@ def test_notify(server: T.Any, conn: PG.Connection) -> None:  #294 (line in Coco
         return pure(())  #312 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(everything, None, lambda: {"PG": lambda: PG, "IO": lambda: IO, "Unit": lambda: Unit})  #295 (line in Coconut source)
-
-
     unIO(PG.withPostgreSQL(server.connstr, everything))  #314 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_notify)  #293 (line in Coconut source)
-
 
 @needs_postgres  #317 (line in Coconut source)
+@_coconut_lazy_annotated  #318 (line in Coconut source)
 def test_serializable(server: T.Any, conn: PG.Connection) -> None:  #318 (line in Coconut source)
     @_coconut_tco  #319 (line in Coconut source)
     def counter(conn: PG.Connection) -> IO[int]:  #319 (line in Coconut source)
@@ -507,6 +494,7 @@ def test_serializable(server: T.Any, conn: PG.Connection) -> None:  #318 (line i
 
 
     @do  #325 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PG": lambda: not TYPE_CHECKING and PG, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #326 (line in Coconut source)
     async def everything(other: PG.Connection) -> IO[Unit]:  #326 (line in Coconut source)
         assert (  #327 (line in Coconut source)
             await PG.execute_(conn, "CREATE TABLE testSerializableCounter (n INT)") == 0)  #328 (line in Coconut source)
@@ -519,15 +507,13 @@ def test_serializable(server: T.Any, conn: PG.Connection) -> None:  #318 (line i
         finished = await newEmptyMVar  #337 (line in Coconut source)
 
         @do  #339 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #340 (line in Coconut source)
         async def attempt() -> IO[Unit]:  #340 (line in Coconut source)
             await modifyIORef(attempts, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #341 (line in Coconut source)
             n = await counter(other)  #342 (line in Coconut source)
             await tryPutMVar(ready, ())  #343 (line in Coconut source)
             await readMVar(bothered)  #344 (line in Coconut source)
             return put_counter(other, n + 1)  #345 (line in Coconut source)
-
-
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempt, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #339 (line in Coconut source)
 
 
         await forkIO(  #347 (line in Coconut source)
@@ -550,13 +536,8 @@ def test_serializable(server: T.Any, conn: PG.Connection) -> None:  #318 (line i
         return pure(())  #366 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(everything, None, lambda: {"PG": lambda: PG, "IO": lambda: IO, "Unit": lambda: Unit})  #325 (line in Coconut source)
-
-
     unIO(PG.withPostgreSQL(server.connstr, everything))  #368 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_serializable)  #317 (line in Coconut source)
 
 
 _MOMENTS = [  #371 (line in Coconut source)
@@ -581,6 +562,7 @@ _MOMENTS = [  #371 (line in Coconut source)
     ("Asia/Tokyo", "1888-01-01 00:00:00+09"),  #391 (line in Coconut source)
     ("Asia/Kathmandu", "1919-12-31 23:48:44+05:30"),  #392 (line in Coconut source)
     ("America/St_Johns", "1935-03-30 00:00:52-03:30")])  #393 (line in Coconut source)
+@_coconut_lazy_annotated  #395 (line in Coconut source)
 def test_time(conn: PG.Connection, zone: str, limit: str) -> None:  #395 (line in Coconut source)
     ran(  #396 (line in Coconut source)
         conn, "CREATE TEMPORARY TABLE testtime (x serial, y timestamptz, PRIMARY KEY(x))")  #397 (line in Coconut source)
@@ -636,8 +618,6 @@ def test_time(conn: PG.Connection, zone: str, limit: str) -> None:  #395 (line i
     assert zoned and wrong(zoned) == []  #442 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_time)  #387 (line in Coconut source)
-
 
 _SECOND = 10**12  #445 (line in Coconut source)
 _DAY = 24 * 60 * 60 * _SECOND  #446 (line in Coconut source)
@@ -645,6 +625,7 @@ _DAY = 24 * 60 * 60 * _SECOND  #446 (line in Coconut source)
 
 @needs_postgres  #449 (line in Coconut source)
 @pytest.mark.parametrize("style", ["postgres", "iso_8601"])  #450 (line in Coconut source)
+@_coconut_lazy_annotated  #451 (line in Coconut source)
 def test_interval(conn: PG.Connection, style: str) -> None:  #451 (line in Coconut source)
     ran(conn, f"SET intervalstyle TO '{style}'")  #452 (line in Coconut source)
     all_parts = 18 * 3600 * _SECOND + 56 * 60 * _SECOND + 23563 * 10**9  #453 (line in Coconut source)
@@ -678,10 +659,9 @@ def test_interval(conn: PG.Connection, style: str) -> None:  #451 (line in Cocon
         (x, True) for x in given]  #483 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interval)  #449 (line in Coconut source)
-
 
 @needs_postgres  #486 (line in Coconut source)
+@_coconut_lazy_annotated  #487 (line in Coconut source)
 def test_arrays(conn: PG.Connection) -> None:  #487 (line in Coconut source)
     assert column(conn, Vector[int], "SELECT '{1,2,3,4}'::_int4") == [(1, 2, 3, 4),]  #488 (line in Coconut source)
     _coconut_type_expr_4 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[_coconut.typing.Sequence[int]]  #489 (line in Coconut source)
@@ -721,10 +701,9 @@ def test_arrays(conn: PG.Connection) -> None:  #487 (line in Coconut source)
         ["(3,4),(1,2)", "(1,1),(0,0)"],]  #520 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arrays)  #486 (line in Coconut source)
-
 
 @needs_postgres  #524 (line in Coconut source)
+@_coconut_lazy_annotated  #525 (line in Coconut source)
 def test_hstore(conn: PG.Connection) -> None:  #525 (line in Coconut source)
     ran(conn, "CREATE EXTENSION IF NOT EXISTS hstore")  #526 (line in Coconut source)
     maps = [frozendict(pairs) for pairs in (  #527 (line in Coconut source)
@@ -744,8 +723,6 @@ def test_hstore(conn: PG.Connection) -> None:  #525 (line in Coconut source)
         ConversionFailed))  #543 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hstore)  #524 (line in Coconut source)
-
 
 def test_hstore_syntax() -> None:  #547 (line in Coconut source)
     assert parseHStoreList(b'"a"=>"1", "b\\"c" => "\\\\"') == Right(  #548 (line in Coconut source)
@@ -760,6 +737,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hstore_syntax)  #547 (line
 
 
 @needs_postgres  #558 (line in Coconut source)
+@_coconut_lazy_annotated  #559 (line in Coconut source)
 def test_citext(conn: PG.Connection) -> None:  #559 (line in Coconut source)
     ran(conn, "CREATE EXTENSION IF NOT EXISTS citext")  #560 (line in Coconut source)
     texts = [*map(mk, ["", "UPPERCASE", "lowercase"]),]  #561 (line in Coconut source)
@@ -767,8 +745,6 @@ def test_citext(conn: PG.Connection) -> None:  #559 (line in Coconut source)
         [text,] for text in texts]  #563 (line in Coconut source)
     assert (isinstance)(failure(PG.query_(CI, conn, "SELECT 'a'::text")), Incompatible)  #565 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_citext)  #558 (line in Coconut source)
 
 
 _JSON = [{},  #568 (line in Coconut source)
@@ -804,6 +780,7 @@ class Meaning(_coconut.NamedTuple("Meaning", [("n", 'int'), ("of", 'str')])):  #
 
 
 @needs_postgres  #580 (line in Coconut source)
+@_coconut_lazy_annotated  #581 (line in Coconut source)
 def test_json(conn: PG.Connection) -> None:  #581 (line in Coconut source)
     values = [*map(toJSON, _JSON),]  #582 (line in Coconut source)
     assert [rows(conn, Value, "SELECT ?::json", value) for value in values] == [  #583 (line in Coconut source)
@@ -818,10 +795,9 @@ def test_json(conn: PG.Connection) -> None:  #581 (line in Coconut source)
         ConversionFailed))  #594 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_json)  #580 (line in Coconut source)
-
 
 @needs_postgres  #598 (line in Coconut source)
+@_coconut_lazy_annotated  #599 (line in Coconut source)
 def test_question_marks(conn: PG.Connection) -> None:  #599 (line in Coconut source)
     assert breakOnSingleQuestionMark("testing for ??? and making sure ? is substituted") == (  #600 (line in Coconut source)
         "testing for ?", "? and making sure ? is substituted"  #601 (line in Coconut source)
@@ -848,10 +824,9 @@ def test_question_marks(conn: PG.Connection) -> None:  #599 (line in Coconut sou
     assert unIO(PG.query_(bool, conn, """SELECT '{"a": 1}'::jsonb ? 'a'""")) == [True,]  #625 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_question_marks)  #598 (line in Coconut source)
-
 
 @needs_postgres  #628 (line in Coconut source)
+@_coconut_lazy_annotated  #629 (line in Coconut source)
 def test_savepoints(conn: PG.Connection) -> None:  #629 (line in Coconut source)
     assert isNoActiveTransactionError(failure(withSavepoint(conn, pure(()))))  #630 (line in Coconut source)
     found = PG.query_(int, conn, "SELECT a FROM tmp_savepoint ORDER BY a")  #631 (line in Coconut source)
@@ -868,20 +843,19 @@ def test_savepoints(conn: PG.Connection) -> None:  #629 (line in Coconut source)
     look = (fmap)(lambda xs: ident((), side_effect=lambda _: seen.append(xs)), found)  # NOQA  #638 (line in Coconut source)
 
     @do  #640 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #641 (line in Coconut source)
     async def transaction() -> IO[Unit]:  #641 (line in Coconut source)
         await PG.execute_(conn, "CREATE TEMPORARY TABLE tmp_savepoint (a INT UNIQUE)")  #642 (line in Coconut source)
         await ((seqM)(insert(1), withSavepoint(conn, (seqM)(insert(2), look))))  #643 (line in Coconut source)
 
         # an error that's caught still undoes the savepoint
         @do  #646 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #647 (line in Coconut source)
         async def caught() -> IO[Unit]:  #647 (line in Coconut source)
             await ((seqM)(insert(3), look))  #648 (line in Coconut source)
             assert state(insert(2)) == "23505"  #649 (line in Coconut source)
             assert isFailedTransactionError(failure(found))  #650 (line in Coconut source)
             return pure(())  #651 (line in Coconut source)
-
-
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(caught, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #646 (line in Coconut source)
 
 
         await ((seqM)(withSavepoint(conn, caught()), look))  #653 (line in Coconut source)
@@ -891,6 +865,7 @@ def test_savepoints(conn: PG.Connection) -> None:  #629 (line in Coconut source)
         await look  #658 (line in Coconut source)
 
         @do  #660 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #661 (line in Coconut source)
         async def nested() -> IO[Unit]:  #661 (line in Coconut source)
             await insert(3)  #662 (line in Coconut source)
             inner = await try_(  #663 (line in Coconut source)
@@ -899,13 +874,7 @@ def test_savepoints(conn: PG.Connection) -> None:  #629 (line in Coconut source)
             return look  #667 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(nested, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #660 (line in Coconut source)
-
-
         return withSavepoint(conn, nested())  #669 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(transaction, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #640 (line in Coconut source)
 
 
     unIO(PG.withTransaction(conn, transaction()))  #671 (line in Coconut source)
@@ -914,10 +883,9 @@ def test_savepoints(conn: PG.Connection) -> None:  #629 (line in Coconut source)
     assert unIO(found) == [1, 2, 3]  #675 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_savepoints)  #628 (line in Coconut source)
-
 
 @needs_postgres  #678 (line in Coconut source)
+@_coconut_lazy_annotated  #679 (line in Coconut source)
 def test_unicode(conn: PG.Connection) -> None:  #679 (line in Coconut source)
     ran(conn, "CREATE TEMPORARY TABLE ру́сский (сообщение TEXT)")  #680 (line in Coconut source)
     unIO(  #681 (line in Coconut source)
@@ -929,10 +897,9 @@ def test_unicode(conn: PG.Connection) -> None:  #679 (line in Coconut source)
         "привет", "мир"]  #689 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unicode)  #678 (line in Coconut source)
-
 
 @needs_postgres  #693 (line in Coconut source)
+@_coconut_lazy_annotated  #694 (line in Coconut source)
 def test_values(conn: PG.Connection) -> None:  #694 (line in Coconut source)
     ran(conn, "CREATE TEMPORARY TABLE values_test (x int, y text)")  #695 (line in Coconut source)
     pairs = [(1, "hello"), (2, "world"), (3, "goodbye")]  #696 (line in Coconut source)
@@ -955,14 +922,14 @@ def test_values(conn: PG.Connection) -> None:  #694 (line in Coconut source)
     assert (isinstance)(raised(lambda: toField(Values(["int4",], [(1, 2),]))), ValueError)  #709 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_values)  #693 (line in Coconut source)
-
 
 @needs_postgres  #712 (line in Coconut source)
+@_coconut_lazy_annotated  #713 (line in Coconut source)
 def test_copy(conn: PG.Connection) -> None:  #713 (line in Coconut source)
     ran(conn, "CREATE TEMPORARY TABLE copy_test (x int, y text)")  #714 (line in Coconut source)
 
     @do  #716 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #717 (line in Coconut source)
     async def everything() -> IO[Unit]:  #717 (line in Coconut source)
         await copy_(conn, "COPY copy_test FROM STDIN (FORMAT CSV)")  #718 (line in Coconut source)
         await mapM_(_coconut_partial(putCopyData, conn), ["1,foo\n", b"2,bar\n"])  #719 (line in Coconut source)
@@ -981,9 +948,6 @@ def test_copy(conn: PG.Connection) -> None:  #713 (line in Coconut source)
         assert await foldCopyData(conn, lambda acc, row: pure([*acc, row]), lambda acc, n: pure((acc, n)), []) == (  #734 (line in Coconut source)
             [b"1,foo\n", b"2,bar\n"], 2)  #735 (line in Coconut source)
         return pure(())  #737 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(everything, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #716 (line in Coconut source)
 
 
     unIO(everything())  #739 (line in Coconut source)
@@ -1006,10 +970,9 @@ def test_copy(conn: PG.Connection) -> None:  #713 (line in Coconut source)
     assert (isinstance)(failure(copy_(conn, "SELECT 1")), PG.QueryError)  #752 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_copy)  #712 (line in Coconut source)
-
 
 @needs_postgres  #755 (line in Coconut source)
+@_coconut_lazy_annotated  #756 (line in Coconut source)
 def test_timeout(conn: PG.Connection) -> None:  #756 (line in Coconut source)
     start = time.monotonic()  #757 (line in Coconut source)
     sleeping = PG.query_(T.Tuple[()], conn, "SELECT pg_sleep(1)")  #758 (line in Coconut source)
@@ -1018,10 +981,9 @@ def test_timeout(conn: PG.Connection) -> None:  #756 (line in Coconut source)
     assert rows(conn, int, "SELECT 1") == [1,]  #761 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_timeout)  #755 (line in Coconut source)
-
 
 @needs_postgres  #764 (line in Coconut source)
+@_coconut_lazy_annotated  #765 (line in Coconut source)
 def test_doubles(conn: PG.Connection) -> None:  #765 (line in Coconut source)
     [nan, inf, minus_inf] = unIO(PG.query_(  #766 (line in Coconut source)
         float, conn, "SELECT unnest('{NaN,Infinity,-Infinity}'::float8[])"))  #767 (line in Coconut source)
@@ -1030,8 +992,6 @@ def test_doubles(conn: PG.Connection) -> None:  #765 (line in Coconut source)
     _coconut_type_expr_13 = lambda: not TYPE_CHECKING and _coconut.typing.Sequence[float]  #771 (line in Coconut source)
     assert column(conn, _coconut.Annotated['_coconut.typing.Sequence[float]', _coconut_type_expr_13], "SELECT ?::float8[]", given) == [given,]  #771 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_doubles)  #764 (line in Coconut source)
 
 
 class One(_coconut.NamedTuple("One", [("n", 'int')])):  #774 (line in Coconut source)
@@ -1106,6 +1066,7 @@ class Three(_coconut.NamedTuple("Three", [("n", 'int'), ("text", 'str'), ("flag"
 
 
 @needs_postgres  #779 (line in Coconut source)
+@_coconut_lazy_annotated  #780 (line in Coconut source)
 def test_data_types(conn: PG.Connection) -> None:  #780 (line in Coconut source)
     given = [  #781 (line in Coconut source)
         ("SELECT ?::int", One(123)), ("SELECT ?::int, ?::text", Two(123, "asdf")),  #782 (line in Coconut source)
@@ -1113,8 +1074,6 @@ def test_data_types(conn: PG.Connection) -> None:  #780 (line in Coconut source)
     assert [unIO(PG.query(type(x), conn, q, x)) for q, x in given] == [  #785 (line in Coconut source)
         [x,] for _, x in given]  #786 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_data_types)  #779 (line in Coconut source)
 
 
 def test_exceptions() -> None:  #790 (line in Coconut source)
@@ -1135,6 +1094,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions)  #790 (line in
 
 
 @needs_postgres  #805 (line in Coconut source)
+@_coconut_lazy_annotated  #806 (line in Coconut source)
 def test_types(conn: PG.Connection) -> None:  #806 (line in Coconut source)
     day = fromGregorian(2024, 2, 29)  #807 (line in Coconut source)
     now = UTCTime(day, picosecondsToDiffTime(3661500000000000))  #808 (line in Coconut source)
@@ -1162,10 +1122,9 @@ def test_types(conn: PG.Connection) -> None:  #806 (line in Coconut source)
     assert column(conn, _coconut.Annotated['_coconut.typing.Sequence[(_coconut.typing.Union[int, str])]', _coconut_type_expr_15], "SELECT '{1,2}'::text[]") == [["1", "2"],]  #829 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_types)  #805 (line in Coconut source)
-
 
 @needs_postgres  #832 (line in Coconut source)
+@_coconut_lazy_annotated  #833 (line in Coconut source)
 def test_strictness(conn: PG.Connection) -> None:  #833 (line in Coconut source)
     def problem(tp: T.Any, text: str) -> T.Any:  #834 (line in Coconut source)
         return type(failure(PG.query_(tp, conn, text)))  #834 (line in Coconut source)
@@ -1206,8 +1165,6 @@ def test_strictness(conn: PG.Connection) -> None:  #833 (line in Coconut source)
         PG.QueryError))  #863 (line in Coconut source)
     assert (isinstance)(failure(PG.execute_(conn, "SELECT 1")), PG.QueryError)  #865 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_strictness)  #832 (line in Coconut source)
 
 
 @deriving(Ord)  #868 (line in Coconut source)
@@ -1343,6 +1300,7 @@ class Labeled(_coconut.NamedTuple("Labeled", [("label", 'str'), ("position", '(_
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('label', 'position'))  #889 (line in Coconut source)
 
 @needs_postgres  #894 (line in Coconut source)
+@_coconut_lazy_annotated  #895 (line in Coconut source)
 def test_own_types(conn: PG.Connection) -> None:  #895 (line in Coconut source)
     ran(conn, "CREATE TYPE pg_temp.mood AS ENUM ('Happy', 'Sad')")  #896 (line in Coconut source)
     assert rows(conn, Mood, "SELECT ?::pg_temp.mood", Sad()) == [Sad(),]  #897 (line in Coconut source)
@@ -1361,8 +1319,6 @@ def test_own_types(conn: PG.Connection) -> None:  #895 (line in Coconut source)
         ConversionFailed))  #909 (line in Coconut source)
     assert rows(conn, Labeled, "SELECT 'a'::text, 1, 2") == [Labeled("a", (1, 2)),]  #911 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_own_types)  #894 (line in Coconut source)
 
 
 class User(_coconut.NamedTuple("User", [("name", 'str'), ("age", 'int')])):  #914 (line in Coconut source)
@@ -1414,6 +1370,7 @@ class Post(_coconut.NamedTuple("Post", [("title", 'str'), ("tags", '_coconut.typ
 
 
 @needs_postgres  #918 (line in Coconut source)
+@_coconut_lazy_annotated  #919 (line in Coconut source)
 def test_rows(conn: PG.Connection) -> None:  #919 (line in Coconut source)
     ran(conn, "CREATE TEMP TABLE users (name text, age int4)")  #920 (line in Coconut source)
     ran(conn, "CREATE TEMP TABLE posts (author text, title text, tags text[])")  #921 (line in Coconut source)
@@ -1463,10 +1420,9 @@ def test_rows(conn: PG.Connection) -> None:  #919 (line in Coconut source)
     assert unIO(PG.queryWith_(with_rest, conn, "SELECT 1")) == [(1, 0),]  #971 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_rows)  #918 (line in Coconut source)
-
 
 @needs_postgres  #974 (line in Coconut source)
+@_coconut_lazy_annotated  #975 (line in Coconut source)
 def test_columns(conn: PG.Connection) -> None:  #975 (line in Coconut source)
     ran(conn, "CREATE TEMP TABLE users (name text, age int4)")  #976 (line in Coconut source)
     ran(conn, "INSERT INTO users VALUES ('Ada', 36)")  #977 (line in Coconut source)
@@ -1475,10 +1431,9 @@ def test_columns(conn: PG.Connection) -> None:  #975 (line in Coconut source)
         ((Just("age"), "int4", 2, Just(b"36")), (Just("one"), "int4", 0, Just(b"1"))),]  #980 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_columns)  #974 (line in Coconut source)
-
 
 @needs_postgres  #984 (line in Coconut source)
+@_coconut_lazy_annotated  #985 (line in Coconut source)
 def test_formatting(conn: PG.Connection) -> None:  #985 (line in Coconut source)
     @_coconut_tco  #986 (line in Coconut source)
     def shown(text: str, *params: T.Any) -> str:  #986 (line in Coconut source)
@@ -1509,8 +1464,6 @@ def test_formatting(conn: PG.Connection) -> None:  #985 (line in Coconut source)
     assert (isinstance)(raised(lambda: shown("?", object())), TypeError)  #1008 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_formatting)  #984 (line in Coconut source)
-
 
 def test_sql() -> None:  #1011 (line in Coconut source)
     assert sql("""
@@ -1523,6 +1476,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sql)  #1011 (line in Cocon
 
 
 @needs_postgres  #1018 (line in Coconut source)
+@_coconut_lazy_annotated  #1019 (line in Coconut source)
 def test_violations(conn: PG.Connection) -> None:  #1019 (line in Coconut source)
     ran(conn, """
         CREATE TEMP TABLE parents (id int CONSTRAINT parents_key PRIMARY KEY);
@@ -1570,10 +1524,9 @@ def test_violations(conn: PG.Connection) -> None:  #1019 (line in Coconut source
     assert state(catchViolation(again, PG.execute_(conn, "SELEC"))) == "42601"  #1054 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_violations)  #1018 (line in Coconut source)
-
 
 @needs_postgres  #1057 (line in Coconut source)
+@_coconut_lazy_annotated  #1058 (line in Coconut source)
 def test_transactions(conn: PG.Connection) -> None:  #1058 (line in Coconut source)
     ran(conn, "CREATE TEMP TABLE t (a int)")  #1059 (line in Coconut source)
     insert = PG.execute_(conn, "INSERT INTO t VALUES (1)")  #1060 (line in Coconut source)
@@ -1600,12 +1553,12 @@ def test_transactions(conn: PG.Connection) -> None:  #1058 (line in Coconut sour
     assert T.cast(T.Any, IsolationLevel).__maxBound__() == Serializable()  #1084 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transactions)  #1057 (line in Coconut source)
-
 
 @needs_postgres  #1087 (line in Coconut source)
+@_coconut_lazy_annotated  #1088 (line in Coconut source)
 def test_cursors(conn: PG.Connection) -> None:  #1088 (line in Coconut source)
     @do  #1089 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #1090 (line in Coconut source)
     async def everything() -> IO[Unit]:  #1090 (line in Coconut source)
         cursor = await declareCursor(conn, "SELECT generate_series(1, 5)")  #1091 (line in Coconut source)
         @_coconut_tco  #1092 (line in Coconut source)
@@ -1621,22 +1574,19 @@ def test_cursors(conn: PG.Connection) -> None:  #1088 (line in Coconut source)
         return closeCursor(cursor)  #1096 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(everything, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #1089 (line in Coconut source)
-
-
     unIO(PG.withTransaction(conn, everything()))  #1098 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cursors)  #1087 (line in Coconut source)
-
 
 @needs_postgres  #1101 (line in Coconut source)
+@_coconut_lazy_annotated  #1102 (line in Coconut source)
 def test_large_objects(conn: PG.Connection, tmp_path: T.Any) -> None:  #1102 (line in Coconut source)
     source, target = tmp_path / "source", tmp_path / "target"  #1103 (line in Coconut source)
     data_ = bytes(range(256)) * 3000  #1104 (line in Coconut source)
     source.write_bytes(data_)  #1105 (line in Coconut source)
 
     @do  #1107 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #1108 (line in Coconut source)
     async def everything() -> IO[Unit]:  #1108 (line in Coconut source)
         oid = await loImport(conn, str(source))  #1109 (line in Coconut source)
         await loExport(conn, oid, str(target))  #1110 (line in Coconut source)
@@ -1650,18 +1600,14 @@ def test_large_objects(conn: PG.Connection, tmp_path: T.Any) -> None:  #1102 (li
         return pure(())  #1118 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(everything, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #1107 (line in Coconut source)
-
-
     unIO(PG.withTransaction(conn, everything()))  #1120 (line in Coconut source)
     assert target.read_bytes() == data_  #1121 (line in Coconut source)
     assert state(PG.withTransaction(conn, loOpen(conn, Oid(1), ReadMode()))) == "42704"  #1122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_large_objects)  #1101 (line in Coconut source)
-
 
 @needs_postgres  #1125 (line in Coconut source)
+@_coconut_lazy_annotated  #1126 (line in Coconut source)
 def test_ranges(conn: PG.Connection) -> None:  #1126 (line in Coconut source)
     below_five = PGRange(Inclusive(1), Exclusive(5))  #1127 (line in Coconut source)
     assert rows(conn, PGRange[int], "SELECT ?::int4range", below_five) == [below_five,]  #1128 (line in Coconut source)
@@ -1685,8 +1631,6 @@ def test_ranges(conn: PG.Connection) -> None:  #1126 (line in Coconut source)
     assert (isinstance)(failure(PG.query_(PGRange[int], conn, "SELECT 1")), Incompatible)  #1149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ranges)  #1125 (line in Coconut source)
-
 
 def test_range_functions() -> None:  #1152 (line in Coconut source)
     below_five = PGRange(Inclusive(1), Exclusive(5))  #1153 (line in Coconut source)
@@ -1703,6 +1647,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_range_functions)  #1152 (l
 
 
 @needs_postgres  #1164 (line in Coconut source)
+@_coconut_lazy_annotated  #1165 (line in Coconut source)
 def test_connections(server: T.Any) -> None:  #1165 (line in Coconut source)
     info = PG.defaultConnectInfo._replace(  #1166 (line in Coconut source)
         connectHost=server.folder, connectPort=server.port, connectUser="postgres")  #1167 (line in Coconut source)
@@ -1714,5 +1659,3 @@ def test_connections(server: T.Any) -> None:  #1165 (line in Coconut source)
     unIO(PG.close(opened))  #1178 (line in Coconut source)
     assert (isinstance)(failure(PG.query_(int, opened, "SELECT 1")), PG.SqlError)  #1179 (line in Coconut source)
     assert state(PG.connectPostgreSQL(f"{server.connstr} dbname=nowhere")) == "3D000"  #1180 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_connections)  #1164 (line in Coconut source)

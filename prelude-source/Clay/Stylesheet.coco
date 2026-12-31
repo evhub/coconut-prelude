@@ -249,7 +249,8 @@ case def addImportant:
     """
     type(r: Rule) -> Rule
     case(
-        Property(ms, k, v) if Important() not in ms
+        Property(ms, k, v),
+        if Important() not in ms
     ) = Property((Important(), *ms), k, v)
     case(r) = r
 

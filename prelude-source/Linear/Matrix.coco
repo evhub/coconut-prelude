@@ -144,7 +144,8 @@ case def transpose:
     """
     type(m: T.Any) -> T.Any
     case(
-        rows if rows and rows `isinstance` list and rows[0] `isinstance` list
+        rows,
+        if rows and rows `isinstance` list and rows[0] `isinstance` list
     ) = [list(column) for column in zip(*rows)]
     case(m) = distribute(m)
 

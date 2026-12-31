@@ -262,7 +262,8 @@ case def _lint_changed:
     case(
         opts,
         Just(old),
-        now if fileEqualValue(opts, old, now) == EqualCheap()
+        now,
+        if fileEqualValue(opts, old, now) == EqualCheap()
     ) = nothing
     case(_, _, now) = Just(now.__show__())
 
@@ -328,7 +329,8 @@ case def _check_file:
         rules,
         Just(AnswerDirect(version, file) as old),
         RunDependenciesSame(),
-        _ if rules.isVersion(version)
+        _,
+        if rules.isVersion(version)
     ) =
         liftAction(fileStoredValue(opts, key)) `bind` maybe$(
             _rebuild(opts, key, rules, Just(old)),
@@ -340,7 +342,8 @@ case def _check_file:
         rules,
         Just(AnswerForward(version, _) as old),
         RunDependenciesSame(),
-        _ if rules.isVersion(version)
+        _,
+        if rules.isVersion(version)
     ) =
         _answer(ChangedNothing(), old)
     case(opts, key, rules, old, _, _) = _rebuild(opts, key, rules, old)

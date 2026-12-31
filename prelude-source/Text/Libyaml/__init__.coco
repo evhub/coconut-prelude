@@ -114,7 +114,8 @@ case def _text:
     type(document: bytes | str) -> str
     case(document `isinstance` str) = document
     case(
-        document if document.startswith((b"\xff\xfe", b"\xfe\xff"))
+        document,
+        if document.startswith((b"\xff\xfe", b"\xfe\xff"))
     ) = _decoded(document, "utf-16")
     case(document) = _decoded(document, "utf-8")
 

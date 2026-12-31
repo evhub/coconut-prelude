@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb5ae37b7
+# __coconut_hash__ = 0x1ccb0456
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_sqlite.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -444,6 +444,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(one)  #124 (line in Coconut sou
 
 def test_users() -> None:  #129 (line in Coconut source)
     @do  #130 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Connection": lambda: not TYPE_CHECKING and Connection, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #131 (line in Coconut source)
     async def go(conn: Connection) -> IO[T.Any]:  #131 (line in Coconut source)
         await execute_(conn, "CREATE TABLE users (name TEXT, age INTEGER, email TEXT)")  #132 (line in Coconut source)
         await execute(  #133 (line in Coconut source)
@@ -460,9 +461,6 @@ def test_users() -> None:  #129 (line in Coconut source)
             conn, "DELETE FROM users WHERE name = @name", [NamedParam("@name", "Bo"),])  #147 (line in Coconut source)
         return liftA2(  #149 (line in Coconut source)
             lambda *xs: (adults, n, named, *xs), changes(conn), totalChanges(conn))  #150 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T})  #130 (line in Coconut source)
 
 
     assert with_db(go) == (  #153 (line in Coconut source)
@@ -664,8 +662,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #324 (line in Coconut 
 @pytest.mark.parametrize(  #329 (line in Coconut source)
     "transaction",  #330 (line in Coconut source)
     [withTransaction, withImmediateTransaction, withExclusiveTransaction, withSavepoint])  #331 (line in Coconut source)
+@_coconut_lazy_annotated  #333 (line in Coconut source)
 def test_transactions(transaction: T.Any) -> None:  #333 (line in Coconut source)
     @do  #334 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Connection": lambda: not TYPE_CHECKING and Connection, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #335 (line in Coconut source)
     async def go(conn: Connection) -> IO[T.Any]:  #335 (line in Coconut source)
         await insert(conn, 1)  #336 (line in Coconut source)
         await transaction(conn, insert(conn, 2, 3))  #337 (line in Coconut source)
@@ -679,17 +679,13 @@ def test_transactions(transaction: T.Any) -> None:  #333 (line in Coconut source
         return numbers(conn)  #349 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T})  #334 (line in Coconut source)
-
-
     assert with_table(go) == [1, 2, 3]  #351 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transactions)  #329 (line in Coconut source)
 
 
 def test_savepoints_nest() -> None:  #354 (line in Coconut source)
     @do  #355 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Connection": lambda: not TYPE_CHECKING and Connection, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #356 (line in Coconut source)
     async def go(conn: Connection) -> IO[T.Any]:  #356 (line in Coconut source)
         failing = withSavepoint(conn, (seqM)(insert(conn, 2), throwIO(KeyError("no"))))  #357 (line in Coconut source)
         await withTransaction(conn, (  #358 (line in Coconut source)
@@ -699,9 +695,6 @@ def test_savepoints_nest() -> None:  #354 (line in Coconut source)
             IO(lambda: raised(lambda: unIO(failing)))),  #360 (line in Coconut source)
             withSavepoint(conn, insert(conn, 3)))))  #361 (line in Coconut source)
         return numbers(conn)  #363 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T})  #355 (line in Coconut source)
 
 
     assert with_table(go) == [1, 3]  #365 (line in Coconut source)
@@ -722,6 +715,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_what_already_rolled_back) 
 
 def test_folds() -> None:  #376 (line in Coconut source)
     @do  #377 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Connection": lambda: not TYPE_CHECKING and Connection, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #378 (line in Coconut source)
     async def go(conn: Connection) -> IO[T.Any]:  #378 (line in Coconut source)
         await withTransaction(  #379 (line in Coconut source)
             conn,  #380 (line in Coconut source)
@@ -743,9 +737,6 @@ def test_folds() -> None:  #376 (line in Coconut source)
         return pure((total, some, named))  #400 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T})  #377 (line in Coconut source)
-
-
     assert with_table(go) == (sum(range(5000)), [0, 1, 2], 3)  #402 (line in Coconut source)
 
 
@@ -754,10 +745,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_folds)  #376 (line in Coco
 
 def test_statements() -> None:  #405 (line in Coconut source)
     @do  #406 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Connection": lambda: not TYPE_CHECKING and Connection, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #407 (line in Coconut source)
     async def go(conn: Connection) -> IO[T.Any]:  #407 (line in Coconut source)
         await insert(conn, 1, 2, 3)  #408 (line in Coconut source)
 
         @do  #410 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #411 (line in Coconut source)
         async def using(stmt) -> IO[T.Any]:  #411 (line in Coconut source)
             await bindParams(stmt, (1,))  #412 (line in Coconut source)
             rows = [  #413 (line in Coconut source)
@@ -771,9 +764,6 @@ def test_statements() -> None:  #405 (line in Coconut source)
             return pure((rows, again, other, shape))  #422 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(using, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #410 (line in Coconut source)
-
-
         first = await withStatement(  #424 (line in Coconut source)
             conn, "SELECT n AS num FROM t WHERE n > ? ORDER BY n", using)  #425 (line in Coconut source)
         named = await withStatement(  #427 (line in Coconut source)
@@ -781,104 +771,99 @@ def test_statements() -> None:  #405 (line in Coconut source)
         return pure((first, named))  #430 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T})  #406 (line in Coconut source)
-
-
     first, named = with_table(go)  #432 (line in Coconut source)
     assert (  #433 (line in Coconut source)
         first == ([Just(2), Just(3), nothing], Just(2), Just(3), (1, "num"))  #434 (line in Coconut source)
         and named == Just(5))  #435 (line in Coconut source)
     unbound = raised(  #437 (line in Coconut source)
-        lambda: with_db(lambda conn: withStatement(conn, "SELECT ?", lambda s: nextRow(int, s))))  #438 (line in Coconut source)
-    assert (isinstance)(unbound, FormatError)  #440 (line in Coconut source)
-    assert (  #441 (line in Coconut source)
-        (isinstance)(  #445 (line in Coconut source)
-        raised(  #442 (line in Coconut source)
-            lambda: with_db(lambda conn: withStatement(conn, "SELECT 1", lambda s: columnName(s, 1)))),  #443 (line in Coconut source)
-        IndexError))  #445 (line in Coconut source)
+        lambda: with_db(  #438 (line in Coconut source)
+            lambda conn: withStatement(conn, "SELECT ?", lambda s: nextRow(int, s))))  #439 (line in Coconut source)
+    assert (isinstance)(unbound, FormatError)  #442 (line in Coconut source)
+    assert (  #443 (line in Coconut source)
+        (isinstance)(  #449 (line in Coconut source)
+        raised(  #444 (line in Coconut source)
+            lambda: with_db(  #445 (line in Coconut source)
+                lambda conn: withStatement(conn, "SELECT 1", lambda s: columnName(s, 1)))),  #446 (line in Coconut source)
+        IndexError))  #449 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_statements)  #405 (line in Coconut source)
 
 
-def test_functions() -> None:  #449 (line in Coconut source)
-    def shout(text: str, times: int) -> str:  #450 (line in Coconut source)
-        return text.upper() + "!" * times  #450 (line in Coconut source)
+def test_functions() -> None:  #453 (line in Coconut source)
+    def shout(text: str, times: int) -> str:  #454 (line in Coconut source)
+        return text.upper() + "!" * times  #454 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shout, None, lambda: {"str": lambda: str, "int": lambda: int})  #450 (line in Coconut source)
-
-
-    @_coconut_tco  #451 (line in Coconut source)
-    def maybe_next(n: Maybe[int]) -> Maybe[int]:  #451 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), n)  #451 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybe_next, None, lambda: {"Maybe": lambda: Maybe, "int": lambda: int})  #451 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shout, None, lambda: {"str": lambda: str, "int": lambda: int})  #454 (line in Coconut source)
 
 
-    def longest(*texts: str) -> str:  #452 (line in Coconut source)
-        return max(texts, key=len)  #452 (line in Coconut source)
+    @_coconut_tco  #455 (line in Coconut source)
+    def maybe_next(n: Maybe[int]) -> Maybe[int]:  #455 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), n)  #455 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(longest, None, lambda: {"str": lambda: str})  #452 (line in Coconut source)
-
-
-    @do  #454 (line in Coconut source)
-    async def go(conn: Connection) -> IO[T.Any]:  #455 (line in Coconut source)
-        calls = await newIORef(0)  #456 (line in Coconut source)
-
-        @_coconut_tco  #458 (line in Coconut source)
-        def counted(x: int) -> IO[int]:  #458 (line in Coconut source)
-            return _coconut_tail_call_of((seqM))(modifyIORef(calls, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), pure(x))  #458 (line in Coconut source)
-
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(counted, None, lambda: {"int": lambda: int, "IO": lambda: IO})  #458 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(maybe_next, None, lambda: {"Maybe": lambda: Maybe, "int": lambda: int})  #455 (line in Coconut source)
 
 
-        created = [  #460 (line in Coconut source)
-            await createFunction(conn, "shout", shout, deterministic=True),  #461 (line in Coconut source)
-            await createFunction(conn, "maybe_next", maybe_next),  #462 (line in Coconut source)
-            await createFunction(conn, "longest", longest),  #463 (line in Coconut source)
-            await createFunction(conn, "counted", counted)]  #464 (line in Coconut source)
-        assert created == [Right(()),] * 4  #466 (line in Coconut source)
+    def longest(*texts: str) -> str:  #456 (line in Coconut source)
+        return max(texts, key=len)  #456 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(longest, None, lambda: {"str": lambda: str})  #456 (line in Coconut source)
+
+
+    @do  #458 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Connection": lambda: not TYPE_CHECKING and Connection, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #459 (line in Coconut source)
+    async def go(conn: Connection) -> IO[T.Any]:  #459 (line in Coconut source)
+        calls = await newIORef(0)  #460 (line in Coconut source)
+
+        @_coconut_tco  #462 (line in Coconut source)
+        def counted(x: int) -> IO[int]:  #462 (line in Coconut source)
+            return _coconut_tail_call_of((seqM))(modifyIORef(calls, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), pure(x))  #462 (line in Coconut source)
+
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(counted, None, lambda: {"int": lambda: int, "IO": lambda: IO})  #462 (line in Coconut source)
+
+
+        created = [  #464 (line in Coconut source)
+            await createFunction(conn, "shout", shout, deterministic=True),  #465 (line in Coconut source)
+            await createFunction(conn, "maybe_next", maybe_next),  #466 (line in Coconut source)
+            await createFunction(conn, "longest", longest),  #467 (line in Coconut source)
+            await createFunction(conn, "counted", counted)]  #468 (line in Coconut source)
+        assert created == [Right(()),] * 4  #470 (line in Coconut source)
         found = await query_(T.Any, conn, """
             SELECT shout('hi', 2), maybe_next(1), maybe_next(NULL), longest('a', 'bcd', 'ef'), counted(7), shout(1, 2)
-        """)  #469 (line in Coconut source)
-        deleted = await deleteFunction(conn, "shout")  #470 (line in Coconut source)
-        assert deleted == Right(())  #471 (line in Coconut source)
-        exc: T.Any = await IO(  #472 (line in Coconut source)
-            lambda: raised(lambda: unIO(query_(T.Any, conn, "SELECT shout('hi', 2)"))))  #473 (line in Coconut source)
-        assert (isinstance)(exc, SQLError)  #475 (line in Coconut source)
-        return (fmap)(lambda n: (found, n), readIORef(calls))  #476 (line in Coconut source)
+        """)  #473 (line in Coconut source)
+        deleted = await deleteFunction(conn, "shout")  #474 (line in Coconut source)
+        assert deleted == Right(())  #475 (line in Coconut source)
+        exc: T.Any = await IO(  #476 (line in Coconut source)
+            lambda: raised(lambda: unIO(query_(T.Any, conn, "SELECT shout('hi', 2)"))))  #477 (line in Coconut source)
+        assert (isinstance)(exc, SQLError)  #479 (line in Coconut source)
+        return (fmap)(lambda n: (found, n), readIORef(calls))  #480 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T})  #454 (line in Coconut source)
+    assert with_db(go) == ([("HI!!", 2, None, "bcd", 7, None),], 1)  #482 (line in Coconut source)
 
 
-    assert with_db(go) == ([("HI!!", 2, None, "bcd", 7, None),], 1)  #478 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functions)  #453 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functions)  #449 (line in Coconut source)
+def test_the_rest(tmp_path: T.Any) -> None:  #485 (line in Coconut source)
+    path = str(tmp_path / "x.db")  #486 (line in Coconut source)
+
+    @do  #488 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #489 (line in Coconut source)
+    async def go() -> IO[T.Any]:  #489 (line in Coconut source)
+        conn = await open(path)  #490 (line in Coconut source)
+        seen = await newIORef([])  #491 (line in Coconut source)
+        await setTrace(conn, Just(lambda sql: modifyIORef(seen, (_coconut_complex_partial(_coconut.operator.add, {1: [sql,]}, 2, ())))))  #492 (line in Coconut source)
+        await execute_(conn, "CREATE TABLE t (n INTEGER PRIMARY KEY)")  #493 (line in Coconut source)
+        await setTrace(conn, nothing)  #494 (line in Coconut source)
+        await insert(conn, 41, 42)  #495 (line in Coconut source)
+        last = await lastInsertRowId(conn)  #496 (line in Coconut source)
+        await close(conn)  #497 (line in Coconut source)
+        return (fmap)(lambda sqls: (last, sqls), readIORef(seen))  #498 (line in Coconut source)
 
 
-def test_the_rest(tmp_path: T.Any) -> None:  #481 (line in Coconut source)
-    path = str(tmp_path / "x.db")  #482 (line in Coconut source)
+    assert unIO(go()) == (42, ["CREATE TABLE t (n INTEGER PRIMARY KEY)",])  #500 (line in Coconut source)
+    assert unIO(withConnection(path, numbers)) == [41, 42]  #501 (line in Coconut source)
+    assert (isinstance)(raised(lambda: with_db(lambda conn: execute_(conn, "SELEC 1"))), SQLError)  #502 (line in Coconut source)
 
-    @do  #484 (line in Coconut source)
-    async def go() -> IO[T.Any]:  #485 (line in Coconut source)
-        conn = await open(path)  #486 (line in Coconut source)
-        seen = await newIORef([])  #487 (line in Coconut source)
-        await setTrace(conn, Just(lambda sql: modifyIORef(seen, (_coconut_complex_partial(_coconut.operator.add, {1: [sql,]}, 2, ())))))  #488 (line in Coconut source)
-        await execute_(conn, "CREATE TABLE t (n INTEGER PRIMARY KEY)")  #489 (line in Coconut source)
-        await setTrace(conn, nothing)  #490 (line in Coconut source)
-        await insert(conn, 41, 42)  #491 (line in Coconut source)
-        last = await lastInsertRowId(conn)  #492 (line in Coconut source)
-        await close(conn)  #493 (line in Coconut source)
-        return (fmap)(lambda sqls: (last, sqls), readIORef(seen))  #494 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #484 (line in Coconut source)
-
-
-    assert unIO(go()) == (42, ["CREATE TABLE t (n INTEGER PRIMARY KEY)",])  #496 (line in Coconut source)
-    assert unIO(withConnection(path, numbers)) == [41, 42]  #497 (line in Coconut source)
-    assert (isinstance)(raised(lambda: with_db(lambda conn: execute_(conn, "SELEC 1"))), SQLError)  #498 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_the_rest)  #481 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_the_rest)  #485 (line in Coconut source)

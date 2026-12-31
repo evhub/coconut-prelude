@@ -47,12 +47,14 @@ case def _bipure_like:
     case(
         example,
         a,
-        b if example `defines` "__bipure__"
+        b,
+        if example `defines` "__bipure__"
     ) = method(example, "__bipure__")(a, b)
     case(
         example,
         a,
-        b if _is_plain_tuple(example)
+        b,
+        if _is_plain_tuple(example)
     ) = (*([mempty] * (len(example) - 2)), a, b)
     case(example `isinstance` Const, a, _) = Const(a)
     case(example `isinstance` Tagged, _, b) = Tagged(b)

@@ -117,7 +117,8 @@ case def _from_var:
     case(
         origin,
         _,
-        s if origin `defines` "__fromVar__"
+        s,
+        if origin `defines` "__fromVar__"
     ) = method(origin, "__fromVar__")(s)
     case(origin, _, s if origin in (str, T.Any, object)) = Just(s)
     case(==bytes, _, s) = Just(s.encode())

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x10cfa7fd
+# __coconut_hash__ = 0xcb27874b
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_persist.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, fmap, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -480,6 +480,7 @@ ann, bob, cy = (  #174 (line in Coconut source)
 
 
 @pytest.fixture  #181 (line in Coconut source)
+@_coconut_lazy_annotated  #182 (line in Coconut source)
 def run(on_new_database: T.Any) -> T.Any:  #182 (line in Coconut source)
     """What runs an action on a new database that has all of the tables."""  #183 (line in Coconut source)
 
@@ -495,8 +496,6 @@ def run(on_new_database: T.Any) -> T.Any:  #182 (line in Coconut source)
 
     return running  #192 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(run)  #181 (line in Coconut source)
 
 
 people: SqlPersistT[Unit] = insertMany_([ann, bob, cy])  #195 (line in Coconut source)
@@ -547,11 +546,10 @@ _coconut_type_expr_3 = lambda: not TYPE_CHECKING and _coconut.typing.Union[int, 
     (TimeOfDay, TimeOfDay(12, 30, 15)),  #223 (line in Coconut source)
     (UTCTime, UTCTime(fromGregorian(2024, 2, 29), secondsToDiffTime(3600))),  #224 (line in Coconut source)
     (Key[Person], Key(Person, 3)), (Key[Grade], Key(Grade, ("math", 2)))])  #225 (line in Coconut source)
+@_coconut_lazy_annotated  #227 (line in Coconut source)
 def test_values(tp: T.Any, x: T.Any) -> None:  #227 (line in Coconut source)
     assert fromPersistValue(tp, toPersistValue(x)) == Right(x)  #228 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_values)  #206 (line in Coconut source)
 
 
 def test_wrong_values() -> None:  #231 (line in Coconut source)
@@ -698,16 +696,16 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_entity_json)  #312 (line i
     ((_coconut_op_U7c_U7c_U2e)([(_coconut_op_U3d_U3d_U2e)(P.name, "Ann"),], [(_coconut_op_U3d_U3d_U2e)(P.name, "Bob"),]), ["Ann", "Bob"]),  #340 (line in Coconut source)
     ((_coconut_op_U7c_U7c_U2e)([(_coconut_op_U3d_U3d_U2e)(P.name, "Ann"),], [(_coconut_op_U3d_U3d_U2e)(P.age, nothing), (_coconut_op_U3e_U2e)(P.score, 5.0)]), ["Ann",]), ([(_coconut_op_U3e_U2e)(  #341 (line in Coconut source)
     P.Id, Key(Person, 1)),], ["Bob", "Cy"])])  #342 (line in Coconut source)
+@_coconut_lazy_annotated  #344 (line in Coconut source)
 def test_filters(run: T.Any, filters: T.Any, names: T.List[str]) -> None:  #344 (line in Coconut source)
     rows, n, there = run(_query(filters), people)  #345 (line in Coconut source)
     assert ([row.entityVal.name for row in rows], n, there) == (  #346 (line in Coconut source)
         names, len(names), bool(names))  #347 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_filters)  #322 (line in Coconut source)
-
 
 @do  #351 (line in Coconut source)
+@_coconut_lazy_annotated  #352 (line in Coconut source)
 async def _query(filters: T.Any) -> SqlPersistT[(_coconut.typing.Tuple[T.List[Entity[Person]], int, bool])]:  #352 (line in Coconut source)
     rows = await selectList(Person, filters, [Asc(P.name),])  #353 (line in Coconut source)
     n = await count(Person, filters)  #354 (line in Coconut source)
@@ -716,22 +714,18 @@ async def _query(filters: T.Any) -> SqlPersistT[(_coconut.typing.Tuple[T.List[En
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_query)  #351 (line in Coconut source)
-
-
 @pytest.mark.parametrize("opts, names", [  #359 (line in Coconut source)
     ([Desc(P.name),], ["Cy", "Bob", "Ann"]),  #360 (line in Coconut source)
     ([Asc(P.score),], ["Ann", "Bob", "Cy"]),  #361 (line in Coconut source)
     ([Desc(P.name), LimitTo(2)], ["Cy", "Bob"]),  #362 (line in Coconut source)
     ([Asc(P.name), OffsetBy(1)], ["Bob", "Cy"]),  #363 (line in Coconut source)
     ([Asc(P.name), LimitTo(1), OffsetBy(1)], ["Bob",])])  #364 (line in Coconut source)
+@_coconut_lazy_annotated  #366 (line in Coconut source)
 def test_options(run: T.Any, opts: T.Any, names: T.List[str]) -> None:  #366 (line in Coconut source)
     assert (  #367 (line in Coconut source)
         [row.entityVal.name for row in run(selectList(Person, [], opts), people)]  #368 (line in Coconut source)
         == names)  #369 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_options)  #359 (line in Coconut source)
 
 
 def test_other_selects(run: T.Any) -> None:  #373 (line in Coconut source)
@@ -1000,14 +994,12 @@ def test_migrations() -> None:  #570 (line in Coconut source)
     assert len(changed) == 7 and "CREATE TEMP TABLE" in changed[1]  #582 (line in Coconut source)
 
     @do  #584 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"SqlPersistT": lambda: not TYPE_CHECKING and SqlPersistT, "T": lambda: not TYPE_CHECKING and T})  #585 (line in Coconut source)
     async def keeps_rows() -> SqlPersistT[T.Any]:  #585 (line in Coconut source)
         await runMigrationSilent(migrate(V1))  #586 (line in Coconut source)
         await insert_(V1("a"))  #587 (line in Coconut source)
         await runMigrationSilent(migrate(V2))  #588 (line in Coconut source)
         return selectList(V2, [], [])  #589 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(keeps_rows, None, lambda: {"SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #584 (line in Coconut source)
 
 
     assert unIO(runSqlite(":memory:", keeps_rows())) == [Entity(Key(V2, 1), V2("a", 3)),]  #591 (line in Coconut source)
@@ -1188,6 +1180,7 @@ class Pet(_coconut.NamedTuple("Pet", [("name", 'str'), ("owner", 'Key[Owner1]')]
 
 def test_migration_keeps_references() -> None:  #630 (line in Coconut source)
     @do  #631 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"SqlPersistT": lambda: not TYPE_CHECKING and SqlPersistT, "T": lambda: not TYPE_CHECKING and T})  #632 (line in Coconut source)
     async def both() -> SqlPersistT[T.Any]:  #632 (line in Coconut source)
         await runMigrationSilent(migrateModels([Owner1, Pet]))  #633 (line in Coconut source)
         key = await insert(Owner1("a"))  #634 (line in Coconut source)
@@ -1196,9 +1189,6 @@ def test_migration_keeps_references() -> None:  #630 (line in Coconut source)
         pets = await selectList(Pet, [], [])  #637 (line in Coconut source)
         owners = await selectList(Owner2, [], [])  #638 (line in Coconut source)
         return pure((len(pets), owners))  #639 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #631 (line in Coconut source)
 
 
     assert unIO(runSqlite(":memory:", both())) == (  #641 (line in Coconut source)

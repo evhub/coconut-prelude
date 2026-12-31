@@ -82,7 +82,8 @@ case def _decoder_of:
     type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> _Decoder[T.Any]
     case(
         origin,
-        args if origin `defines` "__decode__"
+        args,
+        if origin `defines` "__decode__"
     ) = r => method(origin, "__decode__")(r, *args)
     case(origin, _ if origin in (T.Any, object, Reply)) = Right
     case(==bytes, _) = _bytes

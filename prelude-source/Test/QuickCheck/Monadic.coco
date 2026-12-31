@@ -72,7 +72,11 @@ def run(m: T.Any) -> PropertyM[T.Any] =
     run :: Monad m => m a -> PropertyM m a
     -- runs an action of the monad being tested
     """
-    PropertyM(k => Gen((n, r) => m `bind` (x => k(x).run(n, r))))
+    PropertyM(
+        k => Gen(
+            (n, r) => m `bind` (x => k(x).run(n, r))
+        )
+    )
 
 
 def stop(prop: T.Any) -> PropertyM[T.Any] =

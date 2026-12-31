@@ -203,7 +203,8 @@ case def _liftResourceT_at:
     type(m: T.Any, example: T.Any) -> T.Any
     case(
         m,
-        example if example `defines` "__liftResourceT__"
+        example,
+        if example `defines` "__liftResourceT__"
     ) = method(example, "__liftResourceT__")(m)
     case(m, example if example `defines` "__lift__") = method(example, "__lift__")(
         liftResourceT(m)

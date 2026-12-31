@@ -919,7 +919,8 @@ case def _let_through:
     case(
         _Throttled(_, ((wanted, fence),) + rest, stop),
         given,
-        done if given >= wanted
+        done,
+        if given >= wanted
     ) =
         _let_through(
             _Throttled(0, rest, stop),

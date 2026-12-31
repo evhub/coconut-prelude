@@ -19,7 +19,8 @@ case def mzipWith:
     case(
         func,
         xs,
-        ys if xs `defines` "__mzipWith__"
+        ys,
+        if xs `defines` "__mzipWith__"
     ) = method(xs, "__mzipWith__")(func, ys)
     case(func, Just(x), Just(y)) = Just(func(x, y))
     case(_, xs `isinstance` Maybe, _) = nothing

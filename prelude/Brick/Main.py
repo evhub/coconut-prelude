@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4437e967
+# __coconut_hash__ = 0xdc03e8dc
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/Brick/Main.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -66,7 +66,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -367,19 +367,18 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(simpleMain)  #156 (line in Coco
 _coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #162 (line in Coconut source)
 
 @do  #161 (line in Coconut source)
+@_coconut_lazy_annotated  #162 (line in Coconut source)
 async def defaultMain(app: App[_coconut_typevar_S_1, T.Any, T.Any], state: _coconut_typevar_S_1) -> IO[_coconut_typevar_S_1]:  #162 (line in Coconut source)
     """defaultMain :: Ord n => App s e n -> s -> IO s -- gives the state that it ended with"""  #163 (line in Coconut source)
     return customMain(nothing, nothing, app, state)  #164 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultMain)  #161 (line in Coconut source)
-
-
 _coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #168 (line in Coconut source)
 _coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #168 (line in Coconut source)
 
 @do  #167 (line in Coconut source)
+@_coconut_lazy_annotated  #168 (line in Coconut source)
 async def customMain(  #168 (line in Coconut source)
     build: Maybe[IO[Vty]],  #169 (line in Coconut source)
     events: Maybe[BChan[_coconut_typevar_E_1]],  #170 (line in Coconut source)
@@ -399,9 +398,6 @@ async def customMain(  #168 (line in Coconut source)
     await last_vty.shutdown  #184 (line in Coconut source)
     return pure(final)  #185 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(customMain)  #167 (line in Coconut source)
 
 
 _coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #188 (line in Coconut source)
@@ -426,6 +422,7 @@ _coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_var
 _coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_variance=True)  #199 (line in Coconut source)
 
 @do  #198 (line in Coconut source)
+@_coconut_lazy_annotated  #199 (line in Coconut source)
 async def customMainWithVty(  #199 (line in Coconut source)
     vty: Vty,  #200 (line in Coconut source)
     builder: IO[Vty],  #201 (line in Coconut source)
@@ -487,9 +484,6 @@ async def customMainWithVty(  #199 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(customMainWithVty)  #198 (line in Coconut source)
-
-
 @_coconut_tco  #223 (line in Coconut source)
 def _either_event(event: Either[T.Any, T.Any]) -> BrickEvent[T.Any, T.Any]:  #223 (line in Coconut source)
     _coconut_case_match_to_1 = event  #224 (line in Coconut source)
@@ -540,6 +534,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_either_event)  #223 (line in C
 _coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #230 (line in Coconut source)
 
 @do  #229 (line in Coconut source)
+@_coconut_lazy_annotated  #230 (line in Coconut source)
 async def _run_from_start(  #230 (line in Coconut source)
     app: App[_coconut_typevar_S_5, T.Any, T.Any],  #231 (line in Coconut source)
     read_event: IO[BrickEvent[T.Any, T.Any]],  #232 (line in Coconut source)
@@ -560,12 +555,10 @@ async def _run_from_start(  #230 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_from_start)  #229 (line in Coconut source)
-
-
 _coconut_typevar_S_6 = _coconut.typing.TypeVar("_coconut_typevar_S_6", infer_variance=True)  #252 (line in Coconut source)
 
 @do  #251 (line in Coconut source)
+@_coconut_lazy_annotated  #252 (line in Coconut source)
 async def _loop(  #252 (line in Coconut source)
     app: App[_coconut_typevar_S_6, T.Any, T.Any],  #253 (line in Coconut source)
     read_event: IO[BrickEvent[T.Any, T.Any]],  #254 (line in Coconut source)
@@ -602,12 +595,10 @@ async def _loop(  #252 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_loop)  #251 (line in Coconut source)
-
-
 _coconut_typevar_S_7 = _coconut.typing.TypeVar("_coconut_typevar_S_7", infer_variance=True)  #291 (line in Coconut source)
 
 @do  #290 (line in Coconut source)
+@_coconut_lazy_annotated  #291 (line in Coconut source)
 async def _handle(  #291 (line in Coconut source)
     action: EventM[T.Any, _coconut_typevar_S_7, Unit],  #292 (line in Coconut source)
     context: VtyContext,  #293 (line in Coconut source)
@@ -621,9 +612,6 @@ async def _handle(  #291 (line in Coconut source)
         action, EventRO(drawn.viewportMap, layers, drawn, asked), state)  #301 (line in Coconut source)
     return readIORef(asked).__fmap__(lambda final: (after, final))  #303 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_handle)  #290 (line in Coconut source)
 
 
 @_coconut_tco  #306 (line in Coconut source)
@@ -648,6 +636,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_carried_on)  #306 (line in Coc
 _coconut_typevar_S_8 = _coconut.typing.TypeVar("_coconut_typevar_S_8", infer_variance=True)  #323 (line in Coconut source)
 
 @do  #322 (line in Coconut source)
+@_coconut_lazy_annotated  #323 (line in Coconut source)
 async def _draw(  #323 (line in Coconut source)
     context: VtyContext,  #324 (line in Coconut source)
     app: App[_coconut_typevar_S_8, T.Any, T.Any],  #325 (line in Coconut source)
@@ -763,9 +752,6 @@ async def _draw(  #323 (line in Coconut source)
     return pure(  #348 (line in Coconut source)
         (after._replace(rsScrollRequests=(), requestedVisibleNames=frozenset()), layers))  #349 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_draw)  #322 (line in Coconut source)
 
 
 @_coconut_tco  #353 (line in Coconut source)
@@ -899,6 +885,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_on_name)  #373 (line in Coconu
 
 
 @do  #397 (line in Coconut source)
+@_coconut_lazy_annotated  #398 (line in Coconut source)
 async def _new_context(  #398 (line in Coconut source)
     builder: IO[Vty],  #399 (line in Coconut source)
     vty: Vty,  #400 (line in Coconut source)
@@ -910,22 +897,18 @@ async def _new_context(  #398 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new_context)  #397 (line in Coconut source)
-
-
 @do  #408 (line in Coconut source)
+@_coconut_lazy_annotated  #409 (line in Coconut source)
 async def _shut_down(context: VtyContext) -> IO[Unit]:  #409 (line in Coconut source)
     await killThread(context.vtyContextThread)  #410 (line in Coconut source)
     return context.vtyContextHandle.shutdown  #411 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shut_down)  #408 (line in Coconut source)
-
-
 _coconut_typevar_S_9 = _coconut.typing.TypeVar("_coconut_typevar_S_9", infer_variance=True)  #415 (line in Coconut source)
 
 @do  #414 (line in Coconut source)
+@_coconut_lazy_annotated  #415 (line in Coconut source)
 async def suspendAndResume(action: IO[_coconut_typevar_S_9]) -> EventM[T.Any, _coconut_typevar_S_9, Unit]:  #415 (line in Coconut source)
     """
     suspendAndResume :: Ord n => IO s -> EventM n s ()
@@ -936,12 +919,10 @@ async def suspendAndResume(action: IO[_coconut_typevar_S_9]) -> EventM[T.Any, _c
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(suspendAndResume)  #414 (line in Coconut source)
-
-
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #425 (line in Coconut source)
 
 @do  #424 (line in Coconut source)
+@_coconut_lazy_annotated  #425 (line in Coconut source)
 async def suspendAndResume_(action: IO[_coconut_typevar_A_0]) -> EventM[T.Any, T.Any, _coconut_typevar_A_0]:  #425 (line in Coconut source)
     """suspendAndResume' :: Ord n => IO a -> EventM n s a"""  #426 (line in Coconut source)
     context = await getVtyContext  #427 (line in Coconut source)
@@ -957,14 +938,12 @@ async def suspendAndResume_(action: IO[_coconut_typevar_A_0]) -> EventM[T.Any, T
 
 #: getVtyHandle :: EventM n s Vty
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(suspendAndResume_)  #424 (line in Coconut source)
-
-
 getVtyHandle: EventM[T.Any, T.Any, Vty] = getVtyContext.__fmap__(((lambda _coconut_obj: _coconut_obj.vtyContextHandle) if TYPE_CHECKING else _coconut.operator.attrgetter("vtyContextHandle")))  #440 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #440 (line in Coconut source)
 
 
 @do  #443 (line in Coconut source)
+@_coconut_lazy_annotated  #444 (line in Coconut source)
 async def setVtyMode(mode: Mode, on: bool) -> EventM[T.Any, T.Any, Unit]:  #444 (line in Coconut source)
     """setVtyMode :: Mode -> Bool -> EventM n s ()"""  #445 (line in Coconut source)
     vty = await getVtyHandle  #446 (line in Coconut source)
@@ -972,9 +951,6 @@ async def setVtyMode(mode: Mode, on: bool) -> EventM[T.Any, T.Any, Unit]:  #444 
 
 
 #: enableMouseEvents :: EventM n s ()
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setVtyMode)  #443 (line in Coconut source)
-
 
 enableMouseEvents: EventM[T.Any, T.Any, Unit] = setVtyMode(Mouse(), True)  #451 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #451 (line in Coconut source)

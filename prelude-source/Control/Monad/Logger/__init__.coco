@@ -186,7 +186,8 @@ case def _log_at:
     type(line: LogLine, example: T.Any) -> T.Any
     case(
         line,
-        example if example `defines` "__monadLoggerLog__"
+        example,
+        if example `defines` "__monadLoggerLog__"
     ) = method(example, "__monadLoggerLog__")(*line)
     case(line, example if example `defines` "__lift__") = method(example, "__lift__")(
         monadLoggerLog(*line)
@@ -209,7 +210,8 @@ def monadLoggerLog(
 case def _ask_logger_at:
     type(example: T.Any) -> T.Any
     case(
-        example if example `defines` "__askLoggerIO__"
+        example,
+        if example `defines` "__askLoggerIO__"
     ) = method(example, "__askLoggerIO__")()
     case(example if example `defines` "__lift__") = method(example, "__lift__")(
         askLoggerIO

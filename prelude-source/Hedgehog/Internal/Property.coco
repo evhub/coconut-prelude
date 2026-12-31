@@ -781,7 +781,7 @@ case def \property:
     type(m: () -> PropertyT[T.Any, T.Any]) -> Property
     type(m: () -> T.Coroutine[T.Any, T.Any, PropertyT[T.Any, T.Any]]) -> Property
     case(
-        block
+        block,
         if _inspect.iscoroutinefunction(block) or _inspect.isgeneratorfunction(block)
     ) = _of_action(do(block))
     case(m if callable(m)) = _of_action(m)

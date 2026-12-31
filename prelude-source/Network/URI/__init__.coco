@@ -460,7 +460,7 @@ case def _path_from:
     # (paths with nothing in common, after the / if they're absolute, are kept)
     case(
         p,
-        base
+        base,
         if _segments(p)[: 1 + p.startswith("/")]
         != _segments(base)[: 1 + p.startswith("/")]
     ) = p

@@ -203,7 +203,8 @@ case def _run_with:
     case(
         opts,
         params,
-        _ if not params.results and not opts.shakeRunCommands
+        _,
+        if not params.results and not opts.shakeRunCommands
     ) = \pure(None)
     case(
         _,

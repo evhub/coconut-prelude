@@ -38,7 +38,8 @@ case def _default:
     case(
         origin,
         args,
-        _ if origin `defines` "__def__"
+        _,
+        if origin `defines` "__def__"
     ) = method(origin, "__def__")(*args)
     # (as Haskell's monoids do)
     case(origin, _, _ if origin `defines` "__mempty__") = method(origin, "__mempty__")()

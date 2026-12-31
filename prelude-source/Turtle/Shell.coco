@@ -72,7 +72,9 @@ data Shell[A](feed: (A -> bool) -> bool) from Monadic[A]:
 
     @staticmethod
     def __using__(m: Managed[T.Any]) -> Shell[T.Any] = Shell(
-        step => unIO(with_(m, x => IO(() => step(x))))
+        step => unIO(
+            with_(m, x => IO(() => step(x)))
+        )
     )
 
 

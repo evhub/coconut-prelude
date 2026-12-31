@@ -68,7 +68,12 @@ def mapAccumM(func: (T.Any, T.Any) -> T.Any, init: T.Any, xs: T.Any) -> T.Any =
     """
     from prelude.Control.Monad.Trans.State import StateT, runStateT
     (
-        traverse(x => StateT(s => func(s, x) |> fmap$(def ((s2, y)) => (y, s2))), xs)
+        traverse(
+            x => StateT(
+                s => func(s, x) |> fmap$(def ((s2, y)) => (y, s2))
+            ),
+            xs,
+        )
         |> runStateT$(?, init)
         |> fmap$(def ((ys, s)) => (s, ys))
     )

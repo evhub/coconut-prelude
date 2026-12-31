@@ -75,7 +75,8 @@ case def index:
     type(xs: T.Any, position: T.Any) -> T.Any
     case(
         xs,
-        position if xs `defines` "__indexRep__"
+        position,
+        if xs `defines` "__indexRep__"
     ) = method(xs, "__indexRep__")(position)
     case(xs `isinstance` Newtype, _) = xs.unwrap()
     case(z `isinstance` complex, position) = z.imag if position else z.real

@@ -1058,7 +1058,8 @@ case def _recover:
         Just(handler),
         verbose,
         run,
-        exc if exc `isinstance` _handled_type(handler.handler)
+        exc,
+        if exc `isinstance` _handled_type(handler.handler)
     ) =
         _is_answered(nothing, verbose, run, handler.handler(exc))  # type: ignore
     case(_, _, run, exc `isinstance` StatusError):

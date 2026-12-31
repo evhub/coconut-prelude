@@ -116,7 +116,8 @@ case def dynamicDimension:
     case(class Dim() as x) = SomeDimension(x)
     case(x `isinstance` type if x `issubclass` Dimension) = SomeDimension(x.dim)
     case(
-        x if x `hasattr` "__dynamicDimension__" and not x `isinstance` type
+        x,
+        if x `hasattr` "__dynamicDimension__" and not x `isinstance` type
     ) = x.__dynamicDimension__()
     case(x) = _of_type(unalias(x))
 

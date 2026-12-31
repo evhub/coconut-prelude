@@ -223,7 +223,8 @@ case def _save_result:
         _,
         env,
         local,
-        _ if not all(_os.path.isfile(path) for _, path in local.produces)
+        _,
+        if not all(_os.path.isfile(path) for _, path in local.produces)
     ) =
         env.shared.diagnostic(() => f"Files that weren't made for {_shown(env)}")
     case(version, result, env, local, Just(depends)) = IO(() => _save(

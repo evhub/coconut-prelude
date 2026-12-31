@@ -64,7 +64,7 @@ def mkAutoUpdateWithModify[A](
         case def current:
             type(state: Maybe[(A; float)]) -> IO[T.Any]
             case(
-                Just((value, since)) as state
+                Just((value, since)) as state,
                 if (_time.monotonic() - since) * 1000000 < settings.updateFreq
             ) =
                 IO.__pure__((state, value))

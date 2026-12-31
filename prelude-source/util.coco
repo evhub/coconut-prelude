@@ -238,7 +238,8 @@ case def _substitute:
     case(tp `isinstance` T.TypeVar, known) = known.get(tp.__name__, T.Any)
     case(
         tp,
-        known if T.get_origin(tp) is not None and getattr(tp, "__parameters__", ())
+        known,
+        if T.get_origin(tp) is not None and getattr(tp, "__parameters__", ())
     ) =
         tp[tuple(known.get(param.__name__, T.Any) for param in tp.__parameters__)]
     case(tp, _) = tp

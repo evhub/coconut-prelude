@@ -35,7 +35,8 @@ case def toQueryValue:
     """
     type(value: T.Any) -> Maybe[bytes]
     case(
-        value if value `defines` "__toQueryValue__"
+        value,
+        if value `defines` "__toQueryValue__"
     ) = method(value, "__toQueryValue__")()
     case(Just(value)) = toQueryValue(value)
     case(Nothing() as value) = value

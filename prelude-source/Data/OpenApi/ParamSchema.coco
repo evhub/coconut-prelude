@@ -106,7 +106,8 @@ case def _param:
         origin,
         args,
         _,
-        _ if origin `defines` "__toParamSchema__"
+        _,
+        if origin `defines` "__toParamSchema__"
     ) = method(origin, "__toParamSchema__")(*args)
     case(==str, _, _, _) = Schema(OpenApiString())
     case(origin, _, _, _ if origin in (bool, All, Any)) = Schema(OpenApiBoolean())
@@ -124,7 +125,8 @@ case def _param:
         origin,
         _,
         _,
-        _ if origin in (NominalDiffTime, DiffTime)
+        _,
+        if origin in (NominalDiffTime, DiffTime)
     ) = Schema(OpenApiNumber(), multipleOf=1e-12)
     case(origin `is_subtype` Fixed, _, _, _) = Schema(
         OpenApiNumber(), multipleOf=1 / resolution(origin)
@@ -158,7 +160,7 @@ case def _param:
         origin,
         _,
         _,
-        opts
+        opts,
         if constructors_of(origin)
         and not any(con._fields for con in constructors_of(origin))
     ) =

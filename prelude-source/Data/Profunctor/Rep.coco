@@ -34,14 +34,15 @@ case def tabulate:
     type(like: T.Any, func: T.Any -> T.Any) -> T.Any
     case(
         like,
-        func if like `defines` "__tabulateP__"
+        func,
+        if like `defines` "__tabulateP__"
     ) = method(like, "__tabulateP__")(func)
     case(like, func if _is_like(like, Star)) = Star(func)
     case(like, func if _is_like(like, Kleisli)) = Kleisli(func)
     case(like, func if _is_like(like, Forget)) = Forget(func ..> .getConst)
     case(
         like,
-        func
+        func,
         if callable(like)
         and not like `isinstance` type
         and not like `defines` "__dimap__"
@@ -59,14 +60,15 @@ case def cotabulate:
     type(like: T.Any, func: T.Any -> T.Any) -> T.Any
     case(
         like,
-        func if like `defines` "__cotabulate__"
+        func,
+        if like `defines` "__cotabulate__"
     ) = method(like, "__cotabulate__")(func)
     case(like, func if _is_like(like, Costar)) = Costar(func)
     case(like, func if _is_like(like, Cokleisli)) = Cokleisli(func)
     case(like, func if _is_like(like, Tagged)) = Tagged(func(Proxy()))
     case(
         like,
-        func
+        func,
         if callable(like)
         and not like `isinstance` type
         and not like `defines` "__dimap__"

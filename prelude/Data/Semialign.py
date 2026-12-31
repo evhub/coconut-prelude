@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdf345a97
+# __coconut_hash__ = 0x7be0588
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/Data/Semialign.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -72,7 +72,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -289,24 +289,24 @@ if TYPE_CHECKING:  #78 (line in Coconut source)
                 for k in set(_coconut_case_xs_6) | set(_coconut_case_ys_7)))  #113 (line in Coconut source)
         _coconut_case_item_16 = xs  #115 (line in Coconut source)
         _coconut_case_item_17 = ys  #115 (line in Coconut source)
-        if _coconut.bool():  #118 (line in Coconut source)
+        if _coconut.bool():  #119 (line in Coconut source)
             _coconut_case_xs_7 = _coconut_case_ys_8 = _coconut_sentinel  #115 (line in Coconut source)
-            if (isinstance)(_coconut_case_xs_7, _Sequence):  #118 (line in Coconut source)
-                return rebuild(  #119 (line in Coconut source)
-                    _coconut_case_xs_7, _align_items(func, _coconut_case_xs_7, _coconut_case_ys_8))  #120 (line in Coconut source)
-        _coconut_case_item_18 = xs  #122 (line in Coconut source)
-        _coconut_case_item_19 = ys  #122 (line in Coconut source)
-        if _coconut.bool():  #122 (line in Coconut source)
-            _coconut_case_xs_8 = _coconut_case_ys_9 = _coconut_sentinel  #122 (line in Coconut source)
-            return _align_items(func, _coconut_case_xs_8, _coconut_case_ys_9)  #122 (line in Coconut source)
-        _coconut_case_item_20 = xs  #123 (line in Coconut source)
-        _coconut_case_item_21 = ys  #123 (line in Coconut source)
-        if _coconut.bool():  #127 (line in Coconut source)
-            _coconut_case_xs_9 = _coconut_case_ys_10 = _coconut_sentinel  #123 (line in Coconut source)
-            return lambda arg: func(These(_coconut_case_xs_9(arg), _coconut_case_ys_10(arg)))  #127 (line in Coconut source)
-        _coconut_case_xs_10 = _coconut_case_ys_11 = _coconut_sentinel  #128 (line in Coconut source)
-        raise TypeError(  #129 (line in Coconut source)
-            f"can't align a {type(_coconut_case_xs_10).__name__} with a {type(_coconut_case_ys_11).__name__} (no Semialign instance)")  #130 (line in Coconut source)
+            if (isinstance)(_coconut_case_xs_7, _Sequence):  #119 (line in Coconut source)
+                return rebuild(  #120 (line in Coconut source)
+                    _coconut_case_xs_7, _align_items(func, _coconut_case_xs_7, _coconut_case_ys_8))  #121 (line in Coconut source)
+        _coconut_case_item_18 = xs  #123 (line in Coconut source)
+        _coconut_case_item_19 = ys  #123 (line in Coconut source)
+        if _coconut.bool():  #123 (line in Coconut source)
+            _coconut_case_xs_8 = _coconut_case_ys_9 = _coconut_sentinel  #123 (line in Coconut source)
+            return _align_items(func, _coconut_case_xs_8, _coconut_case_ys_9)  #123 (line in Coconut source)
+        _coconut_case_item_20 = xs  #124 (line in Coconut source)
+        _coconut_case_item_21 = ys  #124 (line in Coconut source)
+        if _coconut.bool():  #128 (line in Coconut source)
+            _coconut_case_xs_9 = _coconut_case_ys_10 = _coconut_sentinel  #124 (line in Coconut source)
+            return lambda arg: func(These(_coconut_case_xs_9(arg), _coconut_case_ys_10(arg)))  #128 (line in Coconut source)
+        _coconut_case_xs_10 = _coconut_case_ys_11 = _coconut_sentinel  #129 (line in Coconut source)
+        raise TypeError(  #130 (line in Coconut source)
+            f"can't align a {type(_coconut_case_xs_10).__name__} with a {type(_coconut_case_ys_11).__name__} (no Semialign instance)")  #131 (line in Coconut source)
 
 
 else:  #78 (line in Coconut source)
@@ -630,44 +630,24 @@ else:  #78 (line in Coconut source)
                     func = _coconut_match_set_name_func  #115 (line in Coconut source)
                     xs = _coconut_match_set_name_xs  #115 (line in Coconut source)
                     ys = _coconut_match_set_name_ys  #115 (line in Coconut source)
-                    if (isinstance)(xs, _Sequence):  #118 (line in Coconut source)
+                    if (isinstance)(xs, _Sequence):  #119 (line in Coconut source)
 
-                        return _coconut_tail_call_of(rebuild)(  #119 (line in Coconut source)
-                            xs, _align_items(func, xs, ys))  #120 (line in Coconut source)
-                    else:  #118 (line in Coconut source)
+                        return _coconut_tail_call_of(rebuild)(  #120 (line in Coconut source)
+                            xs, _align_items(func, xs, ys))  #121 (line in Coconut source)
+                    else:  #119 (line in Coconut source)
                         _coconut_match_check_0 = False  #115 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #122 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #122 (line in Coconut source)
-                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("ys" in _coconut_match_kwargs)):  #122 (line in Coconut source)
-                    _coconut_match_temp_45 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #122 (line in Coconut source)
-                    _coconut_match_temp_46 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #122 (line in Coconut source)
-                    _coconut_match_temp_47 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("ys")  #122 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_45  #122 (line in Coconut source)
-                    if (_is_list_like)(_coconut_match_temp_46):  #122 (line in Coconut source)
-                        _coconut_match_set_name_xs = _coconut_match_temp_46  #122 (line in Coconut source)
-                        if (_is_list_like)(_coconut_match_temp_47):  #122 (line in Coconut source)
-                            _coconut_match_set_name_ys = _coconut_match_temp_47  #122 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #122 (line in Coconut source)
-                                _coconut_match_check_0 = True  #122 (line in Coconut source)
-                if _coconut_match_check_0:  #122 (line in Coconut source)
-                    func = _coconut_match_set_name_func  #122 (line in Coconut source)
-                    xs = _coconut_match_set_name_xs  #122 (line in Coconut source)
-                    ys = _coconut_match_set_name_ys  #122 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_align_items)(func, xs, ys)  #122 (line in Coconut source)
 
             if not _coconut_match_check_0:  #123 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #123 (line in Coconut source)
                 if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("ys" in _coconut_match_kwargs)):  #123 (line in Coconut source)
-                    _coconut_match_temp_48 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #123 (line in Coconut source)
-                    _coconut_match_temp_49 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #123 (line in Coconut source)
-                    _coconut_match_temp_50 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("ys")  #123 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_48  #123 (line in Coconut source)
-                    if (_is_function)(_coconut_match_temp_49):  #123 (line in Coconut source)
-                        _coconut_match_set_name_xs = _coconut_match_temp_49  #123 (line in Coconut source)
-                        if (_is_function)(_coconut_match_temp_50):  #123 (line in Coconut source)
-                            _coconut_match_set_name_ys = _coconut_match_temp_50  #123 (line in Coconut source)
+                    _coconut_match_temp_45 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #123 (line in Coconut source)
+                    _coconut_match_temp_46 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #123 (line in Coconut source)
+                    _coconut_match_temp_47 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("ys")  #123 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_45  #123 (line in Coconut source)
+                    if (_is_list_like)(_coconut_match_temp_46):  #123 (line in Coconut source)
+                        _coconut_match_set_name_xs = _coconut_match_temp_46  #123 (line in Coconut source)
+                        if (_is_list_like)(_coconut_match_temp_47):  #123 (line in Coconut source)
+                            _coconut_match_set_name_ys = _coconut_match_temp_47  #123 (line in Coconut source)
                             if not _coconut_match_kwargs:  #123 (line in Coconut source)
                                 _coconut_match_check_0 = True  #123 (line in Coconut source)
                 if _coconut_match_check_0:  #123 (line in Coconut source)
@@ -675,23 +655,43 @@ else:  #78 (line in Coconut source)
                     xs = _coconut_match_set_name_xs  #123 (line in Coconut source)
                     ys = _coconut_match_set_name_ys  #123 (line in Coconut source)
 
-                    return lambda arg: func(These(xs(arg), ys(arg)))  #127 (line in Coconut source)
+                    return _coconut_tail_call_of(_align_items)(func, xs, ys)  #123 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #128 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #128 (line in Coconut source)
-                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("ys" in _coconut_match_kwargs)):  #128 (line in Coconut source)
-                    _coconut_match_temp_51 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #128 (line in Coconut source)
-                    _coconut_match_temp_52 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("ys")  #128 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_51  #128 (line in Coconut source)
-                    _coconut_match_set_name_ys = _coconut_match_temp_52  #128 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #128 (line in Coconut source)
-                        _coconut_match_check_0 = True  #128 (line in Coconut source)
-                if _coconut_match_check_0:  #128 (line in Coconut source)
-                    xs = _coconut_match_set_name_xs  #128 (line in Coconut source)
-                    ys = _coconut_match_set_name_ys  #128 (line in Coconut source)
+            if not _coconut_match_check_0:  #124 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #124 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("ys" in _coconut_match_kwargs)):  #124 (line in Coconut source)
+                    _coconut_match_temp_48 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #124 (line in Coconut source)
+                    _coconut_match_temp_49 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #124 (line in Coconut source)
+                    _coconut_match_temp_50 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("ys")  #124 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_48  #124 (line in Coconut source)
+                    if (_is_function)(_coconut_match_temp_49):  #124 (line in Coconut source)
+                        _coconut_match_set_name_xs = _coconut_match_temp_49  #124 (line in Coconut source)
+                        if (_is_function)(_coconut_match_temp_50):  #124 (line in Coconut source)
+                            _coconut_match_set_name_ys = _coconut_match_temp_50  #124 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #124 (line in Coconut source)
+                                _coconut_match_check_0 = True  #124 (line in Coconut source)
+                if _coconut_match_check_0:  #124 (line in Coconut source)
+                    func = _coconut_match_set_name_func  #124 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #124 (line in Coconut source)
+                    ys = _coconut_match_set_name_ys  #124 (line in Coconut source)
 
-                    raise TypeError(  #129 (line in Coconut source)
-                        f"can't align a {type(xs).__name__} with a {type(ys).__name__} (no Semialign instance)")  #130 (line in Coconut source)
+                    return lambda arg: func(These(xs(arg), ys(arg)))  #128 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #129 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #129 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("ys" in _coconut_match_kwargs)):  #129 (line in Coconut source)
+                    _coconut_match_temp_51 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #129 (line in Coconut source)
+                    _coconut_match_temp_52 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("ys")  #129 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_51  #129 (line in Coconut source)
+                    _coconut_match_set_name_ys = _coconut_match_temp_52  #129 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #129 (line in Coconut source)
+                        _coconut_match_check_0 = True  #129 (line in Coconut source)
+                if _coconut_match_check_0:  #129 (line in Coconut source)
+                    xs = _coconut_match_set_name_xs  #129 (line in Coconut source)
+                    ys = _coconut_match_set_name_ys  #129 (line in Coconut source)
+
+                    raise TypeError(  #130 (line in Coconut source)
+                        f"can't align a {type(xs).__name__} with a {type(ys).__name__} (no Semialign instance)")  #131 (line in Coconut source)
 
 
 
@@ -703,257 +703,257 @@ else:  #78 (line in Coconut source)
 
 
 
-@_coconut_tco  #134 (line in Coconut source)
-def align(xs: T.Any, ys: T.Any) -> T.Any:  #134 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def align(xs: T.Any, ys: T.Any) -> T.Any:  #135 (line in Coconut source)
     """
     align :: Semialign f => f a -> f b -> f (These a b)
     -- a These for every position in either: These(x, y) where both have a
     --  value, This(x) where only xs does, and That(y) where only ys does
-    """  #139 (line in Coconut source)
-    return _coconut_tail_call_of(alignWith)(ident, xs, ys)  #140 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(alignWith)(ident, xs, ys)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(align)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(align)  #135 (line in Coconut source)
 
 
-@_coconut_tco  #143 (line in Coconut source)
-def salign(xs: T.Any, ys: T.Any) -> T.Any:  #143 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def salign(xs: T.Any, ys: T.Any) -> T.Any:  #144 (line in Coconut source)
     """
     salign :: (Semialign f, Semigroup a) => f a -> f a -> f a
     -- align, mappending the values where both have one
-    """  #147 (line in Coconut source)
-    return _coconut_tail_call_of(alignWith)(_coconut_partial(mergeThese, mappend), xs, ys)  #148 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    return _coconut_tail_call_of(alignWith)(_coconut_partial(mergeThese, mappend), xs, ys)  #149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(salign)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(salign)  #144 (line in Coconut source)
 
 
-@_coconut_tco  #151 (line in Coconut source)
-def padZipWith(  #151 (line in Coconut source)
-    func: _coconut.typing.Callable[[Maybe[T.Any], Maybe[T.Any]], T.Any],  #152 (line in Coconut source)
-    xs: T.Any,  #153 (line in Coconut source)
-    ys: T.Any  #154 (line in Coconut source)
-    ) -> T.Any:  #155 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
+def padZipWith(  #152 (line in Coconut source)
+    func: _coconut.typing.Callable[[Maybe[T.Any], Maybe[T.Any]], T.Any],  #153 (line in Coconut source)
+    xs: T.Any,  #154 (line in Coconut source)
+    ys: T.Any  #155 (line in Coconut source)
+    ) -> T.Any:  #156 (line in Coconut source)
     """
     padZipWith :: Semialign f => (Maybe a -> Maybe b -> c) -> f a -> f b -> f c
     -- zipWith, with Nothing for a missing value (func takes two arguments)
-    """  #159 (line in Coconut source)
-    return _coconut_tail_call_of(alignWith)(lambda t: func(justHere(t), justThere(t)), xs, ys)  #160 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    return _coconut_tail_call_of(alignWith)(lambda t: func(justHere(t), justThere(t)), xs, ys)  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(padZipWith)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(padZipWith)  #152 (line in Coconut source)
 
 
-@_coconut_tco  #163 (line in Coconut source)
-def padZip(xs: T.Any, ys: T.Any) -> T.Any:  #163 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def padZip(xs: T.Any, ys: T.Any) -> T.Any:  #164 (line in Coconut source)
     """
     padZip :: Semialign f => f a -> f b -> f (Maybe a, Maybe b)
-    """  #166 (line in Coconut source)
-    return _coconut_tail_call_of(padZipWith)(lambda x, y: (x, y), xs, ys)  #167 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of(padZipWith)(lambda x, y: (x, y), xs, ys)  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(padZip)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(padZip)  #164 (line in Coconut source)
 
 
-def lpadZipWith(  #170 (line in Coconut source)
-    func: _coconut.typing.Callable[[Maybe[T.Any], T.Any], T.Any],  #171 (line in Coconut source)
-    xs: _coconut.typing.Iterable[T.Any],  #172 (line in Coconut source)
-    ys: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #173 (line in Coconut source)
+def lpadZipWith(  #171 (line in Coconut source)
+    func: _coconut.typing.Callable[[Maybe[T.Any], T.Any], T.Any],  #172 (line in Coconut source)
+    xs: _coconut.typing.Iterable[T.Any],  #173 (line in Coconut source)
+    ys: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #174 (line in Coconut source)
     """
     lpadZipWith :: (Maybe a -> b -> c) -> [a] -> [b] -> [c]
     -- one result per element of ys, with Nothing once xs runs out (lazy)
-    """  #178 (line in Coconut source)
-    return (  #179 (line in Coconut source)
-        (map)(lambda t: func(justHere(t), t.y),  #182 (line in Coconut source)
-        (filter)(lambda t: not (isinstance)(t, This),  #181 (line in Coconut source)
-        _align_items(ident, xs, ys))))  #180 (line in Coconut source)
+    """  #179 (line in Coconut source)
+    return (  #180 (line in Coconut source)
+        (map)(lambda t: func(justHere(t), t.y),  #183 (line in Coconut source)
+        (filter)(lambda t: not (isinstance)(t, This),  #182 (line in Coconut source)
+        _align_items(ident, xs, ys))))  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpadZipWith)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpadZipWith)  #171 (line in Coconut source)
 
 
-@_coconut_tco  #186 (line in Coconut source)
-def lpadZip(xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[Maybe[T.Any], T.Any])]:  #186 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def lpadZip(xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[Maybe[T.Any], T.Any])]:  #187 (line in Coconut source)
     """
     lpadZip :: [a] -> [b] -> [(Maybe a, b)]
-    """  #189 (line in Coconut source)
-    return _coconut_tail_call_of(lpadZipWith)(lambda x, y: (x, y), xs, ys)  #190 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    return _coconut_tail_call_of(lpadZipWith)(lambda x, y: (x, y), xs, ys)  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpadZip)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpadZip)  #187 (line in Coconut source)
 
 
-@_coconut_tco  #193 (line in Coconut source)
-def rpadZipWith(  #193 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, Maybe[T.Any]], T.Any],  #194 (line in Coconut source)
-    xs: _coconut.typing.Iterable[T.Any],  #195 (line in Coconut source)
-    ys: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #196 (line in Coconut source)
+@_coconut_tco  #194 (line in Coconut source)
+def rpadZipWith(  #194 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, Maybe[T.Any]], T.Any],  #195 (line in Coconut source)
+    xs: _coconut.typing.Iterable[T.Any],  #196 (line in Coconut source)
+    ys: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #197 (line in Coconut source)
     """
     rpadZipWith :: (a -> Maybe b -> c) -> [a] -> [b] -> [c]
     -- one result per element of xs, with Nothing once ys runs out (lazy)
-    """  #201 (line in Coconut source)
-    return _coconut_tail_call_of(lpadZipWith)(lambda y, x: func(x, y), ys, xs)  #202 (line in Coconut source)
+    """  #202 (line in Coconut source)
+    return _coconut_tail_call_of(lpadZipWith)(lambda y, x: func(x, y), ys, xs)  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rpadZipWith)  #193 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rpadZipWith)  #194 (line in Coconut source)
 
 
-@_coconut_tco  #205 (line in Coconut source)
-def rpadZip(xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, Maybe[T.Any]])]:  #205 (line in Coconut source)
+@_coconut_tco  #206 (line in Coconut source)
+def rpadZip(xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, Maybe[T.Any]])]:  #206 (line in Coconut source)
     """
     rpadZip :: [a] -> [b] -> [(a, Maybe b)]
-    """  #208 (line in Coconut source)
-    return _coconut_tail_call_of(rpadZipWith)(lambda x, y: (x, y), xs, ys)  #209 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    return _coconut_tail_call_of(rpadZipWith)(lambda x, y: (x, y), xs, ys)  #210 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rpadZip)  #205 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rpadZip)  #206 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #212 (line in Coconut source)
-    @_coconut_tco  #212 (line in Coconut source)
-    def unalign(ts: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #212 (line in Coconut source)
+if TYPE_CHECKING:  #213 (line in Coconut source)
+    @_coconut_tco  #213 (line in Coconut source)
+    def unalign(ts: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #213 (line in Coconut source)
         """
     unalign :: Unalign f => f (These a b) -> (f a, f b)
     -- the here values and the there values, each where it was
-    """  #212 (line in Coconut source)
+    """  #213 (line in Coconut source)
 
-        _coconut_case_fields_6 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #219 (line in Coconut source)
-        _coconut_case_fields_7 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #220 (line in Coconut source)
-        _coconut_case_ts_0 = ts  #218 (line in Coconut source)
-        if (defines)(_coconut_case_ts_0, "__unalign__"):  #218 (line in Coconut source)
-            return method(_coconut_case_ts_0, "__unalign__")()  #218 (line in Coconut source)
-        _coconut_case_instance_12 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #219 (line in Coconut source)
-        if _coconut.is_instance(ts, _coconut_case_instance_12):  #219 (line in Coconut source)
-            return (Nothing(), Nothing())  #219 (line in Coconut source)
-        if _coconut.isinstance(ts, Just):  #220 (line in Coconut source)
-            _coconut_case_t_0 = _coconut_sentinel  #220 (line in Coconut source)
-            return (justHere(_coconut_case_t_0), justThere(_coconut_case_t_0))  #220 (line in Coconut source)
-        _coconut_case_instance_13 = _coconut.instance_of(_Mapping, _coconut.typing.cast(_Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #221 (line in Coconut source)
-        if _coconut.is_instance(ts, _coconut_case_instance_13):  #222 (line in Coconut source)
-            _coconut_case_ts_1 = _coconut_sentinel  #221 (line in Coconut source)
-            return (_coconut_frozendict({k: t.x for k, t in _coconut_case_ts_1.items() if not (isinstance)(t, That)}),  #222 (line in Coconut source)
-                _coconut_frozendict({k: t.y for k, t in _coconut_case_ts_1.items() if not (isinstance)(t, This)}))  #223 (line in Coconut source)
-        _coconut_case_ts_2 = _coconut_sentinel  #225 (line in Coconut source)
-        raise TypeError(f"can't unalign a {type(_coconut_case_ts_2).__name__} (no Unalign instance)")  #226 (line in Coconut source)
+        _coconut_case_fields_6 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #220 (line in Coconut source)
+        _coconut_case_fields_7 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #221 (line in Coconut source)
+        _coconut_case_ts_0 = ts  #219 (line in Coconut source)
+        if (defines)(_coconut_case_ts_0, "__unalign__"):  #219 (line in Coconut source)
+            return method(_coconut_case_ts_0, "__unalign__")()  #219 (line in Coconut source)
+        _coconut_case_instance_12 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #220 (line in Coconut source)
+        if _coconut.is_instance(ts, _coconut_case_instance_12):  #220 (line in Coconut source)
+            return (Nothing(), Nothing())  #220 (line in Coconut source)
+        if _coconut.isinstance(ts, Just):  #221 (line in Coconut source)
+            _coconut_case_t_0 = _coconut_sentinel  #221 (line in Coconut source)
+            return (justHere(_coconut_case_t_0), justThere(_coconut_case_t_0))  #221 (line in Coconut source)
+        _coconut_case_instance_13 = _coconut.instance_of(_Mapping, _coconut.typing.cast(_Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #222 (line in Coconut source)
+        if _coconut.is_instance(ts, _coconut_case_instance_13):  #223 (line in Coconut source)
+            _coconut_case_ts_1 = _coconut_sentinel  #222 (line in Coconut source)
+            return (_coconut_frozendict({k: t.x for k, t in _coconut_case_ts_1.items() if not (isinstance)(t, That)}),  #223 (line in Coconut source)
+                _coconut_frozendict({k: t.y for k, t in _coconut_case_ts_1.items() if not (isinstance)(t, This)}))  #224 (line in Coconut source)
+        _coconut_case_ts_2 = _coconut_sentinel  #226 (line in Coconut source)
+        raise TypeError(f"can't unalign a {type(_coconut_case_ts_2).__name__} (no Unalign instance)")  #227 (line in Coconut source)
 
 
-else:  #212 (line in Coconut source)
-    @_coconut_tco  #212 (line in Coconut source)
-    @_coconut_match_params('0 ts', {"ts": 'T.Any', "return": '(_coconut.typing.Tuple[T.Any, T.Any])'})  #212 (line in Coconut source)
-    def unalign(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #212 (line in Coconut source)
+else:  #213 (line in Coconut source)
+    @_coconut_tco  #213 (line in Coconut source)
+    @_coconut_match_params('0 ts', {"ts": 'T.Any', "return": '(_coconut.typing.Tuple[T.Any, T.Any])'})  #213 (line in Coconut source)
+    def unalign(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #213 (line in Coconut source)
         """
     unalign :: Unalign f => f (These a b) -> (f a, f b)
     -- the here values and the there values, each where it was
-    """  #212 (line in Coconut source)
+    """  #213 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #212 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #212 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #213 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #213 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #212 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #212 (line in Coconut source)
-        if not _coconut_match_check_1:  #218 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #218 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("ts" in _coconut_match_kwargs)):  #218 (line in Coconut source)
-                _coconut_match_temp_53 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("ts")  #218 (line in Coconut source)
-                _coconut_match_set_name_ts = _coconut_match_temp_53  #218 (line in Coconut source)
-                if not _coconut_match_kwargs:  #218 (line in Coconut source)
-                    _coconut_match_check_1 = True  #218 (line in Coconut source)
-            if _coconut_match_check_1:  #218 (line in Coconut source)
-                ts = _coconut_match_set_name_ts  #218 (line in Coconut source)
-                if (defines)(ts, "__unalign__"):  #218 (line in Coconut source)
-
-                    return _coconut_tail_call_of(method(ts, "__unalign__"))()  #218 (line in Coconut source)
-                else:  #218 (line in Coconut source)
-                    _coconut_match_check_1 = False  #218 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #213 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #213 (line in Coconut source)
         if not _coconut_match_check_1:  #219 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #219 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #219 (line in Coconut source)
-                _coconut_match_temp_54 = _coconut_match_args[0]  #219 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_54, Nothing):  #219 (line in Coconut source)
-                    _coconut_match_temp_55 = _coconut_match_fields(_coconut_match_temp_54, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #219 (line in Coconut source)
-                    if _coconut_match_temp_55 is not None:  #219 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #219 (line in Coconut source)
-                            _coconut_match_check_1 = True  #219 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_55 is None:  #219 (line in Coconut source)
-                        _coconut_match_check_1 = None  #219 (line in Coconut source)
-                        _coconut_match_left_out_1 = (_coconut_match_temp_54, Nothing, 'Nothing', 0, ())  #219 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #219 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("ts" in _coconut_match_kwargs)):  #219 (line in Coconut source)
+                _coconut_match_temp_53 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("ts")  #219 (line in Coconut source)
+                _coconut_match_set_name_ts = _coconut_match_temp_53  #219 (line in Coconut source)
+                if not _coconut_match_kwargs:  #219 (line in Coconut source)
+                    _coconut_match_check_1 = True  #219 (line in Coconut source)
             if _coconut_match_check_1:  #219 (line in Coconut source)
+                ts = _coconut_match_set_name_ts  #219 (line in Coconut source)
+                if (defines)(ts, "__unalign__"):  #219 (line in Coconut source)
 
-                return (Nothing(), Nothing())  #219 (line in Coconut source)
+                    return _coconut_tail_call_of(method(ts, "__unalign__"))()  #219 (line in Coconut source)
+                else:  #219 (line in Coconut source)
+                    _coconut_match_check_1 = False  #219 (line in Coconut source)
 
         if not _coconut_match_check_1:  #220 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #220 (line in Coconut source)
             if _coconut_match_args_len == 1:  #220 (line in Coconut source)
-                _coconut_match_temp_56 = _coconut_match_args[0]  #220 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_56, Just):  #220 (line in Coconut source)
-                    _coconut_match_temp_57 = _coconut_match_fields(_coconut_match_temp_56, Just, 'Just', 1)  # type: _coconut_matched_fields  #220 (line in Coconut source)
-                    if _coconut_match_temp_57 is not None:  #220 (line in Coconut source)
-                        _coconut_match_set_name_t = _coconut_match_temp_57[0]  #220 (line in Coconut source)
+                _coconut_match_temp_54 = _coconut_match_args[0]  #220 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_54, Nothing):  #220 (line in Coconut source)
+                    _coconut_match_temp_55 = _coconut_match_fields(_coconut_match_temp_54, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #220 (line in Coconut source)
+                    if _coconut_match_temp_55 is not None:  #220 (line in Coconut source)
                         if not _coconut_match_kwargs:  #220 (line in Coconut source)
                             _coconut_match_check_1 = True  #220 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_57 is None:  #220 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_55 is None:  #220 (line in Coconut source)
                         _coconut_match_check_1 = None  #220 (line in Coconut source)
-                        _coconut_match_left_out_1 = (_coconut_match_temp_56, Just, 'Just', 1, ())  #220 (line in Coconut source)
+                        _coconut_match_left_out_1 = (_coconut_match_temp_54, Nothing, 'Nothing', 0, ())  #220 (line in Coconut source)
             if _coconut_match_check_1:  #220 (line in Coconut source)
-                t = _coconut_match_set_name_t  #220 (line in Coconut source)
 
-                return (justHere(t), justThere(t))  #220 (line in Coconut source)
+                return (Nothing(), Nothing())  #220 (line in Coconut source)
 
         if not _coconut_match_check_1:  #221 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #221 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("ts" in _coconut_match_kwargs)):  #221 (line in Coconut source)
-                _coconut_match_temp_58 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("ts")  #221 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_58, _Mapping):  #221 (line in Coconut source)
-                    _coconut_match_set_name_ts = _coconut_match_temp_58  #221 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #221 (line in Coconut source)
-                        _coconut_match_check_1 = True  #221 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #221 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #221 (line in Coconut source)
+                _coconut_match_temp_56 = _coconut_match_args[0]  #221 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_56, Just):  #221 (line in Coconut source)
+                    _coconut_match_temp_57 = _coconut_match_fields(_coconut_match_temp_56, Just, 'Just', 1)  # type: _coconut_matched_fields  #221 (line in Coconut source)
+                    if _coconut_match_temp_57 is not None:  #221 (line in Coconut source)
+                        _coconut_match_set_name_t = _coconut_match_temp_57[0]  #221 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #221 (line in Coconut source)
+                            _coconut_match_check_1 = True  #221 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_57 is None:  #221 (line in Coconut source)
+                        _coconut_match_check_1 = None  #221 (line in Coconut source)
+                        _coconut_match_left_out_1 = (_coconut_match_temp_56, Just, 'Just', 1, ())  #221 (line in Coconut source)
             if _coconut_match_check_1:  #221 (line in Coconut source)
-                ts = _coconut_match_set_name_ts  #221 (line in Coconut source)
+                t = _coconut_match_set_name_t  #221 (line in Coconut source)
 
-                return (_coconut_frozendict({k: t.x for k, t in ts.items() if not (isinstance)(t, That)}),  #222 (line in Coconut source)
-                    _coconut_frozendict({k: t.y for k, t in ts.items() if not (isinstance)(t, This)}))  #223 (line in Coconut source)
+                return (justHere(t), justThere(t))  #221 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #225 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #225 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("ts" in _coconut_match_kwargs)):  #225 (line in Coconut source)
-                _coconut_match_temp_59 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("ts")  #225 (line in Coconut source)
-                _coconut_match_set_name_ts = _coconut_match_temp_59  #225 (line in Coconut source)
-                if not _coconut_match_kwargs:  #225 (line in Coconut source)
-                    _coconut_match_check_1 = True  #225 (line in Coconut source)
-            if _coconut_match_check_1:  #225 (line in Coconut source)
-                ts = _coconut_match_set_name_ts  #225 (line in Coconut source)
+        if not _coconut_match_check_1:  #222 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #222 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("ts" in _coconut_match_kwargs)):  #222 (line in Coconut source)
+                _coconut_match_temp_58 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("ts")  #222 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_58, _Mapping):  #222 (line in Coconut source)
+                    _coconut_match_set_name_ts = _coconut_match_temp_58  #222 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #222 (line in Coconut source)
+                        _coconut_match_check_1 = True  #222 (line in Coconut source)
+            if _coconut_match_check_1:  #222 (line in Coconut source)
+                ts = _coconut_match_set_name_ts  #222 (line in Coconut source)
 
-                raise TypeError(f"can't unalign a {type(ts).__name__} (no Unalign instance)")  #226 (line in Coconut source)
+                return (_coconut_frozendict({k: t.x for k, t in ts.items() if not (isinstance)(t, That)}),  #223 (line in Coconut source)
+                    _coconut_frozendict({k: t.y for k, t in ts.items() if not (isinstance)(t, This)}))  #224 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #226 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #226 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("ts" in _coconut_match_kwargs)):  #226 (line in Coconut source)
+                _coconut_match_temp_59 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("ts")  #226 (line in Coconut source)
+                _coconut_match_set_name_ts = _coconut_match_temp_59  #226 (line in Coconut source)
+                if not _coconut_match_kwargs:  #226 (line in Coconut source)
+                    _coconut_match_check_1 = True  #226 (line in Coconut source)
+            if _coconut_match_check_1:  #226 (line in Coconut source)
+                ts = _coconut_match_set_name_ts  #226 (line in Coconut source)
+
+                raise TypeError(f"can't unalign a {type(ts).__name__} (no Unalign instance)")  #227 (line in Coconut source)
 
 
 
-        if not _coconut_match_check_1:  #212 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def unalign', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_1 is None and _coconut_match_left_out_1)  #212 (line in Coconut source)
+        if not _coconut_match_check_1:  #213 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def unalign', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_1 is None and _coconut_match_left_out_1)  #213 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #229 (line in Coconut source)
-def unalignWith(func: _coconut.typing.Callable[[T.Any], These_[T.Any, T.Any]], xs: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #229 (line in Coconut source)
+@_coconut_tco  #230 (line in Coconut source)
+def unalignWith(func: _coconut.typing.Callable[[T.Any], These_[T.Any, T.Any]], xs: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #230 (line in Coconut source)
     """
     unalignWith :: Unalign f => (c -> These a b) -> f c -> (f a, f b)
-    """  #232 (line in Coconut source)
-    return _coconut_tail_call_of(unalign)(fmap(func, xs))  #233 (line in Coconut source)
+    """  #233 (line in Coconut source)
+    return _coconut_tail_call_of(unalign)(fmap(func, xs))  #234 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unalignWith)  #229 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unalignWith)  #230 (line in Coconut source)
 
 
-__all__ = [  #236 (line in Coconut source)
-    "align",  #237 (line in Coconut source)
-    "alignWith",  #238 (line in Coconut source)
-    "salign",  #239 (line in Coconut source)
-    "padZip",  #240 (line in Coconut source)
-    "padZipWith",  #241 (line in Coconut source)
-    "lpadZip",  #242 (line in Coconut source)
-    "lpadZipWith",  #243 (line in Coconut source)
-    "rpadZip",  #244 (line in Coconut source)
-    "rpadZipWith",  #245 (line in Coconut source)
-    "unalign",  #246 (line in Coconut source)
-    "unalignWith"]  #247 (line in Coconut source)
+__all__ = [  #237 (line in Coconut source)
+    "align",  #238 (line in Coconut source)
+    "alignWith",  #239 (line in Coconut source)
+    "salign",  #240 (line in Coconut source)
+    "padZip",  #241 (line in Coconut source)
+    "padZipWith",  #242 (line in Coconut source)
+    "lpadZip",  #243 (line in Coconut source)
+    "lpadZipWith",  #244 (line in Coconut source)
+    "rpadZip",  #245 (line in Coconut source)
+    "rpadZipWith",  #246 (line in Coconut source)
+    "unalign",  #247 (line in Coconut source)
+    "unalignWith"]  #248 (line in Coconut source)

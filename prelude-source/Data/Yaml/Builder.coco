@@ -78,7 +78,7 @@ case def toYaml:
         [(toYaml(k), toYaml(v)) for k, v in x.items()]
     )
     case(
-        x `isinstance` (list, tuple)
+        x `isinstance` (list, tuple),
         if x and all(_is_plain_tuple(p) and len(p) == 2 for p in x)
     ) =
         mappingComplex([(toYaml(k), toYaml(v)) for k, v in x])

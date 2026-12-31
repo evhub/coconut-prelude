@@ -100,7 +100,8 @@ case def _take:
     case(
         pool,
         s,
-        _ if s.failure `isinstance` Just or s.workers > s.limit
+        _,
+        if s.failure `isinstance` Just or s.workers > s.limit
     ) = _leave(pool, s)
     case(pool, s, Just((job, jobs))) =
         writeTVar(pool.state, s._replace(jobs=jobs, busy=s.busy + 1)) `seqM` pure(

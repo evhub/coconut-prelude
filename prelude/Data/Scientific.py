@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x707ef530
+# __coconut_hash__ = 0x5aa5ed96
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/Data/Scientific.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -77,7 +77,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -1865,11 +1865,11 @@ if TYPE_CHECKING:  #495 (line in Coconut source)
         if _magnitude(x) > _float_info.max_10_exp:  #503 (line in Coconut source)
             return Left(_sign(x) * _math.inf)  #503 (line in Coconut source)
         _coconut_case_x_6 = _coconut_sentinel  #504 (line in Coconut source)
-        if _magnitude(_coconut_case_x_6) < _float_info.min_10_exp - _float_info.dig - 2:  #505 (line in Coconut source)
-            return Left(_sign(_coconut_case_x_6) * 0.0)  #506 (line in Coconut source)
+        if _magnitude(_coconut_case_x_6) < _float_info.min_10_exp - _float_info.dig - 2:  #506 (line in Coconut source)
+            return Left(_sign(_coconut_case_x_6) * 0.0)  #507 (line in Coconut source)
         # (a number just above the largest float is too large to divide)
-        _coconut_case_x_7 = _coconut_sentinel  #508 (line in Coconut source)
-        return Right(safe_call((_coconut.operator.truediv), *_ratio(_coconut_case_x_7)).result_or(_sign(_coconut_case_x_7) * _math.inf))  #508 (line in Coconut source)
+        _coconut_case_x_7 = _coconut_sentinel  #509 (line in Coconut source)
+        return Right(safe_call((_coconut.operator.truediv), *_ratio(_coconut_case_x_7)).result_or(_sign(_coconut_case_x_7) * _math.inf))  #509 (line in Coconut source)
 
 
 else:  #495 (line in Coconut source)
@@ -1926,24 +1926,24 @@ else:  #495 (line in Coconut source)
                     _coconut_match_check_10 = True  #504 (line in Coconut source)
             if _coconut_match_check_10:  #504 (line in Coconut source)
                 x = _coconut_match_set_name_x  #504 (line in Coconut source)
-                if _magnitude(x) < _float_info.min_10_exp - _float_info.dig - 2:  #505 (line in Coconut source)
+                if _magnitude(x) < _float_info.min_10_exp - _float_info.dig - 2:  #506 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Left)(_sign(x) * 0.0)  #506 (line in Coconut source)
+                    return _coconut_tail_call_of(Left)(_sign(x) * 0.0)  #507 (line in Coconut source)
 
-                else:  #505 (line in Coconut source)
+                else:  #506 (line in Coconut source)
                     _coconut_match_check_10 = False  #504 (line in Coconut source)
 
-        if not _coconut_match_check_10:  #508 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #508 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #508 (line in Coconut source)
-                _coconut_match_temp_67 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #508 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_67  #508 (line in Coconut source)
-                if not _coconut_match_kwargs:  #508 (line in Coconut source)
-                    _coconut_match_check_10 = True  #508 (line in Coconut source)
-            if _coconut_match_check_10:  #508 (line in Coconut source)
-                x = _coconut_match_set_name_x  #508 (line in Coconut source)
+        if not _coconut_match_check_10:  #509 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #509 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #509 (line in Coconut source)
+                _coconut_match_temp_67 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #509 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_67  #509 (line in Coconut source)
+                if not _coconut_match_kwargs:  #509 (line in Coconut source)
+                    _coconut_match_check_10 = True  #509 (line in Coconut source)
+            if _coconut_match_check_10:  #509 (line in Coconut source)
+                x = _coconut_match_set_name_x  #509 (line in Coconut source)
 
-                return _coconut_tail_call_of(Right)(safe_call((_coconut.operator.truediv), *_ratio(x)).result_or(_sign(x) * _math.inf))  #508 (line in Coconut source)
+                return _coconut_tail_call_of(Right)(safe_call((_coconut.operator.truediv), *_ratio(x)).result_or(_sign(x) * _math.inf))  #509 (line in Coconut source)
 
 
 
@@ -1953,404 +1953,402 @@ else:  #495 (line in Coconut source)
 
 
 
-@_coconut_tco  #511 (line in Coconut source)
-def toRealFloat(x: Scientific) -> float:  #511 (line in Coconut source)
+@_coconut_tco  #512 (line in Coconut source)
+def toRealFloat(x: Scientific) -> float:  #512 (line in Coconut source)
     """
     toRealFloat :: RealFloat a => Scientific -> a
     -- the nearest float, which is an infinity or 0 if x is too large or small
-    """  #515 (line in Coconut source)
-    return _coconut_tail_call_of(either)(ident, ident, toBoundedRealFloat(x))  #516 (line in Coconut source)
+    """  #516 (line in Coconut source)
+    return _coconut_tail_call_of(either)(ident, ident, toBoundedRealFloat(x))  #517 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRealFloat)  #511 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toRealFloat)  #512 (line in Coconut source)
 
 
-def isInteger(x: Scientific) -> bool:  #519 (line in Coconut source)
+def isInteger(x: Scientific) -> bool:  #520 (line in Coconut source)
     """
     isInteger :: Scientific -> Bool
-    """  #522 (line in Coconut source)
-    return x.base10Exponent >= 0 or normalize(x).base10Exponent >= 0  #523 (line in Coconut source)
+    """  #523 (line in Coconut source)
+    return x.base10Exponent >= 0 or normalize(x).base10Exponent >= 0  #524 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isInteger)  #519 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isInteger)  #520 (line in Coconut source)
 
 
-def isFloating(x: Scientific) -> bool:  #526 (line in Coconut source)
+def isFloating(x: Scientific) -> bool:  #527 (line in Coconut source)
     """
     isFloating :: Scientific -> Bool
     -- whether x has any digits after the decimal point
-    """  #530 (line in Coconut source)
-    return not isInteger(x)  #531 (line in Coconut source)
+    """  #531 (line in Coconut source)
+    return not isInteger(x)  #532 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isFloating)  #526 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isFloating)  #527 (line in Coconut source)
 
 
-_coconut_typevar_I_0 = _coconut.typing.TypeVar("_coconut_typevar_I_0", bound='int', infer_variance=True)  #534 (line in Coconut source)
+_coconut_typevar_I_0 = _coconut.typing.TypeVar("_coconut_typevar_I_0", bound='int', infer_variance=True)  #535 (line in Coconut source)
 
-@_coconut_tco  #540 (line in Coconut source)
-def toBoundedInteger(tp: type[_coconut_typevar_I_0], x: Scientific) -> Maybe[_coconut_typevar_I_0]:  #534 (line in Coconut source)
+@_coconut_tco  #541 (line in Coconut source)
+def toBoundedInteger(tp: type[_coconut_typevar_I_0], x: Scientific) -> Maybe[_coconut_typevar_I_0]:  #535 (line in Coconut source)
     """
     toBoundedInteger :: (Integral i, Bounded i) => Scientific -> Maybe i
     -- x as a tp (such as Int64 or Word8), if it's an integer that fits in
     --  one. This is safe for any x, except that if tp is int or Natural,
     --  which are unbounded, 1e1000000000 fits.
-    """  #540 (line in Coconut source)
-    _coconut_where_lowest_0, _coconut_where_highest_0 = _bounds(tp)  #542 (line in Coconut source)
-    _coconut_where_fits_0 = isInteger(x) and _coconut_where_lowest_0 <= x <= _coconut_where_highest_0  #543 (line in Coconut source)
+    """  #541 (line in Coconut source)
+    _coconut_where_lowest_0, _coconut_where_highest_0 = _bounds(tp)  #543 (line in Coconut source)
+    _coconut_where_fits_0 = isInteger(x) and _coconut_where_lowest_0 <= x <= _coconut_where_highest_0  #544 (line in Coconut source)
 
 
-    if _coconut_where_fits_0:  #541 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(tp(int(x)))  #541 (line in Coconut source)
-    return nothing  #541 (line in Coconut source)
+    if _coconut_where_fits_0:  #542 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(tp(int(x)))  #542 (line in Coconut source)
+    return nothing  #542 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toBoundedInteger)  #534 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toBoundedInteger)  #535 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #546 (line in Coconut source)
-    def _bounds(tp: type[int]) -> (_coconut.typing.Tuple[_coconut.typing.Union[int, float], _coconut.typing.Union[int, float]]):  #546 (line in Coconut source)
+if TYPE_CHECKING:  #547 (line in Coconut source)
+    def _bounds(tp: type[int]) -> (_coconut.typing.Tuple[_coconut.typing.Union[int, float], _coconut.typing.Union[int, float]]):  #547 (line in Coconut source)
 
-        if _coconut.bool():  #548 (line in Coconut source)
-            _coconut_case_tp_0 = _coconut_sentinel  #548 (line in Coconut source)
-            return (int(minBound(_coconut_case_tp_0)), int(maxBound(_coconut_case_tp_0)))  #548 (line in Coconut source)
         if _coconut.bool():  #549 (line in Coconut source)
-            _coconut_case_tp_1 = _coconut_sentinel  #549 (line in Coconut source)
-            return (0, _math.inf)  #549 (line in Coconut source)
-        return (-_math.inf, _math.inf)  #550 (line in Coconut source)
+            _coconut_case_tp_0 = _coconut_sentinel  #549 (line in Coconut source)
+            return (int(minBound(_coconut_case_tp_0)), int(maxBound(_coconut_case_tp_0)))  #549 (line in Coconut source)
+        if _coconut.bool():  #550 (line in Coconut source)
+            _coconut_case_tp_1 = _coconut_sentinel  #550 (line in Coconut source)
+            return (0, _math.inf)  #550 (line in Coconut source)
+        return (-_math.inf, _math.inf)  #551 (line in Coconut source)
 
 
-else:  #546 (line in Coconut source)
-    @_coconut_match_params('0 tp', {"tp": 'type[int]', "return": '(_coconut.typing.Tuple[_coconut.typing.Union[int, float], _coconut.typing.Union[int, float]])'})  #546 (line in Coconut source)
-    def _bounds(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #546 (line in Coconut source)
+else:  #547 (line in Coconut source)
+    @_coconut_match_params('0 tp', {"tp": 'type[int]', "return": '(_coconut.typing.Tuple[_coconut.typing.Union[int, float], _coconut.typing.Union[int, float]])'})  #547 (line in Coconut source)
+    def _bounds(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #547 (line in Coconut source)
 
-        _coconut_match_check_11 = False  # type: _coconut.bool  #546 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #546 (line in Coconut source)
+        _coconut_match_check_11 = False  # type: _coconut.bool  #547 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #547 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #546 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #546 (line in Coconut source)
-        if not _coconut_match_check_11:  #548 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #548 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #548 (line in Coconut source)
-                _coconut_match_temp_68 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #548 (line in Coconut source)
-                if (issubclass)(_coconut_match_temp_68, FixedInt):  #548 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_match_temp_68  #548 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #548 (line in Coconut source)
-                        _coconut_match_check_11 = True  #548 (line in Coconut source)
-            if _coconut_match_check_11:  #548 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #548 (line in Coconut source)
-
-                return (int(minBound(tp)), int(maxBound(tp)))  #548 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #547 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #547 (line in Coconut source)
         if not _coconut_match_check_11:  #549 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #549 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #549 (line in Coconut source)
-                _coconut_match_temp_69 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #549 (line in Coconut source)
-                if (issubclass)(_coconut_match_temp_69, Natural):  #549 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_match_temp_69  #549 (line in Coconut source)
+                _coconut_match_temp_68 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #549 (line in Coconut source)
+                if (issubclass)(_coconut_match_temp_68, FixedInt):  #549 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_match_temp_68  #549 (line in Coconut source)
                     if not _coconut_match_kwargs:  #549 (line in Coconut source)
                         _coconut_match_check_11 = True  #549 (line in Coconut source)
             if _coconut_match_check_11:  #549 (line in Coconut source)
                 tp = _coconut_match_set_name_tp  #549 (line in Coconut source)
 
-                return (0, _math.inf)  #549 (line in Coconut source)
+                return (int(minBound(tp)), int(maxBound(tp)))  #549 (line in Coconut source)
 
         if not _coconut_match_check_11:  #550 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #550 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #550 (line in Coconut source)
-                if not _coconut_match_kwargs:  #550 (line in Coconut source)
-                    _coconut_match_check_11 = True  #550 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #550 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #550 (line in Coconut source)
+                _coconut_match_temp_69 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #550 (line in Coconut source)
+                if (issubclass)(_coconut_match_temp_69, Natural):  #550 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_match_temp_69  #550 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #550 (line in Coconut source)
+                        _coconut_match_check_11 = True  #550 (line in Coconut source)
             if _coconut_match_check_11:  #550 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #550 (line in Coconut source)
 
-                return (-_math.inf, _math.inf)  #550 (line in Coconut source)
+                return (0, _math.inf)  #550 (line in Coconut source)
+
+        if not _coconut_match_check_11:  #551 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #551 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #551 (line in Coconut source)
+                if not _coconut_match_kwargs:  #551 (line in Coconut source)
+                    _coconut_match_check_11 = True  #551 (line in Coconut source)
+            if _coconut_match_check_11:  #551 (line in Coconut source)
+
+                return (-_math.inf, _math.inf)  #551 (line in Coconut source)
 
 
 
-        if _coconut_match_check_11 is False:  #546 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _bounds', _coconut_match_args, _coconut_match_kwargs)  #546 (line in Coconut source)
+        if _coconut_match_check_11 is False:  #547 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _bounds', _coconut_match_args, _coconut_match_kwargs)  #547 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #553 (line in Coconut source)
-def floatingOrInteger(x: Scientific) -> Either[float, int]:  #553 (line in Coconut source)
+@_coconut_tco  #554 (line in Coconut source)
+def floatingOrInteger(x: Scientific) -> Either[float, int]:  #554 (line in Coconut source)
     """
     floatingOrInteger :: (RealFloat r, Integral i) => Scientific -> Either r i
-    """  #556 (line in Coconut source)
-    if isInteger(x):  #557 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(int(x))  #557 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(toRealFloat(x))  #557 (line in Coconut source)
+    """  #557 (line in Coconut source)
+    if isInteger(x):  #558 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(int(x))  #558 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(toRealFloat(x))  #558 (line in Coconut source)
 
 
 # Text:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(floatingOrInteger)  #553 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(floatingOrInteger)  #554 (line in Coconut source)
 
 
-def toDecimalDigits(x: Scientific) -> (_coconut.typing.Tuple[T.List[int], int]):  #563 (line in Coconut source)
+def toDecimalDigits(x: Scientific) -> (_coconut.typing.Tuple[T.List[int], int]):  #564 (line in Coconut source)
     """
     toDecimalDigits :: Scientific -> ([Int], Int)
     -- toDecimalDigits(x) for x >= 0 is (digits, e) such that
     --  x == 0.d1d2...dn * 10^e, as in Numeric's floatToDigits
-    """  #568 (line in Coconut source)
-    _coconut_where_c_0, _coconut_where_e_4 = normalize(x)  #570 (line in Coconut source)
-    _coconut_where_digits_1 = str(_coconut_where_c_0)  #571 (line in Coconut source)
+    """  #569 (line in Coconut source)
+    _coconut_where_c_0, _coconut_where_e_4 = normalize(x)  #571 (line in Coconut source)
+    _coconut_where_digits_1 = str(_coconut_where_c_0)  #572 (line in Coconut source)
 
 
-    return ([0,], 0) if not x else ([int(d) for d in _coconut_where_digits_1], len(_coconut_where_digits_1) + _coconut_where_e_4)  #569 (line in Coconut source)
+    return ([0,], 0) if not x else ([int(d) for d in _coconut_where_digits_1], len(_coconut_where_digits_1) + _coconut_where_e_4)  #570 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDecimalDigits)  #563 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDecimalDigits)  #564 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #574 (line in Coconut source)
-    @_coconut_tco  #574 (line in Coconut source)
-    def formatScientific(fmt: FPFormat, decs: Maybe[int], x: Scientific) -> str:  #574 (line in Coconut source)
+if TYPE_CHECKING:  #575 (line in Coconut source)
+    @_coconut_tco  #575 (line in Coconut source)
+    def formatScientific(fmt: FPFormat, decs: Maybe[int], x: Scientific) -> str:  #575 (line in Coconut source)
         """
     formatScientific :: FPFormat -> Maybe Int -> Scientific -> String
     -- in scientific notation (Exponent()), as a plain decimal (Fixed()), or
     --  whichever show would use (Generic()), with the given number of digits
     --  after the decimal point, or as many as needed
-    """  #574 (line in Coconut source)
+    """  #575 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #574 (line in Coconut source)
-            if _coconut.isinstance(fmt, _coconut.unhandled_data_type(Exponent, 0)[0] or Exponent) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(Fixed, 0)[0] or Fixed) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(Generic, 0)[0] or Generic):  #574 (line in Coconut source)
-                pass  #574 (line in Coconut source)
-            else:  #574 (line in Coconut source)
-                _coconut.match_must_be_total(fmt)  #574 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Exponent, 'Exponent', 0)  # type: _coconut_matched_fields  #583 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Fixed, 'Fixed', 0)  # type: _coconut_matched_fields  #584 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Generic, 'Generic', 0)  # type: _coconut_matched_fields  #585 (line in Coconut source)
-        if x.coefficient < 0:  #582 (line in Coconut source)
-            return "-" + formatScientific(fmt, decs, -x)  #582 (line in Coconut source)
-        _coconut_case_instance_3 = _coconut.instance_of(Exponent, _coconut.typing.cast(Exponent, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #583 (line in Coconut source)
-        if _coconut.is_instance(fmt, _coconut_case_instance_3):  #583 (line in Coconut source)
-            return _fmt_exponent(*toDecimalDigits(x), fmap(_coconut_partial(max, 1), decs))  #583 (line in Coconut source)
-        _coconut_case_instance_4 = _coconut.instance_of(Fixed, _coconut.typing.cast(Fixed, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #584 (line in Coconut source)
-        if _coconut.is_instance(fmt, _coconut_case_instance_4):  #584 (line in Coconut source)
-            return _fmt_fixed(*toDecimalDigits(x), decs)  #584 (line in Coconut source)
-        _coconut_case_instance_5 = _coconut.instance_of(Generic, _coconut.typing.cast(Generic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #585 (line in Coconut source)
-        if _coconut.is_instance(fmt, _coconut_case_instance_5):  #585 (line in Coconut source)
-            _, e = toDecimalDigits(x)  #586 (line in Coconut source)
-            return formatScientific(Fixed() if 0 <= e <= 7 else Exponent(), decs, x)  #587 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #575 (line in Coconut source)
+            if _coconut.isinstance(fmt, _coconut.unhandled_data_type(Exponent, 0)[0] or Exponent) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(Fixed, 0)[0] or Fixed) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(Generic, 0)[0] or Generic):  #575 (line in Coconut source)
+                pass  #575 (line in Coconut source)
+            else:  #575 (line in Coconut source)
+                _coconut.match_must_be_total(fmt)  #575 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Exponent, 'Exponent', 0)  # type: _coconut_matched_fields  #584 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Fixed, 'Fixed', 0)  # type: _coconut_matched_fields  #585 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Generic, 'Generic', 0)  # type: _coconut_matched_fields  #586 (line in Coconut source)
+        if x.coefficient < 0:  #583 (line in Coconut source)
+            return "-" + formatScientific(fmt, decs, -x)  #583 (line in Coconut source)
+        _coconut_case_instance_3 = _coconut.instance_of(Exponent, _coconut.typing.cast(Exponent, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #584 (line in Coconut source)
+        if _coconut.is_instance(fmt, _coconut_case_instance_3):  #584 (line in Coconut source)
+            return _fmt_exponent(*toDecimalDigits(x), fmap(_coconut_partial(max, 1), decs))  #584 (line in Coconut source)
+        _coconut_case_instance_4 = _coconut.instance_of(Fixed, _coconut.typing.cast(Fixed, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #585 (line in Coconut source)
+        if _coconut.is_instance(fmt, _coconut_case_instance_4):  #585 (line in Coconut source)
+            return _fmt_fixed(*toDecimalDigits(x), decs)  #585 (line in Coconut source)
+        _coconut_case_instance_5 = _coconut.instance_of(Generic, _coconut.typing.cast(Generic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #586 (line in Coconut source)
+        if _coconut.is_instance(fmt, _coconut_case_instance_5):  #586 (line in Coconut source)
+            _, e = toDecimalDigits(x)  #587 (line in Coconut source)
+            return formatScientific(Fixed() if 0 <= e <= 7 else Exponent(), decs, x)  #588 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #574 (line in Coconut source)
-else:  #574 (line in Coconut source)
-    @_coconut_tco  #574 (line in Coconut source)
-    @_coconut_match_params('0 fmt, decs, x', {"fmt": 'FPFormat', "decs": 'Maybe[int]', "x": 'Scientific', "return": 'str'})  #574 (line in Coconut source)
-    def formatScientific(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #574 (line in Coconut source)
+        raise _coconut.NotImplementedError  #575 (line in Coconut source)
+else:  #575 (line in Coconut source)
+    @_coconut_tco  #575 (line in Coconut source)
+    @_coconut_match_params('0 fmt, decs, x', {"fmt": 'FPFormat', "decs": 'Maybe[int]', "x": 'Scientific', "return": 'str'})  #575 (line in Coconut source)
+    def formatScientific(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #575 (line in Coconut source)
         """
     formatScientific :: FPFormat -> Maybe Int -> Scientific -> String
     -- in scientific notation (Exponent()), as a plain decimal (Fixed()), or
     --  whichever show would use (Generic()), with the given number of digits
     --  after the decimal point, or as many as needed
-    """  #574 (line in Coconut source)
-        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #574 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #574 (line in Coconut source)
-        while True:  #574 (line in Coconut source)
+    """  #575 (line in Coconut source)
+        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #575 (line in Coconut source)
+            return (_coconut_match_args, _coconut_match_kwargs,)  #575 (line in Coconut source)
+        while True:  #575 (line in Coconut source)
 
-            _coconut_match_check_12 = False  # type: _coconut.bool  #574 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #574 (line in Coconut source)
+            _coconut_match_check_12 = False  # type: _coconut.bool  #575 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #575 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #574 (line in Coconut source)
-            _coconut_match_kwargs_store = _coconut_match_kwargs  #574 (line in Coconut source)
-            if not _coconut_match_check_12:  #582 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #582 (line in Coconut source)
-                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("fmt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("decs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #582 (line in Coconut source)
-                    _coconut_match_temp_70 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("fmt")  #582 (line in Coconut source)
-                    _coconut_match_temp_71 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #582 (line in Coconut source)
-                    _coconut_match_temp_72 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #582 (line in Coconut source)
-                    _coconut_match_set_name_fmt = _coconut_match_temp_70  #582 (line in Coconut source)
-                    _coconut_match_set_name_decs = _coconut_match_temp_71  #582 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_72  #582 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #582 (line in Coconut source)
-                        _coconut_match_check_12 = True  #582 (line in Coconut source)
-                if _coconut_match_check_12:  #582 (line in Coconut source)
-                    fmt = _coconut_match_set_name_fmt  #582 (line in Coconut source)
-                    decs = _coconut_match_set_name_decs  #582 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #582 (line in Coconut source)
-                    if x.coefficient < 0:  #582 (line in Coconut source)
-
-                        return "-" + formatScientific(fmt, decs, -x)  #582 (line in Coconut source)
-                    else:  #582 (line in Coconut source)
-                        _coconut_match_check_12 = False  #582 (line in Coconut source)
-
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #575 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #575 (line in Coconut source)
             if not _coconut_match_check_12:  #583 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #583 (line in Coconut source)
-                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("decs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #583 (line in Coconut source)
-                    _coconut_match_temp_73 = _coconut_match_args[0]  #583 (line in Coconut source)
-                    _coconut_match_temp_74 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #583 (line in Coconut source)
-                    _coconut_match_temp_75 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #583 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_73, Exponent):  #583 (line in Coconut source)
-                        _coconut_match_temp_76 = _coconut_match_fields(_coconut_match_temp_73, Exponent, 'Exponent', 0)  # type: _coconut_matched_fields  #583 (line in Coconut source)
-                        _coconut_match_set_name_decs = _coconut_match_temp_74  #583 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_75  #583 (line in Coconut source)
-                        if _coconut_match_temp_76 is not None:  #583 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #583 (line in Coconut source)
-                                _coconut_match_check_12 = True  #583 (line in Coconut source)
-                        elif not TYPE_CHECKING and _coconut_match_temp_76 is None:  #583 (line in Coconut source)
-                            _coconut_match_check_12 = None  #583 (line in Coconut source)
-                            _coconut_match_left_out_0 = (_coconut_match_temp_73, Exponent, 'Exponent', 0, ())  #583 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("fmt" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("decs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #583 (line in Coconut source)
+                    _coconut_match_temp_70 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("fmt")  #583 (line in Coconut source)
+                    _coconut_match_temp_71 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #583 (line in Coconut source)
+                    _coconut_match_temp_72 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #583 (line in Coconut source)
+                    _coconut_match_set_name_fmt = _coconut_match_temp_70  #583 (line in Coconut source)
+                    _coconut_match_set_name_decs = _coconut_match_temp_71  #583 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_72  #583 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #583 (line in Coconut source)
+                        _coconut_match_check_12 = True  #583 (line in Coconut source)
                 if _coconut_match_check_12:  #583 (line in Coconut source)
+                    fmt = _coconut_match_set_name_fmt  #583 (line in Coconut source)
                     decs = _coconut_match_set_name_decs  #583 (line in Coconut source)
                     x = _coconut_match_set_name_x  #583 (line in Coconut source)
+                    if x.coefficient < 0:  #583 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_fmt_exponent)(*toDecimalDigits(x), fmap(_coconut_partial(max, 1), decs))  #583 (line in Coconut source)
+                        return "-" + formatScientific(fmt, decs, -x)  #583 (line in Coconut source)
+                    else:  #583 (line in Coconut source)
+                        _coconut_match_check_12 = False  #583 (line in Coconut source)
 
             if not _coconut_match_check_12:  #584 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #584 (line in Coconut source)
                 if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("decs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #584 (line in Coconut source)
-                    _coconut_match_temp_77 = _coconut_match_args[0]  #584 (line in Coconut source)
-                    _coconut_match_temp_78 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #584 (line in Coconut source)
-                    _coconut_match_temp_79 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #584 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_77, Fixed):  #584 (line in Coconut source)
-                        _coconut_match_temp_80 = _coconut_match_fields(_coconut_match_temp_77, Fixed, 'Fixed', 0)  # type: _coconut_matched_fields  #584 (line in Coconut source)
-                        _coconut_match_set_name_decs = _coconut_match_temp_78  #584 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_79  #584 (line in Coconut source)
-                        if _coconut_match_temp_80 is not None:  #584 (line in Coconut source)
+                    _coconut_match_temp_73 = _coconut_match_args[0]  #584 (line in Coconut source)
+                    _coconut_match_temp_74 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #584 (line in Coconut source)
+                    _coconut_match_temp_75 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #584 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_73, Exponent):  #584 (line in Coconut source)
+                        _coconut_match_temp_76 = _coconut_match_fields(_coconut_match_temp_73, Exponent, 'Exponent', 0)  # type: _coconut_matched_fields  #584 (line in Coconut source)
+                        _coconut_match_set_name_decs = _coconut_match_temp_74  #584 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_75  #584 (line in Coconut source)
+                        if _coconut_match_temp_76 is not None:  #584 (line in Coconut source)
                             if not _coconut_match_kwargs:  #584 (line in Coconut source)
                                 _coconut_match_check_12 = True  #584 (line in Coconut source)
-                        elif not TYPE_CHECKING and _coconut_match_temp_80 is None:  #584 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_76 is None:  #584 (line in Coconut source)
                             _coconut_match_check_12 = None  #584 (line in Coconut source)
-                            _coconut_match_left_out_0 = (_coconut_match_temp_77, Fixed, 'Fixed', 0, ())  #584 (line in Coconut source)
+                            _coconut_match_left_out_0 = (_coconut_match_temp_73, Exponent, 'Exponent', 0, ())  #584 (line in Coconut source)
                 if _coconut_match_check_12:  #584 (line in Coconut source)
                     decs = _coconut_match_set_name_decs  #584 (line in Coconut source)
                     x = _coconut_match_set_name_x  #584 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_fmt_fixed)(*toDecimalDigits(x), decs)  #584 (line in Coconut source)
+                    return _coconut_tail_call_of(_fmt_exponent)(*toDecimalDigits(x), fmap(_coconut_partial(max, 1), decs))  #584 (line in Coconut source)
 
             if not _coconut_match_check_12:  #585 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #585 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #585 (line in Coconut source)
                 if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("decs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #585 (line in Coconut source)
-                    _coconut_match_temp_81 = _coconut_match_args[0]  #585 (line in Coconut source)
-                    _coconut_match_temp_82 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #585 (line in Coconut source)
-                    _coconut_match_temp_83 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #585 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_81, Generic):  #585 (line in Coconut source)
-                        _coconut_match_temp_84 = _coconut_match_fields(_coconut_match_temp_81, Generic, 'Generic', 0)  # type: _coconut_matched_fields  #585 (line in Coconut source)
-                        _coconut_match_set_name_decs = _coconut_match_temp_82  #585 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_83  #585 (line in Coconut source)
-                        if _coconut_match_temp_84 is not None:  #585 (line in Coconut source)
+                    _coconut_match_temp_77 = _coconut_match_args[0]  #585 (line in Coconut source)
+                    _coconut_match_temp_78 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #585 (line in Coconut source)
+                    _coconut_match_temp_79 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #585 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_77, Fixed):  #585 (line in Coconut source)
+                        _coconut_match_temp_80 = _coconut_match_fields(_coconut_match_temp_77, Fixed, 'Fixed', 0)  # type: _coconut_matched_fields  #585 (line in Coconut source)
+                        _coconut_match_set_name_decs = _coconut_match_temp_78  #585 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_79  #585 (line in Coconut source)
+                        if _coconut_match_temp_80 is not None:  #585 (line in Coconut source)
                             if not _coconut_match_kwargs:  #585 (line in Coconut source)
                                 _coconut_match_check_12 = True  #585 (line in Coconut source)
-                        elif not TYPE_CHECKING and _coconut_match_temp_84 is None:  #585 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_80 is None:  #585 (line in Coconut source)
                             _coconut_match_check_12 = None  #585 (line in Coconut source)
-                            _coconut_match_left_out_0 = (_coconut_match_temp_81, Generic, 'Generic', 0, ())  #585 (line in Coconut source)
+                            _coconut_match_left_out_0 = (_coconut_match_temp_77, Fixed, 'Fixed', 0, ())  #585 (line in Coconut source)
                 if _coconut_match_check_12:  #585 (line in Coconut source)
                     decs = _coconut_match_set_name_decs  #585 (line in Coconut source)
                     x = _coconut_match_set_name_x  #585 (line in Coconut source)
 
-                    _, e = toDecimalDigits(x)  #586 (line in Coconut source)
-                    try:  #587 (line in Coconut source)
-                        _coconut_tre_check_0 = formatScientific is _coconut_recursive_func_2  #587 (line in Coconut source)
-                    except _coconut.NameError:  #587 (line in Coconut source)
-                        _coconut_tre_check_0 = False  #587 (line in Coconut source)
-                    if not TYPE_CHECKING and _coconut_tre_check_0:  #587 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(Fixed() if 0 <= e <= 7 else Exponent(), decs, x)  #587 (line in Coconut source)
-                        continue  #587 (line in Coconut source)
-                    else:  #587 (line in Coconut source)
-                        return _coconut_tail_call_of(formatScientific)(Fixed() if 0 <= e <= 7 else Exponent(), decs, x)  #587 (line in Coconut source)
+                    return _coconut_tail_call_of(_fmt_fixed)(*toDecimalDigits(x), decs)  #585 (line in Coconut source)
+
+            if not _coconut_match_check_12:  #586 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #586 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("decs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #586 (line in Coconut source)
+                    _coconut_match_temp_81 = _coconut_match_args[0]  #586 (line in Coconut source)
+                    _coconut_match_temp_82 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #586 (line in Coconut source)
+                    _coconut_match_temp_83 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #586 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_81, Generic):  #586 (line in Coconut source)
+                        _coconut_match_temp_84 = _coconut_match_fields(_coconut_match_temp_81, Generic, 'Generic', 0)  # type: _coconut_matched_fields  #586 (line in Coconut source)
+                        _coconut_match_set_name_decs = _coconut_match_temp_82  #586 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_83  #586 (line in Coconut source)
+                        if _coconut_match_temp_84 is not None:  #586 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #586 (line in Coconut source)
+                                _coconut_match_check_12 = True  #586 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_84 is None:  #586 (line in Coconut source)
+                            _coconut_match_check_12 = None  #586 (line in Coconut source)
+                            _coconut_match_left_out_0 = (_coconut_match_temp_81, Generic, 'Generic', 0, ())  #586 (line in Coconut source)
+                if _coconut_match_check_12:  #586 (line in Coconut source)
+                    decs = _coconut_match_set_name_decs  #586 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #586 (line in Coconut source)
+
+                    _, e = toDecimalDigits(x)  #587 (line in Coconut source)
+                    try:  #588 (line in Coconut source)
+                        _coconut_tre_check_0 = formatScientific is _coconut_recursive_func_2  #588 (line in Coconut source)
+                    except _coconut.NameError:  #588 (line in Coconut source)
+                        _coconut_tre_check_0 = False  #588 (line in Coconut source)
+                    if not TYPE_CHECKING and _coconut_tre_check_0:  #588 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(Fixed() if 0 <= e <= 7 else Exponent(), decs, x)  #588 (line in Coconut source)
+                        continue  #588 (line in Coconut source)
+                    else:  #588 (line in Coconut source)
+                        return _coconut_tail_call_of(formatScientific)(Fixed() if 0 <= e <= 7 else Exponent(), decs, x)  #588 (line in Coconut source)
 
 
 
 
-            if not _coconut_match_check_12:  #574 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def formatScientific', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_12 is None and _coconut_match_left_out_0)  #574 (line in Coconut source)
-            return None  #574 (line in Coconut source)
+            if not _coconut_match_check_12:  #575 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def formatScientific', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_12 is None and _coconut_match_left_out_0)  #575 (line in Coconut source)
+            return None  #575 (line in Coconut source)
 
-    _coconut_recursive_func_2 = formatScientific  #574 (line in Coconut source)
-
-
-
-@_coconut_tco  #590 (line in Coconut source)
-def _number(sign: str, whole: str, fraction: str, power: str) -> Scientific:  #590 (line in Coconut source)
-    """The number that's written as those pieces."""  #591 (line in Coconut source)
-    return _coconut_tail_call_of(Scientific)(int(sign + whole + fraction), int(power or 0) - len(fraction))  #592 (line in Coconut source)
+    _coconut_recursive_func_2 = formatScientific  #575 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #590 (line in Coconut source)
+
+@_coconut_tco  #591 (line in Coconut source)
+def _number(sign: str, whole: str, fraction: str, power: str) -> Scientific:  #591 (line in Coconut source)
+    """The number that's written as those pieces."""  #592 (line in Coconut source)
+    return _coconut_tail_call_of(Scientific)(int(sign + whole + fraction), int(power or 0) - len(fraction))  #593 (line in Coconut source)
 
 
-_syntax = _re.compile(r"([+-]?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?")  #595 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #591 (line in Coconut source)
 
 
-@_coconut_tco  #598 (line in Coconut source)
-def _from_text(s: str) -> Maybe[Scientific]:  #598 (line in Coconut source)
-    """The number that s is, for the modules that find numbers in text in their own ways."""  #599 (line in Coconut source)
-    _coconut_where_m_0 = _syntax.fullmatch(s)  #601 (line in Coconut source)
+_syntax = _re.compile(r"([+-]?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?")  #596 (line in Coconut source)
 
 
-    if _coconut_where_m_0 is None:  #600 (line in Coconut source)
-        return nothing  #600 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(_number(*_coconut_where_m_0.groups("")))  #600 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_text)  #598 (line in Coconut source)
-
-
-def _simplest(x: Scientific) -> _coconut.typing.Union[float, Scientific]:  #604 (line in Coconut source)
-    """x as a float, if that would be written in the same way, for the modules that prefer Python's numbers."""  #605 (line in Coconut source)
-    _coconut_where_near_0 = toRealFloat(x)  #607 (line in Coconut source)
+@_coconut_tco  #599 (line in Coconut source)
+def _from_text(s: str) -> Maybe[Scientific]:  #599 (line in Coconut source)
+    """The number that s is, for the modules that find numbers in text in their own ways."""  #600 (line in Coconut source)
+    _coconut_where_m_0 = _syntax.fullmatch(s)  #602 (line in Coconut source)
 
 
-    return _coconut_where_near_0 if _math.isfinite(_coconut_where_near_0) and fromFloatDigits(_coconut_where_near_0) == x else x  #606 (line in Coconut source)
+    if _coconut_where_m_0 is None:  #601 (line in Coconut source)
+        return nothing  #601 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(_number(*_coconut_where_m_0.groups("")))  #601 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_simplest)  #604 (line in Coconut source)
-
-
-_digits: ReadP[str] = munch1(((lambda _: _ in "0123456789") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in "0123456789")))  #610 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #610 (line in Coconut source)
-
-_sign_char: ReadP[str] = option("", satisfy(((lambda _: _ in "+-") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in "+-"))))  #612 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #612 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_text)  #599 (line in Coconut source)
 
 
-_fraction: ReadP[str] = (seqAr)(char("."), _digits)  #615 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #615 (line in Coconut source)
-
-_exponent: ReadP[str] = (seqAr)(satisfy(((lambda _: _ in "eE") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in "eE"))), liftA2((_coconut.operator.add), _sign_char, _digits))  #617 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #617 (line in Coconut source)
+def _simplest(x: Scientific) -> _coconut.typing.Union[float, Scientific]:  #605 (line in Coconut source)
+    """x as a float, if that would be written in the same way, for the modules that prefer Python's numbers."""  #606 (line in Coconut source)
+    _coconut_where_near_0 = toRealFloat(x)  #608 (line in Coconut source)
 
 
-@do  #620 (line in Coconut source)
-async def _scientific() -> ReadP[Scientific]:  #621 (line in Coconut source)
-    sign = await _sign_char  #622 (line in Coconut source)
-    whole = await _digits  #623 (line in Coconut source)
-    fraction = await leftChoice(_fraction, ReadP.__pure__(""))  #624 (line in Coconut source)
-    power = await option("", _exponent)  #625 (line in Coconut source)
-    return pure(_number(sign, whole, fraction, power))  #626 (line in Coconut source)
+    return _coconut_where_near_0 if _math.isfinite(_coconut_where_near_0) and fromFloatDigits(_coconut_where_near_0) == x else x  #607 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_simplest)  #605 (line in Coconut source)
+
+
+_digits: ReadP[str] = munch1(((lambda _: _ in "0123456789") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in "0123456789")))  #611 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #611 (line in Coconut source)
+
+_sign_char: ReadP[str] = option("", satisfy(((lambda _: _ in "+-") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in "+-"))))  #613 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #613 (line in Coconut source)
+
+
+_fraction: ReadP[str] = (seqAr)(char("."), _digits)  #616 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #616 (line in Coconut source)
+
+_exponent: ReadP[str] = (seqAr)(satisfy(((lambda _: _ in "eE") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in "eE"))), liftA2((_coconut.operator.add), _sign_char, _digits))  #618 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #618 (line in Coconut source)
+
+
+@do  #621 (line in Coconut source)
+@_coconut_lazy_annotated  #622 (line in Coconut source)
+async def _scientific() -> ReadP[Scientific]:  #622 (line in Coconut source)
+    sign = await _sign_char  #623 (line in Coconut source)
+    whole = await _digits  #624 (line in Coconut source)
+    fraction = await leftChoice(_fraction, ReadP.__pure__(""))  #625 (line in Coconut source)
+    power = await option("", _exponent)  #626 (line in Coconut source)
+    return pure(_number(sign, whole, fraction, power))  #627 (line in Coconut source)
 
 
 #: scientificP :: ReadP Scientific
 #: -- e.g. -3.0e-2 (of which -3.0 is also a parse)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_scientific)  #620 (line in Coconut source)
+scientificP: ReadP[Scientific] = _scientific()  #632 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #632 (line in Coconut source)
+
+_reads = readParen(False, _coconut_partial(readP_to_S, (seqAr)(skipSpaces, scientificP)))  #634 (line in Coconut source)
 
 
-scientificP: ReadP[Scientific] = _scientific()  #631 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #631 (line in Coconut source)
-
-_reads = readParen(False, _coconut_partial(readP_to_S, (seqAr)(skipSpaces, scientificP)))  #633 (line in Coconut source)
-
-
-__all__ = [  #636 (line in Coconut source)
-    "FPFormat",  #637 (line in Coconut source)
-    "Exponent",  #638 (line in Coconut source)
-    "Fixed",  #639 (line in Coconut source)
-    "Generic",  #640 (line in Coconut source)
-    "scientific",  #641 (line in Coconut source)
-    "Scientific",  #642 (line in Coconut source)
-    "normalize",  #643 (line in Coconut source)
-    "fromRationalRepetend",  #644 (line in Coconut source)
-    "fromRationalRepetendLimited",  #645 (line in Coconut source)
-    "fromRationalRepetendUnlimited",  #646 (line in Coconut source)
-    "toRationalRepetend",  #647 (line in Coconut source)
-    "unsafeFromRational",  #648 (line in Coconut source)
-    "fromFloatDigits",  #649 (line in Coconut source)
-    "toBoundedRealFloat",  #650 (line in Coconut source)
-    "toRealFloat",  #651 (line in Coconut source)
-    "isInteger",  #652 (line in Coconut source)
-    "isFloating",  #653 (line in Coconut source)
-    "toBoundedInteger",  #654 (line in Coconut source)
-    "floatingOrInteger",  #655 (line in Coconut source)
-    "toDecimalDigits",  #656 (line in Coconut source)
-    "formatScientific",  #657 (line in Coconut source)
-    "scientificP"]  #658 (line in Coconut source)
+__all__ = [  #637 (line in Coconut source)
+    "FPFormat",  #638 (line in Coconut source)
+    "Exponent",  #639 (line in Coconut source)
+    "Fixed",  #640 (line in Coconut source)
+    "Generic",  #641 (line in Coconut source)
+    "scientific",  #642 (line in Coconut source)
+    "Scientific",  #643 (line in Coconut source)
+    "normalize",  #644 (line in Coconut source)
+    "fromRationalRepetend",  #645 (line in Coconut source)
+    "fromRationalRepetendLimited",  #646 (line in Coconut source)
+    "fromRationalRepetendUnlimited",  #647 (line in Coconut source)
+    "toRationalRepetend",  #648 (line in Coconut source)
+    "unsafeFromRational",  #649 (line in Coconut source)
+    "fromFloatDigits",  #650 (line in Coconut source)
+    "toBoundedRealFloat",  #651 (line in Coconut source)
+    "toRealFloat",  #652 (line in Coconut source)
+    "isInteger",  #653 (line in Coconut source)
+    "isFloating",  #654 (line in Coconut source)
+    "toBoundedInteger",  #655 (line in Coconut source)
+    "floatingOrInteger",  #656 (line in Coconut source)
+    "toDecimalDigits",  #657 (line in Coconut source)
+    "formatScientific",  #658 (line in Coconut source)
+    "scientificP"]  #659 (line in Coconut source)

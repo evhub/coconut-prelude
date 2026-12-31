@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x998a5367
+# __coconut_hash__ = 0x34b4e40a
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Codec/Picture/Directory.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -661,9 +661,9 @@ if TYPE_CHECKING:  #185 (line in Coconut source)
                 value))[0]  #191 (line in Coconut source)
             return Metadatas(  #190 (line in Coconut source)
                 {Exif(tag): value for tag, value in entries})  #191 (line in Coconut source)
-        if tag in _KEPT or not (isinstance)(tag, ExifTag):  #195 (line in Coconut source)
-            return Metadatas({Exif(tag): value})  #196 (line in Coconut source)
-        return Metadatas()  #197 (line in Coconut source)
+        if tag in _KEPT or not (isinstance)(tag, ExifTag):  #196 (line in Coconut source)
+            return Metadatas({Exif(tag): value})  #197 (line in Coconut source)
+        return Metadatas()  #198 (line in Coconut source)
 
 
 else:  #185 (line in Coconut source)
@@ -730,20 +730,20 @@ else:  #185 (line in Coconut source)
             if _coconut_match_check_1:  #193 (line in Coconut source)
                 tag = _coconut_match_set_name_tag  #193 (line in Coconut source)
                 value = _coconut_match_set_name_value  #193 (line in Coconut source)
-                if tag in _KEPT or not (isinstance)(tag, ExifTag):  #195 (line in Coconut source)
+                if tag in _KEPT or not (isinstance)(tag, ExifTag):  #196 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Metadatas)({Exif(tag): value})  #196 (line in Coconut source)
-                else:  #195 (line in Coconut source)
+                    return _coconut_tail_call_of(Metadatas)({Exif(tag): value})  #197 (line in Coconut source)
+                else:  #196 (line in Coconut source)
                     _coconut_match_check_1 = False  #193 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #197 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #197 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #197 (line in Coconut source)
-                if not _coconut_match_kwargs:  #197 (line in Coconut source)
-                    _coconut_match_check_1 = True  #197 (line in Coconut source)
-            if _coconut_match_check_1:  #197 (line in Coconut source)
+        if not _coconut_match_check_1:  #198 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #198 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #198 (line in Coconut source)
+                if not _coconut_match_kwargs:  #198 (line in Coconut source)
+                    _coconut_match_check_1 = True  #198 (line in Coconut source)
+            if _coconut_match_check_1:  #198 (line in Coconut source)
 
-                return _coconut_tail_call_of(Metadatas)()  #197 (line in Coconut source)
+                return _coconut_tail_call_of(Metadatas)()  #198 (line in Coconut source)
 
 
 
@@ -753,60 +753,60 @@ else:  #185 (line in Coconut source)
 
 
 
-@_coconut_tco  #200 (line in Coconut source)
-def _resolution(entries: Entries) -> Metadatas:  #200 (line in Coconut source)
-    unit = entries.get(ExifTag.TagResolutionUnit)  #201 (line in Coconut source)
-    if unit not in (ExifShort(2), ExifShort(3)):  #202 (line in Coconut source)
-        return _coconut_tail_call_of(Metadatas)()  #203 (line in Coconut source)
-    to_dpi = dotsPerCentiMeterToDotPerInch if unit == ExifShort(3) else ident  #204 (line in Coconut source)
-    found = (  #205 (line in Coconut source)
-        (key, entries.get(tag))  #206 (line in Coconut source)
-        for key,  #207 (line in Coconut source)
-        tag in ((DpiX(), ExifTag.TagXResolution), (DpiY(), ExifTag.TagYResolution)))  #208 (line in Coconut source)
-    return _coconut_tail_call_of(Metadatas)({  #210 (line in Coconut source)
-            key: to_dpi(value.over // value.under)  #212 (line in Coconut source)
-            for key, value in found  #213 (line in Coconut source)
-            if (isinstance)(value, ExifRational) and value.under})  #214 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
+def _resolution(entries: Entries) -> Metadatas:  #201 (line in Coconut source)
+    unit = entries.get(ExifTag.TagResolutionUnit)  #202 (line in Coconut source)
+    if unit not in (ExifShort(2), ExifShort(3)):  #203 (line in Coconut source)
+        return _coconut_tail_call_of(Metadatas)()  #204 (line in Coconut source)
+    to_dpi = dotsPerCentiMeterToDotPerInch if unit == ExifShort(3) else ident  #205 (line in Coconut source)
+    found = (  #206 (line in Coconut source)
+        (key, entries.get(tag))  #207 (line in Coconut source)
+        for key,  #208 (line in Coconut source)
+        tag in ((DpiX(), ExifTag.TagXResolution), (DpiY(), ExifTag.TagYResolution)))  #209 (line in Coconut source)
+    return _coconut_tail_call_of(Metadatas)({  #211 (line in Coconut source)
+            key: to_dpi(value.over // value.under)  #213 (line in Coconut source)
+            for key, value in found  #214 (line in Coconut source)
+            if (isinstance)(value, ExifRational) and value.under})  #215 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resolution)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resolution)  #201 (line in Coconut source)
 
 
-def entries_of(metas: Metadatas) -> Entries:  #219 (line in Coconut source)
-    """metadata_of in reverse."""  #220 (line in Coconut source)
-    exif = extractExifMetas(metas)  #221 (line in Coconut source)
-    inside = [(tag, value) for tag, value in exif if not isInIFD0(tag)]  #222 (line in Coconut source)
-    return {**{  #223 (line in Coconut source)
-            tag: ExifString(metas[key].encode("latin-1", "replace"))  #225 (line in Coconut source)
-            for tag, key in _TEXTS.items()  #226 (line in Coconut source)
-            if key in metas},  #227 (line in Coconut source)
-        **{tag: value for tag, value in exif if isInIFD0(tag)},  #229 (line in Coconut source)
-        **({ExifTag.TagExifOffset: ExifIFD(inside)} if inside else {})}  #230 (line in Coconut source)
+def entries_of(metas: Metadatas) -> Entries:  #220 (line in Coconut source)
+    """metadata_of in reverse."""  #221 (line in Coconut source)
+    exif = extractExifMetas(metas)  #222 (line in Coconut source)
+    inside = [(tag, value) for tag, value in exif if not isInIFD0(tag)]  #223 (line in Coconut source)
+    return {**{  #224 (line in Coconut source)
+            tag: ExifString(metas[key].encode("latin-1", "replace"))  #226 (line in Coconut source)
+            for tag, key in _TEXTS.items()  #227 (line in Coconut source)
+            if key in metas},  #228 (line in Coconut source)
+        **{tag: value for tag, value in exif if isInIFD0(tag)},  #230 (line in Coconut source)
+        **({ExifTag.TagExifOffset: ExifIFD(inside)} if inside else {})}  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(entries_of)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(entries_of)  #220 (line in Coconut source)
 
 
-def dpi_entries(metas: Metadatas) -> Entries:  #234 (line in Coconut source)
-    """The resolution, which metadata_of finds."""  #235 (line in Coconut source)
-    found = [  #236 (line in Coconut source)
-        (tag, metas[key])  #237 (line in Coconut source)
-        for tag,  #238 (line in Coconut source)
-        key in ((ExifTag.TagXResolution, DpiX()), (ExifTag.TagYResolution, DpiY()))  #239 (line in Coconut source)
-        if key in metas]  #240 (line in Coconut source)
-    return {  #242 (line in Coconut source)
-        **{tag: ExifRational(dpi, 1) for tag, dpi in found},  #243 (line in Coconut source)
-        **({ExifTag.TagResolutionUnit: ExifShort(2)} if found else {})}  #244 (line in Coconut source)
+def dpi_entries(metas: Metadatas) -> Entries:  #235 (line in Coconut source)
+    """The resolution, which metadata_of finds."""  #236 (line in Coconut source)
+    found = [  #237 (line in Coconut source)
+        (tag, metas[key])  #238 (line in Coconut source)
+        for tag,  #239 (line in Coconut source)
+        key in ((ExifTag.TagXResolution, DpiX()), (ExifTag.TagYResolution, DpiY()))  #240 (line in Coconut source)
+        if key in metas]  #241 (line in Coconut source)
+    return {  #243 (line in Coconut source)
+        **{tag: ExifRational(dpi, 1) for tag, dpi in found},  #244 (line in Coconut source)
+        **({ExifTag.TagResolutionUnit: ExifShort(2)} if found else {})}  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dpi_entries)  #234 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dpi_entries)  #235 (line in Coconut source)
 
 
-__all__ = [  #248 (line in Coconut source)
-    "Entries",  #249 (line in Coconut source)
-    "read_header",  #250 (line in Coconut source)
-    "read_directory",  #251 (line in Coconut source)
-    "write_directory",  #252 (line in Coconut source)
-    "metadata_of",  #253 (line in Coconut source)
-    "entries_of",  #254 (line in Coconut source)
-    "dpi_entries"]  #255 (line in Coconut source)
+__all__ = [  #249 (line in Coconut source)
+    "Entries",  #250 (line in Coconut source)
+    "read_header",  #251 (line in Coconut source)
+    "read_directory",  #252 (line in Coconut source)
+    "write_directory",  #253 (line in Coconut source)
+    "metadata_of",  #254 (line in Coconut source)
+    "entries_of",  #255 (line in Coconut source)
+    "dpi_entries"]  #256 (line in Coconut source)

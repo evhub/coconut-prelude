@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x26cecc01
+# __coconut_hash__ = 0x4501f0fc
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_cron.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -256,13 +256,12 @@ F, N, R = Field, SpecificField, RangeField  #100 (line in Coconut source)
     ("0 0 * * 0", weekly),  #126 (line in Coconut source)
     ("0 0 * * *", daily),  #127 (line in Coconut source)
     ("0 * * * *", hourly)])  #128 (line in Coconut source)
+@_coconut_lazy_annotated  #130 (line in Coconut source)
 def test_written(text: str, schedule: CronSchedule):  #130 (line in Coconut source)
     assert parseCronSchedule(text) == Right(schedule)  #131 (line in Coconut source)
     assert serializeCronSchedule(schedule) == text  #132 (line in Coconut source)
     assert show(schedule) == "CronSchedule " + text  #133 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_written)  #103 (line in Coconut source)
 
 
 def test_parse():  #136 (line in Coconut source)
@@ -326,12 +325,11 @@ VARIABLE = EnvVariable("FOO", "BAR")  #193 (line in Coconut source)
     ("", []), ("        ", []), ("# comment", []), ("    # comment", []),  #197 (line in Coconut source)
     ("#comment here\nFOO=BAR\n  #another\n* * * * * do stuff", [VARIABLE, ENTRY]),  #198 (line in Coconut source)
     ("  FOO =   BAR", [VARIABLE,]), ("  * * * * *      do stuff", [ENTRY,])])  #199 (line in Coconut source)
+@_coconut_lazy_annotated  #201 (line in Coconut source)
 def test_crontab(text: str, entries: T.List[CrontabEntry]):  #201 (line in Coconut source)
     assert parseCrontab(text) == Right(Crontab(entries))  #202 (line in Coconut source)
     assert parseCrontab(serializeCrontab(Crontab(entries))) == Right(Crontab(entries))  #203 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_crontab)  #196 (line in Coconut source)
 
 
 def test_crontab_shows():  #206 (line in Coconut source)
@@ -366,11 +364,10 @@ def test_crontab_shows():  #206 (line in Coconut source)
     ("1-59/2 * * * *", at(2015, 7, 17, 15, 18), False),  #235 (line in Coconut source)
     ("0-59/2 * * * *", at(2015, 7, 17, 15, 17), False),  #236 (line in Coconut source)
     ("0-59/2 * * * *", at(2015, 7, 17, 15, 18), True)])  #237 (line in Coconut source)
+@_coconut_lazy_annotated  #239 (line in Coconut source)
 def test_matches(schedule: str, time: UTCTime, expected: bool):  #239 (line in Coconut source)
     assert scheduleMatches(parsed(schedule), time) == expected  #240 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_matches)  #215 (line in Coconut source)
 
 
 @_coconut_tco  #243 (line in Coconut source)
@@ -378,12 +375,12 @@ def randomField(r: random.Random, least: int, most: int) -> str:  #243 (line in 
     base = lambda: r.choice([  #244 (line in Coconut source)
         "*",  #245 (line in Coconut source)
         str(r.randint(least, most)),  #246 (line in Coconut source)
-        "-".join(map(str, sorted([r.randint(least, most), r.randint(least, most)])))])  #247 (line in Coconut source)
+        "-".join(_coconut.map(str, sorted([r.randint(least, most), r.randint(least, most)])))])  #247 (line in Coconut source)
     return _coconut_tail_call_of(r.choice)([  #249 (line in Coconut source)
         "*",  #250 (line in Coconut source)
         base(),  #251 (line in Coconut source)
         f"{base()}/{r.randint(max(least, 1), most)}",  #252 (line in Coconut source)
-        ",".join((base() for _ in range(r.randint(2, 4))))])  #253 (line in Coconut source)
+        ",".join([base() for _ in range(r.randint(2, 4))])])  #253 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomField)  #243 (line in Coconut source)
@@ -393,14 +390,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomField)  #243 (line in Coc
 def randomSchedule(r: random.Random) -> CronSchedule:  #257 (line in Coconut source)
     return _coconut_tail_call_of(parsed)(  #258 (line in Coconut source)
         " ".join(  #259 (line in Coconut source)
-            (randomField(r, *ends)  #260 (line in Coconut source)
-            for ends in [(0, 59), (0, 23), (1, 31), (1, 12), (0, 7)])))  #261 (line in Coconut source)
+            [randomField(r, *ends)  #260 (line in Coconut source)
+            for ends in [(0, 59), (0, 23), (1, 31), (1, 12), (0, 7)]]))  #261 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(randomSchedule)  #257 (line in Coconut source)
 
 
 @pytest.mark.parametrize("seed", range(60))  #266 (line in Coconut source)
+@_coconut_lazy_annotated  #267 (line in Coconut source)
 def test_next_match(seed: int):  #267 (line in Coconut source)
     r = random.Random(seed)  #268 (line in Coconut source)
     schedule = randomSchedule(r)  #269 (line in Coconut source)
@@ -437,8 +435,6 @@ def test_next_match(seed: int):  #267 (line in Coconut source)
             (scheduleMatches(schedule, addUTCTime(86400 * i, minute))  #291 (line in Coconut source)
             for i in range(366)))  #292 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_next_match)  #266 (line in Coconut source)
 
 
 def test_next_match_examples():  #296 (line in Coconut source)
@@ -477,24 +473,21 @@ SECOND = 10**12  #325 (line in Coconut source)
     (_DAY, 32400123456789012, _DAY, 32460, 59876543),  #331 (line in Coconut source)
     (_DAY, 86387123456789012, _DAY + 1, 0, 12876543),  #332 (line in Coconut source)
     (_DAY, 32400 * SECOND, _DAY, 32460, 60000000)])  #333 (line in Coconut source)
+@_coconut_lazy_annotated  #335 (line in Coconut source)
 def test_next_minute(day: int, pico: int, next_day: int, next_seconds: int, delay: int):  #335 (line in Coconut source)
     now = UTCTime(Day(day), picosecondsToDiffTime(pico))  #336 (line in Coconut source)
     assert findNextMinuteDelay_(now) == (  #337 (line in Coconut source)
         UTCTime(Day(next_day), secondsToDiffTime(next_seconds)), delay)  #338 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_next_minute)  #328 (line in Coconut source)
-
 
 @do  #342 (line in Coconut source)
+@_coconut_lazy_annotated  #343 (line in Coconut source)
 async def three() -> Schedule[Unit]:  #343 (line in Coconut source)
     await addJob(IO(lambda: ()), "* * * * *")  #344 (line in Coconut source)
     await addJob(IO(lambda: ()), "0 * * * *")  #345 (line in Coconut source)
     return addJob(IO(lambda: ()), "0 0 * * *")  #346 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(three)  #342 (line in Coconut source)
 
 
 def test_schedule(capsys):  #349 (line in Coconut source)
@@ -562,12 +555,10 @@ def test_run_schedule(monkeypatch):  #365 (line in Coconut source)
     noon, midnight = unIO(newEmptyMVar), unIO(newEmptyMVar)  #372 (line in Coconut source)
 
     @do  #374 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Schedule": lambda: not TYPE_CHECKING and Schedule, "Unit": lambda: not TYPE_CHECKING and Unit})  #375 (line in Coconut source)
     async def jobs() -> Schedule[Unit]:  #375 (line in Coconut source)
         await addJob(putMVar(noon, "ran"), "0 12 * * *")  #376 (line in Coconut source)
         return addJob(putMVar(midnight, "ran"), "@daily")  #377 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(jobs, None, lambda: {"Schedule": lambda: Schedule, "Unit": lambda: Unit})  #374 (line in Coconut source)
 
 
     threads = unIO(execSchedule(jobs()))  #379 (line in Coconut source)
@@ -628,12 +619,11 @@ def test_run_schedule(monkeypatch):  #365 (line in Coconut source)
     ("10-15/3 10/5 * * *",  #447 (line in Coconut source)
      "Every 3 minutes, minutes 10 through 15 past the hour, every 5 hours, starting at 10:00, every day, every day of the week",  #448 (line in Coconut source)
      "Every 3 minutes, minutes 10 through 15 past the hour, every 5 hours, starting at 10:00")])  #449 (line in Coconut source)
+@_coconut_lazy_annotated  #451 (line in Coconut source)
 def test_describe(schedule: str, long: str, short: str):  #451 (line in Coconut source)
     assert describe((_coconut_op_U3c_U3e)(twentyFourHourFormat, verbose), parsed(schedule)) == long  #452 (line in Coconut source)
     assert describe((_coconut_op_U3c_U3e)(twentyFourHourFormat, notVerbose), parsed(schedule)) == short  #453 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_describe)  #385 (line in Coconut source)
 
 
 @pytest.mark.parametrize("schedule, expected", [  #456 (line in Coconut source)
@@ -644,7 +634,6 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_describe)  #385 (line in C
     ("1 2,3 * * *", "At 02:01 AM and 03:01 AM, every day, every day of the week"),  #463 (line in Coconut source)
     ("1 2,3,4-13 * * *",  #464 (line in Coconut source)
      "At 02:01 AM, 03:01 AM and at 1 minutes past the hour between 04:00 AM and 01:00 PM, every day, every day of the week")])  #465 (line in Coconut source)
+@_coconut_lazy_annotated  #467 (line in Coconut source)
 def test_describe_twelve_hours(schedule: str, expected: str):  #467 (line in Coconut source)
     assert describe(verbose, parsed(schedule)) == expected  #468 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_describe_twelve_hours)  #456 (line in Coconut source)

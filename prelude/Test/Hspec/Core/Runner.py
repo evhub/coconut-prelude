@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9c65e802
+# __coconut_hash__ = 0xe8bb1422
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Runner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -68,7 +68,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -738,6 +738,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_options)  #408 (line in 
 
 
 @do  #429 (line in Coconut source)
+@_coconut_lazy_annotated  #430 (line in Coconut source)
 async def _or_exit(result: Either[str, Config]) -> IO[Config]:  #430 (line in Coconut source)
     """
     The config, or an error message and exit (or the usage, for --help, whose
@@ -798,9 +799,6 @@ async def _or_exit(result: Either[str, Config]) -> IO[Config]:  #430 (line in Co
             assert not _coconut.isinstance(result, (_coconut.unhandled_data_type(Right, 1)[0] or Right, _coconut.unhandled_data_type(Left, 1)[0] or Left))  #436 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_or_exit)  #429 (line in Coconut source)
-
-
 def _read_options_file(path: str) -> T.List[str]:  #449 (line in Coconut source)
     """The options in a config file, if there is one."""  #450 (line in Coconut source)
     if not _os.path.isfile(path):  #451 (line in Coconut source)
@@ -824,6 +822,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_environment_options)  #457 (li
 
 
 @do  #466 (line in Coconut source)
+@_coconut_lazy_annotated  #467 (line in Coconut source)
 async def readConfig(config: Config, args: _coconut.typing.Sequence[str]) -> IO[Config]:  #467 (line in Coconut source)
     """
     readConfig :: Config -> [String] -> IO Config
@@ -881,9 +880,6 @@ async def readConfig(config: Config, args: _coconut.typing.Sequence[str]) -> IO[
 
 # Failure reports:
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readConfig)  #466 (line in Coconut source)
 
 
 class _Report(_coconut.NamedTuple("_Report", [("seed", 'int'), ("paths", 'T.List[Path]')])):  #493 (line in Coconut source)
@@ -1470,15 +1466,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prepare)  #639 (line in Coconu
 
 
 @do  #649 (line in Coconut source)
+@_coconut_lazy_annotated  #650 (line in Coconut source)
 async def _timed(action: IO[Result]) -> IO[(_coconut.typing.Tuple[float, Result])]:  #650 (line in Coconut source)
     start = await IO(_time.monotonic)  #651 (line in Coconut source)
     result = await safeEvaluate(action)  #652 (line in Coconut source)
     end = await IO(_time.monotonic)  #653 (line in Coconut source)
     return pure((end - start, result))  #654 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_timed)  #649 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #657 (line in Coconut source)
@@ -1718,6 +1712,7 @@ else:  #673 (line in Coconut source)
 
 
 @do  #686 (line in Coconut source)
+@_coconut_lazy_annotated  #687 (line in Coconut source)
 async def _clean_up(  #687 (line in Coconut source)
     fail_fast: bool,  #688 (line in Coconut source)
     timed: _Timed,  #689 (line in Coconut source)
@@ -1731,9 +1726,6 @@ async def _clean_up(  #687 (line in Coconut source)
     more_seconds, cleaned = await _timed((fmap)(const(Result("", Success())), action))  #697 (line in Coconut source)
     return pure((seconds + more_seconds, _merged(result, cleaned.resultStatus)))  #698 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_clean_up)  #686 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #701 (line in Coconut source)
@@ -1978,6 +1970,7 @@ class _Run(_coconut.NamedTuple("_Run", [("formatter", 'Formatter'), ("format_con
 
 
     @do  #782 (line in Coconut source)
+    @_coconut_lazy_annotated_method  #783 (line in Coconut source)
     async def example(self, i: int, step: T.Any) -> IO[bool]:  #783 (line in Coconut source)
         path, item, cleanups = step  #784 (line in Coconut source)
         await self.format(self.formatter.formatterItemStarted(path))  #785 (line in Coconut source)
@@ -2007,6 +2000,7 @@ class _Run(_coconut.NamedTuple("_Run", [("formatter", 'Formatter'), ("format_con
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('formatter', 'format_config', 'params', 'fail_fast', 'jobs'))  #804 (line in Coconut source)
 
 @do  #809 (line in Coconut source)
+@_coconut_lazy_annotated  #810 (line in Coconut source)
 async def runSpecForest(forest: Forest, config: Config) -> IO[T.List[(_coconut.typing.Tuple[Path, _F.Item])]]:  #810 (line in Coconut source)
     """
     runSpecForest :: [SpecTree ()] -> Config -> IO SpecResult
@@ -2047,9 +2041,6 @@ async def runSpecForest(forest: Forest, config: Config) -> IO[T.List[(_coconut.t
         config.configFailureReport)  #850 (line in Coconut source)
     return pure(list(finished))  #852 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSpecForest)  #809 (line in Coconut source)
 
 
 def _summary(results: _coconut.typing.Iterable[(_coconut.typing.Tuple[Path, _F.Item])]) -> Summary:  #855 (line in Coconut source)
@@ -2111,6 +2102,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSpec)  #870 (line in Coconut
 
 
 @do  #878 (line in Coconut source)
+@_coconut_lazy_annotated  #879 (line in Coconut source)
 async def hspecWithResult(defaults: Config, spec: Spec) -> IO[Summary]:  #879 (line in Coconut source)
     """
     hspecWithResult :: Config -> Spec -> IO Summary
@@ -2126,9 +2118,6 @@ async def hspecWithResult(defaults: Config, spec: Spec) -> IO[Summary]:  #879 (l
     return hspecWithResult(defaults, spec) if config.configRerunAllOnSuccess and had_failed and isSuccess(summary) else (  #892 (line in Coconut source)
         pure(summary))  #893 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hspecWithResult)  #878 (line in Coconut source)
 
 
 @_coconut_tco  #897 (line in Coconut source)

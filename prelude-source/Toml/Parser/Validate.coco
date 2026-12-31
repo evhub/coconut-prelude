@@ -137,7 +137,8 @@ case def _added:
     case(
         toml,
         item `isinstance` (TableName, TableArrayName),
-        children if _array_above(item.key.unKey, toml)
+        children,
+        if _array_above(item.key.unKey, toml)
     ) =
         _added_below(toml, item, children)
     case(toml, KeyVal(k, _), _ if k in toml.tomlPairs) = Left(DuplicateKey(k))
@@ -146,14 +147,16 @@ case def _added:
     case(
         toml,
         item `isinstance` (InlineTableArray, TableArrayName),
-        _ if _is_table(item.key, toml)
+        _,
+        if _is_table(item.key, toml)
     ) =
         Left(SameNameTableArray(item.key))
     case(toml, item, _ if item.key in toml.tomlPairs) = Left(SameNameKeyTable(item.key))
     case(
         toml,
         InlineTableArray(k, _),
-        _ if k in toml.tomlTableArrays
+        _,
+        if k in toml.tomlTableArrays
     ) = Left(DuplicateTable(k))
     case(toml, InlineTableArray(k, tables), _) =
         asTypeOf(traverse(_inline, tables), Right([])) |> fmap$(
@@ -168,7 +171,8 @@ case def _added:
     case(
         toml,
         item,
-        _ if item.key in toml.tomlTableArrays
+        _,
+        if item.key in toml.tomlTableArrays
     ) = Left(SameNameTableArray(item.key))
     case(toml, item, _ if _is_table(item.key, toml)) = Left(DuplicateTable(item.key))
     case(toml, InlineTable(k, table), _) = _inline(table) |> fmap$(

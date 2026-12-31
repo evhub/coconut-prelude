@@ -55,11 +55,13 @@ data AccumOp(func) from Polymorphic:
         type(self, example: T.Any) -> T.Any
         case(
             self,
-            example if example `defines` "__accum__"
+            example,
+            if example `defines` "__accum__"
         ) = method(example, "__accum__")(self.func)
         case(
             self,
-            example if example `defines` "__lift__"
+            example,
+            if example `defines` "__lift__"
         ) = method(example, "__lift__")(self)
         case(_, example) = noInstance("MonadAccum", example)
 

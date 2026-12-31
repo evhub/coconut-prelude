@@ -74,7 +74,8 @@ def canonicalizeTags[S: (str, bytes)](tags: Tag[S]$[]) -> T.List[Tag[S]] =
 case def _canonical[S: (str, bytes)]:
     type(tag: Tag[S]) -> Tag[S]
     case(
-        TagOpen(name, attributes) if toString(name).startswith("!")
+        TagOpen(name, attributes),
+        if toString(name).startswith("!")
     ) = TagOpen(name.upper(), attributes)
     case(TagOpen(name, attributes)) = TagOpen(
         name.lower(), [(key.lower(), value) for key, value in attributes]

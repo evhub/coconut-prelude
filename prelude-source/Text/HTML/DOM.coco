@@ -88,7 +88,8 @@ case def _events_of:
         )
     case(
         \open,
-        TagClose(name) if name.lower() in map(str.lower, _names(\open))
+        TagClose(name),
+        if name.lower() in map(str.lower, _names(\open))
     ) = _closed(\open, name.lower(), [])
     case(\open, Text(text)) = (\open, [EventContent(ContentText(text))])
     case(\open, Comment(text)) = (\open, [EventComment(text)])

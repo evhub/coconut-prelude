@@ -401,7 +401,10 @@ def test_other_monads() -> None:
     counting = S.each([1, 2, 3]) |> S.mapM$(x => modify(.+x) >>> get)
     assert runState(S.toList_(counting), 10) == ([11, 13, 16], 16)
     doubled = hoist(
-        m => m >>>= (x => IO(() => x)), S.each([1]) |> S.mapM$(x => IO(() => x * 2))
+        m => m >>>= (
+            x => IO(() => x)
+        ),
+        S.each([1]) |> S.mapM$(x => IO(() => x * 2)),
     )
     assert elems(doubled) == [2]
     log = Log()

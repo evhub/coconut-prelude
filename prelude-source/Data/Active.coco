@@ -257,7 +257,8 @@ case def stretchTo[A]:
     type(length: Duration, a: Active[A]) -> Active[A]
     case(
         length,
-        _Changing(d) as a if length > 0 and duration(d.era)
+        _Changing(d) as a,
+        if length > 0 and duration(d.era)
     ) = stretch(length / duration(d.era), a)
     case(_, a) = a
 

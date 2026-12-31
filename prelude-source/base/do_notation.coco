@@ -61,7 +61,8 @@ case def _await_hint:
     case("function" | "method" | "partial" | "builtin_function_or_method" | "type") =
         "; is it missing its arguments? (To await a function, for the reader monad, use await among(f).)"
     case(
-        name if getattr(_builtins, name, None) `hasattr` "__iter__"
+        name,
+        if getattr(_builtins, name, None) `hasattr` "__iter__"
     ) = f"; use await among(xs), if this is the {name} monad"
     case(_) = ", which only actions can be used in"
 
@@ -109,7 +110,7 @@ case def _unmatched:
     type(err: MatchError, last: T.Any) -> T.Any
     case(
         err,
-        last
+        last,
         if last `isinstance` Polymorphic
         or type(last) in (list, tuple)
         or last `defines` "__fail__"

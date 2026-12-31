@@ -204,7 +204,8 @@ case def _peek_char:
 case def _is_eof:
     type(file: T.Any) -> bool
     case(
-        file if not file.seekable() and file `hasattr` "buffer" and file not in _ahead
+        file,
+        if not file.seekable() and file `hasattr` "buffer" and file not in _ahead
     ) = not file.buffer.peek(1)
     case(file) = not _peek_char(file)
 

@@ -90,7 +90,8 @@ case def liftI2:
     case(
         func,
         u,
-        v if u `isinstance` list or _is_plain_tuple(u)
+        v,
+        if u `isinstance` list or _is_plain_tuple(u)
     ) = rebuild(u, map(func, u, v))
     case(func, u `isinstance` complex, v) = complex(
         func(u.real, v.real), func(u.imag, v.imag)

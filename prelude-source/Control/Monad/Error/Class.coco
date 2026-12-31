@@ -49,7 +49,8 @@ case def _throw_as:
     type(err: T.Any, example: T.Any) -> T.Any
     case(
         err,
-        example if example `defines` "__throwError__"
+        example,
+        if example `defines` "__throwError__"
     ) = method(example, "__throwError__")(err)
     case(err, _ `isinstance` (Left, Right)) = Left(err)
     case(_, _ `isinstance` (Just, Nothing)) = nothing
@@ -101,11 +102,13 @@ case def catchError:
     case(m `isinstance` Polymorphic, handler) = Deferred(m, catchError$(?, handler))
     case(
         m,
-        handler if m `defines` "__catchError__"
+        handler,
+        if m `defines` "__catchError__"
     ) = method(m, "__catchError__")(handler)
     case(
         m,
-        handler if m `defines` "__controlT__"
+        handler,
+        if m `defines` "__controlT__"
     ) = _lift_catch(m, catchError, m, handler)
     case(m `isinstance` Generalizable, handler) = catchError(m.generalize(), handler)
     case(Left(err), handler) = handler(err)

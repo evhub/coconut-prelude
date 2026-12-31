@@ -176,7 +176,8 @@ case def _check:
         rules,
         old,
         _,
-        how if RebuildNow() in how
+        how,
+        if RebuildNow() in how
     ) = _rebuild(opts, key, rules, old)
     case(_, _, _, Just(old), _, how if RebuildLater() in how) = \pure(
         RunResult(ChangedNothing(), old, FilesA(()))
@@ -191,7 +192,8 @@ case def _check:
         rules,
         Just(old),
         RunDependenciesSame(),
-        _ if rules.isVersion(_get_files(old)[0])
+        _,
+        if rules.isVersion(_get_files(old)[0])
     ) =
         liftAction(_all_stored(opts, key)) `bind` maybe$(
             _rebuild(opts, key, rules, Just(old)),

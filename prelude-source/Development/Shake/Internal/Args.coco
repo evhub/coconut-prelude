@@ -795,7 +795,8 @@ case def _finish:
         opts,
         extras,
         _,
-        result if fromEnum(opts.shakeVerbosity) < fromEnum(Info()) or not extras.time
+        result,
+        if fromEnum(opts.shakeVerbosity) < fromEnum(Info()) or not extras.time
     ) =
         either(throwIO, \pure, result)
     case(_, extras, _, Left(exc) if extras.exception) = throwIO(exc)

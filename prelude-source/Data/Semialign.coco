@@ -115,7 +115,8 @@ case def alignWith:
     case(
         func,
         xs `_is_list_like`,
-        ys `_is_list_like` if xs `isinstance` _Sequence
+        ys `_is_list_like`,
+        if xs `isinstance` _Sequence
     ) = rebuild(
         xs, _align_items(func, xs, ys)
     )

@@ -118,7 +118,8 @@ case def _atom_of:
     case(origin, _ if origin in _WORDS) = _reading("NAT", origin)
     case(
         origin,
-        _ if origin is int or origin `isinstance` type and origin `issubclass` FixedInt
+        _,
+        if origin is int or origin `isinstance` type and origin `issubclass` FixedInt
     ) =
         _reading("INT", origin)
     case(==float, _) = _reading("NUM", float)
@@ -184,7 +185,9 @@ def _several(make: T.Any, types: T.Tuple[T.Any, ...]) -> Maybe[Reader]:
         if len(pieces) != sum(parts):
             return Left("Incorrect number of commas for fields")
         return reduce(
-            (so_far, x) => so_far.__bind__(xs => x.__fmap__(y => (*xs, y))),
+            (so_far, x) => so_far.__bind__(
+                xs => x.__fmap__(y => (*xs, y))
+            ),
             (
                 inner.readerRead(None, ",".join(pieces[start:end]))
                 for inner, start, end in zip(readers, ends, ends[1:])

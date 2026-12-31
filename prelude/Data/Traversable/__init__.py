@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x85201746
+# __coconut_hash__ = 0x4c9c063c
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Data/Traversable/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -65,7 +65,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -240,7 +240,7 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any
     from prelude.Control.Monad.Trans.State import StateT  #69 (line in Coconut source)
     from prelude.Control.Monad.Trans.State import runStateT  #69 (line in Coconut source)
     if TYPE_CHECKING:  #70 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((s, ys)) for [ys, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #73 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((s, ys)) for [ys, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #78 (line in Coconut source)
     else:  #70 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #70 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #70 (line in Coconut source)
@@ -249,7 +249,7 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any
                 _coconut_match_set_name_s = _coconut_sentinel  #70 (line in Coconut source)
                 ys = _coconut_sentinel  #70 (line in Coconut source)
                 s = _coconut_sentinel  #70 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #73 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #78 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #70 (line in Coconut source)
             if not (_coconut_match_args_len == 1):  #70 (line in Coconut source)
@@ -265,18 +265,18 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any
             s = _coconut_match_set_name_s  #70 (line in Coconut source)
             if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #70 (line in Coconut source)
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((ys, s))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #70 (line in Coconut source)
-            return (s, ys)  #73 (line in Coconut source)
+            return (s, ys)  #78 (line in Coconut source)
 
     def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #70 (line in Coconut source)
         if TYPE_CHECKING:  #70 (line in Coconut source)
-            s = x = _coconut.typing.cast(_coconut.typing.Any, None)  #71 (line in Coconut source)
+            s = x = _coconut.typing.cast(_coconut.typing.Any, None)  #70 (line in Coconut source)
         else:  #70 (line in Coconut source)
             try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #70 (line in Coconut source)
             except _coconut.NameError: pass  #70 (line in Coconut source)
             try: x = _coconut_lambda_locals_0['x'] if 'x' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #70 (line in Coconut source)
             except _coconut.NameError: pass  #70 (line in Coconut source)
         if TYPE_CHECKING:  #70 (line in Coconut source)
-            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #71 (line in Coconut source)
+            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #73 (line in Coconut source)
         else:  #70 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #70 (line in Coconut source)
             def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #70 (line in Coconut source)
@@ -285,7 +285,7 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any
                     _coconut_match_set_name_y = _coconut_sentinel  #70 (line in Coconut source)
                     s2 = _coconut_sentinel  #70 (line in Coconut source)
                     y = _coconut_sentinel  #70 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #71 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #73 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #70 (line in Coconut source)
                 if not (_coconut_match_args_len == 1):  #70 (line in Coconut source)
@@ -301,64 +301,67 @@ def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any
                 y = _coconut_match_set_name_y  #70 (line in Coconut source)
                 if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #70 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((s2, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #70 (line in Coconut source)
-                return (y, s2)  #71 (line in Coconut source)
+                return (y, s2)  #73 (line in Coconut source)
 
         return _coconut_lambda_1  #70 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((s, ys)) for [ys, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0),  #73 (line in Coconut source)
-        (runStateT)(  #72 (line in Coconut source)
-        traverse(lambda x: StateT(lambda s: (fmap)(((lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, lambda: x, )))), func(s, x))), xs)  #71 (line in Coconut source)
-        , init))  #72 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((s, ys)) for [ys, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0),  #78 (line in Coconut source)
+        (runStateT)(  #77 (line in Coconut source)
+        traverse(  #71 (line in Coconut source)
+            lambda x: StateT(  #72 (line in Coconut source)
+                lambda s: (fmap)(((lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, lambda: x, )))), func(s, x))),  #73 (line in Coconut source)
+            xs),  #75 (line in Coconut source)
+        init))  #77 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumM)  #64 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
-def forAccumM(init: T.Any, xs: T.Any, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> T.Any:  #77 (line in Coconut source)
+@_coconut_tco  #82 (line in Coconut source)
+def forAccumM(init: T.Any, xs: T.Any, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> T.Any:  #82 (line in Coconut source)
     """
     forAccumM :: (Monad m, Traversable t) => s -> t a -> (s -> a -> m (s, b)) -> m (s, t b)
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(mapAccumM)(func, init, xs)  #81 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return _coconut_tail_call_of(mapAccumM)(func, init, xs)  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forAccumM)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forAccumM)  #82 (line in Coconut source)
 
 
-def fmapDefault(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #84 (line in Coconut source)
+def fmapDefault(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #89 (line in Coconut source)
     """
     fmapDefault :: Traversable t => (a -> b) -> t a -> t b
     -- fmap defined from traverse, in the Identity applicative
-    """  #88 (line in Coconut source)
-    from prelude.Data.Functor.Identity import Identity  #89 (line in Coconut source)
-    return asTypeOf(traverse(_coconut_base_compose(func, (Identity, 0, False)), xs), Identity(None)).runIdentity  #90 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    from prelude.Data.Functor.Identity import Identity  #94 (line in Coconut source)
+    return asTypeOf(traverse(_coconut_base_compose(func, (Identity, 0, False)), xs), Identity(None)).runIdentity  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapDefault)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapDefault)  #89 (line in Coconut source)
 
 
-def foldMapDefault(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #93 (line in Coconut source)
+def foldMapDefault(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #98 (line in Coconut source)
     """
     foldMapDefault :: (Traversable t, Monoid m) => (a -> m) -> t a -> m
     -- foldMap defined from traverse, in the Const applicative
-    """  #97 (line in Coconut source)
-    from prelude.Data.Functor.Const import Const  #98 (line in Coconut source)
-    return asTypeOf(traverse(_coconut_base_compose(func, (Const, 0, False)), xs), Const(mempty)).getConst  #99 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    from prelude.Data.Functor.Const import Const  #103 (line in Coconut source)
+    return asTypeOf(traverse(_coconut_base_compose(func, (Const, 0, False)), xs), Const(mempty)).getConst  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapDefault)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapDefault)  #98 (line in Coconut source)
 
 
-__all__ = [  #102 (line in Coconut source)
-    "Traversable",  #103 (line in Coconut source)
-    "traverse",  #104 (line in Coconut source)
-    "sequenceA",  #105 (line in Coconut source)
-    "mapM",  #106 (line in Coconut source)
-    "sequence",  #107 (line in Coconut source)
-    "forM",  #108 (line in Coconut source)
-    "mapAccumL",  #109 (line in Coconut source)
-    "mapAccumR",  #110 (line in Coconut source)
-    "forA",  #111 (line in Coconut source)
-    "mapAccumM",  #112 (line in Coconut source)
-    "forAccumM",  #113 (line in Coconut source)
-    "fmapDefault",  #114 (line in Coconut source)
-    "foldMapDefault"]  #115 (line in Coconut source)
+__all__ = [  #107 (line in Coconut source)
+    "Traversable",  #108 (line in Coconut source)
+    "traverse",  #109 (line in Coconut source)
+    "sequenceA",  #110 (line in Coconut source)
+    "mapM",  #111 (line in Coconut source)
+    "sequence",  #112 (line in Coconut source)
+    "forM",  #113 (line in Coconut source)
+    "mapAccumL",  #114 (line in Coconut source)
+    "mapAccumR",  #115 (line in Coconut source)
+    "forA",  #116 (line in Coconut source)
+    "mapAccumM",  #117 (line in Coconut source)
+    "forAccumM",  #118 (line in Coconut source)
+    "fmapDefault",  #119 (line in Coconut source)
+    "foldMapDefault"]  #120 (line in Coconut source)

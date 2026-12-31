@@ -143,7 +143,11 @@ def liftM3(
     """
     liftM3 :: Monad m => (a1 -> a2 -> a3 -> r) -> m a1 -> m a2 -> m a3 -> m r
     """
-    m1 `bind` (x1 => m2 `bind` (x2 => m3 `bind` (x3 => pure(func(x1, x2, x3)))))
+    m1 `bind` (
+        x1 => m2 `bind` (
+            x2 => m3 `bind` (x3 => pure(func(x1, x2, x3)))
+        )
+    )
 
 
 def liftM4(

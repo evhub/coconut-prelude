@@ -56,7 +56,8 @@ case def _pieces:
         Just(n),
         first,
         last,
-        Both(xs, ys) if len(xs) > (n if first or last else 2 * n)
+        Both(xs, ys),
+        if len(xs) > (n if first or last else 2 * n)
     ) =
         ([] if first else [Both(xs[:n], ys[:n])]) + ([] if first or last else [None]) + (
             [] if last else [Both(xs[len(xs) - n :], ys[len(ys) - n :])]

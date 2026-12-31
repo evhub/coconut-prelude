@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3d2cc2e
+# __coconut_hash__ = 0x75713f8d
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_number_theory.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -400,6 +400,7 @@ def test_cyclic_groups():  #290 (line in Coconut source)
 
 
 @pytest.mark.parametrize("m", [2, 4, 7, 27, 50, 162, 10007])  #302 (line in Coconut source)
+@_coconut_lazy_annotated  #303 (line in Coconut source)
 def test_discrete_logarithms(m: int):  #303 (line in Coconut source)
     group = fromJust(cyclicGroup(m))  #304 (line in Coconut source)
     root = next(  #305 (line in Coconut source)
@@ -413,8 +414,6 @@ def test_discrete_logarithms(m: int):  #303 (line in Coconut source)
         (generator**discreteLogarithm(group, root, MultMod(Mod(x, m))) == Mod(x, m)  #314 (line in Coconut source)
         for x in units))  #315 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_discrete_logarithms)  #302 (line in Coconut source)
 
 
 def test_mult_mod():  #319 (line in Coconut source)
@@ -441,12 +440,12 @@ def test_cubic_symbol():  #325 (line in Coconut source)
 
 def test_quadratic_primes():  #340 (line in Coconut source)
     assert show((list)(_coconut_iter_getitem(G.primes, _coconut.slice(None, 10)))) == "[" + ",".join(  #341 (line in Coconut source)
-        ("Prime " + x  #342 (line in Coconut source)
-        for x in "1+ι 2+ι 1+2*ι 3 3+2*ι 2+3*ι 4+ι 1+4*ι 5+2*ι 2+5*ι".split())  #343 (line in Coconut source)
+        ["Prime " + x  #342 (line in Coconut source)
+        for x in "1+ι 2+ι 1+2*ι 3 3+2*ι 2+3*ι 4+ι 1+4*ι 5+2*ι 2+5*ι".split()]  #343 (line in Coconut source)
         ) + "]"  #344 (line in Coconut source)
     assert show((list)(_coconut_iter_getitem(E.primes, _coconut.slice(None, 10)))) == "[" + ",".join(  #345 (line in Coconut source)
-        ("Prime " + x  #346 (line in Coconut source)
-        for x in "2+ω 2 3+2*ω 3+ω 4+3*ω 4+ω 5+3*ω 5+2*ω 5 6+5*ω".split())  #347 (line in Coconut source)
+        ["Prime " + x  #346 (line in Coconut source)
+        for x in "2+ω 2 3+2*ω 3+ω 4+3*ω 4+ω 5+3*ω 5+2*ω 5 6+5*ω".split()]  #347 (line in Coconut source)
         ) + "]"  #348 (line in Coconut source)
 
 
@@ -462,6 +461,7 @@ def test_quadratic_arithmetic():  #351 (line in Coconut source)
 
 
 @pytest.mark.parametrize("unit", [ι, ω])  #361 (line in Coconut source)
+@_coconut_lazy_annotated  #362 (line in Coconut source)
 def test_quadratic_factors(unit: T.Any):  #362 (line in Coconut source)
     numbers = [a + b * unit for a in range(-7, 8) for b in range(-7, 8) if a or b]  #363 (line in Coconut source)
     assert all((abs(factorBack(factorise(z)) * (1 + 0 * unit)) == abs(z) for z in numbers))  #364 (line in Coconut source)
@@ -476,8 +476,6 @@ def test_quadratic_factors(unit: T.Any):  #362 (line in Coconut source)
 
 # Arithmetic functions:
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quadratic_factors)  #361 (line in Coconut source)
 
 
 _DIVISORS = {n: {d for d in range(1, n + 1) if n % d == 0} for n in range(1, 200)}  #379 (line in Coconut source)
@@ -525,6 +523,7 @@ def test_combined_functions():  #418 (line in Coconut source)
 
 
 @pytest.mark.parametrize("low", [1, 123, 2**20 - 50, 10**9])  #424 (line in Coconut source)
+@_coconut_lazy_annotated  #425 (line in Coconut source)
 def test_sieves(low: int):  #425 (line in Coconut source)
     numbers = range(low, low + 100)  #426 (line in Coconut source)
     assert sieveBlockMoebius(low, 100) == tuple(map(moebius, numbers))  #427 (line in Coconut source)
@@ -534,8 +533,6 @@ def test_sieves(low: int):  #425 (line in Coconut source)
         map(bigOmega, numbers))  #432 (line in Coconut source)
     assert list(nFreesBlock(3, low, 100)) == [n for n in numbers if isNFree(3, n)]  #434 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sieves)  #424 (line in Coconut source)
 
 
 def test_sums():  #437 (line in Coconut source)
@@ -690,6 +687,7 @@ def test_roots_of_unity():  #587 (line in Coconut source)
 
 
 @pytest.mark.parametrize("n", [1, 2, 4, 8, 9, 15, 24, 45, 64])  #594 (line in Coconut source)
+@_coconut_lazy_annotated  #595 (line in Coconut source)
 def test_dirichlet_characters(n: int):  #595 (line in Coconut source)
     units = [a for a in range(n) if math.gcd(a, n) == 1]  #596 (line in Coconut source)
     chars = list(D.allChars(n))  #597 (line in Coconut source)
@@ -730,8 +728,6 @@ def test_dirichlet_characters(n: int):  #595 (line in Coconut source)
 
     assert all(starmap(check, enumerate(chars)))  #635 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dirichlet_characters)  #594 (line in Coconut source)
 
 
 def test_jacobi_character():  #638 (line in Coconut source)

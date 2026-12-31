@@ -267,7 +267,8 @@ case def _after[A]:
         _,
         conns,
         _,
-        Left(err) if not err `isinstance` Exception
+        Left(err),
+        if not err `isinstance` Exception
     ) = _stop_all(conns) `seqM` throwIO(err)
     case(restore, conns, waiting, Left(err)) = (
         finally_(restore(waiting), _stop_all(conns)) `seqM` throwIO(err)

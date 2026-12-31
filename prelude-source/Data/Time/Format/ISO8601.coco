@@ -113,7 +113,8 @@ case def _show_parts:
     case([], _) = Just("")
     case(
         [text] + rest,
-        xs if text `isinstance` str
+        xs,
+        if text `isinstance` str
     ) = _show_parts(rest, xs) |> fmap$(text+.)
     case([fmt] + rest, [x] + others) = fmt.formatShowM(x) `bind` (
         s => _show_parts(rest, others) |> fmap$(s+.)

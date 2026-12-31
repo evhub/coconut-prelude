@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9191a797
+# __coconut_hash__ = 0xa0d2fba1
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Data/Monoid/Deletable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -61,7 +61,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -172,32 +172,32 @@ class Deletable(_coconut_data_fields_Deletable[_coconut_typevar_M_0], _coconut.t
                 else:  #23 (line in Coconut source)
                     _coconut.match_must_be_total(self)  #23 (line in Coconut source)
             _coconut_case_fields_0 = _coconut_match_fields(None, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #25 (line in Coconut source)
-            _coconut_case_fields_1 = _coconut_match_fields(None, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #29 (line in Coconut source)
-            _coconut_case_fields_2 = _coconut_match_fields(None, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #33 (line in Coconut source)
-            if _coconut.isinstance(self, Deletable) and _coconut.isinstance(other, Deletable):  #28 (line in Coconut source)
-                _coconut_case_r1_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[0]  #28 (line in Coconut source)
-                _coconut_case_x_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[1]  #28 (line in Coconut source)
-                _coconut_case_l1_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[2]  #28 (line in Coconut source)
-                _coconut_case_r2_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[0]  #28 (line in Coconut source)
-                _coconut_case_y_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[1]  #28 (line in Coconut source)
-                _coconut_case_l2_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[2]  #28 (line in Coconut source)
-                if _coconut_case_l1_0 == _coconut_case_r2_0:  #28 (line in Coconut source)
-                    return Deletable(_coconut_case_r1_0, mappend(_coconut_case_x_0, _coconut_case_y_0), _coconut_case_l2_0)  #28 (line in Coconut source)
+            _coconut_case_fields_1 = _coconut_match_fields(None, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #30 (line in Coconut source)
+            _coconut_case_fields_2 = _coconut_match_fields(None, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #35 (line in Coconut source)
             if _coconut.isinstance(self, Deletable) and _coconut.isinstance(other, Deletable):  #29 (line in Coconut source)
-                _coconut_case_r1_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[0]  #29 (line in Coconut source)
-                _coconut_case_l1_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[2]  #29 (line in Coconut source)
-                _coconut_case_r2_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[0]  #29 (line in Coconut source)
-                _coconut_case_y_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[1]  #29 (line in Coconut source)
-                _coconut_case_l2_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[2]  #29 (line in Coconut source)
-                if _coconut_case_l1_1 < _coconut_case_r2_1:  #29 (line in Coconut source)
-                    return Deletable(_coconut_case_r1_1 + _coconut_case_r2_1 - _coconut_case_l1_1, _coconut_case_y_1, _coconut_case_l2_1)  #29 (line in Coconut source)
-            if _coconut.isinstance(self, Deletable) and _coconut.isinstance(other, Deletable):  #33 (line in Coconut source)
-                _coconut_case_r1_2 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[0]  #33 (line in Coconut source)
-                _coconut_case_x_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[1]  #33 (line in Coconut source)
-                _coconut_case_l1_2 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[2]  #33 (line in Coconut source)
-                _coconut_case_r2_2 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[0]  #33 (line in Coconut source)
-                _coconut_case_l2_2 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[2]  #33 (line in Coconut source)
-                return Deletable(_coconut_case_r1_2, _coconut_case_x_1, _coconut_case_l2_2 + _coconut_case_l1_2 - _coconut_case_r2_2)  #33 (line in Coconut source)
+                _coconut_case_r1_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[0]  #29 (line in Coconut source)
+                _coconut_case_x_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[1]  #29 (line in Coconut source)
+                _coconut_case_l1_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[2]  #29 (line in Coconut source)
+                _coconut_case_r2_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[0]  #29 (line in Coconut source)
+                _coconut_case_y_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[1]  #29 (line in Coconut source)
+                _coconut_case_l2_0 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[2]  #29 (line in Coconut source)
+                if _coconut_case_l1_0 == _coconut_case_r2_0:  #29 (line in Coconut source)
+                    return Deletable(_coconut_case_r1_0, mappend(_coconut_case_x_0, _coconut_case_y_0), _coconut_case_l2_0)  #29 (line in Coconut source)
+            if _coconut.isinstance(self, Deletable) and _coconut.isinstance(other, Deletable):  #30 (line in Coconut source)
+                _coconut_case_r1_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[0]  #30 (line in Coconut source)
+                _coconut_case_l1_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[2]  #30 (line in Coconut source)
+                _coconut_case_r2_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[0]  #30 (line in Coconut source)
+                _coconut_case_y_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[1]  #30 (line in Coconut source)
+                _coconut_case_l2_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[2]  #30 (line in Coconut source)
+                if _coconut_case_l1_1 < _coconut_case_r2_1:  #30 (line in Coconut source)
+                    return Deletable(_coconut_case_r1_1 + _coconut_case_r2_1 - _coconut_case_l1_1, _coconut_case_y_1, _coconut_case_l2_1)  #30 (line in Coconut source)
+            if _coconut.isinstance(self, Deletable) and _coconut.isinstance(other, Deletable):  #35 (line in Coconut source)
+                _coconut_case_r1_2 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[0]  #35 (line in Coconut source)
+                _coconut_case_x_1 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[1]  #35 (line in Coconut source)
+                _coconut_case_l1_2 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(self))[2]  #35 (line in Coconut source)
+                _coconut_case_r2_2 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[0]  #35 (line in Coconut source)
+                _coconut_case_l2_2 = _coconut.data_fields_tuple(_coconut.fields_of(Deletable)(other))[2]  #35 (line in Coconut source)
+                return Deletable(_coconut_case_r1_2, _coconut_case_x_1, _coconut_case_l2_2 + _coconut_case_l1_2 - _coconut_case_r2_2)  #35 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #23 (line in Coconut source)
     else:  #23 (line in Coconut source)
@@ -236,68 +236,68 @@ class Deletable(_coconut_data_fields_Deletable[_coconut_typevar_M_0], _coconut.t
                     r2 = _coconut_match_set_name_r2  #25 (line in Coconut source)
                     y = _coconut_match_set_name_y  #25 (line in Coconut source)
                     l2 = _coconut_match_set_name_l2  #25 (line in Coconut source)
-                    if l1 == r2:  #27 (line in Coconut source)
+                    if l1 == r2:  #28 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Deletable)(r1, mappend(x, y), l2)  #28 (line in Coconut source)
-                    else:  #27 (line in Coconut source)
+                        return _coconut_tail_call_of(Deletable)(r1, mappend(x, y), l2)  #29 (line in Coconut source)
+                    else:  #28 (line in Coconut source)
                         _coconut_match_check_0 = False  #25 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #29 (line in Coconut source)
-                if _coconut_match_args_len == 2:  #29 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_args[0]  #29 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_args[1]  #29 (line in Coconut source)
-                    if (_coconut.isinstance(_coconut_match_temp_4, Deletable)) and (_coconut.isinstance(_coconut_match_temp_5, Deletable)):  #29 (line in Coconut source)
-                        _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_4, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #29 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #29 (line in Coconut source)
-                        if (_coconut_match_temp_6 is not None) and (_coconut_match_temp_7 is not None):  #29 (line in Coconut source)
-                            _coconut_match_set_name_r1 = _coconut_match_temp_6[0]  #29 (line in Coconut source)
-                            _coconut_match_set_name_l1 = _coconut_match_temp_6[2]  #29 (line in Coconut source)
-                            _coconut_match_set_name_r2 = _coconut_match_temp_7[0]  #29 (line in Coconut source)
-                            _coconut_match_set_name_y = _coconut_match_temp_7[1]  #29 (line in Coconut source)
-                            _coconut_match_set_name_l2 = _coconut_match_temp_7[2]  #29 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #29 (line in Coconut source)
-                                _coconut_match_check_0 = True  #29 (line in Coconut source)
-                        elif not TYPE_CHECKING and _coconut_match_temp_6 is None:  #29 (line in Coconut source)
-                            _coconut_match_check_0 = None  #29 (line in Coconut source)
-                            _coconut_match_left_out_0 = (_coconut_match_temp_4, Deletable, 'Deletable', 3, ())  #29 (line in Coconut source)
-                if _coconut_match_check_0:  #29 (line in Coconut source)
-                    r1 = _coconut_match_set_name_r1  #29 (line in Coconut source)
-                    l1 = _coconut_match_set_name_l1  #29 (line in Coconut source)
-                    r2 = _coconut_match_set_name_r2  #29 (line in Coconut source)
-                    y = _coconut_match_set_name_y  #29 (line in Coconut source)
-                    l2 = _coconut_match_set_name_l2  #29 (line in Coconut source)
-                    if l1 < r2:  #31 (line in Coconut source)
+            if not _coconut_match_check_0:  #30 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #30 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[0]  #30 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_args[1]  #30 (line in Coconut source)
+                    if (_coconut.isinstance(_coconut_match_temp_4, Deletable)) and (_coconut.isinstance(_coconut_match_temp_5, Deletable)):  #30 (line in Coconut source)
+                        _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_4, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #30 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #30 (line in Coconut source)
+                        if (_coconut_match_temp_6 is not None) and (_coconut_match_temp_7 is not None):  #30 (line in Coconut source)
+                            _coconut_match_set_name_r1 = _coconut_match_temp_6[0]  #30 (line in Coconut source)
+                            _coconut_match_set_name_l1 = _coconut_match_temp_6[2]  #30 (line in Coconut source)
+                            _coconut_match_set_name_r2 = _coconut_match_temp_7[0]  #30 (line in Coconut source)
+                            _coconut_match_set_name_y = _coconut_match_temp_7[1]  #30 (line in Coconut source)
+                            _coconut_match_set_name_l2 = _coconut_match_temp_7[2]  #30 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #30 (line in Coconut source)
+                                _coconut_match_check_0 = True  #30 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_6 is None:  #30 (line in Coconut source)
+                            _coconut_match_check_0 = None  #30 (line in Coconut source)
+                            _coconut_match_left_out_0 = (_coconut_match_temp_4, Deletable, 'Deletable', 3, ())  #30 (line in Coconut source)
+                if _coconut_match_check_0:  #30 (line in Coconut source)
+                    r1 = _coconut_match_set_name_r1  #30 (line in Coconut source)
+                    l1 = _coconut_match_set_name_l1  #30 (line in Coconut source)
+                    r2 = _coconut_match_set_name_r2  #30 (line in Coconut source)
+                    y = _coconut_match_set_name_y  #30 (line in Coconut source)
+                    l2 = _coconut_match_set_name_l2  #30 (line in Coconut source)
+                    if l1 < r2:  #33 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Deletable)(r1 + r2 - l1, y, l2)  #32 (line in Coconut source)
-                    else:  #31 (line in Coconut source)
-                        _coconut_match_check_0 = False  #29 (line in Coconut source)
+                        return _coconut_tail_call_of(Deletable)(r1 + r2 - l1, y, l2)  #34 (line in Coconut source)
+                    else:  #33 (line in Coconut source)
+                        _coconut_match_check_0 = False  #30 (line in Coconut source)
 
-            if not _coconut_match_check_0:  #33 (line in Coconut source)
-                if _coconut_match_args_len == 2:  #33 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_args[0]  #33 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_args[1]  #33 (line in Coconut source)
-                    if (_coconut.isinstance(_coconut_match_temp_8, Deletable)) and (_coconut.isinstance(_coconut_match_temp_9, Deletable)):  #33 (line in Coconut source)
-                        _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #33 (line in Coconut source)
-                        _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_9, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #33 (line in Coconut source)
-                        if (_coconut_match_temp_10 is not None) and (_coconut_match_temp_11 is not None):  #33 (line in Coconut source)
-                            _coconut_match_set_name_r1 = _coconut_match_temp_10[0]  #33 (line in Coconut source)
-                            _coconut_match_set_name_x = _coconut_match_temp_10[1]  #33 (line in Coconut source)
-                            _coconut_match_set_name_l1 = _coconut_match_temp_10[2]  #33 (line in Coconut source)
-                            _coconut_match_set_name_r2 = _coconut_match_temp_11[0]  #33 (line in Coconut source)
-                            _coconut_match_set_name_l2 = _coconut_match_temp_11[2]  #33 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #33 (line in Coconut source)
-                                _coconut_match_check_0 = True  #33 (line in Coconut source)
-                        elif not TYPE_CHECKING and _coconut_match_temp_10 is None:  #33 (line in Coconut source)
-                            _coconut_match_check_0 = None  #33 (line in Coconut source)
-                            _coconut_match_left_out_0 = (_coconut_match_temp_8, Deletable, 'Deletable', 3, ())  #33 (line in Coconut source)
-                if _coconut_match_check_0:  #33 (line in Coconut source)
-                    r1 = _coconut_match_set_name_r1  #33 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #33 (line in Coconut source)
-                    l1 = _coconut_match_set_name_l1  #33 (line in Coconut source)
-                    r2 = _coconut_match_set_name_r2  #33 (line in Coconut source)
-                    l2 = _coconut_match_set_name_l2  #33 (line in Coconut source)
+            if not _coconut_match_check_0:  #35 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #35 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_args[0]  #35 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_args[1]  #35 (line in Coconut source)
+                    if (_coconut.isinstance(_coconut_match_temp_8, Deletable)) and (_coconut.isinstance(_coconut_match_temp_9, Deletable)):  #35 (line in Coconut source)
+                        _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #35 (line in Coconut source)
+                        _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_9, Deletable, 'Deletable', 3)  # type: _coconut_matched_fields  #35 (line in Coconut source)
+                        if (_coconut_match_temp_10 is not None) and (_coconut_match_temp_11 is not None):  #35 (line in Coconut source)
+                            _coconut_match_set_name_r1 = _coconut_match_temp_10[0]  #35 (line in Coconut source)
+                            _coconut_match_set_name_x = _coconut_match_temp_10[1]  #35 (line in Coconut source)
+                            _coconut_match_set_name_l1 = _coconut_match_temp_10[2]  #35 (line in Coconut source)
+                            _coconut_match_set_name_r2 = _coconut_match_temp_11[0]  #35 (line in Coconut source)
+                            _coconut_match_set_name_l2 = _coconut_match_temp_11[2]  #35 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #35 (line in Coconut source)
+                                _coconut_match_check_0 = True  #35 (line in Coconut source)
+                        elif not TYPE_CHECKING and _coconut_match_temp_10 is None:  #35 (line in Coconut source)
+                            _coconut_match_check_0 = None  #35 (line in Coconut source)
+                            _coconut_match_left_out_0 = (_coconut_match_temp_8, Deletable, 'Deletable', 3, ())  #35 (line in Coconut source)
+                if _coconut_match_check_0:  #35 (line in Coconut source)
+                    r1 = _coconut_match_set_name_r1  #35 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #35 (line in Coconut source)
+                    l1 = _coconut_match_set_name_l1  #35 (line in Coconut source)
+                    r2 = _coconut_match_set_name_r2  #35 (line in Coconut source)
+                    l2 = _coconut_match_set_name_l2  #35 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Deletable)(r1, x, l2 + l1 - r2)  #33 (line in Coconut source)
+                    return _coconut_tail_call_of(Deletable)(r1, x, l2 + l1 - r2)  #35 (line in Coconut source)
 
 
             if not _coconut_match_check_0:  #23 (line in Coconut source)
@@ -306,46 +306,46 @@ class Deletable(_coconut_data_fields_Deletable[_coconut_typevar_M_0], _coconut.t
 
 
 
-    @staticmethod  #35 (line in Coconut source)
-    @_coconut_tco  #36 (line in Coconut source)
-    def __mempty__() -> Deletable[T.Any]:  #36 (line in Coconut source)
-        return _coconut_tail_call_of(Deletable)(0, mempty, 0)  #36 (line in Coconut source)
+    @staticmethod  #37 (line in Coconut source)
+    @_coconut_tco  #38 (line in Coconut source)
+    def __mempty__() -> Deletable[T.Any]:  #38 (line in Coconut source)
+        return _coconut_tail_call_of(Deletable)(0, mempty, 0)  #38 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('rights', 'value', 'lefts'))  #36 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('rights', 'value', 'lefts'))  #38 (line in Coconut source)
 
-_coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #39 (line in Coconut source)
+_coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #41 (line in Coconut source)
 
-@_coconut_tco  #42 (line in Coconut source)
-def toDeletable(x: _coconut_typevar_M_1) -> Deletable[_coconut_typevar_M_1]:  #39 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def toDeletable(x: _coconut_typevar_M_1) -> Deletable[_coconut_typevar_M_1]:  #41 (line in Coconut source)
     """
     toDeletable :: m -> Deletable m
-    """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(Deletable)(0, x, 0)  #43 (line in Coconut source)
+    """  #44 (line in Coconut source)
+    return _coconut_tail_call_of(Deletable)(0, x, 0)  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDeletable)  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDeletable)  #41 (line in Coconut source)
 
 
-_coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #46 (line in Coconut source)
+_coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #48 (line in Coconut source)
 
-def unDelete(x: Deletable[_coconut_typevar_M_2]) -> _coconut_typevar_M_2:  #46 (line in Coconut source)
+def unDelete(x: Deletable[_coconut_typevar_M_2]) -> _coconut_typevar_M_2:  #48 (line in Coconut source)
     """
     unDelete :: Deletable m -> m
-    """  #49 (line in Coconut source)
-    return x.value  #50 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    return x.value  #52 (line in Coconut source)
 
 
 #: deleteL, deleteR :: Monoid m => Deletable m
 #: -- everything between them is deleted
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unDelete)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unDelete)  #48 (line in Coconut source)
 
 
-deleteL: Deletable[T.Any] = Deletable(0, mempty, 1)  #55 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #55 (line in Coconut source)
-deleteR: Deletable[T.Any] = Deletable(1, mempty, 0)  #56 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (line in Coconut source)
+deleteL: Deletable[T.Any] = Deletable(0, mempty, 1)  #57 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #57 (line in Coconut source)
+deleteR: Deletable[T.Any] = Deletable(1, mempty, 0)  #58 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #58 (line in Coconut source)
 
 
-__all__ = ["Deletable", "toDeletable", "unDelete", "deleteL", "deleteR"]  #59 (line in Coconut source)
+__all__ = ["Deletable", "toDeletable", "unDelete", "deleteL", "deleteR"]  #61 (line in Coconut source)

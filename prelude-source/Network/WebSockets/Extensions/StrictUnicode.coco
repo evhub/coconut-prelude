@@ -31,7 +31,9 @@ case def _checked:
 #: strictUnicode :: Extension
 strictUnicode: Extension = Extension(
     [],
-    read => IO.__pure__(read `bind` (found => IO(() => \fmap(_checked, found)))),
+    read => IO.__pure__(
+        read `bind` (found => IO(() => \fmap(_checked, found)))
+    ),
     IO.__pure__,
 )
 

@@ -698,7 +698,12 @@ def _for_all(name: str, func: Val -> Val) -> Val = VPi(name, vType, func)
 
 def _folded(name: str, step_name: str, end_name: str, step: Val -> Val) -> Val =
     """The type of a fold, once it's known what of."""
-    _for_all(name, a => VPi(step_name, step(a), _ => VPi(end_name, a, _ => a)))
+    _for_all(
+        name,
+        a => VPi(
+            step_name, step(a), _ => VPi(end_name, a, _ => a)
+        ),
+    )
 
 
 _NATURAL_FOLD = _folded("natural", "succ", "zero", natural => natural ~> natural)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x87e37603
+# __coconut_hash__ = 0x37408de3
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/System/Random/Stateful.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -78,7 +78,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -691,206 +691,208 @@ def withMutableGen(like: T.Any, g: T.Any, action: _coconut.typing.Callable[[T.An
     --  starts as g, and gives its result and the final pure generator
     """  #369 (line in Coconut source)
     return _coconut_tail_call_of((bind))(thawGen(like, g),  #370 (line in Coconut source)
-        (lambda gen: (bind)(action(gen), (lambda x: (fmap)(lambda g2: (x, g2), freezeGen(gen))))))  #371 (line in Coconut source)
+        (lambda gen: (bind)(action(gen),  #371 (line in Coconut source)
+            (lambda x: (fmap)(lambda g2: (x, g2), freezeGen(gen))))))  #372 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withMutableGen)  #364 (line in Coconut source)
 
 
-@_coconut_tco  #375 (line in Coconut source)
-def withMutableGen_(like: T.Any, g: T.Any, action: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #375 (line in Coconut source)
+@_coconut_tco  #377 (line in Coconut source)
+def withMutableGen_(like: T.Any, g: T.Any, action: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #377 (line in Coconut source)
     """
     withMutableGen_ :: ThawedGen f m => f -> (MutableGen f m -> m a) -> m a
-    """  #378 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(thawGen(like, g), action)  #379 (line in Coconut source)
+    """  #380 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(thawGen(like, g), action)  #381 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withMutableGen_)  #375 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withMutableGen_)  #377 (line in Coconut source)
 
 
-@_coconut_tco  #382 (line in Coconut source)
-def withSeedMutableGen(like: T.Any, seed: Seed, action: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #382 (line in Coconut source)
+@_coconut_tco  #384 (line in Coconut source)
+def withSeedMutableGen(like: T.Any, seed: Seed, action: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #384 (line in Coconut source)
     """
     withSeedMutableGen :: (SeedGen g, ThawedGen g m) => Seed g -> (MutableGen g m -> m a) -> m (a, Seed g)
-    """  #385 (line in Coconut source)
-    if TYPE_CHECKING:  #386 (line in Coconut source)
-        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((x, toSeed(g))) for [x, g] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #386 (line in Coconut source)
-    else:  #386 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #386 (line in Coconut source)
-        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #386 (line in Coconut source)
-            if TYPE_CHECKING:  #386 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #386 (line in Coconut source)
-                _coconut_match_set_name_g = _coconut_sentinel  #386 (line in Coconut source)
-                x = _coconut_sentinel  #386 (line in Coconut source)
-                g = _coconut_sentinel  #386 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #386 (line in Coconut source)
+    """  #387 (line in Coconut source)
+    if TYPE_CHECKING:  #388 (line in Coconut source)
+        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((x, toSeed(g))) for [x, g] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #388 (line in Coconut source)
+    else:  #388 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #388 (line in Coconut source)
+        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #388 (line in Coconut source)
+            if TYPE_CHECKING:  #388 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #388 (line in Coconut source)
+                _coconut_match_set_name_g = _coconut_sentinel  #388 (line in Coconut source)
+                x = _coconut_sentinel  #388 (line in Coconut source)
+                g = _coconut_sentinel  #388 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #388 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #386 (line in Coconut source)
-            if not (_coconut_match_args_len == 1):  #386 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((x, g))', _coconut_match_args, _coconut_match_kwargs)  #386 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_args[0]  #386 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #386 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((x, g))', _coconut_match_args, _coconut_match_kwargs)  #386 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_match_temp_1[0]  #386 (line in Coconut source)
-            _coconut_match_set_name_g = _coconut_match_temp_1[1]  #386 (line in Coconut source)
-            if _coconut_match_kwargs:  #386 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((x, g))', _coconut_match_args, _coconut_match_kwargs)  #386 (line in Coconut source)
-            x = _coconut_match_set_name_x  #386 (line in Coconut source)
-            g = _coconut_match_set_name_g  #386 (line in Coconut source)
-            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #386 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, g))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #386 (line in Coconut source)
-            return (x, toSeed(g))  #386 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #388 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #388 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, g))', _coconut_match_args, _coconut_match_kwargs)  #388 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_args[0]  #388 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #388 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, g))', _coconut_match_args, _coconut_match_kwargs)  #388 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_match_temp_1[0]  #388 (line in Coconut source)
+            _coconut_match_set_name_g = _coconut_match_temp_1[1]  #388 (line in Coconut source)
+            if _coconut_match_kwargs:  #388 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, g))', _coconut_match_args, _coconut_match_kwargs)  #388 (line in Coconut source)
+            x = _coconut_match_set_name_x  #388 (line in Coconut source)
+            g = _coconut_match_set_name_g  #388 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #388 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, g))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #388 (line in Coconut source)
+            return (x, toSeed(g))  #388 (line in Coconut source)
 
-    return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((x, toSeed(g))) for [x, g] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1), withMutableGen(like, fromSeed(seed), action))  #386 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSeedMutableGen)  #382 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((x, toSeed(g))) for [x, g] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1), withMutableGen(like, fromSeed(seed), action))  #388 (line in Coconut source)
 
 
-@_coconut_tco  #389 (line in Coconut source)
-def withSeedMutableGen_(like: T.Any, seed: Seed, action: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #389 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSeedMutableGen)  #384 (line in Coconut source)
+
+
+@_coconut_tco  #391 (line in Coconut source)
+def withSeedMutableGen_(like: T.Any, seed: Seed, action: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #391 (line in Coconut source)
     """
     withSeedMutableGen_ :: (SeedGen g, ThawedGen g m) => Seed g -> (MutableGen g m -> m a) -> m a
-    """  #392 (line in Coconut source)
-    return _coconut_tail_call_of(withMutableGen_)(like, fromSeed(seed), action)  #393 (line in Coconut source)
+    """  #394 (line in Coconut source)
+    return _coconut_tail_call_of(withMutableGen_)(like, fromSeed(seed), action)  #395 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSeedMutableGen_)  #389 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSeedMutableGen_)  #391 (line in Coconut source)
 
 
-_coconut_typevar_G_9 = _coconut.typing.TypeVar("_coconut_typevar_G_9", infer_variance=True)  #396 (line in Coconut source)
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #396 (line in Coconut source)
+_coconut_typevar_G_9 = _coconut.typing.TypeVar("_coconut_typevar_G_9", infer_variance=True)  #398 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #398 (line in Coconut source)
 
-@_coconut_tco  #399 (line in Coconut source)
-def runStateGen(g: _coconut_typevar_G_9, action: _coconut.typing.Callable[[StateGenM], State[_coconut_typevar_G_9, _coconut_typevar_A_4]]) -> (_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut_typevar_G_9]):  #396 (line in Coconut source)
+@_coconut_tco  #401 (line in Coconut source)
+def runStateGen(g: _coconut_typevar_G_9, action: _coconut.typing.Callable[[StateGenM], State[_coconut_typevar_G_9, _coconut_typevar_A_4]]) -> (_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut_typevar_G_9]):  #398 (line in Coconut source)
     """
     runStateGen :: RandomGen g => g -> (StateGenM g -> State g a) -> (a, g)
-    """  #399 (line in Coconut source)
-    return _coconut_tail_call_of(runState)(action(StateGenM()), g)  #400 (line in Coconut source)
+    """  #401 (line in Coconut source)
+    return _coconut_tail_call_of(runState)(action(StateGenM()), g)  #402 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStateGen)  #396 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStateGen)  #398 (line in Coconut source)
 
 
-_coconut_typevar_G_10 = _coconut.typing.TypeVar("_coconut_typevar_G_10", infer_variance=True)  #403 (line in Coconut source)
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #403 (line in Coconut source)
+_coconut_typevar_G_10 = _coconut.typing.TypeVar("_coconut_typevar_G_10", infer_variance=True)  #405 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #405 (line in Coconut source)
 
-def runStateGen_(g: _coconut_typevar_G_10, action: _coconut.typing.Callable[[StateGenM], State[_coconut_typevar_G_10, _coconut_typevar_A_5]]) -> _coconut_typevar_A_5:  #403 (line in Coconut source)
+def runStateGen_(g: _coconut_typevar_G_10, action: _coconut.typing.Callable[[StateGenM], State[_coconut_typevar_G_10, _coconut_typevar_A_5]]) -> _coconut_typevar_A_5:  #405 (line in Coconut source)
     """
     runStateGen_ :: RandomGen g => g -> (StateGenM g -> State g a) -> a
-    """  #406 (line in Coconut source)
-    return runStateGen(g, action)[0]  #407 (line in Coconut source)
+    """  #408 (line in Coconut source)
+    return runStateGen(g, action)[0]  #409 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStateGen_)  #403 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStateGen_)  #405 (line in Coconut source)
 
 
-@_coconut_tco  #410 (line in Coconut source)
-def runStateGenT(g: T.Any, action: _coconut.typing.Callable[[StateGenM], StateT]) -> T.Any:  #410 (line in Coconut source)
+@_coconut_tco  #412 (line in Coconut source)
+def runStateGenT(g: T.Any, action: _coconut.typing.Callable[[StateGenM], StateT]) -> T.Any:  #412 (line in Coconut source)
     """
     runStateGenT :: RandomGen g => g -> (StateGenM g -> StateT g m a) -> m (a, g)
-    """  #413 (line in Coconut source)
-    return _coconut_tail_call_of(runStateT)(action(StateGenM()), g)  #414 (line in Coconut source)
+    """  #415 (line in Coconut source)
+    return _coconut_tail_call_of(runStateT)(action(StateGenM()), g)  #416 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStateGenT)  #410 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStateGenT)  #412 (line in Coconut source)
 
 
-@_coconut_tco  #417 (line in Coconut source)
-def runStateGenT_(g: T.Any, action: _coconut.typing.Callable[[StateGenM], StateT]) -> T.Any:  #417 (line in Coconut source)
+@_coconut_tco  #419 (line in Coconut source)
+def runStateGenT_(g: T.Any, action: _coconut.typing.Callable[[StateGenM], StateT]) -> T.Any:  #419 (line in Coconut source)
     """
     runStateGenT_ :: (RandomGen g, Functor f) => g -> (StateGenM g -> StateT g f a) -> f a
-    """  #420 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut.operator.itemgetter((0)), runStateGenT(g, action))  #421 (line in Coconut source)
+    """  #422 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut.operator.itemgetter((0)), runStateGenT(g, action))  #423 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStateGenT_)  #417 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runStateGenT_)  #419 (line in Coconut source)
 
 
-_coconut_typevar_G_11 = _coconut.typing.TypeVar("_coconut_typevar_G_11", infer_variance=True)  #424 (line in Coconut source)
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #424 (line in Coconut source)
+_coconut_typevar_G_11 = _coconut.typing.TypeVar("_coconut_typevar_G_11", infer_variance=True)  #426 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #426 (line in Coconut source)
 
-@_coconut_tco  #427 (line in Coconut source)
-def runSTGen(g: _coconut_typevar_G_11, action: _coconut.typing.Callable[[STGenM[_coconut_typevar_G_11]], IO[_coconut_typevar_A_6]]) -> (_coconut.typing.Tuple[_coconut_typevar_A_6, _coconut_typevar_G_11]):  #424 (line in Coconut source)
+@_coconut_tco  #429 (line in Coconut source)
+def runSTGen(g: _coconut_typevar_G_11, action: _coconut.typing.Callable[[STGenM[_coconut_typevar_G_11]], IO[_coconut_typevar_A_6]]) -> (_coconut.typing.Tuple[_coconut_typevar_A_6, _coconut_typevar_G_11]):  #426 (line in Coconut source)
     """
     runSTGen :: RandomGen g => g -> (forall s. STGenM g s -> ST s a) -> (a, g)
-    """  #427 (line in Coconut source)
-    return _coconut_tail_call_of(runST)(  #428 (line in Coconut source)
-        (bind)  #430 (line in Coconut source)
-        (  #428 (line in Coconut source)
-        newSTGenM(g),  #429 (line in Coconut source)
-        (lambda gen: (bind)(action(gen), (lambda x: (fmap)(lambda g2: (x, g2), freezeGen(gen)))))))  #430 (line in Coconut source)
+    """  #429 (line in Coconut source)
+    return _coconut_tail_call_of(runST)(  #430 (line in Coconut source)
+        (bind)  #432 (line in Coconut source)
+        (  #430 (line in Coconut source)
+        newSTGenM(g),  #431 (line in Coconut source)
+            (lambda gen: (bind)(action(gen),  #433 (line in Coconut source)
+                (lambda x: (fmap)(lambda g2: (x, g2), freezeGen(gen)))))))  #434 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSTGen)  #424 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSTGen)  #426 (line in Coconut source)
 
 
-_coconut_typevar_G_12 = _coconut.typing.TypeVar("_coconut_typevar_G_12", infer_variance=True)  #434 (line in Coconut source)
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #434 (line in Coconut source)
+_coconut_typevar_G_12 = _coconut.typing.TypeVar("_coconut_typevar_G_12", infer_variance=True)  #440 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #440 (line in Coconut source)
 
-def runSTGen_(g: _coconut_typevar_G_12, action: _coconut.typing.Callable[[STGenM[_coconut_typevar_G_12]], IO[_coconut_typevar_A_7]]) -> _coconut_typevar_A_7:  #434 (line in Coconut source)
+def runSTGen_(g: _coconut_typevar_G_12, action: _coconut.typing.Callable[[STGenM[_coconut_typevar_G_12]], IO[_coconut_typevar_A_7]]) -> _coconut_typevar_A_7:  #440 (line in Coconut source)
     """
     runSTGen_ :: RandomGen g => g -> (forall s. STGenM g s -> ST s a) -> a
-    """  #437 (line in Coconut source)
-    return runSTGen(g, action)[0]  #438 (line in Coconut source)
+    """  #443 (line in Coconut source)
+    return runSTGen(g, action)[0]  #444 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSTGen_)  #434 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSTGen_)  #440 (line in Coconut source)
 
 
-__all__ = [  #441 (line in Coconut source)
-    "StatefulGen",  #442 (line in Coconut source)
-    "StateGenM",  #443 (line in Coconut source)
-    "IOGenM",  #444 (line in Coconut source)
-    "AtomicGenM",  #445 (line in Coconut source)
-    "STGenM",  #446 (line in Coconut source)
-    "TGenM",  #447 (line in Coconut source)
-    "newIOGenM",  #448 (line in Coconut source)
-    "newAtomicGenM",  #449 (line in Coconut source)
-    "newSTGenM",  #450 (line in Coconut source)
-    "newTGenM",  #451 (line in Coconut source)
-    "newTGenMIO",  #452 (line in Coconut source)
-    "globalStdGen",  #453 (line in Coconut source)
-    "modifyGen",  #454 (line in Coconut source)
-    "applyRandomGenM",  #455 (line in Coconut source)
-    "applyIOGen",  #456 (line in Coconut source)
-    "applyAtomicGen",  #457 (line in Coconut source)
-    "applySTGen",  #458 (line in Coconut source)
-    "applyTGen",  #459 (line in Coconut source)
-    "freezeGen",  #460 (line in Coconut source)
-    "overwriteGen",  #461 (line in Coconut source)
-    "thawGen",  #462 (line in Coconut source)
-    "splitGenM",  #463 (line in Coconut source)
-    "splitMutableGenM",  #464 (line in Coconut source)
-    "uniformM",  #465 (line in Coconut source)
-    "uniformRM",  #466 (line in Coconut source)
-    "randomM",  #467 (line in Coconut source)
-    "randomRM",  #468 (line in Coconut source)
-    "uniformEnumM",  #469 (line in Coconut source)
-    "uniformEnumRM",  #470 (line in Coconut source)
-    "uniformListM",  #471 (line in Coconut source)
-    "uniformListRM",  #472 (line in Coconut source)
-    "uniformShuffleListM",  #473 (line in Coconut source)
-    "uniformByteStringM",  #474 (line in Coconut source)
-    "uniformShortByteStringM",  #475 (line in Coconut source)
-    "uniformWord8",  #476 (line in Coconut source)
-    "uniformWord16",  #477 (line in Coconut source)
-    "uniformWord32",  #478 (line in Coconut source)
-    "uniformWord64",  #479 (line in Coconut source)
-    "uniformWord32R",  #480 (line in Coconut source)
-    "uniformWord64R",  #481 (line in Coconut source)
-    "uniformDouble01M",  #482 (line in Coconut source)
-    "uniformDoublePositive01M",  #483 (line in Coconut source)
-    "uniformFloat01M",  #484 (line in Coconut source)
-    "uniformFloatPositive01M",  #485 (line in Coconut source)
-    "withMutableGen",  #486 (line in Coconut source)
-    "withMutableGen_",  #487 (line in Coconut source)
-    "withSeedMutableGen",  #488 (line in Coconut source)
-    "withSeedMutableGen_",  #489 (line in Coconut source)
-    "runStateGen",  #490 (line in Coconut source)
-    "runStateGen_",  #491 (line in Coconut source)
-    "runStateGenT",  #492 (line in Coconut source)
-    "runStateGenT_",  #493 (line in Coconut source)
-    "runSTGen",  #494 (line in Coconut source)
-    "runSTGen_"]  #495 (line in Coconut source)
-__all__.extend(_Random.__all__)  # NOQA (re-exported; pyright reads this form)  #497 (line in Coconut source)
+__all__ = [  #447 (line in Coconut source)
+    "StatefulGen",  #448 (line in Coconut source)
+    "StateGenM",  #449 (line in Coconut source)
+    "IOGenM",  #450 (line in Coconut source)
+    "AtomicGenM",  #451 (line in Coconut source)
+    "STGenM",  #452 (line in Coconut source)
+    "TGenM",  #453 (line in Coconut source)
+    "newIOGenM",  #454 (line in Coconut source)
+    "newAtomicGenM",  #455 (line in Coconut source)
+    "newSTGenM",  #456 (line in Coconut source)
+    "newTGenM",  #457 (line in Coconut source)
+    "newTGenMIO",  #458 (line in Coconut source)
+    "globalStdGen",  #459 (line in Coconut source)
+    "modifyGen",  #460 (line in Coconut source)
+    "applyRandomGenM",  #461 (line in Coconut source)
+    "applyIOGen",  #462 (line in Coconut source)
+    "applyAtomicGen",  #463 (line in Coconut source)
+    "applySTGen",  #464 (line in Coconut source)
+    "applyTGen",  #465 (line in Coconut source)
+    "freezeGen",  #466 (line in Coconut source)
+    "overwriteGen",  #467 (line in Coconut source)
+    "thawGen",  #468 (line in Coconut source)
+    "splitGenM",  #469 (line in Coconut source)
+    "splitMutableGenM",  #470 (line in Coconut source)
+    "uniformM",  #471 (line in Coconut source)
+    "uniformRM",  #472 (line in Coconut source)
+    "randomM",  #473 (line in Coconut source)
+    "randomRM",  #474 (line in Coconut source)
+    "uniformEnumM",  #475 (line in Coconut source)
+    "uniformEnumRM",  #476 (line in Coconut source)
+    "uniformListM",  #477 (line in Coconut source)
+    "uniformListRM",  #478 (line in Coconut source)
+    "uniformShuffleListM",  #479 (line in Coconut source)
+    "uniformByteStringM",  #480 (line in Coconut source)
+    "uniformShortByteStringM",  #481 (line in Coconut source)
+    "uniformWord8",  #482 (line in Coconut source)
+    "uniformWord16",  #483 (line in Coconut source)
+    "uniformWord32",  #484 (line in Coconut source)
+    "uniformWord64",  #485 (line in Coconut source)
+    "uniformWord32R",  #486 (line in Coconut source)
+    "uniformWord64R",  #487 (line in Coconut source)
+    "uniformDouble01M",  #488 (line in Coconut source)
+    "uniformDoublePositive01M",  #489 (line in Coconut source)
+    "uniformFloat01M",  #490 (line in Coconut source)
+    "uniformFloatPositive01M",  #491 (line in Coconut source)
+    "withMutableGen",  #492 (line in Coconut source)
+    "withMutableGen_",  #493 (line in Coconut source)
+    "withSeedMutableGen",  #494 (line in Coconut source)
+    "withSeedMutableGen_",  #495 (line in Coconut source)
+    "runStateGen",  #496 (line in Coconut source)
+    "runStateGen_",  #497 (line in Coconut source)
+    "runStateGenT",  #498 (line in Coconut source)
+    "runStateGenT_",  #499 (line in Coconut source)
+    "runSTGen",  #500 (line in Coconut source)
+    "runSTGen_"]  #501 (line in Coconut source)
+__all__.extend(_Random.__all__)  # NOQA (re-exported; pyright reads this form)  #503 (line in Coconut source)

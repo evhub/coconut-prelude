@@ -83,7 +83,7 @@ case def toUrlPiece:
     case(x if type(x) in _iso_formats) = iso8601Show(x)
     case(x `isinstance` Wrapper) = toUrlPiece(x.unwrap())
     case(
-        x
+        x,
         if x `isinstance` (int, float, Fixed, Month, Quarter) or _is_enumeration(type(x))
     ) = showTextData(x)
     case(x):
@@ -164,12 +164,14 @@ case def _parse:
     case(
         origin,
         args,
-        s if origin `defines` "__parseUrlPiece__"
+        s,
+        if origin `defines` "__parseUrlPiece__"
     ) = method(origin, "__parseUrlPiece__")(s, *args)
     case(
         origin,
         args,
-        s if origin `defines` "__parseQueryParam__"
+        s,
+        if origin `defines` "__parseQueryParam__"
     ) = method(origin, "__parseQueryParam__")(s, *args)
     case(origin, _, s if origin in (str, T.Any, object)) = Right(s)
     case(==tuple, _, s) = Right(()) if s == "_" else defaultParseError(s)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x16977900
+# __coconut_hash__ = 0xae105196
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Traversing.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -61,7 +61,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -377,247 +377,250 @@ class _Baz(_coconut.NamedTuple("_Baz", [("runBaz", '_coconut.typing.Callable[[_c
 
     @_coconut_tco  #114 (line in Coconut source)
     def __traverse__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #114 (line in Coconut source)
-        return _coconut_tail_call_of(_to_baz)(self.runBaz(lambda x: Compose(fmap((lambda y: _Bazaar(lambda k: k(y))), func(x)))))  #115 (line in Coconut source)
+        return _coconut_tail_call_of(_to_baz)(  #115 (line in Coconut source)
+            self.runBaz(  #116 (line in Coconut source)
+                lambda x: Compose(  #117 (line in Coconut source)
+                    fmap((lambda y: _Bazaar(lambda k: k(y))), func(x)))))  #118 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runBaz',))  #115 (line in Coconut source)
 
-if TYPE_CHECKING:  #118 (line in Coconut source)
-    @_coconut_tco  #118 (line in Coconut source)
-    def _to_baz(m: T.Any) -> T.Any:  #118 (line in Coconut source)
+if TYPE_CHECKING:  #124 (line in Coconut source)
+    @_coconut_tco  #124 (line in Coconut source)
+    def _to_baz(m: T.Any) -> T.Any:  #124 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #118 (line in Coconut source)
-            if _coconut.isinstance(m, _coconut.unhandled_data_type(Pure, 1)[0] or Pure) or _coconut.isinstance(m, _coconut.unhandled_data_type(Compose, 1)[0] or Compose):  #118 (line in Coconut source)
-                pass  #118 (line in Coconut source)
-            else:  #118 (line in Coconut source)
-                _coconut.match_must_be_total(m)  #118 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #120 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Compose, 'Compose', 1)  # type: _coconut_matched_fields  # type: ignore  #121 (line in Coconut source)
-        if _coconut.isinstance(m, Pure):  #120 (line in Coconut source)
-            x = _coconut.data_fields_tuple(_coconut.fields_of(Pure)(m))[0]  #120 (line in Coconut source)
-            return pure(_Baz(const(pure(x))))  #120 (line in Coconut source)
-        if _coconut.isinstance(m, Compose):  # type: ignore  #121 (line in Coconut source)
-            _coconut_case_m_0 = _coconut.data_fields_tuple(_coconut.fields_of(Compose)(m))[0]  # type: ignore  #121 (line in Coconut source)
-            return fmap((lambda bazaar: _Baz(lambda k: pure(bazaar.x) if (isinstance)(bazaar, Pure) else bazaar.runBazaar(k))), _coconut_case_m_0)  # type: ignore  #121 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #118 (line in Coconut source)
-else:  #118 (line in Coconut source)
-    @_coconut_tco  #118 (line in Coconut source)
-    @_coconut_match_params('1 m', {"m": 'T.Any', "return": 'T.Any'})  #118 (line in Coconut source)
-    def _to_baz(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #118 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #118 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #118 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #118 (line in Coconut source)
-        if not _coconut_match_check_0:  #120 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #120 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #120 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Pure):  #120 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #120 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #120 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_3[0]  #120 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #120 (line in Coconut source)
-                            _coconut_match_check_0 = True  #120 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #120 (line in Coconut source)
-                        _coconut_match_check_0 = None  #120 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Pure, 'Pure', 1, ())  #120 (line in Coconut source)
-            if _coconut_match_check_0:  #120 (line in Coconut source)
-                x = _coconut_match_set_name_x  #120 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure)(_Baz(const(pure(x))))  #120 (line in Coconut source)
-
-        if not _coconut_match_check_0:  # type: ignore  #121 (line in Coconut source)
-            if _coconut_match_args_len == 1:  # type: ignore  #121 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  # type: ignore  #121 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, Compose):  # type: ignore  #121 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Compose, 'Compose', 1)  # type: _coconut_matched_fields  # type: ignore  #121 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  # type: ignore  #121 (line in Coconut source)
-                        _coconut_match_set_name_m = _coconut_match_temp_5[0]  # type: ignore  #121 (line in Coconut source)
-                        if not _coconut_match_kwargs:  # type: ignore  #121 (line in Coconut source)
-                            _coconut_match_check_0 = True  # type: ignore  #121 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  # type: ignore  #121 (line in Coconut source)
-                        _coconut_match_check_0 = None  # type: ignore  #121 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_4, Compose, 'Compose', 1, ())  # type: ignore  #121 (line in Coconut source)
-            if _coconut_match_check_0:  # type: ignore  #121 (line in Coconut source)
-                m = _coconut_match_set_name_m  # type: ignore  #121 (line in Coconut source)
-
-                return _coconut_tail_call_of(fmap)((lambda bazaar: _Baz(lambda k: pure(bazaar.x) if (isinstance)(bazaar, Pure) else bazaar.runBazaar(k))), m)  # type: ignore  #121 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #124 (line in Coconut source)
+            if _coconut.isinstance(m, _coconut.unhandled_data_type(Pure, 1)[0] or Pure) or _coconut.isinstance(m, _coconut.unhandled_data_type(Compose, 1)[0] or Compose):  #124 (line in Coconut source)
+                pass  #124 (line in Coconut source)
+            else:  #124 (line in Coconut source)
+                _coconut.match_must_be_total(m)  #124 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #126 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Compose, 'Compose', 1)  # type: _coconut_matched_fields  # type: ignore  #127 (line in Coconut source)
+        if _coconut.isinstance(m, Pure):  #126 (line in Coconut source)
+            x = _coconut.data_fields_tuple(_coconut.fields_of(Pure)(m))[0]  #126 (line in Coconut source)
+            return pure(_Baz(const(pure(x))))  #126 (line in Coconut source)
+        if _coconut.isinstance(m, Compose):  # type: ignore  #127 (line in Coconut source)
+            _coconut_case_m_0 = _coconut.data_fields_tuple(_coconut.fields_of(Compose)(m))[0]  # type: ignore  #127 (line in Coconut source)
+            return fmap((lambda bazaar: _Baz(lambda k: pure(bazaar.x) if (isinstance)(bazaar, Pure) else bazaar.runBazaar(k))), _coconut_case_m_0)  # type: ignore  #127 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #124 (line in Coconut source)
+else:  #124 (line in Coconut source)
+    @_coconut_tco  #124 (line in Coconut source)
+    @_coconut_match_params('1 m', {"m": 'T.Any', "return": 'T.Any'})  #124 (line in Coconut source)
+    def _to_baz(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #124 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #118 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _to_baz', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #118 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #124 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #124 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #124 (line in Coconut source)
+        if not _coconut_match_check_0:  #126 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #126 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #126 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Pure):  #126 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #126 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #126 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_3[0]  #126 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #126 (line in Coconut source)
+                            _coconut_match_check_0 = True  #126 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  #126 (line in Coconut source)
+                        _coconut_match_check_0 = None  #126 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Pure, 'Pure', 1, ())  #126 (line in Coconut source)
+            if _coconut_match_check_0:  #126 (line in Coconut source)
+                x = _coconut_match_set_name_x  #126 (line in Coconut source)
+
+                return _coconut_tail_call_of(pure)(_Baz(const(pure(x))))  #126 (line in Coconut source)
+
+        if not _coconut_match_check_0:  # type: ignore  #127 (line in Coconut source)
+            if _coconut_match_args_len == 1:  # type: ignore  #127 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  # type: ignore  #127 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, Compose):  # type: ignore  #127 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Compose, 'Compose', 1)  # type: _coconut_matched_fields  # type: ignore  #127 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  # type: ignore  #127 (line in Coconut source)
+                        _coconut_match_set_name_m = _coconut_match_temp_5[0]  # type: ignore  #127 (line in Coconut source)
+                        if not _coconut_match_kwargs:  # type: ignore  #127 (line in Coconut source)
+                            _coconut_match_check_0 = True  # type: ignore  #127 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  # type: ignore  #127 (line in Coconut source)
+                        _coconut_match_check_0 = None  # type: ignore  #127 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_4, Compose, 'Compose', 1, ())  # type: ignore  #127 (line in Coconut source)
+            if _coconut_match_check_0:  # type: ignore  #127 (line in Coconut source)
+                m = _coconut_match_set_name_m  # type: ignore  #127 (line in Coconut source)
+
+                return _coconut_tail_call_of(fmap)((lambda bazaar: _Baz(lambda k: pure(bazaar.x) if (isinstance)(bazaar, Pure) else bazaar.runBazaar(k))), m)  # type: ignore  #127 (line in Coconut source)
 
 
 
-
-def sold(baz: _Baz) -> T.Any:  #126 (line in Coconut source)
-    return ((asTypeOf)(baz.runBaz(Identity), Identity(None))  #127 (line in Coconut source)
-        ).runIdentity  #128 (line in Coconut source)
+        if not _coconut_match_check_0:  #124 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _to_baz', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_0 is None and _coconut_match_left_out_0)  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sold)  #126 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
-def wandering(trav: T.Any, within: _coconut.typing.Callable[[T.Any], T.Any], p: T.Any) -> T.Any:  #131 (line in Coconut source)
-    """wander, for a p with traverse' (given as within) but no __wander__."""  #132 (line in Coconut source)
-    return _coconut_tail_call_of(dimap)(lambda s: _Baz(lambda k: trav(k)(s)), sold, within(p))  #133 (line in Coconut source)
+def sold(baz: _Baz) -> T.Any:  #132 (line in Coconut source)
+    return ((asTypeOf)(baz.runBaz(Identity), Identity(None))  #133 (line in Coconut source)
+        ).runIdentity  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wandering)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sold)  #132 (line in Coconut source)
 
 
-class CofreeTraversing(_coconut.NamedTuple("CofreeTraversing", [("runCofreeTraversing", 'T.Any')]), _ByTraversing, Rmapped, Wrapper):  #136 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def wandering(trav: T.Any, within: _coconut.typing.Callable[[T.Any], T.Any], p: T.Any) -> T.Any:  #137 (line in Coconut source)
+    """wander, for a p with traverse' (given as within) but no __wander__."""  #138 (line in Coconut source)
+    return _coconut_tail_call_of(dimap)(lambda s: _Baz(lambda k: trav(k)(s)), sold, within(p))  #139 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wandering)  #137 (line in Coconut source)
+
+
+class CofreeTraversing(_coconut.NamedTuple("CofreeTraversing", [("runCofreeTraversing", 'T.Any')]), _ByTraversing, Rmapped, Wrapper):  #142 (line in Coconut source)
     """
     newtype CofreeTraversing p a b = CofreeTraversing {runCofreeTraversing :: forall f. Traversable f => p (f a) (f b)}
-    """  #139 (line in Coconut source)
+    """  #145 (line in Coconut source)
 
-    __slots__ = ()  #136 (line in Coconut source)
-    _coconut_is_data = True  #136 (line in Coconut source)
-    __match_args__ = ('runCofreeTraversing',)  #136 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #136 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #136 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #136 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #136 (line in Coconut source)
-    def __eq__(self, other):  #136 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #136 (line in Coconut source)
-    def __hash__(self):  #136 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #136 (line in Coconut source)
-    if not TYPE_CHECKING:  #136 (line in Coconut source)
-        runCofreeTraversing: T.Any  #136 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #136 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #136 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #136 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #136 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #136 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (runCofreeTraversing,) = _coconut.data_field_getters(1)  #136 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #136 (line in Coconut source)
+    __slots__ = ()  #142 (line in Coconut source)
+    _coconut_is_data = True  #142 (line in Coconut source)
+    __match_args__ = ('runCofreeTraversing',)  #142 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #142 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #142 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #142 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #142 (line in Coconut source)
+    def __eq__(self, other):  #142 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #142 (line in Coconut source)
+    def __hash__(self):  #142 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #142 (line in Coconut source)
+    if not TYPE_CHECKING:  #142 (line in Coconut source)
+        runCofreeTraversing: T.Any  #142 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #142 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #142 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #142 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #142 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #142 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (runCofreeTraversing,) = _coconut.data_field_getters(1)  #142 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #142 (line in Coconut source)
 
-    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeTraversing:  #141 (line in Coconut source)
-        return CofreeTraversing(dimap(_coconut_partial(fmap, f), _coconut_partial(fmap, g), self.runCofreeTraversing))  #142 (line in Coconut source)
-
-
-    @_coconut_tco  #144 (line in Coconut source)
-    def __wander__(self, trav: T.Any) -> T.Any:  #144 (line in Coconut source)
-        return _coconut_tail_call_of(wandering)(trav, (lambda _: self.__biextend__(ident).runCofreeTraversing), self)  #145 (line in Coconut source)
+    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeTraversing:  #147 (line in Coconut source)
+        return CofreeTraversing(dimap(_coconut_partial(fmap, f), _coconut_partial(fmap, g), self.runCofreeTraversing))  #148 (line in Coconut source)
 
 
-    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeTraversing:  #147 (line in Coconut source)
-        return CofreeTraversing(  #147 (line in Coconut source)
-            nat(self.runCofreeTraversing))  #148 (line in Coconut source)
+    @_coconut_tco  #150 (line in Coconut source)
+    def __wander__(self, trav: T.Any) -> T.Any:  #150 (line in Coconut source)
+        return _coconut_tail_call_of(wandering)(trav, (lambda _: self.__biextend__(ident).runCofreeTraversing), self)  #151 (line in Coconut source)
 
 
-    @_coconut_tco  #151 (line in Coconut source)
-    def __biextract__(self) -> T.Any:  #151 (line in Coconut source)
-        return _coconut_tail_call_of(dimap)(  #151 (line in Coconut source)
-            Identity, ((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), self.runCofreeTraversing)  #152 (line in Coconut source)
+    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeTraversing:  #153 (line in Coconut source)
+        return CofreeTraversing(  #153 (line in Coconut source)
+            nat(self.runCofreeTraversing))  #154 (line in Coconut source)
 
 
-    def __biextend__(self, func: _coconut.typing.Callable[[CofreeTraversing], T.Any]) -> CofreeTraversing:  #155 (line in Coconut source)
-        return CofreeTraversing(  #156 (line in Coconut source)
-            func(CofreeTraversing(dimap(Compose, ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), self.runCofreeTraversing))))  #157 (line in Coconut source)
+    @_coconut_tco  #157 (line in Coconut source)
+    def __biextract__(self) -> T.Any:  #157 (line in Coconut source)
+        return _coconut_tail_call_of(dimap)(  #157 (line in Coconut source)
+            Identity, ((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), self.runCofreeTraversing)  #158 (line in Coconut source)
+
+
+    def __biextend__(self, func: _coconut.typing.Callable[[CofreeTraversing], T.Any]) -> CofreeTraversing:  #161 (line in Coconut source)
+        return CofreeTraversing(  #162 (line in Coconut source)
+            func(CofreeTraversing(dimap(Compose, ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), self.runCofreeTraversing))))  #163 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCofreeTraversing',))  #156 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCofreeTraversing',))  #162 (line in Coconut source)
 
-runCofreeTraversing = ((lambda _coconut_obj: _coconut_obj.runCofreeTraversing) if TYPE_CHECKING else _coconut.operator.attrgetter("runCofreeTraversing"))  #161 (line in Coconut source)
+runCofreeTraversing = ((lambda _coconut_obj: _coconut_obj.runCofreeTraversing) if TYPE_CHECKING else _coconut.operator.attrgetter("runCofreeTraversing"))  #167 (line in Coconut source)
 
 
-class FreeTraversing(_coconut.NamedTuple("FreeTraversing", [("after", '_coconut.typing.Callable[[T.Any], T.Any]'), ("inner", 'T.Any'), ("before", '_coconut.typing.Callable[[T.Any], T.Any]')]),  #164 (line in Coconut source)
-    _ByTraversing, Rmapped):  #168 (line in Coconut source)
+class FreeTraversing(_coconut.NamedTuple("FreeTraversing", [("after", '_coconut.typing.Callable[[T.Any], T.Any]'), ("inner", 'T.Any'), ("before", '_coconut.typing.Callable[[T.Any], T.Any]')]),  #170 (line in Coconut source)
+    _ByTraversing, Rmapped):  #174 (line in Coconut source)
     """
     data FreeTraversing p a b = forall f x y. Traversable f => FreeTraversing (f y -> b) (p x y) (a -> f x)
-    """  #171 (line in Coconut source)
+    """  #177 (line in Coconut source)
 
-    __slots__ = ()  #164 (line in Coconut source)
-    _coconut_is_data = True  #164 (line in Coconut source)
-    __match_args__ = ('after', 'inner', 'before')  #164 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #164 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #164 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #164 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #164 (line in Coconut source)
-    def __eq__(self, other):  #164 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #164 (line in Coconut source)
-    def __hash__(self):  #164 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #164 (line in Coconut source)
-    if not TYPE_CHECKING:  #164 (line in Coconut source)
-        after: _coconut.typing.Callable[[T.Any], T.Any]  #164 (line in Coconut source)
-        inner: T.Any  #164 (line in Coconut source)
-        before: _coconut.typing.Callable[[T.Any], T.Any]  #164 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #164 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #164 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #164 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #164 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #164 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (after, inner, before,) = _coconut.data_field_getters(3)  #164 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #164 (line in Coconut source)
+    __slots__ = ()  #170 (line in Coconut source)
+    _coconut_is_data = True  #170 (line in Coconut source)
+    __match_args__ = ('after', 'inner', 'before')  #170 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #170 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #170 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #170 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #170 (line in Coconut source)
+    def __eq__(self, other):  #170 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #170 (line in Coconut source)
+    def __hash__(self):  #170 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #170 (line in Coconut source)
+    if not TYPE_CHECKING:  #170 (line in Coconut source)
+        after: _coconut.typing.Callable[[T.Any], T.Any]  #170 (line in Coconut source)
+        inner: T.Any  #170 (line in Coconut source)
+        before: _coconut.typing.Callable[[T.Any], T.Any]  #170 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #170 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #170 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #170 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #170 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #170 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (after, inner, before,) = _coconut.data_field_getters(3)  #170 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #170 (line in Coconut source)
 
-    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> FreeTraversing:  #173 (line in Coconut source)
-        return FreeTraversing(_coconut_base_compose(self.after, (g, 0, False)), self.inner, _coconut_base_compose(f, (self.before, 0, False)))  #174 (line in Coconut source)
-
-
-    @_coconut_tco  #176 (line in Coconut source)
-    def __wander__(self, trav: T.Any) -> T.Any:  #176 (line in Coconut source)
-        return _coconut_tail_call_of(wandering)(trav, ((lambda _coconut_obj: _coconut_obj.__through__()) if TYPE_CHECKING else _coconut.operator.methodcaller("__through__")), self)  #176 (line in Coconut source)
+    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> FreeTraversing:  #179 (line in Coconut source)
+        return FreeTraversing(_coconut_base_compose(self.after, (g, 0, False)), self.inner, _coconut_base_compose(f, (self.before, 0, False)))  #180 (line in Coconut source)
 
 
-    def __through__(self) -> FreeTraversing:  #178 (line in Coconut source)
+    @_coconut_tco  #182 (line in Coconut source)
+    def __wander__(self, trav: T.Any) -> T.Any:  #182 (line in Coconut source)
+        return _coconut_tail_call_of(wandering)(trav, ((lambda _coconut_obj: _coconut_obj.__through__()) if TYPE_CHECKING else _coconut.operator.methodcaller("__through__")), self)  #182 (line in Coconut source)
+
+
+    def __through__(self) -> FreeTraversing:  #184 (line in Coconut source)
         # traverse'
-        return FreeTraversing(  #180 (line in Coconut source)
-            _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), (_coconut_partial(fmap, self.after), 0, False)), self.inner, _coconut_base_compose(_coconut_partial(fmap, self.before), (Compose, 0, False)))  #181 (line in Coconut source)
+        return FreeTraversing(  #186 (line in Coconut source)
+            _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), (_coconut_partial(fmap, self.after), 0, False)), self.inner, _coconut_base_compose(_coconut_partial(fmap, self.before), (Compose, 0, False)))  #187 (line in Coconut source)
 
 
-    @_coconut_tco  #184 (line in Coconut source)
-    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> FreeTraversing:  #184 (line in Coconut source)
-        return _coconut_tail_call_of((self)._replace)(  #184 (line in Coconut source)
-            inner=nat(self.inner))  #185 (line in Coconut source)
+    @_coconut_tco  #190 (line in Coconut source)
+    def __bifmap__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> FreeTraversing:  #190 (line in Coconut source)
+        return _coconut_tail_call_of((self)._replace)(  #190 (line in Coconut source)
+            inner=nat(self.inner))  #191 (line in Coconut source)
 
 
-    @staticmethod  #188 (line in Coconut source)
-    def __bireturn__(p: T.Any) -> FreeTraversing:  #189 (line in Coconut source)
-        return FreeTraversing(  #189 (line in Coconut source)
-            ((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), p, Identity)  #190 (line in Coconut source)
+    @staticmethod  #194 (line in Coconut source)
+    def __bireturn__(p: T.Any) -> FreeTraversing:  #195 (line in Coconut source)
+        return FreeTraversing(  #195 (line in Coconut source)
+            ((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity")), p, Identity)  #196 (line in Coconut source)
 
 
-    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], FreeTraversing]) -> FreeTraversing:  #193 (line in Coconut source)
-        _coconut_where_inside_0 = func(self.inner)  #199 (line in Coconut source)
+    def __bibind__(self, func: _coconut.typing.Callable[[T.Any], FreeTraversing]) -> FreeTraversing:  #199 (line in Coconut source)
+        _coconut_where_inside_0 = func(self.inner)  #205 (line in Coconut source)
 
-        return FreeTraversing(  #194 (line in Coconut source)
-            _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), (_coconut_partial(fmap, _coconut_where_inside_0.after), 0, False), (self.after, 0, False)),  #195 (line in Coconut source)
-            _coconut_where_inside_0.inner,  #196 (line in Coconut source)
-            _coconut_base_compose(self.before, (_coconut_partial(fmap, _coconut_where_inside_0.before), 0, False), (Compose, 0, False)))  #197 (line in Coconut source)
-
-
-    @staticmethod  #201 (line in Coconut source)
-    def __unit__(p: T.Any) -> CofreeTraversing:  #202 (line in Coconut source)
-        return CofreeTraversing(  #202 (line in Coconut source)
-            FreeTraversing(ident, p, ident))  #203 (line in Coconut source)
+        return FreeTraversing(  #200 (line in Coconut source)
+            _coconut_base_compose(((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose")), (_coconut_partial(fmap, _coconut_where_inside_0.after), 0, False), (self.after, 0, False)),  #201 (line in Coconut source)
+            _coconut_where_inside_0.inner,  #202 (line in Coconut source)
+            _coconut_base_compose(self.before, (_coconut_partial(fmap, _coconut_where_inside_0.before), 0, False), (Compose, 0, False)))  #203 (line in Coconut source)
 
 
-    @_coconut_tco  #206 (line in Coconut source)
-    def __counit__(self) -> T.Any:  #206 (line in Coconut source)
-        return _coconut_tail_call_of(dimap)(  #206 (line in Coconut source)
-            self.before, self.after, self.inner.runCofreeTraversing)  #207 (line in Coconut source)
+    @staticmethod  #207 (line in Coconut source)
+    def __unit__(p: T.Any) -> CofreeTraversing:  #208 (line in Coconut source)
+        return CofreeTraversing(  #208 (line in Coconut source)
+            FreeTraversing(ident, p, ident))  #209 (line in Coconut source)
+
+
+    @_coconut_tco  #212 (line in Coconut source)
+    def __counit__(self) -> T.Any:  #212 (line in Coconut source)
+        return _coconut_tail_call_of(dimap)(  #212 (line in Coconut source)
+            self.before, self.after, self.inner.runCofreeTraversing)  #213 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('after', 'inner', 'before'))  #206 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('after', 'inner', 'before'))  #212 (line in Coconut source)
 
-__all__ = [  #211 (line in Coconut source)
-    "traverseP",  #212 (line in Coconut source)
-    "wander",  #213 (line in Coconut source)
-    "CofreeTraversing",  #214 (line in Coconut source)
-    "runCofreeTraversing",  #215 (line in Coconut source)
-    "FreeTraversing",  #216 (line in Coconut source)
-    "dimapWandering",  #217 (line in Coconut source)
-    "lmapWandering",  #218 (line in Coconut source)
-    "rmapWandering",  #219 (line in Coconut source)
-    "firstTraversing",  #220 (line in Coconut source)
-    "secondTraversing",  #221 (line in Coconut source)
-    "leftTraversing",  #222 (line in Coconut source)
-    "rightTraversing"]  #223 (line in Coconut source)
+__all__ = [  #217 (line in Coconut source)
+    "traverseP",  #218 (line in Coconut source)
+    "wander",  #219 (line in Coconut source)
+    "CofreeTraversing",  #220 (line in Coconut source)
+    "runCofreeTraversing",  #221 (line in Coconut source)
+    "FreeTraversing",  #222 (line in Coconut source)
+    "dimapWandering",  #223 (line in Coconut source)
+    "lmapWandering",  #224 (line in Coconut source)
+    "rmapWandering",  #225 (line in Coconut source)
+    "firstTraversing",  #226 (line in Coconut source)
+    "secondTraversing",  #227 (line in Coconut source)
+    "leftTraversing",  #228 (line in Coconut source)
+    "rightTraversing"]  #229 (line in Coconut source)

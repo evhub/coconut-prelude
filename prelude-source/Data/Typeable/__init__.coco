@@ -122,13 +122,15 @@ case def _type_rep:
     case(
         origin,
         (params, result),
-        _ if origin is _abc_Callable and params `isinstance` list
+        _,
+        if origin is _abc_Callable and params `isinstance` list
     ) =
         _fun_rep([typeRep(p) for p in params], typeRep(result))
     case(
         origin,
         (elem, rest),
-        _ if origin is tuple and rest is Ellipsis
+        _,
+        if origin is tuple and rest is Ellipsis
     ) = TypeRep(list, (typeRep(elem),))
     case(origin, args, _ if origin is not None) = TypeRep(
         _canonical(origin), tuple(map(typeRep, args))
@@ -212,7 +214,8 @@ case def _matches:
     case(TypeRep(have_con, _), _ if have_con is T.Any) = True
     case(
         _,
-        TypeRep(want_con, _) if want_con is T.Any or want_con `isinstance` T.TypeVar
+        TypeRep(want_con, _),
+        if want_con is T.Any or want_con `isinstance` T.TypeVar
     ) = True
     case(TypeRep(have_con, have_args), TypeRep(want_con, want_args)) =
         have_con == want_con and (

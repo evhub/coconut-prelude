@@ -94,7 +94,8 @@ case def _lose_like:
     type(example: T.Any, func: T.Any -> T.Any) -> T.Any
     case(
         example,
-        func if example `defines` "__lose__"
+        func,
+        if example `defines` "__lose__"
     ) = method(example, "__lose__")(func)
     case(Predicate(_), func) = Predicate(func ..> absurd)
     case(Comparison(_), func) = Comparison((x, y) => absurd(func(x)))

@@ -36,11 +36,13 @@ case def _select_at:
     type(func: T.Any, example: T.Any) -> T.Any
     case(
         func,
-        example if example `defines` "__select__"
+        example,
+        if example `defines` "__select__"
     ) = method(example, "__select__")(func)
     case(
         func,
-        example if example `defines` "__lift__"
+        example,
+        if example `defines` "__lift__"
     ) = method(example, "__lift__")(select(func))
     case(_, example) = noInstance("MonadSelect", example)
 

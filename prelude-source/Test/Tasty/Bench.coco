@@ -416,7 +416,9 @@ case def _with_argument:
 
 
 def _of_function(func: T.Any -> T.Any) -> (T.Any -> Benchmarkable) =
-    x => Benchmarkable(n => IO(() => consume(map(func, _it.repeat(x, n)))))
+    x => Benchmarkable(
+        n => IO(() => consume(map(func, _it.repeat(x, n))))
+    )
 
 
 def nf[A](func: A -> T.Any, x: A | Env[A]) -> Benchmarkable =
@@ -601,7 +603,8 @@ case def _compared:
     type(pattern: Expr, leaves: T.List[_Leaf]) -> T.List[_Leaf]
     case(
         And(StringLit(bounds), pattern),
-        leaves if bounds.startswith(_bcompare_prefix)
+        leaves,
+        if bounds.startswith(_bcompare_prefix)
     ) =
         [
             leaf._replace(baseline=Just((*map(float, bounds.split()[1:]), pattern)))

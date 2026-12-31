@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x65bcb480
+# __coconut_hash__ = 0x790756a9
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_rasterific.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -281,21 +281,19 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_what_is_outside)  #152 (li
             5, [10, 5], 4, JoinRound(), BUTT, line(V2(0, 50), V2(30, 50))),  #189 (line in Coconut source)
         80),  #191 (line in Coconut source)
     (dashedStroke([], 4, JoinRound(), BUTT, line(V2(0, 50), V2(30, 50))), 120)])  #193 (line in Coconut source)
+@_coconut_lazy_annotated  #195 (line in Coconut source)
 def test_areas(drawing: Drawing[Unit], expected: float) -> None:  #195 (line in Coconut source)
     assert area(drawing) == pytest.approx(expected, rel=2e-3)  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_areas)  #158 (line in Coconut source)
-
 
 @pytest.mark.parametrize("method, expected", [(FillWinding(), 255), (FillEvenOdd(), 0)])  #199 (line in Coconut source)
+@_coconut_lazy_annotated  #200 (line in Coconut source)
 def test_fill_methods(method: FillMethod, expected: int) -> None:  #200 (line in Coconut source)
     both = [rectangle(V2(0, 0), 6, 6), rectangle(V2(2, 2), 2, 2)]  #201 (line in Coconut source)
     img = ink(fillWithMethod(method, both))  #202 (line in Coconut source)
     assert (pixelAt(img, 0, 0), pixelAt(img, 3, 3)) == (255, expected)  #203 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_fill_methods)  #199 (line in Coconut source)
 
 
 def test_holes() -> None:  #206 (line in Coconut source)
@@ -353,6 +351,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_colors_on_others)  #234 (l
     (PixelYA8(7, 255), PixelYA8(200, 255)),  #248 (line in Coconut source)
     (PixelRGB8(1, 2, 3), PixelRGB8(4, 5, 6)),  #249 (line in Coconut source)
     (PixelRGBA8(1, 2, 3, 255), PixelRGBA8(4, 5, 6, 255))])  #250 (line in Coconut source)
+@_coconut_lazy_annotated  #252 (line in Coconut source)
 def test_types_of_pixels(background: T.Any, px: T.Any) -> None:  #252 (line in Coconut source)
     img = renderDrawing(  #253 (line in Coconut source)
         3,  #254 (line in Coconut source)
@@ -361,8 +360,6 @@ def test_types_of_pixels(background: T.Any, px: T.Any) -> None:  #252 (line in C
         withTexture(uniformTexture(px), fill(rectangle(V2(1, 0), 1, 1))))  #257 (line in Coconut source)
     assert [pixelAt(img, x, 0) for x in range(3)] == [background, px, background]  #259 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_types_of_pixels)  #246 (line in Coconut source)
 
 
 def test_black_is_the_default() -> None:  #262 (line in Coconut source)
@@ -391,6 +388,7 @@ RAMP = [(0, 0), (1, 200)]  #277 (line in Coconut source)
     (SamplerPad(), [25, 75, 125, 175, 200, 200, 200, 200, 200, 200]),  #281 (line in Coconut source)
     (SamplerRepeat(), [25, 75, 125, 175, 25, 75, 125, 175, 25, 75]),  #282 (line in Coconut source)
     (SamplerReflect(), [25, 75, 125, 175, 175, 125, 75, 25, 25, 75])])  #283 (line in Coconut source)
+@_coconut_lazy_annotated  #285 (line in Coconut source)
 def test_linear_gradients(sampler: Sampler, expected: _coconut.typing.Sequence[int]) -> None:  #285 (line in Coconut source)
     across = withSampler(sampler, linearGradientTexture(RAMP, V2(0, 0), V2(4, 0)))  #286 (line in Coconut source)
     down = withSampler(sampler, linearGradientTexture(RAMP, V2(0, 0), V2(0, 4)))  #287 (line in Coconut source)
@@ -401,8 +399,6 @@ def test_linear_gradients(sampler: Sampler, expected: _coconut.typing.Sequence[i
     assert all((abs(x - y) <= 1 for x, y in zip(found, expected)))  #293 (line in Coconut source)
     assert [pixelAt(other, 5, y) for y in range(10)] == found  #294 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_linear_gradients)  #280 (line in Coconut source)
 
 
 def test_radial_gradients() -> None:  #297 (line in Coconut source)
@@ -439,13 +435,12 @@ PICTURE = generateImage(lambda x, y: 10 * x + 100 * y, 2, 2)  #321 (line in Coco
     (SamplerPad(), [0, 10, 10, 10, 10]),  #325 (line in Coconut source)
     (SamplerRepeat(), [0, 10, 0, 10, 0]),  #326 (line in Coconut source)
     (SamplerReflect(), [0, 10, 10, 0, 0])])  #327 (line in Coconut source)
+@_coconut_lazy_annotated  #329 (line in Coconut source)
 def test_images_as_textures(sampler: Sampler, expected: _coconut.typing.Sequence[int]) -> None:  #329 (line in Coconut source)
     texture = withSampler(sampler, sampledImageTexture(PICTURE))  #330 (line in Coconut source)
     assert [color(texture, x, 0, 0) for x in range(5)] == expected  #331 (line in Coconut source)
     assert [color(texture, 0, x, 0) for x in range(5)] == [10 * x for x in expected]  #332 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_images_as_textures)  #324 (line in Coconut source)
 
 
 def test_moved_textures() -> None:  #335 (line in Coconut source)
@@ -485,13 +480,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_other_textures)  #351 (lin
 
 def test_drawings_are_a_monad() -> None:  #368 (line in Coconut source)
     @do  #369 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Drawing": lambda: not TYPE_CHECKING and Drawing, "int": lambda: not TYPE_CHECKING and int})  #370 (line in Coconut source)
     async def both() -> Drawing[int]:  #370 (line in Coconut source)
         await fill(rectangle(V2(0, 0), 1, 1))  #371 (line in Coconut source)
         await fill(rectangle(V2(2, 0), 1, 1))  #372 (line in Coconut source)
         return Drawing.__pure__(3)  #373 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"Drawing": lambda: Drawing, "int": lambda: int})  #369 (line in Coconut source)
 
 
     drawing = both()  #375 (line in Coconut source)
@@ -734,13 +727,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bounds)  #572 (line in Coc
     (JoinRound(), (CapRound(), CapRound())),  #586 (line in Coconut source)
     (JoinMiter(0), BUTT),  #587 (line in Coconut source)
     (JoinMiter(5), (CapStraight(1), CapStraight(1)))])  #588 (line in Coconut source)
+@_coconut_lazy_annotated  #590 (line in Coconut source)
 def test_strokize(join: Join, caps: (_coconut.typing.Tuple[Cap, Cap])) -> None:  #590 (line in Coconut source)
     shape = polyline([V2(20, 20), V2(80, 20), V2(50, 70)])  #591 (line in Coconut source)
     assert area(fill(strokize(10, join, caps, shape))) == pytest.approx(  #592 (line in Coconut source)
         area(stroke(10, join, caps, shape)), rel=1e-3)  #593 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_strokize)  #585 (line in Coconut source)
 
 
 def test_dashed_strokize() -> None:  #597 (line in Coconut source)

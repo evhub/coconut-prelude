@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfa02ea5d
+# __coconut_hash__ = 0x8ac00a18
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_hakyll.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -57,7 +57,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -433,13 +433,12 @@ _CAPTURES = [  #317 (line in Coconut source)
 
 
 @pytest.fixture(autouse=True)  #340 (line in Coconut source)
+@_coconut_lazy_annotated  #341 (line in Coconut source)
 def _in_a_directory(tmp_path: pathlib.Path, monkeypatch: T.Any) -> None:  #341 (line in Coconut source)
     monkeypatch.chdir(tmp_path)  #342 (line in Coconut source)
     consume(starmap(_write_file, _FILES.items()))  #343 (line in Coconut source)
     _write_file("images/favicon.ico", "not really an icon")  #344 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_a_directory)  #340 (line in Coconut source)
 
 
 def _write_file(name: str, text: str) -> None:  #347 (line in Coconut source)
@@ -546,7 +545,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_made)  #405 (line in Coconut s
 @_coconut_tco  #412 (line in Coconut source)
 def _paragraphs(item: Item[str]) -> Compiler[Item[str]]:  #412 (line in Coconut source)
     return _coconut_tail_call_of(withItemBody)(  #412 (line in Coconut source)
-        lambda text: pure("\n".join((f"<p>{line}</p>" for line in text.splitlines()))), item)  #413 (line in Coconut source)
+        lambda text: pure("\n".join([f"<p>{line}</p>" for line in text.splitlines()])), item)  #413 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_paragraphs)  #412 (line in Coconut source)
@@ -565,11 +564,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_version)  #417 (line in Coconu
 
 
 @pytest.mark.parametrize("expected, pattern, path", _CAPTURES)  #425 (line in Coconut source)
+@_coconut_lazy_annotated  #426 (line in Coconut source)
 def test_capture(expected: T.Any, pattern: T.Any, path: str) -> None:  #426 (line in Coconut source)
     assert capture(pattern, path) == expected  #427 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_capture)  #425 (line in Coconut source)
 
 
 def test_matches() -> None:  #430 (line in Coconut source)
@@ -621,6 +619,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #456 (
     ([], ["posts/01.md",], [], [], ["index.md", "sidebar"]),  #473 (line in Coconut source)
     ([], [], [], ["posts/01.md",], ["sidebar",]),  #474 (line in Coconut source)
     ([], [], ["posts/01.md",], [], ["index.md", "posts/01.md"])])  #475 (line in Coconut source)
+@_coconut_lazy_annotated  #477 (line in Coconut source)
 def test_out_of_date(  #477 (line in Coconut source)
     more: _coconut.typing.Sequence[str],  #478 (line in Coconut source)
     less: _coconut.typing.Sequence[str],  #479 (line in Coconut source)
@@ -639,8 +638,6 @@ def test_out_of_date(  #477 (line in Coconut source)
 
 # Files, metadata, and what's kept
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_out_of_date)  #470 (line in Coconut source)
 
 
 def test_provider() -> None:  #497 (line in Coconut source)
@@ -693,11 +690,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parse_page)  #509 (line in
             lambda name: fromMaybe("", lookupString("subblog", metadata)) + "/" + toFilePath(  #538 (line in Coconut source)
                 name))),  #539 (line in Coconut source)
         "example.md")])  #542 (line in Coconut source)
+@_coconut_lazy_annotated  #545 (line in Coconut source)
 def test_routes(expected: str, routes: T.Any, name: str) -> None:  #545 (line in Coconut source)
     assert unIO(runRoutes(routes, _provider(), fromFilePath(name)))[0] == Just(expected)  #546 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_routes)  #522 (line in Coconut source)
 
 
 def test_store() -> None:  #549 (line in Coconut source)
@@ -773,11 +769,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_strings)  #576 (line in Co
 
 
 @pytest.mark.parametrize("expected, css", _CSS)  #610 (line in Coconut source)
+@_coconut_lazy_annotated  #611 (line in Coconut source)
 def test_compress_css(expected: str, css: str) -> None:  #611 (line in Coconut source)
     assert compressCss(css) == expected  #612 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_compress_css)  #610 (line in Coconut source)
 
 
 def test_html() -> None:  #615 (line in Coconut source)
@@ -817,11 +812,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_html)  #615 (line in Cocon
         (lambda _: "bar",  #650 (line in Coconut source)
         '<img srcset="/small.jpeg 200w, /img/large.jpeg 400w" />',  #651 (line in Coconut source)
         '<img srcset="bar 200w, bar 400w" />')])  #652 (line in Coconut source)
+@_coconut_lazy_annotated  #655 (line in Coconut source)
 def test_with_urls(func: _coconut.typing.Callable[[str], str], html: str, expected: str) -> None:  #655 (line in Coconut source)
     assert withUrls(func, html) == expected  #656 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_with_urls)  #641 (line in Coconut source)
 
 
 @pytest.mark.parametrize("html", [  #659 (line in Coconut source)
@@ -831,11 +825,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_with_urls)  #641 (line in 
     '<meta bar="foo" />',  #663 (line in Coconut source)
     '<img srcset="/image1.png 200px" />',  #664 (line in Coconut source)
     "a &amp b &copy; <!-- c > d --> <br />"])  #665 (line in Coconut source)
+@_coconut_lazy_annotated  #667 (line in Coconut source)
 def test_with_urls_changes_nothing_else(html: str) -> None:  #667 (line in Coconut source)
     assert withUrls(ident, html) == html  #668 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_with_urls_changes_nothing_else)  #659 (line in Coconut source)
 
 
 def test_urls() -> None:  #671 (line in Coconut source)
@@ -883,6 +876,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_urls)  #671 (line in Cocon
         ".",  #717 (line in Coconut source)
         '<img srcset="/a.png 200w, /b.png 400w" />',  #718 (line in Coconut source)
         '<img srcset="./a.png 200w, ./b.png 400w" />')])  #719 (line in Coconut source)
+@_coconut_lazy_annotated  #722 (line in Coconut source)
 def test_relativize_urls(root: str, html: str, expected: str) -> None:  #722 (line in Coconut source)
     assert relativizeUrlsWith(root, html) == expected  #723 (line in Coconut source)
 
@@ -890,24 +884,21 @@ def test_relativize_urls(root: str, html: str, expected: str) -> None:  #722 (li
 # Templates
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_relativize_urls)  #702 (line in Coconut source)
-
 
 @pytest.mark.parametrize("name", ["template.html", "strip.html", "just-meta.html"])  #729 (line in Coconut source)
+@_coconut_lazy_annotated  #730 (line in Coconut source)
 def test_templates(name: str) -> None:  #730 (line in Coconut source)
     two = Compiler.__pure__([Item(fromFilePath("x"), who) for who in ("Jan", "Piet")])  #731 (line in Coconut source)
     context = ((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #732 (line in Coconut source)
         defaultContext,  #733 (line in Coconut source)
         listField("authors", bodyField("name"), two)),  #734 (line in Coconut source)
-        functionField("rev", lambda args, _: pure(" ".join((arg[::-1] for arg in args))))))  #735 (line in Coconut source)
+        functionField("rev", lambda args, _: pure(" ".join([arg[::-1] for arg in args])))))  #735 (line in Coconut source)
     filled = _done("example.md", ((_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e_U3d)(  #737 (line in Coconut source)
         getResourceBody,  #738 (line in Coconut source)
         _paragraphs),  #739 (line in Coconut source)
         _coconut_partial(applyTemplate, _done(name, templateBodyCompiler).itemBody, context))))  #740 (line in Coconut source)
     assert filled.itemBody == _FILES[name + ".out"]  #742 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_templates)  #729 (line in Coconut source)
 
 
 @pytest.mark.parametrize("text, expected", [  #745 (line in Coconut source)
@@ -927,11 +918,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_templates)  #729 (line in 
             TrimR()]),  #768 (line in Coconut source)
     ('$-partial("path")-$', [TrimL(), Partial(StringLiteral("path")), TrimR()]),  #771 (line in Coconut source)
     ("$-foo-$", [TrimL(), Expr(Ident("foo")), TrimR()])])  #772 (line in Coconut source)
+@_coconut_lazy_annotated  #774 (line in Coconut source)
 def test_parse_template(text: str, expected: T.Any) -> None:  #774 (line in Coconut source)
     assert parseTemplateElemsFile("", text) == Right(expected)  #775 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parse_template)  #745 (line in Coconut source)
 
 
 def test_parse_template_errors() -> None:  #778 (line in Coconut source)
@@ -992,13 +982,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_template_errors)  #803 (li
     ("posts/2010-08-26-birthday.md", "August 26, 2010"),  #821 (line in Coconut source)
     ("posts/2018-09-26.md", "September 26, 2018"),  #822 (line in Coconut source)
     ("posts/2019/05/10/tomorrow.md", "May 10, 2019")])  #823 (line in Coconut source)
+@_coconut_lazy_annotated  #825 (line in Coconut source)
 def test_date_field(name: str, expected: str) -> None:  #825 (line in Coconut source)
     assert _done(name, getResourceBody.__bind__(  #826 (line in Coconut source)
         lambda item: dateField("date", "%B %e, %Y").unContext("date", [], item)  #827 (line in Coconut source)
         )) == StringField(expected)  #828 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_date_field)  #819 (line in Coconut source)
 
 
 def test_context_functions() -> None:  #831 (line in Coconut source)
@@ -1231,22 +1220,18 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_rules)  #1001 (line in Coc
 
 def test_run() -> None:  #1045 (line in Coconut source)
     @do  #1046 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Compiler": lambda: not TYPE_CHECKING and Compiler, "Item": lambda: not TYPE_CHECKING and Item, "str": lambda: not TYPE_CHECKING and str})  #1047 (line in Coconut source)
     async def partial() -> Compiler[Item[str]]:  #1047 (line in Coconut source)
         example = await loadSnapshotBody("example.md", "raw")  #1048 (line in Coconut source)
         return (_coconut_op_U3e_U3e_U3e_U3d)(makeItem(example), _coconut_partial(loadAndApplyTemplate,  #1049 (line in Coconut source)
             "partial.html", defaultContext))  #1050 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(partial, None, lambda: {"Compiler": lambda: Compiler, "Item": lambda: Item, "str": lambda: str})  #1046 (line in Coconut source)
-
-
     @do  #1053 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Compiler": lambda: not TYPE_CHECKING and Compiler, "Item": lambda: not TYPE_CHECKING and Item, "str": lambda: not TYPE_CHECKING and str})  #1054 (line in Coconut source)
     async def bodies() -> Compiler[Item[str]]:  #1054 (line in Coconut source)
         items = await loadAllSnapshots("*.md", "raw", str)  #1055 (line in Coconut source)
-        return makeItem("".join((item.itemBody for item in items)))  #1056 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(bodies, None, lambda: {"Compiler": lambda: Compiler, "Item": lambda: Item, "str": lambda: str})  #1053 (line in Coconut source)
+        return makeItem("".join([item.itemBody for item in items]))  #1056 (line in Coconut source)
 
 
     rules = allOf(  #1058 (line in Coconut source)
@@ -1285,7 +1270,7 @@ def test_many_rules(monkeypatch: T.Any) -> None:  #1090 (line in Coconut source)
     monkeypatch.setattr(Runtime, "getNumCapabilities", (asTypeOf)(pure(4), IO(lambda: 1)))  #1092 (line in Coconut source)
     slow = lambda i: (_coconut_op_U3e_U3e_U3e_U3d)(unsafeCompiler(IO(lambda: _time.sleep(0.001) or str(i))), makeItem)  #1093 (line in Coconut source)
     both = lambda i: loadAll([f"s{i}", f"s{(i * 7 + 3) % 400}"], str).__bind__(  #1094 (line in Coconut source)
-        lambda items: makeItem(",".join((item.itemBody for item in items))))  #1095 (line in Coconut source)
+        lambda items: makeItem(",".join([item.itemBody for item in items])))  #1095 (line in Coconut source)
     code, messages = _run(allOf(  #1097 (line in Coconut source)
         *[create(f"a{i:03}", route(idRoute), compile_(both(i))) for i in range(400)],  #1098 (line in Coconut source)
         *[create(f"s{i}", route(idRoute), compile_(slow(i))) for i in range(400)]))  #1099 (line in Coconut source)
@@ -1301,6 +1286,7 @@ def test_many_tags() -> None:  #1105 (line in Coconut source)
         (_write_file(f"p/{i}.md", f"---\ntags: t{i}, all\n---\n") for i in range(1200)))  #1107 (line in Coconut source)
 
     @do  #1110 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Rules": lambda: not TYPE_CHECKING and Rules, "Unit": lambda: not TYPE_CHECKING and Unit})  #1111 (line in Coconut source)
     async def site() -> Rules[Unit]:  #1111 (line in Coconut source)
         await match_("p/*", compile_(getResourceBody))  #1112 (line in Coconut source)
         tags = await buildTags("p/*", lambda tag: f"{tag}.txt")  #1113 (line in Coconut source)
@@ -1309,9 +1295,6 @@ def test_many_tags() -> None:  #1105 (line in Coconut source)
             compile_(getMatches(pattern).__bind__(_coconut_base_compose(len, (str, 0, False), (makeItem, 0, False))))))  #1116 (line in Coconut source)
         return create(  #1118 (line in Coconut source)
             "tag.txt", route(idRoute), compile_(makeItem(str(len(tags.tagsMap)))))  #1119 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(site, None, lambda: {"Rules": lambda: Rules, "Unit": lambda: Unit})  #1110 (line in Coconut source)
 
 
     assert _failures(_run(site())[1]) == []  #1122 (line in Coconut source)
@@ -1335,6 +1318,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_first_rule_counts)  #1126 
 
 
 @pytest.mark.parametrize("snapshot", ["_final", "raw"])  #1138 (line in Coconut source)
+@_coconut_lazy_annotated  #1139 (line in Coconut source)
 def test_cycles(snapshot: str) -> None:  #1139 (line in Coconut source)
     other = lambda name: (_coconut_op_U3e_U3e_U3e_U3d)(loadSnapshotBody(name, snapshot), makeItem)  #1140 (line in Coconut source)
     code, messages = _run(allOf(  #1141 (line in Coconut source)
@@ -1345,11 +1329,10 @@ def test_cycles(snapshot: str) -> None:  #1139 (line in Coconut source)
         len([text for text in _failures(messages) if "Dependency cycles:" in text]) == 1)  #1147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cycles)  #1138 (line in Coconut source)
-
 
 def test_snapshots_in_a_cycle() -> None:  #1151 (line in Coconut source)
     @do  #1152 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Compiler": lambda: not TYPE_CHECKING and Compiler, "Item": lambda: not TYPE_CHECKING and Item, "str": lambda: not TYPE_CHECKING and str})  #1153 (line in Coconut source)
     async def post() -> Compiler[Item[str]]:  #1153 (line in Coconut source)
         item = await ((_coconut_op_U3e_U3e_U3e_U3d)(markdownCompiler, _coconut_partial(saveSnapshot, "content")))  #1154 (line in Coconut source)
         footer = await loadBody("footer.html")  #1155 (line in Coconut source)
@@ -1358,17 +1341,12 @@ def test_snapshots_in_a_cycle() -> None:  #1151 (line in Coconut source)
             relativizeUrls)  #1158 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(post, None, lambda: {"Compiler": lambda: Compiler, "Item": lambda: Item, "str": lambda: str})  #1152 (line in Coconut source)
-
-
     @do  #1160 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Compiler": lambda: not TYPE_CHECKING and Compiler, "Item": lambda: not TYPE_CHECKING and Item, "str": lambda: not TYPE_CHECKING and str})  #1161 (line in Coconut source)
     async def footer() -> Compiler[Item[str]]:  #1161 (line in Coconut source)
         posts = await ((_coconut_op_U3e_U3e_U3e_U3d)(loadAllSnapshots("posts/*", "content"), recentFirst))  #1162 (line in Coconut source)
         context = (_coconut_op_U3c_U3e)(listField("posts", defaultContext, pure(posts[:5])), defaultContext)  #1163 (line in Coconut source)
         return (_coconut_op_U3e_U3e_U3e_U3d)(makeItem(""), _coconut_partial(loadAndApplyTemplate, "template-empty.html", context))  #1164 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(footer, None, lambda: {"Compiler": lambda: Compiler, "Item": lambda: Item, "str": lambda: str})  #1160 (line in Coconut source)
 
 
     assert _run(allOf(  #1166 (line in Coconut source)
@@ -1385,6 +1363,7 @@ def test_snapshots_of_each_other() -> None:  #1173 (line in Coconut source)
     save = lambda text, name: (_coconut_op_U3e_U3e_U3e_U3d)(makeItem(text), _coconut_partial(saveSnapshot, name))  #1174 (line in Coconut source)
 
     @do  #1176 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Compiler": lambda: not TYPE_CHECKING and Compiler, "Item": lambda: not TYPE_CHECKING and Item, "str": lambda: not TYPE_CHECKING and str})  #1177 (line in Coconut source)
     async def one() -> Compiler[Item[str]]:  #1177 (line in Coconut source)
         await save("one-one", "one")  #1178 (line in Coconut source)
         await loadSnapshotBody("two.html", "two")  #1179 (line in Coconut source)
@@ -1392,18 +1371,13 @@ def test_snapshots_of_each_other() -> None:  #1173 (line in Coconut source)
         return save("one-two", "two")  #1181 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(one, None, lambda: {"Compiler": lambda: Compiler, "Item": lambda: Item, "str": lambda: str})  #1176 (line in Coconut source)
-
-
     @do  #1183 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Compiler": lambda: not TYPE_CHECKING and Compiler, "Item": lambda: not TYPE_CHECKING and Item, "str": lambda: not TYPE_CHECKING and str})  #1184 (line in Coconut source)
     async def two() -> Compiler[Item[str]]:  #1184 (line in Coconut source)
         await loadSnapshotBody("one.html", "one")  #1185 (line in Coconut source)
         await save("two-two", "two")  #1186 (line in Coconut source)
         text = await loadSnapshotBody("one.html", "two")  #1187 (line in Coconut source)
         return makeItem(text)  #1188 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(two, None, lambda: {"Compiler": lambda: Compiler, "Item": lambda: Item, "str": lambda: str})  #1183 (line in Coconut source)
 
 
     assert _run(allOf(  #1190 (line in Coconut source)
@@ -1523,20 +1497,18 @@ def test_tags() -> None:  #1259 (line in Coconut source)
         ("notes/b.md", "---\ntags: [w, Z]\n---\nB")]))  #1262 (line in Coconut source)
 
     @do  #1265 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Rules": lambda: not TYPE_CHECKING and Rules, "Unit": lambda: not TYPE_CHECKING and Unit})  #1266 (line in Coconut source)
     async def site() -> Rules[Unit]:  #1266 (line in Coconut source)
         tags = await buildTags("notes/*", lambda tag: f"tags/{tag}.html")  #1267 (line in Coconut source)
         await tagsRules(tags, lambda tag, pattern: allOf(  #1268 (line in Coconut source)
             route(idRoute),  #1269 (line in Coconut source)
             compile_((_coconut_op_U3e_U3e_U3e_U3d)(loadAll(pattern), (lambda items: makeItem(  #1270 (line in Coconut source)
-                tag + ":" + "".join((item.itemBody for item in items))))))))  #1271 (line in Coconut source)
+                tag + ":" + "".join([item.itemBody for item in items])))))))  #1271 (line in Coconut source)
         await match_("notes/*", route(setExtension("html")), compile_((_coconut_op_U3e_U3e_U3e_U3d)(  #1274 (line in Coconut source)
             getResourceBody,  #1275 (line in Coconut source)
             _coconut_partial(applyTemplate, readTemplate("$tags$"), tagsField("tags", tags)))))  #1276 (line in Coconut source)
         return create("tags.html", route(idRoute), compile_((_coconut_op_U3e_U3e_U3e_U3d)(  #1278 (line in Coconut source)
             renderTagList(sortTagsBy(caseInsensitiveTags, tags)), makeItem)))  #1279 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(site, None, lambda: {"Rules": lambda: Rules, "Unit": lambda: Unit})  #1265 (line in Coconut source)
 
 
     assert _failures(_run(site())[1]) == []  #1282 (line in Coconut source)
@@ -1562,14 +1534,12 @@ def test_paginate() -> None:  #1296 (line in Coconut source)
         + " >$nextPageUrl$$endif$ $for(allPages)$$if(isCurrent)$[$num$]$else$$num$$endif$$sep$,$endfor$")  #1301 (line in Coconut source)
 
     @do  #1304 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Rules": lambda: not TYPE_CHECKING and Rules, "Unit": lambda: not TYPE_CHECKING and Unit})  #1305 (line in Coconut source)
     async def site() -> Rules[Unit]:  #1305 (line in Coconut source)
         pages = await buildPaginateWith(  #1306 (line in Coconut source)
             _coconut_base_compose(_coconut_partial(paginateEvery, 2), (pure, 0, False)), "notes/*", lambda number: f"blog/{number}.html")  #1307 (line in Coconut source)
         return paginateRules(pages, lambda number, _: allOf(route(idRoute), compile_((_coconut_op_U3e_U3e_U3e_U3d)(  #1309 (line in Coconut source)
             makeItem(""), _coconut_partial(applyTemplate, page, paginateContext(pages, number))))))  #1310 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(site, None, lambda: {"Rules": lambda: Rules, "Unit": lambda: Unit})  #1304 (line in Coconut source)
 
 
     assert _failures(_run(site())[1]) == []  #1313 (line in Coconut source)
@@ -1594,13 +1564,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_redirects)  #1321 (line in
 
 def test_tmp_files() -> None:  #1328 (line in Coconut source)
     @do  #1329 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Compiler": lambda: not TYPE_CHECKING and Compiler, "Item": lambda: not TYPE_CHECKING and Item, "T": lambda: not TYPE_CHECKING and T})  #1330 (line in Coconut source)
     async def made() -> Compiler[Item[T.Any]]:  #1330 (line in Coconut source)
         file = await newTmpFile("a.txt")  #1331 (line in Coconut source)
         await unsafeCompiler(IO(lambda: pathlib.Path(file.path).write_text("made")))  #1332 (line in Coconut source)
         return makeItem(file)  #1333 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(made, None, lambda: {"Compiler": lambda: Compiler, "Item": lambda: Item, "T": lambda: T})  #1329 (line in Coconut source)
 
 
     assert _run(create("a.txt", route(idRoute), compile_(made())))[0] == ExitSuccess()  #1335 (line in Coconut source)

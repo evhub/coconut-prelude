@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbcf85fdc
+# __coconut_hash__ = 0x816f3a34
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../../prelude-source/Data/Machine/Group/General.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -57,7 +57,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -195,285 +195,286 @@ def taggedM(func: _coconut.typing.Callable[[T.Any], T.Any]) -> _P:  #66 (line in
     taggedM :: Monad m => (a -> m (Maybe i)) -> ProcessT m a (Either i a)
     """  #69 (line in Coconut source)
     return _coconut_tail_call_of(Await)(  #70 (line in Coconut source)
-        lambda x: acting(func(x), lambda tag: _tagging(tag, x, Later(lambda: taggedM(func)))),  #71 (line in Coconut source)
-        Refl,  #72 (line in Coconut source)
-        stopped)  #73 (line in Coconut source)
+        lambda x: acting(  #71 (line in Coconut source)
+            func(x), lambda tag: _tagging(tag, x, Later(lambda: taggedM(func)))),  #72 (line in Coconut source)
+        Refl,  #74 (line in Coconut source)
+        stopped)  #75 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedM)  #66 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
-def taggedOn(func: _coconut.typing.Callable[[T.Any, T.Any], Maybe[T.Any]]) -> _P:  #77 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
+def taggedOn(func: _coconut.typing.Callable[[T.Any, T.Any], Maybe[T.Any]]) -> _P:  #79 (line in Coconut source)
     """
     taggedOn :: Monad m => (a -> a -> Maybe i) -> ProcessT m a (Either i a)
     -- gives a Left between two inputs that func gives Just something for
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(Await)(  #82 (line in Coconut source)
-        lambda x: Yield(Right(x), taggedState(x, lambda y, before: (func(before, y), y))),  #83 (line in Coconut source)
-        Refl,  #84 (line in Coconut source)
-        stopped)  #85 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(Await)(  #84 (line in Coconut source)
+        lambda x: Yield(Right(x), taggedState(x, lambda y, before: (func(before, y), y))),  #85 (line in Coconut source)
+        Refl,  #86 (line in Coconut source)
+        stopped)  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedOn)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedOn)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #89 (line in Coconut source)
-def taggedOnM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> _P:  #89 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def taggedOnM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> _P:  #91 (line in Coconut source)
     """
     taggedOnM :: Monad m => (a -> a -> m (Maybe i)) -> ProcessT m a (Either i a)
-    """  #92 (line in Coconut source)
-    @_coconut_tco  #93 (line in Coconut source)
-    def _coconut_where_on_input_1(x: T.Any) -> _P:  #93 (line in Coconut source)
-        return _coconut_tail_call_of(Yield)(Right(x), Await(  #94 (line in Coconut source)
-            lambda y: acting(  #95 (line in Coconut source)
-                func(x, y),  #96 (line in Coconut source)
-                _coconut_lambda_partial(maybe,  #97 (line in Coconut source)
-                    Later(lambda: _coconut_where_on_input_1(y)),  #98 (line in Coconut source)
-                    lambda i: Yield(Left(i), Later(lambda: _coconut_where_on_input_1(y))))),  #99 (line in Coconut source)
-            Refl, stopped))  #102 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    @_coconut_tco  #95 (line in Coconut source)
+    def _coconut_where_on_input_1(x: T.Any) -> _P:  #95 (line in Coconut source)
+        return _coconut_tail_call_of(Yield)(Right(x), Await(  #96 (line in Coconut source)
+            lambda y: acting(  #97 (line in Coconut source)
+                func(x, y),  #98 (line in Coconut source)
+                _coconut_lambda_partial(maybe,  #99 (line in Coconut source)
+                    Later(lambda: _coconut_where_on_input_1(y)),  #100 (line in Coconut source)
+                    lambda i: Yield(Left(i), Later(lambda: _coconut_where_on_input_1(y))))),  #101 (line in Coconut source)
+            Refl, stopped))  #104 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_on_input_1, None, lambda: {"T": lambda: T, "_P": lambda: _P})  #94 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_on_input_1, None, lambda: {"T": lambda: T, "_P": lambda: _P})  #96 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Await)(_coconut_where_on_input_1, Refl, stopped)  #93 (line in Coconut source)
+    return _coconut_tail_call_of(Await)(_coconut_where_on_input_1, Refl, stopped)  #95 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedOnM)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedOnM)  #91 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def taggedOn_(same: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> _P:  #106 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def taggedOn_(same: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> _P:  #108 (line in Coconut source)
     """
     taggedOn_ :: Monad m => (a -> a -> Bool) -> ProcessT m a (Either () a)
     -- gives a Left between two inputs that aren't the same
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(taggedOn)(lambda x, y: nothing if same(x, y) else Just(()))  #111 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(taggedOn)(lambda x, y: nothing if same(x, y) else Just(()))  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedOn_)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedOn_)  #108 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def taggedAt(n: int, state: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _P:  #114 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
+def taggedAt(n: int, state: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> _P:  #116 (line in Coconut source)
     """
     taggedAt :: Monad m => Int -> s -> (s -> s) -> ProcessT m a (Either s a)
     -- gives a Left of a state, which func changes each time, after every n
     --  inputs that there are more after
-    """  #119 (line in Coconut source)
-    if TYPE_CHECKING:  #121 (line in Coconut source)
-        def _coconut_where_step_0(x: T.Any, state: (_coconut.typing.Tuple[int, T.Any])) -> (_coconut.typing.Tuple[Maybe[T.Any], (_coconut.typing.Tuple[int, T.Any])]):  #121 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    if TYPE_CHECKING:  #123 (line in Coconut source)
+        def _coconut_where_step_0(x: T.Any, state: (_coconut.typing.Tuple[int, T.Any])) -> (_coconut.typing.Tuple[Maybe[T.Any], (_coconut.typing.Tuple[int, T.Any])]):  #123 (line in Coconut source)
 
-            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #121 (line in Coconut source)
-                if _coconut.isinstance(state, _coconut.tuple) and _coconut.len(state) == 2:  #121 (line in Coconut source)
-                    pass  #121 (line in Coconut source)
-                else:  #121 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(state, state if not _coconut.isinstance(state, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #121 (line in Coconut source)
-            _coconut.must_not_be_text(_coconut.matched_text((state,)))  #123 (line in Coconut source)
-            _coconut_case_item_0 = state  #123 (line in Coconut source)
-            if _coconut.bool():  #123 (line in Coconut source)
-                assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence)  #123 (line in Coconut source)
-                assert _coconut.len(_coconut_case_item_0) == 2  #123 (line in Coconut source)
-                _coconut_case_left_0 = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #123 (line in Coconut source)
-                _coconut_case_s_0 = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #123 (line in Coconut source)
-                if _coconut_case_left_0 <= 0:  #123 (line in Coconut source)
-                    return (Just(_coconut_case_s_0), (n - 1, func(_coconut_case_s_0)))  #123 (line in Coconut source)
-            _coconut.must_not_be_text(_coconut.matched_text((state,)))  #124 (line in Coconut source)
-            if _coconut.isinstance(state, _coconut.abc.Sequence) and _coconut.len(state) == 2:  #124 (line in Coconut source)
-                _coconut_case_left_1 = state[0]  # pyright: ignore[reportGeneralTypeIssues]  #124 (line in Coconut source)
-                _coconut_case_s_1 = state[1]  # pyright: ignore[reportGeneralTypeIssues]  #124 (line in Coconut source)
-                return (nothing, (_coconut_case_left_1 - 1, _coconut_case_s_1))  #124 (line in Coconut source)
-
-
-            raise _coconut.NotImplementedError  #121 (line in Coconut source)
-    else:  #121 (line in Coconut source)
-        @_coconut_match_params('2 x, state', {"x": 'T.Any', "state": '(_coconut.typing.Tuple[int, T.Any])', "return": '(_coconut.typing.Tuple[Maybe[T.Any], (_coconut.typing.Tuple[int, T.Any])])'}, closure={"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "Maybe": lambda: Maybe})  #121 (line in Coconut source)
-        def _coconut_where_step_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #121 (line in Coconut source)
-
-            _coconut_match_check_0 = False  # type: _coconut.bool  #121 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #121 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #121 (line in Coconut source)
-            if not _coconut_match_check_0:  #123 (line in Coconut source)
-                if _coconut_match_args_len == 2:  #123 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[1]  #123 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #123 (line in Coconut source)
-                        _coconut_match_set_name_left = _coconut_match_temp_0[0]  #123 (line in Coconut source)
-                        _coconut_match_set_name_s = _coconut_match_temp_0[1]  #123 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #123 (line in Coconut source)
-                            _coconut_match_check_0 = True  #123 (line in Coconut source)
-                if _coconut_match_check_0:  #123 (line in Coconut source)
-                    left = _coconut_match_set_name_left  #123 (line in Coconut source)
-                    s = _coconut_match_set_name_s  #123 (line in Coconut source)
-                    if left <= 0:  #123 (line in Coconut source)
-                        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #123 (line in Coconut source)
-                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(_, (left, s) if left <= 0)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #123 (line in Coconut source)
-
-                        return (Just(s), (n - 1, func(s)))  #123 (line in Coconut source)
-                    else:  #123 (line in Coconut source)
-                        _coconut_match_check_0 = False  #123 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #124 (line in Coconut source)
-                if _coconut_match_args_len == 2:  #124 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[1]  #124 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #124 (line in Coconut source)
-                        _coconut_match_set_name_left = _coconut_match_temp_1[0]  #124 (line in Coconut source)
-                        _coconut_match_set_name_s = _coconut_match_temp_1[1]  #124 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #124 (line in Coconut source)
-                            _coconut_match_check_0 = True  #124 (line in Coconut source)
-                if _coconut_match_check_0:  #124 (line in Coconut source)
-                    left = _coconut_match_set_name_left  #124 (line in Coconut source)
-                    s = _coconut_match_set_name_s  #124 (line in Coconut source)
-                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #124 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(_, (left, s))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #124 (line in Coconut source)
-
-                    return (nothing, (left - 1, s))  #124 (line in Coconut source)
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #123 (line in Coconut source)
+                if _coconut.isinstance(state, _coconut.tuple) and _coconut.len(state) == 2:  #123 (line in Coconut source)
+                    pass  #123 (line in Coconut source)
+                else:  #123 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(state, state if not _coconut.isinstance(state, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #123 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((state,)))  #125 (line in Coconut source)
+            _coconut_case_item_0 = state  #125 (line in Coconut source)
+            if _coconut.bool():  #125 (line in Coconut source)
+                assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence)  #125 (line in Coconut source)
+                assert _coconut.len(_coconut_case_item_0) == 2  #125 (line in Coconut source)
+                _coconut_case_left_0 = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #125 (line in Coconut source)
+                _coconut_case_s_0 = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #125 (line in Coconut source)
+                if _coconut_case_left_0 <= 0:  #125 (line in Coconut source)
+                    return (Just(_coconut_case_s_0), (n - 1, func(_coconut_case_s_0)))  #125 (line in Coconut source)
+            _coconut.must_not_be_text(_coconut.matched_text((state,)))  #126 (line in Coconut source)
+            if _coconut.isinstance(state, _coconut.abc.Sequence) and _coconut.len(state) == 2:  #126 (line in Coconut source)
+                _coconut_case_left_1 = state[0]  # pyright: ignore[reportGeneralTypeIssues]  #126 (line in Coconut source)
+                _coconut_case_s_1 = state[1]  # pyright: ignore[reportGeneralTypeIssues]  #126 (line in Coconut source)
+                return (nothing, (_coconut_case_left_1 - 1, _coconut_case_s_1))  #126 (line in Coconut source)
 
 
+            raise _coconut.NotImplementedError  #123 (line in Coconut source)
+    else:  #123 (line in Coconut source)
+        @_coconut_match_params('2 x, state', {"x": 'T.Any', "state": '(_coconut.typing.Tuple[int, T.Any])', "return": '(_coconut.typing.Tuple[Maybe[T.Any], (_coconut.typing.Tuple[int, T.Any])])'}, closure={"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "Maybe": lambda: Maybe})  #123 (line in Coconut source)
+        def _coconut_where_step_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #123 (line in Coconut source)
 
-            if _coconut_match_check_0 is False:  #121 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def step', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
+            _coconut_match_check_0 = False  # type: _coconut.bool  #123 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #123 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #123 (line in Coconut source)
+            if not _coconut_match_check_0:  #125 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #125 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[1]  #125 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #125 (line in Coconut source)
+                        _coconut_match_set_name_left = _coconut_match_temp_0[0]  #125 (line in Coconut source)
+                        _coconut_match_set_name_s = _coconut_match_temp_0[1]  #125 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #125 (line in Coconut source)
+                            _coconut_match_check_0 = True  #125 (line in Coconut source)
+                if _coconut_match_check_0:  #125 (line in Coconut source)
+                    left = _coconut_match_set_name_left  #125 (line in Coconut source)
+                    s = _coconut_match_set_name_s  #125 (line in Coconut source)
+                    if left <= 0:  #125 (line in Coconut source)
+                        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #125 (line in Coconut source)
+                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(_, (left, s) if left <= 0)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #125 (line in Coconut source)
+
+                        return (Just(s), (n - 1, func(s)))  #125 (line in Coconut source)
+                    else:  #125 (line in Coconut source)
+                        _coconut_match_check_0 = False  #125 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #126 (line in Coconut source)
+                if _coconut_match_args_len == 2:  #126 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[1]  #126 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #126 (line in Coconut source)
+                        _coconut_match_set_name_left = _coconut_match_temp_1[0]  #126 (line in Coconut source)
+                        _coconut_match_set_name_s = _coconut_match_temp_1[1]  #126 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #126 (line in Coconut source)
+                            _coconut_match_check_0 = True  #126 (line in Coconut source)
+                if _coconut_match_check_0:  #126 (line in Coconut source)
+                    left = _coconut_match_set_name_left  #126 (line in Coconut source)
+                    s = _coconut_match_set_name_s  #126 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #126 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(_, (left, s))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #126 (line in Coconut source)
+
+                    return (nothing, (left - 1, s))  #126 (line in Coconut source)
 
 
 
-
-    return _coconut_tail_call_of(taggedState)((n, state), _coconut_where_step_0)  #120 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedAt)  #114 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #123 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def step', _coconut_match_args, _coconut_match_kwargs)  #123 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def taggedAt_(n: int) -> _P:  #127 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(taggedState)((n, state), _coconut_where_step_0)  #122 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedAt)  #116 (line in Coconut source)
+
+
+@_coconut_tco  #129 (line in Coconut source)
+def taggedAt_(n: int) -> _P:  #129 (line in Coconut source)
     """
     taggedAt_ :: Monad m => Int -> ProcessT m a (Either () a)
-    """  #130 (line in Coconut source)
-    return _coconut_tail_call_of(taggedAt)(n, (), ident)  #131 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return _coconut_tail_call_of(taggedAt)(n, (), ident)  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedAt_)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedAt_)  #129 (line in Coconut source)
 
 
-@_coconut_tco  #134 (line in Coconut source)
-def taggedCount(n: int) -> _P:  #134 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def taggedCount(n: int) -> _P:  #136 (line in Coconut source)
     """
     taggedCount :: Monad m => Int -> ProcessT m a (Either Int a)
-    """  #137 (line in Coconut source)
-    return _coconut_tail_call_of(taggedAt)(n, 1, _coconut_partial((_coconut.operator.add), 1))  #138 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return _coconut_tail_call_of(taggedAt)(n, 1, _coconut_partial((_coconut.operator.add), 1))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedCount)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(taggedCount)  #136 (line in Coconut source)
 
 
-@_coconut_tco  #141 (line in Coconut source)
-def partitioning_(p: _P) -> _P:  #141 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def partitioning_(p: _P) -> _P:  #143 (line in Coconut source)
     """
     partitioning_ :: Monad m => ProcessT m a b -> ProcessT m (Either () a) b
-    """  #144 (line in Coconut source)
-    return _coconut_tail_call_of(partitioning)((), const(p))  #145 (line in Coconut source)
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(partitioning)((), const(p))  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitioning_)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitioning_)  #143 (line in Coconut source)
 
 
-@_coconut_tco  #148 (line in Coconut source)
-def partitioning(i: T.Any, p: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #148 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def partitioning(i: T.Any, p: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #150 (line in Coconut source)
     """
     partitioning :: Monad m => i -> (i -> ProcessT m a b) -> ProcessT m (Either i a) b
     -- runs p(i) on what's in the Rights, and starts again at each Left
-    """  #152 (line in Coconut source)
-    @_coconut_tco  #153 (line in Coconut source)
-    def _coconut_where_go_0(m: _P) -> _P:  #154 (line in Coconut source)
-        _coconut_case_match_to_0 = force(m)  #155 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #156 (line in Coconut source)
-        if TYPE_CHECKING:  #156 (line in Coconut source)
-            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #156 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_sentinel  #156 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #156 (line in Coconut source)
-            x = _coconut_sentinel  #156 (line in Coconut source)
-            rest = _coconut_sentinel  #156 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Yield):  #156 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Yield, 'Yield', 2)  # type: _coconut_matched_fields  #156 (line in Coconut source)
-            if _coconut_match_temp_2 is not None:  #156 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_2[0]  #156 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_match_temp_2[1]  #156 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #156 (line in Coconut source)
-        if _coconut_case_match_check_0:  #156 (line in Coconut source)
-            x = _coconut_match_set_name_x  #156 (line in Coconut source)
-            rest = _coconut_match_set_name_rest  #156 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #156 (line in Coconut source)
-            return _coconut_tail_call_of(Yield)(x, Later(lambda: _coconut_where_go_0(rest)))  #157 (line in Coconut source)
-        if _coconut_case_match_check_0 is False:  #158 (line in Coconut source)
-            if TYPE_CHECKING:  #158 (line in Coconut source)
-                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #158 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_sentinel  #158 (line in Coconut source)
-                _coconut_match_set_name_otherwise = _coconut_sentinel  #158 (line in Coconut source)
-                func = _coconut_sentinel  #158 (line in Coconut source)
-                otherwise = _coconut_sentinel  #158 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Await):  #158 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  # type: _coconut_matched_fields  #158 (line in Coconut source)
-                if _coconut_match_temp_3 is not None:  #158 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_3[0]  #158 (line in Coconut source)
-                    _coconut_match_set_name_otherwise = _coconut_match_temp_3[2]  #158 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #158 (line in Coconut source)
-            if _coconut_case_match_check_0:  #158 (line in Coconut source)
-                func = _coconut_match_set_name_func  #158 (line in Coconut source)
-                otherwise = _coconut_match_set_name_otherwise  #158 (line in Coconut source)
-            if _coconut_case_match_check_0 is True:  #158 (line in Coconut source)
-                return _coconut_tail_call_of(Await)(  #159 (line in Coconut source)
-                        (lambda x: _coconut_where_go_0(func(x.x)) if (isinstance)(x, Right) else starve(  #161 (line in Coconut source)
-                            otherwise, Later(lambda: _coconut_where_go_0(p(x.x))))),  #162 (line in Coconut source)
-                    Refl, Later(lambda: starve(otherwise, stopped)))  #165 (line in Coconut source)
-        if _coconut_case_match_check_0 is False:  #167 (line in Coconut source)
-            if TYPE_CHECKING:  #167 (line in Coconut source)
-                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #167 (line in Coconut source)
-                _coconut_match_set_name_action = _coconut_sentinel  #167 (line in Coconut source)
-                action = _coconut_sentinel  #167 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Acting):  #167 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Acting, 'Acting', 1)  # type: _coconut_matched_fields  #167 (line in Coconut source)
-                if _coconut_match_temp_4 is not None:  #167 (line in Coconut source)
-                    _coconut_match_set_name_action = _coconut_match_temp_4[0]  #167 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #167 (line in Coconut source)
-            if _coconut_case_match_check_0:  #167 (line in Coconut source)
-                action = _coconut_match_set_name_action  #167 (line in Coconut source)
-            if _coconut_case_match_check_0 is True:  #167 (line in Coconut source)
-                return _coconut_tail_call_of(acting)(action, _coconut_where_go_0)  #168 (line in Coconut source)
+    """  #154 (line in Coconut source)
+    @_coconut_tco  #155 (line in Coconut source)
+    def _coconut_where_go_0(m: _P) -> _P:  #156 (line in Coconut source)
+        _coconut_case_match_to_0 = force(m)  #157 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #158 (line in Coconut source)
+        if TYPE_CHECKING:  #158 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #158 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #158 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_sentinel  #158 (line in Coconut source)
+            x = _coconut_sentinel  #158 (line in Coconut source)
+            rest = _coconut_sentinel  #158 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Yield):  #158 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Yield, 'Yield', 2)  # type: _coconut_matched_fields  #158 (line in Coconut source)
+            if _coconut_match_temp_2 is not None:  #158 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_2[0]  #158 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut_match_temp_2[1]  #158 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #158 (line in Coconut source)
+        if _coconut_case_match_check_0:  #158 (line in Coconut source)
+            x = _coconut_match_set_name_x  #158 (line in Coconut source)
+            rest = _coconut_match_set_name_rest  #158 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #158 (line in Coconut source)
+            return _coconut_tail_call_of(Yield)(x, Later(lambda: _coconut_where_go_0(rest)))  #159 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #160 (line in Coconut source)
+            if TYPE_CHECKING:  #160 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #160 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #160 (line in Coconut source)
+                _coconut_match_set_name_otherwise = _coconut_sentinel  #160 (line in Coconut source)
+                func = _coconut_sentinel  #160 (line in Coconut source)
+                otherwise = _coconut_sentinel  #160 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, Await):  #160 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  # type: _coconut_matched_fields  #160 (line in Coconut source)
+                if _coconut_match_temp_3 is not None:  #160 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_3[0]  #160 (line in Coconut source)
+                    _coconut_match_set_name_otherwise = _coconut_match_temp_3[2]  #160 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #160 (line in Coconut source)
+            if _coconut_case_match_check_0:  #160 (line in Coconut source)
+                func = _coconut_match_set_name_func  #160 (line in Coconut source)
+                otherwise = _coconut_match_set_name_otherwise  #160 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #160 (line in Coconut source)
+                return _coconut_tail_call_of(Await)(  #161 (line in Coconut source)
+                        (lambda x: _coconut_where_go_0(func(x.x)) if (isinstance)(x, Right) else starve(  #163 (line in Coconut source)
+                            otherwise, Later(lambda: _coconut_where_go_0(p(x.x))))),  #164 (line in Coconut source)
+                    Refl, Later(lambda: starve(otherwise, stopped)))  #167 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #169 (line in Coconut source)
+            if TYPE_CHECKING:  #169 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #169 (line in Coconut source)
+                _coconut_match_set_name_action = _coconut_sentinel  #169 (line in Coconut source)
+                action = _coconut_sentinel  #169 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, Acting):  #169 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Acting, 'Acting', 1)  # type: _coconut_matched_fields  #169 (line in Coconut source)
+                if _coconut_match_temp_4 is not None:  #169 (line in Coconut source)
+                    _coconut_match_set_name_action = _coconut_match_temp_4[0]  #169 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #169 (line in Coconut source)
+            if _coconut_case_match_check_0:  #169 (line in Coconut source)
+                action = _coconut_match_set_name_action  #169 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #169 (line in Coconut source)
+                return _coconut_tail_call_of(acting)(action, _coconut_where_go_0)  #170 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #171 (line in Coconut source)
             # (it has had enough of this group, so the next one starts it again)
-            return _coconut_tail_call_of(awaitUntil)(_coconut_complex_partial(isinstance, {1: Left}, 2, ()), lambda x: _coconut_where_go_0(p(x.x)))  #171 (line in Coconut source)
+            return _coconut_tail_call_of(awaitUntil)(_coconut_complex_partial(isinstance, {1: Left}, 2, ()), lambda x: _coconut_where_go_0(p(x.x)))  #173 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, lambda: {"_P": lambda: _P})  #154 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_go_0, None, lambda: {"_P": lambda: _P})  #156 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_coconut_where_go_0)(p(i))  #153 (line in Coconut source)
+    return _coconut_tail_call_of(_coconut_where_go_0)(p(i))  #155 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitioning)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(partitioning)  #150 (line in Coconut source)
 
 
-@_coconut_tco  #174 (line in Coconut source)
-def awaitUntil(pred: _coconut.typing.Callable[[T.Any], T.Any], func: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #174 (line in Coconut source)
+@_coconut_tco  #176 (line in Coconut source)
+def awaitUntil(pred: _coconut.typing.Callable[[T.Any], T.Any], func: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #176 (line in Coconut source)
     """
     awaitUntil :: Monad m => (a -> Bool) -> (a -> ProcessT m a b) -> ProcessT m a b
     -- goes on with func(x), for the first input that pred holds for
-    """  #178 (line in Coconut source)
-    return _coconut_tail_call_of(Await)(lambda x: func(x) if pred(x) else awaitUntil(pred, func), Refl, stopped)  #179 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    return _coconut_tail_call_of(Await)(lambda x: func(x) if pred(x) else awaitUntil(pred, func), Refl, stopped)  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(awaitUntil)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(awaitUntil)  #176 (line in Coconut source)
 
 
-__all__ = [  #182 (line in Coconut source)
-    "groupingOn_",  #183 (line in Coconut source)
-    "groupingOn",  #184 (line in Coconut source)
-    "groupingN",  #185 (line in Coconut source)
-    "taggedState",  #186 (line in Coconut source)
-    "taggedM",  #187 (line in Coconut source)
-    "taggedOn",  #188 (line in Coconut source)
-    "taggedOnM",  #189 (line in Coconut source)
-    "taggedOn_",  #190 (line in Coconut source)
-    "taggedAt",  #191 (line in Coconut source)
-    "taggedAt_",  #192 (line in Coconut source)
-    "taggedCount",  #193 (line in Coconut source)
-    "partitioning_",  #194 (line in Coconut source)
-    "partitioning",  #195 (line in Coconut source)
-    "awaitUntil"]  #196 (line in Coconut source)
+__all__ = [  #184 (line in Coconut source)
+    "groupingOn_",  #185 (line in Coconut source)
+    "groupingOn",  #186 (line in Coconut source)
+    "groupingN",  #187 (line in Coconut source)
+    "taggedState",  #188 (line in Coconut source)
+    "taggedM",  #189 (line in Coconut source)
+    "taggedOn",  #190 (line in Coconut source)
+    "taggedOnM",  #191 (line in Coconut source)
+    "taggedOn_",  #192 (line in Coconut source)
+    "taggedAt",  #193 (line in Coconut source)
+    "taggedAt_",  #194 (line in Coconut source)
+    "taggedCount",  #195 (line in Coconut source)
+    "partitioning_",  #196 (line in Coconut source)
+    "partitioning",  #197 (line in Coconut source)
+    "awaitUntil"]  #198 (line in Coconut source)

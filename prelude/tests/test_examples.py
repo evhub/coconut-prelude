@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc315edfa
+# __coconut_hash__ = 0x3c11c08d
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_examples.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -255,7 +255,7 @@ def test_weather(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  
     days = tmp_path / "weather.csv"  #145 (line in Coconut source)
     days.write_text(  #146 (line in Coconut source)
         "day,low,high,rain\n"  #147 (line in Coconut source)
-        + "".join((f"2025-03-{d:02},{d / 2},{d + 3},{d % 4}\n" for d in range(1, 29))))  #148 (line in Coconut source)
+        + "".join([f"2025-03-{d:02},{d / 2},{d + 3},{d % 4}\n" for d in range(1, 29)]))  #148 (line in Coconut source)
     drawn = tmp_path / "weather.svg"  #150 (line in Coconut source)
     unIO(withArgs([str(days), "-o", str(drawn)], weather.main))  #151 (line in Coconut source)
     texts = re.findall(r"<text[^>]*>([^<]*)<", drawn.read_text())  #152 (line in Coconut source)
@@ -421,6 +421,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_checks)  #258 (line in Coc
     (W.post("/links", '{"url": "javascript:alert(1)"}'), 400), (  #293 (line in Coconut source)
         W.postHtmlForm("/", [("url", "http://b"),]),  #295 (line in Coconut source)
         W.ResponseMatcher(302, [("Location", "/"),]))])  #296 (line in Coconut source)
+@_coconut_lazy_annotated  #299 (line in Coconut source)
 def test_links(request_: T.Any, response: T.Any) -> None:  #299 (line in Coconut source)
     prepared = (seqM)(W.postHtmlForm("/", [("url", "https://example.com/?a&b"),]), W.get(  #300 (line in Coconut source)
         "/1"))  #301 (line in Coconut source)
@@ -432,8 +433,6 @@ def test_links(request_: T.Any, response: T.Any) -> None:  #299 (line in Coconut
                 lambda conn: (bind)(links.application(conn), _coconut_partial(W.runWaiSession, checked))))  #308 (line in Coconut source)
         == ())  #311 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_links)  #272 (line in Coconut source)
 
 
 def test_todo() -> None:  #315 (line in Coconut source)
@@ -467,15 +466,18 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_todo)  #315 (line in Cocon
 
 
 @do  #345 (line in Coconut source)
+@_coconut_lazy_annotated  #346 (line in Coconut source)
 async def _chatting(port: int) -> IO[T.List[str]]:  #346 (line in Coconut source)
     receive = _coconut_partial(receiveData, str)  #347 (line in Coconut source)
 
     @do  #349 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Connection": lambda: not TYPE_CHECKING and Connection, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T, "str": lambda: not TYPE_CHECKING and str})  #350 (line in Coconut source)
     async def ann(a: Connection) -> IO[T.List[str]]:  #350 (line in Coconut source)
         await sendTextData(a, "ann")  #351 (line in Coconut source)
         here = [await receive(a), await receive(a)]  #352 (line in Coconut source)
 
         @do  #354 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"Connection": lambda: not TYPE_CHECKING and Connection, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T, "str": lambda: not TYPE_CHECKING and str})  #355 (line in Coconut source)
         async def with_bob(b: Connection) -> IO[T.List[str]]:  #355 (line in Coconut source)
             await sendTextData(b, "ann")  #356 (line in Coconut source)
             taken = await receive(b)  #357 (line in Coconut source)
@@ -486,21 +488,12 @@ async def _chatting(port: int) -> IO[T.List[str]]:  #346 (line in Coconut source
             return pure([taken, *seen, joined, await receive(b), await receive(a)])  #362 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_bob, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T, "str": lambda: str})  #354 (line in Coconut source)
-
-
         met = await runClient("127.0.0.1", port, "/", with_bob)  #364 (line in Coconut source)
         return pure([*here, *met, await receive(a)])  #365 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ann, None, lambda: {"Connection": lambda: Connection, "IO": lambda: IO, "T": lambda: T, "str": lambda: str})  #349 (line in Coconut source)
-
-
     return runClient("127.0.0.1", port, "/", ann)  #367 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chatting)  #345 (line in Coconut source)
 
 
 def test_chat() -> None:  #370 (line in Coconut source)
@@ -654,6 +647,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_library)  #475 (line in Co
 
 
 @pytest.mark.skipif(not can_run, reason="there's no PostgreSQL server")  #506 (line in Coconut source)
+@_coconut_lazy_annotated  #507 (line in Coconut source)
 def test_tasks(capsys: pytest.CaptureFixture[str]) -> None:  #507 (line in Coconut source)
     with PostgresServer() as server:  #508 (line in Coconut source)
         @_coconut_tco  #509 (line in Coconut source)
@@ -678,8 +672,6 @@ def test_tasks(capsys: pytest.CaptureFixture[str]) -> None:  #507 (line in Cocon
         assert listed[20:] == [  #527 (line in Coconut source)
             'greet {"name":"Ann"}: "Hello, Ann!"', 'total {"name":"Bob"}: failed 3 times']  #528 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tasks)  #506 (line in Coconut source)
 
 
 def test_blog(capsys: pytest.CaptureFixture[str]) -> None:  #532 (line in Coconut source)

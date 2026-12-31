@@ -109,7 +109,8 @@ case def addToLink:
     case(
         part,
         args,
-        link if part `defines` "__addToLink__"
+        link,
+        if part `defines` "__addToLink__"
     ) = method(part, "__addToLink__")(link, *args)
     case(name `isinstance` str, _, link) = _with_segments(link, [name])
     case(_ `isinstance` _A.CaptureOf, (x,), link) = _with_segments(

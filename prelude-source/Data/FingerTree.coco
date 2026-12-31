@@ -620,7 +620,9 @@ def unsafeTraverse(func: T.Any -> T.Any, t: FingerTree[T.Any, T.Any]) -> T.Any =
     -- like traverse_, for a function that doesn't change the measures
     """
     fmap(
-        ys => iter(ys) |> (new => unsafeFmap(_ => next(new), t)),
+        ys => iter(ys) |> (
+            new => unsafeFmap(_ => next(new), t)
+        ),
         traverse(func, toList(t)),
     )
 

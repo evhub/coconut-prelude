@@ -46,14 +46,16 @@ case def _shape_of:
         _,
         origin,
         (takes, gives),
-        param if origin is _abc.Callable and not _mentions(takes, param)
+        param,
+        if origin is _abc.Callable and not _mentions(takes, param)
     ) =
         Result(len(takes) if takes `isinstance` list else None, shape_of(gives, param))
     case(
         _,
         origin,
         (each, end),
-        param if origin is tuple and end is ...
+        param,
+        if origin is tuple and end is ...
     ) = Inside(shape_of(each, param))
     case(_, origin, parts, param if origin is tuple) = Parts(
         tuple(shape_of(part, param) for part in parts)
@@ -62,13 +64,15 @@ case def _shape_of:
         _,
         origin,
         (some, none),
-        param if origin is T.Union and none is type(None)
+        param,
+        if origin is T.Union and none is type(None)
     ) = Perhaps(shape_of(some, param))
     case(
         _,
         origin,
         (*others, last),
-        param if origin not in (_abc.Callable, T.Union) and not _mentions(others, param)
+        param,
+        if origin not in (_abc.Callable, T.Union) and not _mentions(others, param)
     ) =
         Inside(shape_of(last, param))
     case(tp, _, _, param):

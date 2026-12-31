@@ -213,7 +213,8 @@ case def _declared:
     case(
         origin,
         args,
-        _ if _transparent(origin, args)
+        _,
+        if _transparent(origin, args)
     ) = declareNamedSchema(_inside(origin, args))
     case(origin, _, _ if origin in _EXAMPLES) = pure(NamedSchema(
         origin.__name__,
@@ -223,13 +224,15 @@ case def _declared:
     case(
         origin,
         _,
-        _ if origin is T.Any or origin is object or origin is Value
+        _,
+        if origin is T.Any or origin is object or origin is Value
     ) = pure(_unnamed(Schema()))
     case(origin `is_subtype` Value, _, _) = pure(_VALUES[origin])
     case(
         origin,
         _,
-        _ if origin is None or origin is type(None)
+        _,
+        if origin is None or origin is type(None)
     ) = pure(_unnamed(Schema(OpenApiNull())))
     case(==T.Union, args, _) = mapM(declareSchemaRef, args) |> fmap$(
         found => _unnamed(Schema(anyOf=found))
@@ -333,7 +336,8 @@ case def _is_text:
     case(key if type_parts(key)[0] `defines` "__toJSONKey__") = True
     case(key `is_subtype` (int, float, str)) = True
     case(
-        key if type_parts(key)[0] `is_subtype` Wrapper
+        key,
+        if type_parts(key)[0] `is_subtype` Wrapper
     ) = _is_text(wrapped_type(*type_parts(key)))
     case(key) = bool(_variants(key)) and not any(con._fields for con in _variants(key))
 
@@ -391,7 +395,7 @@ case def _of_constructors:
         opts,
         origin,
         args,
-        _
+        _,
         if origin `hasattr` "_fields"
         and len(origin._fields) == 1
         and opts.unwrapUnaryRecords
@@ -401,7 +405,8 @@ case def _of_constructors:
         opts,
         origin,
         args,
-        _ if origin `hasattr` "_fields"
+        _,
+        if origin `hasattr` "_fields"
     ) = _of_fields(opts, origin, args, origin)
     case(_, _, _, tp) = noInstance("ToSchema", tp)
 

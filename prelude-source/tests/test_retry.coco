@@ -77,7 +77,9 @@ async def counted(run: (() -> IO[int]) -> IO[T.Any]) -> IO[(int; T.Any)]:
     ref: IORef[int] = await newIORef(0)
     result = await IO(
         () => raised_or(
-            () => unIO(run(() => atomicModifyIORef_(ref, n => (n + 1, n + 1))))
+            () => unIO(
+                run(() => atomicModifyIORef_(ref, n => (n + 1, n + 1)))
+            )
         )
     )
     times: int = await readIORef(ref)

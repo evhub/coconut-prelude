@@ -54,12 +54,13 @@ case def select:
     type(x: T.Any, y: T.Any) -> T.Any
     case(
         x `isinstance` Polymorphic,
-        y if not (y `isinstance` Polymorphic)
+        y,
+        if not (y `isinstance` Polymorphic)
     ) = select(x `asTypeOf` y, y)
     case(x, y if x `defines` "__select__") = method(x, "__select__")(y `asTypeOf` x)
     case(
         x,
-        y
+        y,
         if x `defines` "__ap__"
         and not (x `defines` "__bind__" or x `defines` "__join__")
     ) = selectA(x, y)

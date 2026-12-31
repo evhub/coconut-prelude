@@ -110,7 +110,8 @@ case def _body:
     case(NormalFile(content, size), _) = _padded(content, size)
     case(
         OtherEntryType(code, content, size),
-        fmt if code not in "KL" or fmt == GnuFormat()
+        fmt,
+        if code not in "KL" or fmt == GnuFormat()
     ) =
         _padded(content, size)
     case(OtherEntryType(_, _, _), _):

@@ -161,10 +161,12 @@ case def _service_and_region:
     """From the name of a host, such as dynamodb.us-west-2.amazonaws.com."""
     type(host: bytes) -> (bytes; bytes)
     case(
-        host if host.endswith((b".s3.amazonaws.com", b".s3-external-1.amazonaws.com"))
+        host,
+        if host.endswith((b".s3.amazonaws.com", b".s3-external-1.amazonaws.com"))
     ) = (b"s3", _DEFAULT_REGION)
     case(
-        host if host in (b"s3.amazonaws.com", b"s3-external-1.amazonaws.com")
+        host,
+        if host in (b"s3.amazonaws.com", b"s3-external-1.amazonaws.com")
     ) = (b"s3", _DEFAULT_REGION)
     case(host if b".s3-" in host) = (b"s3", host.rpartition(b".s3-")[2].split(b".")[0])
     case(host if host.startswith(b"s3-")) = (b"s3", host[3:].split(b".")[0])
@@ -172,7 +174,8 @@ case def _service_and_region:
     case(host if b".execute-api." in host) = (b"execute-api", host.split(b".")[2])
     case(host if host.endswith(b".es.amazonaws.com")) = (b"es", host.split(b".")[1])
     case(
-        host if host.split(b".")[0].lower() in _NO_REGION
+        host,
+        if host.split(b".")[0].lower() in _NO_REGION
     ) = (host.split(b".")[0].lower(), _DEFAULT_REGION)
     case(host if host.count(b".") >= 1) = (host.split(b".")[0], host.split(b".")[1])
     case(host) = (host, _DEFAULT_REGION)

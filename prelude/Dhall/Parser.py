@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9b12b399
+# __coconut_hash__ = 0xc2bc6a7f
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/Dhall/Parser.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -217,7 +217,7 @@ class Src(_coconut.NamedTuple("Src", [("start", 'int'), ("end", 'int'), ("source
             self.line - 1:self.line + self.text.count("\n")]  #94 (line in Coconut source)
         width = len(str(self.line + len(lines) - 1))  #96 (line in Coconut source)
         return "\n".join(  #97 (line in Coconut source)
-            (f"{self.line + i:>{width}}│ {line}" for i, line in enumerate(lines)))  #98 (line in Coconut source)
+            [f"{self.line + i:>{width}}│ {line}" for i, line in enumerate(lines)])  #98 (line in Coconut source)
 
 
     # Tokens:
@@ -475,6 +475,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #228 (
 
 @lazy  #231 (line in Coconut source)
 @do  #232 (line in Coconut source)
+@_coconut_lazy_annotated  #233 (line in Coconut source)
 async def _lambda() -> Parsec[Expr]:  #233 (line in Coconut source)
     await _token("lambda", r"λ|\\")  #234 (line in Coconut source)
     name, tp = await _binder  #235 (line in Coconut source)
@@ -484,11 +485,9 @@ async def _lambda() -> Parsec[Expr]:  #233 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lambda)  #231 (line in Coconut source)
-
-
 @lazy  #241 (line in Coconut source)
 @do  #242 (line in Coconut source)
+@_coconut_lazy_annotated  #243 (line in Coconut source)
 async def _forall() -> Parsec[Expr]:  #243 (line in Coconut source)
     await _token("forall", r"∀|forall")  #244 (line in Coconut source)
     name, tp = await _binder  #245 (line in Coconut source)
@@ -498,11 +497,9 @@ async def _forall() -> Parsec[Expr]:  #243 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_forall)  #241 (line in Coconut source)
-
-
 @lazy  #251 (line in Coconut source)
 @do  #252 (line in Coconut source)
+@_coconut_lazy_annotated  #253 (line in Coconut source)
 async def _binder() -> Parsec[(_coconut.typing.Tuple[str, Expr])]:  #253 (line in Coconut source)
     """(x : A)"""  #254 (line in Coconut source)
     await _open_parens  #255 (line in Coconut source)
@@ -515,11 +512,9 @@ async def _binder() -> Parsec[(_coconut.typing.Tuple[str, Expr])]:  #253 (line i
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_binder)  #251 (line in Coconut source)
-
-
 @lazy  #264 (line in Coconut source)
 @do  #265 (line in Coconut source)
+@_coconut_lazy_annotated  #266 (line in Coconut source)
 async def _if() -> Parsec[Expr]:  #266 (line in Coconut source)
     await _keyword("if")  #267 (line in Coconut source)
     await _space  #268 (line in Coconut source)
@@ -533,11 +528,9 @@ async def _if() -> Parsec[Expr]:  #266 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_if)  #264 (line in Coconut source)
-
-
 @lazy  #278 (line in Coconut source)
 @do  #279 (line in Coconut source)
+@_coconut_lazy_annotated  #280 (line in Coconut source)
 async def _let() -> Parsec[Expr]:  #280 (line in Coconut source)
     bindings = await many(_binding)  #281 (line in Coconut source)
     await _keyword("in")  #282 (line in Coconut source)
@@ -548,11 +541,9 @@ async def _let() -> Parsec[Expr]:  #280 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_let)  #278 (line in Coconut source)
-
-
 @lazy  #290 (line in Coconut source)
 @do  #291 (line in Coconut source)
+@_coconut_lazy_annotated  #292 (line in Coconut source)
 async def _binding() -> Parsec[(_coconut.typing.Tuple[str, _coconut.typing.Optional[Expr], Expr])]:  #292 (line in Coconut source)
     await _keyword("let")  #293 (line in Coconut source)
     name = await _label  #294 (line in Coconut source)
@@ -563,9 +554,6 @@ async def _binding() -> Parsec[(_coconut.typing.Tuple[str, _coconut.typing.Optio
     await _space1  #299 (line in Coconut source)
     return pure((name, tp, value))  #300 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_binding)  #290 (line in Coconut source)
 
 
 _annotation: Parsec[Expr] = _colon.__bind__(lambda _: _space).__bind__(lambda _: expression)  #303 (line in Coconut source)
@@ -613,6 +601,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #338 (
 
 @lazy  #341 (line in Coconut source)
 @do  #342 (line in Coconut source)
+@_coconut_lazy_annotated  #343 (line in Coconut source)
 async def _operation() -> Parsec[Expr]:  #343 (line in Coconut source)
     """Operators, and what comes after them: with, an annotation, or the result of a function's type."""  #344 (line in Coconut source)
     kind, first = await _application_of  #345 (line in Coconut source)
@@ -626,9 +615,6 @@ async def _operation() -> Parsec[Expr]:  #343 (line in Coconut source)
     await _space  #353 (line in Coconut source)
     return expression.__fmap__(_coconut_partial(_annotated, e, kind) if arrow == ":" else _coconut_partial(Pi, "_", e))  #354 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_operation)  #341 (line in Coconut source)
 
 
 _arrow_or_colon = _symbol('"→" or \':\'', "→|->|:" + _AFTER_SPACE)  #357 (line in Coconut source)
@@ -714,6 +700,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_annotated)  #363 (line in Coco
 
 @lazy  #371 (line in Coconut source)
 @do  #372 (line in Coconut source)
+@_coconut_lazy_annotated  #373 (line in Coconut source)
 async def _update() -> Parsec[(_coconut.typing.Tuple[T.Tuple[_coconut.typing.Optional[str], ...], Expr])]:  #373 (line in Coconut source)
     """with a.b = x"""  #374 (line in Coconut source)
     await _spaced_word("with")  #375 (line in Coconut source)
@@ -724,9 +711,6 @@ async def _update() -> Parsec[(_coconut.typing.Tuple[T.Tuple[_coconut.typing.Opt
     value = await _application.__bind__(_coconut_partial(_operators, 0))  #380 (line in Coconut source)
     return pure(((first, *others), value))  #381 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_update)  #371 (line in Coconut source)
 
 
 @_coconut_tco  #384 (line in Coconut source)
@@ -948,6 +932,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #495 (
 
 @lazy  #502 (line in Coconut source)
 @do  #503 (line in Coconut source)
+@_coconut_lazy_annotated  #504 (line in Coconut source)
 async def _of_keyword() -> Parsec[(_coconut.typing.Tuple[str, Expr])]:  #504 (line in Coconut source)
     """merge, Some, toMap, or showConstructor, with its argument, which can be a function with the arguments after it."""  #505 (line in Coconut source)
     word = await _token("", r"merge|Some|toMap|showConstructor")  #506 (line in Coconut source)
@@ -960,9 +945,6 @@ async def _of_keyword() -> Parsec[(_coconut.typing.Tuple[str, Expr])]:  #504 (li
     argument = await _operand  #513 (line in Coconut source)
     return _arguments_of("keyword", _KEYWORD_FUNCTIONS[word[0]](argument))  #514 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_of_keyword)  #502 (line in Coconut source)
 
 
 @_coconut_tco  #517 (line in Coconut source)
@@ -1012,15 +994,13 @@ _IMPORT_WORD = _re.compile("env:|https?://|missing(?![A-Za-z0-9_/-])")  #550 (li
 
 @lazy  #553 (line in Coconut source)
 @do  #554 (line in Coconut source)
+@_coconut_lazy_annotated  #555 (line in Coconut source)
 async def _completed() -> Parsec[Expr]:  #555 (line in Coconut source)
     first = await _selected  #556 (line in Coconut source)
     default = await option(  #557 (line in Coconut source)
         None, _symbol('"::"', "::").__bind__(lambda _: _space).__bind__(lambda _: _selected))  #558 (line in Coconut source)
     return pure(first if default is None else Op("::", first, default))  #560 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_completed)  #553 (line in Coconut source)
 
 
 _operand: Parsec[Expr] = _noted(scanned(nothing, _operand_at).__bind__(ident))  #563 (line in Coconut source)
@@ -1049,6 +1029,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #575 (
 
 @lazy  #583 (line in Coconut source)
 @do  #584 (line in Coconut source)
+@_coconut_lazy_annotated  #585 (line in Coconut source)
 async def _type_selection() -> Parsec[_coconut.typing.Callable[[Expr], Expr]]:  #585 (line in Coconut source)
     await _open_parens  #586 (line in Coconut source)
     await _space  #587 (line in Coconut source)
@@ -1058,11 +1039,9 @@ async def _type_selection() -> Parsec[_coconut.typing.Callable[[Expr], Expr]]:  
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_type_selection)  #583 (line in Coconut source)
-
-
 @lazy  #593 (line in Coconut source)
 @do  #594 (line in Coconut source)
+@_coconut_lazy_annotated  #595 (line in Coconut source)
 async def _labels() -> Parsec[_coconut.typing.Callable[[Expr], Expr]]:  #595 (line in Coconut source)
     await _punctuation("{")  #596 (line in Coconut source)
     await optional(_comma)  #597 (line in Coconut source)
@@ -1070,9 +1049,6 @@ async def _labels() -> Parsec[_coconut.typing.Callable[[Expr], Expr]]:  #595 (li
     await _close_brace  #599 (line in Coconut source)
     return pure(_coconut_complex_partial(Project, {1: tuple(names)}, 2, ()))  #600 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_labels)  #593 (line in Coconut source)
 
 
 @lazy  #603 (line in Coconut source)
@@ -1146,6 +1122,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #651 (
 
 @lazy  #656 (line in Coconut source)
 @do  #657 (line in Coconut source)
+@_coconut_lazy_annotated  #658 (line in Coconut source)
 async def _parenthesized() -> Parsec[Expr]:  #658 (line in Coconut source)
     await _open_parens  #659 (line in Coconut source)
     await _space  #660 (line in Coconut source)
@@ -1153,9 +1130,6 @@ async def _parenthesized() -> Parsec[Expr]:  #658 (line in Coconut source)
     await _close_parens  #662 (line in Coconut source)
     return pure(e)  #663 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parenthesized)  #656 (line in Coconut source)
 
 
 _NATURAL = r"0x[0-9A-Fa-f]+|0b[01]+|[1-9][0-9]*|0"  #666 (line in Coconut source)
@@ -1184,13 +1158,11 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #681 (
 
 @lazy  #686 (line in Coconut source)
 @do  #687 (line in Coconut source)
+@_coconut_lazy_annotated  #688 (line in Coconut source)
 async def _number() -> Parsec[Expr]:  #688 (line in Coconut source)
     found = await scanned(Just("literal"), _number_at)  #689 (line in Coconut source)
     return pure(found) if (isinstance)(found, tuple) else Parsec.__fail__(found)  # type: ignore  #690 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #686 (line in Coconut source)
 
 
 def _number_at(text: str, start: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[_coconut.typing.Union[Expr, str], int])]:  #693 (line in Coconut source)
@@ -1478,6 +1450,7 @@ else:  #754 (line in Coconut source)
 
 @lazy  #768 (line in Coconut source)
 @do  #769 (line in Coconut source)
+@_coconut_lazy_annotated  #770 (line in Coconut source)
 async def _interpolation() -> Parsec[Expr]:  #770 (line in Coconut source)
     await _token("", r"\$\{")  #771 (line in Coconut source)
     await _space  #772 (line in Coconut source)
@@ -1487,15 +1460,13 @@ async def _interpolation() -> Parsec[Expr]:  #770 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_interpolation)  #768 (line in Coconut source)
-
-
 _ESCAPED: T.Dict[str, str] = {"b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t"}  #778 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #778 (line in Coconut source)
 
 
 @lazy  #781 (line in Coconut source)
 @do  #782 (line in Coconut source)
+@_coconut_lazy_annotated  #783 (line in Coconut source)
 async def _escape() -> Parsec[str]:  #783 (line in Coconut source)
     found = await _token(  #784 (line in Coconut source)
         "escape sequence",  #785 (line in Coconut source)
@@ -1510,9 +1481,6 @@ async def _escape() -> Parsec[str]:  #783 (line in Coconut source)
         return Parsec.__fail__("Invalid Unicode code point")  # type: ignore  #795 (line in Coconut source)
     return pure(chr(code))  #796 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_escape)  #781 (line in Coconut source)
 
 
 _double_quoted: Parsec[Expr] = lazy(lambda: (  #799 (line in Coconut source)
@@ -1530,15 +1498,13 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #807 (
 
 @lazy  #810 (line in Coconut source)
 @do  #811 (line in Coconut source)
+@_coconut_lazy_annotated  #812 (line in Coconut source)
 async def _single_quoted() -> Parsec[Expr]:  #812 (line in Coconut source)
     await _token("", r"''\r?\n")  #813 (line in Coconut source)
     parts = await many(_peek({"$": _dollar, "'": _quotes}, _plain_lines))  #814 (line in Coconut source)
     await _token("\"''\"", "''")  #815 (line in Coconut source)
     return pure(_text_of(_without_indent(parts)))  #816 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_single_quoted)  #810 (line in Coconut source)
 
 
 _plain_lines: Parsec[str] = _token(  #819 (line in Coconut source)
@@ -1555,7 +1521,7 @@ def _without_indent(parts: _coconut.typing.Sequence[(_coconut.typing.Union[str, 
     """The parts of a text in single quotes, without the indentation that all of its lines have."""  #829 (line in Coconut source)
     # (each expression is a \0, which can't be in a text)
     lines = (  #831 (line in Coconut source)
-        "".join((part if (isinstance)(part, str) else "\0" for part in parts))  #832 (line in Coconut source)
+        "".join([part if (isinstance)(part, str) else "\0" for part in parts])  #832 (line in Coconut source)
         .replace("\r\n", "\n")  #833 (line in Coconut source)
         .split("\n"))  #834 (line in Coconut source)
     indents = [  #836 (line in Coconut source)
@@ -1563,7 +1529,7 @@ def _without_indent(parts: _coconut.typing.Sequence[(_coconut.typing.Union[str, 
         for i, line in enumerate(lines)  #838 (line in Coconut source)
         if line or i == len(lines) - 1]  #839 (line in Coconut source)
     indent = len(reduce(_common_start, indents))  #841 (line in Coconut source)
-    texts = "\n".join((line[indent:] for line in lines)).split("\0")  #842 (line in Coconut source)
+    texts = "\n".join([line[indent:] for line in lines]).split("\0")  #842 (line in Coconut source)
     exprs = [part for part in parts if not (isinstance)(part, str)]  #843 (line in Coconut source)
     return [x for text, e in zip(texts, [*exprs, ""]) for x in (text, e)]  #844 (line in Coconut source)
 
@@ -1604,6 +1570,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_text_of)  #851 (line in Coconu
 
 @lazy  #869 (line in Coconut source)
 @do  #870 (line in Coconut source)
+@_coconut_lazy_annotated  #871 (line in Coconut source)
 async def _record() -> Parsec[Expr]:  #871 (line in Coconut source)
     await _punctuation("{")  #872 (line in Coconut source)
     await optional(_comma)  #873 (line in Coconut source)
@@ -1627,9 +1594,6 @@ async def _record() -> Parsec[Expr]:  #871 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_record)  #869 (line in Coconut source)
-
-
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #893 (line in Coconut source)
 
 @_coconut_tco  #894 (line in Coconut source)
@@ -1645,95 +1609,90 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_separated_after)  #893 (line i
 
 
 _field_type: Parsec[(_coconut.typing.Tuple[str, Expr])] = lazy(  #904 (line in Coconut source)
-    lambda: _any_label_or_some.__bind__(lambda name: _annotation.__fmap__(lambda tp: (name, tp))))  #905 (line in Coconut source)
+    lambda: _any_label_or_some.__bind__(  #905 (line in Coconut source)
+        lambda name: _annotation.__fmap__(lambda tp: (name, tp))))  #906 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #904 (line in Coconut source)
 
 
-@do  #909 (line in Coconut source)
-async def _field_value(first: str) -> Parsec[(_coconut.typing.Tuple[str, Expr])]:  #910 (line in Coconut source)
-    """The rest of a.b = x, or of a by itself, which is a = a."""  #911 (line in Coconut source)
-    others = await many(_dot.__bind__(lambda _: _any_label_or_some))  #912 (line in Coconut source)
-    if not others:  #913 (line in Coconut source)
-        if not (isinstance)((await optional(_equals)), Just):  #914 (line in Coconut source)
-            return pure((first, Var(first)))  #915 (line in Coconut source)
-    else:  #916 (line in Coconut source)
-        await _equals  #917 (line in Coconut source)
-    await _space  #918 (line in Coconut source)
-    value = await expression  #919 (line in Coconut source)
-    return pure(  #920 (line in Coconut source)
-        (first, reduce(lambda x, name: RecordLit({name: x}), reversed(others), value)))  #921 (line in Coconut source)
+@do  #911 (line in Coconut source)
+@_coconut_lazy_annotated  #912 (line in Coconut source)
+async def _field_value(first: str) -> Parsec[(_coconut.typing.Tuple[str, Expr])]:  #912 (line in Coconut source)
+    """The rest of a.b = x, or of a by itself, which is a = a."""  #913 (line in Coconut source)
+    others = await many(_dot.__bind__(lambda _: _any_label_or_some))  #914 (line in Coconut source)
+    if not others:  #915 (line in Coconut source)
+        if not (isinstance)((await optional(_equals)), Just):  #916 (line in Coconut source)
+            return pure((first, Var(first)))  #917 (line in Coconut source)
+    else:  #918 (line in Coconut source)
+        await _equals  #919 (line in Coconut source)
+    await _space  #920 (line in Coconut source)
+    value = await expression  #921 (line in Coconut source)
+    return pure(  #922 (line in Coconut source)
+        (first, reduce(lambda x, name: RecordLit({name: x}), reversed(others), value)))  #923 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_field_value)  #909 (line in Coconut source)
+def _with_field(fields: T.Dict[str, Expr], field: (_coconut.typing.Tuple[str, Expr])) -> T.Dict[str, Expr]:  #927 (line in Coconut source)
+    _coconut_where_name_0, _coconut_where_x_0 = field  #929 (line in Coconut source)
 
 
-def _with_field(fields: T.Dict[str, Expr], field: (_coconut.typing.Tuple[str, Expr])) -> T.Dict[str, Expr]:  #925 (line in Coconut source)
-    _coconut_where_name_0, _coconut_where_x_0 = field  #927 (line in Coconut source)
+    return {**fields, _coconut_where_name_0: Op("/\\", fields[_coconut_where_name_0], _coconut_where_x_0) if _coconut_where_name_0 in fields else _coconut_where_x_0}  #928 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_field)  #927 (line in Coconut source)
 
 
-    return {**fields, _coconut_where_name_0: Op("/\\", fields[_coconut_where_name_0], _coconut_where_x_0) if _coconut_where_name_0 in fields else _coconut_where_x_0}  #926 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_field)  #925 (line in Coconut source)
-
-
-@_coconut_tco  #930 (line in Coconut source)
-def _unique(con: T.Any, fields: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, T.Any])]) -> Parsec[Expr]:  #930 (line in Coconut source)
-    names = [name for name, _ in fields]  #931 (line in Coconut source)
-    twice = [name for i, name in enumerate(names) if name in names[:i]]  #932 (line in Coconut source)
-    if twice:  # type: ignore  #933 (line in Coconut source)
-        return _coconut_tail_call_of(Parsec.__fail__)(f"duplicate field: {twice[0]}")  # type: ignore  #933 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(con(dict(fields)))  # type: ignore  #933 (line in Coconut source)
+@_coconut_tco  #932 (line in Coconut source)
+def _unique(con: T.Any, fields: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, T.Any])]) -> Parsec[Expr]:  #932 (line in Coconut source)
+    names = [name for name, _ in fields]  #933 (line in Coconut source)
+    twice = [name for i, name in enumerate(names) if name in names[:i]]  #934 (line in Coconut source)
+    if twice:  # type: ignore  #935 (line in Coconut source)
+        return _coconut_tail_call_of(Parsec.__fail__)(f"duplicate field: {twice[0]}")  # type: ignore  #935 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(con(dict(fields)))  # type: ignore  #935 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unique)  #930 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unique)  #932 (line in Coconut source)
 
 
-@lazy  #936 (line in Coconut source)
-@do  #937 (line in Coconut source)
-async def _union() -> Parsec[Expr]:  #938 (line in Coconut source)
-    await _punctuation("<")  #939 (line in Coconut source)
-    await optional(_bar)  #940 (line in Coconut source)
-    alternatives = await _separated(_bar, _alternative)  #941 (line in Coconut source)
-    await _punctuation(">")  #942 (line in Coconut source)
-    return _unique(Union, alternatives)  #943 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_union)  #936 (line in Coconut source)
-
-
-_bar = _punctuation("|")  #946 (line in Coconut source)
-_alternative: Parsec[(_coconut.typing.Tuple[str, _coconut.typing.Optional[Expr]])] = lazy(lambda: (  #947 (line in Coconut source)
-    _any_label_or_some.__bind__(  #948 (line in Coconut source)
-        lambda name: option(None, _annotation).__fmap__(lambda tp: (name, tp)))))  #949 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #947 (line in Coconut source)
-
-
-@lazy  #954 (line in Coconut source)
-@do  #955 (line in Coconut source)
-async def _list() -> Parsec[Expr]:  #956 (line in Coconut source)
-    await _punctuation("[")  #957 (line in Coconut source)
-    await optional(_comma)  #958 (line in Coconut source)
-    items = await _separated(_comma, _item)  #959 (line in Coconut source)
-    await _close_bracket  #960 (line in Coconut source)
-    return pure(ListLit(None, tuple(items)))  #961 (line in Coconut source)
+@lazy  #938 (line in Coconut source)
+@do  #939 (line in Coconut source)
+@_coconut_lazy_annotated  #940 (line in Coconut source)
+async def _union() -> Parsec[Expr]:  #940 (line in Coconut source)
+    await _punctuation("<")  #941 (line in Coconut source)
+    await optional(_bar)  #942 (line in Coconut source)
+    alternatives = await _separated(_bar, _alternative)  #943 (line in Coconut source)
+    await _punctuation(">")  #944 (line in Coconut source)
+    return _unique(Union, alternatives)  #945 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list)  #954 (line in Coconut source)
+_bar = _punctuation("|")  #948 (line in Coconut source)
+_alternative: Parsec[(_coconut.typing.Tuple[str, _coconut.typing.Optional[Expr]])] = lazy(lambda: (  #949 (line in Coconut source)
+    _any_label_or_some.__bind__(  #950 (line in Coconut source)
+        lambda name: option(None, _annotation).__fmap__(lambda tp: (name, tp)))))  #951 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #949 (line in Coconut source)
 
 
-_item: Parsec[Expr] = _after_space("", lambda text, i: (None, i) if text[i:i + 1] not in ("]", "") else None).__bind__(  #964 (line in Coconut source)
-    lambda _: expression)  #965 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #964 (line in Coconut source)
+@lazy  #956 (line in Coconut source)
+@do  #957 (line in Coconut source)
+@_coconut_lazy_annotated  #958 (line in Coconut source)
+async def _list() -> Parsec[Expr]:  #958 (line in Coconut source)
+    await _punctuation("[")  #959 (line in Coconut source)
+    await optional(_comma)  #960 (line in Coconut source)
+    items = await _separated(_comma, _item)  #961 (line in Coconut source)
+    await _close_bracket  #962 (line in Coconut source)
+    return pure(ListLit(None, tuple(items)))  #963 (line in Coconut source)
+
+
+
+_item: Parsec[Expr] = _after_space("", lambda text, i: (None, i) if text[i:i + 1] not in ("]", "") else None).__bind__(  #966 (line in Coconut source)
+    lambda _: expression)  #967 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #966 (line in Coconut source)
 
 
 # Imports:
 
 
-_PCHAR = r"(?:[A-Za-z0-9\-._~!$&'*+;=:@]|%[0-9A-Fa-f]{2})"  #972 (line in Coconut source)
-_FILE = r"""(?:/(?:"[^"/\x00-\x1F]+"|[!$-'*+\-.0-;=@-Z^-z|~]+))+"""  #973 (line in Coconut source)
+_PCHAR = r"(?:[A-Za-z0-9\-._~!$&'*+;=:@]|%[0-9A-Fa-f]{2})"  #974 (line in Coconut source)
+_FILE = r"""(?:/(?:"[^"/\x00-\x1F]+"|[!$-'*+\-.0-;=@-Z^-z|~]+))+"""  #975 (line in Coconut source)
 _IMPORT = _re.compile(fr"""
     (?P<prefix>\.\.?|~)?(?P<file>{_FILE})
     | (?P<scheme>https?)://
@@ -1746,228 +1705,224 @@ _IMPORT = _re.compile(fr"""
       (?:\?(?P<query>(?:{_PCHAR}|[/?])*))?
     | env:(?:(?P<name>[A-Za-z_][A-Za-z0-9_]*)|"(?P<quoted>(?:[\x20\x21\x23-\x3C\x3E-\x5B\x5D-\x7E]|\\["\\abfnrtv])+)")
     | missing(?![A-Za-z0-9_/-])
-""", _re.VERBOSE | _re.ASCII)  #986 (line in Coconut source)
-_COMPONENT = _re.compile(r'/(?:"([^"]+)"|([^/"]+))')  #987 (line in Coconut source)
-_ENV_ESCAPES: T.Dict[str, str] = {  #988 (line in Coconut source)
-    '"': '"',  #989 (line in Coconut source)
-    "\\": "\\",  #990 (line in Coconut source)
-    "a": "\a",  #991 (line in Coconut source)
-    "b": "\b",  #992 (line in Coconut source)
-    "f": "\f",  #993 (line in Coconut source)
-    "n": "\n",  #994 (line in Coconut source)
-    "r": "\r",  #995 (line in Coconut source)
-    "t": "\t",  #996 (line in Coconut source)
-    "v": "\v"}  #997 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #988 (line in Coconut source)
+""", _re.VERBOSE | _re.ASCII)  #988 (line in Coconut source)
+_COMPONENT = _re.compile(r'/(?:"([^"]+)"|([^/"]+))')  #989 (line in Coconut source)
+_ENV_ESCAPES: T.Dict[str, str] = {  #990 (line in Coconut source)
+    '"': '"',  #991 (line in Coconut source)
+    "\\": "\\",  #992 (line in Coconut source)
+    "a": "\a",  #993 (line in Coconut source)
+    "b": "\b",  #994 (line in Coconut source)
+    "f": "\f",  #995 (line in Coconut source)
+    "n": "\n",  #996 (line in Coconut source)
+    "r": "\r",  #997 (line in Coconut source)
+    "t": "\t",  #998 (line in Coconut source)
+    "v": "\v"}  #999 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #990 (line in Coconut source)
 
 
-def _import_at(text: str, start: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[ImportType, int])]:  #1001 (line in Coconut source)
-    found = _IMPORT.match(text, start)  #1002 (line in Coconut source)
-    if found is None:  #1003 (line in Coconut source)
-        return None  #1004 (line in Coconut source)
-    parts = found.groupdict()  #1005 (line in Coconut source)
-    if parts["ip"] is not None and not _is_ipv6(parts["ip"]):  #1006 (line in Coconut source)
-        return None  #1007 (line in Coconut source)
-    return ((  #1008 (line in Coconut source)
-            Local(  #1010 (line in Coconut source)
-                ("" if (__coconut_none_coalesce_0__ := parts["prefix"]) is None else __coconut_none_coalesce_0__),  #1011 (line in Coconut source)
-                tuple((((__coconut_none_coalesce_1__ if (__coconut_none_coalesce_1__ := m[1]) else m[2] if __coconut_none_coalesce_1__ is None else __coconut_none_coalesce_1__) if TYPE_CHECKING else m[2] if (__coconut_none_coalesce_1__ := m[1]) is None else __coconut_none_coalesce_1__) for m in _COMPONENT.finditer(parts["file"]))))  #1012 (line in Coconut source)
-            if parts["file"]  #1014 (line in Coconut source)
-            else Remote(  #1015 (line in Coconut source)
-                parts["scheme"],  #1016 (line in Coconut source)
-                parts["authority"],  #1017 (line in Coconut source)
-                tuple(parts["path"].split("/")[1:]) or ("",),  #1018 (line in Coconut source)
-                parts["query"]  #1019 (line in Coconut source)
-            ) if parts["scheme"]  #1020 (line in Coconut source)
-            else Env(parts["name"]) if parts["name"]  #1021 (line in Coconut source)
-            else Env(  #1022 (line in Coconut source)
-                _re.sub(r"\\(.)", (lambda m: _ENV_ESCAPES[m[1]]), parts["quoted"])  #1023 (line in Coconut source)
-            ) if parts["quoted"]  #1024 (line in Coconut source)
-            else Missing()),  #1025 (line in Coconut source)
-        found.end())  #1027 (line in Coconut source)
+def _import_at(text: str, start: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[ImportType, int])]:  #1003 (line in Coconut source)
+    found = _IMPORT.match(text, start)  #1004 (line in Coconut source)
+    if found is None:  #1005 (line in Coconut source)
+        return None  #1006 (line in Coconut source)
+    parts = found.groupdict()  #1007 (line in Coconut source)
+    if parts["ip"] is not None and not _is_ipv6(parts["ip"]):  #1008 (line in Coconut source)
+        return None  #1009 (line in Coconut source)
+    return ((  #1010 (line in Coconut source)
+            Local(  #1012 (line in Coconut source)
+                ("" if (__coconut_none_coalesce_0__ := parts["prefix"]) is None else __coconut_none_coalesce_0__),  #1013 (line in Coconut source)
+                tuple((((__coconut_none_coalesce_1__ if (__coconut_none_coalesce_1__ := m[1]) else m[2] if __coconut_none_coalesce_1__ is None else __coconut_none_coalesce_1__) if TYPE_CHECKING else m[2] if (__coconut_none_coalesce_1__ := m[1]) is None else __coconut_none_coalesce_1__) for m in _COMPONENT.finditer(parts["file"]))))  #1014 (line in Coconut source)
+            if parts["file"]  #1016 (line in Coconut source)
+            else Remote(  #1017 (line in Coconut source)
+                parts["scheme"],  #1018 (line in Coconut source)
+                parts["authority"],  #1019 (line in Coconut source)
+                tuple(parts["path"].split("/")[1:]) or ("",),  #1020 (line in Coconut source)
+                parts["query"]  #1021 (line in Coconut source)
+            ) if parts["scheme"]  #1022 (line in Coconut source)
+            else Env(parts["name"]) if parts["name"]  #1023 (line in Coconut source)
+            else Env(  #1024 (line in Coconut source)
+                _re.sub(r"\\(.)", (lambda m: _ENV_ESCAPES[m[1]]), parts["quoted"])  #1025 (line in Coconut source)
+            ) if parts["quoted"]  #1026 (line in Coconut source)
+            else Missing()),  #1027 (line in Coconut source)
+        found.end())  #1029 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_import_at)  #1001 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_import_at)  #1003 (line in Coconut source)
 
 
-def _is_ipv6(text: str) -> bool:  #1031 (line in Coconut source)
-    try:  #1032 (line in Coconut source)
-        return _ipaddress.IPv6Address(text) is not None  #1033 (line in Coconut source)
-    except ValueError:  #1034 (line in Coconut source)
-        return False  #1035 (line in Coconut source)
+def _is_ipv6(text: str) -> bool:  #1033 (line in Coconut source)
+    try:  #1034 (line in Coconut source)
+        return _ipaddress.IPv6Address(text) is not None  #1035 (line in Coconut source)
+    except ValueError:  #1036 (line in Coconut source)
+        return False  #1037 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_ipv6)  #1031 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_ipv6)  #1033 (line in Coconut source)
 
 
-@lazy  #1038 (line in Coconut source)
-@do  #1039 (line in Coconut source)
-async def _import() -> Parsec[Expr]:  #1040 (line in Coconut source)
-    tp = await scanned(Just("import"), _import_at)  #1041 (line in Coconut source)
-    whole = (  #1042 (line in Coconut source)
-        tp._replace(  #1043 (line in Coconut source)
-            headers=await option(None, _spaced_word("using").__bind__(lambda _: _operand)))  #1044 (line in Coconut source)
-        if (isinstance)(tp, Remote)  #1046 (line in Coconut source)
-        else tp)  #1047 (line in Coconut source)
-    hash_ = await option(None, _hash)  #1049 (line in Coconut source)
-    mode = await option("Code", _mode)  #1050 (line in Coconut source)
-    return pure(Embed(Import(whole, hash_, mode)))  #1051 (line in Coconut source)
+@lazy  #1040 (line in Coconut source)
+@do  #1041 (line in Coconut source)
+@_coconut_lazy_annotated  #1042 (line in Coconut source)
+async def _import() -> Parsec[Expr]:  #1042 (line in Coconut source)
+    tp = await scanned(Just("import"), _import_at)  #1043 (line in Coconut source)
+    whole = (  #1044 (line in Coconut source)
+        tp._replace(  #1045 (line in Coconut source)
+            headers=await option(None, _spaced_word("using").__bind__(lambda _: _operand)))  #1046 (line in Coconut source)
+        if (isinstance)(tp, Remote)  #1048 (line in Coconut source)
+        else tp)  #1049 (line in Coconut source)
+    hash_ = await option(None, _hash)  #1051 (line in Coconut source)
+    mode = await option("Code", _mode)  #1052 (line in Coconut source)
+    return pure(Embed(Import(whole, hash_, mode)))  #1053 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_import)  #1038 (line in Coconut source)
+_hash: Parsec[bytes] = _symbol("hash", r"(?<=[ \t\n}])sha256:[0-9A-Fa-f]{64}(?![0-9A-Fa-f])").__fmap__(  #1056 (line in Coconut source)
+    lambda s: bytes.fromhex(s[7:]))  #1057 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #1056 (line in Coconut source)
+_mode: Parsec[str] = (  #1059 (line in Coconut source)
+    _spaced_word("as")  #1060 (line in Coconut source)
+    .__bind__(lambda _: _token("Text, Location, or Bytes", "Text|Location|Bytes"))  #1061 (line in Coconut source)
+    .__fmap__(_coconut.operator.itemgetter((0))))  #1062 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #1059 (line in Coconut source)
 
 
-_hash: Parsec[bytes] = _symbol("hash", r"(?<=[ \t\n}])sha256:[0-9A-Fa-f]{64}(?![0-9A-Fa-f])").__fmap__(  #1054 (line in Coconut source)
-    lambda s: bytes.fromhex(s[7:]))  #1055 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #1054 (line in Coconut source)
-_mode: Parsec[str] = (  #1057 (line in Coconut source)
-    _spaced_word("as")  #1058 (line in Coconut source)
-    .__bind__(lambda _: _token("Text, Location, or Bytes", "Text|Location|Bytes"))  #1059 (line in Coconut source)
-    .__fmap__(_coconut.operator.itemgetter((0))))  #1060 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #1057 (line in Coconut source)
-
-
-_primitive: Parsec[Expr] = _peek({  #1064 (line in Coconut source)
-        **{digit: _number for digit in "0123456789+-"},  #1066 (line in Coconut source)
-        '"': _double_quoted,  #1067 (line in Coconut source)
-        "'": _single_quoted,  #1068 (line in Coconut source)
-        "(": _parenthesized,  #1069 (line in Coconut source)
-        "{": _record,  #1070 (line in Coconut source)
-        "[": _list,  #1071 (line in Coconut source)
-        "<": _union,  #1072 (line in Coconut source)
-        "`": _quoted_variable},  #1073 (line in Coconut source)
-    _word)  #1075 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #1064 (line in Coconut source)
+_primitive: Parsec[Expr] = _peek({  #1066 (line in Coconut source)
+        **{digit: _number for digit in "0123456789+-"},  #1068 (line in Coconut source)
+        '"': _double_quoted,  #1069 (line in Coconut source)
+        "'": _single_quoted,  #1070 (line in Coconut source)
+        "(": _parenthesized,  #1071 (line in Coconut source)
+        "{": _record,  #1072 (line in Coconut source)
+        "[": _list,  #1073 (line in Coconut source)
+        "<": _union,  #1074 (line in Coconut source)
+        "`": _quoted_variable},  #1075 (line in Coconut source)
+    _word)  #1077 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #1066 (line in Coconut source)
 
 
 # Whole files:
 
 
-@lazy  #1082 (line in Coconut source)
-@do  #1083 (line in Coconut source)
-async def _whole() -> Parsec[(_coconut.typing.Tuple[int, Expr])]:  #1084 (line in Coconut source)
-    await many(_token("", r"#![\t\x20-\U0010FFFF]*\r?\n"))  #1085 (line in Coconut source)
-    await _space  #1086 (line in Coconut source)
-    start = await getOffset  #1087 (line in Coconut source)
-    e = await expression  #1088 (line in Coconut source)
-    await _space  #1089 (line in Coconut source)
-    await eof  #1090 (line in Coconut source)
-    return pure((start, e))  #1091 (line in Coconut source)
+@lazy  #1084 (line in Coconut source)
+@do  #1085 (line in Coconut source)
+@_coconut_lazy_annotated  #1086 (line in Coconut source)
+async def _whole() -> Parsec[(_coconut.typing.Tuple[int, Expr])]:  #1086 (line in Coconut source)
+    await many(_token("", r"#![\t\x20-\U0010FFFF]*\r?\n"))  #1087 (line in Coconut source)
+    await _space  #1088 (line in Coconut source)
+    start = await getOffset  #1089 (line in Coconut source)
+    e = await expression  #1090 (line in Coconut source)
+    await _space  #1091 (line in Coconut source)
+    await eof  #1092 (line in Coconut source)
+    return pure((start, e))  #1093 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_whole)  #1082 (line in Coconut source)
-
-
-class ParseError(Exception):  #1094 (line in Coconut source)
+class ParseError(Exception):  #1096 (line in Coconut source)
     """
     data ParseError = ParseError { unwrap :: ParseErrorBundle Text Void, input :: Text }
-    """  #1097 (line in Coconut source)
+    """  #1099 (line in Coconut source)
 
-    def __init__(self, unwrap: ParseErrorBundle, text: str):  #1099 (line in Coconut source)
-        super().__init__(unwrap, text)  #1100 (line in Coconut source)
-        self.unwrap = unwrap  # NOQA (exceptions have to be mutable)  #1101 (line in Coconut source)
-        self.input = text  # NOQA (exceptions have to be mutable)  #1102 (line in Coconut source)
-
-
-    def __str__(self) -> str:  #1104 (line in Coconut source)
-        return f"Error: Invalid input\n\n{self.unwrap}"  #1104 (line in Coconut source)
+    def __init__(self, unwrap: ParseErrorBundle, text: str):  #1101 (line in Coconut source)
+        super().__init__(unwrap, text)  #1102 (line in Coconut source)
+        self.unwrap = unwrap  # NOQA (exceptions have to be mutable)  #1103 (line in Coconut source)
+        self.input = text  # NOQA (exceptions have to be mutable)  #1104 (line in Coconut source)
 
 
+    def __str__(self) -> str:  #1106 (line in Coconut source)
+        return f"Error: Invalid input\n\n{self.unwrap}"  #1106 (line in Coconut source)
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #1104 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #1104 (line in Coconut source)
 
-@_coconut_tco  #1107 (line in Coconut source)
-def exprFromText(name: str, text: str) -> Either[ParseError, Expr]:  #1107 (line in Coconut source)
+
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #1106 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #1106 (line in Coconut source)
+
+@_coconut_tco  #1109 (line in Coconut source)
+def exprFromText(name: str, text: str) -> Either[ParseError, Expr]:  #1109 (line in Coconut source)
     """
     exprFromText :: String -> Text -> Either ParseError (Expr Src Import)
     -- the name is for error messages
-    """  #1111 (line in Coconut source)
-    return _coconut_tail_call_of(exprAndHeaderFromText(name, text).__fmap__)(_coconut.operator.itemgetter((1)))  #1112 (line in Coconut source)
+    """  #1113 (line in Coconut source)
+    return _coconut_tail_call_of(exprAndHeaderFromText(name, text).__fmap__)(_coconut.operator.itemgetter((1)))  #1114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exprFromText)  #1107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exprFromText)  #1109 (line in Coconut source)
 
 
-@_coconut_tco  #1115 (line in Coconut source)
-def exprAndHeaderFromText(name: str, text: str) -> Either[ParseError, (_coconut.typing.Tuple[str, Expr])]:  #1115 (line in Coconut source)
+@_coconut_tco  #1117 (line in Coconut source)
+def exprAndHeaderFromText(name: str, text: str) -> Either[ParseError, (_coconut.typing.Tuple[str, Expr])]:  #1117 (line in Coconut source)
     """
     exprAndHeaderFromText :: String -> Text -> Either ParseError (Header, Expr Src Import)
     -- an expression, and the comments before it
-    """  #1119 (line in Coconut source)
-    _coconut_case_match_to_2 = runParser(_whole, name, text)  #1120 (line in Coconut source)
-    _coconut_case_match_check_2 = False  # type: _coconut.bool  #1121 (line in Coconut source)
-    if TYPE_CHECKING:  #1121 (line in Coconut source)
-        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #1121 (line in Coconut source)
-        _coconut_match_set_name_err = _coconut_sentinel  #1121 (line in Coconut source)
-        err = _coconut_sentinel  #1121 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_2, Left):  #1121 (line in Coconut source)
-        _coconut_match_temp_26 = _coconut_match_fields(_coconut_case_match_to_2, Left, 'Left', 1)  # type: _coconut_matched_fields  #1121 (line in Coconut source)
-        if _coconut_match_temp_26 is not None:  #1121 (line in Coconut source)
-            _coconut_match_set_name_err = _coconut_match_temp_26[0]  #1121 (line in Coconut source)
-            _coconut_case_match_check_2 = True  #1121 (line in Coconut source)
-    if _coconut_case_match_check_2:  #1121 (line in Coconut source)
-        err = _coconut_match_set_name_err  #1121 (line in Coconut source)
-    if _coconut_case_match_check_2 is True:  #1121 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(ParseError(err, text))  #1121 (line in Coconut source)
+    """  #1121 (line in Coconut source)
+    _coconut_case_match_to_2 = runParser(_whole, name, text)  #1122 (line in Coconut source)
+    _coconut_case_match_check_2 = False  # type: _coconut.bool  #1123 (line in Coconut source)
+    if TYPE_CHECKING:  #1123 (line in Coconut source)
+        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #1123 (line in Coconut source)
+        _coconut_match_set_name_err = _coconut_sentinel  #1123 (line in Coconut source)
+        err = _coconut_sentinel  #1123 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_2, Left):  #1123 (line in Coconut source)
+        _coconut_match_temp_26 = _coconut_match_fields(_coconut_case_match_to_2, Left, 'Left', 1)  # type: _coconut_matched_fields  #1123 (line in Coconut source)
+        if _coconut_match_temp_26 is not None:  #1123 (line in Coconut source)
+            _coconut_match_set_name_err = _coconut_match_temp_26[0]  #1123 (line in Coconut source)
+            _coconut_case_match_check_2 = True  #1123 (line in Coconut source)
+    if _coconut_case_match_check_2:  #1123 (line in Coconut source)
+        err = _coconut_match_set_name_err  #1123 (line in Coconut source)
+    if _coconut_case_match_check_2 is True:  #1123 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(ParseError(err, text))  #1123 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #1124 (line in Coconut source)
+        if TYPE_CHECKING:  #1124 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #1124 (line in Coconut source)
+            _coconut_match_set_name_start = _coconut_sentinel  #1124 (line in Coconut source)
+            _coconut_match_set_name_e = _coconut_sentinel  #1124 (line in Coconut source)
+            start = _coconut_sentinel  #1124 (line in Coconut source)
+            e = _coconut_sentinel  #1124 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_2, Right):  #1124 (line in Coconut source)
+            _coconut_match_temp_27 = _coconut_match_fields(_coconut_case_match_to_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #1124 (line in Coconut source)
+            if _coconut_match_temp_27 is not None:  #1124 (line in Coconut source)
+                _coconut_match_temp_28 = _coconut_match_temp_27[0]  #1124 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_28, _coconut.list) or _coconut.isinstance(_coconut_match_temp_28, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_28) == 2):  #1124 (line in Coconut source)
+                    _coconut_match_set_name_start = _coconut_match_temp_28[0]  #1124 (line in Coconut source)
+                    _coconut_match_set_name_e = _coconut_match_temp_28[1]  #1124 (line in Coconut source)
+                    _coconut_case_match_check_2 = True  #1124 (line in Coconut source)
+        if _coconut_case_match_check_2:  #1124 (line in Coconut source)
+            start = _coconut_match_set_name_start  #1124 (line in Coconut source)
+            e = _coconut_match_set_name_e  #1124 (line in Coconut source)
+        if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_28, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_28, _coconut.str_like_types)):  #1124 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((start, e))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #1124 (line in Coconut source)
+        if _coconut_case_match_check_2 is True:  #1124 (line in Coconut source)
+            return _coconut_tail_call_of(Right)((_header(text[:start].strip(" \t\r\n")), e))  #1124 (line in Coconut source)
+
+
     if _coconut_case_match_check_2 is False:  #1122 (line in Coconut source)
         if TYPE_CHECKING:  #1122 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #1122 (line in Coconut source)
-            _coconut_match_set_name_start = _coconut_sentinel  #1122 (line in Coconut source)
-            _coconut_match_set_name_e = _coconut_sentinel  #1122 (line in Coconut source)
-            start = _coconut_sentinel  #1122 (line in Coconut source)
-            e = _coconut_sentinel  #1122 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_2, Right):  #1122 (line in Coconut source)
-            _coconut_match_temp_27 = _coconut_match_fields(_coconut_case_match_to_2, Right, 'Right', 1)  # type: _coconut_matched_fields  #1122 (line in Coconut source)
-            if _coconut_match_temp_27 is not None:  #1122 (line in Coconut source)
-                _coconut_match_temp_28 = _coconut_match_temp_27[0]  #1122 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_28, _coconut.list) or _coconut.isinstance(_coconut_match_temp_28, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_28) == 2):  #1122 (line in Coconut source)
-                    _coconut_match_set_name_start = _coconut_match_temp_28[0]  #1122 (line in Coconut source)
-                    _coconut_match_set_name_e = _coconut_match_temp_28[1]  #1122 (line in Coconut source)
-                    _coconut_case_match_check_2 = True  #1122 (line in Coconut source)
-        if _coconut_case_match_check_2:  #1122 (line in Coconut source)
-            start = _coconut_match_set_name_start  #1122 (line in Coconut source)
-            e = _coconut_match_set_name_e  #1122 (line in Coconut source)
-        if _coconut_case_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_28, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_28, _coconut.str_like_types)):  #1122 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((start, e))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #1122 (line in Coconut source)
-        if _coconut_case_match_check_2 is True:  #1122 (line in Coconut source)
-            return _coconut_tail_call_of(Right)((_header(text[:start].strip(" \t\r\n")), e))  #1122 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #1122 (line in Coconut source)
+                _coconut.match_already_handled()  #1122 (line in Coconut source)
+            elif _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #1122 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_2)  #1122 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.data_fields_tuple(_coconut.fields_of(Right)(_coconut_case_match_to_2))[0]  #1122 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #1122 (line in Coconut source)
+                    _coconut.match_already_handled()  #1122 (line in Coconut source)
+                else:  #1122 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #1122 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #1122 (line in Coconut source)
+            else:  #1122 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_2)  #1122 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_2)  #1122 (line in Coconut source)
+
+    raise _coconut_MatchError('match runParser(_whole, name, text):', _coconut_case_match_to_2)  #1122 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exprAndHeaderFromText)  #1117 (line in Coconut source)
 
 
-    if _coconut_case_match_check_2 is False:  #1120 (line in Coconut source)
-        if TYPE_CHECKING:  #1120 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #1120 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #1120 (line in Coconut source)
-                _coconut.match_already_handled()  #1120 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #1120 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_2)  #1120 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = _coconut.data_fields_tuple(_coconut.fields_of(Right)(_coconut_case_match_to_2))[0]  #1120 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #1120 (line in Coconut source)
-                    _coconut.match_already_handled()  #1120 (line in Coconut source)
-                else:  #1120 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #1120 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #1120 (line in Coconut source)
-            else:  #1120 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_2)  #1120 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_2)  #1120 (line in Coconut source)
-
-    raise _coconut_MatchError('match runParser(_whole, name, text):', _coconut_case_match_to_2)  #1120 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exprAndHeaderFromText)  #1115 (line in Coconut source)
+def _header(comments: str) -> str:  #1127 (line in Coconut source)
+    return f"{comments}\n" if comments else ""  #1127 (line in Coconut source)
 
 
-def _header(comments: str) -> str:  #1125 (line in Coconut source)
-    return f"{comments}\n" if comments else ""  #1125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_header)  #1127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_header)  #1125 (line in Coconut source)
-
-
-__all__ = [  #1128 (line in Coconut source)
-    "Src",  #1129 (line in Coconut source)
-    "expression",  #1130 (line in Coconut source)
-    "ParseError",  #1131 (line in Coconut source)
-    "exprFromText",  #1132 (line in Coconut source)
-    "exprAndHeaderFromText"]  #1133 (line in Coconut source)
+__all__ = [  #1130 (line in Coconut source)
+    "Src",  #1131 (line in Coconut source)
+    "expression",  #1132 (line in Coconut source)
+    "ParseError",  #1133 (line in Coconut source)
+    "exprFromText",  #1134 (line in Coconut source)
+    "exprAndHeaderFromText"]  #1135 (line in Coconut source)

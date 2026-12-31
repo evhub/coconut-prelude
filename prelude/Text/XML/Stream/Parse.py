@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x815fa1f5
+# __coconut_hash__ = 0x934b37d5
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../../prelude-source/Text/XML/Stream/Parse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -77,7 +77,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -1171,6 +1171,7 @@ else:  #450 (line in Coconut source)
 
 
 @do  #459 (line in Coconut source)
+@_coconut_lazy_annotated  #460 (line in Coconut source)
 async def _next_event(skipped: T.Any) -> ConduitT[Event, T.Any, (_coconut.typing.Tuple[Maybe[Event], T.Any])]:  #460 (line in Coconut source)
     """The next event that isn't whitespace, and everything that was read for it, last first."""  #461 (line in Coconut source)
     _coconut_case_match_to_0 = await await_  #462 (line in Coconut source)
@@ -1210,9 +1211,6 @@ async def _next_event(skipped: T.Any) -> ConduitT[Event, T.Any, (_coconut.typing
             else:  #462 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #462 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #462 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_event)  #459 (line in Coconut source)
 
 
 @_coconut_tco  #473 (line in Coconut source)
@@ -1263,6 +1261,7 @@ _coconut_typevar_O_0 = _coconut.typing.TypeVar("_coconut_typevar_O_0", infer_var
 _coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #488 (line in Coconut source)
 
 @do  #487 (line in Coconut source)
+@_coconut_lazy_annotated  #488 (line in Coconut source)
 async def tag(  #488 (line in Coconut source)
     matcher: _Matcher[_coconut_typevar_A_3],  #489 (line in Coconut source)
     parser: _coconut.typing.Callable[[_coconut_typevar_A_3], AttrParser[_coconut_typevar_B_6]],  #490 (line in Coconut source)
@@ -1343,9 +1342,6 @@ async def tag(  #488 (line in Coconut source)
     else:  #517 (line in Coconut source)
         return (seqM)(_put_back(read), pure(nothing))  #518 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tag)  #487 (line in Coconut source)
 
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #521 (line in Coconut source)
@@ -1557,6 +1553,7 @@ else:  #560 (line in Coconut source)
 
 
 @do  #571 (line in Coconut source)
+@_coconut_lazy_annotated  #572 (line in Coconut source)
 async def _text_after(before: T.Any) -> ConduitT[Event, T.Any, Maybe[str]]:  #572 (line in Coconut source)
     """All the text here. (Comments in it are skipped, but only text makes it a Just.)"""  #573 (line in Coconut source)
     _coconut_case_match_to_4 = await await_  #574 (line in Coconut source)
@@ -1601,9 +1598,6 @@ async def _text_after(before: T.Any) -> ConduitT[Event, T.Any, Maybe[str]]:  #57
                 _coconut.match_unhandled(_coconut_case_match_to_4)  #574 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_text_after)  #571 (line in Coconut source)
-
-
 @_coconut_tco  #588 (line in Coconut source)
 def _joined(linked: T.Any) -> Maybe[str]:  #588 (line in Coconut source)
     if linked:  #590 (line in Coconut source)
@@ -1632,6 +1626,7 @@ _coconut_typevar_O_4 = _coconut.typing.TypeVar("_coconut_typevar_O_4", infer_var
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #608 (line in Coconut source)
 
 @do  #607 (line in Coconut source)
+@_coconut_lazy_annotated  #608 (line in Coconut source)
 async def orE(  #608 (line in Coconut source)
     first: ConduitT[Event, _coconut_typevar_O_4, Maybe[_coconut_typevar_A_7]],  #609 (line in Coconut source)
     second: ConduitT[Event, _coconut_typevar_O_4, Maybe[_coconut_typevar_A_7]]  #610 (line in Coconut source)
@@ -1643,9 +1638,6 @@ async def orE(  #608 (line in Coconut source)
     found = await first  #616 (line in Coconut source)
     return pure(found) if (isinstance)(found, Just) else second  #617 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(orE)  #607 (line in Coconut source)
 
 
 _coconut_typevar_O_5 = _coconut.typing.TypeVar("_coconut_typevar_O_5", infer_variance=True)  #620 (line in Coconut source)
@@ -1724,6 +1716,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(manyIgnore)  #653 (line in Coco
 
 
 @do  #664 (line in Coconut source)
+@_coconut_lazy_annotated  #665 (line in Coconut source)
 async def _many_ignoring(  #665 (line in Coconut source)
     parser: T.Any,  #666 (line in Coconut source)
     ignored: T.Any,  #667 (line in Coconut source)
@@ -1737,9 +1730,6 @@ async def _many_ignoring(  #665 (line in Coconut source)
         return _many_ignoring(parser, ignored, found)  #675 (line in Coconut source)
     return pure(list(unfold(lambda cell: cell or None, found))[::-1])  #676 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_many_ignoring)  #664 (line in Coconut source)
 
 
 _coconut_typevar_O_8 = _coconut.typing.TypeVar("_coconut_typevar_O_8", infer_variance=True)  #679 (line in Coconut source)
@@ -1811,6 +1801,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(manyYieldSkipping)  #710 (line 
 
 
 @do  #722 (line in Coconut source)
+@_coconut_lazy_annotated  #723 (line in Coconut source)
 async def _take_content() -> ConduitT[Event, Event, Maybe[Unit]]:  #723 (line in Coconut source)
     _coconut_case_match_to_5 = await await_  #724 (line in Coconut source)
     _coconut_case_match_check_5 = False  # type: _coconut.bool  #725 (line in Coconut source)
@@ -1886,14 +1877,12 @@ async def _take_content() -> ConduitT[Event, Event, Maybe[Unit]]:  #723 (line in
                 _coconut.match_unhandled(_coconut_case_match_to_5)  #724 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_take_content)  #722 (line in Coconut source)
-
-
 takeContent: ConduitT[Event, Event, Maybe[Unit]] = _take_content()  #737 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #737 (line in Coconut source)
 
 
 @do  #740 (line in Coconut source)
+@_coconut_lazy_annotated  #741 (line in Coconut source)
 async def takeTree(  #741 (line in Coconut source)
     matcher: _Matcher[T.Any],  #742 (line in Coconut source)
     parser: AttrParser[T.Any]  #743 (line in Coconut source)
@@ -1986,10 +1975,8 @@ async def takeTree(  #741 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_6)  #750 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeTree)  #740 (line in Coconut source)
-
-
 @do  #764 (line in Coconut source)
+@_coconut_lazy_annotated  #765 (line in Coconut source)
 async def _take_inside(open: T.Any) -> ConduitT[Event, Event, Maybe[Unit]]:  #765 (line in Coconut source)
     """Yields what's left of an element, given the names of it and those inside of it that are open."""  #766 (line in Coconut source)
     if not open:  #767 (line in Coconut source)
@@ -2061,9 +2048,6 @@ async def _take_inside(open: T.Any) -> ConduitT[Event, Event, Maybe[Unit]]:  #76
                 _coconut.match_must_be_total(_coconut_case_match_to_7)  #771 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_7)  #771 (line in Coconut source)
             assert not _coconut.isinstance(event, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing)  #771 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_take_inside)  #764 (line in Coconut source)
 
 
 @_coconut_tco  #785 (line in Coconut source)

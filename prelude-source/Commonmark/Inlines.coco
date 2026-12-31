@@ -388,7 +388,9 @@ def _preceding_types(
     {
         tok.tokPos: before for tok,
         before in zip(toks, [LineEnd()] :: map(.tokType, toks))
-        if tok.tokContents in delimiters or tok.tokType `isinstance` WordChars and before `isinstance` Symbol
+        if tok.tokContents in delimiters
+        or tok.tokType `isinstance` WordChars
+        and before `isinstance` Symbol
     }
 
 
@@ -951,7 +953,8 @@ case def _constructor:
     case(
         _,
         FormattingSpec(formattingDoubleMatch=Just(func), **_),
-        both if both >= 2
+        both,
+        if both >= 2
     ) = (func, 2)
     case(_, FormattingSpec(formattingSingleMatch=Just(func), **_), _) = (func, 1)
     case(output, spec, _) = (x => _joined(output, [c, x, c]), 1) where:

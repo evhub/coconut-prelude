@@ -412,7 +412,8 @@ case def _with_context:
         Just(n),
         first,
         last,
-        lines if len(lines) - (0 if first else n) - (0 if last else n) >= 3
+        lines,
+        if len(lines) - (0 if first else n) - (0 if last else n) >= 3
     ) = (
         [write(line) for line in lines[:start]]
         + [withInfoColor(write(f"@@ {end - start} lines omitted @@"))]

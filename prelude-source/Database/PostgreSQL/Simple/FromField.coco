@@ -378,7 +378,8 @@ case def _field_parser:
     type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> FieldParser[T.Any]
     case(
         origin,
-        args if origin `defines` "__fromPGField__"
+        args,
+        if origin `defines` "__fromPGField__"
     ) = (f, value) => method(origin, "__fromPGField__")(f, value, *args)
     case(origin, _ if origin in (T.Any, object)) = _anything
     case(==Unbounded, (tp,) if tp in _UNBOUNDED) =

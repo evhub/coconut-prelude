@@ -124,7 +124,8 @@ case def _step:
         state |> (.metas = mappend(state.metas, _exif(inside[6:])))
     case(
         state,
-        (0xEE, inside, _) if inside[:5] == b"Adobe" and len(inside) >= 12
+        (0xEE, inside, _),
+        if inside[:5] == b"Adobe" and len(inside) >= 12
     ) = state |> (.adobe = inside[11])
     case(state, _) = state
 

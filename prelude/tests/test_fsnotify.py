@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd13b5490
+# __coconut_hash__ = 0xd4689bde
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_fsnotify.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -175,13 +175,11 @@ def watching(  #62 (line in Coconut source)
     config = defaultConfig._replace(confWatchMode=mode, confThreadingMode=threads)  #72 (line in Coconut source)
 
     @do  #74 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #75 (line in Coconut source)
     async def body(manager: WatchManager) -> IO[T.List[T.Any]]:  #75 (line in Coconut source)
         await (watchTree if recursive else watchDir)(manager, str(root), act, lambda e: IO(lambda: events.append(seen(e))))  # NOQA (a test's log)  #76 (line in Coconut source)
         await IO(act_)  #77 (line in Coconut source)
         return IO(lambda: eventually(events, len(expected)))  #78 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"WatchManager": lambda: WatchManager, "IO": lambda: IO, "T": lambda: T})  #74 (line in Coconut source)
 
 
     return _coconut_tail_call_of(unIO)(withManagerConf(config, body))  #80 (line in Coconut source)
@@ -204,6 +202,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #83 (line in Coconut s
     (SingleThread(), True, True),  #91 (line in Coconut source)
     (ThreadPerWatch(), False, False),  #92 (line in Coconut source)
     (ThreadPerEvent(), True, False)])  #93 (line in Coconut source)
+@_coconut_lazy_annotated  #95 (line in Coconut source)
 def test_events(  #95 (line in Coconut source)
     tmp_path,  #96 (line in Coconut source)
     threads: ThreadingMode,  #97 (line in Coconut source)
@@ -220,8 +219,8 @@ def test_events(  #95 (line in Coconut source)
     def check(act_: _coconut.typing.Callable[[], T.Any], events: T.List[T.Any]) -> None:  #109 (line in Coconut source)
         expected = events if recursive or not nested else []  #110 (line in Coconut source)
         got = watching(mode, recursive, tmp_path, act_, expected, threads)  #111 (line in Coconut source)
-        assert (sorted(map(repr, got)) if threads == ThreadPerEvent() else got) == (  #112 (line in Coconut source)
-            sorted(map(repr, expected)) if threads == ThreadPerEvent() else expected)  #113 (line in Coconut source)
+        assert (sorted(_coconut.map(repr, got)) if threads == ThreadPerEvent() else got) == (  #112 (line in Coconut source)
+            sorted(_coconut.map(repr, expected)) if threads == ThreadPerEvent() else expected)  #113 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T})  #109 (line in Coconut source)
 
@@ -244,10 +243,9 @@ def test_events(  #95 (line in Coconut source)
         [("Removed", "old_directory", DIRECTORY),])  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_events)  #88 (line in Coconut source)
-
 
 @pytest.mark.parametrize("mode", MODES, ids=repr)  #138 (line in Coconut source)
+@_coconut_lazy_annotated  #139 (line in Coconut source)
 def test_new_trees(tmp_path, mode: WatchMode):  #139 (line in Coconut source)
     """Whatever is put into a new directory right away is seen, and only once."""  #140 (line in Coconut source)
     outside, root = tmp_path / "outside", tmp_path / "root"  #141 (line in Coconut source)
@@ -267,11 +265,9 @@ def test_new_trees(tmp_path, mode: WatchMode):  #139 (line in Coconut source)
         *(("Added", d, DIRECTORY) for d in ("a", "b", "c", "moved", "deep")),  #152 (line in Coconut source)
         ("Added", "file", FILE),  #153 (line in Coconut source)
         *(("Added", f"f{i}", FILE) for i in range(20))]  #154 (line in Coconut source)
-    assert sorted(map(repr, watching(mode, True, root, make, added))) == sorted(  #156 (line in Coconut source)
-        map(repr, added))  #157 (line in Coconut source)
+    assert sorted(_coconut.map(repr, watching(mode, True, root, make, added))) == sorted(  #156 (line in Coconut source)
+        _coconut.map(repr, added))  #157 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_new_trees)  #138 (line in Coconut source)
 
 
 @native  #161 (line in Coconut source)
@@ -283,6 +279,7 @@ def test_moved_directory(tmp_path):  #162 (line in Coconut source)
     paths: T.List[str] = []  #167 (line in Coconut source)
 
     @do  #169 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #170 (line in Coconut source)
     async def body(manager: WatchManager) -> IO[Unit]:  #170 (line in Coconut source)
         await watchTree(manager, str(root), act, lambda e: IO(lambda: paths.append(os.path.relpath(e.eventPath, root))))  # NOQA (a test's log)  #171 (line in Coconut source)
         await IO(lambda: os.rename(root / "one", root / "two"))  #172 (line in Coconut source)
@@ -293,9 +290,6 @@ def test_moved_directory(tmp_path):  #162 (line in Coconut source)
         await threadDelay(200000)  #177 (line in Coconut source)
         await IO(lambda: os.mkfifo(outside / "two" / "deep" / "y"))  #178 (line in Coconut source)
         return threadDelay(200000)  #179 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"WatchManager": lambda: WatchManager, "IO": lambda: IO, "Unit": lambda: Unit})  #169 (line in Coconut source)
 
 
     unIO(withManager(body))  #181 (line in Coconut source)
@@ -326,10 +320,12 @@ def test_watched_directory_removed(tmp_path):  #186 (line in Coconut source)
 
 
 @pytest.mark.parametrize("mode", MODES, ids=repr)  #204 (line in Coconut source)
+@_coconut_lazy_annotated  #205 (line in Coconut source)
 def test_stop(tmp_path, mode: WatchMode):  #205 (line in Coconut source)
     """Two watches of the same directory don't affect each other, and one can be stopped twice."""  #206 (line in Coconut source)
 
     @do  #208 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "_coconut": lambda: not TYPE_CHECKING and _coconut, "Event": lambda: not TYPE_CHECKING and Event})  #209 (line in Coconut source)
     async def body(manager: WatchManager) -> IO[(_coconut.typing.Tuple[Event, Event])]:  #209 (line in Coconut source)
         one: Chan[Event] = await newChan  #210 (line in Coconut source)
         two: Chan[Event] = await newChan  #211 (line in Coconut source)
@@ -345,15 +341,10 @@ def test_stop(tmp_path, mode: WatchMode):  #205 (line in Coconut source)
         return IO.__pure__((first, second))  #222 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"WatchManager": lambda: WatchManager, "IO": lambda: IO, "_coconut": lambda: _coconut, "Event": lambda: Event})  #208 (line in Coconut source)
-
-
     a, b = unIO(withManagerConf(defaultConfig._replace(confWatchMode=mode), body))  #224 (line in Coconut source)
     assert (seen(a), seen(b)) == (("Added", "a", FILE), ("Added", "b", FILE))  #225 (line in Coconut source)
     assert a.eventPath == str(tmp_path / "a")  #226 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stop)  #204 (line in Coconut source)
 
 
 def test_threads_and_exceptions(tmp_path):  #229 (line in Coconut source)
@@ -365,24 +356,20 @@ def test_threads_and_exceptions(tmp_path):  #229 (line in Coconut source)
         config = WatchConfig(POLL, threads, lambda e: IO(lambda: errors.append(type(e).__name__)))  # NOQA (a test's log)  #235 (line in Coconut source)
 
         @do  #237 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"Event": lambda: not TYPE_CHECKING and Event, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #238 (line in Coconut source)
         async def action(event: Event) -> IO[Unit]:  #238 (line in Coconut source)
             me = await myThreadId  #239 (line in Coconut source)
             await IO(lambda: ids.append(me))  # NOQA (a test's log)  #240 (line in Coconut source)
             return IO(lambda: () if 1 // 0 else ())  #241 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(action, None, lambda: {"Event": lambda: Event, "IO": lambda: IO, "Unit": lambda: Unit})  #237 (line in Coconut source)
-
-
         @do  #243 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #244 (line in Coconut source)
         async def body(manager: WatchManager) -> IO[T.List[T.Any]]:  #244 (line in Coconut source)
             await watchDir(manager, str(tmp_path), act, action)  #245 (line in Coconut source)
             await watchDir(manager, str(tmp_path), act, action)  #246 (line in Coconut source)
             await IO(lambda: consume((os.mkfifo(tmp_path / f"{name}{i}") for i in range(2))))  #247 (line in Coconut source)
             return IO(lambda: eventually(errors, 4))  #248 (line in Coconut source)
-
-
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"WatchManager": lambda: WatchManager, "IO": lambda: IO, "T": lambda: T})  #243 (line in Coconut source)
 
 
         unIO(withManagerConf(config, body))  #250 (line in Coconut source)
@@ -404,6 +391,7 @@ def test_devel(tmp_path):  #259 (line in Coconut source)
     exists: T.List[str] = []  #262 (line in Coconut source)
 
     @do  #264 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"WatchManager": lambda: not TYPE_CHECKING and WatchManager, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T, "str": lambda: not TYPE_CHECKING and str})  #265 (line in Coconut source)
     async def body(manager: WatchManager) -> IO[T.List[str]]:  #265 (line in Coconut source)
         await treeExtAny(manager, str(tmp_path), ".hs", lambda path: IO(lambda: any_.append(os.path.basename(path))))  # NOQA (a test's log)  #266 (line in Coconut source)
         await treeExtExists(manager, str(tmp_path), ".hs", lambda path: IO(lambda: exists.append(os.path.basename(path))))  # NOQA (a test's log)  #267 (line in Coconut source)
@@ -411,9 +399,6 @@ def test_devel(tmp_path):  #259 (line in Coconut source)
         await IO(lambda: os.mkfifo(tmp_path / "new.txt"))  #269 (line in Coconut source)
         await IO(lambda: (tmp_path / "old.hs").unlink())  #270 (line in Coconut source)
         return IO(lambda: eventually(any_, 2))  #271 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(body, None, lambda: {"WatchManager": lambda: WatchManager, "IO": lambda: IO, "T": lambda: T, "str": lambda: str})  #264 (line in Coconut source)
 
 
     unIO(withManagerConf(defaultConfig._replace(confWatchMode=POLL), body))  #273 (line in Coconut source)

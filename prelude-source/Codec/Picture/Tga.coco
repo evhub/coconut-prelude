@@ -79,7 +79,8 @@ case def _pixels:
         contents,
         bits,
         width,
-        height if len(contents) != width * height * _bytes_per_pixel(bits)
+        height,
+        if len(contents) != width * height * _bytes_per_pixel(bits)
     ) =
         _pixels(contents[:size].ljust(size, b"\0"), bits, width, height) where:
             size = width * height * _bytes_per_pixel(bits)

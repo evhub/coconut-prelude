@@ -56,7 +56,8 @@ case def generate:
         _HMAC(alg),
         Parameters(iterations, size),
         password,
-        salt if type(alg) in _names and size > 0
+        salt,
+        if type(alg) in _names and size > 0
     ) =
         hashlib.pbkdf2_hmac(
             _names[type(alg)], convert(password), convert(salt), iterations, size

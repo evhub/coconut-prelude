@@ -231,7 +231,12 @@ def arrM(func: T.Any -> T.Any) -> ScanM[T.Any, T.Any] =
     """
     arrM :: Monad m => (b -> m c) -> ScanM m b c
     """
-    ScanM(b => StateT(x => func(b) |> fmap$(c => (c, x))), pure(()))
+    ScanM(
+        b => StateT(
+            x => func(b) |> fmap$(c => (c, x))
+        ),
+        pure(()),
+    )
 
 
 def premap[A, B, R](func: A -> B, f: Scan[B, R]) -> Scan[A, R] =
@@ -245,7 +250,12 @@ def premapM(func: T.Any -> T.Any, f: ScanM[T.Any, T.Any]) -> ScanM[T.Any, T.Any]
     """
     premapM :: Monad m => (a -> m b) -> ScanM m b r -> ScanM m a r
     """
-    ScanM(a => StateT(x => func(a) `bind` (b => runStateT(f.step(b), x))), f.begin)
+    ScanM(
+        a => StateT(
+            x => func(a) `bind` (b => runStateT(f.step(b), x))
+        ),
+        f.begin,
+    )
 
 
 __all__ = [

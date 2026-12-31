@@ -477,7 +477,8 @@ case def encodePalettedPngWithMetadata:
     case(
         _,
         palette,
-        _ if not 0 < palette.imageWidth <= 256 or palette.imageHeight != 1
+        _,
+        if not 0 < palette.imageWidth <= 256 or palette.imageHeight != 1
     ) = Left("Invalid palette")
     case(_, palette, img if max(img.imageData, default=0) >= palette.imageWidth) =
         Left("Image contains indexes absent from the palette")

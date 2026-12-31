@@ -109,13 +109,14 @@ case def _put_as:
         fmt,
         _,
         _,
-        x if x `defines` fmt.put_method
+        x,
+        if x `defines` fmt.put_method
     ) = asPutM(method(x, fmt.put_method)())
     case(
         fmt,
         origin,
         _,
-        x
+        x,
         if origin is not type(x)
         and (not _is_class(origin, object) or origin in (T.Any, object))
     ) = _put_as(fmt, type(x), (), x)
@@ -131,7 +132,8 @@ case def _put_as:
         _,
         origin,
         _,
-        x if origin `_is_class` Natural and x < 2**64
+        x,
+        if origin `_is_class` Natural and x < 2**64
     ) = putWord8(0) `_then` putWord64be(int(x))
     case(_, origin, _, x if origin `_is_class` Natural) =
         putWord8(1) `_then` _put_bytes(
@@ -158,7 +160,8 @@ case def _put_as:
         fmt,
         origin,
         args,
-        x if origin `hasattr` "_fields" and origin is not Seq or _union_variants(origin)
+        x,
+        if origin `hasattr` "_fields" and origin is not Seq or _union_variants(origin)
     ) = _put_data(fmt, origin, args, x)
     case(fmt, _, args, x `isinstance` _abc.Mapping) =
         putInt64be(len(x)) `_then` _put_all(
@@ -259,7 +262,8 @@ case def _get_as:
     case(
         fmt,
         origin,
-        args if origin `defines` fmt.get_method
+        args,
+        if origin `defines` fmt.get_method
     ) = method(origin, fmt.get_method)(*args)
     case(_, origin, _ if origin is None or origin is type(None)) = Get.__pure__(None)
     case(fmt, origin, _ if not _is_class(origin, object) or origin in (T.Any, object)):
@@ -276,14 +280,16 @@ case def _get_as:
     case(
         fmt,
         origin,
-        _ if origin `_is_class` Fixed
+        _,
+        if origin `_is_class` Fixed
     ) = _get(fmt, int).__fmap__(origin.MkFixed)
     case(fmt, ==float, _) = fmt.get_float
     case(_, ==str, _) = _get_bytes.__fmap__(.decode("utf-8"))
     case(
         _,
         origin,
-        _ if origin `_is_class` (bytes, bytearray)
+        _,
+        if origin `_is_class` (bytes, bytearray)
     ) = _get_bytes.__fmap__(origin)
     case(fmt, origin, args if origin `_is_class` Maybe) = getWord8.__bind__(tag =>
         Get.__pure__(nothing) if tag == 0 else _get(fmt, _arg(args, 0)).__fmap__(Just)
@@ -303,7 +309,8 @@ case def _get_as:
     case(
         fmt,
         origin,
-        args if origin `hasattr` "_fields"
+        args,
+        if origin `hasattr` "_fields"
     ) = _get_data(fmt, origin, args, origin)
     case(fmt, origin, args if _union_variants(origin)) = _get_variant(
         fmt, _variants(origin), args, origin
@@ -318,7 +325,8 @@ case def _get_as:
     case(
         fmt,
         origin,
-        args if origin `_is_class` _abc.Iterable
+        args,
+        if origin `_is_class` _abc.Iterable
     ) = _get_elems(fmt, _arg(args, 0))
     case(fmt, origin, _) = noInstance(fmt.name, origin)
 
@@ -352,7 +360,9 @@ def _get_elems(fmt: _Format, tp: T.Any) -> Get[T.List[T.Any]] =
 def _get_all(fmt: _Format, tps: T.Any[]) -> Get[T.List[T.Any]] =
     """One of each type."""
     reduce(
-        (m, tp) => m.__bind__(xs => _get(fmt, tp).__fmap__(x => xs + [x])),
+        (m, tp) => m.__bind__(
+            xs => _get(fmt, tp).__fmap__(x => xs + [x])
+        ),
         tps,
         T.cast(Get[T.List[T.Any]], Get.__pure__([])),
     )

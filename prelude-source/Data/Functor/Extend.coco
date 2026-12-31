@@ -23,7 +23,8 @@ case def extended:
     type(func: T.Any -> T.Any, w: T.Any) -> T.Any
     case(
         func,
-        w if w `defines` "__extend__" or w `defines` "__duplicate__"
+        w,
+        if w `defines` "__extend__" or w `defines` "__duplicate__"
     ) = extend(func, w)
     case(func, w `isinstance` (Just, Right)) = type(w)(func(w))
     case(_, w `isinstance` (Nothing, Left, Proxy)) = w

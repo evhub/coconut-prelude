@@ -298,7 +298,11 @@ def between[A](opening: ReadP[T.Any], closing: ReadP[T.Any], p: ReadP[A]) -> Rea
     """
     between :: ReadP open -> ReadP close -> ReadP a -> ReadP a
     """
-    opening.__bind__(_ => p.__bind__(x => closing.__fmap__(_ => x)))
+    opening.__bind__(
+        _ => p.__bind__(
+            x => closing.__fmap__(_ => x)
+        )
+    )
 
 
 def option[A](default: A, p: ReadP[A]) -> ReadP[A] =
@@ -380,7 +384,9 @@ def chainl1[A](p: ReadP[A], op: ReadP[(A, A) -> A]) -> ReadP[A]:
     """
     rest = many(op.__bind__(f => p.__fmap__(y => (f, y))))
     return p.__bind__(
-        x => rest.__fmap__(pairs => reduce((acc, fy) => fy[0](acc, fy[1]), pairs, x))
+        x => rest.__fmap__(
+            pairs => reduce((acc, fy) => fy[0](acc, fy[1]), pairs, x)
+        )
     )
 
 

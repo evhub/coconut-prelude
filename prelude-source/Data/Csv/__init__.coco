@@ -172,7 +172,8 @@ case def _parse_field:
     case(
         origin,
         args,
-        s if origin `defines` "__parseField__"
+        s,
+        if origin `defines` "__parseField__"
     ) = method(origin, "__parseField__")(s, *args)
     case(origin, _, s if origin in (str, T.Any, object)) = Right(s)
     case(==bytes, _, s) = Right(s.encode(errors="surrogateescape"))
@@ -188,7 +189,8 @@ case def _parse_field:
     case(
         origin,
         args,
-        s if origin is Maybe or origin is Just
+        s,
+        if origin is Maybe or origin is Just
     ) = parseField(_arg(args), s) |> fmap$(Just)
     case(==T.Union, args, "" if type(None) in args) = Right(None)
     case(==T.Union, args, s) = _first_that_fits(
@@ -274,7 +276,7 @@ case def toRecord:
     type(x: T.Any) -> T.List[str]
     case(x if x `defines` "__toRecord__") = list(method(x, "__toRecord__")())
     case(
-        x `isinstance` _abc.Iterable
+        x `isinstance` _abc.Iterable,
         if not x `isinstance` (str, bytes, bytearray, _abc.Mapping)
     ) = list(map(toField, x))
     case(x):
@@ -294,7 +296,8 @@ case def _parse_record:
     case(
         origin,
         args,
-        rec if origin `defines` "__parseRecord__"
+        rec,
+        if origin `defines` "__parseRecord__"
     ) = method(origin, "__parseRecord__")(rec, *args)
     case(origin, _, rec if origin is T.Any or origin is object) = Right(list(rec))
     case(==tuple, (tp, ==...), rec) = _parse_fields([tp] * len(rec), rec) |> fmap$(tuple)
@@ -303,7 +306,8 @@ case def _parse_record:
     case(
         origin,
         args,
-        rec if origin in (list, _abc.Sequence, _abc.Iterable)
+        rec,
+        if origin in (list, _abc.Sequence, _abc.Iterable)
     ) = _parse_fields([_arg(args)] * len(rec), rec)
     case(origin, args, rec if origin `hasattr` "_fields") = (
         _parse_exactly(origin.__name__, _types(origin, args), rec)
@@ -359,7 +363,8 @@ case def _parse_named:
     case(
         origin,
         args,
-        rec if origin `defines` "__parseNamedRecord__"
+        rec,
+        if origin `defines` "__parseNamedRecord__"
     ) = method(origin, "__parseNamedRecord__")(rec, *args)
     case(origin, _, rec if origin is T.Any or origin is object) = Right(dict(rec))
     case(origin, args, rec if origin in (dict, _abc.Mapping)) = (

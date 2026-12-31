@@ -51,11 +51,13 @@ data ReaderOp(func) from Polymorphic:
         type(self, example: T.Any) -> T.Any
         case(
             self,
-            example if example `defines` "__reader__"
+            example,
+            if example `defines` "__reader__"
         ) = method(example, "__reader__")(self.func)
         case(
             self,
-            example if example `defines` "__lift__"
+            example,
+            if example `defines` "__lift__"
         ) = method(example, "__lift__")(self)
         case(self, example `_is_function`) = self.func
         case(_, example):

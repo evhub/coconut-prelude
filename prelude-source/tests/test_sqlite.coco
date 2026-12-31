@@ -435,12 +435,16 @@ def test_statements() -> None:
         and named == Just(5)
     )
     unbound = raised(
-        () => with_db(conn => withStatement(conn, "SELECT ?", s => nextRow(int, s)))
+        () => with_db(
+            conn => withStatement(conn, "SELECT ?", s => nextRow(int, s))
+        )
     )
     assert unbound `isinstance` FormatError
     assert (
         raised(
-            () => with_db(conn => withStatement(conn, "SELECT 1", s => columnName(s, 1)))
+            () => with_db(
+                conn => withStatement(conn, "SELECT 1", s => columnName(s, 1))
+            )
         )
         `isinstance` IndexError
     )

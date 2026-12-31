@@ -219,7 +219,8 @@ case def unfirst:
         dimap(_swap, _swap, p), "__unsecond__"
     )()
     case(
-        p if p `defines` "__loop__" or not p `defines` "__dimap__" and callable(p)
+        p,
+        if p `defines` "__loop__" or not p `defines` "__dimap__" and callable(p)
     ) = loop(p)
     case(p):
         raise TypeError(f"unfirst: {type(p).__name__} is not Costrong")
@@ -390,7 +391,9 @@ data Costar(runCostar: T.Any -> T.Any) from Wrapper, Monadic[T.Any]:
 
     def __unfirst__(self) -> Costar =
         Costar(
-            xs => loop(def ((ys, rec)) => self.runCostar(fmap(y => (y, rec), ys)))(xs)
+            xs => loop(
+                def ((ys, rec)) => self.runCostar(fmap(y => (y, rec), ys))
+            )(xs)
         )
 
     def __unleft__(self) -> Costar = Costar(

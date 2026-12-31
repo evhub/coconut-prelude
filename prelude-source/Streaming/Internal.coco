@@ -241,7 +241,11 @@ def repeatsM(m: T.Any) -> _Any =
     repeatsM :: (Monad m, Functor f) => m (f ()) -> Stream f m r
     -- the steps that an action results in, running it again and again
     """
-    Delay(() => Effect(\fmap(layer => Step(\fmap(_ => repeatsM(m), layer)), m)))
+    Delay(
+        () => Effect(
+            \fmap(layer => Step(\fmap(_ => repeatsM(m), layer)), m)
+        )
+    )
 
 
 def replicates(n: int, layer: T.Any) -> _Any =
@@ -579,7 +583,8 @@ case def _of_side:
     type(side: type, stream: _Any) -> _Any
     case(
         side,
-        Step(layer) if layer `isinstance` side
+        Step(layer),
+        if layer `isinstance` side
     ) = Step(\fmap(_only$(side), layer.x))
     case(side, Effect(m)) = Effect(\fmap(_only$(side), m))
     case(_, rest) = Return(rest)

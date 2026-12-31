@@ -288,7 +288,11 @@ def intercalateT(sep: T.Any, m: T.Any) -> T.Any =
     -- runs m's instructions as actions, with sep between every two
     """
     _over(
-        runFreeT(m), pure, fx => fx `bind` iterTM$(rest => sep `bind` (_ => join(rest)))
+        runFreeT(m),
+        pure,
+        fx => fx `bind` iterTM$(
+            rest => sep `bind` (_ => join(rest))
+        ),
     )
 
 

@@ -343,7 +343,8 @@ case def planeBounds:
         ]
         return planeBounds(ends + [_at(curve, t) for t in extremes])
     case(
-        x if x `hasattr` "__toPrimitives__" and not x `isinstance` Primitive
+        x,
+        if x `hasattr` "__toPrimitives__" and not x `isinstance` Primitive
     ) = planeBounds(x.__toPrimitives__())
     case(xs) = reduce(
         (one, other) => one.__mappend__(other),

@@ -65,7 +65,9 @@ def _execute(conn: SqlBackend, sql: str, values: PersistValue[]) -> IO[int] =
 
 def _rows(conn: SqlBackend, sql: str, values: PersistValue[]) -> IO[T.List[Row]] =
     _logged(conn, sql, values).__bind__(
-        _ => with_(conn.connQuery(sql, values), rows => IO(() => list(rows)))
+        _ => with_(
+            conn.connQuery(sql, values), rows => IO(() => list(rows))
+        )
     )
 
 
@@ -216,7 +218,7 @@ case def _row_type:
     case(
         origin,
         (inner,),
-        _
+        _,
         if (origin is Maybe or origin is Just) and type_parts(inner)[0] in (Entity, Key)
     ) =
         found = rowType(inner)
@@ -228,7 +230,8 @@ case def _row_type:
     case(
         origin,
         args,
-        _ if origin is tuple and args and Ellipsis not in args
+        _,
+        if origin is tuple and args and Ellipsis not in args
     ) = _tuple_type(list(map(rowType, args)))
     case(_, _, tp) =
         parser = persistParser(tp)

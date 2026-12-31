@@ -103,7 +103,8 @@ case def _throw_at:
     type(exc: BaseException, example: T.Any) -> T.Any
     case(
         exc,
-        example if example `defines` "__throwM__"
+        example,
+        if example `defines` "__throwM__"
     ) = method(example, "__throwM__")(exc)
     case(exc, _ `isinstance` IO) = _E.throwIO(exc)
     case(exc, _ `isinstance` STM) = throwSTM(exc)
@@ -112,11 +113,13 @@ case def _throw_at:
     case(exc, example `is_expected`) = type(example)(error=exc)
     case(
         exc,
-        example if example `defines` "__lift__"
+        example,
+        if example `defines` "__lift__"
     ) = method(example, "__lift__")(throwM(exc))
     case(
         _,
-        example if example `isinstance` list or _is_plain_tuple(example)
+        example,
+        if example `isinstance` list or _is_plain_tuple(example)
     ) = type(example)()
     case(_, example) = noInstance("MonadThrow", example)
 
@@ -161,7 +164,8 @@ case def _catch_all:
     ) = handler(exc) `asTypeOf` Left(exc)
     case(
         m,
-        handler if m `defines` "__controlT__"
+        handler,
+        if m `defines` "__controlT__"
     ) = _lift_catch(m, _catch_all, m, handler)
     case(m `isinstance` Generalizable, handler) = _catch_all(m.generalize(), handler)
     case(m, _) = noInstance("MonadCatch", m)
@@ -299,7 +303,8 @@ case def _mask_at:
     case(
         name,
         body,
-        example if example `defines` f"__{name}__"
+        example,
+        if example `defines` f"__{name}__"
     ) = method(example, f"__{name}__")(body)
     case(name, body, _ `isinstance` IO) = getattr(_E, name)(
         restore => asIO(body(asIO ..> restore))
@@ -379,7 +384,7 @@ case def generalBracket:
     case(
         acquire,
         release,
-        use
+        use,
         if acquire `isinstance` (IO, STM, Left, Right) or acquire `defines` "__catch__"
     ) =
         mask(restore => acquire `bind` (x =>

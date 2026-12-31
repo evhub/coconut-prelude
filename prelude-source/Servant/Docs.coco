@@ -321,7 +321,8 @@ case def _samples_of:
         origin,
         args,
         _,
-        _ if origin `defines` "__toSamples__"
+        _,
+        if origin `defines` "__toSamples__"
     ) = method(origin, "__toSamples__")(*args)
     case(None, _, _, _) = singleSample(None)
     case(==type(None), _, _, _) = singleSample(None)
@@ -335,7 +336,8 @@ case def _samples_of:
         origin,
         (tp,),
         _,
-        inside if origin in (list, _abc.Sequence, _abc.Iterable)
+        inside,
+        if origin in (list, _abc.Sequence, _abc.Iterable)
     ) = _all_of(list, inside(tp))
     case(origin, args, _, inside if constructors_of(origin)) = _sums([
         _products(
@@ -566,7 +568,8 @@ case def _after_part:
         part,
         endpoint,
         action,
-        options if part `defines` "__docsFor__"
+        options,
+        if part `defines` "__docsFor__"
     ) = method(part, "__docsFor__")(
         endpoint, action, options
     )

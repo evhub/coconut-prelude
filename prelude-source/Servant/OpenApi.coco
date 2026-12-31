@@ -207,7 +207,8 @@ case def _under:
     case(name `isinstance` str, document) = prependPath(name, document)
     case(
         part,
-        document if part `defines` "__openApiFor__"
+        document,
+        if part `defines` "__openApiFor__"
     ) = method(part, "__openApiFor__")(document)
     case(part `isinstance` (_A.CaptureOf, _A.CaptureAll), document) =
         document |> addParam$(Param(

@@ -140,7 +140,8 @@ case def show_item:
     case(screen, "\x1b[?5" + _) = screen
     case(
         screen,
-        c if screen.column == screen.width
+        c,
+        if screen.column == screen.width
     ) = put(down(screen)._replace(column=0), c)
     case(screen, c) = put(screen, c)
 

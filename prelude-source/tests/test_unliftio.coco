@@ -312,7 +312,9 @@ def test_bracket_with_error():
 
 
 def test_unlift():
-    in_env = n => ask `bind` (env => liftIO(IO(() => env * n)))
+    in_env = n => ask `bind` (
+        env => liftIO(IO(() => env * n))
+    )
     assert run_reader(withRunInIO(run => run(in_env(3)) |> fmap$((.+1)))) == 31
     assert unIO(withRunInIO(run => run(IO(() => 3)))) == 3
     assert run_reader(toIO(in_env(2)) `bind` liftIO) == 20

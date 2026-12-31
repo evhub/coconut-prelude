@@ -820,7 +820,8 @@ case def _config_in:
         example, "__getHttpConfig__"
     )()
     case(
-        example if example `defines` "__handleHttpException__"
+        example,
+        if example `defines` "__handleHttpException__"
     ) = pure(defaultHttpConfig)
     case(example `isinstance` IO) = IO.__pure__(defaultHttpConfig)
     case(example if example `defines` "__lift__") = method(example, "__lift__")(

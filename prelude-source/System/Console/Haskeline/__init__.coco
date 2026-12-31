@@ -270,7 +270,9 @@ def _editing(
         )
 
     started = readIORef(env.history).__bind__(
-        lines => readIORef(env.killRing).__bind__(ring => _IO(() => start(lines, ring)))
+        lines => readIORef(env.killRing).__bind__(
+            ring => _IO(() => start(lines, ring))
+        )
     )
     return bracket(
         liftIO(_IO(() => terminal.enter(env.prefs))),
@@ -302,7 +304,9 @@ def _edited_line(
 
 def _line(prompt: str, initial: InsertMode) -> InputT[T.Any, Maybe[str]] =
     _prompted(_edited_line$(initial), _file_line, prompt).__bind__(
-        line => inputT(env => liftIO(_add_line(env, line)) `bind` (_ => pure(line)))
+        line => inputT(
+            env => liftIO(_add_line(env, line)) `bind` (_ => pure(line))
+        )
     )
 
 

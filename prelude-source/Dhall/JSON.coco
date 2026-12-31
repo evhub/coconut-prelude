@@ -145,7 +145,8 @@ case def _json:
         CompileError(e, "None needs the type of the value that isn't there")
     )
     case(
-        RecordLit(_) as e if temporalToText(e) is not None
+        RecordLit(_) as e,
+        if temporalToText(e) is not None
     ) = Right(String(T.cast(str, temporalToText(e))))
     case(RecordLit(fields) as e) = (
         _nested(e, fields)
@@ -301,13 +302,13 @@ case def _with_maps:
     case(
         key,
         value,
-        ListLit(App(Builtin("List"), Record(fields)), ())
+        ListLit(App(Builtin("List"), Record(fields)), ()),
         if fields.keys() == {key, value}
     ) = RecordLit({})
     case(
         key,
         value,
-        ListLit(_, items)
+        ListLit(_, items),
         if items and all(_key_value(key, value, x) is not None for x in items)
     ) =
         RecordLit({name: _with_maps(key, value, x) for name, x in map(_key_value$(key, value), items)})  # type: ignore

@@ -192,7 +192,8 @@ case def _metadata_in:
     )
     case(
         tag,
-        value if tag in _KEPT or not tag `isinstance` ExifTag
+        value,
+        if tag in _KEPT or not tag `isinstance` ExifTag
     ) = Metadatas({Exif(tag): value})
     case(_, _) = Metadatas()
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6b72388b
+# __coconut_hash__ = 0x3e8637d
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_earley.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -204,29 +204,26 @@ name = (_coconut_op_U3c_U3f_U3e)(in_space((_coconut_op_U3c_U24_U3e)("".join, som
 
 @nonterminal  #70 (line in Coconut source)
 @_coconut_tco  #71 (line in Coconut source)
+@_coconut_lazy_annotated  #71 (line in Coconut source)
 def factor() -> Prod:  #71 (line in Coconut source)
     return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))((_coconut_op_U3c_U7c_U3e)(number, name), ((_coconut_op_U3c_U2a)((_coconut_op_U2a_U3e)(sign("("), total), sign(")"))))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(factor)  #70 (line in Coconut source)
-
 
 @nonterminal  #74 (line in Coconut source)
 @_coconut_tco  #75 (line in Coconut source)
+@_coconut_lazy_annotated  #75 (line in Coconut source)
 def product_() -> Prod:  #75 (line in Coconut source)
     return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, Mul), product_), sign("*")), factor), factor)  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(product_)  #74 (line in Coconut source)
-
 
 @nonterminal  #78 (line in Coconut source)
 @_coconut_tco  #79 (line in Coconut source)
+@_coconut_lazy_annotated  #79 (line in Coconut source)
 def total() -> Prod:  #79 (line in Coconut source)
     return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3e))((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U2a)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, Add), total), sign("+")), product_), product_)  #79 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(total)  #78 (line in Coconut source)
 
 
 def test_expressions():  #82 (line in Coconut source)
@@ -252,8 +249,8 @@ def test_all_ways():  #98 (line in Coconut source)
 
 
     found, ending = fullParses(parser(expr), "x+x+x")  #103 (line in Coconut source)
-    assert sorted(map(str, found)) == sorted(  #104 (line in Coconut source)
-        map(str, [Add("x", Add("x", "x")), Add(Add("x", "x"), "x")]))  #105 (line in Coconut source)
+    assert sorted(_coconut.map(str, found)) == sorted(  #104 (line in Coconut source)
+        _coconut.map(str, [Add("x", Add("x", "x")), Add(Add("x", "x"), "x")]))  #105 (line in Coconut source)
     assert ending == Report(5, ["+",], "")  #107 (line in Coconut source)
     # Catalan's numbers
     counts = [len(fullParses(parser(expr), "+".join("x" * n))[0]) for n in range(1, 8)]  #109 (line in Coconut source)
@@ -263,6 +260,7 @@ def test_all_ways():  #98 (line in Coconut source)
 
 @nonterminal  #113 (line in Coconut source)
 @_coconut_tco  #114 (line in Coconut source)
+@_coconut_lazy_annotated  #114 (line in Coconut source)
 def very_ambiguous() -> Prod:  #114 (line in Coconut source)
     return _coconut_tail_call_of((_coconut_op_U3c_U3f_U3e))(((_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U7c_U3e)(((_coconut_op_U3c_U24)(None,  #115 (line in Coconut source)
         token("b"))), ((_coconut_op_U3c_U2a)((_coconut_op_U3c_U24)(None,  #116 (line in Coconut source)
@@ -270,8 +268,6 @@ def very_ambiguous() -> Prod:  #114 (line in Coconut source)
         very_ambiguous), very_ambiguous), very_ambiguous)))),  #118 (line in Coconut source)
         "s")  #119 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(very_ambiguous)  #113 (line in Coconut source)
 
 
 def test_very_ambiguous():  #122 (line in Coconut source)
@@ -391,14 +387,12 @@ def test_steps():  #206 (line in Coconut source)
 
 def test_grammar():  #217 (line in Coconut source)
     @do  #218 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Grammar": lambda: not TYPE_CHECKING and Grammar, "Prod": lambda: not TYPE_CHECKING and Prod, "T": lambda: not TYPE_CHECKING and T, "str": lambda: not TYPE_CHECKING and str})  #219 (line in Coconut source)
     async def lists() -> Grammar[Prod[T.List[str]]]:  #219 (line in Coconut source)
         item = await rule((_coconut_op_U3c_U7c_U3e)(namedToken("a"), namedToken("b")))  #220 (line in Coconut source)
         items = await mfix(  #221 (line in Coconut source)
             lambda xs: rule(lambda: (_coconut_op_U3c_U7c_U3e)((_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(_coconut_partial(_coconut_partial, (lambda x, rest: [x, *rest])), item), xs()), pure([]))))  #222 (line in Coconut source)
         return pure(named(items, "items"))  #224 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lists, None, lambda: {"Grammar": lambda: Grammar, "Prod": lambda: Prod, "T": lambda: T, "str": lambda: str})  #218 (line in Coconut source)
 
 
     text = "ababbbaaabaa"  #226 (line in Coconut source)

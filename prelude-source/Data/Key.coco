@@ -78,7 +78,8 @@ case def \zipWith:
     case(
         func,
         xs,
-        ys if xs `defines` "__zipWith__"
+        ys,
+        if xs `defines` "__zipWith__"
     ) = method(xs, "__zipWith__")(func, ys)
     case(func, xs `isinstance` _Mapping, ys) = rebuild(
         xs, ((k, func(x, ys[k])) for k, x in xs.items() if k in ys)

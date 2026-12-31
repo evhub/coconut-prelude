@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3fa9d164
+# __coconut_hash__ = 0xace77531
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_rio.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -306,14 +306,12 @@ def test_logging():  #168 (line in Coconut source)
 
 def test_sticky():  #200 (line in Coconut source)
     @do  #201 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"RIO": lambda: not TYPE_CHECKING and RIO, "LogFunc": lambda: not TYPE_CHECKING and LogFunc, "Unit": lambda: not TYPE_CHECKING and Unit})  #202 (line in Coconut source)
     async def messages() -> RIO[LogFunc, Unit]:  #202 (line in Coconut source)
         await logSticky("ABC")  #203 (line in Coconut source)
         await logDebug("should not appear")  #204 (line in Coconut source)
         await logInfo("should appear")  #205 (line in Coconut source)
         return logStickyDone("XYZ")  #206 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(messages, None, lambda: {"RIO": lambda: RIO, "LogFunc": lambda: LogFunc, "Unit": lambda: Unit})  #201 (line in Coconut source)
 
 
     erased = "\b\b\b   \b\b\b"  #208 (line in Coconut source)
@@ -331,6 +329,7 @@ def test_sticky():  #200 (line in Coconut source)
 
 def test_options_that_change():  #221 (line in Coconut source)
     @do  #222 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "str": lambda: not TYPE_CHECKING and str})  #223 (line in Coconut source)
     async def levels() -> IO[str]:  #223 (line in Coconut source)
         ref, options = await logOptionsMemory  #224 (line in Coconut source)
         level = await newIORef(LevelDebug())  #225 (line in Coconut source)
@@ -344,9 +343,6 @@ def test_options_that_change():  #221 (line in Coconut source)
             logDebug("yes"), writeIORef(level, LevelInfo())), logDebug("no")),  #231 (line in Coconut source)
                 writeIORef(verbose, False)), logInfo("yes"))))  #232 (line in Coconut source)
         return readIORef(ref)  #234 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(levels, None, lambda: {"IO": lambda: IO, "str": lambda: str})  #222 (line in Coconut source)
 
 
     assert unIO(levels()) == "[debug] yes\nyes\n"  #236 (line in Coconut source)
@@ -383,15 +379,13 @@ def test_colors_times_and_places():  #239 (line in Coconut source)
         "<warn>[warn] \x1b[0mcareful\x1b[0m\n<other>[info] \x1b[0mx\x1b[0m\n")  #265 (line in Coconut source)
 
     @do  #268 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"RIO": lambda: not TYPE_CHECKING and RIO, "LogFunc": lambda: not TYPE_CHECKING and LogFunc, "Unit": lambda: not TYPE_CHECKING and Unit})  #269 (line in Coconut source)
     async def colors() -> RIO[LogFunc, Unit]:  #269 (line in Coconut source)
         use = await view(logFuncUseColorL)  #270 (line in Coconut source)
         level = await view(logFuncLogLevelColorsL)  #271 (line in Coconut source)
         second = await view(logFuncSecondaryColorL)  #272 (line in Coconut source)
         accents = await view(logFuncAccentColorsL)  #273 (line in Coconut source)
         return logInfo(f"{use} {level(LevelInfo())} {second} {accents(3)}")  #274 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(colors, None, lambda: {"RIO": lambda: RIO, "LogFunc": lambda: LogFunc, "Unit": lambda: Unit})  #268 (line in Coconut source)
 
 
     assert "True <other> <second> <3>" in logged(changed, colors())  #276 (line in Coconut source)
@@ -407,13 +401,11 @@ def test_handles():  #284 (line in Coconut source)
     out = NotATerminal(io.BytesIO(), encoding="ascii")  #285 (line in Coconut source)
 
     @do  #287 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #288 (line in Coconut source)
     async def main() -> IO[Unit]:  #288 (line in Coconut source)
         options = await logOptionsHandle(out, False)  #289 (line in Coconut source)
         return withLogFunc(  #290 (line in Coconut source)
             options, lambda log: runRIO(log, (seqM)(logInfo("‘quoted’"), logSticky("x"))))  #291 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(main, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #287 (line in Coconut source)
 
 
     unIO(main())  #294 (line in Coconut source)
@@ -795,6 +787,7 @@ def test_rio():  #406 (line in Coconut source)
     app = App(LogFunc.__mempty__(), Config("x", 1))  #407 (line in Coconut source)
 
     @do  #409 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"int": lambda: not TYPE_CHECKING and int, "RIO": lambda: not TYPE_CHECKING and RIO, "App": lambda: not TYPE_CHECKING and App, "str": lambda: not TYPE_CHECKING and str})  #410 (line in Coconut source)
     async def work(n: int) -> RIO[App, str]:  #410 (line in Coconut source)
         name = await asks(((lambda _coconut_obj: _coconut_obj.config.name) if TYPE_CHECKING else _coconut.operator.attrgetter("config.name")))  #411 (line in Coconut source)
         depth = await mapRIO(config_of, asks(((lambda _coconut_obj: _coconut_obj.depth) if TYPE_CHECKING else _coconut.operator.attrgetter("depth"))))  #412 (line in Coconut source)
@@ -803,13 +796,11 @@ def test_rio():  #406 (line in Coconut source)
         return pure(f"{name}{depth + n}{deeper.name}")  #415 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(work, None, lambda: {"int": lambda: int, "RIO": lambda: RIO, "App": lambda: App, "str": lambda: str})  #409 (line in Coconut source)
-
-
     assert unIO(runRIO(app, work(3))) == "x4y"  #417 (line in Coconut source)
     assert unIO(runRIO(app, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(work(3), work(4)), mempty))) == "x4yx5y"  #418 (line in Coconut source)
 
     @do  #420 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"StateT": lambda: not TYPE_CHECKING and StateT, "int": lambda: not TYPE_CHECKING and int, "RIO": lambda: not TYPE_CHECKING and RIO, "str": lambda: not TYPE_CHECKING and str})  #421 (line in Coconut source)
     async def in_state() -> StateT[int, RIO, str]:  #421 (line in Coconut source)
         await modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #422 (line in Coconut source)
         s = await get  #423 (line in Coconut source)
@@ -817,12 +808,10 @@ def test_rio():  #406 (line in Coconut source)
         return pure(result)  #425 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(in_state, None, lambda: {"StateT": lambda: StateT, "int": lambda: int, "RIO": lambda: RIO, "str": lambda: str})  #420 (line in Coconut source)
-
-
     assert unIO(runRIO(app, runStateT(in_state(), 5))) == ("x7y", 6)  #427 (line in Coconut source)
 
     @do  #429 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"RIO": lambda: not TYPE_CHECKING and RIO, "App": lambda: not TYPE_CHECKING and App, "_coconut": lambda: not TYPE_CHECKING and _coconut, "str": lambda: not TYPE_CHECKING and str})  #430 (line in Coconut source)
     async def unlifted() -> RIO[App, (_coconut.typing.Tuple[str, str])]:  #430 (line in Coconut source)
         var = await newEmptyMVar  #431 (line in Coconut source)
         await forkIO(work(1).__bind__(_coconut_partial(putMVar, var)))  #432 (line in Coconut source)
@@ -832,19 +821,14 @@ def test_rio():  #406 (line in Coconut source)
         return pure((from_thread, caught))  #437 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlifted, None, lambda: {"RIO": lambda: RIO, "App": lambda: App, "_coconut": lambda: _coconut, "str": lambda: str})  #429 (line in Coconut source)
-
-
     assert unIO(runRIO(app, unlifted())) == ("x2y", "x3y")  #439 (line in Coconut source)
 
     # long loops don't overflow the stack
     @do  #442 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"int": lambda: not TYPE_CHECKING and int, "RIO": lambda: not TYPE_CHECKING and RIO, "App": lambda: not TYPE_CHECKING and App, "Unit": lambda: not TYPE_CHECKING and Unit})  #443 (line in Coconut source)
     async def counting(ref, n: int) -> RIO[App, Unit]:  #443 (line in Coconut source)
         await modifySomeRef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #444 (line in Coconut source)
         return when(n > 1, counting(ref, n - 1))  #445 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counting, None, lambda: {"int": lambda: int, "RIO": lambda: RIO, "App": lambda: App, "Unit": lambda: Unit})  #442 (line in Coconut source)
 
 
     counter = run(newSomeRef(0))  #447 (line in Coconut source)
@@ -866,12 +850,10 @@ def test_writer():  #452 (line in Coconut source)
     ref3 = run(newSomeRef(""))  #463 (line in Coconut source)
 
     @do  #465 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"RIO": lambda: not TYPE_CHECKING and RIO, "SomeRef": lambda: not TYPE_CHECKING and SomeRef, "str": lambda: not TYPE_CHECKING and str, "_coconut": lambda: not TYPE_CHECKING and _coconut, "int": lambda: not TYPE_CHECKING and int})  #466 (line in Coconut source)
     async def shouted() -> RIO[SomeRef[str], (_coconut.typing.Tuple[int, _coconut.typing.Callable[[str], str]])]:  #466 (line in Coconut source)
         await tell("hello\n")  #467 (line in Coconut source)
         return pure((3, (_coconut_complex_partial(_coconut.operator.add, {1: "!"}, 2, ()))))  #468 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouted, None, lambda: {"RIO": lambda: RIO, "SomeRef": lambda: SomeRef, "str": lambda: str, "_coconut": lambda: _coconut, "int": lambda: int})  #465 (line in Coconut source)
 
 
     assert unIO(runRIO(ref3, pass_(shouted()))) == 3  #470 (line in Coconut source)
@@ -926,15 +908,13 @@ def test_state():  #482 (line in Coconut source)
     assert run(readSomeRef(ref)) == "x"  #488 (line in Coconut source)
 
     @do  #490 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"RIO": lambda: not TYPE_CHECKING and RIO, "StateAndOutput": lambda: not TYPE_CHECKING and StateAndOutput, "int": lambda: not TYPE_CHECKING and int})  #491 (line in Coconut source)
     async def both() -> RIO[StateAndOutput, int]:  #491 (line in Coconut source)
         n = await get  #492 (line in Coconut source)
         await tell([n,])  #493 (line in Coconut source)
         await put(n * 2)  #494 (line in Coconut source)
         after = await get  #495 (line in Coconut source)
         return pure(after)  #496 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"RIO": lambda: RIO, "StateAndOutput": lambda: StateAndOutput, "int": lambda: int})  #490 (line in Coconut source)
 
 
     env = StateAndOutput(run(newSomeRef(3)), run(newSomeRef([1,])))  #498 (line in Coconut source)
@@ -988,6 +968,7 @@ def test_trace(capsys):  #533 (line in Coconut source)
 
 def test_deque():  #546 (line in Coconut source)
     @do  #547 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "list": lambda: not TYPE_CHECKING and list})  #548 (line in Coconut source)
     async def main() -> IO[list]:  #548 (line in Coconut source)
         dq = await newDeque  #549 (line in Coconut source)
         empty_ = await popFrontDeque(dq)  #550 (line in Coconut source)
@@ -1008,9 +989,6 @@ def test_deque():  #546 (line in Coconut source)
                 n,  #566 (line in Coconut source)
                 left == right == items == list(frozen) == list(vector),  #567 (line in Coconut source)
                 items])  #568 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(main, None, lambda: {"IO": lambda: IO, "list": lambda: list})  #547 (line in Coconut source)
 
 
     expected = [*range(98, 49, -1), *range(49)]  #572 (line in Coconut source)

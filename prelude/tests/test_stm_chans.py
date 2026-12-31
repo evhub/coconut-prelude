@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa14911a1
+# __coconut_hash__ = 0x32aadb05
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_stm_chans.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, fmap, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -154,6 +154,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(new)  #31 (line in Coconut sour
 
 
 @pytest.mark.parametrize("module", CLOSABLE)  #38 (line in Coconut source)
+@_coconut_lazy_annotated  #39 (line in Coconut source)
 def test_closing(module: T.Any) -> None:  #39 (line in Coconut source)
     q = new(module)  #40 (line in Coconut source)
     assert (  #41 (line in Coconut source)
@@ -175,21 +176,19 @@ def test_closing(module: T.Any) -> None:  #39 (line in Coconut source)
     assert run(of(module, "isEmpty_")(q)) is True  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_closing)  #38 (line in Coconut source)
-
 
 @pytest.mark.parametrize("module", CLOSABLE)  #61 (line in Coconut source)
+@_coconut_lazy_annotated  #62 (line in Coconut source)
 def test_consumers_stop_when_it_closes(module: T.Any) -> None:  #62 (line in Coconut source)
     @do  #63 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "int": lambda: not TYPE_CHECKING and int})  #64 (line in Coconut source)
     async def drained(q, total) -> IO[int]:  #64 (line in Coconut source)
         item: T.Any = await atomically(of(module, "read_")(q))  #65 (line in Coconut source)
         return maybe(pure(total), lambda x: drained(q, total + x), item)  #66 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(drained, None, lambda: {"IO": lambda: IO, "int": lambda: int})  #63 (line in Coconut source)
-
-
     @do  #68 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "int": lambda: not TYPE_CHECKING and int})  #69 (line in Coconut source)
     async def go() -> IO[int]:  #69 (line in Coconut source)
         q = await IO(lambda: new(module, 2))  #70 (line in Coconut source)
         await forkIO(  #71 (line in Coconut source)
@@ -198,48 +197,43 @@ def test_consumers_stop_when_it_closes(module: T.Any) -> None:  #62 (line in Coc
             atomically(of(module, "close_")(q))))  #73 (line in Coconut source)
         totals = await withAsync(  #75 (line in Coconut source)
             drained(q, 0),  #76 (line in Coconut source)
-            lambda a: (bind)(drained(q, 0), (lambda n: (bind)(wait(a), (lambda m: pure(n + m))))))  #77 (line in Coconut source)
-        return pure(totals)  #79 (line in Coconut source)
+            lambda a: (bind)(drained(q, 0),  #77 (line in Coconut source)
+                (lambda n: (bind)(wait(a), (lambda m: pure(n + m))))))  #78 (line in Coconut source)
+        return pure(totals)  #81 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "int": lambda: int})  #68 (line in Coconut source)
+    assert unIO(go()) == sum(range(100))  #83 (line in Coconut source)
 
 
-    assert unIO(go()) == sum(range(100))  #81 (line in Coconut source)
+
+@pytest.mark.parametrize("module", BOUNDED)  #86 (line in Coconut source)
+@_coconut_lazy_annotated  #87 (line in Coconut source)
+def test_bounds(module: T.Any) -> None:  #87 (line in Coconut source)
+    just = Just if module in CLOSABLE else ident  #88 (line in Coconut source)
+    q = new(module, 2)  #89 (line in Coconut source)
+    try_write = of(module, "tryWrite_")  #90 (line in Coconut source)
+    free = of(module, "freeSlots_")  #91 (line in Coconut source)
+    assert [run(try_write(q, x)) for x in "abc"] == [just(True), just(True), just(False)]  #92 (line in Coconut source)
+    assert run(of(module, "isFull_")(q)) is True and run(free(q)) == 0  #93 (line in Coconut source)
+    assert run(of(module, "read_")(q)) == just("a")  #94 (line in Coconut source)
+    assert run(free(q)) == 1  #95 (line in Coconut source)
+    run((seqM)(of(module, "unGet_")(q, "z"), of(module, "unGet_")(q, "y")))  #96 (line in Coconut source)
+    assert run(free(q)) == -1 and run(of(module, "isFull_")(q)) is True  #97 (line in Coconut source)
+    assert unIO(atomically(replicateM(3, of(module, "read_")(q)))) == [  #98 (line in Coconut source)
+        just("y"), just("z"), just("b")]  #99 (line in Coconut source)
+    assert run(free(q)) == 2 == run(of(module, "estimateFreeSlots_")(q))  #101 (line in Coconut source)
+    if module in CLOSABLE:  #102 (line in Coconut source)
+        run(of(module, "close_")(q))  #103 (line in Coconut source)
+        assert run(try_write(q, "x")) == nothing  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_consumers_stop_when_it_closes)  #61 (line in Coconut source)
 
+def test_broadcasts() -> None:  #107 (line in Coconut source)
+    q = unIO(TMChan.newBroadcastTMChanIO)  #108 (line in Coconut source)
+    readers = [run(TMChan.dupTMChan(q)) for _ in range(2)]  #109 (line in Coconut source)
+    run((seqM)(TMChan.writeTMChan(q, 1), TMChan.closeTMChan(q)))  #110 (line in Coconut source)
+    assert [run(TMChan.readTMChan(r)) for r in readers] == [Just(1),] * 2  #111 (line in Coconut source)
+    assert [run(TMChan.readTMChan(r)) for r in readers] == [nothing,] * 2  #112 (line in Coconut source)
+    assert unIO(TMChan.isClosedTMChanIO(readers[0])) is True  #113 (line in Coconut source)
 
-@pytest.mark.parametrize("module", BOUNDED)  #84 (line in Coconut source)
-def test_bounds(module: T.Any) -> None:  #85 (line in Coconut source)
-    just = Just if module in CLOSABLE else ident  #86 (line in Coconut source)
-    q = new(module, 2)  #87 (line in Coconut source)
-    try_write = of(module, "tryWrite_")  #88 (line in Coconut source)
-    free = of(module, "freeSlots_")  #89 (line in Coconut source)
-    assert [run(try_write(q, x)) for x in "abc"] == [just(True), just(True), just(False)]  #90 (line in Coconut source)
-    assert run(of(module, "isFull_")(q)) is True and run(free(q)) == 0  #91 (line in Coconut source)
-    assert run(of(module, "read_")(q)) == just("a")  #92 (line in Coconut source)
-    assert run(free(q)) == 1  #93 (line in Coconut source)
-    run((seqM)(of(module, "unGet_")(q, "z"), of(module, "unGet_")(q, "y")))  #94 (line in Coconut source)
-    assert run(free(q)) == -1 and run(of(module, "isFull_")(q)) is True  #95 (line in Coconut source)
-    assert unIO(atomically(replicateM(3, of(module, "read_")(q)))) == [  #96 (line in Coconut source)
-        just("y"), just("z"), just("b")]  #97 (line in Coconut source)
-    assert run(free(q)) == 2 == run(of(module, "estimateFreeSlots_")(q))  #99 (line in Coconut source)
-    if module in CLOSABLE:  #100 (line in Coconut source)
-        run(of(module, "close_")(q))  #101 (line in Coconut source)
-        assert run(try_write(q, "x")) == nothing  #102 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bounds)  #84 (line in Coconut source)
-
-
-def test_broadcasts() -> None:  #105 (line in Coconut source)
-    q = unIO(TMChan.newBroadcastTMChanIO)  #106 (line in Coconut source)
-    readers = [run(TMChan.dupTMChan(q)) for _ in range(2)]  #107 (line in Coconut source)
-    run((seqM)(TMChan.writeTMChan(q, 1), TMChan.closeTMChan(q)))  #108 (line in Coconut source)
-    assert [run(TMChan.readTMChan(r)) for r in readers] == [Just(1),] * 2  #109 (line in Coconut source)
-    assert [run(TMChan.readTMChan(r)) for r in readers] == [nothing,] * 2  #110 (line in Coconut source)
-    assert unIO(TMChan.isClosedTMChanIO(readers[0])) is True  #111 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_broadcasts)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_broadcasts)  #107 (line in Coconut source)

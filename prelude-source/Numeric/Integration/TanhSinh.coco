@@ -67,7 +67,8 @@ case def _error:
     case(
         before,
         change,
-        _ if before < 1 and 1.99 < _math.log(change, before) < 2.01
+        _,
+        if before < 1 and 1.99 < _math.log(change, before) < 2.01
     ) = change**2
     case(_, change, _) = change
 

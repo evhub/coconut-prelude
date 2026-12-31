@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbd762625
+# __coconut_hash__ = 0xa128c713
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_quickcheck_classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -184,6 +184,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failing)  #70 (line in Coconut
 
 @pytest.mark.parametrize("tp", [Maybe, Tree, NonEmpty, Identity, Either[str, int]])  #78 (line in Coconut source)
 @_coconut_tco  #79 (line in Coconut source)
+@_coconut_lazy_annotated  #79 (line in Coconut source)
 def test_functors(tp: T.Any) -> None:  #79 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(  #80 (line in Coconut source)
         functorLaws(tp),  #81 (line in Coconut source)
@@ -193,11 +194,10 @@ def test_functors(tp: T.Any) -> None:  #79 (line in Coconut source)
         traversableLaws(tp))  #85 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functors)  #78 (line in Coconut source)
-
 
 @pytest.mark.parametrize("tp", [T.List[int], Seq.Seq[int], DList.DList[int], Proxy])  #89 (line in Coconut source)
 @_coconut_tco  #90 (line in Coconut source)
+@_coconut_lazy_annotated  #90 (line in Coconut source)
 def test_alternatives(tp: T.Any) -> None:  #90 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(  #91 (line in Coconut source)
         functorLaws(tp),  #92 (line in Coconut source)
@@ -208,27 +208,23 @@ def test_alternatives(tp: T.Any) -> None:  #90 (line in Coconut source)
         traversableLaws(tp))  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_alternatives)  #89 (line in Coconut source)
-
 
 @pytest.mark.parametrize("tp", [T.Dict[int, int], Const[str, int]])  #101 (line in Coconut source)
 @_coconut_tco  #102 (line in Coconut source)
+@_coconut_lazy_annotated  #102 (line in Coconut source)
 def test_traversables(tp: T.Any) -> None:  #102 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(  #102 (line in Coconut source)
         functorLaws(tp), foldableLaws(tp), traversableLaws(tp))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_traversables)  #101 (line in Coconut source)
-
 
 @pytest.mark.parametrize("tp", [Either, Validation, These])  #107 (line in Coconut source)
 @_coconut_tco  #108 (line in Coconut source)
+@_coconut_lazy_annotated  #108 (line in Coconut source)
 def test_bifunctors(tp: T.Any) -> None:  #108 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(  #108 (line in Coconut source)
         bifunctorLaws(tp), bifoldableLaws(tp), bitraversableLaws(tp))  #109 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bifunctors)  #107 (line in Coconut source)
 
 
 @_coconut_tco  #113 (line in Coconut source)
@@ -268,32 +264,29 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_applicatives)  #128 (line 
 @pytest.mark.parametrize(  #136 (line in Coconut source)
     "tp", [str, T.List[int], Ordering, All, Any, Sum[int], T.Dict[int, str]])  #137 (line in Coconut source)
 @_coconut_tco  #139 (line in Coconut source)
+@_coconut_lazy_annotated  #139 (line in Coconut source)
 def test_monoids(tp: T.Any) -> None:  #139 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(  #139 (line in Coconut source)
         eqLaws(tp), semigroupLaws(tp), monoidLaws(tp))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_monoids)  #136 (line in Coconut source)
-
 
 @pytest.mark.parametrize("tp", [Max[int], Min[int]])  #144 (line in Coconut source)
 @_coconut_tco  #145 (line in Coconut source)
+@_coconut_lazy_annotated  #145 (line in Coconut source)
 def test_semigroups(tp: T.Any) -> None:  #145 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(  #145 (line in Coconut source)
         semigroupLaws(tp), idempotentSemigroupLaws(tp))  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_semigroups)  #144 (line in Coconut source)
-
 
 @pytest.mark.parametrize("tp", [int, Fraction, Word8, Int8])  #150 (line in Coconut source)
 @_coconut_tco  #151 (line in Coconut source)
+@_coconut_lazy_annotated  #151 (line in Coconut source)
 def test_numbers(tp: T.Any) -> None:  #151 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(  #151 (line in Coconut source)
         ordLaws(tp), numLaws(tp), semiringLaws(tp), showReadLaws(tp))  #152 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_numbers)  #150 (line in Coconut source)
 
 
 @_coconut_tco  #156 (line in Coconut source)
@@ -315,21 +308,19 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ordered_containers)  #156 
 
 @pytest.mark.parametrize("tp", [Poly[int], MultiPoly[int], Laurent[int], Poly[Word8]])  #169 (line in Coconut source)
 @_coconut_tco  #170 (line in Coconut source)
+@_coconut_lazy_annotated  #170 (line in Coconut source)
 def test_polynomials(tp: T.Any) -> None:  #170 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(  #170 (line in Coconut source)
         eqLaws(tp), semiringLaws(tp), ringLaws(tp))  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_polynomials)  #169 (line in Coconut source)
-
 
 @pytest.mark.parametrize("tp", [Poly[int], MultiPoly[int], Laurent[int], Poly[Fraction]])  #175 (line in Coconut source)
 @_coconut_tco  #176 (line in Coconut source)
+@_coconut_lazy_annotated  #176 (line in Coconut source)
 def test_dividing_polynomials(tp: T.Any) -> None:  #176 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(gcdDomainLaws(tp))  #176 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dividing_polynomials)  #175 (line in Coconut source)
 
 
 @_coconut_tco  #179 (line in Coconut source)
@@ -342,32 +333,29 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_polynomials_of_a_field)  #
 
 @pytest.mark.parametrize("tp", [int, Word8, Int8])  #182 (line in Coconut source)
 @_coconut_tco  #183 (line in Coconut source)
+@_coconut_lazy_annotated  #183 (line in Coconut source)
 def test_integers(tp: T.Any) -> None:  #183 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(integralLaws(tp), bitsLaws(tp))  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_integers)  #182 (line in Coconut source)
-
 
 @pytest.mark.parametrize("tp", [bool, Ordering, Word8])  #186 (line in Coconut source)
 @_coconut_tco  #187 (line in Coconut source)
+@_coconut_lazy_annotated  #187 (line in Coconut source)
 def test_enums(tp: T.Any) -> None:  #187 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(  #187 (line in Coconut source)
         boundedEnumLaws(tp), showReadLaws(tp), ixLaws(tp))  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_enums)  #186 (line in Coconut source)
-
 
 @pytest.mark.parametrize(  #192 (line in Coconut source)
     "tp", [Seq.Seq[int], DList.DList[int], Heap.Heap[int], T.List[int]])  #193 (line in Coconut source)
 @_coconut_tco  #195 (line in Coconut source)
+@_coconut_lazy_annotated  #195 (line in Coconut source)
 def test_lists(tp: T.Any) -> None:  #195 (line in Coconut source)
     return _coconut_tail_call_of(_holds)(  #195 (line in Coconut source)
         isListLaws(tp), showLaws(tp), showReadLaws(tp), semigroupMonoidLaws(tp))  #196 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lists)  #192 (line in Coconut source)
 
 
 @_coconut_tco  #200 (line in Coconut source)

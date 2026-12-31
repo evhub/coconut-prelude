@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x213a06ca
+# __coconut_hash__ = 0x4be153da
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Database/Persist/Class.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -62,7 +62,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, fmap, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -182,7 +182,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_table)  #89 (line in Coconut s
 
 def _names(conn: SqlBackend, fields: _coconut.typing.Iterable[FieldDef]) -> str:  #94 (line in Coconut source)
     return ",".join(  #94 (line in Coconut source)
-        (conn.connEscape(field.fieldDB) for field in fields))  #95 (line in Coconut source)
+        [conn.connEscape(field.fieldDB) for field in fields])  #95 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_names)  #94 (line in Coconut source)
@@ -190,7 +190,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_names)  #94 (line in Coconut s
 
 def _by_key(conn: SqlBackend, definition: EntityDef) -> str:  #99 (line in Coconut source)
     return " WHERE " + " AND ".join(  #100 (line in Coconut source)
-        (f"{conn.connEscape(field.fieldDB)}=?" for field in getEntityKeyFields(definition)))  #101 (line in Coconut source)
+        [f"{conn.connEscape(field.fieldDB)}=?" for field in getEntityKeyFields(definition)])  #101 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_by_key)  #99 (line in Coconut source)
@@ -204,8 +204,8 @@ def _insert_sql(  #105 (line in Coconut source)
     ) -> str:  #110 (line in Coconut source)
     """INSERT, with a ? for each field of each row."""  #111 (line in Coconut source)
     start = f"INSERT INTO {conn.connEscape(definition.entityDB)}"  #112 (line in Coconut source)
-    marks = ",".join(("?" for _ in fields))  #113 (line in Coconut source)
-    return f"{start}({_names(conn, fields)}) VALUES " + ",".join((f"({marks})" for _ in range(rows))) if fields else (  #114 (line in Coconut source)
+    marks = ",".join(["?" for _ in fields])  #113 (line in Coconut source)
+    return f"{start}({_names(conn, fields)}) VALUES " + ",".join([f"({marks})" for _ in range(rows)]) if fields else (  #114 (line in Coconut source)
         start + " DEFAULT VALUES")  #115 (line in Coconut source)
 
 
@@ -360,7 +360,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(getBy)  #183 (line in Coconut s
 
 def _by_unique(conn: SqlBackend, key: Unique[T.Any]) -> str:  #195 (line in Coconut source)
     return " WHERE " + " AND ".join(  #196 (line in Coconut source)
-        (f"{conn.connEscape(name)}=?" for _, name in persistUniqueToFieldNames(key)))  #197 (line in Coconut source)
+        [f"{conn.connEscape(name)}=?" for _, name in persistUniqueToFieldNames(key)])  #197 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_by_unique)  #195 (line in Coconut source)
@@ -392,6 +392,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(existsBy)  #204 (line in Coconu
 _coconut_typevar_R_7 = _coconut.typing.TypeVar("_coconut_typevar_R_7", infer_variance=True)  #212 (line in Coconut source)
 
 @do  #211 (line in Coconut source)
+@_coconut_lazy_annotated  #212 (line in Coconut source)
 async def _first_match(keys: _coconut.typing.Sequence[Unique[_coconut_typevar_R_7]]) -> SqlPersistT[Maybe[Entity[_coconut_typevar_R_7]]]:  #212 (line in Coconut source)
     """The first row that has any of some unique keys."""  #213 (line in Coconut source)
     if not keys:  #214 (line in Coconut source)
@@ -402,9 +403,6 @@ async def _first_match(keys: _coconut.typing.Sequence[Unique[_coconut_typevar_R_
         if (isinstance)(found, Nothing)  #219 (line in Coconut source)
         else withBackend(lambda _: IO.__pure__(found)))  #220 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_match)  #211 (line in Coconut source)
 
 
 _coconut_typevar_R_8 = _coconut.typing.TypeVar("_coconut_typevar_R_8", infer_variance=True)  #224 (line in Coconut source)
@@ -1098,6 +1096,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertUniqueEntity)  #564 (line
 _coconut_typevar_R_30 = _coconut.typing.TypeVar("_coconut_typevar_R_30", infer_variance=True)  #572 (line in Coconut source)
 
 @do  #571 (line in Coconut source)
+@_coconut_lazy_annotated  #572 (line in Coconut source)
 async def insertBy(record: _coconut_typevar_R_30) -> SqlPersistT[Either[Entity[_coconut_typevar_R_30], Key[_coconut_typevar_R_30]]]:  #572 (line in Coconut source)
     """
     insertBy :: record -> ReaderT backend m (Either (Entity record) (Key record))
@@ -1140,9 +1139,6 @@ async def insertBy(record: _coconut_typevar_R_30) -> SqlPersistT[Either[Entity[_
             else:  #577 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_4)  #577 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_4)  #577 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertBy)  #571 (line in Coconut source)
 
 
 @_coconut_tco  #587 (line in Coconut source)
@@ -1190,7 +1186,7 @@ def _replaced(key: Key[_coconut_typevar_R_32], record: _coconut_typevar_R_32) ->
     fields = definition.entityFields or getEntityKeyFields(definition)  #613 (line in Coconut source)
     return _coconut_tail_call_of(_change_by_key)(lambda conn: (  #614 (line in Coconut source)
         f"UPDATE {_table(conn, key.entity)} SET " + ",".join(  #615 (line in Coconut source)
-            (f"{conn.connEscape(field.fieldDB)}=?" for field in fields)),  #616 (line in Coconut source)
+            [f"{conn.connEscape(field.fieldDB)}=?" for field in fields]),  #616 (line in Coconut source)
         toPersistFields(record) or keyToValues(key))  #618 (line in Coconut source)
         , key)  #619 (line in Coconut source)
 
@@ -1224,6 +1220,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #622 (line in Coconut 
 _coconut_typevar_R_34 = _coconut.typing.TypeVar("_coconut_typevar_R_34", infer_variance=True)  #639 (line in Coconut source)
 
 @do  #638 (line in Coconut source)
+@_coconut_lazy_annotated  #639 (line in Coconut source)
 async def updateGet(key: Key[_coconut_typevar_R_34], updates: _coconut.typing.Sequence[Update[_coconut_typevar_R_34]]) -> SqlPersistT[_coconut_typevar_R_34]:  #639 (line in Coconut source)
     """
     updateGet :: Key record -> [Update record] -> ReaderT backend m record
@@ -1233,9 +1230,6 @@ async def updateGet(key: Key[_coconut_typevar_R_34], updates: _coconut.typing.Se
     found = await get(key)  #645 (line in Coconut source)
     return withBackend(lambda _: maybe(throwIO(KeyNotFound(repr(key))), IO.__pure__, found))  #646 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateGet)  #638 (line in Coconut source)
 
 
 _coconut_typevar_R_35 = _coconut.typing.TypeVar("_coconut_typevar_R_35", infer_variance=True)  #649 (line in Coconut source)
@@ -1360,7 +1354,7 @@ def _replacing(  #725 (line in Coconut source)
     ) -> str:  #729 (line in Coconut source)
     """What makes an INSERT replace the fields of the rows that have the same keys."""  #730 (line in Coconut source)
     _coconut_where_names_0 = [conn.connEscape(field.fieldDB) for field in fields]  #732 (line in Coconut source)
-    changes = ",".join((f"{name}=EXCLUDED.{name}" for name in _coconut_where_names_0))  #731 (line in Coconut source)
+    changes = ",".join([f"{name}=EXCLUDED.{name}" for name in _coconut_where_names_0])  #731 (line in Coconut source)
 
     return f" ON CONFLICT ({_names(conn, keys)}) DO " + (  #733 (line in Coconut source)
         f"UPDATE SET {changes}" if changes else "NOTHING")  #734 (line in Coconut source)
@@ -1455,6 +1449,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_repsert_all)  #757 (line in Co
 
 
 @do  #768 (line in Coconut source)
+@_coconut_lazy_annotated  #769 (line in Coconut source)
 async def _repsert_one(row: Entity[T.Any]) -> SqlPersistT[Unit]:  #769 (line in Coconut source)
     changed = await _replaced(row.entityKey, row.entityVal)  #770 (line in Coconut source)
     return (  #771 (line in Coconut source)
@@ -1462,9 +1457,6 @@ async def _repsert_one(row: Entity[T.Any]) -> SqlPersistT[Unit]:  #769 (line in 
         if changed  #773 (line in Coconut source)
         else insertKey(row.entityKey, row.entityVal))  #774 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_repsert_one)  #768 (line in Coconut source)
 
 
 _coconut_typevar_R_41 = _coconut.typing.TypeVar("_coconut_typevar_R_41", infer_variance=True)  #778 (line in Coconut source)
@@ -1517,11 +1509,11 @@ def _upsert_in_one(  #802 (line in Coconut source)
     @_coconut_tco  #810 (line in Coconut source)
     def run(conn: SqlBackend) -> IO[Entity[_coconut_typevar_R_43]]:  #810 (line in Coconut source)
         keys = ",".join(  #811 (line in Coconut source)
-            (conn.connEscape(name) for _, name in persistUniqueToFieldNames(key)))  #812 (line in Coconut source)
+            [conn.connEscape(_coconut_comp_name) for _, _coconut_comp_name in persistUniqueToFieldNames(key)])  #812 (line in Coconut source)
         _coconut_where_names_1 = [conn.connEscape(field.fieldDB) for field in definition.entityFields]  #818 (line in Coconut source)
         changes, new_values = (  #814 (line in Coconut source)
             updateClause(Just(PrefixTableName()), conn, updates) if updates  #815 (line in Coconut source)
-            else (",".join((f"{name}=EXCLUDED.{name}" for name in _coconut_where_names_1)), []))  #816 (line in Coconut source)
+            else (",".join([f"{_coconut_comp_name}=EXCLUDED.{_coconut_comp_name}" for _coconut_comp_name in _coconut_where_names_1]), []))  #816 (line in Coconut source)
 
         sql = (  #819 (line in Coconut source)
             _insert_sql(conn, definition, definition.entityFields)  #820 (line in Coconut source)
@@ -1542,6 +1534,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_upsert_in_one)  #802 (line in 
 _coconut_typevar_R_44 = _coconut.typing.TypeVar("_coconut_typevar_R_44", infer_variance=True)  #832 (line in Coconut source)
 
 @do  #831 (line in Coconut source)
+@_coconut_lazy_annotated  #832 (line in Coconut source)
 async def _upsert_in_steps(  #832 (line in Coconut source)
     key: Unique[_coconut_typevar_R_44],  #833 (line in Coconut source)
     record: _coconut_typevar_R_44,  #834 (line in Coconut source)
@@ -1584,9 +1577,6 @@ async def _upsert_in_steps(  #832 (line in Coconut source)
             else:  #837 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_5)  #837 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_5)  #837 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_upsert_in_steps)  #831 (line in Coconut source)
 
 
 _coconut_typevar_R_45 = _coconut.typing.TypeVar("_coconut_typevar_R_45", infer_variance=True)  #848 (line in Coconut source)
@@ -1705,6 +1695,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(onlyUnique)  #893 (line in Coco
 _coconut_typevar_R_47 = _coconut.typing.TypeVar("_coconut_typevar_R_47", infer_variance=True)  #904 (line in Coconut source)
 
 @do  #903 (line in Coconut source)
+@_coconut_lazy_annotated  #904 (line in Coconut source)
 async def _first_conflict(  #904 (line in Coconut source)
     own: Maybe[Key[_coconut_typevar_R_47]],  #905 (line in Coconut source)
     keys: _coconut.typing.Sequence[Unique[_coconut_typevar_R_47]]  #906 (line in Coconut source)
@@ -1719,9 +1710,6 @@ async def _first_conflict(  #904 (line in Coconut source)
         if is_other  #915 (line in Coconut source)
         else _first_conflict(own, keys[1:]))  #916 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_conflict)  #903 (line in Coconut source)
 
 
 _coconut_typevar_R_48 = _coconut.typing.TypeVar("_coconut_typevar_R_48", infer_variance=True)  #920 (line in Coconut source)
@@ -1756,6 +1744,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkUniqueUpdateable)  #929 (l
 _coconut_typevar_R_50 = _coconut.typing.TypeVar("_coconut_typevar_R_50", infer_variance=True)  #938 (line in Coconut source)
 
 @do  #937 (line in Coconut source)
+@_coconut_lazy_annotated  #938 (line in Coconut source)
 async def replaceUnique(key: Key[_coconut_typevar_R_50], record: _coconut_typevar_R_50) -> SqlPersistT[Maybe[Unique[_coconut_typevar_R_50]]]:  #938 (line in Coconut source)
     """
     replaceUnique :: Key record -> record -> ReaderT backend m (Maybe (Unique record))
@@ -1767,9 +1756,6 @@ async def replaceUnique(key: Key[_coconut_typevar_R_50], record: _coconut_typeva
         await replace(key, record)  #946 (line in Coconut source)
     return withBackend(lambda _: IO.__pure__(conflict))  #947 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replaceUnique)  #937 (line in Coconut source)
 
 
 @_coconut_tco  #950 (line in Coconut source)

@@ -113,7 +113,13 @@ def forkIOWithUnmask(body: (IO -> IO) -> IO[T.Any]) -> IO[ThreadId] =
     forkIOWithUnmask :: ((forall a . IO a -> IO a) -> IO ()) -> IO ThreadId
     -- forks body, passing it a function that runs an action unmasked
     """
-    forkIO(body(action => IO(() => _with_mask(Unmasked(), () => unIO(action)))))
+    forkIO(
+        body(
+            action => IO(
+                () => _with_mask(Unmasked(), () => unIO(action))
+            )
+        )
+    )
 
 
 def killThread(tid: ThreadId) -> IO[Unit] =

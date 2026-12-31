@@ -151,7 +151,8 @@ case def _field_parser:
     type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> FieldParser[T.Any]
     case(
         origin,
-        args if origin `defines` "__fromField__"
+        args,
+        if origin `defines` "__fromField__"
     ) = f => method(origin, "__fromField__")(f, *args)
     case(origin, _ if origin in (T.Any, object)) = f => Ok(fromSQLData(f.result))
     case(==SQLData, _) = f => Ok(f.result)

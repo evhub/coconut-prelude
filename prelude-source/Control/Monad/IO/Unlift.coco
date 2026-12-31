@@ -43,7 +43,8 @@ case def _with_run_at:
     type(inner: _Inner, example: T.Any) -> T.Any
     case(
         inner,
-        example if example `defines` "__withRunInIO__"
+        example,
+        if example `defines` "__withRunInIO__"
     ) = method(example, "__withRunInIO__")(inner)
     case(inner, _ `isinstance` IO) = asIO(inner(asIO))
     case(inner, example `isinstance` (ReaderT, IdentityT, ResourceT)) =

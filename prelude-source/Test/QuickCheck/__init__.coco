@@ -260,7 +260,9 @@ case def _types_within:
                     field
                     for origin, args in dict(parts).items()
                     # (one that makes its own values has to see to their size too)
-                    if origin in new and origin `isinstance` type and not origin `defines` "__arbitrary__"
+                    if origin in new
+                    and origin `isinstance` type
+                    and not origin `defines` "__arbitrary__"
                     for con in (
                         (origin,)
                         if origin `hasattr` "_fields"
@@ -292,7 +294,8 @@ case def _arbitrary_inside:
     case(
         origin,
         (elem_tp, *_),
-        _ if origin in (list, _abc.Sequence, _abc.Iterable)
+        _,
+        if origin in (list, _abc.Sequence, _abc.Iterable)
     ) = _sharing(elem_tp, list)
     case(origin, args, _ if origin in (dict, _abc.Mapping) and args) = _sharing(tuple[args], dict)  # type: ignore
     case(_, _, tp) = Gen((n, r) => arbitrary(tp).run(n // 2, r))
@@ -345,12 +348,14 @@ case def _arbitrary_as:
     case(
         origin,
         args,
-        _ if origin `defines` "__arbitrary__"
+        _,
+        if origin `defines` "__arbitrary__"
     ) = method(origin, "__arbitrary__")(*args)
     case(
         origin,
         _,
-        _ if origin is T.Any or origin is int
+        _,
+        if origin is T.Any or origin is int
     ) = Gen((n, r) => r.randint(-n, n))
     case(==float, _, _) = Gen(
         (n, r) => r.uniform(-n, n) if r.random() < 0.8 else float(r.randint(-n, n))
@@ -370,7 +375,8 @@ case def _arbitrary_as:
     case(
         origin,
         args,
-        _ if origin in (frozenset, set, _abc.Set)
+        _,
+        if origin in (frozenset, set, _abc.Set)
     ) = listOf(arbitrary(args[0] if args else int)) |> fmap$(
         origin if origin in (frozenset, set) else frozenset
     )
@@ -393,12 +399,14 @@ case def _arbitrary_as:
     case(
         origin,
         args,
-        _ if origin `hasattr` "_fields"
+        _,
+        if origin `hasattr` "_fields"
     ) = _arbitrary_data(origin, args, origin)
     case(
         origin,
         args,
-        _ if origin `isinstance` type and _union_variants(origin)
+        _,
+        if origin `isinstance` type and _union_variants(origin)
     ) = _arbitrary_union(origin, args)
     case(_, _, tp):
         raise TypeError("no Arbitrary instance for " + repr(tp))
@@ -1134,7 +1142,7 @@ case def _test_once:
     case(
         _,
         _,
-        run
+        run,
         if run.discarded >= run.options["maxDiscardRatio"] * run.options["maxSuccess"]
     ) = run.finish(
         GaveUp(

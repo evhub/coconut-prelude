@@ -406,7 +406,8 @@ case def checksOf:
     type(part: T.Any, context: Context) -> T.List[Check]
     case(
         part,
-        context if part `defines` "__checks__"
+        context,
+        if part `defines` "__checks__"
     ) = method(part, "__checks__")(context)
     case(part `isinstance` _A.CaptureOf, context) = _check(
         CaptureStage, _captured$(part, ?, context)
@@ -631,7 +632,8 @@ case def renderResult:
     case(
         end,
         req,
-        output if end `defines` "__renderResult__"
+        output,
+        if end `defines` "__renderResult__"
     ) = method(end, "__renderResult__")(req, output)
     case(_A.NoContentVerb(_), _, _) = Matched(responseLBS(toEnum(204, Status), [], b""))
     case(_A.Verb(verb, code, ctypes, tp), req, output) = _rendered(
@@ -640,7 +642,8 @@ case def renderResult:
     case(
         _A.UVerb(verb, ctypes, results),
         req,
-        _A.WithStatus(code, output) if code in results
+        _A.WithStatus(code, output),
+        if code in results
     ) =
         _rendered(verb, code, ctypes, results[code], req, output)
     case(_A.StreamOf(verb, code, framing, ctype, tp), req, output) =

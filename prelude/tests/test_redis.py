@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4ebbfd7f
+# __coconut_hash__ = 0x9288ab86
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_redis.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -61,7 +61,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -206,6 +206,7 @@ class Server():  #80 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #104 (line in Coconut source)
 
 @pytest.fixture(scope="module")  #107 (line in Coconut source)
+@_coconut_lazy_annotated  #108 (line in Coconut source)
 def server(tmp_path_factory: T.Any) -> _coconut.typing.Iterable[T.Any]:  #108 (line in Coconut source)
     if SERVER is None:  #109 (line in Coconut source)
         pytest.skip("there's no redis-server")  #110 (line in Coconut source)
@@ -214,19 +215,14 @@ def server(tmp_path_factory: T.Any) -> _coconut.typing.Iterable[T.Any]:  #108 (l
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(server)  #107 (line in Coconut source)
-
-
 @pytest.fixture  #115 (line in Coconut source)
+@_coconut_lazy_annotated  #116 (line in Coconut source)
 def conn(server: T.Any) -> _coconut.typing.Iterable[T.Any]:  #116 (line in Coconut source)
     opened = unIO(Redis.checkedConnect(server.info))  #117 (line in Coconut source)
     unIO(Redis.runRedis(opened, Redis.flushall))  #118 (line in Coconut source)
     yield opened  #119 (line in Coconut source)
     unIO(Redis.disconnect(opened))  #120 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(conn)  #115 (line in Coconut source)
 
 
 @_coconut_tco  #123 (line in Coconut source)
@@ -261,6 +257,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(checked)  #132 (line in Coconut
 
 @needs_server  #141 (line in Coconut source)
 @_coconut_tco  #142 (line in Coconut source)
+@_coconut_lazy_annotated  #142 (line in Coconut source)
 def test_copy(conn: Redis.Connection) -> None:  #142 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #142 (line in Coconut source)
         (Redis.set("dolly", "sheep"), Redis.Ok()),  #143 (line in Coconut source)
@@ -272,11 +269,10 @@ def test_copy(conn: Redis.Connection) -> None:  #142 (line in Coconut source)
             True)])  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_copy)  #141 (line in Coconut source)
-
 
 @needs_server  #156 (line in Coconut source)
 @_coconut_tco  #157 (line in Coconut source)
+@_coconut_lazy_annotated  #157 (line in Coconut source)
 def test_keys_noncluster(conn: Redis.Connection) -> None:  #157 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #157 (line in Coconut source)
         (Redis.set("key", "value"), Redis.Ok()),  #158 (line in Coconut source)
@@ -288,11 +284,10 @@ def test_keys_noncluster(conn: Redis.Connection) -> None:  #157 (line in Coconut
         (Redis.select(0), Redis.Ok())])  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_keys_noncluster)  #156 (line in Coconut source)
-
 
 @needs_server  #168 (line in Coconut source)
 @_coconut_tco  #169 (line in Coconut source)
+@_coconut_lazy_annotated  #169 (line in Coconut source)
 def test_object(conn: Redis.Connection) -> None:  #169 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #169 (line in Coconut source)
         (Redis.set("key", "value"), Redis.Ok()),  #170 (line in Coconut source)
@@ -301,11 +296,10 @@ def test_object(conn: Redis.Connection) -> None:  #169 (line in Coconut source)
         (Redis.objectIdletime("key"), 0)])  #173 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_object)  #168 (line in Coconut source)
-
 
 @needs_server  #177 (line in Coconut source)
 @_coconut_tco  #178 (line in Coconut source)
+@_coconut_lazy_annotated  #178 (line in Coconut source)
 def test_strings(conn: Redis.Connection) -> None:  #178 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #178 (line in Coconut source)
         (Redis.setnx("key", "value"), True),  #179 (line in Coconut source)
@@ -332,11 +326,10 @@ def test_strings(conn: Redis.Connection) -> None:  #178 (line in Coconut source)
         (Redis.bitcountRange("key", 0, -1), 1)])  #200 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_strings)  #177 (line in Coconut source)
-
 
 @needs_server  #204 (line in Coconut source)
 @_coconut_tco  #205 (line in Coconut source)
+@_coconut_lazy_annotated  #205 (line in Coconut source)
 def test_bitops(conn: Redis.Connection) -> None:  #205 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #205 (line in Coconut source)
         (Redis.set("{same}k1", "a"), Redis.Ok()),  #206 (line in Coconut source)
@@ -347,11 +340,10 @@ def test_bitops(conn: Redis.Connection) -> None:  #205 (line in Coconut source)
         (Redis.bitopNot("{same}k3", "{same}k1"), 1)])  #211 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bitops)  #204 (line in Coconut source)
-
 
 @needs_server  #215 (line in Coconut source)
 @_coconut_tco  #216 (line in Coconut source)
+@_coconut_lazy_annotated  #216 (line in Coconut source)
 def test_lists(conn: Redis.Connection) -> None:  #216 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #216 (line in Coconut source)
         (Redis.lpushx("notAKey", ["-",]), 0),  #217 (line in Coconut source)
@@ -380,11 +372,10 @@ def test_lists(conn: Redis.Connection) -> None:  #216 (line in Coconut source)
         (Redis.del_(["key",]), okay)])  #240 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lists)  #215 (line in Coconut source)
-
 
 @needs_server  #244 (line in Coconut source)
 @_coconut_tco  #245 (line in Coconut source)
+@_coconut_lazy_annotated  #245 (line in Coconut source)
 def test_list_commands(conn: Redis.Connection) -> None:  #245 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #245 (line in Coconut source)
         (Redis.rpush("mylist", ["a", "b", "c", "d", "1", "2", "3", "4", "3", "3", "3"]), 11),  #246 (line in Coconut source)
@@ -404,11 +395,10 @@ def test_list_commands(conn: Redis.Connection) -> None:  #245 (line in Coconut s
         (Redis.lrange("{same}dst2", 0, -1), [b"three",])])  #266 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_list_commands)  #244 (line in Coconut source)
-
 
 @needs_server  #270 (line in Coconut source)
 @_coconut_tco  #271 (line in Coconut source)
+@_coconut_lazy_annotated  #271 (line in Coconut source)
 def test_bpop(conn: Redis.Connection) -> None:  #271 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #271 (line in Coconut source)
         (Redis.lpush("{same}key", ["v3", "v2", "v1"]), 3),  #272 (line in Coconut source)
@@ -419,22 +409,20 @@ def test_bpop(conn: Redis.Connection) -> None:  #271 (line in Coconut source)
         (Redis.rpoplpush("{same}k1", "{same}k2"), Just(b"v1"))])  #277 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bpop)  #270 (line in Coconut source)
-
 
 @needs_server  #281 (line in Coconut source)
 @_coconut_tco  #282 (line in Coconut source)
+@_coconut_lazy_annotated  #282 (line in Coconut source)
 def test_smismember(conn: Redis.Connection) -> None:  #282 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #282 (line in Coconut source)
         (Redis.sadd("myset", ["one",]), 1),  #283 (line in Coconut source)
         (Redis.smismember("myset", ["one", "notamember"]), [True, False])])  #284 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_smismember)  #281 (line in Coconut source)
-
 
 @needs_server  #288 (line in Coconut source)
 @_coconut_tco  #289 (line in Coconut source)
+@_coconut_lazy_annotated  #289 (line in Coconut source)
 def test_set_algebra(conn: Redis.Connection) -> None:  #289 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #289 (line in Coconut source)
         (Redis.sadd("{same}s1", ["member",]), 1),  #290 (line in Coconut source)
@@ -446,11 +434,10 @@ def test_set_algebra(conn: Redis.Connection) -> None:  #289 (line in Coconut sou
         (Redis.sinterstore("{same}s3", ["{same}s1", "{same}s2"]), 0)])  #296 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_set_algebra)  #288 (line in Coconut source)
-
 
 @needs_server  #300 (line in Coconut source)
 @_coconut_tco  #301 (line in Coconut source)
+@_coconut_lazy_annotated  #301 (line in Coconut source)
 def test_zsets(conn: Redis.Connection) -> None:  #301 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #301 (line in Coconut source)
         (Redis.zadd("key", [(1, "v1"), (2, "v2"), (40, "v3")]), 3),  #302 (line in Coconut source)
@@ -479,11 +466,10 @@ def test_zsets(conn: Redis.Connection) -> None:  #301 (line in Coconut source)
         (Redis.zremrangebyrank("key", 0, 0), 1)])  #327 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zsets)  #300 (line in Coconut source)
-
 
 @needs_server  #331 (line in Coconut source)
 @_coconut_tco  #332 (line in Coconut source)
+@_coconut_lazy_annotated  #332 (line in Coconut source)
 def test_zstore(conn: Redis.Connection) -> None:  #332 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #332 (line in Coconut source)
         (Redis.zadd("{same}k1", [(1, "v1"), (2, "v2")]), okay),  #333 (line in Coconut source)
@@ -498,11 +484,10 @@ def test_zstore(conn: Redis.Connection) -> None:  #332 (line in Coconut source)
             3)])  #347 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zstore)  #331 (line in Coconut source)
-
 
 @needs_server  #352 (line in Coconut source)
 @_coconut_tco  #353 (line in Coconut source)
+@_coconut_lazy_annotated  #353 (line in Coconut source)
 def test_zadd(conn: Redis.Connection) -> None:  #353 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #353 (line in Coconut source)
         (Redis.zadd("set", [(42, "2"),]), 1), (  #354 (line in Coconut source)
@@ -516,11 +501,10 @@ def test_zadd(conn: Redis.Connection) -> None:  #353 (line in Coconut source)
                 Redis.defaultZaddOpts._replace(zaddSizeCondition=Just(Redis.CLT()))), 1)])  #367 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zadd)  #352 (line in Coconut source)
-
 
 @needs_server  #374 (line in Coconut source)
 @_coconut_tco  #375 (line in Coconut source)
+@_coconut_lazy_annotated  #375 (line in Coconut source)
 def test_expire_time(conn: Redis.Connection) -> None:  #375 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #375 (line in Coconut source)
         (Redis.set("mykey", "Hello"), Redis.Ok()),  #376 (line in Coconut source)
@@ -530,11 +514,10 @@ def test_expire_time(conn: Redis.Connection) -> None:  #375 (line in Coconut sou
         (Redis.pexpiretime("mykey"), 33177117420000)])  #380 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_expire_time)  #374 (line in Coconut source)
-
 
 @needs_server  #384 (line in Coconut source)
 @_coconut_tco  #385 (line in Coconut source)
+@_coconut_lazy_annotated  #385 (line in Coconut source)
 def test_sintercard(conn: Redis.Connection) -> None:  #385 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #385 (line in Coconut source)
         (Redis.sadd("{same}bikes:racing:france", ["bike:1", "bike:2", "bike:3"]), 3),  #386 (line in Coconut source)
@@ -551,11 +534,10 @@ def test_sintercard(conn: Redis.Connection) -> None:  #385 (line in Coconut sour
                 Redis.defaultSintercardOpts._replace(sintercardLimit=Just(1))), 1)])  #406 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sintercard)  #384 (line in Coconut source)
-
 
 @needs_server  #413 (line in Coconut source)
 @_coconut_tco  #414 (line in Coconut source)
+@_coconut_lazy_annotated  #414 (line in Coconut source)
 def test_lmpop(conn: Redis.Connection) -> None:  #414 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #414 (line in Coconut source)
         (Redis.lmpop(["non1", "non2"], Redis.ListLeft()), nothing),  #415 (line in Coconut source)
@@ -572,11 +554,10 @@ def test_lmpop(conn: Redis.Connection) -> None:  #414 (line in Coconut source)
             Just((b"mylist2", [b"a", b"b", b"c", b"d", b"e"])))])  #431 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lmpop)  #413 (line in Coconut source)
-
 
 @needs_server  #436 (line in Coconut source)
 @_coconut_tco  #437 (line in Coconut source)
+@_coconut_lazy_annotated  #437 (line in Coconut source)
 def test_zmpop(conn: Redis.Connection) -> None:  #437 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #437 (line in Coconut source)
         (Redis.zadd("{same}zset1", [(1, "one"), (2, "two"), (3, "three")]), 3),  #438 (line in Coconut source)
@@ -596,22 +577,20 @@ def test_zmpop(conn: Redis.Connection) -> None:  #437 (line in Coconut source)
                     zPopResponseKey=Just(b"{same}zset2"), zPopResponseValues=[(b"ten", 10),])))])  #461 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zmpop)  #436 (line in Coconut source)
-
 
 @needs_server  #468 (line in Coconut source)
 @_coconut_tco  #469 (line in Coconut source)
+@_coconut_lazy_annotated  #469 (line in Coconut source)
 def test_select(conn: Redis.Connection) -> None:  #469 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #469 (line in Coconut source)
         (Redis.select(13), Redis.Ok()),  #470 (line in Coconut source)
         (Redis.select(0), Redis.Ok())])  #471 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_select)  #468 (line in Coconut source)
-
 
 @needs_server  #475 (line in Coconut source)
 @_coconut_tco  #476 (line in Coconut source)
+@_coconut_lazy_annotated  #476 (line in Coconut source)
 def test_client_name(conn: Redis.Connection) -> None:  #476 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #476 (line in Coconut source)
         (Redis.clientGetname, nothing),  #477 (line in Coconut source)
@@ -619,11 +598,10 @@ def test_client_name(conn: Redis.Connection) -> None:  #476 (line in Coconut sou
         (Redis.clientGetname, Just(b"FooBar"))])  #479 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_client_name)  #475 (line in Coconut source)
-
 
 @needs_server  #483 (line in Coconut source)
 @_coconut_tco  #484 (line in Coconut source)
+@_coconut_lazy_annotated  #484 (line in Coconut source)
 def test_config(conn: Redis.Connection) -> None:  #484 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #484 (line in Coconut source)
         (Redis.configGet(["requirepass",]), [(b"requirepass", b""),]),  #485 (line in Coconut source)
@@ -632,22 +610,20 @@ def test_config(conn: Redis.Connection) -> None:  #484 (line in Coconut source)
         (Redis.configSet("requirepass", ""), Redis.Ok())])  #488 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_config)  #483 (line in Coconut source)
-
 
 @needs_server  #492 (line in Coconut source)
 @_coconut_tco  #493 (line in Coconut source)
+@_coconut_lazy_annotated  #493 (line in Coconut source)
 def test_flushall(conn: Redis.Connection) -> None:  #493 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #493 (line in Coconut source)
         (Redis.flushall, Redis.Ok()),  #494 (line in Coconut source)
         (Redis.flushdb, Redis.Ok())])  #495 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_flushall)  #492 (line in Coconut source)
-
 
 @needs_server  #499 (line in Coconut source)
 @_coconut_tco  #500 (line in Coconut source)
+@_coconut_lazy_annotated  #500 (line in Coconut source)
 def test_info(conn: Redis.Connection) -> None:  #500 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #500 (line in Coconut source)
         (Redis.info, okay),  #501 (line in Coconut source)
@@ -656,11 +632,10 @@ def test_info(conn: Redis.Connection) -> None:  #500 (line in Coconut source)
         (Redis.configResetstat, Redis.Ok())])  #504 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_info)  #499 (line in Coconut source)
-
 
 @needs_server  #508 (line in Coconut source)
 @_coconut_tco  #509 (line in Coconut source)
+@_coconut_lazy_annotated  #509 (line in Coconut source)
 def test_slowlog(conn: Redis.Connection) -> None:  #509 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #509 (line in Coconut source)
         (Redis.slowlogReset, Redis.Ok()),  #510 (line in Coconut source)
@@ -668,44 +643,40 @@ def test_slowlog(conn: Redis.Connection) -> None:  #509 (line in Coconut source)
         (Redis.slowlogLen, 0)])  #512 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_slowlog)  #508 (line in Coconut source)
-
 
 @needs_server  #516 (line in Coconut source)
 @_coconut_tco  #517 (line in Coconut source)
+@_coconut_lazy_annotated  #517 (line in Coconut source)
 def test_sscan(conn: Redis.Connection) -> None:  #517 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #517 (line in Coconut source)
         (Redis.sadd("set", ["1",]), 1),  #518 (line in Coconut source)
         (Redis.sscan("set", Redis.cursor0), (Redis.cursor0, [b"1",]))])  #519 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sscan)  #516 (line in Coconut source)
-
 
 @needs_server  #523 (line in Coconut source)
 @_coconut_tco  #524 (line in Coconut source)
+@_coconut_lazy_annotated  #524 (line in Coconut source)
 def test_hscan(conn: Redis.Connection) -> None:  #524 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #524 (line in Coconut source)
         (Redis.hset("hash", [("k", "v"),]), 1),  #525 (line in Coconut source)
         (Redis.hscan("hash", Redis.cursor0), (Redis.cursor0, [(b"k", b"v"),]))])  #526 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hscan)  #523 (line in Coconut source)
-
 
 @needs_server  #530 (line in Coconut source)
 @_coconut_tco  #531 (line in Coconut source)
+@_coconut_lazy_annotated  #531 (line in Coconut source)
 def test_zscan(conn: Redis.Connection) -> None:  #531 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #531 (line in Coconut source)
         (Redis.zadd("zset", [(42, "2"),]), 1),  #532 (line in Coconut source)
         (Redis.zscan("zset", Redis.cursor0), (Redis.cursor0, [(b"2", 42),]))])  #533 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zscan)  #530 (line in Coconut source)
-
 
 @needs_server  #537 (line in Coconut source)
 @_coconut_tco  #538 (line in Coconut source)
+@_coconut_lazy_annotated  #538 (line in Coconut source)
 def test_xcreate_group(conn: Redis.Connection) -> None:  #538 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [(  #538 (line in Coconut source)
             Redis.xgroupCreateOpts(  #540 (line in Coconut source)
@@ -717,10 +688,9 @@ def test_xcreate_group(conn: Redis.Connection) -> None:  #538 (line in Coconut s
             Redis.Ok()),])  #548 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_xcreate_group)  #537 (line in Coconut source)
-
 
 @needs_server  #553 (line in Coconut source)
+@_coconut_lazy_annotated  #554 (line in Coconut source)
 def test_force_error_reply(conn: Redis.Connection) -> None:  #554 (line in Coconut source)
     checked(conn, [(Redis.set("key", "value"), Redis.Ok()),])  #555 (line in Coconut source)
     # (it isn't a hash)
@@ -729,29 +699,26 @@ def test_force_error_reply(conn: Redis.Connection) -> None:  #554 (line in Cocon
     assert not result  #559 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_force_error_reply)  #553 (line in Coconut source)
-
 
 @needs_server  #562 (line in Coconut source)
+@_coconut_lazy_annotated  #563 (line in Coconut source)
 def test_pipelining(conn: Redis.Connection) -> None:  #563 (line in Coconut source)
     assert run(conn, replicateM(100, ping)) == [Right(Redis.Pong()),] * 100  #564 (line in Coconut source)
     assert run(conn, liftA2((_coconut_comma_op), Redis.set("a", "1"), Redis.get("a"))) == (  #565 (line in Coconut source)
         Right(Redis.Ok()), Right(Just(b"1")))  #566 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pipelining)  #562 (line in Coconut source)
-
 
 @needs_server  #570 (line in Coconut source)
+@_coconut_lazy_annotated  #571 (line in Coconut source)
 def test_constant_space_pipelining(conn: Redis.Connection) -> None:  #571 (line in Coconut source)
     # (more replies than would fit into the server's and the socket's buffers)
     assert run(conn, (fmap)(len, replicateM(20000, Redis.echo("x" * 100)))) == 20000  #573 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_constant_space_pipelining)  #570 (line in Coconut source)
-
 
 @needs_server  #576 (line in Coconut source)
+@_coconut_lazy_annotated  #577 (line in Coconut source)
 def test_geo(conn: Redis.Connection) -> None:  #577 (line in Coconut source)
     cities = "{geo}cities"  #578 (line in Coconut source)
     palermo = (13.361389, 38.115556, "Palermo")  #579 (line in Coconut source)
@@ -805,10 +772,9 @@ def test_geo(conn: Redis.Connection) -> None:  #577 (line in Coconut source)
                 and found[0][1] < found[1][1]))])  #655 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_geo)  #576 (line in Coconut source)
-
 
 @needs_server  #661 (line in Coconut source)
+@_coconut_lazy_annotated  #662 (line in Coconut source)
 def test_wait(conn: Redis.Connection) -> None:  #662 (line in Coconut source)
     checked(conn, [(Redis.set("wait:key", "value"), Redis.Ok()), (Redis.wait(0, 0), 0)])  #663 (line in Coconut source)
     # (which came with Redis 7.2)
@@ -838,10 +804,9 @@ def test_wait(conn: Redis.Connection) -> None:  #662 (line in Coconut source)
         assert result == Right(Redis.WaitAofResult(0, 0))  #669 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_wait)  #661 (line in Coconut source)
-
 
 @needs_server  #672 (line in Coconut source)
+@_coconut_lazy_annotated  #673 (line in Coconut source)
 def test_keys(conn: Redis.Connection) -> None:  #673 (line in Coconut source)
     checked(conn, [  #674 (line in Coconut source)
         (Redis.set("{same}key", "value"), Redis.Ok()),  #675 (line in Coconut source)
@@ -861,10 +826,9 @@ def test_keys(conn: Redis.Connection) -> None:  #673 (line in Coconut source)
         (Redis.del_(["{same}key",]), 1)])  #690 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_keys)  #672 (line in Coconut source)
-
 
 @needs_server  #694 (line in Coconut source)
+@_coconut_lazy_annotated  #695 (line in Coconut source)
 def test_expire_at(conn: Redis.Connection) -> None:  #695 (line in Coconut source)
     expiry = int(time.time()) + 2  #696 (line in Coconut source)
     checked(conn, [  #697 (line in Coconut source)
@@ -873,11 +837,10 @@ def test_expire_at(conn: Redis.Connection) -> None:  #695 (line in Coconut sourc
         (Redis.pexpireat("key", expiry * 1000), True)])  #700 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_expire_at)  #694 (line in Coconut source)
-
 
 @needs_server  #704 (line in Coconut source)
 @_coconut_tco  #705 (line in Coconut source)
+@_coconut_lazy_annotated  #705 (line in Coconut source)
 def test_sort(conn: Redis.Connection) -> None:  #705 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #705 (line in Coconut source)
         (Redis.lpush("ids", ["1", "2", "3"]), 3),  #706 (line in Coconut source)
@@ -893,11 +856,10 @@ def test_sort(conn: Redis.Connection) -> None:  #705 (line in Coconut source)
         [b"2", b"bar", b"1", b"foo"])])  #716 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sort)  #704 (line in Coconut source)
-
 
 @needs_server  #720 (line in Coconut source)
 @_coconut_tco  #721 (line in Coconut source)
+@_coconut_lazy_annotated  #721 (line in Coconut source)
 def test_get_type(conn: Redis.Connection) -> None:  #721 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #721 (line in Coconut source)
         (Redis.getType("key"), Redis.NoType()),  #722 (line in Coconut source)
@@ -912,11 +874,10 @@ def test_get_type(conn: Redis.Connection) -> None:  #721 (line in Coconut source
                 (Redis.xadd("key", "*", [("field", "value"),]), Redis.Stream())]))])  #731 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_get_type)  #720 (line in Coconut source)
-
 
 @needs_server  #737 (line in Coconut source)
 @_coconut_tco  #738 (line in Coconut source)
+@_coconut_lazy_annotated  #738 (line in Coconut source)
 def test_string_commands(conn: Redis.Connection) -> None:  #738 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #738 (line in Coconut source)
         (Redis.set("mykey", "Hello"), Redis.Ok()),  #739 (line in Coconut source)
@@ -928,10 +889,9 @@ def test_string_commands(conn: Redis.Connection) -> None:  #738 (line in Coconut
         (Redis.ttl("mykey"), lambda left: 0 <= left <= 10)])  #747 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_string_commands)  #737 (line in Coconut source)
-
 
 @needs_server  #751 (line in Coconut source)
+@_coconut_lazy_annotated  #752 (line in Coconut source)
 def test_random_fields(conn: Redis.Connection) -> None:  #752 (line in Coconut source)
     coin = [(b"heads", b"obverse"), (b"tails", b"reverse"), (b"edge", b"null")]  #753 (line in Coconut source)
     sides = [side for side, _ in coin]  #754 (line in Coconut source)
@@ -944,11 +904,10 @@ def test_random_fields(conn: Redis.Connection) -> None:  #752 (line in Coconut s
             lambda fields: len(fields) == 2 and set(fields) <= set(coin))])  #764 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_random_fields)  #751 (line in Coconut source)
-
 
 @needs_server  #769 (line in Coconut source)
 @_coconut_tco  #770 (line in Coconut source)
+@_coconut_lazy_annotated  #770 (line in Coconut source)
 def test_sets(conn: Redis.Connection) -> None:  #770 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #770 (line in Coconut source)
         (Redis.sadd("set", ["member",]), 1),  #771 (line in Coconut source)
@@ -965,10 +924,9 @@ def test_sets(conn: Redis.Connection) -> None:  #770 (line in Coconut source)
         (Redis.srandmemberN("set", 2), lambda found: sorted(found) == [b"member1", b"member2"])])  #782 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sets)  #769 (line in Coconut source)
-
 
 @needs_server  #786 (line in Coconut source)
+@_coconut_lazy_annotated  #787 (line in Coconut source)
 def test_random_members(conn: Redis.Connection) -> None:  #787 (line in Coconut source)
     scores = [(b"one", 1), (b"two", 2), (b"three", 3)]  #788 (line in Coconut source)
     names = {name for name, _ in scores}  #789 (line in Coconut source)
@@ -981,10 +939,9 @@ def test_random_members(conn: Redis.Connection) -> None:  #787 (line in Coconut 
             lambda found: len(found) == 2 and set(found) <= set(scores))])  #799 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_random_members)  #786 (line in Coconut source)
-
 
 @needs_server  #804 (line in Coconut source)
+@_coconut_lazy_annotated  #805 (line in Coconut source)
 def test_sorted_set_commands(conn: Redis.Connection) -> None:  #805 (line in Coconut source)
     both = ["{same}zset1", "{same}zset2"]  #806 (line in Coconut source)
     checked(conn, [  #807 (line in Coconut source)
@@ -1006,10 +963,9 @@ def test_sorted_set_commands(conn: Redis.Connection) -> None:  #805 (line in Coc
         (Redis.zrange("{same}newzset", 0, -1), [b"three",])])  #823 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sorted_set_commands)  #804 (line in Coconut source)
-
 
 @needs_server  #827 (line in Coconut source)
+@_coconut_lazy_annotated  #828 (line in Coconut source)
 def test_transaction(conn: Redis.Connection) -> None:  #828 (line in Coconut source)
     checked(conn, [  #829 (line in Coconut source)
         (Redis.watch(["{same}k1", "{same}k2"]), Redis.Ok()),  #830 (line in Coconut source)
@@ -1018,19 +974,18 @@ def test_transaction(conn: Redis.Connection) -> None:  #828 (line in Coconut sou
         (Redis.set("{same}bar", "bar"), Redis.Ok())])  #833 (line in Coconut source)
 
     @do  #836 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Redis": lambda: not TYPE_CHECKING and Redis, "T": lambda: not TYPE_CHECKING and T})  #837 (line in Coconut source)
     async def both() -> Redis.RedisTx[T.Any]:  #837 (line in Coconut source)
         foo = await Redis.get("{same}foo")  #838 (line in Coconut source)
         bar = await Redis.get("{same}bar")  #839 (line in Coconut source)
         return pure(liftA2((_coconut_comma_op), foo, bar))  #840 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"Redis": lambda: Redis, "T": lambda: T})  #836 (line in Coconut source)
-
-
     assert run(conn, Redis.multiExec(both())) == Redis.TxSuccess(  #842 (line in Coconut source)
         (Just(b"foo"), Just(b"bar")))  #843 (line in Coconut source)
 
     @do  #846 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Redis": lambda: not TYPE_CHECKING and Redis, "T": lambda: not TYPE_CHECKING and T})  #847 (line in Coconut source)
     async def meddled() -> Redis.Redis[T.Any]:  #847 (line in Coconut source)
         await Redis.watch(["{same}foo",])  #848 (line in Coconut source)
         # (another connection changes what's watched)
@@ -1038,26 +993,20 @@ def test_transaction(conn: Redis.Connection) -> None:  #828 (line in Coconut sou
         return Redis.multiExec(both())  #851 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(meddled, None, lambda: {"Redis": lambda: Redis, "T": lambda: T})  #846 (line in Coconut source)
-
-
     assert run(conn, meddled()) == Redis.TxAborted()  #853 (line in Coconut source)
 
     @do  #855 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Redis": lambda: not TYPE_CHECKING and Redis, "T": lambda: not TYPE_CHECKING and T})  #856 (line in Coconut source)
     async def mistaken() -> Redis.RedisTx[T.Any]:  #856 (line in Coconut source)
         return Redis.lpush("{same}foo", ["x",])  #857 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(mistaken, None, lambda: {"Redis": lambda: Redis, "T": lambda: T})  #855 (line in Coconut source)
 
 
     assert (_coconut_complex_partial(isinstance, {1: Redis.TxError}, 2, ()))(run(conn, Redis.multiExec(mistaken())))  #859 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transaction)  #827 (line in Coconut source)
-
 
 @needs_server  #862 (line in Coconut source)
+@_coconut_lazy_annotated  #863 (line in Coconut source)
 def test_set_options(conn: Redis.Connection) -> None:  #863 (line in Coconut source)
     options = [  #864 (line in Coconut source)
         dict(setUnixSeconds=Just(int(time.time()) + 2000)),  #865 (line in Coconut source)
@@ -1078,10 +1027,9 @@ def test_set_options(conn: Redis.Connection) -> None:  #863 (line in Coconut sou
         (Redis.get("hello"), Just(b"henlo"))])  #887 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_set_options)  #862 (line in Coconut source)
-
 
 @needs_server  #891 (line in Coconut source)
+@_coconut_lazy_annotated  #892 (line in Coconut source)
 def test_functions(conn: Redis.Connection) -> None:  #892 (line in Coconut source)
     library = """#!lua name=mylib
     redis.register_function('myfunc', function(keys, args) return args[1] end)
@@ -1111,11 +1059,10 @@ def test_functions(conn: Redis.Connection) -> None:  #892 (line in Coconut sourc
     assert not run(conn, Redis.functionKill)  #920 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functions)  #891 (line in Coconut source)
-
 
 @needs_server  #923 (line in Coconut source)
 @_coconut_tco  #924 (line in Coconut source)
+@_coconut_lazy_annotated  #924 (line in Coconut source)
 def test_command_list(conn: Redis.Connection) -> None:  #924 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #924 (line in Coconut source)
         (Redis.commandList, (_coconut_partial(_coconut_in, b"get"))), (  #925 (line in Coconut source)
@@ -1126,10 +1073,9 @@ def test_command_list(conn: Redis.Connection) -> None:  #924 (line in Coconut so
         (Redis.command, lambda infos: any((info.name == b"get" for info in infos)))])  #934 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_command_list)  #923 (line in Coconut source)
-
 
 @needs_server  #938 (line in Coconut source)
+@_coconut_lazy_annotated  #939 (line in Coconut source)
 def test_scans(conn: Redis.Connection) -> None:  #939 (line in Coconut source)
     matching = lambda pattern: Redis.defaultScanOpts._replace(scanMatch=Just(pattern))  #940 (line in Coconut source)
     checked(conn, [  #941 (line in Coconut source)
@@ -1140,10 +1086,9 @@ def test_scans(conn: Redis.Connection) -> None:  #939 (line in Coconut source)
         (Redis.scanOpts(Redis.cursor0, matching("not*"), nothing), (Redis.cursor0, []))])  #948 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_scans)  #938 (line in Coconut source)
-
 
 @needs_server  #952 (line in Coconut source)
+@_coconut_lazy_annotated  #953 (line in Coconut source)
 def test_zrangelex(conn: Redis.Connection) -> None:  #953 (line in Coconut source)
     lex = _coconut_partial(Redis.zrangebylex, "zrangebylex")  #954 (line in Coconut source)
     checked(conn, [(  #955 (line in Coconut source)
@@ -1156,8 +1101,6 @@ def test_zrangelex(conn: Redis.Connection) -> None:  #953 (line in Coconut sourc
             Redis.zrangebylexLimit("zrangebylex", Redis.Minr(), Redis.Maxr(), 2, 1),  #966 (line in Coconut source)
             [b"ccc",])])  #967 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zrangelex)  #952 (line in Coconut source)
 
 
 def added(stream: str, ids: _coconut.typing.Iterable[int]) -> Pairs:  #972 (line in Coconut source)
@@ -1180,6 +1123,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(record)  #983 (line in Coconut 
 
 
 @needs_server  #987 (line in Coconut source)
+@_coconut_lazy_annotated  #988 (line in Coconut source)
 def test_xadd_read(conn: Redis.Connection) -> None:  #988 (line in Coconut source)
     trimmed = lambda approx: Redis.defaultXAddOpts._replace(  #989 (line in Coconut source)
         xAddTrimOpts=Just(Redis.trimOpts(Redis.TrimMaxlen(1), approx)))  #990 (line in Coconut source)
@@ -1200,10 +1144,9 @@ def test_xadd_read(conn: Redis.Connection) -> None:  #988 (line in Coconut sourc
         (Redis.xlen("{same}stream"), 1)])  #1015 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_xadd_read)  #987 (line in Coconut source)
-
 
 @needs_server  #1019 (line in Coconut source)
+@_coconut_lazy_annotated  #1020 (line in Coconut source)
 def test_xgroups(conn: Redis.Connection) -> None:  #1020 (line in Coconut source)
     first = record(121, (b"key1", b"value1"))  #1021 (line in Coconut source)
     second = record(122, (b"key2", b"value2"))  #1022 (line in Coconut source)
@@ -1239,10 +1182,9 @@ def test_xgroups(conn: Redis.Connection) -> None:  #1020 (line in Coconut source
         (Redis.xgroupDestroy("stream", "group"), True)])  #1071 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_xgroups)  #1019 (line in Coconut source)
-
 
 @needs_server  #1075 (line in Coconut source)
+@_coconut_lazy_annotated  #1076 (line in Coconut source)
 def test_xinfo(conn: Redis.Connection) -> None:  #1076 (line in Coconut source)
     checked(conn, [  #1077 (line in Coconut source)
         *added("stream", [121, 122]),  #1078 (line in Coconut source)
@@ -1265,10 +1207,9 @@ def test_xinfo(conn: Redis.Connection) -> None:  #1076 (line in Coconut source)
                 and info.xinfoStreamFirstEntry == record(121, (b"key1", b"value1"))))])  #1102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_xinfo)  #1075 (line in Coconut source)
-
 
 @needs_server  #1108 (line in Coconut source)
+@_coconut_lazy_annotated  #1109 (line in Coconut source)
 def test_xrange(conn: Redis.Connection) -> None:  #1109 (line in Coconut source)
     second = record(122, (b"key2", b"value2"))  #1110 (line in Coconut source)
     third = record(123, (b"key3", b"value3"))  #1111 (line in Coconut source)
@@ -1279,11 +1220,10 @@ def test_xrange(conn: Redis.Connection) -> None:  #1109 (line in Coconut source)
         (Redis.xrevRange("stream", "123", "122", nothing), [third, second])])  #1116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_xrange)  #1108 (line in Coconut source)
-
 
 @needs_server  #1120 (line in Coconut source)
 @_coconut_tco  #1121 (line in Coconut source)
+@_coconut_lazy_annotated  #1121 (line in Coconut source)
 def test_xdel_trim(conn: Redis.Connection) -> None:  #1121 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #1121 (line in Coconut source)
         *added("stream", [121, 122, 123, 124, 125]),  #1122 (line in Coconut source)
@@ -1294,11 +1234,10 @@ def test_xdel_trim(conn: Redis.Connection) -> None:  #1121 (line in Coconut sour
             1)])  #1128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_xdel_trim)  #1120 (line in Coconut source)
-
 
 @needs_server  #1133 (line in Coconut source)
 @_coconut_tco  #1134 (line in Coconut source)
+@_coconut_lazy_annotated  #1134 (line in Coconut source)
 def test_server(conn: Redis.Connection) -> None:  #1134 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #1134 (line in Coconut source)
         (Redis.time, lambda now: abs(now[0] - time.time()) < 5),  #1135 (line in Coconut source)
@@ -1313,11 +1252,10 @@ def test_server(conn: Redis.Connection) -> None:  #1134 (line in Coconut source)
         (Redis.clientUnpause, Redis.Ok())])  #1144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_server)  #1133 (line in Coconut source)
-
 
 @needs_server  #1148 (line in Coconut source)
 @_coconut_tco  #1149 (line in Coconut source)
+@_coconut_lazy_annotated  #1149 (line in Coconut source)
 def test_hashes(conn: Redis.Connection) -> None:  #1149 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #1149 (line in Coconut source)
         (Redis.hset("key", [("field", "another"),]), 1),  #1150 (line in Coconut source)
@@ -1337,11 +1275,10 @@ def test_hashes(conn: Redis.Connection) -> None:  #1149 (line in Coconut source)
         (Redis.hincrbyfloat("key", "field", 2), 44)])  #1164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hashes)  #1148 (line in Coconut source)
-
 
 @needs_server  #1168 (line in Coconut source)
 @_coconut_tco  #1169 (line in Coconut source)
+@_coconut_lazy_annotated  #1169 (line in Coconut source)
 def test_hyper_log_log(conn: Redis.Connection) -> None:  #1169 (line in Coconut source)
     return _coconut_tail_call_of(checked)(conn, [  #1169 (line in Coconut source)
         (Redis.pfadd("{same}hll1", ["a",]), 1),  #1170 (line in Coconut source)
@@ -1356,10 +1293,9 @@ def test_hyper_log_log(conn: Redis.Connection) -> None:  #1169 (line in Coconut 
 # Connections:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hyper_log_log)  #1168 (line in Coconut source)
-
 
 @needs_server  #1183 (line in Coconut source)
+@_coconut_lazy_annotated  #1184 (line in Coconut source)
 def test_authentication(server: T.Any, conn: Redis.Connection) -> None:  #1184 (line in Coconut source)
     connected = lambda **options: unIO(Redis.withCheckedConnect(  #1185 (line in Coconut source)
         server.info._replace(**options), lambda opened: Redis.runRedis(opened, ping)))  #1186 (line in Coconut source)
@@ -1383,10 +1319,9 @@ def test_authentication(server: T.Any, conn: Redis.Connection) -> None:  #1184 (
     assert (isinstance)(wrong, Redis.ConnectAuthError)  #1207 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_authentication)  #1183 (line in Coconut source)
-
 
 @needs_server  #1210 (line in Coconut source)
+@_coconut_lazy_annotated  #1211 (line in Coconut source)
 def test_databases(server: T.Any, conn: Redis.Connection) -> None:  #1211 (line in Coconut source)
     checked(conn, [(Redis.set("connect", "value"), Redis.Ok()),])  #1212 (line in Coconut source)
     connected = lambda database: unIO(Redis.withCheckedConnect(  #1213 (line in Coconut source)
@@ -1397,10 +1332,9 @@ def test_databases(server: T.Any, conn: Redis.Connection) -> None:  #1211 (line 
     assert (isinstance)(raised(lambda: connected(100)), Redis.ConnectSelectError)  #1219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_databases)  #1210 (line in Coconut source)
-
 
 @needs_server  #1222 (line in Coconut source)
+@_coconut_lazy_annotated  #1223 (line in Coconut source)
 def test_quit(server: T.Any) -> None:  #1223 (line in Coconut source)
     conn = unIO(Redis.connect(server.info._replace(connectMaxConnections=1)))  #1224 (line in Coconut source)
     checked(conn, [(Redis.quit, Redis.Ok()),])  #1225 (line in Coconut source)
@@ -1408,8 +1342,6 @@ def test_quit(server: T.Any) -> None:  #1223 (line in Coconut source)
     assert (isinstance)(raised(lambda: run(conn, ping)), Redis.ConnectionLostException)  #1227 (line in Coconut source)
     checked(conn, [(ping, Redis.Pong()),])  #1228 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quit)  #1222 (line in Coconut source)
 
 
 def test_no_server() -> None:  #1231 (line in Coconut source)
@@ -1422,6 +1354,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_server)  #1231 (line in
 
 
 @needs_server  #1238 (line in Coconut source)
+@_coconut_lazy_annotated  #1239 (line in Coconut source)
 def test_shared_between_threads(conn: Redis.Connection) -> None:  #1239 (line in Coconut source)
     @_coconut_tco  #1240 (line in Coconut source)
     def added(n: int) -> T.Any:  #1240 (line in Coconut source)
@@ -1434,8 +1367,6 @@ def test_shared_between_threads(conn: Redis.Connection) -> None:  #1239 (line in
         replies = list(thread_map(added, range(16)))  #1242 (line in Coconut source)
     assert sorted((reply.x for reply in flatten(replies))) == list(range(1, 1601))  #1243 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_shared_between_threads)  #1238 (line in Coconut source)
 
 
 def test_urls() -> None:  #1246 (line in Coconut source)
@@ -1462,6 +1393,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_urls)  #1246 (line in Coco
 
 
 @needs_server  #1272 (line in Coconut source)
+@_coconut_lazy_annotated  #1273 (line in Coconut source)
 def test_hooks(server: T.Any) -> None:  #1273 (line in Coconut source)
     seen: T.List[str] = []  #1274 (line in Coconut source)
     noted = lambda name: (lambda hooked: lambda x: (seqM)(IO(lambda: seen.append(name)), hooked(x)))  #1275 (line in Coconut source)
@@ -1484,8 +1416,6 @@ def test_hooks(server: T.Any) -> None:  #1273 (line in Coconut source)
 
 # Publishing and subscribing:
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hooks)  #1272 (line in Coconut source)
 
 
 class meanwhile():  #1298 (line in Coconut source)
@@ -1516,10 +1446,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(publish_soon)  #1311 (line in C
 
 
 @needs_server  #1317 (line in Coconut source)
+@_coconut_lazy_annotated  #1318 (line in Coconut source)
 def test_pub_sub(conn: Redis.Connection) -> None:  #1318 (line in Coconut source)
     received: T.List[Redis.Message] = []  #1319 (line in Coconut source)
 
     @do  #1321 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Redis": lambda: not TYPE_CHECKING and Redis, "IO": lambda: not TYPE_CHECKING and IO})  #1322 (line in Coconut source)
     async def callback(message: Redis.Message) -> IO[Redis.PubSub]:  #1322 (line in Coconut source)
         await IO(lambda: received.append(message))  #1323 (line in Coconut source)
         _coconut_case_match_to_1 = message  #1324 (line in Coconut source)
@@ -1563,9 +1495,6 @@ def test_pub_sub(conn: Redis.Connection) -> None:  #1318 (line in Coconut source
         return pure(changes)  #1330 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(callback, None, lambda: {"Redis": lambda: Redis, "IO": lambda: IO})  #1321 (line in Coconut source)
-
-
     def publish() -> None:  #1332 (line in Coconut source)
         for_each = _coconut_base_compose(Redis.publish, (_coconut_partial(run, conn), 0, False))  #1333 (line in Coconut source)
         publish_soon(conn, "chan1", "hello")  #1334 (line in Coconut source)
@@ -1586,8 +1515,6 @@ def test_pub_sub(conn: Redis.Connection) -> None:  #1318 (line in Coconut source
     # (this doesn't wait for anything)
     assert run(conn, Redis.pubSub(mempty, callback)) == ()  #1349 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pub_sub)  #1317 (line in Coconut source)
 
 
 class Listening():  #1352 (line in Coconut source)
@@ -1635,13 +1562,14 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(into)  #1382 (line in Coconut s
 
 
 def next_messages(messages: queue.Queue[T.Any], n: int) -> set[T.Any]:  #1387 (line in Coconut source)
-    return set((messages.get(timeout=10) for _ in range(n)))  #1388 (line in Coconut source)
+    return {messages.get(timeout=10) for _ in range(n)}  #1388 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(next_messages)  #1387 (line in Coconut source)
 
 
 @needs_server  #1391 (line in Coconut source)
+@_coconut_lazy_annotated  #1392 (line in Coconut source)
 def test_controller(conn: Redis.Connection) -> None:  #1392 (line in Coconut source)
     messages: queue.Queue[T.Any] = queue.Queue()  #1393 (line in Coconut source)
     first = lambda label: into(messages, label)  #1394 (line in Coconut source)
@@ -1678,10 +1606,9 @@ def test_controller(conn: Redis.Connection) -> None:  #1392 (line in Coconut sou
         assert unIO(Redis.currentPChannels(ctrl)) == [b"bar2:*",]  #1429 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_controller)  #1391 (line in Coconut source)
-
 
 @needs_server  #1432 (line in Coconut source)
+@_coconut_lazy_annotated  #1433 (line in Coconut source)
 def test_unregister(conn: Redis.Connection) -> None:  #1433 (line in Coconut source)
     messages: queue.Queue[T.Any] = queue.Queue()  #1434 (line in Coconut source)
     with Listening(conn) as listening:  #1435 (line in Coconut source)
@@ -1708,10 +1635,9 @@ def test_unregister(conn: Redis.Connection) -> None:  #1433 (line in Coconut sou
         assert messages.empty()  #1459 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unregister)  #1432 (line in Coconut source)
-
 
 @needs_server  #1462 (line in Coconut source)
+@_coconut_lazy_annotated  #1463 (line in Coconut source)
 def test_error_in_callback(conn: Redis.Connection) -> None:  #1463 (line in Coconut source)
     fails = _coconut_base_compose(ValueError, (throwIO, 0, False))  #1464 (line in Coconut source)
     with Listening(conn, [("foo", fails),]) as listening:  #1465 (line in Coconut source)
@@ -1720,8 +1646,6 @@ def test_error_in_callback(conn: Redis.Connection) -> None:  #1463 (line in Coco
     assert (isinstance)(result, Left)  #1468 (line in Coconut source)
     assert repr(result.x) == repr(ValueError(b"Hello"))  #1469 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_error_in_callback)  #1462 (line in Coconut source)
 
 
 def test_pending_channels() -> None:  #1472 (line in Coconut source)
@@ -1739,6 +1663,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pending_channels)  #1472 (
 
 
 @needs_server  #1483 (line in Coconut source)
+@_coconut_lazy_annotated  #1484 (line in Coconut source)
 def test_with_pub_sub(conn: Redis.Connection) -> None:  #1484 (line in Coconut source)
     with meanwhile(lambda: publish_soon(conn, "foo9", "bar")):  #1485 (line in Coconut source)
         received = unIO(Redis.withPubSub(conn, ["foo9",], ["foo1*",], atomically))  #1486 (line in Coconut source)
@@ -1753,8 +1678,6 @@ def test_with_pub_sub(conn: Redis.Connection) -> None:  #1484 (line in Coconut s
 
 # Clusters, and sentinels:
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_with_pub_sub)  #1483 (line in Coconut source)
 
 
 def test_hash_slots() -> None:  #1500 (line in Coconut source)
@@ -1792,6 +1715,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_keys_for_request)  #1510 (
 
 
 @pytest.fixture(scope="module")  #1530 (line in Coconut source)
+@_coconut_lazy_annotated  #1531 (line in Coconut source)
 def cluster(tmp_path_factory: T.Any) -> _coconut.typing.Iterable[T.Any]:  #1531 (line in Coconut source)
     """Three nodes that have a third of the slots each."""  #1532 (line in Coconut source)
     if SERVER is None:  #1533 (line in Coconut source)
@@ -1918,10 +1842,8 @@ def cluster(tmp_path_factory: T.Any) -> _coconut.typing.Iterable[T.Any]:  #1531 
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cluster)  #1530 (line in Coconut source)
-
-
 @needs_server  #1568 (line in Coconut source)
+@_coconut_lazy_annotated  #1569 (line in Coconut source)
 def test_cluster(cluster: T.Any) -> None:  #1569 (line in Coconut source)
     conn = unIO(Redis.checkedConnectCluster(cluster[1].info))  #1570 (line in Coconut source)
     names = [f"key{i}" for i in range(50)]  #1571 (line in Coconut source)
@@ -1947,23 +1869,20 @@ def test_cluster(cluster: T.Any) -> None:  #1569 (line in Coconut source)
         UnsupportedClusterCommandException)  #1596 (line in Coconut source)
 
     @do  #1598 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Redis": lambda: not TYPE_CHECKING and Redis, "T": lambda: not TYPE_CHECKING and T})  #1599 (line in Coconut source)
     async def both() -> Redis.RedisTx[T.Any]:  #1599 (line in Coconut source)
         first = await Redis.incr("{same}a")  #1600 (line in Coconut source)
         second = await Redis.incr("{same}b")  #1601 (line in Coconut source)
         return pure(liftA2((_coconut_comma_op), first, second))  #1602 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"Redis": lambda: Redis, "T": lambda: T})  #1598 (line in Coconut source)
-
-
     assert run(conn, Redis.multiExec(both())) == Redis.TxSuccess((3, 3))  #1604 (line in Coconut source)
     unIO(Redis.disconnect(conn))  #1605 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cluster)  #1568 (line in Coconut source)
-
 
 @needs_server  #1608 (line in Coconut source)
+@_coconut_lazy_annotated  #1609 (line in Coconut source)
 def test_moved_slot(cluster: T.Any) -> None:  #1609 (line in Coconut source)
     """A slot that's given to another node, while a connection remembers the old one."""  #1610 (line in Coconut source)
     conn = unIO(Redis.connectCluster(cluster[0].info))  #1611 (line in Coconut source)
@@ -1997,10 +1916,9 @@ def test_moved_slot(cluster: T.Any) -> None:  #1609 (line in Coconut source)
     unIO(Redis.disconnect(conn))  #1644 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_moved_slot)  #1608 (line in Coconut source)
-
 
 @needs_server  #1647 (line in Coconut source)
+@_coconut_lazy_annotated  #1648 (line in Coconut source)
 def test_not_a_cluster(server: T.Any) -> None:  #1648 (line in Coconut source)
     assert (  #1649 (line in Coconut source)
         (isinstance)(  #1651 (line in Coconut source)
@@ -2008,10 +1926,9 @@ def test_not_a_cluster(server: T.Any) -> None:  #1648 (line in Coconut source)
         Redis.ClusterConnectError))  #1651 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_not_a_cluster)  #1647 (line in Coconut source)
-
 
 @needs_server  #1655 (line in Coconut source)
+@_coconut_lazy_annotated  #1656 (line in Coconut source)
 def test_sentinel(tmp_path: T.Any) -> None:  #1656 (line in Coconut source)
     """A sentinel that makes the replica the master when the old one is gone."""  #1657 (line in Coconut source)
     with Server(tmp_path) as old, Server(  #1658 (line in Coconut source)
@@ -2061,8 +1978,6 @@ def test_sentinel(tmp_path: T.Any) -> None:  #1656 (line in Coconut source)
 # Commands that only newer servers have (or ones with modules), by what's sent to
 # them, and how their replies are read:
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sentinel)  #1655 (line in Coconut source)
 
 
 class Pretended(_coconut.NamedTuple("Pretended", [("replies", '_coconut.typing.Sequence[Redis.Reply]'), ("sent", 'T.List[str]')])):  #1708 (line in Coconut source)

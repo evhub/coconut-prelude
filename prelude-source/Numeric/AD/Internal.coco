@@ -294,7 +294,8 @@ case def _binary:
         func,
         partials,
         x,
-        y if _is_number(x) and _is_number(y)
+        y,
+        if _is_number(x) and _is_number(y)
     ) = _apply(name, func, partials, (x, y))
     case(_, _, _, _, _) = NotImplemented
 

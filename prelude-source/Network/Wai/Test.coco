@@ -135,7 +135,9 @@ data SResponse(simpleStatus: Status, simpleHeaders: ResponseHeaders, simpleBody:
 def _record_response(ref: IORef[T.Any], res: Response) -> IO[ResponseReceived]:
     status, headers, with_body = responseToStream(res)
     pieces: T.List[bytes] = []
-    write = piece => IO(() => ident((), side_effect=(_) => pieces.append(_built(piece))))
+    write = piece => IO(
+        () => ident((), side_effect=(_) => pieces.append(_built(piece)))
+    )
     return with_body(body => body(write, IO.__pure__(()))) `bind` ((_) => (
         writeIORef(ref, SResponse(status, headers, b"".join(pieces)))
         `bind` ((_) => IO.__pure__(ResponseReceived()))

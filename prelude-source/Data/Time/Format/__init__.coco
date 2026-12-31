@@ -343,7 +343,8 @@ case def _expand:
     case(
         m,
         locale,
-        t `isinstance` _Duration if m.group(3) + m.group(4) in _duration_specs
+        t `isinstance` _Duration,
+        if m.group(3) + m.group(4) in _duration_specs
     ) = _render(
         _duration_specs[m.group(3) + m.group(4)](t), m.group(1), m.group(2), locale, t
     )
@@ -361,7 +362,8 @@ case def _expand:
     case(
         m,
         _,
-        parts if m.group(3) == "E" and m.group(4) == "z"
+        parts,
+        if m.group(3) == "E" and m.group(4) == "z"
     ) = timeZoneOffsetString_(":", parts.zone)
     case(m, locale, parts if m.group(4) in _specs) = _render(
         _specs[m.group(4)](parts, locale), m.group(1), m.group(2), locale, parts
@@ -458,7 +460,8 @@ case def _piece:
     case(m, _ if m.group(0) == "%%") = ("%", None)
     case(
         m,
-        res if m.group(0).startswith("%") and m.group(0)[-1] in res
+        res,
+        if m.group(0).startswith("%") and m.group(0)[-1] in res
     ) = (res[m.group(0)[-1]], m.group(0)[-1])
     case(m, _ if m.group(0).startswith("%")):
         raise ValueError(f"parseTimeM: unknown specifier {m.group(0)!r}")
@@ -494,7 +497,8 @@ case def _year:
     type(fields: T.Dict[str, str]) -> int
     case(fields if "Y" in fields) = int(fields["Y"])
     case(
-        fields if "y" in fields
+        fields,
+        if "y" in fields
     ) = int(fields.get("C", "19" if int(fields["y"]) >= 69 else "20")) * 100 + int(
         fields["y"]
     )

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa1d76706
+# __coconut_hash__ = 0x413d1170
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Test/Tasty/Run.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -68,7 +68,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -299,6 +299,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(patiently)  #92 (line in Coconu
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #103 (line in Coconut source)
 
 @do  #102 (line in Coconut source)
+@_coconut_lazy_annotated  #103 (line in Coconut source)
 async def timed(io: IO[_coconut_typevar_A_1]) -> IO[(_coconut.typing.Tuple[Time, _coconut_typevar_A_1])]:  #103 (line in Coconut source)
     """
     timed :: IO a -> IO (Time, a)
@@ -310,9 +311,6 @@ async def timed(io: IO[_coconut_typevar_A_1]) -> IO[(_coconut.typing.Tuple[Time,
 
 
 #: getTime :: IO Time
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(timed)  #102 (line in Coconut source)
-
 
 getTime: IO[Time] = IO(_time.monotonic)  #114 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #114 (line in Coconut source)
@@ -596,6 +594,7 @@ else:  #139 (line in Coconut source)
 
 
 @do  #151 (line in Coconut source)
+@_coconut_lazy_annotated  #152 (line in Coconut source)
 async def _create(resource: _Resource) -> IO[Unit]:  #152 (line in Coconut source)
     result = await try_(resource.spec.acquire, BaseException)  #153 (line in Coconut source)
     _coconut_case_match_to_0 = result  #154 (line in Coconut source)
@@ -639,9 +638,6 @@ async def _create(resource: _Resource) -> IO[Unit]:  #152 (line in Coconut sourc
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #154 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #154 (line in Coconut source)
             assert not _coconut.isinstance(result, (_coconut.unhandled_data_type(Right, 1)[0] or Right, _coconut.unhandled_data_type(Left, 1)[0] or Left))  #154 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_create)  #151 (line in Coconut source)
 
 
 @_coconut_tco  #162 (line in Coconut source)
@@ -837,6 +833,7 @@ else:  #188 (line in Coconut source)
 
 
 @do  #201 (line in Coconut source)
+@_coconut_lazy_annotated  #202 (line in Coconut source)
 async def _release(  #202 (line in Coconut source)
     restore: _Restore,  #203 (line in Coconut source)
     resource: _Resource,  #204 (line in Coconut source)
@@ -879,9 +876,6 @@ async def _release(  #202 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_1)  #209 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_1)  #209 (line in Coconut source)
             assert not _coconut.isinstance(result, (_coconut.unhandled_data_type(Left, 1)[0] or Left, _coconut.unhandled_data_type(Right, 1)[0] or Right))  #209 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_release)  #201 (line in Coconut source)
 
 
 def _is_alive(state: _State) -> bool:  #216 (line in Coconut source)
@@ -1019,6 +1013,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_for)  #247 (line in Cocon
 
 
 @do  #252 (line in Coconut source)
+@_coconut_lazy_annotated  #253 (line in Coconut source)
 async def _execute(  #253 (line in Coconut source)
     run: _Run,  #254 (line in Coconut source)
     status: TVar[T.Any],  #255 (line in Coconut source)
@@ -1034,15 +1029,13 @@ async def _execute(  #253 (line in Coconut source)
     """  #265 (line in Coconut source)
 
     @do  #267 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "_coconut": lambda: not TYPE_CHECKING and _coconut, "Time": lambda: not TYPE_CHECKING and Time, "Result": lambda: not TYPE_CHECKING and Result})  #268 (line in Coconut source)
     async def attempt() -> IO[(_coconut.typing.Tuple[Time, Result])]:  #268 (line in Coconut source)
         await mapM_(_acquire, resources)  #269 (line in Coconut source)
         started = (seqM)(atomically(writeTVar(status, Executing(emptyProgress))), run(  #270 (line in Coconut source)
             _coconut_partial(_report, status, hide)))  #271 (line in Coconut source)
         return withAsync(  #273 (line in Coconut source)
             started, lambda running: timed(_with_timeout(limit, _wait_for(running))))  #274 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempt, None, lambda: {"IO": lambda: IO, "_coconut": lambda: _coconut, "Time": lambda: Time, "Result": lambda: Result})  #267 (line in Coconut source)
 
 
     outcome: Either[BaseException, (_coconut.typing.Tuple[Time, Result])] = await try_(  #277 (line in Coconut source)
@@ -1053,9 +1046,6 @@ async def _execute(  #253 (line in Coconut source)
         writeTVar(  #284 (line in Coconut source)
             status, Done(_result(outcome, [exc for found in problems for exc in found]))))  #285 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_execute)  #252 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #290 (line in Coconut source)
@@ -1159,18 +1149,17 @@ else:  #290 (line in Coconut source)
 
 
 @do  #301 (line in Coconut source)
+@_coconut_lazy_annotated  #302 (line in Coconut source)
 async def _release_if_last(  #302 (line in Coconut source)
     restore: _Restore,  #303 (line in Coconut source)
     resource: _Resource  #304 (line in Coconut source)
     ) -> IO[Maybe[BaseException]]:  #305 (line in Coconut source)
     @do  #306 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"STM": lambda: not TYPE_CHECKING and STM, "bool": lambda: not TYPE_CHECKING and bool})  #307 (line in Coconut source)
     async def leave() -> STM[bool]:  #307 (line in Coconut source)
         users = await readTVar(resource.users)  #308 (line in Coconut source)
         await writeTVar(resource.users, users - 1)  #309 (line in Coconut source)
         return pure(users == 1)  #310 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(leave, None, lambda: {"STM": lambda: STM, "bool": lambda: bool})  #306 (line in Coconut source)
 
 
     is_last = await atomically(leave())  #312 (line in Coconut source)
@@ -1181,9 +1170,6 @@ async def _release_if_last(  #302 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_release_if_last)  #301 (line in Coconut source)
-
-
 class DependencyLoop(Exception):  #319 (line in Coconut source)
     """
     newtype DependencyException = DependencyLoop [[Path]]
@@ -1191,8 +1177,8 @@ class DependencyLoop(Exception):  #319 (line in Coconut source)
 
     def __init__(self, cycles: _coconut.typing.Sequence[_coconut.typing.Sequence[Path]]) -> None:  #324 (line in Coconut source)
         super().__init__("Test dependencies have cycles:\n" + "\n".join(  #325 (line in Coconut source)
-            ("- " + ", ".join((".".join(path) for path in [*loop, *loop[:1]]))  #326 (line in Coconut source)
-            for loop in cycles)))  #327 (line in Coconut source)
+            ["- " + ", ".join([".".join(path) for path in [*loop, *loop[:1]]])  #326 (line in Coconut source)
+            for loop in cycles]))  #327 (line in Coconut source)
         self.cycles = cycles  # NOQA (setting an attribute of a new exception)  #329 (line in Coconut source)
 
 
@@ -1374,6 +1360,11 @@ def _plan_resource(  #380 (line in Coconut source)
     tree: _coconut.typing.Callable[[IO[T.Any]], _Planner]  #383 (line in Coconut source)
     ) -> _Planner:  #384 (line in Coconut source)
     @do  #385 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Path": lambda: not TYPE_CHECKING and  #386 (line in Coconut source)
+        Path, "_coconut": lambda: not TYPE_CHECKING and _coconut, "_Dependency": lambda: not TYPE_CHECKING and  #387 (line in Coconut source)
+        _Dependency, "_Resource": lambda: not TYPE_CHECKING and  #388 (line in Coconut source)
+        _Resource, "IO": lambda: not TYPE_CHECKING and  #389 (line in Coconut source)
+        IO, "_Plan": lambda: not TYPE_CHECKING and _Plan})  #390 (line in Coconut source)
     async def plan(  #386 (line in Coconut source)
         path: Path,  #387 (line in Coconut source)
         dependencies: _coconut.typing.Sequence[_Dependency],  #388 (line in Coconut source)
@@ -1385,9 +1376,6 @@ def _plan_resource(  #380 (line in Coconut source)
         inside = await tree(_get(state))(path, dependencies, (*resources, resource))  #394 (line in Coconut source)
         await atomically(writeTVar(users, len(inside.tests)))  #395 (line in Coconut source)
         return pure(_Plan(inside.tests, (*inside.resources, resource)))  #396 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(plan, None, lambda: {"Path": lambda: Path, "_coconut": lambda: _coconut, "_Dependency": lambda: _Dependency, "_Resource": lambda: _Resource, "IO": lambda: IO, "_Plan": lambda: _Plan})  #385 (line in Coconut source)
 
 
     return plan  #398 (line in Coconut source)
@@ -1592,6 +1580,10 @@ def _plan_in_order(  #442 (line in Coconut source)
     """The plan for trees that each depend on the last one before them that has any tests."""  #449 (line in Coconut source)
 
     @do  #451 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"_coconut": lambda: not TYPE_CHECKING and _coconut, "_Plan": lambda: not TYPE_CHECKING and  #452 (line in Coconut source)
+        _Plan, "_Dependency": lambda: not TYPE_CHECKING and _Dependency, "_Planner": lambda: not TYPE_CHECKING and  #453 (line in Coconut source)
+        _Planner, "IO": lambda: not TYPE_CHECKING and  #454 (line in Coconut source)
+        IO})  #455 (line in Coconut source)
     async def add(  #452 (line in Coconut source)
         so_far: (_coconut.typing.Tuple[_Plan, _coconut.typing.Sequence[_Dependency]]),  #453 (line in Coconut source)
         tree: _Planner  #454 (line in Coconut source)
@@ -1602,9 +1594,6 @@ def _plan_in_order(  #442 (line in Coconut source)
             (mappend)(plan, added), [  #459 (line in Coconut source)
                 (dependency, _Exactly(test.path, test.status)) for test in added.tests  #461 (line in Coconut source)
             ] or previous))  #462 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(add, None, lambda: {"_coconut": lambda: _coconut, "_Plan": lambda: _Plan, "_Dependency": lambda: _Dependency, "_Planner": lambda: _Planner, "IO": lambda: IO})  #451 (line in Coconut source)
 
 
     return _coconut_tail_call_of((fmap))(_coconut.operator.itemgetter((0)), foldM(add, (_Plan(), ()), trees))  #465 (line in Coconut source)
@@ -1836,6 +1825,7 @@ else:  #496 (line in Coconut source)
     _Readiness = _coconut_union__Readiness  #496 (line in Coconut source)
 
 @do  #502 (line in Coconut source)
+@_coconut_lazy_annotated  #503 (line in Coconut source)
 async def _readiness(dependencies: _coconut.typing.Sequence[_Resolved]) -> STM[_Readiness]:  #503 (line in Coconut source)
     """Whether a test can run, given what it depends on."""  #504 (line in Coconut source)
     if TYPE_CHECKING:  #505 (line in Coconut source)
@@ -1872,9 +1862,6 @@ async def _readiness(dependencies: _coconut.typing.Sequence[_Resolved]) -> STM[_
             not (isinstance)(state, _Ready)),  #513 (line in Coconut source)
         _Ready()))  #515 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_readiness)  #502 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #519 (line in Coconut source)
@@ -2244,6 +2231,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(applyTopLevelPlusTestOptions)  
 
 
 @do  #610 (line in Coconut source)
+@_coconut_lazy_annotated  #611 (line in Coconut source)
 async def launchTestTree(  #611 (line in Coconut source)
     options: OptionSet,  #612 (line in Coconut source)
     tree: TestTree,  #613 (line in Coconut source)
@@ -2262,6 +2250,7 @@ async def launchTestTree(  #611 (line in Coconut source)
     threads = lookupOption(NumThreads, used_options).getNumThreads  #626 (line in Coconut source)
 
     @do  #628 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"_coconut": lambda: not TYPE_CHECKING and _coconut, "T": lambda: not TYPE_CHECKING and T, "_Restore": lambda: not TYPE_CHECKING and _Restore, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #629 (line in Coconut source)
     async def clean_up(workers: _coconut.typing.Sequence[T.Any], restore: _Restore) -> IO[Unit]:  #629 (line in Coconut source)
         await atomically(writeTVar(waiting, ()))  #630 (line in Coconut source)
         await mapM_(cancel, workers)  #631 (line in Coconut source)
@@ -2272,10 +2261,8 @@ async def launchTestTree(  #611 (line in Coconut source)
             plan.resources))))  #637 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(clean_up, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "_Restore": lambda: _Restore, "IO": lambda: IO, "Unit": lambda: Unit})  #628 (line in Coconut source)
-
-
     @do  #640 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"_Restore": lambda: not TYPE_CHECKING and _Restore, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #641 (line in Coconut source)
     async def running(restore: _Restore) -> IO[T.Any]:  #641 (line in Coconut source)
         workers = await mapM(  #642 (line in Coconut source)
             lambda _: async_(restore(_work(waiting))), range(min(threads, len(actions))))  #643 (line in Coconut source)
@@ -2286,15 +2273,9 @@ async def launchTestTree(  #611 (line in Coconut source)
         return pure(finish)  #650 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(running, None, lambda: {"_Restore": lambda: _Restore, "IO": lambda: IO, "T": lambda: T})  #640 (line in Coconut source)
-
-
     time, finish = await timed(mask(running))  #652 (line in Coconut source)
     return finish(time)  #653 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(launchTestTree)  #610 (line in Coconut source)
 
 
 __all__ = [  #656 (line in Coconut source)

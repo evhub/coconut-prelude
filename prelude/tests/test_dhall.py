@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4736453a
+# __coconut_hash__ = 0x2173fae2
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_dhall.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -146,12 +146,11 @@ from prelude.tests.helpers import raised  #41 (line in Coconut source)
 
 
 @pytest.fixture(autouse=True)  #44 (line in Coconut source)
+@_coconut_lazy_annotated  #45 (line in Coconut source)
 def no_cache(monkeypatch, tmp_path) -> None:  #45 (line in Coconut source)
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))  #46 (line in Coconut source)
     monkeypatch.delenv("DHALL_HEADERS", raising=False)  #47 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(no_cache)  #44 (line in Coconut source)
 
 
 @_coconut_tco  #50 (line in Coconut source)
@@ -213,11 +212,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parse)  #62 (line in Cocon
     "'' no newline ''",  #93 (line in Coconut source)
     "in",  #94 (line in Coconut source)
     "x : "])  #95 (line in Coconut source)
+@_coconut_lazy_annotated  #97 (line in Coconut source)
 def test_parse_failure(text: str) -> None:  #97 (line in Coconut source)
     assert (isinstance)(exprFromText("(input)", text), Left)  #98 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_parse_failure)  #84 (line in Coconut source)
 
 
 def test_parse_error() -> None:  #101 (line in Coconut source)
@@ -239,7 +237,7 @@ def test_pretty() -> None:  #106 (line in Coconut source)
     long = pretty(  #115 (line in Coconut source)
         parsed(  #116 (line in Coconut source)
             "[ "  #117 (line in Coconut source)
-            + ", ".join((f"{{ name = \"person{i}\", age = {i} }}" for i in range(4)))  #118 (line in Coconut source)
+            + ", ".join([f"{{ name = \"person{i}\", age = {i} }}" for i in range(4)])  #118 (line in Coconut source)
             + " ]"))  #119 (line in Coconut source)
     assert long.split("\n")[:2] == [  #122 (line in Coconut source)
         '[ { name = "person0", age = 0 }', ', { name = "person1", age = 1 }']  #123 (line in Coconut source)
@@ -287,12 +285,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_format)  #127 (line in Coc
         "λ(x : Natural) → λ(x : Natural) → x@1"),  #167 (line in Coconut source)
     ("Integer/toDouble -3", "-3.0"),  #169 (line in Coconut source)
     ("Date/show 2020-01-02", '"2020-01-02"')])  #170 (line in Coconut source)
+@_coconut_lazy_annotated  #172 (line in Coconut source)
 def test_normalize(text: str, expected: str) -> None:  #172 (line in Coconut source)
     assert evaluated(text) == expected  #173 (line in Coconut source)
     assert isNormalized(normalize(parsed(text)))  #174 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_normalize)  #137 (line in Coconut source)
 
 
 def test_judgmentally_equal() -> None:  #177 (line in Coconut source)
@@ -319,12 +316,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_judgmentally_equal)  #177 
         "Natural → ∀(natural : Type) → ∀(succ : natural → natural) → ∀(zero : natural) → natural"),  #199 (line in Coconut source)
     ("assert : 1 + 1 === 2", "1 + 1 ≡ 2"),  #201 (line in Coconut source)
     ("Type", "Kind")])  #202 (line in Coconut source)
+@_coconut_lazy_annotated  #204 (line in Coconut source)
 def test_type_of(text: str, expected: str) -> None:  #204 (line in Coconut source)
     assert type_of(text) == pretty(parsed(expected)) or judgmentallyEqual(  #205 (line in Coconut source)
         throws(typeOf(parsed(text))), parsed(expected))  #206 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_type_of)  #193 (line in Coconut source)
 
 
 @pytest.mark.parametrize("text", [  #210 (line in Coconut source)
@@ -343,6 +339,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_type_of)  #193 (line in Co
     "Some Type",  #223 (line in Coconut source)
     "1 : Text",  #224 (line in Coconut source)
     "if True then 1 else \"\""])  #225 (line in Coconut source)
+@_coconut_lazy_annotated  #227 (line in Coconut source)
 def test_type_error(text: str) -> None:  #227 (line in Coconut source)
     result = typeOf(parsed(text))  #228 (line in Coconut source)
     assert (isinstance)(result, Left) and str(result.x)  #229 (line in Coconut source)
@@ -350,8 +347,6 @@ def test_type_error(text: str) -> None:  #227 (line in Coconut source)
 
 # Encoding:
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_type_error)  #210 (line in Coconut source)
 
 
 def test_cbor() -> None:  #235 (line in Coconut source)
@@ -396,14 +391,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cbor)  #235 (line in Cocon
     "x.(Natural)",  #274 (line in Coconut source)
     "2020-01-02T03:04:05Z",  #275 (line in Coconut source)
     "toMap { a = 1 }", "assert : 1 === 1", "{ a = 1 } with a.b.? = 2", "0x\"0AFF\""])  #276 (line in Coconut source)
+@_coconut_lazy_annotated  #278 (line in Coconut source)
 def test_binary(text: str) -> None:  #278 (line in Coconut source)
     decoded = throws(decodeExpression(encodeExpression(parsed(text))))  #279 (line in Coconut source)
     assert (  #280 (line in Coconut source)
         pretty(decoded) == pretty(parsed(text))  #281 (line in Coconut source)
         and encodeExpression(decoded) == encodeExpression(parsed(text)))  #282 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_binary)  #260 (line in Coconut source)
 
 
 def test_hash() -> None:  #286 (line in Coconut source)
@@ -503,10 +497,9 @@ def test_freeze() -> None:  #364 (line in Coconut source)
     two = hashExpression(NaturalLit(2)).hex()  #365 (line in Coconut source)
     url = "https://example.com/lib/two.dhall"  #366 (line in Coconut source)
 
-    @_coconut_tco  #368 (line in Coconut source)
     def frozen(text: str, scope: T.Any, intent: T.Any) -> str:  #368 (line in Coconut source)
-        return _coconut_tail_call_of((" ".join))(  #370 (line in Coconut source)
-            pretty(unIO(freezeExpression(parsed(text), scope, intent, web()))).split())  #369 (line in Coconut source)
+        return (" ".join(  #370 (line in Coconut source)
+            pretty(unIO(freezeExpression(parsed(text), scope, intent, web()))).split()))  #369 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(frozen, None, lambda: {"str": lambda: str, "T": lambda: T})  #368 (line in Coconut source)
 
@@ -570,11 +563,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_embeds)  #405 (line in Coc
         "List Optional - Bool\n              + Text"),  #423 (line in Coconut source)
     ("forall (a : Type) -> a", "forall (b : Type) -> b", "…"),  #425 (line in Coconut source)
     ("Bool -> Text", "Bool -> Bool", "  …\n→ - Text\n  + Bool")])  #426 (line in Coconut source)
+@_coconut_lazy_annotated  #428 (line in Coconut source)
 def test_diff(expected: str, actual: str, difference: str) -> None:  #428 (line in Coconut source)
     assert diff(normalize(parsed(expected)), normalize(parsed(actual))) == difference  #429 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_diff)  #409 (line in Coconut source)
 
 
 def test_diff_in_error() -> None:  #432 (line in Coconut source)

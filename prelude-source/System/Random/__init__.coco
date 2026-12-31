@@ -164,7 +164,8 @@ case def randomR:
     type(bounds: (T.Any; T.Any), g: T.Any) -> (T.Any; T.Any)
     case(
         (lo, hi),
-        g if type(lo) `defines` "__randomR__"
+        g,
+        if type(lo) `defines` "__randomR__"
     ) = method(type(lo), "__randomR__")((lo, hi), g)
     case((lo `isinstance` bool, hi), g) =
         _random_int_r(int(lo), int(hi), g) |> def ((n, g2)) => (bool(n), g2)
@@ -220,7 +221,8 @@ case def random[A]:
     case(tp, g if unalias(tp) is not tp) = random(unalias(tp), g)
     case(
         tp,
-        g if _origin(tp) `defines` "__random__"
+        g,
+        if _origin(tp) `defines` "__random__"
     ) = method(_origin(tp), "__random__")(g)
     case(tp, g if _origin(tp) is tuple) = _random_each(random, T.get_args(tp), g)  # type: ignore
     case(tp, g if _origin(tp) is bool) = randomR((False, True), g)

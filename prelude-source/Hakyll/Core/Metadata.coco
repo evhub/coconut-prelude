@@ -60,7 +60,8 @@ case def _metadata_at:
     case(
         name,
         args,
-        example if example `defines` "__lift__"
+        example,
+        if example `defines` "__lift__"
     ) = method(example, "__lift__")(
         _method(name, *args)
     )

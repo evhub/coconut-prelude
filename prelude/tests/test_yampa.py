@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x236166cb
+# __coconut_hash__ = 0x7cbb78c4
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_yampa.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -570,13 +570,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_random)  #293 (line in Coc
 
 def test_proc() -> None:  #303 (line in Coconut source)
     @proc  #304 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"float": lambda: not TYPE_CHECKING and float, "_coconut": lambda: not TYPE_CHECKING and _coconut})  #305 (line in Coconut source)
     async def falling(gravity: float) -> (_coconut.typing.Tuple[float, float]):  #305 (line in Coconut source)
         speed = await integral(gravity)  #306 (line in Coconut source)
         height = await integral(speed)  #307 (line in Coconut source)
         return (height, speed)  #308 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(falling, None, lambda: {"float": lambda: float, "_coconut": lambda: _coconut})  #304 (line in Coconut source)
 
 
     assert outputs(falling, [2,] * 4) == [(0, 0), (0, 2), (2, 4), (6, 6)]  #310 (line in Coconut source)
@@ -584,11 +582,9 @@ def test_proc() -> None:  #303 (line in Coconut source)
     assert outputs((_coconut_op_U26_U26_U26)((andThen)(falling, (_coconut.operator.itemgetter((0)))), falling), [2,] * 3)[-1] == (2, (2, 4))  #312 (line in Coconut source)
 
     @proc  #314 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"int": lambda: not TYPE_CHECKING and int, "float": lambda: not TYPE_CHECKING and float})  #315 (line in Coconut source)
     async def outer(x: int) -> float:  #315 (line in Coconut source)
         return (await falling(x))[1] + await iPre(0)(x)  #315 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(outer, None, lambda: {"int": lambda: int, "float": lambda: float})  #314 (line in Coconut source)
-
 
     assert outputs(outer, [2,] * 3) == [0, 4, 6]  #316 (line in Coconut source)
 
@@ -598,6 +594,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_proc)  #303 (line in Cocon
 
 def test_proc_control() -> None:  #319 (line in Coconut source)
     @proc  #320 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"int": lambda: not TYPE_CHECKING and int, "T": lambda: not TYPE_CHECKING and T})  #321 (line in Coconut source)
     async def branching(x: int) -> T.Any:  #321 (line in Coconut source)
         if x > 0:  #322 (line in Coconut source)
             return await integral(x)  #323 (line in Coconut source)
@@ -605,17 +602,12 @@ def test_proc_control() -> None:  #319 (line in Coconut source)
 
     # (like left, no time passes for a branch that isn't taken)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(branching, None, lambda: {"int": lambda: int, "T": lambda: T})  #320 (line in Coconut source)
-
-
     assert outputs(branching, [1, 0, 1, 1]) == [0, "no", 1, 2]  #327 (line in Coconut source)
 
     @proc  #329 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"_coconut": lambda: not TYPE_CHECKING and _coconut, "int": lambda: not TYPE_CHECKING and int, "T": lambda: not TYPE_CHECKING and T})  #330 (line in Coconut source)
     async def each(xs: _coconut.typing.Sequence[int]) -> T.List[int]:  #330 (line in Coconut source)
         return [await integral(x) for x in xs]  #330 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(each, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int, "T": lambda: T})  #329 (line in Coconut source)
-
 
     assert outputs(each, [[1, 2], [1, 2], [1,], [1, 2]]) == [[0, 0], [1, 2], [2,], [3, 4]]  #331 (line in Coconut source)
 
@@ -627,11 +619,9 @@ def test_proc_control() -> None:  #319 (line in Coconut source)
 
 
     @proc  #335 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"int": lambda: not TYPE_CHECKING and int, "_coconut": lambda: not TYPE_CHECKING and _coconut})  #336 (line in Coconut source)
     async def helped(x: int) -> (_coconut.typing.Tuple[int, int]):  #336 (line in Coconut source)
         return (await helper(x), await helper(x * 10))  #336 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(helped, None, lambda: {"int": lambda: int, "_coconut": lambda: _coconut})  #335 (line in Coconut source)
-
 
     assert outputs(helped, [1, 1]) == [(1, 1), (2, 11)]  #337 (line in Coconut source)
     assert "only signal functions" in str(raised(lambda: outputs(proc(wrong), [1,])))  #338 (line in Coconut source)
@@ -650,18 +640,17 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(wrong)  #341 (line in Coconut s
 
 def test_reactimate() -> None:  #344 (line in Coconut source)
     @do  #345 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #346 (line in Coconut source)
     async def go() -> IO[T.List[T.Any]]:  #346 (line in Coconut source)
         seen = await newIORef([])  #347 (line in Coconut source)
         clock = await newIORef(0)  #348 (line in Coconut source)
 
         @do  #350 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"bool": lambda: not TYPE_CHECKING and bool, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #351 (line in Coconut source)
         async def sense(_: bool) -> IO[T.Any]:  #351 (line in Coconut source)
             await modifyIORef(clock, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #352 (line in Coconut source)
             n = await readIORef(clock)  #353 (line in Coconut source)
             return pure((0.5, Just(n) if n % 2 else nothing))  #354 (line in Coconut source)
-
-
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(sense, None, lambda: {"bool": lambda: bool, "IO": lambda: IO, "T": lambda: T})  #350 (line in Coconut source)
 
 
         @_coconut_tco  #356 (line in Coconut source)
@@ -676,9 +665,6 @@ def test_reactimate() -> None:  #344 (line in Coconut source)
 
     # (Nothing is the same input as before)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #345 (line in Coconut source)
-
-
     assert unIO(go()) == [0, 0, 0.5, 1, 2.5, 4]  #363 (line in Coconut source)
 
 
@@ -690,6 +676,7 @@ def test_long_simulation() -> None:  #366 (line in Coconut source)
     assert next(_islice(ys, 20000, None)) == 20000  #368 (line in Coconut source)
 
     @do  #370 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #371 (line in Coconut source)
     async def go() -> IO[T.Any]:  #371 (line in Coconut source)
         last = await newIORef(0)  #372 (line in Coconut source)
         await reactimate(  #373 (line in Coconut source)
@@ -700,9 +687,6 @@ def test_long_simulation() -> None:  #366 (line in Coconut source)
         return readIORef(last)  #379 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #370 (line in Coconut source)
-
-
     assert unIO(go()) == 5000  #381 (line in Coconut source)
 
 
@@ -711,6 +695,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_long_simulation)  #366 (li
 
 def test_react() -> None:  #384 (line in Coconut source)
     @do  #385 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #386 (line in Coconut source)
     async def go() -> IO[T.Any]:  #386 (line in Coconut source)
         seen = await newIORef([])  #387 (line in Coconut source)
         actuate = lambda _, _changed, y: modifyIORef(seen, lambda xs: [*xs, y]).__bind__(  #388 (line in Coconut source)
@@ -719,9 +704,6 @@ def test_react() -> None:  #384 (line in Coconut source)
         first_done = await react(handle, (1, nothing))  #392 (line in Coconut source)
         second_done = await react(handle, (1, Just(5)))  #393 (line in Coconut source)
         return readIORef(seen).__bind__(lambda ys: pure((ys, first_done, second_done)))  #394 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #385 (line in Coconut source)
 
 
     assert unIO(go()) == ([0, 1, 2], False, True)  #396 (line in Coconut source)
@@ -773,14 +755,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_embedding)  #399 (line in 
 
 def test_tasks() -> None:  #414 (line in Coconut source)
     @do  #415 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Task": lambda: not TYPE_CHECKING and Task, "T": lambda: not TYPE_CHECKING and T, "str": lambda: not TYPE_CHECKING and str, "int": lambda: not TYPE_CHECKING and int})  #416 (line in Coconut source)
     async def lights() -> Task[T.Any, str, int]:  #416 (line in Coconut source)
         await sleepT(2, "red")  #417 (line in Coconut source)
         now_ = await snapT  #418 (line in Coconut source)
         await sleepT(1, "green")  #419 (line in Coconut source)
         return pure(now_)  #420 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(lights, None, lambda: {"Task": lambda: Task, "T": lambda: T, "str": lambda: str, "int": lambda: int})  #415 (line in Coconut source)
 
 
     assert outputs(runTask(lights()), range(5)) == [  #422 (line in Coconut source)
@@ -792,13 +772,11 @@ def test_tasks() -> None:  #414 (line in Coconut source)
         and not any(map(isEvent, events[:3])))  #429 (line in Coconut source)
 
     @do  #432 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Task": lambda: not TYPE_CHECKING and Task, "T": lambda: not TYPE_CHECKING and T, "str": lambda: not TYPE_CHECKING and str})  #433 (line in Coconut source)
     async def blinking() -> Task[T.Any, str, T.Any]:  #433 (line in Coconut source)
         await sleepT(1, "on")  #434 (line in Coconut source)
         await sleepT(1, "off")  #435 (line in Coconut source)
         return blinking()  #436 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(blinking, None, lambda: {"Task": lambda: Task, "T": lambda: T, "str": lambda: str})  #432 (line in Coconut source)
 
 
     assert outputs(runTask_(blinking()), range(5)) == ["on", "off", "on", "off", "on"]  #438 (line in Coconut source)

@@ -105,7 +105,9 @@ data Environment(
 
     def __bibind__(self, func: T.Any -> Environment) -> Environment =
         Environment(
-            k => self.after(x => inside.after(y => k((x, y)))),
+            k => self.after(
+                x => inside.after(y => k((x, y)))
+            ),
             inside.inner,
             a => (def ((x, y)) => inside.before(self.before(a)(x))(y)),
         ) where:

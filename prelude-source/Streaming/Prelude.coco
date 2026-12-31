@@ -996,7 +996,8 @@ case def _window_step:
     case(
         n,
         window,
-        Step(Of(x, rest)) if len(window) + 1 == n
+        Step(Of(x, rest)),
+        if len(window) + 1 == n
     ) = _step((*window, x), _slide((*window, x), rest))
     case(n, window, Step(Of(x, rest))) = _fill_window(n, (*window, x), rest)
     case(n, window, Effect(m)) = Effect(
@@ -1202,7 +1203,8 @@ case def _merge_second:
     case(
         cmp,
         Step(Of(x, _)) as xs,
-        Step(Of(y, later)) if cmp(x, y) == GT()
+        Step(Of(y, later)),
+        if cmp(x, y) == GT()
     ) = _step(y, mergeBy(cmp, xs, later))
     case(cmp, Step(Of(x, rest)), Step(_) as ys) = _step(x, mergeBy(cmp, rest, ys))
     case(cmp, xs, Effect(m)) = Effect(\fmap(mergeBy$(cmp, xs), m))

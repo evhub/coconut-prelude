@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x46e8934b
+# __coconut_hash__ = 0x57fcf644
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_scalpel.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, fmap, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -173,24 +173,21 @@ else:  #70 (line in Coconut source)
 
 # (tags that are closed out of order)
 @pytest.mark.parametrize("page, scraper, expected", [("<a>foo</a><a>bar</a>", htmls("a"), ["<a>foo</a>", "<a>bar</a>"]), ("<b><a>foo</a></b>", htmls("a"), ["<a>foo</a>",]), ("<a><a>foo</a></a>", htmls("a"), ["<a><a>foo</a></a>", "<a>foo</a>"]), ("<a>foo</a>", htmls("b"), []), ("<a>foo", htmls("a"), ["<a>",]), ('<a>foo</a><a key="value">bar</a>', htmls("a" @ ((_coconut_op_U40_U3d_U3d)("key", "value"))), ['<a key="value">bar</a>',]), ("<a><b><c>foo</c></b></a>", htmls(tagSelector("a") // "b" // "c"), ["<c>foo</c>",]), ("<c><a><b>foo</b></a></c><c><a><d><b>bar</b></d></a></c><b>baz</b>", htmls(tagSelector("a") // "b"), ["<b>foo</b>", "<b>bar</b>"]), ('<a class="a b">foo</a>', htmls("a" @ hasClass("a")), ['<a class="a b">foo</a>',]), ('<a class="a b">foo</a>', htmls("a" @ hasClass("c")), []), ('<a>foo</a><a class="a b">bar</a><a class="b">baz</a>', texts("a" @ notP(hasClass("a"))), ["foo", "baz"]), ('<a key="value">foo</a>', texts("a" @ ((_coconut_op_U40_U3d_U7e)("key", makeRegex("va(foo|bar|lu)e")))), ["foo",]), ('<a foo="other">foo</a><a bar="value">bar</a>', texts("a" @ ((_coconut_op_U40_U3d_U3d)(AnyAttribute(), "value"))), ["bar",]), ('<a foo="value">foo</a><b bar="value">bar</b>', texts(AnyTag @ ((_coconut_op_U40_U3d_U3d)(AnyAttribute(), "value"))), ["foo", "bar"]), ('<a foo="bar">1</a><a foo="foo">2</a><a bar="bar">3</a>', texts(AnyTag @ match((_coconut.operator.eq))), ["2", "3"]), ("<a>foo</a><a>bar</a>", text("a"), "foo"), ("<a>foo</a><a>bar</a>", texts("a").__fmap__(_coconut_base_compose(_coconut_builtin_partial(map, _coconut_complex_partial(_coconut.operator.eq, {1: "foo"}, 2, ())), (list, 0, False))), [True, False]), ("<a key1=foo/><b key1=bar key2=foo /><a key1=bar key2=baz />", attr("key2", "a" @ ((_coconut_op_U40_U3d_U3d)("key1", "bar"))), "baz"), ("<a><b>foo</b></a><b>bar</b>", chroot("a", texts("b")), ["foo",]), ("<a><b>foo</b></a><a>none</a><a><b>bar</b></a>", chroots("a", text("b")), ["foo", "bar"]), ("<a><b>foo</b></a><a><c>bar</c></a>", (_coconut_op_U3c_U7c_U3e)(text(tagSelector("a") // "d"), text(tagSelector("a") // "c")), "bar"), ("<img src='foobar'>", attr("src", "img"), "foobar"), ("<a>foo</a><A>bar</A>", texts("A"), ["foo", "bar"]), ("<a B=C>foo</a>", texts("A" @ ((_coconut_op_U40_U3d_U3d)("b", "C"))), ["foo",]), ("<a B=C>foo</a>", texts("A" @ ((_coconut_op_U40_U3d_U3d)("b", "c"))), []), ("<body><div></div></body>", html("div"), "<div></div>"), ("<a>1<b>2</b>3</a>", innerHTML(anySelector), "1<b>2</b>3"), ("<a>", innerHTML(anySelector), ""), ("<a>foo</a><a>bar</a>", innerHTMLs("a"), ["foo", "bar"]), ('<div id="a"><div id="b"><div id="c"></div></div></div>', attrs("id", tagSelector("div") // "div"), ["b", "c"]), ("<a>1<b>2<c>3</c>4</b>5</a>", text(anySelector), "12345"), ("<div><p>p1</p><p>p2</p><blockquote><p>p3</p></blockquote><p>p4</p>", texts("p"), ["p1", "p2", "p3", "p4"]), ("<a><b>1</b><c><b>2</b></c></a>", texts((atDepth)(tagSelector("a") // "b", 1)), ["1",]), ("<a><b>1</b><c><b>2</b></c></a>", texts((atDepth)(tagSelector("a") // "b", 2)), ["2",]), ("<a><b class='foo'>1</b><c><b class='foo'>2</b></c></a>", texts((atDepth)(tagSelector("a") // "b" @ hasClass("foo"), 1)), ["1",]), ("<a><b><c><d>1</d></b></c></a>", texts((atDepth)(tagSelector("a") // "d", 3)), ["1",]), ("<a><b><c><d>2</d></b></c></a>", texts((atDepth)(tagSelector("b") // "d", 1)), ["2",]), ("<a><b><c><d>2</d></b></c></a>", texts(tagSelector("b") // "d"), ["2",]), ("<b><c><d>2</d></b></c>", texts(tagSelector("b") // "d"), ["2",]), ("<b><c><d>2</d></b></c>", texts(tagSelector("c") // "d"), ["2",]), ("<a><b><c><d>2</d></c></a></b>", texts((atDepth)(tagSelector("a") // "d", 2)), ["2",]), ("<a>1<b>2</a>3</b>4", texts(textSelector), ["1", "2", "3", "4"]), ("1<a>2</a>3<b>4<c>5</c>6</b>7", texts(textSelector), list("1234567")), ("1<a>2</a>3<b>4<c>5</c>6</b>7", texts((atDepth)(anySelector, 0)), ["1", "2", "3", "456", "7"]), ("<a>1</a>", matches("b"), None), ("<a>1</a>", matches("a"), ()), ("<a>1</a>", attr("href", "a"), ""), ("text", attr("href", anySelector), None)])  # NOQA (matmul)  #73 (line in Coconut source)
+@_coconut_lazy_annotated  #132 (line in Coconut source)
 def test_scrape(page: str, scraper: Got, expected: T.Any) -> None:  #132 (line in Coconut source)
     found = scrapeStringLike(page, scraper)  #133 (line in Coconut source)
     assert found == (Nothing() if expected is None else Just(expected))  #134 (line in Coconut source)
     assert scrapeStringLike(page.encode(), scraper) == found  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_scrape)  # NOQA (matmul)  #73 (line in Coconut source)
-
 
 def test_do() -> None:  #138 (line in Coconut source)
     @do  #139 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"ScraperT": lambda: not TYPE_CHECKING and ScraperT, "TagSpec": lambda: not TYPE_CHECKING and TagSpec, "T": lambda: not TYPE_CHECKING and T, "str": lambda: not TYPE_CHECKING and str})  #140 (line in Coconut source)
     async def with_a_b() -> ScraperT[TagSpec, T.Any, str]:  #140 (line in Coconut source)
         words = await text(anySelector)  #141 (line in Coconut source)
         _ = await (pure(()) if "b" in words else empty)  #142 (line in Coconut source)
         return html(anySelector)  #143 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_a_b, None, lambda: {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "T": lambda: T, "str": lambda: str})  #139 (line in Coconut source)
 
 
     assert (  #145 (line in Coconut source)
@@ -198,12 +195,10 @@ def test_do() -> None:  #138 (line in Coconut source)
         == Just("<a>bar</a>"))  #147 (line in Coconut source)
 
     @do  #150 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"ScraperT": lambda: not TYPE_CHECKING and ScraperT, "TagSpec": lambda: not TYPE_CHECKING and TagSpec, "T": lambda: not TYPE_CHECKING and T, "_coconut": lambda: not TYPE_CHECKING and _coconut, "int": lambda: not TYPE_CHECKING and int, "str": lambda: not TYPE_CHECKING and str})  #151 (line in Coconut source)
     async def numbered() -> ScraperT[TagSpec, T.Any, (_coconut.typing.Tuple[int, str])]:  #151 (line in Coconut source)
         i = await position  #152 (line in Coconut source)
         return pure((i, await text(anySelector)))  #153 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(numbered, None, lambda: {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "str": lambda: str})  #150 (line in Coconut source)
 
 
     page = "<article><p>A</p></article><article><p>B</p><p>C</p></article>"  #155 (line in Coconut source)
@@ -211,6 +206,7 @@ def test_do() -> None:  #138 (line in Coconut source)
         [[(0, "A"),], [(0, "B"), (1, "C")]])  #157 (line in Coconut source)
 
     @do  #160 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"ScraperT": lambda: not TYPE_CHECKING and ScraperT, "TagSpec": lambda: not TYPE_CHECKING and TagSpec, "T": lambda: not TYPE_CHECKING and T, "str": lambda: not TYPE_CHECKING and str})  #161 (line in Coconut source)
     async def only_one() -> ScraperT[TagSpec, T.Any, str]:  #161 (line in Coconut source)
         _coconut_match_to_0 = await text("a")  #162 (line in Coconut source)
         _coconut_match_check_0 = False  #162 (line in Coconut source)
@@ -222,9 +218,6 @@ def test_do() -> None:  #138 (line in Coconut source)
         return pure("OK")  #163 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(only_one, None, lambda: {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "T": lambda: T, "str": lambda: str})  #160 (line in Coconut source)
-
-
     assert scrapeStringLike("<a>1</a>", only_one()) == Just("OK")  #165 (line in Coconut source)
     assert scrapeStringLike("<a>2</a>", only_one()) == Nothing()  #166 (line in Coconut source)
 
@@ -233,6 +226,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do)  #138 (line in Coconut
 
 
 @pytest.mark.parametrize("page, scraper, expected", [("<a>1</a><b>2</b><a>3</a>", liftA2((_coconut_comma_op), stepNext(text("a")), stepNext(text("b"))), ("1", "2")), ("<a>1</a><b>2</b>", sequence([stepNext(text(anySelector)),] * 3), None), ("<a>1</a><b>2</b><a>3</a>", liftA2((_coconut_comma_op), seekNext(text("b")), seekNext(text("a"))), ("2", "3")), ("<a>1</a><b>2</b><a>3</a>", seekNext(text("c")), None), ("<a>1</a><b>2</b><c>3</c>", liftA2((_coconut_comma_op), seekNext(text("c")), seekBack(text("a"))), ("3", "1")), ("1<a foo=bar>2</a>3", many((_coconut_op_U3c_U7c_U3e)(stepNext(text((atDepth)(textSelector, 0))), stepNext(attr("foo", (atDepth)("a", 0))))), ["1", "bar", "3"]), ("<h2>A</h2><p>1</p><p>2</p><h2>B</h2><h2>C</h2><br><p>3</p>", many(liftA2((_coconut_comma_op), seekNext(text("h2")), untilNext(matches("h2"), many(seekNext(text("p")))))), [("A", ["1", "2"]), ("B", []), ("C", ["3",])]), ("<a>0</a><b>1</b><b>2</b><b>3</b><a>4</a>", (_coconut_op_U2a_U3e)((_coconut_op_U2a_U3e)(seekNext(matches("b")), seekNext(text("a"))), untilBack(matches("a"), many(stepBack(text("b"))))), ["3", "2", "1"])])  # NOQA (matmul)  #169 (line in Coconut source)
+@_coconut_lazy_annotated  #191 (line in Coconut source)
 def test_serial(page: str, scraper: T.Any, expected: T.Any) -> None:  #191 (line in Coconut source)
     found = Nothing() if expected is None else Just(expected)  #192 (line in Coconut source)
     assert scrapeStringLike(page, inSerial(scraper)) == found  #193 (line in Coconut source)
@@ -242,21 +236,17 @@ def test_serial(page: str, scraper: T.Any, expected: T.Any) -> None:  #191 (line
         == found)  #198 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_serial)  # NOQA (matmul)  #169 (line in Coconut source)
-
 
 def test_transformer() -> None:  #202 (line in Coconut source)
     seen = unIO(newIORef([]))  #203 (line in Coconut source)
 
     @do  #205 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"ScraperT": lambda: not TYPE_CHECKING and ScraperT, "TagSpec": lambda: not TYPE_CHECKING and TagSpec, "IO": lambda: not TYPE_CHECKING and IO, "str": lambda: not TYPE_CHECKING and str})  #206 (line in Coconut source)
     async def noted() -> ScraperT[TagSpec, IO, str]:  #206 (line in Coconut source)
         found = await text(anySelector)  #207 (line in Coconut source)
         _ = await lift(modifyIORef(seen, lambda xs: [*xs, found]))  #208 (line in Coconut source)
         _ = await liftIO(modifyIORef(seen, lambda xs: [*xs, found.upper()]))  #209 (line in Coconut source)
         return pure(found)  #210 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(noted, None, lambda: {"ScraperT": lambda: ScraperT, "TagSpec": lambda: TagSpec, "IO": lambda: IO, "str": lambda: str})  #205 (line in Coconut source)
 
 
     tags = parseTags("<a>x</a><b></b><a>y</a>")  #212 (line in Coconut source)
@@ -283,7 +273,7 @@ def test_large() -> None:  #217 (line in Coconut source)
         scrapeStringLike("<b>1</b>" + "<i>2</i>" * n, inSerial(seekNext(text("u"))))  #232 (line in Coconut source)
         == Nothing())  #233 (line in Coconut source)
     # (each of these is closed after the next one starts)
-    crossed = "<x0>" + "".join((f"<x{i + 1}>{i}</x{i}>" for i in range(500)))  #236 (line in Coconut source)
+    crossed = "<x0>" + "".join([f"<x{i + 1}>{i}</x{i}>" for i in range(500)])  #236 (line in Coconut source)
     assert scrapeStringLike(crossed, texts(textSelector)) == Just(  #237 (line in Coconut source)
         [str(i) for i in range(500)])  #238 (line in Coconut source)
 

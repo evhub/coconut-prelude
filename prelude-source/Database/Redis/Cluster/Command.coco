@@ -167,7 +167,8 @@ case def _keys_for:
     case(
         _,
         command,
-        args if command in _NUMBERED
+        args,
+        if command in _NUMBERED
     ) = _numbered(args[_NUMBERED[command] :])
     case(_, command, args if command in (b"XREAD", b"XREADGROUP")) = _streams(args)
     case(infos, command, args if command in infos.infos) =

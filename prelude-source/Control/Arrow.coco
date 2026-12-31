@@ -54,7 +54,11 @@ data Kleisli[A, B](runKleisli: A -> T.Any):
         Kleisli(either$(x => fmap(Left, self.runKleisli(x)), Right ..> pure))
 
     def __loop__(self) -> Kleisli[T.Any, T.Any] =
-        Kleisli(x => fmap(.[0], mfix(result => run((x, () => result()[1]))))) where:
+        Kleisli(
+            x => fmap(
+                .[0], mfix(result => run((x, () => result()[1])))
+            )
+        ) where:
             run: T.Any = self.runKleisli
 
     # (for Data.Profunctor's wander)

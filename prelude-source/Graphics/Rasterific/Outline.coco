@@ -230,7 +230,8 @@ case def _corner:
         _,
         place,
         before,
-        after if (before.conjugate() * after).imag < 0
+        after,
+        if (before.conjugate() * after).imag < 0
     ) = [place]
     case(JoinRound(), radius, tolerance, place, before, after) =
         _arc(place, -1j * radius * before, abs(phase(after / before)), radius, tolerance)

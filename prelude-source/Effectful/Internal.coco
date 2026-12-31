@@ -98,7 +98,11 @@ data Eff[A](unEff: (Env -> A) | Bind) from Monadic[A]:
     # (which is how exceptions are caught, and masked)
     @staticmethod
     def __controlT__(func: (T.Any -> IO[T.Any]) -> T.Any) -> Eff[T.Any] =
-        Eff(env => unIO(func(m => IO(() => runIn(env, m)))))
+        Eff(
+            env => unIO(
+                func(m => IO(() => runIn(env, m)))
+            )
+        )
 
     @staticmethod
     def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)

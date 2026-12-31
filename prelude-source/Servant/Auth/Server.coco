@@ -327,7 +327,8 @@ case def runAuth:
     case(
         way,
         tp,
-        context if way `defines` "__runAuth__"
+        context,
+        if way `defines` "__runAuth__"
     ) = method(way, "__runAuth__")(tp, context)
     case(way, tp, context if way is JWT) = jwtAuthCheck(tp, _jwt_settings(context))
     case(way, tp, context if way is Cookie) = cookieAuthCheck(

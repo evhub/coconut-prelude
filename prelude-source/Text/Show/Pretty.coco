@@ -377,7 +377,8 @@ case def _without:
     case(
         _,
         hidden,
-        InfixCons(_, others) if any(hidden(op) for op, _ in others)
+        InfixCons(_, others),
+        if any(hidden(op) for op, _ in others)
     ) = nothing
     case(collapse, hidden, Con(x, vs)) = _without_all(collapse, hidden, vs).__fmap__(
         Con$(x)

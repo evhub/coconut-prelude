@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xefd9ec6b
+# __coconut_hash__ = 0xe933a5ee
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Database/Redis/PubSub.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -68,7 +68,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -627,6 +627,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(pubSub)  #217 (line in Coconut 
 
 
 @do  #232 (line in Coconut source)
+@_coconut_lazy_annotated  #233 (line in Coconut source)
 async def _listening(  #233 (line in Coconut source)
     conn: _PP.Connection,  #234 (line in Coconut source)
     callback: _coconut.typing.Callable[[Message], IO[PubSub]],  #235 (line in Coconut source)
@@ -638,10 +639,8 @@ async def _listening(  #233 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_listening)  #232 (line in Coconut source)
-
-
 @do  #243 (line in Coconut source)
+@_coconut_lazy_annotated  #244 (line in Coconut source)
 async def _received(  #244 (line in Coconut source)
     conn: _PP.Connection,  #245 (line in Coconut source)
     callback: _coconut.typing.Callable[[Message], IO[PubSub]],  #246 (line in Coconut source)
@@ -725,9 +724,6 @@ async def _received(  #244 (line in Coconut source)
             else:  #250 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_1)  #250 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_1)  #250 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_received)  #243 (line in Coconut source)
 
 
 @_coconut_tco  #264 (line in Coconut source)
@@ -841,15 +837,13 @@ class PubSubController(_coconut.NamedTuple("PubSubController", [("changes", 'TBQ
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('changes', 'channels', 'patterns', 'lastUsedCallbackId'))  #300 (line in Coconut source)
 
 @do  #303 (line in Coconut source)
+@_coconut_lazy_annotated  #304 (line in Coconut source)
 async def _newChannelData(initial: _coconut.typing.Sequence[(_coconut.typing.Tuple[ByteString, T.Any])]) -> STM[_ChannelData]:  #304 (line in Coconut source)
     subscribed = await newTVar(_added({}, 0, initial))  #305 (line in Coconut source)
     subscribing = await newTVar(frozenset())  #306 (line in Coconut source)
     removing = await newTVar(frozenset())  #307 (line in Coconut source)
     return pure(_ChannelData(subscribed, subscribing, removing))  #308 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_newChannelData)  #303 (line in Coconut source)
 
 
 def _added(  #311 (line in Coconut source)
@@ -920,6 +914,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(newPubSubController)  #325 (lin
 
 
 @do  #336 (line in Coconut source)
+@_coconut_lazy_annotated  #337 (line in Coconut source)
 async def _new_controller(channels: T.Any, patterns: T.Any) -> STM[PubSubController]:  #337 (line in Coconut source)
     changes = await newTBQueue(10)  #338 (line in Coconut source)
     last = await newTVar(0)  #339 (line in Coconut source)
@@ -927,9 +922,6 @@ async def _new_controller(channels: T.Any, patterns: T.Any) -> STM[PubSubControl
     of_patterns = await _newChannelData(patterns)  #341 (line in Coconut source)
     return pure(PubSubController(changes, of_channels, of_patterns, last))  #342 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new_controller)  #336 (line in Coconut source)
 
 
 @_coconut_tco  #345 (line in Coconut source)
@@ -980,6 +972,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(pendingPatternChannels)  #369 (
 
 
 @do  #376 (line in Coconut source)
+@_coconut_lazy_annotated  #377 (line in Coconut source)
 async def _add_to(  #377 (line in Coconut source)
     data_: _ChannelData,  #378 (line in Coconut source)
     ident_: int,  #379 (line in Coconut source)
@@ -997,10 +990,8 @@ async def _add_to(  #377 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_to)  #376 (line in Coconut source)
-
-
 @do  #394 (line in Coconut source)
+@_coconut_lazy_annotated  #395 (line in Coconut source)
 async def _add(ctrl: PubSubController, channels: T.Any, patterns: T.Any) -> STM[int]:  #395 (line in Coconut source)
     ident_ = await fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), readTVar(ctrl.lastUsedCallbackId))  #396 (line in Coconut source)
     await writeTVar(ctrl.lastUsedCallbackId, ident_)  #397 (line in Coconut source)
@@ -1011,10 +1002,8 @@ async def _add(ctrl: PubSubController, channels: T.Any, patterns: T.Any) -> STM[
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add)  #394 (line in Coconut source)
-
-
 @do  #404 (line in Coconut source)
+@_coconut_lazy_annotated  #405 (line in Coconut source)
 async def addChannels(  #405 (line in Coconut source)
     ctrl: PubSubController,  #406 (line in Coconut source)
     channels: _coconut.typing.Sequence[(_coconut.typing.Tuple[RedisChannel, MessageCallback])],  #407 (line in Coconut source)
@@ -1032,9 +1021,6 @@ async def addChannels(  #405 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addChannels)  #404 (line in Coconut source)
-
-
 _NOTHING: IO[Unit] = IO(lambda: ())  #421 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #421 (line in Coconut source)
 
@@ -1049,6 +1035,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_waiting_for)  #424 (line in Co
 
 
 @do  #429 (line in Coconut source)
+@_coconut_lazy_annotated  #430 (line in Coconut source)
 async def addChannelsAndWait(  #430 (line in Coconut source)
     ctrl: PubSubController,  #431 (line in Coconut source)
     channels: _coconut.typing.Sequence[(_coconut.typing.Tuple[RedisChannel, MessageCallback])],  #432 (line in Coconut source)
@@ -1069,10 +1056,8 @@ async def addChannelsAndWait(  #430 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addChannelsAndWait)  #429 (line in Coconut source)
-
-
 @do  #450 (line in Coconut source)
+@_coconut_lazy_annotated  #451 (line in Coconut source)
 async def _remove_from(  #451 (line in Coconut source)
     data_: _ChannelData,  #452 (line in Coconut source)
     channels: _coconut.typing.Sequence[ByteString]  #453 (line in Coconut source)
@@ -1087,9 +1072,6 @@ async def _remove_from(  #451 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove_from)  #450 (line in Coconut source)
-
-
 @_coconut_tco  #464 (line in Coconut source)
 def _without(callbacks: _Callbacks, names: _coconut.typing.Sequence[bytes]) -> _Callbacks:  #464 (line in Coconut source)
     return _coconut_tail_call_of(frozendict)({  #464 (line in Coconut source)
@@ -1100,6 +1082,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without)  #464 (line in Coconu
 
 
 @do  #469 (line in Coconut source)
+@_coconut_lazy_annotated  #470 (line in Coconut source)
 async def _remove(  #470 (line in Coconut source)
     ctrl: PubSubController,  #471 (line in Coconut source)
     channels: _coconut.typing.Sequence[ByteString],  #472 (line in Coconut source)
@@ -1110,9 +1093,6 @@ async def _remove(  #470 (line in Coconut source)
     await writeTBQueue(ctrl.changes, _dropped(old, old_patterns))  #477 (line in Coconut source)
     return pure((old, old_patterns))  #478 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove)  #469 (line in Coconut source)
 
 
 @_coconut_tco  #481 (line in Coconut source)
@@ -1134,6 +1114,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeChannels)  #481 (line in 
 
 
 @do  #497 (line in Coconut source)
+@_coconut_lazy_annotated  #498 (line in Coconut source)
 async def removeChannelsAndWait(  #498 (line in Coconut source)
     ctrl: PubSubController,  #499 (line in Coconut source)
     channels: _coconut.typing.Sequence[RedisChannel],  #500 (line in Coconut source)
@@ -1151,10 +1132,8 @@ async def removeChannelsAndWait(  #498 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeChannelsAndWait)  #497 (line in Coconut source)
-
-
 @do  #514 (line in Coconut source)
+@_coconut_lazy_annotated  #515 (line in Coconut source)
 async def _unregister_from(  #515 (line in Coconut source)
     data_: _ChannelData,  #516 (line in Coconut source)
     channels: _coconut.typing.Sequence[(_coconut.typing.Tuple[ByteString, T.Any])],  #517 (line in Coconut source)
@@ -1174,10 +1153,8 @@ async def _unregister_from(  #515 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unregister_from)  #514 (line in Coconut source)
-
-
 @do  #535 (line in Coconut source)
+@_coconut_lazy_annotated  #536 (line in Coconut source)
 async def _unregister(  #536 (line in Coconut source)
     ctrl: PubSubController,  #537 (line in Coconut source)
     channels: T.Any,  #538 (line in Coconut source)
@@ -1191,9 +1168,6 @@ async def _unregister(  #536 (line in Coconut source)
 
 # (from the thread that receives messages)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unregister)  #535 (line in Coconut source)
 
 
 @_coconut_tco  #550 (line in Coconut source)
@@ -1387,6 +1361,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_confirmed)  #578 (line in Coco
 
 
 @do  #582 (line in Coconut source)
+@_coconut_lazy_annotated  #583 (line in Coconut source)
 async def _start_over(ctrl: PubSubController) -> STM[Unit]:  #583 (line in Coconut source)
     """Subscribe to everything, on a new connection."""  #584 (line in Coconut source)
     await flushTBQueue(ctrl.changes)  #585 (line in Coconut source)
@@ -1397,9 +1372,6 @@ async def _start_over(ctrl: PubSubController) -> STM[Unit]:  #583 (line in Cocon
     await writeTVar(ctrl.channels.toSubscribe, frozenset(channels))  #591 (line in Coconut source)
     return writeTVar(ctrl.patterns.toSubscribe, frozenset(patterns))  #592 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_start_over)  #582 (line in Coconut source)
 
 
 @_coconut_tco  #595 (line in Coconut source)
@@ -1422,6 +1394,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(pubSubForever)  #595 (line in C
 
 
 @do  #610 (line in Coconut source)
+@_coconut_lazy_annotated  #611 (line in Coconut source)
 async def _forever(  #611 (line in Coconut source)
     conn: _PP.Connection,  #612 (line in Coconut source)
     ctrl: PubSubController,  #613 (line in Coconut source)
@@ -1437,10 +1410,8 @@ async def _forever(  #611 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_forever)  #610 (line in Coconut source)
-
-
 @do  #627 (line in Coconut source)
+@_coconut_lazy_annotated  #628 (line in Coconut source)
 async def _supervised(  #628 (line in Coconut source)
     ctrl: PubSubController,  #629 (line in Coconut source)
     listener: T.Any,  #630 (line in Coconut source)
@@ -1460,9 +1431,6 @@ async def _supervised(  #628 (line in Coconut source)
     ended = await waitEitherCatch(listener, sender)  #644 (line in Coconut source)
     return either(throwIO, const(_NOTHING), ended[0])  #645 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_supervised)  #627 (line in Coconut source)
 
 
 @_coconut_tco  #648 (line in Coconut source)
@@ -1497,6 +1465,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withPubSub)  #655 (line in Coco
 
 
 @do  #669 (line in Coconut source)
+@_coconut_lazy_annotated  #670 (line in Coconut source)
 async def _with_messages(  #670 (line in Coconut source)
     conn: _PP.Connection,  #671 (line in Coconut source)
     channels: _coconut.typing.Sequence[ByteString],  #672 (line in Coconut source)
@@ -1513,10 +1482,8 @@ async def _with_messages(  #670 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_messages)  #669 (line in Coconut source)
-
-
 @do  #686 (line in Coconut source)
+@_coconut_lazy_annotated  #687 (line in Coconut source)
 async def _queueing(conn: _PP.Connection, messages: T.Any) -> IO[Unit]:  #687 (line in Coconut source)
     _coconut_case_match_to_2 = await fmap(_decodeMsg, _PP.recv(conn))  #688 (line in Coconut source)
     _coconut_case_match_check_2 = False  # type: _coconut.bool  #689 (line in Coconut source)
@@ -1557,9 +1524,6 @@ async def _queueing(conn: _PP.Connection, messages: T.Any) -> IO[Unit]:  #687 (l
     if _coconut_case_match_check_2 is False:  #694 (line in Coconut source)
         return _queueing(conn, messages)  #695 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_queueing)  #686 (line in Coconut source)
 
 
 __all__ = [  #698 (line in Coconut source)

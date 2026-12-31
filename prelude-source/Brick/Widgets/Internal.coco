@@ -158,7 +158,8 @@ def _crop_result(context: Context[T.Any], result: Result[T.Any]) -> Result[T.Any
         image=_crop_image(max(0, width), max(0, height), result.image),
         cursors=tuple(
             c for c in result.cursors
-            if 0 <= c.cursorLocation.row < height and 0 <= c.cursorLocation.column < width
+            if 0 <= c.cursorLocation.row < height
+            and 0 <= c.cursorLocation.column < width
         ),
         extents=tuple(
             e for extent in result.extents for e in _crop_extent(width, height, extent)

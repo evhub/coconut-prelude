@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd6637423
+# __coconut_hash__ = 0xe205a1aa
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/Linear/Matrix.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -68,7 +68,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -380,9 +380,9 @@ if TYPE_CHECKING:  #140 (line in Coconut source)
     """  #140 (line in Coconut source)
 
         rows = m  #146 (line in Coconut source)
-        if rows and (isinstance)(rows, list) and (isinstance)(rows[0], list):  #147 (line in Coconut source)
-            return [list(column) for column in zip(*rows)]  #148 (line in Coconut source)
-        return distribute(m)  #149 (line in Coconut source)
+        if rows and (isinstance)(rows, list) and (isinstance)(rows[0], list):  #148 (line in Coconut source)
+            return [list(column) for column in zip(*rows)]  #149 (line in Coconut source)
+        return distribute(m)  #150 (line in Coconut source)
 
 
 else:  #140 (line in Coconut source)
@@ -408,23 +408,23 @@ else:  #140 (line in Coconut source)
                     _coconut_match_check_1 = True  #146 (line in Coconut source)
             if _coconut_match_check_1:  #146 (line in Coconut source)
                 rows = _coconut_match_set_name_rows  #146 (line in Coconut source)
-                if rows and (isinstance)(rows, list) and (isinstance)(rows[0], list):  #147 (line in Coconut source)
+                if rows and (isinstance)(rows, list) and (isinstance)(rows[0], list):  #148 (line in Coconut source)
 
-                    return [list(column) for column in zip(*rows)]  #148 (line in Coconut source)
-                else:  #147 (line in Coconut source)
+                    return [list(column) for column in zip(*rows)]  #149 (line in Coconut source)
+                else:  #148 (line in Coconut source)
                     _coconut_match_check_1 = False  #146 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #149 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #149 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #149 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #149 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_temp_3  #149 (line in Coconut source)
-                if not _coconut_match_kwargs:  #149 (line in Coconut source)
-                    _coconut_match_check_1 = True  #149 (line in Coconut source)
-            if _coconut_match_check_1:  #149 (line in Coconut source)
-                m = _coconut_match_set_name_m  #149 (line in Coconut source)
+        if not _coconut_match_check_1:  #150 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #150 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #150 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #150 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_3  #150 (line in Coconut source)
+                if not _coconut_match_kwargs:  #150 (line in Coconut source)
+                    _coconut_match_check_1 = True  #150 (line in Coconut source)
+            if _coconut_match_check_1:  #150 (line in Coconut source)
+                m = _coconut_match_set_name_m  #150 (line in Coconut source)
 
-                return _coconut_tail_call_of(distribute)(m)  #149 (line in Coconut source)
+                return _coconut_tail_call_of(distribute)(m)  #150 (line in Coconut source)
 
 
 
@@ -434,555 +434,555 @@ else:  #140 (line in Coconut source)
 
 
 
-@_coconut_tco  #152 (line in Coconut source)
-def adjoint(m: T.Any) -> T.Any:  #152 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def adjoint(m: T.Any) -> T.Any:  #153 (line in Coconut source)
     """
     adjoint :: (Functor m, Distributive n, Conjugate a) => m (n a) -> n (m a)
     -- the transpose, with the conjugate of each element
-    """  #156 (line in Coconut source)
-    return _coconut_tail_call_of(transpose)(fmap(_coconut_partial(fmap, conjugate), m))  #157 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(transpose)(fmap(_coconut_partial(fmap, conjugate), m))  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjoint)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjoint)  #153 (line in Coconut source)
 
 
-@_coconut_tco  #160 (line in Coconut source)
-def column(place: T.Any) -> T.Any:  #160 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
+def column(place: T.Any) -> T.Any:  #161 (line in Coconut source)
     """
     column :: Representable f => LensLike (Context a b) s t a b -> Lens (f s) (f t) (f a) (f b)
     -- the optic of a column, from that of an element of a row: view(column(_x), m)
-    """  #164 (line in Coconut source)
-    return _coconut_tail_call_of(lens)(_coconut_partial(fmap, _coconut_partial(view, place)), lambda m, xs: liftI2(lambda row, x: set(place, x, row), m, xs))  #165 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    return _coconut_tail_call_of(lens)(_coconut_partial(fmap, _coconut_partial(view, place)), lambda m, xs: liftI2(lambda row, x: set(place, x, row), m, xs))  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(column)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(column)  #161 (line in Coconut source)
 
 
-_m22 = _coconut_forward_compose(_xy, column(_xy))  #168 (line in Coconut source)
-_m23 = _coconut_forward_compose(_xy, column(_xyz))  #169 (line in Coconut source)
-_m24 = _coconut_forward_compose(_xy, column(_xyzw))  #170 (line in Coconut source)
-_m32 = _coconut_forward_compose(_xyz, column(_xy))  #171 (line in Coconut source)
-_m33 = _coconut_forward_compose(_xyz, column(_xyz))  #172 (line in Coconut source)
-_m34 = _coconut_forward_compose(_xyz, column(_xyzw))  #173 (line in Coconut source)
-_m42 = _coconut_forward_compose(_xyzw, column(_xy))  #174 (line in Coconut source)
-_m43 = _coconut_forward_compose(_xyzw, column(_xyz))  #175 (line in Coconut source)
-_m44 = _coconut_forward_compose(_xyzw, column(_xyzw))  #176 (line in Coconut source)
+_m22 = _coconut_forward_compose(_xy, column(_xy))  #169 (line in Coconut source)
+_m23 = _coconut_forward_compose(_xy, column(_xyz))  #170 (line in Coconut source)
+_m24 = _coconut_forward_compose(_xy, column(_xyzw))  #171 (line in Coconut source)
+_m32 = _coconut_forward_compose(_xyz, column(_xy))  #172 (line in Coconut source)
+_m33 = _coconut_forward_compose(_xyz, column(_xyz))  #173 (line in Coconut source)
+_m34 = _coconut_forward_compose(_xyz, column(_xyzw))  #174 (line in Coconut source)
+_m42 = _coconut_forward_compose(_xyzw, column(_xy))  #175 (line in Coconut source)
+_m43 = _coconut_forward_compose(_xyzw, column(_xyz))  #176 (line in Coconut source)
+_m44 = _coconut_forward_compose(_xyzw, column(_xyzw))  #177 (line in Coconut source)
 
 #: the optic of how far a matrix of homogeneous coordinates moves things
-translation = _coconut_forward_compose(_xyz, column(_w))  #179 (line in Coconut source)
+translation = _coconut_forward_compose(_xyz, column(_w))  #180 (line in Coconut source)
 
 
-@_coconut_tco  #182 (line in Coconut source)
-def m33_to_m44(m: M33[T.Any]) -> M44[T.Any]:  #182 (line in Coconut source)
+@_coconut_tco  #183 (line in Coconut source)
+def m33_to_m44(m: M33[T.Any]) -> M44[T.Any]:  #183 (line in Coconut source)
     """
     m33_to_m44 :: Num a => M33 a -> M44 a
     -- the same transformation of homogeneous coordinates
-    """  #186 (line in Coconut source)
-    return _coconut_tail_call_of(V4)(vector(m.x), vector(m.y), vector(m.z), point(V3(0, 0, 0)))  #187 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return _coconut_tail_call_of(V4)(vector(m.x), vector(m.y), vector(m.z), point(V3(0, 0, 0)))  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(m33_to_m44)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(m33_to_m44)  #183 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def m43_to_m44(m: M43[T.Any]) -> M44[T.Any]:  #190 (line in Coconut source)
+@_coconut_tco  #191 (line in Coconut source)
+def m43_to_m44(m: M43[T.Any]) -> M44[T.Any]:  #191 (line in Coconut source)
     """
     m43_to_m44 :: Num a => M43 a -> M44 a
-    """  #193 (line in Coconut source)
-    return _coconut_tail_call_of(V4)(vector(m.x), vector(m.y), vector(m.z), point(m.w))  #194 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(V4)(vector(m.x), vector(m.y), vector(m.z), point(m.w))  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(m43_to_m44)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(m43_to_m44)  #191 (line in Coconut source)
 
 
-@_coconut_tco  #197 (line in Coconut source)
-def fromQuaternion(q: Quaternion[T.Any]) -> M33[T.Any]:  #197 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
+def fromQuaternion(q: Quaternion[T.Any]) -> M33[T.Any]:  #198 (line in Coconut source)
     """
     fromQuaternion :: Num a => Quaternion a -> M33 a
     -- the matrix of a rotation
-    """  #201 (line in Coconut source)
-    _coconut_where_w_0, _coconut_where_x_0, _coconut_where_y_0, _coconut_where_z_0 = q._elements()  #207 (line in Coconut source)
+    """  #202 (line in Coconut source)
+    _coconut_where_w_0, _coconut_where_x_0, _coconut_where_y_0, _coconut_where_z_0 = q._elements()  #208 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(V3)(  #202 (line in Coconut source)
-        V3(1 - 2 * (_coconut_where_y_0 * _coconut_where_y_0 + _coconut_where_z_0 * _coconut_where_z_0), 2 * (_coconut_where_x_0 * _coconut_where_y_0 - _coconut_where_z_0 * _coconut_where_w_0), 2 * (_coconut_where_x_0 * _coconut_where_z_0 + _coconut_where_y_0 * _coconut_where_w_0)),  #203 (line in Coconut source)
-        V3(2 * (_coconut_where_x_0 * _coconut_where_y_0 + _coconut_where_z_0 * _coconut_where_w_0), 1 - 2 * (_coconut_where_x_0 * _coconut_where_x_0 + _coconut_where_z_0 * _coconut_where_z_0), 2 * (_coconut_where_y_0 * _coconut_where_z_0 - _coconut_where_x_0 * _coconut_where_w_0)),  #204 (line in Coconut source)
-        V3(2 * (_coconut_where_x_0 * _coconut_where_z_0 - _coconut_where_y_0 * _coconut_where_w_0), 2 * (_coconut_where_y_0 * _coconut_where_z_0 + _coconut_where_x_0 * _coconut_where_w_0), 1 - 2 * (_coconut_where_x_0 * _coconut_where_x_0 + _coconut_where_y_0 * _coconut_where_y_0)))  #205 (line in Coconut source)
+    return _coconut_tail_call_of(V3)(  #203 (line in Coconut source)
+        V3(1 - 2 * (_coconut_where_y_0 * _coconut_where_y_0 + _coconut_where_z_0 * _coconut_where_z_0), 2 * (_coconut_where_x_0 * _coconut_where_y_0 - _coconut_where_z_0 * _coconut_where_w_0), 2 * (_coconut_where_x_0 * _coconut_where_z_0 + _coconut_where_y_0 * _coconut_where_w_0)),  #204 (line in Coconut source)
+        V3(2 * (_coconut_where_x_0 * _coconut_where_y_0 + _coconut_where_z_0 * _coconut_where_w_0), 1 - 2 * (_coconut_where_x_0 * _coconut_where_x_0 + _coconut_where_z_0 * _coconut_where_z_0), 2 * (_coconut_where_y_0 * _coconut_where_z_0 - _coconut_where_x_0 * _coconut_where_w_0)),  #205 (line in Coconut source)
+        V3(2 * (_coconut_where_x_0 * _coconut_where_z_0 - _coconut_where_y_0 * _coconut_where_w_0), 2 * (_coconut_where_y_0 * _coconut_where_z_0 + _coconut_where_x_0 * _coconut_where_w_0), 1 - 2 * (_coconut_where_x_0 * _coconut_where_x_0 + _coconut_where_y_0 * _coconut_where_y_0)))  #206 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromQuaternion)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromQuaternion)  #198 (line in Coconut source)
 
 
-@_coconut_tco  #210 (line in Coconut source)
-def mkTransformationMat(m: M33[T.Any], v: V3[T.Any]) -> M44[T.Any]:  #210 (line in Coconut source)
+@_coconut_tco  #211 (line in Coconut source)
+def mkTransformationMat(m: M33[T.Any], v: V3[T.Any]) -> M44[T.Any]:  #211 (line in Coconut source)
     """
     mkTransformationMat :: Num a => M33 a -> V3 a -> M44 a
     -- does what m does, and then moves by v
-    """  #214 (line in Coconut source)
-    return _coconut_tail_call_of(V4)(_extended(m.x, v.x), _extended(m.y, v.y), _extended(m.z, v.z), V4(0, 0, 0, 1))  #215 (line in Coconut source)
+    """  #215 (line in Coconut source)
+    return _coconut_tail_call_of(V4)(_extended(m.x, v.x), _extended(m.y, v.y), _extended(m.z, v.z), V4(0, 0, 0, 1))  #216 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkTransformationMat)  #210 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkTransformationMat)  #211 (line in Coconut source)
 
 
-@_coconut_tco  #218 (line in Coconut source)
-def mkTransformation(q: Quaternion[T.Any], v: V3[T.Any]) -> M44[T.Any]:  #218 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
+def mkTransformation(q: Quaternion[T.Any], v: V3[T.Any]) -> M44[T.Any]:  #219 (line in Coconut source)
     """
     mkTransformation :: Num a => Quaternion a -> V3 a -> M44 a
     -- turns by q, and then moves by v
-    """  #222 (line in Coconut source)
-    return _coconut_tail_call_of(mkTransformationMat)(fromQuaternion(q), v)  #223 (line in Coconut source)
+    """  #223 (line in Coconut source)
+    return _coconut_tail_call_of(mkTransformationMat)(fromQuaternion(q), v)  #224 (line in Coconut source)
 
 
 # Determinants and inverses of small matrices:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkTransformation)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkTransformation)  #219 (line in Coconut source)
 
 
-def det22(m: M22[T.Any]) -> T.Any:  #229 (line in Coconut source)
+def det22(m: M22[T.Any]) -> T.Any:  #230 (line in Coconut source)
     """
     det22 :: Num a => M22 a -> a
-    """  #232 (line in Coconut source)
-    (_coconut_where_a_0, _coconut_where_b_0), (_coconut_where_c_0, _coconut_where_d_0) = m.x._elements(), m.y._elements()  #234 (line in Coconut source)
+    """  #233 (line in Coconut source)
+    (_coconut_where_a_0, _coconut_where_b_0), (_coconut_where_c_0, _coconut_where_d_0) = m.x._elements(), m.y._elements()  #235 (line in Coconut source)
 
 
-    return _coconut_where_a_0 * _coconut_where_d_0 - _coconut_where_b_0 * _coconut_where_c_0  #233 (line in Coconut source)
+    return _coconut_where_a_0 * _coconut_where_d_0 - _coconut_where_b_0 * _coconut_where_c_0  #234 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(det22)  #229 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(det22)  #230 (line in Coconut source)
 
 
-@_coconut_tco  #237 (line in Coconut source)
-def det33(m: M33[T.Any]) -> T.Any:  #237 (line in Coconut source)
+@_coconut_tco  #238 (line in Coconut source)
+def det33(m: M33[T.Any]) -> T.Any:  #238 (line in Coconut source)
     """
     det33 :: Num a => M33 a -> a
-    """  #240 (line in Coconut source)
-    return _coconut_tail_call_of(dot)(m.x, _cofactors(m).x)  #241 (line in Coconut source)
+    """  #241 (line in Coconut source)
+    return _coconut_tail_call_of(dot)(m.x, _cofactors(m).x)  #242 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(det33)  #237 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(det33)  #238 (line in Coconut source)
 
 
-def det44(m: M44[T.Any]) -> T.Any:  #244 (line in Coconut source)
+def det44(m: M44[T.Any]) -> T.Any:  #245 (line in Coconut source)
     """
     det44 :: Num a => M44 a -> a
-    """  #247 (line in Coconut source)
-    _coconut_where_s_0, _coconut_where_c_1 = _minors(m.x, m.y), _minors(m.z, m.w)  #251 (line in Coconut source)
+    """  #248 (line in Coconut source)
+    _coconut_where_s_0, _coconut_where_c_1 = _minors(m.x, m.y), _minors(m.z, m.w)  #252 (line in Coconut source)
 
 
-    return (_coconut_where_s_0[0] * _coconut_where_c_1[5] - _coconut_where_s_0[1] * _coconut_where_c_1[4] + _coconut_where_s_0[2] * _coconut_where_c_1[3] + _coconut_where_s_0[3] * _coconut_where_c_1[2] - _coconut_where_s_0[4] * _coconut_where_c_1[1] + _coconut_where_s_0[5] * _coconut_where_c_1[0])  #248 (line in Coconut source)
+    return (_coconut_where_s_0[0] * _coconut_where_c_1[5] - _coconut_where_s_0[1] * _coconut_where_c_1[4] + _coconut_where_s_0[2] * _coconut_where_c_1[3] + _coconut_where_s_0[3] * _coconut_where_c_1[2] - _coconut_where_s_0[4] * _coconut_where_c_1[1] + _coconut_where_s_0[5] * _coconut_where_c_1[0])  #249 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(det44)  #244 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(det44)  #245 (line in Coconut source)
 
 
-@_coconut_tco  #254 (line in Coconut source)
-def inv22(m: M22[T.Any]) -> M22[T.Any]:  #254 (line in Coconut source)
+@_coconut_tco  #255 (line in Coconut source)
+def inv22(m: M22[T.Any]) -> M22[T.Any]:  #255 (line in Coconut source)
     """
     inv22 :: Fractional a => M22 a -> M22 a
-    """  #257 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U21_U21_U2f))(V2(V2(m.y.y, -m.x.y), V2(-m.y.x, m.x.x)), det22(m))  #258 (line in Coconut source)
+    """  #258 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U21_U21_U2f))(V2(V2(m.y.y, -m.x.y), V2(-m.y.x, m.x.x)), det22(m))  #259 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inv22)  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inv22)  #255 (line in Coconut source)
 
 
-@_coconut_tco  #261 (line in Coconut source)
-def inv33(m: M33[T.Any]) -> M33[T.Any]:  #261 (line in Coconut source)
+@_coconut_tco  #262 (line in Coconut source)
+def inv33(m: M33[T.Any]) -> M33[T.Any]:  #262 (line in Coconut source)
     """
     inv33 :: Fractional a => M33 a -> M33 a
-    """  #264 (line in Coconut source)
-    _coconut_where_cofactors_0 = _cofactors(m)  #266 (line in Coconut source)
+    """  #265 (line in Coconut source)
+    _coconut_where_cofactors_0 = _cofactors(m)  #267 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((_coconut_op_U21_U21_U2f))(transpose(_coconut_where_cofactors_0), dot(m.x, _coconut_where_cofactors_0.x))  #265 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U21_U21_U2f))(transpose(_coconut_where_cofactors_0), dot(m.x, _coconut_where_cofactors_0.x))  #266 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inv33)  #261 (line in Coconut source)
-
-
-@_coconut_tco  #269 (line in Coconut source)
-def _cofactors(m: M33[T.Any]) -> M33[T.Any]:  #269 (line in Coconut source)
-    return _coconut_tail_call_of(V3)(cross(m.y, m.z), cross(m.z, m.x), cross(m.x, m.y))  #270 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inv33)  #262 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cofactors)  #269 (line in Coconut source)
+@_coconut_tco  #270 (line in Coconut source)
+def _cofactors(m: M33[T.Any]) -> M33[T.Any]:  #270 (line in Coconut source)
+    return _coconut_tail_call_of(V3)(cross(m.y, m.z), cross(m.z, m.x), cross(m.x, m.y))  #271 (line in Coconut source)
 
 
-def _minors(p: V4[T.Any], q: V4[T.Any]) -> T.List[T.Any]:  #273 (line in Coconut source)
-    """The determinants of each pair of columns of two rows."""  #274 (line in Coconut source)
-    return [  #275 (line in Coconut source)
-        a * d - b * c  #276 (line in Coconut source)
-        for (a, c),  #277 (line in Coconut source)
-        (b, d) in _itertools.combinations(list(zip(p._elements(), q._elements())), 2)]  #278 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cofactors)  #270 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_minors)  #273 (line in Coconut source)
+def _minors(p: V4[T.Any], q: V4[T.Any]) -> T.List[T.Any]:  #274 (line in Coconut source)
+    """The determinants of each pair of columns of two rows."""  #275 (line in Coconut source)
+    return [  #276 (line in Coconut source)
+        a * d - b * c  #277 (line in Coconut source)
+        for (a, c),  #278 (line in Coconut source)
+        (b, d) in _itertools.combinations(list(zip(p._elements(), q._elements())), 2)]  #279 (line in Coconut source)
 
 
-@_coconut_tco  #282 (line in Coconut source)
-def inv44(m: M44[T.Any]) -> M44[T.Any]:  #282 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_minors)  #274 (line in Coconut source)
+
+
+@_coconut_tco  #283 (line in Coconut source)
+def inv44(m: M44[T.Any]) -> M44[T.Any]:  #283 (line in Coconut source)
     """
     inv44 :: Fractional a => M44 a -> M44 a
-    """  #285 (line in Coconut source)
-    (i00, i01, i02, i03), (i10, i11, i12, i13), (i20, i21, i22, i23), (i30, i31, i32, i33) = (  #286 (line in Coconut source)
-        row._elements() for row in m._elements())  #287 (line in Coconut source)
-    s0, s1, s2, s3, s4, s5 = _minors(m.x, m.y)  #289 (line in Coconut source)
-    c0, c1, c2, c3, c4, c5 = _minors(m.z, m.w)  #290 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U21_U21_U2f))(V4(  #291 (line in Coconut source)
-        V4(  #292 (line in Coconut source)
-            i11 * c5 - i12 * c4 + i13 * c3,  #293 (line in Coconut source)
-            -i01 * c5 + i02 * c4 - i03 * c3,  #294 (line in Coconut source)
-            i31 * s5 - i32 * s4 + i33 * s3,  #295 (line in Coconut source)
-            -i21 * s5 + i22 * s4 - i23 * s3),  #296 (line in Coconut source)
-        V4(  #298 (line in Coconut source)
-            -i10 * c5 + i12 * c2 - i13 * c1,  #299 (line in Coconut source)
-            i00 * c5 - i02 * c2 + i03 * c1,  #300 (line in Coconut source)
-            -i30 * s5 + i32 * s2 - i33 * s1,  #301 (line in Coconut source)
-            i20 * s5 - i22 * s2 + i23 * s1),  #302 (line in Coconut source)
-        V4(  #304 (line in Coconut source)
-            i10 * c4 - i11 * c2 + i13 * c0,  #305 (line in Coconut source)
-            -i00 * c4 + i01 * c2 - i03 * c0,  #306 (line in Coconut source)
-            i30 * s4 - i31 * s2 + i33 * s0,  #307 (line in Coconut source)
-            -i20 * s4 + i21 * s2 - i23 * s0),  #308 (line in Coconut source)
-        V4(  #310 (line in Coconut source)
-            -i10 * c3 + i11 * c1 - i12 * c0,  #311 (line in Coconut source)
-            i00 * c3 - i01 * c1 + i02 * c0,  #312 (line in Coconut source)
-            -i30 * s3 + i31 * s1 - i32 * s0,  #313 (line in Coconut source)
-            i20 * s3 - i21 * s1 + i22 * s0)),  #314 (line in Coconut source)
-        det44(m))  #316 (line in Coconut source)
+    """  #286 (line in Coconut source)
+    (i00, i01, i02, i03), (i10, i11, i12, i13), (i20, i21, i22, i23), (i30, i31, i32, i33) = (  #287 (line in Coconut source)
+        row._elements() for row in m._elements())  #288 (line in Coconut source)
+    s0, s1, s2, s3, s4, s5 = _minors(m.x, m.y)  #290 (line in Coconut source)
+    c0, c1, c2, c3, c4, c5 = _minors(m.z, m.w)  #291 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U21_U21_U2f))(V4(  #292 (line in Coconut source)
+        V4(  #293 (line in Coconut source)
+            i11 * c5 - i12 * c4 + i13 * c3,  #294 (line in Coconut source)
+            -i01 * c5 + i02 * c4 - i03 * c3,  #295 (line in Coconut source)
+            i31 * s5 - i32 * s4 + i33 * s3,  #296 (line in Coconut source)
+            -i21 * s5 + i22 * s4 - i23 * s3),  #297 (line in Coconut source)
+        V4(  #299 (line in Coconut source)
+            -i10 * c5 + i12 * c2 - i13 * c1,  #300 (line in Coconut source)
+            i00 * c5 - i02 * c2 + i03 * c1,  #301 (line in Coconut source)
+            -i30 * s5 + i32 * s2 - i33 * s1,  #302 (line in Coconut source)
+            i20 * s5 - i22 * s2 + i23 * s1),  #303 (line in Coconut source)
+        V4(  #305 (line in Coconut source)
+            i10 * c4 - i11 * c2 + i13 * c0,  #306 (line in Coconut source)
+            -i00 * c4 + i01 * c2 - i03 * c0,  #307 (line in Coconut source)
+            i30 * s4 - i31 * s2 + i33 * s0,  #308 (line in Coconut source)
+            -i20 * s4 + i21 * s2 - i23 * s0),  #309 (line in Coconut source)
+        V4(  #311 (line in Coconut source)
+            -i10 * c3 + i11 * c1 - i12 * c0,  #312 (line in Coconut source)
+            i00 * c3 - i01 * c1 + i02 * c0,  #313 (line in Coconut source)
+            -i30 * s3 + i31 * s1 - i32 * s0,  #314 (line in Coconut source)
+            i20 * s3 - i21 * s1 + i22 * s0)),  #315 (line in Coconut source)
+        det44(m))  #317 (line in Coconut source)
 
 
 # LU decomposition, for square matrices of any size:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inv44)  #282 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inv44)  #283 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #322 (line in Coconut source)
-    _Rows = _coconut.TypeAliasType("_Rows", 'T.List[T.List[T.Any]]')  # type: _coconut.typing.TypeAlias  #322 (line in Coconut source)
-else:  #322 (line in Coconut source)
-    _Rows = _coconut_type_alias('_Rows', 'T.List[T.List[T.Any]]', _coconut.globals())  #322 (line in Coconut source)
+if TYPE_CHECKING:  #323 (line in Coconut source)
+    _Rows = _coconut.TypeAliasType("_Rows", 'T.List[T.List[T.Any]]')  # type: _coconut.typing.TypeAlias  #323 (line in Coconut source)
+else:  #323 (line in Coconut source)
+    _Rows = _coconut_type_alias('_Rows', 'T.List[T.List[T.Any]]', _coconut.globals())  #323 (line in Coconut source)
 
 
 
-class _LU(_coconut.NamedTuple("_LU", [("order", 'T.List[int]'), ("lower", '_Rows'), ("upper", '_Rows')])):  #325 (line in Coconut source)
+class _LU(_coconut.NamedTuple("_LU", [("order", 'T.List[int]'), ("lower", '_Rows'), ("upper", '_Rows')])):  #326 (line in Coconut source)
     """
     Columns of the lower matrix (whose rows are in the order that they're in in
     the original) and rows of the upper one, for the rows done so far, whose
     places are in order.
-    """  #330 (line in Coconut source)
+    """  #331 (line in Coconut source)
 
 
-    __slots__ = ()  #325 (line in Coconut source)
-    _coconut_is_data = True  #325 (line in Coconut source)
-    __match_args__ = ('order', 'lower', 'upper')  #325 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #325 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #325 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #325 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #325 (line in Coconut source)
-    def __eq__(self, other):  #325 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #325 (line in Coconut source)
-    def __hash__(self):  #325 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #325 (line in Coconut source)
-    if not TYPE_CHECKING:  #325 (line in Coconut source)
-        order: T.List[int]  #325 (line in Coconut source)
-        lower: _Rows  #325 (line in Coconut source)
-        upper: _Rows  #325 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #325 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #325 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #325 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #325 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #325 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (order, lower, upper,) = _coconut.data_field_getters(3)  #325 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #325 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('order', 'lower', 'upper'))  #325 (line in Coconut source)
+    __slots__ = ()  #326 (line in Coconut source)
+    _coconut_is_data = True  #326 (line in Coconut source)
+    __match_args__ = ('order', 'lower', 'upper')  #326 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #326 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #326 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #326 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #326 (line in Coconut source)
+    def __eq__(self, other):  #326 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #326 (line in Coconut source)
+    def __hash__(self):  #326 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #326 (line in Coconut source)
+    if not TYPE_CHECKING:  #326 (line in Coconut source)
+        order: T.List[int]  #326 (line in Coconut source)
+        lower: _Rows  #326 (line in Coconut source)
+        upper: _Rows  #326 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #326 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #326 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #326 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #326 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #326 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (order, lower, upper,) = _coconut.data_field_getters(3)  #326 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #326 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('order', 'lower', 'upper'))  #326 (line in Coconut source)
 
-def _rows(m: T.Any) -> _Rows:  #333 (line in Coconut source)
-    return [list(toList(row)) for row in toList(m)]  #333 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rows)  #333 (line in Coconut source)
+def _rows(m: T.Any) -> _Rows:  #334 (line in Coconut source)
+    return [list(toList(row)) for row in toList(m)]  #334 (line in Coconut source)
 
 
-def _decompose(rows: _Rows, pivoting: bool) -> _LU:  #336 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rows)  #334 (line in Coconut source)
+
+
+def _decompose(rows: _Rows, pivoting: bool) -> _LU:  #337 (line in Coconut source)
     """
     The LU decomposition by Crout's method. With pivoting, each step goes on with
     the row that has the largest number to divide by, which is what makes it
     work for a matrix with a 0 there, and lose less to rounding for others.
-    """  #341 (line in Coconut source)
-    return reduce(_coconut_partial(_decompose_step, rows, pivoting), range(len(rows)), _LU([], [], []))  #342 (line in Coconut source)
+    """  #342 (line in Coconut source)
+    return reduce(_coconut_partial(_decompose_step, rows, pivoting), range(len(rows)), _LU([], [], []))  #343 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decompose)  #336 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decompose)  #337 (line in Coconut source)
 
 
-def _decompose_step(rows: _Rows, pivoting: bool, so_far: _LU, j: int) -> _LU:  #345 (line in Coconut source)
-    order, lower, upper = so_far.order, so_far.lower, so_far.upper  #346 (line in Coconut source)
-    column = [  #347 (line in Coconut source)
-        0 if i in order else row[j] - sum((l[i] * u[j] for l, u in zip(lower, upper)))  #348 (line in Coconut source)
-        for i, row in enumerate(rows)]  #349 (line in Coconut source)
-    pivot = (  #351 (line in Coconut source)
-        max((i for i in range(len(rows)) if i not in order), key=lambda i: abs(column[i]))  #352 (line in Coconut source)
-        if pivoting  #353 (line in Coconut source)
-        else j)  #354 (line in Coconut source)
-    divisor = column[pivot]  #356 (line in Coconut source)
-    above = [l[pivot] for l in lower]  #357 (line in Coconut source)
-    row = [  #358 (line in Coconut source)
-        0 if i < j else 1 if i == j or (pivoting and divisor == 0)  #359 (line in Coconut source)
-        else (rows[pivot][i] - sum((l * u[i] for l, u in zip(above, upper)))) / divisor  #360 (line in Coconut source)
-        for i in range(len(rows))]  #361 (line in Coconut source)
-    return _LU(order + [pivot,], lower + [column,], upper + [row,])  #363 (line in Coconut source)
+def _decompose_step(rows: _Rows, pivoting: bool, so_far: _LU, j: int) -> _LU:  #346 (line in Coconut source)
+    order, lower, upper = so_far.order, so_far.lower, so_far.upper  #347 (line in Coconut source)
+    column = [  #348 (line in Coconut source)
+        0 if i in order else row[j] - sum((l[i] * u[j] for l, u in zip(lower, upper)))  #349 (line in Coconut source)
+        for i, row in enumerate(rows)]  #350 (line in Coconut source)
+    pivot = (  #352 (line in Coconut source)
+        max((i for i in range(len(rows)) if i not in order), key=lambda i: abs(column[i]))  #353 (line in Coconut source)
+        if pivoting  #354 (line in Coconut source)
+        else j)  #355 (line in Coconut source)
+    divisor = column[pivot]  #357 (line in Coconut source)
+    above = [l[pivot] for l in lower]  #358 (line in Coconut source)
+    row = [  #359 (line in Coconut source)
+        0 if i < j else 1 if i == j or (pivoting and divisor == 0)  #360 (line in Coconut source)
+        else (rows[pivot][i] - sum((l * u[i] for l, u in zip(above, upper)))) / divisor  #361 (line in Coconut source)
+        for i in range(len(rows))]  #362 (line in Coconut source)
+    return _LU(order + [pivot,], lower + [column,], upper + [row,])  #364 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decompose_step)  #345 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decompose_step)  #346 (line in Coconut source)
 
 
-def lu(m: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #366 (line in Coconut source)
+def lu(m: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #367 (line in Coconut source)
     """
     lu :: (Num a, Fractional a, ...) => m (m a) -> (m (m a), m (m a))
     -- a lower triangular matrix and an upper one (with 1s along its diagonal)
     --  whose product is m. There may not be one, and then this divides by 0;
     --  the functions below swap rows around, so they don't need there to be.
-    """  #372 (line in Coconut source)
-    _coconut_where_parts_0 = _decompose(_rows(m), pivoting=False)  #374 (line in Coconut source)
+    """  #373 (line in Coconut source)
+    _coconut_where_parts_0 = _decompose(_rows(m), pivoting=False)  #375 (line in Coconut source)
 
 
-    return (_like(m, [list(row) for row in zip(*_coconut_where_parts_0.lower)]), _like(m, _coconut_where_parts_0.upper))  #373 (line in Coconut source)
+    return (_like(m, [list(row) for row in zip(*_coconut_where_parts_0.lower)]), _like(m, _coconut_where_parts_0.upper))  #374 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lu)  #366 (line in Coconut source)
-
-
-@_coconut_tco  #377 (line in Coconut source)
-def _like(m: T.Any, rows: _Rows) -> T.Any:  #377 (line in Coconut source)
-    return _coconut_tail_call_of(_filled)(m, [_filled(row, items) for row, items in zip(toList(m), rows)])  #378 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lu)  #367 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_like)  #377 (line in Coconut source)
+@_coconut_tco  #378 (line in Coconut source)
+def _like(m: T.Any, rows: _Rows) -> T.Any:  #378 (line in Coconut source)
+    return _coconut_tail_call_of(_filled)(m, [_filled(row, items) for row, items in zip(toList(m), rows)])  #379 (line in Coconut source)
 
 
-@_coconut_tco  #381 (line in Coconut source)
-def forwardSub(m: T.Any, v: T.Any) -> T.Any:  #381 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_like)  #378 (line in Coconut source)
+
+
+@_coconut_tco  #382 (line in Coconut source)
+def forwardSub(m: T.Any, v: T.Any) -> T.Any:  #382 (line in Coconut source)
     """
     forwardSub :: (Num a, Fractional a, ...) => m (m a) -> m a -> m a
     -- solves m !* x == v for x, where m is lower triangular
-    """  #385 (line in Coconut source)
-    return _coconut_tail_call_of(_filled)(v, _forward(_rows(m), list(toList(v))))  #386 (line in Coconut source)
+    """  #386 (line in Coconut source)
+    return _coconut_tail_call_of(_filled)(v, _forward(_rows(m), list(toList(v))))  #387 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forwardSub)  #381 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forwardSub)  #382 (line in Coconut source)
 
 
-def _forward(rows: _Rows, v: T.List[T.Any]) -> T.List[T.Any]:  #389 (line in Coconut source)
-    if TYPE_CHECKING:  #390 (line in Coconut source)
-        _coconut_lambda_0 = (lambda xs, _coconut_lambda_arg_1: ([(xs + [(y - sum(map((_coconut.operator.mul), rows[i], xs))) / rows[i][i],]) for [i, y] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #391 (line in Coconut source)
-    else:  #390 (line in Coconut source)
-        @_coconut_match_params('2 xs, _coconut_match_arg_1')  #390 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #390 (line in Coconut source)
-            if TYPE_CHECKING:  #390 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_sentinel  #390 (line in Coconut source)
-                _coconut_match_set_name_i = _coconut_sentinel  #390 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_sentinel  #390 (line in Coconut source)
-                xs = _coconut_sentinel  #390 (line in Coconut source)
-                i = _coconut_sentinel  #390 (line in Coconut source)
-                y = _coconut_sentinel  #390 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #390 (line in Coconut source)
+def _forward(rows: _Rows, v: T.List[T.Any]) -> T.List[T.Any]:  #390 (line in Coconut source)
+    if TYPE_CHECKING:  #391 (line in Coconut source)
+        _coconut_lambda_0 = (lambda xs, _coconut_lambda_arg_1: ([(xs + [(y - sum(map((_coconut.operator.mul), rows[i], xs))) / rows[i][i],]) for [i, y] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #392 (line in Coconut source)
+    else:  #391 (line in Coconut source)
+        @_coconut_match_params('2 xs, _coconut_match_arg_1')  #391 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #391 (line in Coconut source)
+            if TYPE_CHECKING:  #391 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_sentinel  #391 (line in Coconut source)
+                _coconut_match_set_name_i = _coconut_sentinel  #391 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_sentinel  #391 (line in Coconut source)
+                xs = _coconut_sentinel  #391 (line in Coconut source)
+                i = _coconut_sentinel  #391 (line in Coconut source)
+                y = _coconut_sentinel  #391 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #391 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #390 (line in Coconut source)
-            if not (_coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("xs" not in _coconut_match_kwargs)):  #390 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #390 (line in Coconut source)
-            _coconut_match_set_name_xs = _coconut_match_args[0]  #390 (line in Coconut source)
-            _coconut_match_temp_4 = _coconut_match_args[1]  #390 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2)):  #390 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #390 (line in Coconut source)
-            _coconut_match_set_name_i = _coconut_match_temp_4[0]  #390 (line in Coconut source)
-            _coconut_match_set_name_y = _coconut_match_temp_4[1]  #390 (line in Coconut source)
-            if _coconut_match_kwargs:  #390 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #390 (line in Coconut source)
-            xs = _coconut_match_set_name_xs  #390 (line in Coconut source)
-            i = _coconut_match_set_name_i  #390 (line in Coconut source)
-            y = _coconut_match_set_name_y  #390 (line in Coconut source)
-            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #390 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def (xs, (i, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #390 (line in Coconut source)
-            return xs + [(y - sum(map((_coconut.operator.mul), rows[i], xs))) / rows[i][i],]  #391 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #391 (line in Coconut source)
+            if not (_coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("xs" not in _coconut_match_kwargs)):  #391 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #391 (line in Coconut source)
+            _coconut_match_set_name_xs = _coconut_match_args[0]  #391 (line in Coconut source)
+            _coconut_match_temp_4 = _coconut_match_args[1]  #391 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2)):  #391 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #391 (line in Coconut source)
+            _coconut_match_set_name_i = _coconut_match_temp_4[0]  #391 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_match_temp_4[1]  #391 (line in Coconut source)
+            if _coconut_match_kwargs:  #391 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #391 (line in Coconut source)
+            xs = _coconut_match_set_name_xs  #391 (line in Coconut source)
+            i = _coconut_match_set_name_i  #391 (line in Coconut source)
+            y = _coconut_match_set_name_y  #391 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #391 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def (xs, (i, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #391 (line in Coconut source)
+            return xs + [(y - sum(map((_coconut.operator.mul), rows[i], xs))) / rows[i][i],]  #392 (line in Coconut source)
 
-    return reduce(  #390 (line in Coconut source)
-        (((lambda xs, _coconut_lambda_arg_1: ([(xs + [(y - sum(map((_coconut.operator.mul), rows[i], xs))) / rows[i][i],]) for [i, y] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #391 (line in Coconut source)
-        enumerate(v), [])  #392 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_forward)  #389 (line in Coconut source)
+    return reduce(  #391 (line in Coconut source)
+        (((lambda xs, _coconut_lambda_arg_1: ([(xs + [(y - sum(map((_coconut.operator.mul), rows[i], xs))) / rows[i][i],]) for [i, y] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #392 (line in Coconut source)
+        enumerate(v), [])  #393 (line in Coconut source)
 
 
-@_coconut_tco  #397 (line in Coconut source)
-def backwardSub(m: T.Any, v: T.Any) -> T.Any:  #397 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_forward)  #390 (line in Coconut source)
+
+
+@_coconut_tco  #398 (line in Coconut source)
+def backwardSub(m: T.Any, v: T.Any) -> T.Any:  #398 (line in Coconut source)
     """
     backwardSub :: (Num a, Fractional a, ...) => m (m a) -> m a -> m a
     -- solves m !* x == v for x, where m is upper triangular
-    """  #401 (line in Coconut source)
-    return _coconut_tail_call_of(_filled)(v, _backward(_rows(m), list(toList(v))))  #402 (line in Coconut source)
+    """  #402 (line in Coconut source)
+    return _coconut_tail_call_of(_filled)(v, _backward(_rows(m), list(toList(v))))  #403 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(backwardSub)  #397 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(backwardSub)  #398 (line in Coconut source)
 
 
-def _backward(rows: _Rows, v: T.List[T.Any]) -> T.List[T.Any]:  #405 (line in Coconut source)
-    if TYPE_CHECKING:  #406 (line in Coconut source)
-        _coconut_lambda_1 = (lambda xs, _coconut_lambda_arg_1: ([([  #408 (line in Coconut source)
-                    (y - sum(map((_coconut.operator.mul), rows[i][i + 1:], xs))) / rows[i][i], *xs]) for  #409 (line in Coconut source)
-                [i, y] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #408 (line in Coconut source)
-    else:  #406 (line in Coconut source)
-        @_coconut_match_params('2 xs, _coconut_match_arg_1')  #406 (line in Coconut source)
-        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #406 (line in Coconut source)
-            if TYPE_CHECKING:  #406 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_sentinel  #406 (line in Coconut source)
-                _coconut_match_set_name_i = _coconut_sentinel  #406 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_sentinel  #406 (line in Coconut source)
-                xs = _coconut_sentinel  #406 (line in Coconut source)
-                i = _coconut_sentinel  #406 (line in Coconut source)
-                y = _coconut_sentinel  #406 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #406 (line in Coconut source)
+def _backward(rows: _Rows, v: T.List[T.Any]) -> T.List[T.Any]:  #406 (line in Coconut source)
+    if TYPE_CHECKING:  #407 (line in Coconut source)
+        _coconut_lambda_1 = (lambda xs, _coconut_lambda_arg_1: ([([  #409 (line in Coconut source)
+                    (y - sum(map((_coconut.operator.mul), rows[i][i + 1:], xs))) / rows[i][i], *xs]) for  #410 (line in Coconut source)
+                [i, y] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #409 (line in Coconut source)
+    else:  #407 (line in Coconut source)
+        @_coconut_match_params('2 xs, _coconut_match_arg_1')  #407 (line in Coconut source)
+        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #407 (line in Coconut source)
+            if TYPE_CHECKING:  #407 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_sentinel  #407 (line in Coconut source)
+                _coconut_match_set_name_i = _coconut_sentinel  #407 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_sentinel  #407 (line in Coconut source)
+                xs = _coconut_sentinel  #407 (line in Coconut source)
+                i = _coconut_sentinel  #407 (line in Coconut source)
+                y = _coconut_sentinel  #407 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #407 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #406 (line in Coconut source)
-            if not (_coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("xs" not in _coconut_match_kwargs)):  #406 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #406 (line in Coconut source)
-            _coconut_match_set_name_xs = _coconut_match_args[0]  #406 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut_match_args[1]  #406 (line in Coconut source)
-            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #406 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #406 (line in Coconut source)
-            _coconut_match_set_name_i = _coconut_match_temp_5[0]  #406 (line in Coconut source)
-            _coconut_match_set_name_y = _coconut_match_temp_5[1]  #406 (line in Coconut source)
-            if _coconut_match_kwargs:  #406 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #406 (line in Coconut source)
-            xs = _coconut_match_set_name_xs  #406 (line in Coconut source)
-            i = _coconut_match_set_name_i  #406 (line in Coconut source)
-            y = _coconut_match_set_name_y  #406 (line in Coconut source)
-            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #406 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def (xs, (i, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #406 (line in Coconut source)
-            return [(y - sum(map((_coconut.operator.mul), rows[i][i + 1:], xs))) / rows[i][i], *xs]  #409 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #407 (line in Coconut source)
+            if not (_coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("xs" not in _coconut_match_kwargs)):  #407 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #407 (line in Coconut source)
+            _coconut_match_set_name_xs = _coconut_match_args[0]  #407 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_args[1]  #407 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #407 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #407 (line in Coconut source)
+            _coconut_match_set_name_i = _coconut_match_temp_5[0]  #407 (line in Coconut source)
+            _coconut_match_set_name_y = _coconut_match_temp_5[1]  #407 (line in Coconut source)
+            if _coconut_match_kwargs:  #407 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (xs, (i, y))', _coconut_match_args, _coconut_match_kwargs)  #407 (line in Coconut source)
+            xs = _coconut_match_set_name_xs  #407 (line in Coconut source)
+            i = _coconut_match_set_name_i  #407 (line in Coconut source)
+            y = _coconut_match_set_name_y  #407 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #407 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def (xs, (i, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #407 (line in Coconut source)
+            return [(y - sum(map((_coconut.operator.mul), rows[i][i + 1:], xs))) / rows[i][i], *xs]  #410 (line in Coconut source)
 
-    return reduce((  #406 (line in Coconut source)
-            ((lambda xs, _coconut_lambda_arg_1: ([([  #408 (line in Coconut source)
-                (y - sum(map((_coconut.operator.mul), rows[i][i + 1:], xs))) / rows[i][i], *xs]) for  #409 (line in Coconut source)
-            [i, y] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)),  #408 (line in Coconut source)
-        reversed(list(enumerate(v))), [])  #412 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_backward)  #405 (line in Coconut source)
+    return reduce((  #407 (line in Coconut source)
+            ((lambda xs, _coconut_lambda_arg_1: ([([  #409 (line in Coconut source)
+                (y - sum(map((_coconut.operator.mul), rows[i][i + 1:], xs))) / rows[i][i], *xs]) for  #410 (line in Coconut source)
+            [i, y] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)),  #409 (line in Coconut source)
+        reversed(list(enumerate(v))), [])  #413 (line in Coconut source)
 
 
-@_coconut_tco  #417 (line in Coconut source)
-def _solve(parts: _LU, v: T.List[T.Any]) -> T.List[T.Any]:  #417 (line in Coconut source)
-    _coconut_where_lower_0 = [[l[i] for l in parts.lower] for i in parts.order]  #419 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_backward)  #406 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_backward)(parts.upper, _forward(_coconut_where_lower_0, [v[i] for i in parts.order]))  #418 (line in Coconut source)
+@_coconut_tco  #418 (line in Coconut source)
+def _solve(parts: _LU, v: T.List[T.Any]) -> T.List[T.Any]:  #418 (line in Coconut source)
+    _coconut_where_lower_0 = [[l[i] for l in parts.lower] for i in parts.order]  #420 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_solve)  #417 (line in Coconut source)
+
+    return _coconut_tail_call_of(_backward)(parts.upper, _forward(_coconut_where_lower_0, [v[i] for i in parts.order]))  #419 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_solve)  #418 (line in Coconut source)
 
 
-@_coconut_tco  #422 (line in Coconut source)
-def luSolve(m: T.Any, v: T.Any) -> T.Any:  #422 (line in Coconut source)
+@_coconut_tco  #423 (line in Coconut source)
+def luSolve(m: T.Any, v: T.Any) -> T.Any:  #423 (line in Coconut source)
     """
     luSolve :: (Num a, Fractional a, ...) => m (m a) -> m a -> m a
     -- solves m !* x == v for x
-    """  #426 (line in Coconut source)
-    return _coconut_tail_call_of(_filled)(v, _solve(_decompose(_rows(m), pivoting=True), list(toList(v))))  #427 (line in Coconut source)
+    """  #427 (line in Coconut source)
+    return _coconut_tail_call_of(_filled)(v, _solve(_decompose(_rows(m), pivoting=True), list(toList(v))))  #428 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(luSolve)  #422 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(luSolve)  #423 (line in Coconut source)
 
 
-@_coconut_tco  #430 (line in Coconut source)
-def luInv(m: T.Any) -> T.Any:  #430 (line in Coconut source)
+@_coconut_tco  #431 (line in Coconut source)
+def luInv(m: T.Any) -> T.Any:  #431 (line in Coconut source)
     """
     luInv :: (Num a, Fractional a, ...) => m (m a) -> m (m a)
     -- the inverse
-    """  #434 (line in Coconut source)
-    _coconut_where_rows_0 = _rows(m)  #436 (line in Coconut source)
-    _coconut_where_parts_1 = _decompose(_coconut_where_rows_0, pivoting=True)  #437 (line in Coconut source)
-    _coconut_where_columns_0 = [_solve(_coconut_where_parts_1, column) for column in _rows(identity(_coconut_where_rows_0))]  #438 (line in Coconut source)
+    """  #435 (line in Coconut source)
+    _coconut_where_rows_0 = _rows(m)  #437 (line in Coconut source)
+    _coconut_where_parts_1 = _decompose(_coconut_where_rows_0, pivoting=True)  #438 (line in Coconut source)
+    _coconut_where_columns_0 = [_solve(_coconut_where_parts_1, column) for column in _rows(identity(_coconut_where_rows_0))]  #439 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_like)(m, [list(row) for row in zip(*_coconut_where_columns_0)])  #435 (line in Coconut source)
+    return _coconut_tail_call_of(_like)(m, [list(row) for row in zip(*_coconut_where_columns_0)])  #436 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(luInv)  #430 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(luInv)  #431 (line in Coconut source)
 
 
-def luDet(m: T.Any) -> T.Any:  #441 (line in Coconut source)
+def luDet(m: T.Any) -> T.Any:  #442 (line in Coconut source)
     """
     luDet :: (Num a, Fractional a, ...) => m (m a) -> a
     -- the determinant
-    """  #445 (line in Coconut source)
-    _coconut_where_parts_2 = _decompose(_rows(m), pivoting=True)  #449 (line in Coconut source)
+    """  #446 (line in Coconut source)
+    _coconut_where_parts_2 = _decompose(_rows(m), pivoting=True)  #450 (line in Coconut source)
 
 
-    return reduce(  #446 (line in Coconut source)
-        (_coconut.operator.mul), [l[i] for l, i in zip(_coconut_where_parts_2.lower, _coconut_where_parts_2.order)], _sign(_coconut_where_parts_2.order))  #447 (line in Coconut source)
+    return reduce(  #447 (line in Coconut source)
+        (_coconut.operator.mul), [l[i] for l, i in zip(_coconut_where_parts_2.lower, _coconut_where_parts_2.order)], _sign(_coconut_where_parts_2.order))  #448 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(luDet)  #441 (line in Coconut source)
-
-
-def _sign(order: T.List[int]) -> int:  #452 (line in Coconut source)
-    """1 for an order that takes an even number of swaps, and -1 for one that takes an odd number."""  #453 (line in Coconut source)
-    return -1 if sum((i > j for i, j in _itertools.combinations(order, 2))) % 2 else 1  #454 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(luDet)  #442 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sign)  #452 (line in Coconut source)
+def _sign(order: T.List[int]) -> int:  #453 (line in Coconut source)
+    """1 for an order that takes an even number of swaps, and -1 for one that takes an odd number."""  #454 (line in Coconut source)
+    return -1 if sum((i > j for i, j in _itertools.combinations(order, 2))) % 2 else 1  #455 (line in Coconut source)
 
 
-luFinite = lu  #457 (line in Coconut source)
-forwardSubFinite = forwardSub  #458 (line in Coconut source)
-backwardSubFinite = backwardSub  #459 (line in Coconut source)
-luSolveFinite = luSolve  #460 (line in Coconut source)
-luInvFinite = luInv  #461 (line in Coconut source)
-luDetFinite = luDet  #462 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sign)  #453 (line in Coconut source)
 
 
-__all__ = [  #465 (line in Coconut source)
-    "M22",  #466 (line in Coconut source)
-    "M23",  #467 (line in Coconut source)
-    "M24",  #468 (line in Coconut source)
-    "M32",  #469 (line in Coconut source)
-    "M33",  #470 (line in Coconut source)
-    "M34",  #471 (line in Coconut source)
-    "M42",  #472 (line in Coconut source)
-    "M43",  #473 (line in Coconut source)
-    "M44",  #474 (line in Coconut source)
-    "_m22",  #475 (line in Coconut source)
-    "_m23",  #476 (line in Coconut source)
-    "_m24",  #477 (line in Coconut source)
-    "_m32",  #478 (line in Coconut source)
-    "_m33",  #479 (line in Coconut source)
-    "_m34",  #480 (line in Coconut source)
-    "_m42",  #481 (line in Coconut source)
-    "_m43",  #482 (line in Coconut source)
-    "_m44",  #483 (line in Coconut source)
-    "trace",  #484 (line in Coconut source)
-    "diagonal",  #485 (line in Coconut source)
-    "frobenius",  #486 (line in Coconut source)
-    "identity",  #487 (line in Coconut source)
-    "transpose",  #488 (line in Coconut source)
-    "adjoint",  #489 (line in Coconut source)
-    "column",  #490 (line in Coconut source)
-    "translation",  #491 (line in Coconut source)
-    "m33_to_m44",  #492 (line in Coconut source)
-    "m43_to_m44",  #493 (line in Coconut source)
-    "fromQuaternion",  #494 (line in Coconut source)
-    "mkTransformationMat",  #495 (line in Coconut source)
-    "mkTransformation",  #496 (line in Coconut source)
-    "det22",  #497 (line in Coconut source)
-    "det33",  #498 (line in Coconut source)
-    "det44",  #499 (line in Coconut source)
-    "inv22",  #500 (line in Coconut source)
-    "inv33",  #501 (line in Coconut source)
-    "inv44",  #502 (line in Coconut source)
-    "lu",  #503 (line in Coconut source)
-    "forwardSub",  #504 (line in Coconut source)
-    "backwardSub",  #505 (line in Coconut source)
-    "luSolve",  #506 (line in Coconut source)
-    "luInv",  #507 (line in Coconut source)
-    "luDet",  #508 (line in Coconut source)
-    "luFinite",  #509 (line in Coconut source)
-    "forwardSubFinite",  #510 (line in Coconut source)
-    "backwardSubFinite",  #511 (line in Coconut source)
-    "luSolveFinite",  #512 (line in Coconut source)
-    "luInvFinite",  #513 (line in Coconut source)
-    "luDetFinite", "_coconut_op_U21_U2a_U21", "_coconut_op_U21_U2b_U21", "_coconut_op_U21_U2d_U21", "_coconut_op_U21_U2a", "_coconut_op_U2a_U21", "_coconut_op_U21_U21_U2a", "_coconut_op_U2a_U21_U21", "_coconut_op_U21_U21_U2f"]  #514 (line in Coconut source)
+luFinite = lu  #458 (line in Coconut source)
+forwardSubFinite = forwardSub  #459 (line in Coconut source)
+backwardSubFinite = backwardSub  #460 (line in Coconut source)
+luSolveFinite = luSolve  #461 (line in Coconut source)
+luInvFinite = luInv  #462 (line in Coconut source)
+luDetFinite = luDet  #463 (line in Coconut source)
+
+
+__all__ = [  #466 (line in Coconut source)
+    "M22",  #467 (line in Coconut source)
+    "M23",  #468 (line in Coconut source)
+    "M24",  #469 (line in Coconut source)
+    "M32",  #470 (line in Coconut source)
+    "M33",  #471 (line in Coconut source)
+    "M34",  #472 (line in Coconut source)
+    "M42",  #473 (line in Coconut source)
+    "M43",  #474 (line in Coconut source)
+    "M44",  #475 (line in Coconut source)
+    "_m22",  #476 (line in Coconut source)
+    "_m23",  #477 (line in Coconut source)
+    "_m24",  #478 (line in Coconut source)
+    "_m32",  #479 (line in Coconut source)
+    "_m33",  #480 (line in Coconut source)
+    "_m34",  #481 (line in Coconut source)
+    "_m42",  #482 (line in Coconut source)
+    "_m43",  #483 (line in Coconut source)
+    "_m44",  #484 (line in Coconut source)
+    "trace",  #485 (line in Coconut source)
+    "diagonal",  #486 (line in Coconut source)
+    "frobenius",  #487 (line in Coconut source)
+    "identity",  #488 (line in Coconut source)
+    "transpose",  #489 (line in Coconut source)
+    "adjoint",  #490 (line in Coconut source)
+    "column",  #491 (line in Coconut source)
+    "translation",  #492 (line in Coconut source)
+    "m33_to_m44",  #493 (line in Coconut source)
+    "m43_to_m44",  #494 (line in Coconut source)
+    "fromQuaternion",  #495 (line in Coconut source)
+    "mkTransformationMat",  #496 (line in Coconut source)
+    "mkTransformation",  #497 (line in Coconut source)
+    "det22",  #498 (line in Coconut source)
+    "det33",  #499 (line in Coconut source)
+    "det44",  #500 (line in Coconut source)
+    "inv22",  #501 (line in Coconut source)
+    "inv33",  #502 (line in Coconut source)
+    "inv44",  #503 (line in Coconut source)
+    "lu",  #504 (line in Coconut source)
+    "forwardSub",  #505 (line in Coconut source)
+    "backwardSub",  #506 (line in Coconut source)
+    "luSolve",  #507 (line in Coconut source)
+    "luInv",  #508 (line in Coconut source)
+    "luDet",  #509 (line in Coconut source)
+    "luFinite",  #510 (line in Coconut source)
+    "forwardSubFinite",  #511 (line in Coconut source)
+    "backwardSubFinite",  #512 (line in Coconut source)
+    "luSolveFinite",  #513 (line in Coconut source)
+    "luInvFinite",  #514 (line in Coconut source)
+    "luDetFinite", "_coconut_op_U21_U2a_U21", "_coconut_op_U21_U2b_U21", "_coconut_op_U21_U2d_U21", "_coconut_op_U21_U2a", "_coconut_op_U2a_U21", "_coconut_op_U21_U21_U2a", "_coconut_op_U2a_U21_U21", "_coconut_op_U21_U21_U2f"]  #515 (line in Coconut source)

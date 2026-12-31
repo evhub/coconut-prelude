@@ -47,7 +47,8 @@ case def _looped:
     type(func: T.Any -> T.Any, m: T.Any) -> T.Any
     case(
         func,
-        m if m `isinstance` _strict and m[0] `isinstance` Left
+        m,
+        if m `isinstance` _strict and m[0] `isinstance` Left
     ) = _looped(func, func(m[0].x) `asTypeOf` m)
     case(func, m `isinstance` _strict) = m |> fmap$(.x)
     case(func, m) = m `bind` either$(x => loopM(func, x), pure)

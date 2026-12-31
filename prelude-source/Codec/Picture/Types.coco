@@ -579,7 +579,8 @@ case def _recoded:
     case(
         code,
         to,
-        data_ if _TOP[code] < _TOP[to]
+        data_,
+        if _TOP[code] < _TOP[to]
     ) = _packed(to, [x * scale for x in data_]) where:
         scale = _TOP[to] // _TOP[code]
     case(code, to, data_) = _packed(to, [x // scale for x in data_]) where:

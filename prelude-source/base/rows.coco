@@ -151,13 +151,15 @@ case def _row_parser:
         db,
         origin,
         args,
-        _ if origin `defines` db.from_row
+        _,
+        if origin `defines` db.from_row
     ) = method(origin, db.from_row)(*args)
     case(
         db,
         origin,
         args,
-        True if db.has_arrays and _is_list(origin, args)
+        True,
+        if db.has_arrays and _is_list(origin, args)
     ) = db.column(origin, args)
     case(db, origin, _, _ if origin in (T.Any, object)) = _rest(db, T.Any, tuple)
     case(db, ==tuple, (() | (_, ==...)) as args, _) = _rest(
@@ -174,7 +176,8 @@ case def _row_parser:
         db,
         origin,
         (tp,),
-        _ if origin is Maybe and _is_row(db, type_parts(tp)[0])
+        _,
+        if origin is Maybe and _is_row(db, type_parts(tp)[0])
     ) = _unless_null(db, _width(db, tp), row_parser(db, tp, True))
     case(db, origin, args, _) = db.column(origin, args)
 

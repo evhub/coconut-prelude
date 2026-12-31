@@ -275,7 +275,7 @@ case def _extra:
     case(d if d `isinstance` Active or T.get_origin(d) is Active) = diagramAnimOpts  # type: ignore
     case(class QDiagram()) = Parser.__pure__(None)  # type: ignore
     case(
-        d
+        d,
         if d `isinstance` (T.Mapping, list, tuple)
         or T.get_origin(d) `isinstance` type
         and issubclass(T.get_origin(d), T.Iterable)

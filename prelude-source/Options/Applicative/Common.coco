@@ -104,7 +104,8 @@ case def _tree:
     case(
         func,
         unreachable,
-        Opt(o) if not o.optProps.propVisibility `isinstance` Internal
+        Opt(o),
+        if not o.optProps.propVisibility `isinstance` Internal
     ) = Leaf(func(unreachable, o))
     case(func, unreachable, Mapped(_, q)) = _tree(func, unreachable, q)
     case(func, unreachable, Mult(a, b)) =

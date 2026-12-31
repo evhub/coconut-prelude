@@ -78,7 +78,10 @@ def untilM_(m: T.Any, cond: T.Any) -> T.Any =
     untilM_ :: Monad m => m a -> m Bool -> m ()
     """
     loopM(
-        _ => m `bind` (_ => cond |> fmap$(done => Right(()) if done else Left(()))), ()
+        _ => m `bind` (
+            _ => cond |> fmap$(done => Right(()) if done else Left(()))
+        ),
+        (),
     )
 
 

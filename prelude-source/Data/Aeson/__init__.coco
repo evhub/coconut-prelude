@@ -295,7 +295,8 @@ case def toJSON:
     case(x `isinstance` bool) = Bool(x)
     case(x if x `isinstance` float and _math.isnan(x)) = Null()
     case(
-        x if x `isinstance` float and _math.isinf(x)
+        x,
+        if x `isinstance` float and _math.isinf(x)
     ) = String("+inf" if x > 0 else "-inf")
     case(x `isinstance` (int, float)) = Number(x)
     case(x `isinstance` str) = String(x)
@@ -310,7 +311,8 @@ case def toJSON:
         tuple(map(toJSON, _sorted_if_possible(x)))
     )
     case(
-        x `isinstance` _abc.Iterable if not x `isinstance` (bytes, bytearray)
+        x `isinstance` _abc.Iterable,
+        if not x `isinstance` (bytes, bytearray)
     ) = Array(tuple(map(toJSON, x)))
     case(x):
         raise TypeError(f"no ToJSON instance for {type(x).__name__}")
@@ -391,7 +393,8 @@ case def toJSONKey:
     case(x `isinstance` (int, float)) = Just(repr(x))
     case(x `isinstance` Wrapper) = toJSONKey(x.unwrap())
     case(
-        x if _variant_base(type(x)) is not None and _all_nullary(_variant_base(type(x)))
+        x,
+        if _variant_base(type(x)) is not None and _all_nullary(_variant_base(type(x)))
     ) = Just(type(x).__name__)
     case(_) = nothing
 
@@ -506,7 +509,8 @@ case def _written:
     case(
         _,
         _,
-        Number(n) if _plainest(n) `isinstance` Scientific
+        Number(n),
+        if _plainest(n) `isinstance` Scientific
     ) = formatScientific(Generic(), nothing, T.cast(T.Any, n))
     case(indent, _, v) = _json.dumps(_plain(v, _dumpable), **_style(indent))
 
@@ -616,7 +620,8 @@ case def _parse_as:
         origin,
         args,
         _,
-        v if origin `defines` "__parseJSON__"
+        v,
+        if origin `defines` "__parseJSON__"
     ) = method(origin, "__parseJSON__")(v, *args)
     case(origin, _, _, v if origin is T.Any or origin is object) = Right(_plain(v))
     case(origin, _, tp, Null() if origin is type(None) or tp is None) = Right(None)
@@ -624,7 +629,8 @@ case def _parse_as:
         origin,
         _,
         tp,
-        v if origin is type(None) or tp is None
+        v,
+        if origin is type(None) or tp is None
     ) = _mismatch("()", "Null", v)
     case(==bool, _, _, Bool(b)) = Right(b)
     case(==bool, _, _, v) = _mismatch("Bool", "Bool", v)
@@ -632,7 +638,8 @@ case def _parse_as:
         ==int,
         _,
         _,
-        Number(n) if n `isinstance` Scientific
+        Number(n),
+        if n `isinstance` Scientific
     ) = _bounded(n).__bind__(_parse_integral)
     case(==int, _, _, Number(n) if n `isinstance` int or n.is_integer()) = Right(int(n))
     case(==int, _, _, Number(m)) = Left(
@@ -653,7 +660,8 @@ case def _parse_as:
         origin,
         args,
         _,
-        v if origin is Maybe or origin is Just
+        v,
+        if origin is Maybe or origin is Just
     ) = _parse(args[0] if args else T.Any, v) |> fmap$(
         Just
     )
@@ -661,7 +669,8 @@ case def _parse_as:
         ==Either,
         args,
         _,
-        Object(items) if len(items) == 1 and ("Left" in items or "Right" in items)
+        Object(items),
+        if len(items) == 1 and ("Left" in items or "Right" in items)
     ) = (
         _parse_either(args, items)
     )
@@ -679,27 +688,31 @@ case def _parse_as:
         origin,
         args,
         _,
-        Object(items) if origin in _MAPPINGS
+        Object(items),
+        if origin in _MAPPINGS
     ) = _parse_mapping(args, items)
     # (keys that aren't text are written as an Array of pairs)
     case(
         origin,
         (key_tp, value_tp),
         _,
-        Array(elems) if origin in _MAPPINGS and key_tp not in (str, int)
+        Array(elems),
+        if origin in _MAPPINGS and key_tp not in (str, int)
     ) =
         _parse(T.List[T.Tuple[key_tp, value_tp]], Array(elems)) |> fmap$(dict)
     case(
         origin,
         _,
         tp,
-        v if origin in _MAPPINGS
+        v,
+        if origin in _MAPPINGS
     ) = _mismatch(_type_name(tp), "Object", v)
     case(
         origin,
         args,
         _,
-        v if origin `_is_subclass` Wrapper
+        v,
+        if origin `_is_subclass` Wrapper
     ) = _parse(_wrapped(origin, args), v) |> fmap$(origin)
     case(_, _, tp, v if _is_data(tp)) = genericParseJSON(defaultOptions, tp, v)
     case(_, _, tp, _):
@@ -831,7 +844,8 @@ case def fromJSONKey:
     type(tp: T.Any, key: str) -> Either
     case(
         tp,
-        key if type_parts(tp)[0] `defines` "__parseJSONKey__"
+        key,
+        if type_parts(tp)[0] `defines` "__parseJSONKey__"
     ) = method(type_parts(tp)[0], "__parseJSONKey__")(key)
     case(==bool, key) = {"true": Right(True), "false": Right(False)}.get(
         key, Left(f"parsing Bool failed, cannot parse key {key!r} into Bool")
@@ -978,12 +992,14 @@ case def _untag:
     type(encoding: SumEncoding, v: Value) -> (str; Value)?
     case(
         TaggedObject(tag, _),
-        Object(items) if tag in items and items[tag] `isinstance` String
+        Object(items),
+        if tag in items and items[tag] `isinstance` String
     ) =
         (items[tag].text, Object(items))
     case(
         ObjectWithSingleField(),
-        Object(items) if len(items) == 1
+        Object(items),
+        if len(items) == 1
     ) = tuple(items.items())[0]
     case(TwoElemArray(), Array((String(name), contents))) = (name, contents)
     case(_, _) = None

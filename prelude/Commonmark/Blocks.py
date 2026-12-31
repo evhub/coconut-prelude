@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75b85f7b
+# __coconut_hash__ = 0xb504386b
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/Commonmark/Blocks.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -61,7 +61,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -645,6 +645,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_blocks_of)  #341 (line in Coco
 
 
 @do  #346 (line in Coconut source)
+@_coconut_lazy_annotated  #347 (line in Coconut source)
 async def _document(  #347 (line in Coconut source)
     specs: _coconut.typing.Sequence[BlockSpec],  #348 (line in Coconut source)
     final: _coconut.typing.Sequence[BlockParser[T.Any]]  #349 (line in Coconut source)
@@ -661,14 +662,12 @@ async def _document(  #347 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_document)  #346 (line in Coconut source)
-
-
 @_coconut_tco  #362 (line in Coconut source)
 def _line(specs: _coconut.typing.Sequence[BlockSpec]) -> BlockParser[Unit]:  #362 (line in Coconut source)
     starts = _block_starts(specs)  #363 (line in Coconut source)
 
     @do  #365 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"BlockParser": lambda: not TYPE_CHECKING and BlockParser, "Unit": lambda: not TYPE_CHECKING and Unit})  #366 (line in Coconut source)
     async def line() -> BlockParser[Unit]:  #366 (line in Coconut source)
         await _modify(  #367 (line in Coconut source)
             blockMatched=True,  #368 (line in Coconut source)
@@ -700,9 +699,6 @@ def _line(specs: _coconut.typing.Sequence[BlockSpec]) -> BlockParser[Unit]:  #36
                 nodeStack=[_with_line(st, blank, pos, toks), *st.nodeStack[1:]]))  #396 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(line, None, lambda: {"BlockParser": lambda: BlockParser, "Unit": lambda: Unit})  #365 (line in Coconut source)
-
-
     return _coconut_tail_call_of(line)()  #400 (line in Coconut source)
 
 
@@ -729,6 +725,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_line)  #403 (line in Coco
 
 
 @do  #420 (line in Coconut source)
+@_coconut_lazy_annotated  #421 (line in Coconut source)
 async def _start_or_go_on(  #421 (line in Coconut source)
     starts: BlockParser[Unit],  #422 (line in Coconut source)
     lazily: BPState  #423 (line in Coconut source)
@@ -747,14 +744,12 @@ async def _start_or_go_on(  #421 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_start_or_go_on)  #420 (line in Coconut source)
-
-
 @_coconut_tco  #440 (line in Coconut source)
 def _block_starts(specs: _coconut.typing.Sequence[BlockSpec]) -> BlockParser[Unit]:  #440 (line in Coconut source)
     """The start of any one block."""  #441 (line in Coconut source)
 
     @do  #443 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"BlockSpec": lambda: not TYPE_CHECKING and BlockSpec, "BlockParser": lambda: not TYPE_CHECKING and BlockParser, "bool": lambda: not TYPE_CHECKING and bool})  #444 (line in Coconut source)
     async def attempt(spec: BlockSpec) -> BlockParser[bool]:  #444 (line in Coconut source)
         """Whether this kind of block starts here."""  #445 (line in Coconut source)
         before = await getParserState  #446 (line in Coconut source)
@@ -780,9 +775,6 @@ def _block_starts(specs: _coconut.typing.Sequence[BlockSpec]) -> BlockParser[Uni
             return pure(False)  #457 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #458 (line in Coconut source)
             return pure(True)  #459 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(attempt, None, lambda: {"BlockSpec": lambda: BlockSpec, "BlockParser": lambda: BlockParser, "bool": lambda: bool})  #443 (line in Coconut source)
 
 
     @_coconut_tco  #461 (line in Coconut source)
@@ -812,6 +804,7 @@ def _block_starts(specs: _coconut.typing.Sequence[BlockSpec]) -> BlockParser[Uni
 
 
     @do  #479 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"BlockParser": lambda: not TYPE_CHECKING and BlockParser, "Unit": lambda: not TYPE_CHECKING and Unit})  #480 (line in Coconut source)
     async def start() -> BlockParser[Unit]:  #480 (line in Coconut source)
         pos = await getPosition  #481 (line in Coconut source)
         first = await _after_spaces  #482 (line in Coconut source)
@@ -820,9 +813,6 @@ def _block_starts(specs: _coconut.typing.Sequence[BlockSpec]) -> BlockParser[Uni
             pos, first.tokPos.sourceColumn - pos.sourceColumn, first.tokType, st, 0)  #485 (line in Coconut source)
 
     # (a kind that's given up on after it went on is still nothing to go on from)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(start, None, lambda: {"BlockParser": lambda: BlockParser, "Unit": lambda: Unit})  #479 (line in Coconut source)
-
 
     return _coconut_tail_call_of(try_)(start())  #489 (line in Coconut source)
 
@@ -845,6 +835,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #498 (
 
 
 @do  #501 (line in Coconut source)
+@_coconut_lazy_annotated  #502 (line in Coconut source)
 async def _check_continue(  #502 (line in Coconut source)
     nodes: T.List[BlockNode],  #503 (line in Coconut source)
     matched: T.List[BlockNode]  #504 (line in Coconut source)
@@ -871,10 +862,8 @@ async def _check_continue(  #502 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_continue)  #501 (line in Coconut source)
-
-
 @do  #527 (line in Coconut source)
+@_coconut_lazy_annotated  #528 (line in Coconut source)
 async def collapseNodeStack(stack: T.List[BlockNode]) -> BlockParser[BlockNode]:  #528 (line in Coconut source)
     """
     collapseNodeStack :: [BlockNode m il bl] -> BlockParser m il bl (BlockNode m il bl)
@@ -893,14 +882,12 @@ async def collapseNodeStack(stack: T.List[BlockNode]) -> BlockParser[BlockNode]:
 #: endOfBlock :: Monad m => BlockParser m il bl ()
 #: -- for a blockContinue: that the block ends with this line
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(collapseNodeStack)  #527 (line in Coconut source)
-
-
 endOfBlock: BlockParser[Unit] = _modify(blockMatched=False)  #546 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #546 (line in Coconut source)
 
 
 @do  #549 (line in Coconut source)
+@_coconut_lazy_annotated  #550 (line in Coconut source)
 async def addNodeToStack(node: BlockNode) -> BlockParser[Unit]:  #550 (line in Coconut source)
     """
     addNodeToStack :: Monad m => BlockNode m bl il -> BlockParser m bl il ()
@@ -923,9 +910,6 @@ async def addNodeToStack(node: BlockNode) -> BlockParser[Unit]:  #550 (line in C
 
 #: interruptsParagraph :: Monad m => BlockParser m bl il Bool
 #: -- whether a block that starts here does
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addNodeToStack)  #549 (line in Coconut source)
-
 
 interruptsParagraph: BlockParser[bool] = _tip.__fmap__(  #573 (line in Coconut source)
     lambda node: bspec(node).blockParagraph)  #574 (line in Coconut source)
@@ -960,6 +944,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeIndent)  #592 (line in Co
 
 
 @do  #599 (line in Coconut source)
+@_coconut_lazy_annotated  #600 (line in Coconut source)
 async def runInlineParser(toks: T.List[Tok]) -> BlockParser[T.Any]:  #600 (line in Coconut source)
     """
     runInlineParser :: Monad m => [Tok] -> BlockParser m il bl il
@@ -1008,9 +993,6 @@ async def runInlineParser(toks: T.List[Tok]) -> BlockParser[T.Any]:  #600 (line 
             assert not _coconut.isinstance(found, (_coconut.unhandled_data_type(Right, 1)[0] or Right, _coconut.unhandled_data_type(Left, 1)[0] or Left))  #606 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runInlineParser)  #599 (line in Coconut source)
-
-
 @_coconut_tco  #613 (line in Coconut source)
 def _add_range(output: T.Any, node: BlockNode, x: T.Any) -> T.Any:  #613 (line in Coconut source)
     return _coconut_tail_call_of(ranged)(  #614 (line in Coconut source)
@@ -1042,6 +1024,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_block_ranges)  #621 (line in C
 
 
 @do  #635 (line in Coconut source)
+@_coconut_lazy_annotated  #636 (line in Coconut source)
 async def renderChildren(node: BlockNode) -> BlockParser[T.List[T.Any]]:  #636 (line in Coconut source)
     """
     renderChildren :: (Monad m, IsBlock il bl) => BlockNode m il bl -> BlockParser m il bl [bl]
@@ -1055,10 +1038,8 @@ async def renderChildren(node: BlockNode) -> BlockParser[T.List[T.Any]]:  #636 (
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderChildren)  #635 (line in Coconut source)
-
-
 @do  #652 (line in Coconut source)
+@_coconut_lazy_annotated  #653 (line in Coconut source)
 async def _render_all(node: BlockNode) -> BlockParser[T.Any]:  #653 (line in Coconut source)
     """Its children, together."""  #654 (line in Coconut source)
     output = await getBlockOutput  #655 (line in Coconut source)
@@ -1067,10 +1048,8 @@ async def _render_all(node: BlockNode) -> BlockParser[T.Any]:  #653 (line in Coc
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_all)  #652 (line in Coconut source)
-
-
 @do  #660 (line in Coconut source)
+@_coconut_lazy_annotated  #661 (line in Coconut source)
 async def _render_text(  #661 (line in Coconut source)
     make: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #662 (line in Coconut source)
     node: BlockNode  #663 (line in Coconut source)
@@ -1080,9 +1059,6 @@ async def _render_text(  #661 (line in Coconut source)
     inlines = await runInlineParser(getBlockText(node))  #667 (line in Coconut source)
     return pure(make(output, inlines))  #668 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_text)  #660 (line in Coconut source)
 
 
 @_coconut_tco  #671 (line in Coconut source)
@@ -1122,6 +1098,7 @@ refLinkDefSpec = BlockSpec("ReferenceLinkDefinition", parserZero, _render_defini
 
 
 @do  #700 (line in Coconut source)
+@_coconut_lazy_annotated  #701 (line in Coconut source)
 async def linkReferenceDef(  #701 (line in Coconut source)
     attributes: Parsec[Attributes]  #702 (line in Coconut source)
     ) -> Parsec[(_coconut.typing.Tuple[(_coconut.typing.Tuple[SourceRange, str]), LinkInfo])]:  #703 (line in Coconut source)
@@ -1145,10 +1122,8 @@ async def linkReferenceDef(  #701 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(linkReferenceDef)  #700 (line in Coconut source)
-
-
 @do  #726 (line in Coconut source)
+@_coconut_lazy_annotated  #727 (line in Coconut source)
 async def _title_and_attributes(  #727 (line in Coconut source)
     attributes: Parsec[Attributes]  #728 (line in Coconut source)
     ) -> Parsec[(_coconut.typing.Tuple[T.List[Tok], Attributes])]:  #729 (line in Coconut source)
@@ -1161,10 +1136,8 @@ async def _title_and_attributes(  #727 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_title_and_attributes)  #726 (line in Coconut source)
-
-
 @do  #738 (line in Coconut source)
+@_coconut_lazy_annotated  #739 (line in Coconut source)
 async def _definitions(  #739 (line in Coconut source)
     attributes: Parsec[Attributes]  #740 (line in Coconut source)
     ) -> Parsec[(_coconut.typing.Tuple[T.List[T.Any], T.List[Tok]])]:  #741 (line in Coconut source)
@@ -1176,10 +1149,8 @@ async def _definitions(  #739 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_definitions)  #738 (line in Coconut source)
-
-
 @do  #749 (line in Coconut source)
+@_coconut_lazy_annotated  #750 (line in Coconut source)
 async def extractReferenceLinks(  #750 (line in Coconut source)
     node: BlockNode  #751 (line in Coconut source)
     ) -> BlockParser[(_coconut.typing.Tuple[_coconut.typing.Optional[BlockNode], _coconut.typing.Optional[BlockNode]])]:  #752 (line in Coconut source)
@@ -1238,11 +1209,9 @@ async def extractReferenceLinks(  #750 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractReferenceLinks)  #749 (line in Coconut source)
-
-
 @lazy  #791 (line in Coconut source)
 @do  #792 (line in Coconut source)
+@_coconut_lazy_annotated  #793 (line in Coconut source)
 async def _paragraph_start() -> BlockParser[BlockStartResult]:  #793 (line in Coconut source)
     await _not_in_paragraph  #794 (line in Coconut source)
     await skipSpaces  #795 (line in Coconut source)
@@ -1253,10 +1222,8 @@ async def _paragraph_start() -> BlockParser[BlockStartResult]:  #793 (line in Co
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_paragraph_start)  #791 (line in Coconut source)
-
-
 @do  #802 (line in Coconut source)
+@_coconut_lazy_annotated  #803 (line in Coconut source)
 async def _paragraph_continue(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #803 (line in Coconut source)
     await skipSpaces  #804 (line in Coconut source)
     pos = await getPosition  #805 (line in Coconut source)
@@ -1265,10 +1232,8 @@ async def _paragraph_continue(node: BlockNode) -> BlockParser[(_coconut.typing.T
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_paragraph_continue)  #802 (line in Coconut source)
-
-
 @do  #810 (line in Coconut source)
+@_coconut_lazy_annotated  #811 (line in Coconut source)
 async def _paragraph_end(child: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:  #811 (line in Coconut source)
     text, definitions = await extractReferenceLinks(child)  #812 (line in Coconut source)
     if definitions is None:  #813 (line in Coconut source)
@@ -1279,9 +1244,6 @@ async def _paragraph_end(child: BlockNode, parent: BlockNode) -> BlockParser[Blo
 
 
 #: paraSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_paragraph_end)  #810 (line in Coconut source)
-
 
 paraSpec = BlockSpec(  #823 (line in Coconut source)
     "Paragraph",  #824 (line in Coconut source)
@@ -1303,6 +1265,7 @@ plainSpec = paraSpec._replace(blockConstructor=_coconut_partial(_render_text, pl
 
 @lazy  #842 (line in Coconut source)
 @do  #843 (line in Coconut source)
+@_coconut_lazy_annotated  #844 (line in Coconut source)
 async def _some_attributes() -> BlockParser[(_coconut.typing.Tuple[SourcePos, Attributes])]:  #844 (line in Coconut source)
     st = await getState  #845 (line in Coconut source)
     await guard_(st.attributeParsers)  #846 (line in Coconut source)
@@ -1315,20 +1278,15 @@ async def _some_attributes() -> BlockParser[(_coconut.typing.Tuple[SourcePos, At
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_some_attributes)  #842 (line in Coconut source)
-
-
 @lazy  #855 (line in Coconut source)
 @do  #856 (line in Coconut source)
+@_coconut_lazy_annotated  #857 (line in Coconut source)
 async def _attributes_start() -> BlockParser[BlockStartResult]:  #857 (line in Coconut source)
     await _not_in_paragraph  #858 (line in Coconut source)
     pos, attributes = await _some_attributes  #859 (line in Coconut source)
     await addNodeToStack(_new_node(attributeSpec, pos, blockData=attributes))  #860 (line in Coconut source)
     return pure(BlockStartMatch())  #861 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attributes_start)  #855 (line in Coconut source)
 
 
 @_coconut_tco  #864 (line in Coconut source)
@@ -1392,6 +1350,7 @@ attributeSpec = BlockSpec(  #877 (line in Coconut source)
 
 
 @do  #887 (line in Coconut source)
+@_coconut_lazy_annotated  #888 (line in Coconut source)
 async def parseFinalAttributes(  #888 (line in Coconut source)
     needs_space: bool,  #889 (line in Coconut source)
     toks: T.List[Tok]  #890 (line in Coconut source)
@@ -1405,15 +1364,13 @@ async def parseFinalAttributes(  #888 (line in Coconut source)
         return pure((toks, ()))  #898 (line in Coconut source)
 
     @do  #900 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Parsec": lambda: not TYPE_CHECKING and Parsec, "Attributes": lambda: not TYPE_CHECKING and Attributes})  #901 (line in Coconut source)
     async def attributes() -> Parsec[Attributes]:  #901 (line in Coconut source)
         await (whitespace if needs_space else optional(whitespace))  #902 (line in Coconut source)
         found = await choice(st.attributeParsers)  #903 (line in Coconut source)
         await optional(whitespace)  #904 (line in Coconut source)
         await eof  #905 (line in Coconut source)
         return pure(found)  #906 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(attributes, None, lambda: {"Parsec": lambda: Parsec, "Attributes": lambda: Attributes})  #900 (line in Coconut source)
 
 
     ending = try_(attributes())  #908 (line in Coconut source)
@@ -1426,9 +1383,6 @@ async def parseFinalAttributes(  #888 (line in Coconut source)
 
 # Headings:
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseFinalAttributes)  #887 (line in Coconut source)
 
 
 @_coconut_tco  #921 (line in Coconut source)
@@ -1535,6 +1489,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_strip_spaces)  #955 (line in C
 
 @lazy  #962 (line in Coconut source)
 @do  #963 (line in Coconut source)
+@_coconut_lazy_annotated  #964 (line in Coconut source)
 async def _atx_start() -> BlockParser[BlockStartResult]:  #964 (line in Coconut source)
     await nonindentSpaces  #965 (line in Coconut source)
     pos = await getPosition  #966 (line in Coconut source)
@@ -1555,9 +1510,6 @@ async def _atx_start() -> BlockParser[BlockStartResult]:  #964 (line in Coconut 
 #: atxHeadingSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
 #: -- a line that starts with "#"
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_atx_start)  #962 (line in Coconut source)
-
-
 atxHeadingSpec = BlockSpec(  #985 (line in Coconut source)
     "ATXHeading",  #986 (line in Coconut source)
     _atx_start,  #987 (line in Coconut source)
@@ -1568,6 +1520,7 @@ atxHeadingSpec = BlockSpec(  #985 (line in Coconut source)
 
 @lazy  #994 (line in Coconut source)
 @do  #995 (line in Coconut source)
+@_coconut_lazy_annotated  #996 (line in Coconut source)
 async def _setext_start() -> BlockParser[BlockStartResult]:  #996 (line in Coconut source)
     before = await _tip  #997 (line in Coconut source)
     await guard_(bspec(before).blockParagraph)  #998 (line in Coconut source)
@@ -1598,9 +1551,6 @@ async def _setext_start() -> BlockParser[BlockStartResult]:  #996 (line in Cocon
 #: setextHeadingSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
 #: -- a paragraph with a line of "=" or "-" below it
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_setext_start)  #994 (line in Coconut source)
-
-
 setextHeadingSpec = BlockSpec(  #1029 (line in Coconut source)
     "SetextHeading",  #1030 (line in Coconut source)
     _setext_start,  #1031 (line in Coconut source)
@@ -1614,6 +1564,7 @@ setextHeadingSpec = BlockSpec(  #1029 (line in Coconut source)
 
 
 @do  #1042 (line in Coconut source)
+@_coconut_lazy_annotated  #1043 (line in Coconut source)
 async def _quote_marker(space: BlockParser[T.Any]) -> BlockParser[SourcePos]:  #1043 (line in Coconut source)
     await nonindentSpaces  #1044 (line in Coconut source)
     pos = await getPosition  #1045 (line in Coconut source)
@@ -1623,9 +1574,6 @@ async def _quote_marker(space: BlockParser[T.Any]) -> BlockParser[SourcePos]:  #
 
 
 #: blockQuoteSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quote_marker)  #1042 (line in Coconut source)
-
 
 blockQuoteSpec = BlockSpec(  #1052 (line in Coconut source)
     "BlockQuote",  #1053 (line in Coconut source)
@@ -1896,6 +1844,7 @@ else:  #1120 (line in Coconut source)
 
 
 @do  #1127 (line in Coconut source)
+@_coconut_lazy_annotated  #1128 (line in Coconut source)
 async def _item_marker(  #1128 (line in Coconut source)
     marker: BlockParser[ListType]  #1129 (line in Coconut source)
     ) -> BlockParser[(_coconut.typing.Tuple[SourcePos, ListItemData])]:  #1130 (line in Coconut source)
@@ -1917,10 +1866,8 @@ async def _item_marker(  #1128 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_item_marker)  #1127 (line in Coconut source)
-
-
 @do  #1152 (line in Coconut source)
+@_coconut_lazy_annotated  #1153 (line in Coconut source)
 async def _add_item(  #1153 (line in Coconut source)
     lists: BlockSpec,  #1154 (line in Coconut source)
     items: BlockSpec,  #1155 (line in Coconut source)
@@ -1941,9 +1888,6 @@ async def _add_item(  #1153 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_item)  #1152 (line in Coconut source)
-
-
 def listItemSpec(marker: BlockParser[ListType]) -> BlockSpec:  #1174 (line in Coconut source)
     """
     listItemSpec :: (Monad m, IsBlock il bl) => BlockParser m il bl ListType -> BlockSpec m il bl
@@ -1951,13 +1895,11 @@ def listItemSpec(marker: BlockParser[ListType]) -> BlockSpec:  #1174 (line in Co
     """  #1178 (line in Coconut source)
 
     @do  #1180 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"BlockParser": lambda: not TYPE_CHECKING and BlockParser, "BlockStartResult": lambda: not TYPE_CHECKING and BlockStartResult})  #1181 (line in Coconut source)
     async def start() -> BlockParser[BlockStartResult]:  #1181 (line in Coconut source)
         pos, item = await _item_marker(marker)  #1182 (line in Coconut source)
         await _add_item(listSpec, spec, pos, item)  #1183 (line in Coconut source)
         return pure(BlockStartMatch())  #1184 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(start, None, lambda: {"BlockParser": lambda: BlockParser, "BlockStartResult": lambda: BlockStartResult})  #1180 (line in Coconut source)
 
 
     spec = BlockSpec(  #1186 (line in Coconut source)
@@ -1975,6 +1917,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(listItemSpec)  #1174 (line in C
 
 
 @do  #1198 (line in Coconut source)
+@_coconut_lazy_annotated  #1199 (line in Coconut source)
 async def _item_continue(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #1199 (line in Coconut source)
     pos = await getPosition  #1200 (line in Coconut source)
     # (an item that starts with a blank line can't have a second one)
@@ -1986,9 +1929,6 @@ async def _item_continue(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[
     await lookAhead(blankLine)  #1209 (line in Coconut source)
     return pure((pos, node))  #1210 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_item_continue)  #1198 (line in Coconut source)
 
 
 def _runs(lines: T.List[int]) -> int:  #1213 (line in Coconut source)
@@ -2009,6 +1949,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #1221 
 
 
 @do  #1228 (line in Coconut source)
+@_coconut_lazy_annotated  #1229 (line in Coconut source)
 async def _item_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:  #1229 (line in Coconut source)
     lists = [  #1230 (line in Coconut source)
         child.rootLabel.blockBlanks  #1231 (line in Coconut source)
@@ -2025,9 +1966,6 @@ async def _item_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_item_end)  #1228 (line in Coconut source)
-
-
 @_coconut_tco  #1246 (line in Coconut source)
 def tightened(node: BlockNode) -> BlockNode:  #1246 (line in Coconut source)
     """A block whose paragraphs are plain text."""  #1247 (line in Coconut source)
@@ -2040,10 +1978,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(tightened)  #1246 (line in Coco
 
 
 @do  #1254 (line in Coconut source)
+@_coconut_lazy_annotated  #1255 (line in Coconut source)
 async def _list_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:  #1255 (line in Coconut source)
     items = [child.rootLabel.blockData for child in node.subForest]  #1256 (line in Coconut source)
-    loose = any(map(((lambda _coconut_obj: _coconut_obj.listItemBlanksInside) if TYPE_CHECKING else _coconut.operator.attrgetter("listItemBlanksInside")), items)) or any(  #1257 (line in Coconut source)
-        map(((lambda _coconut_obj: _coconut_obj.listItemBlanksAtEnd) if TYPE_CHECKING else _coconut.operator.attrgetter("listItemBlanksAtEnd")), items[1:]))  #1258 (line in Coconut source)
+    loose = any(_coconut_obj.listItemBlanksInside for _coconut_obj in items) or any(  #1257 (line in Coconut source)
+        _coconut_obj.listItemBlanksAtEnd for _coconut_obj in items[1:])  #1258 (line in Coconut source)
     last = await _last_line  #1260 (line in Coconut source)
     blanks = node.rootLabel.blockBlanks  #1261 (line in Coconut source)
     ended = bool(items) and items[0].listItemBlanksAtEnd and blanks[:1] != [last,]  #1262 (line in Coconut source)
@@ -2058,19 +1997,14 @@ async def _list_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list_end)  #1254 (line in Coconut source)
-
-
 @do  #1275 (line in Coconut source)
+@_coconut_lazy_annotated  #1276 (line in Coconut source)
 async def _render_list(node: BlockNode) -> BlockParser[T.Any]:  #1276 (line in Coconut source)
     output = await getBlockOutput  #1277 (line in Coconut source)
     items = await renderChildren(node)  #1278 (line in Coconut source)
     found = node.rootLabel.blockData  #1279 (line in Coconut source)
     return pure(list_(output, found.listType, found.listSpacing, items))  #1280 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_list)  #1275 (line in Coconut source)
 
 
 listSpec = BlockSpec(  #1283 (line in Coconut source)
@@ -2087,6 +2021,7 @@ listSpec = BlockSpec(  #1283 (line in Coconut source)
 
 @lazy  #1296 (line in Coconut source)
 @do  #1297 (line in Coconut source)
+@_coconut_lazy_annotated  #1298 (line in Coconut source)
 async def _break_start() -> BlockParser[BlockStartResult]:  #1298 (line in Coconut source)
     await nonindentSpaces  #1299 (line in Coconut source)
     pos = await getPosition  #1300 (line in Coconut source)
@@ -2102,9 +2037,6 @@ async def _break_start() -> BlockParser[BlockStartResult]:  #1298 (line in Cocon
 
 #: thematicBreakSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_break_start)  #1296 (line in Coconut source)
-
-
 thematicBreakSpec = BlockSpec(  #1315 (line in Coconut source)
     "ThematicBreak",  #1316 (line in Coconut source)
     _break_start,  #1317 (line in Coconut source)
@@ -2117,6 +2049,7 @@ thematicBreakSpec = BlockSpec(  #1315 (line in Coconut source)
 
 @lazy  #1326 (line in Coconut source)
 @do  #1327 (line in Coconut source)
+@_coconut_lazy_annotated  #1328 (line in Coconut source)
 async def _indented_start() -> BlockParser[BlockStartResult]:  #1328 (line in Coconut source)
     await _not_in_paragraph  #1329 (line in Coconut source)
     st = await getState  #1330 (line in Coconut source)
@@ -2127,9 +2060,6 @@ async def _indented_start() -> BlockParser[BlockStartResult]:  #1328 (line in Co
     await addNodeToStack(_new_node(indentedCodeSpec, pos))  #1335 (line in Coconut source)
     return pure(BlockStartMatch())  #1336 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_indented_start)  #1326 (line in Coconut source)
 
 
 @_coconut_tco  #1339 (line in Coconut source)
@@ -2209,6 +2139,7 @@ class FencedData(_coconut.NamedTuple("FencedData", [("fence", 'str'), ("fenceLen
 
 @lazy  #1385 (line in Coconut source)
 @do  #1386 (line in Coconut source)
+@_coconut_lazy_annotated  #1387 (line in Coconut source)
 async def _fenced_start() -> BlockParser[BlockStartResult]:  #1387 (line in Coconut source)
     before = await getPosition  #1388 (line in Coconut source)
     await nonindentSpaces  #1389 (line in Coconut source)
@@ -2234,10 +2165,8 @@ async def _fenced_start() -> BlockParser[BlockStartResult]:  #1387 (line in Coco
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fenced_start)  #1385 (line in Coconut source)
-
-
 @do  #1415 (line in Coconut source)
+@_coconut_lazy_annotated  #1416 (line in Coconut source)
 async def _fence_end(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #1416 (line in Coconut source)
     await nonindentSpaces  #1417 (line in Coconut source)
     pos = await getPosition  #1418 (line in Coconut source)
@@ -2250,18 +2179,13 @@ async def _fence_end(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[Sour
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fence_end)  #1415 (line in Coconut source)
-
-
 @do  #1427 (line in Coconut source)
+@_coconut_lazy_annotated  #1428 (line in Coconut source)
 async def _fenced_line(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #1428 (line in Coconut source)
     pos = await getPosition  #1429 (line in Coconut source)
     await gobbleUpToSpaces(node.rootLabel.blockData.fenceIndent)  #1430 (line in Coconut source)
     return pure((pos, node))  #1431 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fenced_line)  #1427 (line in Coconut source)
 
 
 @_coconut_tco  #1434 (line in Coconut source)
@@ -2312,15 +2236,13 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #1470 
 
 @lazy  #1473 (line in Coconut source)
 @do  #1474 (line in Coconut source)
+@_coconut_lazy_annotated  #1475 (line in Coconut source)
 async def _whole_tag() -> BlockParser[T.Any]:  #1475 (line in Coconut source)
     toks = await htmlOpenTag.__alt__(htmlClosingTag)  #1476 (line in Coconut source)
     await guard_(not any(((isinstance)(tok.tokType, LineEnd) for tok in toks)))  #1477 (line in Coconut source)
     await skipSpaces  #1478 (line in Coconut source)
     return lookAhead(lineEnd)  #1479 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_whole_tag)  #1473 (line in Coconut source)
 
 
 _html_starts: T.List[BlockParser[T.Any]] = list(map(try_, [  #1482 (line in Coconut source)
@@ -2360,6 +2282,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #1508 
 
 @lazy  #1519 (line in Coconut source)
 @do  #1520 (line in Coconut source)
+@_coconut_lazy_annotated  #1521 (line in Coconut source)
 async def _html_line() -> BlockParser[int]:  #1521 (line in Coconut source)
     """The first line of a block of HTML, and what kind it is, or 0 if it also ends there."""  #1522 (line in Coconut source)
     await nonindentSpaces  #1523 (line in Coconut source)
@@ -2375,11 +2298,9 @@ async def _html_line() -> BlockParser[int]:  #1521 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_html_line)  #1519 (line in Coconut source)
-
-
 @lazy  #1537 (line in Coconut source)
 @do  #1538 (line in Coconut source)
+@_coconut_lazy_annotated  #1539 (line in Coconut source)
 async def _html_start() -> BlockParser[BlockStartResult]:  #1539 (line in Coconut source)
     pos = await getPosition  #1540 (line in Coconut source)
     kind, toks = await withRaw(_html_line)  #1541 (line in Coconut source)
@@ -2388,10 +2309,8 @@ async def _html_start() -> BlockParser[BlockStartResult]:  #1539 (line in Coconu
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_html_start)  #1537 (line in Coconut source)
-
-
 @do  #1546 (line in Coconut source)
+@_coconut_lazy_annotated  #1547 (line in Coconut source)
 async def _html_continue(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #1547 (line in Coconut source)
     pos = await getPosition  #1548 (line in Coconut source)
     kind = node.rootLabel.blockData  #1549 (line in Coconut source)
@@ -2411,9 +2330,6 @@ async def _html_continue(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[
 
 
 #: rawHtmlSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_html_continue)  #1546 (line in Coconut source)
-
 
 rawHtmlSpec = BlockSpec(  #1570 (line in Coconut source)
     "RawHTML",  #1571 (line in Coconut source)

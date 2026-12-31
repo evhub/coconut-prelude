@@ -111,10 +111,12 @@ case def readLitChar:
     type(s: str) -> (str; str)[]
     case("") = []
     case(
-        "\\" + esc if esc[:1] in _simple_escapes and esc[:1]
+        "\\" + esc,
+        if esc[:1] in _simple_escapes and esc[:1]
     ) = [(_simple_escapes[esc[0]], esc[1:])]
     case(
-        "\\^" + esc if esc[:1] and "@" <= esc[0] <= "_"
+        "\\^" + esc,
+        if esc[:1] and "@" <= esc[0] <= "_"
     ) = [(chr(ord(esc[0]) - 64), esc[1:])]
     case("\\" + esc if esc[:1].isdigit()) = _char_in_base(10, "0123456789", esc)
     case("\\x" + esc) = _char_in_base(16, "0123456789abcdefABCDEF", esc)
@@ -183,7 +185,7 @@ case def lex:
     case(s if s[0] in _symbol_chars) = [_span(x => x in _symbol_chars, s)]
     case(s if s[0].isalpha()) = [_span(_is_id_char, s)]
     case(
-        "0" + based
+        "0" + based,
         if based[:1].lower() in _base_digits
         and based[1:2]
         and based[1] in _base_digits[based[0].lower()]
@@ -256,7 +258,8 @@ case def _plain:
     case(x `isinstance` list) = [_plain(y) for y in x]
     case(x if type(x) is tuple) = tuple(map(_plain, x))
     case(
-        x `isinstance` tuple if x `hasattr` "_fields"
+        x `isinstance` tuple,
+        if x `hasattr` "_fields"
     ) = type(x)(*map(_plain, tuple.__iter__(x)))
     case(x) = x
 
@@ -311,7 +314,8 @@ case def _read_record:
     case(
         con,
         acc,
-        s if len(acc) == len(con._fields)
+        s,
+        if len(acc) == len(con._fields)
     ) = [(con(*acc), t) for t in _after(["}"], s)]
     case(con, acc, s) = [
         r
@@ -327,7 +331,8 @@ case def _read_constructor:
     case(
         d,
         con,
-        rest if getattr(con, "__record_syntax__", False) and d <= 11
+        rest,
+        if getattr(con, "__record_syntax__", False) and d <= 11
     ) = _read_record(con, (), rest)
     case(d, con, rest if d <= 10) = _read_constructor_args(con, (), rest)
     case(_, _, _) = []
@@ -477,7 +482,8 @@ case def _convert_to:
         x `isinstance` (_ListedDict, _ListedSet),
         origin,
         args,
-        _ if origin `defines` "__fromList__"
+        _,
+        if origin `defines` "__fromList__"
     ) =
         method(origin, "__fromList__")([_convert(y, elem) for y in x.listed]) where:
             elem = tuple[args] if len(args) > 1 else args[0] if args else None  # type: ignore
@@ -486,7 +492,8 @@ case def _convert_to:
         x `isinstance` (int, float),
         origin,
         _,
-        _ if origin `defines` "__fromRational__"
+        _,
+        if origin `defines` "__fromRational__"
     ) =
         method(origin, "__fromRational__")(_Fraction(repr(x)))
     case(x, ==T.Union, args, typ) = _convert_to_any(x, args, typ)
@@ -494,25 +501,29 @@ case def _convert_to:
         x `isinstance` bool,
         origin,
         _,
-        typ if origin in (int, float, complex)
+        typ,
+        if origin in (int, float, complex)
     ) = _mismatch(x, typ)
     case(
         x `isinstance` int,
         origin,
         _,
-        _ if _is_kind(origin, (float, _Fraction))
+        _,
+        if _is_kind(origin, (float, _Fraction))
     ) = origin(x)
     case(
         x `isinstance` (int, float),
         origin,
         _,
-        _ if _is_kind(origin, complex)
+        _,
+        if _is_kind(origin, complex)
     ) = complex(x)
     case(
         x `isinstance` int,
         origin,
         _,
-        typ if _is_kind(origin, int) and origin not in (int, bool)
+        typ,
+        if _is_kind(origin, int) and origin not in (int, bool)
     ):
         try:
             return origin(x)
@@ -531,14 +542,16 @@ case def _convert_to:
         x `isinstance` list,
         origin,
         (elem,),
-        _ if _is_kind(list, origin)
+        _,
+        if _is_kind(list, origin)
     ) = [_convert(y, elem) for y in x]
     # (the items of a set of pairs look like those of a dict)
     case(
         x `isinstance` (_ListedDict, _ListedSet),
         origin,
         args,
-        _ if _is_kind(origin, _Set)
+        _,
+        if _is_kind(origin, _Set)
     ) =
         {_convert(y, elem) for y in x.listed for elem in args or (None,)} |> (
             frozenset if origin is frozenset else ident
@@ -556,7 +569,8 @@ case def _convert_to:
         x,
         origin `isinstance` type,
         _,
-        typ if not getattr(origin, "_is_protocol", False)
+        typ,
+        if not getattr(origin, "_is_protocol", False)
     ) =
         x if x `isinstance` origin else _mismatch(x, typ)
     # a type variable, or something else that a value can't be checked against
@@ -586,7 +600,8 @@ case def _reads_as:
     type(typ: T.Any, s: str) -> (T.Any; str)[]
     case(
         typ,
-        s if typ is not None and unalias(typ) `defines` "__readsPrec__"
+        s,
+        if typ is not None and unalias(typ) `defines` "__readsPrec__"
     ) = method(unalias(typ), "__readsPrec__")(0, s)
     case(_, s) = _reads_prec(0, s)
 

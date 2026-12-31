@@ -241,12 +241,18 @@ def test_get_combinators() -> None:
 
 
 def test_isolate() -> None:
-    both = m => m.__bind__(x => getRemainingLazyByteString.__fmap__(rest => (x, rest)))
+    both = m => m.__bind__(
+        x => getRemainingLazyByteString.__fmap__(rest => (x, rest))
+    )
     assert runGet(both(isolate(2, getRemainingLazyByteString)), b"abcd") == (
         b"ab", b"cd"
     )
     # bytesRead counts from the start of the isolate, and isEmpty is about its end
-    inner = getWord8.__bind__(=> bytesRead.__bind__(n => isEmpty.__fmap__(e => (n, e))))
+    inner = getWord8.__bind__(
+        => bytesRead.__bind__(
+            n => isEmpty.__fmap__(e => (n, e))
+        )
+    )
     assert runGet(skip(1).__bind__(=> isolate(1, inner)), b"abc") == (1, True)
     assert runGetOrFail(isolate(1, getWord16be), b"abc") == Left(
         (b"abc", 0, "not enough bytes")

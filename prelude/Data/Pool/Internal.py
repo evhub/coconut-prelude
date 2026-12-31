@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x762127af
+# __coconut_hash__ = 0xb449e76c
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Data/Pool/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -475,6 +475,7 @@ class Pool(_coconut_data_fields_Pool[_coconut_typevar_A_7], _coconut.typing.Gene
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #133 (line in Coconut source)
 
 @do  #132 (line in Coconut source)
+@_coconut_lazy_annotated  #133 (line in Coconut source)
 async def newPool(config: PoolConfig[_coconut_typevar_A_8]) -> IO[Pool[_coconut_typevar_A_8]]:  #133 (line in Coconut source)
     """
     newPool :: PoolConfig a -> IO (Pool a)
@@ -496,9 +497,6 @@ async def newPool(config: PoolConfig[_coconut_typevar_A_8]) -> IO[Pool[_coconut_
         for n in range(stripes)])  #152 (line in Coconut source)
     return pure(Pool(config, pools))  #154 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newPool)  #132 (line in Coconut source)
 
 
 def _config_problem(config: PoolConfig[T.Any], stripes: int) -> _coconut.typing.Optional[str]:  #157 (line in Coconut source)
@@ -699,6 +697,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_local_pool)  #219 (line in Coc
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #225 (line in Coconut source)
 
 @do  #224 (line in Coconut source)
+@_coconut_lazy_annotated  #225 (line in Coconut source)
 async def takeFrom(pool: Pool[_coconut_typevar_A_13], wait: bool) -> IO[Maybe[_Taken[_coconut_typevar_A_13]]]:  #225 (line in Coconut source)
     """A resource, waiting for one if there isn't any and wait is true. This has to be masked."""  #226 (line in Coconut source)
     start = await _now  #227 (line in Coconut source)
@@ -707,12 +706,10 @@ async def takeFrom(pool: Pool[_coconut_typevar_A_13], wait: bool) -> IO[Maybe[_T
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeFrom)  #224 (line in Coconut source)
-
-
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #233 (line in Coconut source)
 
 @do  #232 (line in Coconut source)
+@_coconut_lazy_annotated  #233 (line in Coconut source)
 async def _reserve(  #233 (line in Coconut source)
     local: LocalPool[_coconut_typevar_A_14],  #234 (line in Coconut source)
     wait: bool,  #235 (line in Coconut source)
@@ -779,12 +776,10 @@ async def _reserve(  #233 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reserve)  #232 (line in Coconut source)
-
-
 _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #255 (line in Coconut source)
 
 @do  #254 (line in Coconut source)
+@_coconut_lazy_annotated  #255 (line in Coconut source)
 async def _taken(  #255 (line in Coconut source)
     local: LocalPool[_coconut_typevar_A_15],  #256 (line in Coconut source)
     start: float,  #257 (line in Coconut source)
@@ -811,9 +806,6 @@ async def _taken(  #255 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_taken)  #254 (line in Coconut source)
-
-
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #283 (line in Coconut source)
 
 @_coconut_tco  #284 (line in Coconut source)
@@ -825,6 +817,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_for)  #283 (line in Cocon
 
 
 @do  #287 (line in Coconut source)
+@_coconut_lazy_annotated  #288 (line in Coconut source)
 async def _stop_waiting(  #288 (line in Coconut source)
     local: LocalPool[T.Any],  #289 (line in Coconut source)
     waiting: TMVar[Maybe[T.Any]]  #290 (line in Coconut source)
@@ -866,10 +859,8 @@ async def _stop_waiting(  #288 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_1)  #292 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_stop_waiting)  #287 (line in Coconut source)
-
-
 @do  #300 (line in Coconut source)
+@_coconut_lazy_annotated  #301 (line in Coconut source)
 async def _abandon(waiting: TMVar[Maybe[T.Any]]) -> STM[Maybe[Maybe[T.Any]]]:  #301 (line in Coconut source)
     received = await tryTakeTMVar(waiting)  #302 (line in Coconut source)
     # (a full one is skipped)
@@ -879,9 +870,6 @@ async def _abandon(waiting: TMVar[Maybe[T.Any]]) -> STM[Maybe[Maybe[T.Any]]]:  #
 
 # Giving them back:
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_abandon)  #300 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #311 (line in Coconut source)
@@ -1016,16 +1004,15 @@ else:  #311 (line in Coconut source)
 
 
 @do  #327 (line in Coconut source)
+@_coconut_lazy_annotated  #328 (line in Coconut source)
 async def _release(local: LocalPool[T.Any], returned: Maybe[T.Any]) -> IO[T.Any]:  #328 (line in Coconut source)
     now = await _now  #329 (line in Coconut source)
     return mask_((bind)(atomically(_give_back(local, returned, now)), _started))  #330 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_release)  #327 (line in Coconut source)
-
-
 @do  #333 (line in Coconut source)
+@_coconut_lazy_annotated  #334 (line in Coconut source)
 async def _give_back(  #334 (line in Coconut source)
     local: LocalPool[T.Any],  #335 (line in Coconut source)
     returned: Maybe[T.Any],  #336 (line in Coconut source)
@@ -1038,9 +1025,6 @@ async def _give_back(  #334 (line in Coconut source)
     return (  #343 (line in Coconut source)
         pure(None) if collector is not None else _next_collector(local, after.cache, now))  #344 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_give_back)  #333 (line in Coconut source)
 
 
 _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #348 (line in Coconut source)
@@ -1080,6 +1064,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(destroyResource)  #356 (line in
 
 
 @do  #372 (line in Coconut source)
+@_coconut_lazy_annotated  #373 (line in Coconut source)
 async def _next_collector(  #373 (line in Coconut source)
     local: LocalPool[T.Any],  #374 (line in Coconut source)
     cache: T.Tuple[Entry[T.Any], ...],  #375 (line in Coconut source)
@@ -1091,9 +1076,6 @@ async def _next_collector(  #373 (line in Coconut source)
     await writeTVar(local.collector, timer)  #381 (line in Coconut source)
     return pure(timer)  #382 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_collector)  #372 (line in Coconut source)
 
 
 def _collector(local: LocalPool[T.Any], seconds: float) -> _threading.Timer:  #385 (line in Coconut source)
@@ -1131,6 +1113,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collect)  #397 (line in Coconu
 
 
 @do  #410 (line in Coconut source)
+@_coconut_lazy_annotated  #411 (line in Coconut source)
 async def _collect_again(  #411 (line in Coconut source)
     local: LocalPool[T.Any],  #412 (line in Coconut source)
     me: _threading.Thread,  #413 (line in Coconut source)
@@ -1144,10 +1127,8 @@ async def _collect_again(  #411 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collect_again)  #410 (line in Coconut source)
-
-
 @do  #423 (line in Coconut source)
+@_coconut_lazy_annotated  #424 (line in Coconut source)
 async def _dismissed(local: LocalPool[T.Any]) -> STM[_coconut.typing.Optional[_threading.Timer]]:  #424 (line in Coconut source)
     """The thread that would have collected a stripe's resources, which it won't have again."""  #425 (line in Coconut source)
     collector = await readTVar(local.collector)  #426 (line in Coconut source)
@@ -1156,10 +1137,8 @@ async def _dismissed(local: LocalPool[T.Any]) -> STM[_coconut.typing.Optional[_t
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dismissed)  #423 (line in Coconut source)
-
-
 @do  #431 (line in Coconut source)
+@_coconut_lazy_annotated  #432 (line in Coconut source)
 async def cleanStripe(  #432 (line in Coconut source)
     is_stale: _coconut.typing.Callable[[Entry[T.Any]], bool],  #433 (line in Coconut source)
     local: LocalPool[T.Any]  #434 (line in Coconut source)
@@ -1172,12 +1151,10 @@ async def cleanStripe(  #432 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cleanStripe)  #431 (line in Coconut source)
-
-
 _coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #444 (line in Coconut source)
 
 @do  #443 (line in Coconut source)
+@_coconut_lazy_annotated  #444 (line in Coconut source)
 async def _take_stale(is_stale: _coconut.typing.Callable[[Entry[_coconut_typevar_A_19]], bool], var: TVar[Stripe[_coconut_typevar_A_19]]) -> STM[_coconut.typing.Sequence[_coconut_typevar_A_19]]:  #444 (line in Coconut source)
     stripe = await readTVar(var)  #445 (line in Coconut source)
     await writeTVar(  #446 (line in Coconut source)
@@ -1190,12 +1167,10 @@ async def _take_stale(is_stale: _coconut.typing.Callable[[Entry[_coconut_typevar
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_take_stale)  #443 (line in Coconut source)
-
-
 _coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #458 (line in Coconut source)
 # every one is freed, even if freeing another fails; only an
 @do  #457 (line in Coconut source)
+@_coconut_lazy_annotated  #458 (line in Coconut source)
 async def _free_all(free: _coconut.typing.Callable[[_coconut_typevar_A_20], IO[T.Any]], stale: _coconut.typing.Sequence[_coconut_typevar_A_20]) -> IO[Unit]:  #458 (line in Coconut source)
 
     # asynchronous exception is thrown
@@ -1203,9 +1178,6 @@ async def _free_all(free: _coconut.typing.Callable[[_coconut_typevar_A_20], IO[T
     interrupted = [exc for exc in lefts(results) if (isinstance)(exc, SomeAsyncException)]  #462 (line in Coconut source)
     return throwIO(interrupted[0]) if interrupted else pure(())  #463 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_free_all)  #457 (line in Coconut source)
 
 
 @_coconut_tco  #466 (line in Coconut source)
@@ -1222,15 +1194,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(destroyAllResources)  #466 (lin
 
 
 @do  #475 (line in Coconut source)
+@_coconut_lazy_annotated  #476 (line in Coconut source)
 async def _destroy_all(local: LocalPool[T.Any]) -> IO[Unit]:  #476 (line in Coconut source)
     collector = await atomically(_dismissed(local))  #477 (line in Coconut source)
     if collector is not None:  #478 (line in Coconut source)
         await IO(collector.cancel)  #479 (line in Coconut source)
     return cleanStripe(const(True), local)  #480 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_destroy_all)  #475 (line in Coconut source)
 
 
 __all__ = [  #483 (line in Coconut source)

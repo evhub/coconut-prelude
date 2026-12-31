@@ -120,7 +120,8 @@ case def _long:
         optstr,
         _,
         _,
-        rest if len(options) > 1
+        rest,
+        if len(options) > 1
     ) = (_err_ambig(options, optstr), rest)
     case([Option(_, _, NoArg(value), _)], _, _, "", rest) = (_Opt(value), rest)
     case(
@@ -189,7 +190,8 @@ case def _short:
         options,
         optstr,
         _,
-        rest if len(options) > 1
+        rest,
+        if len(options) > 1
     ) = (_err_ambig(options, optstr), rest)
     case([Option(_, _, NoArg(value), _)], _, "", rest) = (_Opt(value), rest)
     case(

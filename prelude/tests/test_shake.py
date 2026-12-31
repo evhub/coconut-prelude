@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x43d1b768
+# __coconut_hash__ = 0xa776a9fc
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_shake.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -172,6 +172,7 @@ from prelude.tests.shake_helpers import write  #67 (line in Coconut source)
 
 
 @pytest.fixture(autouse=True)  #81 (line in Coconut source)
+@_coconut_lazy_annotated  #82 (line in Coconut source)
 def _directory(tmp_path: T.Any, monkeypatch: T.Any) -> None:  #82 (line in Coconut source)
     monkeypatch.chdir(tmp_path)  #83 (line in Coconut source)
 
@@ -179,10 +180,9 @@ def _directory(tmp_path: T.Any, monkeypatch: T.Any) -> None:  #82 (line in Cocon
 # Files:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directory)  #81 (line in Coconut source)
-
 
 @do  #89 (line in Coconut source)
+@_coconut_lazy_annotated  #90 (line in Coconut source)
 async def _joined(out: str) -> Action[Unit]:  #90 (line in Coconut source)
     await need(["A.txt", "B.txt"])  #91 (line in Coconut source)
     a = await readFile_("A.txt")  #92 (line in Coconut source)
@@ -190,9 +190,6 @@ async def _joined(out: str) -> Action[Unit]:  #90 (line in Coconut source)
     await log("!")  #94 (line in Coconut source)
     return writeFile_(out, a + b)  #95 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #89 (line in Coconut source)
 
 
 def test_rebuilds_what_changed() -> None:  #98 (line in Coconut source)
@@ -241,13 +238,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_chains)  #117 (line in Coc
 
 
 @do  #138 (line in Coconut source)
+@_coconut_lazy_annotated  #139 (line in Coconut source)
 async def _needs_listed(out: str) -> Action[Unit]:  #139 (line in Coconut source)
     await need(await readFileLines("ids/source"))  #140 (line in Coconut source)
     return writeFile_(out, "")  #141 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_needs_listed)  #138 (line in Coconut source)
 
 
 def test_dependencies_are_checked_in_order() -> None:  #144 (line in Coconut source)
@@ -331,14 +326,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_remove_files_after)  #199 
 
 
 @do  #215 (line in Coconut source)
+@_coconut_lazy_annotated  #216 (line in Coconut source)
 async def _even_and_odd(outs: _coconut.typing.Sequence[str]) -> Action[Unit]:  #216 (line in Coconut source)
-    numbers = list(map(int, await readFileLines("numbers.txt")))  #217 (line in Coconut source)
+    numbers = list(_coconut.map(int, await readFileLines("numbers.txt")))  #217 (line in Coconut source)
     await writeFileLines(outs[0], [str(n) for n in numbers if n % 2 == 0])  #218 (line in Coconut source)
     return writeFileLines(outs[1], [str(n) for n in numbers if n % 2])  #219 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_even_and_odd)  #215 (line in Coconut source)
 
 
 def test_several_files() -> None:  #222 (line in Coconut source)
@@ -586,6 +579,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_directories)  #392 (line i
 
 
 @do  #431 (line in Coconut source)
+@_coconut_lazy_annotated  #432 (line in Coconut source)
 async def _exist(out: str) -> Action[Unit]:  #432 (line in Coconut source)
     found = [str(int(x)) for x in [  #433 (line in Coconut source)
         await doesFileExist("A"),  #434 (line in Coconut source)
@@ -595,9 +589,6 @@ async def _exist(out: str) -> Action[Unit]:  #432 (line in Coconut source)
     await log("!")  #439 (line in Coconut source)
     return writeFile_(out, "".join(found))  #440 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exist)  #431 (line in Coconut source)
 
 
 def test_existence_is_checked_again() -> None:  #443 (line in Coconut source)
@@ -644,6 +635,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_environment)  #459 (line i
     ("Foo//*", ["Foo/bar", "Foo/Quux/bar"], []),  #478 (line in Coconut source)
     ("//*.txt", ["more/a.txt",], ["more/b",]),  #479 (line in Coconut source)
     ("a//b", ["a/c/b",], [])])  #480 (line in Coconut source)
+@_coconut_lazy_annotated  #482 (line in Coconut source)
 def test_remove_files(pattern: str, removed: T.List[str], kept: T.List[str]) -> None:  #482 (line in Coconut source)
     consume((write(path, "") for path in removed + kept))  #483 (line in Coconut source)
     unIO(removeFiles(".", [pattern,]))  #484 (line in Coconut source)
@@ -654,8 +646,6 @@ def test_remove_files(pattern: str, removed: T.List[str], kept: T.List[str]) -> 
 
 # Oracles:
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_remove_files)  #474 (line in Coconut source)
 
 
 class Name(_coconut.collections.namedtuple("Name", ()), RuleResult[str]):  #494 (line in Coconut source)
@@ -809,14 +799,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_order_only)  #555 (line in
 
 
 @do  #572 (line in Coconut source)
+@_coconut_lazy_annotated  #573 (line in Coconut source)
 async def _changed(out: str) -> Action[Unit]:  #573 (line in Coconut source)
     changed = await needHasChanged(["An", "Bn"])  #574 (line in Coconut source)
     mine = await resultHasChanged(out)  #575 (line in Coconut source)
     return writeFile_(out, " ".join([*changed, *([out,] if mine else [])]))  #576 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_changed)  #572 (line in Coconut source)
 
 
 def test_what_has_changed() -> None:  #579 (line in Coconut source)
@@ -946,13 +934,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #643 (line in Coc
 
 def test_errors_do_not_persist() -> None:  #688 (line in Coconut source)
     @do  #689 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"str": lambda: not TYPE_CHECKING and str, "Action": lambda: not TYPE_CHECKING and Action, "Unit": lambda: not TYPE_CHECKING and Unit})  #690 (line in Coconut source)
     async def middle(out: str) -> Action[Unit]:  #690 (line in Coconut source)
         text = await readFile_("source")  #691 (line in Coconut source)
         await when(text == "die", (seqM)(log("E"), do_io(lambda: 1 // 0)))  #692 (line in Coconut source)
         return writeFileChanged(out, text)  #693 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(middle, None, lambda: {"str": lambda: str, "Action": lambda: Action, "Unit": lambda: Unit})  #689 (line in Coconut source)
 
 
     rules = all_of((_coconut_op_U25_U3e)("middle", middle), (_coconut_op_U25_U3e)("out",  #695 (line in Coconut source)

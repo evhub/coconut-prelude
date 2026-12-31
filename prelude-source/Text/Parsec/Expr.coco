@@ -94,7 +94,9 @@ def _make_level(term: Parsec, ops: Operator$[]) -> Parsec = (
     prefixP = prefixOp `_alt` ret(ident)
     postfixP = postfixOp `_alt` ret(ident)
     termP = prefixP `_bind` (
-        pre => term `_bind` (x => postfixP `_bind` (post => ret(post(pre(x)))))
+        pre => term `_bind` (
+            x => postfixP `_bind` (post => ret(post(pre(x))))
+        )
     )
     rassocP = (
         x => (

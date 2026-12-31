@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1c81dc79
+# __coconut_hash__ = 0xcccb61f4
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_persist_postgresql.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -193,13 +193,11 @@ def after(on_database: T.Any, *actions: T.Any) -> T.List[Item]:  #75 (line in Co
     """The items that are there, in the order of their names, after actions."""  #76 (line in Coconut source)
 
     @do  #78 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"SqlPersistT": lambda: not TYPE_CHECKING and SqlPersistT, "T": lambda: not TYPE_CHECKING and T})  #79 (line in Coconut source)
     async def result() -> SqlPersistT[T.Any]:  #79 (line in Coconut source)
         await runMigrationSilent(migrateModels([Item,]))  #80 (line in Coconut source)
         await reduce((seqM), actions)  #81 (line in Coconut source)
         return selectList(Item, [], [Asc(I.name),])  #82 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(result, None, lambda: {"SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #78 (line in Coconut source)
 
 
     return [row.entityVal for row in on_database(result())]  #84 (line in Coconut source)
@@ -255,6 +253,7 @@ add_one = (_coconut_op_U2b_U3d_U2e)(I.quantity, Just(1))  #101 (line in Coconut 
             copyUnlessNull(I.quantity)], [], [],  #143 (line in Coconut source)
         [Item("item1", "", Just(3), Just(9)), Item("item2", "new", Just(1), Just(2))]),  #147 (line in Coconut source)
     ([], [copyField(I.price),], [], [], items)])  #149 (line in Coconut source)
+@_coconut_lazy_annotated  #151 (line in Coconut source)
 def test_upsertManyWhere(  #151 (line in Coconut source)
     on_new_postgres: T.Any,  #152 (line in Coconut source)
     records: T.List[Item],  #153 (line in Coconut source)
@@ -272,8 +271,6 @@ def test_upsertManyWhere(  #151 (line in Coconut source)
 
 # Types:
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_upsertManyWhere)  #104 (line in Coconut source)
 
 
 class Sample(_coconut.NamedTuple("Sample", [("interval", 'PgInterval'), ("tags", 'PostgresArray[str]'), ("numbers", 'PostgresArray[int]'), ("when", 'UTCTime'), ("code", 'UUID'), ("photo", 'bytes'), ("ratio", 'float'), ("maybe", 'Maybe[bool]')])):  #169 (line in Coconut source)
@@ -326,15 +323,13 @@ def test_types(on_new_postgres: T.Any) -> None:  #181 (line in Coconut source)
             (10**7, ["x",], Just(False))])]  #200 (line in Coconut source)
 
     @do  #204 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"SqlPersistT": lambda: not TYPE_CHECKING and SqlPersistT, "T": lambda: not TYPE_CHECKING and T})  #205 (line in Coconut source)
     async def stored() -> SqlPersistT[T.Any]:  #205 (line in Coconut source)
         await runMigrationSilent(migrateModels([Sample,]))  #206 (line in Coconut source)
         await insertMany_(samples)  #207 (line in Coconut source)
         again = await runMigrationSilent(migrateModels([Sample,]))  #208 (line in Coconut source)
         rows = await selectList(Sample, [], [])  #209 (line in Coconut source)
         return pure((again, rows))  #210 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(stored, None, lambda: {"SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #204 (line in Coconut source)
 
 
     again, rows = on_new_postgres(stored())  #212 (line in Coconut source)
@@ -449,6 +444,7 @@ class User2(_coconut.NamedTuple("User2", [("name", 'Maybe[str]'), ("age", 'Maybe
 
 def test_changes_of_a_table(on_new_postgres: T.Any) -> None:  #249 (line in Coconut source)
     @do  #250 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"SqlPersistT": lambda: not TYPE_CHECKING and SqlPersistT, "T": lambda: not TYPE_CHECKING and T})  #251 (line in Coconut source)
     async def changes() -> SqlPersistT[T.Any]:  #251 (line in Coconut source)
         await runMigrationSilent(migrateModels([User0,]))  #252 (line in Coconut source)
         await insert_(User0("Ann", True))  #253 (line in Coconut source)
@@ -457,9 +453,6 @@ def test_changes_of_a_table(on_new_postgres: T.Any) -> None:  #249 (line in Coco
         again = await runMigrationSilent(migrateModels([User1,]))  #256 (line in Coconut source)
         refused = await showMigration(migrateModels([User2,])).__fmap__(list)  #257 (line in Coconut source)
         return pure((first, rows, again, refused))  #258 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(changes, None, lambda: {"SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #250 (line in Coconut source)
 
 
     first, rows, again, refused = on_new_postgres(changes())  #260 (line in Coconut source)
@@ -688,6 +681,7 @@ def test_tables_later_in_the_search_path(on_new_postgres: T.Any) -> None:  #344 
     names = lambda schema: rawSql(str, f"SELECT name FROM {schema}.users", [])  #346 (line in Coconut source)
 
     @do  #348 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"SqlPersistT": lambda: not TYPE_CHECKING and SqlPersistT, "T": lambda: not TYPE_CHECKING and T})  #349 (line in Coconut source)
     async def both() -> SqlPersistT[T.Any]:  #349 (line in Coconut source)
         await rawExecute("CREATE SCHEMA migration_other", [])  #350 (line in Coconut source)
         await rawExecute("CREATE SCHEMA migration_target", [])  #351 (line in Coconut source)
@@ -702,9 +696,6 @@ def test_tables_later_in_the_search_path(on_new_postgres: T.Any) -> None:  #344 
         other = await names("migration_other")  #361 (line in Coconut source)
         again = await models  #362 (line in Coconut source)
         return pure((target, other, again))  #363 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #348 (line in Coconut source)
 
 
     assert on_new_postgres(both()) == (["new",], ["original",], [])  #365 (line in Coconut source)
@@ -808,15 +799,13 @@ class WithUUID(_coconut.NamedTuple("WithUUID", [("name", 'str')])):  #391 (line 
 
 def test_uuid_keys(on_new_postgres: T.Any) -> None:  #394 (line in Coconut source)
     @do  #395 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"SqlPersistT": lambda: not TYPE_CHECKING and SqlPersistT, "T": lambda: not TYPE_CHECKING and T})  #396 (line in Coconut source)
     async def stored() -> SqlPersistT[T.Any]:  #396 (line in Coconut source)
         await runMigrationSilent(migrateModels([WithUUID,]))  #397 (line in Coconut source)
         again = await runMigrationSilent(migrateModels([WithUUID,]))  #398 (line in Coconut source)
         key = await insert(WithUUID("Matt"))  #399 (line in Coconut source)
         found = await get(key)  #400 (line in Coconut source)
         return pure((again, key, found))  #401 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(stored, None, lambda: {"SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #395 (line in Coconut source)
 
 
     again, key, found = on_new_postgres(stored())  #403 (line in Coconut source)

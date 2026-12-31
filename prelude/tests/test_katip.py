@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32b62a74
+# __coconut_hash__ = 0xf230d1d1
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_katip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -204,15 +204,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runApp)  #44 (line in Coconut s
 
 
 @do  #47 (line in Coconut source)
+@_coconut_lazy_annotated  #48 (line in Coconut source)
 async def greeting(name: str) -> App[str]:  #48 (line in Coconut source)
     hello = await ask  #49 (line in Coconut source)
     louder = await local((_coconut_complex_partial(_coconut.operator.add, {1: "!"}, 2, ())), asks(len))  #50 (line in Coconut source)
     same = await liftIO(IO(lambda: name))  #51 (line in Coconut source)
     return pure(f"{hello} {same} {louder}")  #52 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(greeting)  #47 (line in Coconut source)
 
 
 def test_newtype_reader() -> None:  #55 (line in Coconut source)
@@ -311,6 +309,7 @@ class Eval(_coconut_data_fields_Eval[_coconut_typevar_A_1], MonadNewtype[_coconu
 
 
 @do  #89 (line in Coconut source)
+@_coconut_lazy_annotated  #90 (line in Coconut source)
 async def spend(n: int) -> Eval[int]:  #90 (line in Coconut source)
     await modify((_coconut_complex_partial(_coconut_minus, {1: n}, 2, ())))  #91 (line in Coconut source)
     left = await get  #92 (line in Coconut source)
@@ -318,9 +317,6 @@ async def spend(n: int) -> Eval[int]:  #90 (line in Coconut source)
         await throwError("out of fuel")  #94 (line in Coconut source)
     return pure(left)  #95 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spend)  #89 (line in Coconut source)
 
 
 @_coconut_tco  #98 (line in Coconut source)
@@ -427,13 +423,11 @@ class Counter(_coconut_data_fields_Counter[_coconut_typevar_A_3], MonadNewtype[_
 
 def test_newtype_pure_state() -> None:  #125 (line in Coconut source)
     @do  #126 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Counter": lambda: not TYPE_CHECKING and Counter, "int": lambda: not TYPE_CHECKING and int})  #127 (line in Coconut source)
     async def tick() -> Counter[int]:  #127 (line in Coconut source)
         n = await get  #128 (line in Coconut source)
         await modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #129 (line in Coconut source)
         return pure(n)  #130 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(tick, None, lambda: {"Counter": lambda: Counter, "int": lambda: int})  #126 (line in Coconut source)
 
 
     assert runState(((seqM)(tick(), tick())).run, 3) == (4, 5)  #132 (line in Coconut source)
@@ -484,6 +478,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (
 
 def test_newtype_transformer() -> None:  #140 (line in Coconut source)
     @do  #141 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Supply": lambda: not TYPE_CHECKING and Supply, "T": lambda: not TYPE_CHECKING and T, "str": lambda: not TYPE_CHECKING and str})  #142 (line in Coconut source)
     async def names() -> Supply[T.Any, str]:  #142 (line in Coconut source)
         a = await fresh  #143 (line in Coconut source)
         b = await fresh  #144 (line in Coconut source)
@@ -492,9 +487,6 @@ def test_newtype_transformer() -> None:  #140 (line in Coconut source)
         prime = await local((_coconut_complex_partial(_coconut.operator.add, {1: "'"}, 2, ())), ask)  #147 (line in Coconut source)
         c = await local((_coconut_complex_partial(_coconut.operator.add, {1: "'"}, 2, ())), fresh)  #148 (line in Coconut source)
         return pure(f"{prefix}{a} {prime}{b} {c}")  #149 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(names, None, lambda: {"Supply": lambda: Supply, "T": lambda: T, "str": lambda: str})  #141 (line in Coconut source)
 
 
     supply = names()  #151 (line in Coconut source)
@@ -704,6 +696,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_payloads)  #276 (line in C
 
 
 @do  #298 (line in Coconut source)
+@_coconut_lazy_annotated  #299 (line in Coconut source)
 async def _recording(permit: T.Any=_coconut_partial(permitItem, DebugS())) -> IO[(_coconut.typing.Tuple[T.Any, Scribe])]:  #299 (line in Coconut source)
     seen = await newIORef([])  #300 (line in Coconut source)
     return pure((  #301 (line in Coconut source)
@@ -715,9 +708,6 @@ async def _recording(permit: T.Any=_coconut_partial(permitItem, DebugS())) -> IO
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_recording)  #298 (line in Coconut source)
-
-
 def _logged(  #311 (line in Coconut source)
     m: T.Any,  #312 (line in Coconut source)
     context: T.Any=(),  #313 (line in Coconut source)
@@ -726,6 +716,7 @@ def _logged(  #311 (line in Coconut source)
     """What a KatipContextT logs."""  #316 (line in Coconut source)
 
     @do  #318 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #319 (line in Coconut source)
     async def run() -> IO[T.List[T.Any]]:  #319 (line in Coconut source)
         seen, scribe = await _recording(permit)  #320 (line in Coconut source)
         env = await initLogEnv("app", "test")  #321 (line in Coconut source)
@@ -735,9 +726,6 @@ def _logged(  #311 (line in Coconut source)
         # (which has nowhere to go)
         await runKatipContextT(env3, (), "late", m)  #326 (line in Coconut source)
         return readIORef(seen)  #327 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #318 (line in Coconut source)
 
 
     *items, last = unIO(run())  #329 (line in Coconut source)
@@ -750,6 +738,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_logged)  #311 (line in Coconut
 
 def test_context() -> None:  #334 (line in Coconut source)
     @do  #335 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"KatipContextT": lambda: not TYPE_CHECKING and KatipContextT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #336 (line in Coconut source)
     async def main_() -> KatipContextT[IO, Unit]:  #336 (line in Coconut source)
         await logFM(InfoS(), "one")  #337 (line in Coconut source)
         await katipAddNamespace(  #338 (line in Coconut source)
@@ -757,9 +746,6 @@ def test_context() -> None:  #334 (line in Coconut source)
         await katipNoLogging(logFM(ErrorS(), "none"))  #341 (line in Coconut source)
         await katipAddContext({"v": 4}, logLocM(WarningS(), "three"))  #342 (line in Coconut source)
         return logMsg("other", InfoS(), "four")  #343 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(main_, None, lambda: {"KatipContextT": lambda: KatipContextT, "IO": lambda: IO, "Unit": lambda: Unit})  #335 (line in Coconut source)
 
 
     one, two, three, four = _logged(main_(), sl("v", 3))  #345 (line in Coconut source)
@@ -820,14 +806,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_logging_exceptions)  #388 
 
 def test_in_transformers() -> None:  #397 (line in Coconut source)
     @do  #398 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"StateT": lambda: not TYPE_CHECKING and StateT, "int": lambda: not TYPE_CHECKING and int, "KatipContextT": lambda: not TYPE_CHECKING and KatipContextT, "IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #399 (line in Coconut source)
     async def counting() -> StateT[int, KatipContextT[IO, T.Any], int]:  #399 (line in Coconut source)
         await modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #400 (line in Coconut source)
         await katipAddNamespace("inner", (seqM)(logFM(InfoS(), "counted"), modify((_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())))))  #401 (line in Coconut source)
         total = await get  #402 (line in Coconut source)
         return pure(total)  #403 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counting, None, lambda: {"StateT": lambda: StateT, "int": lambda: int, "KatipContextT": lambda: KatipContextT, "IO": lambda: IO, "T": lambda: T})  #398 (line in Coconut source)
 
 
     result, = _logged((bind)(evalStateT(counting(), 1), (lambda n: logFM(InfoS(), str(n)))))[1:]  #405 (line in Coconut source)
@@ -875,13 +859,11 @@ class Service(_coconut_data_fields_Service[_coconut_typevar_A_5], MonadNewtype[_
 
 def test_newtype_that_logs() -> None:  #412 (line in Coconut source)
     @do  #413 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Service": lambda: not TYPE_CHECKING and Service, "int": lambda: not TYPE_CHECKING and int})  #414 (line in Coconut source)
     async def work() -> Service[int]:  #414 (line in Coconut source)
         await logFM(InfoS(), "working")  #415 (line in Coconut source)
         await katipAddNamespace("more", logFM(InfoS(), "harder"))  #416 (line in Coconut source)
         return pure(3)  #417 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(work, None, lambda: {"Service": lambda: Service, "int": lambda: int})  #413 (line in Coconut source)
 
 
     logged = _logged(work().unService)  #419 (line in Coconut source)
@@ -894,6 +876,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_newtype_that_logs)  #412 (
 
 def test_katip_t() -> None:  #425 (line in Coconut source)
     @do  #426 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #427 (line in Coconut source)
     async def run() -> IO[T.Any]:  #427 (line in Coconut source)
         seen, scribe = await _recording()  #428 (line in Coconut source)
         env = await initLogEnv("app", "test")  #429 (line in Coconut source)
@@ -906,9 +889,6 @@ def test_katip_t() -> None:  #425 (line in Coconut source)
         env3 = await closeScribe("seen", env2)  #437 (line in Coconut source)
         assert not env3.logEnvScribes  #438 (line in Coconut source)
         return readIORef(seen)  #439 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #426 (line in Coconut source)
 
 
     first, second, last = unIO(run())  #441 (line in Coconut source)
@@ -930,13 +910,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_ask_logger_io)  #445 (line
 
 def test_no_logging() -> None:  #452 (line in Coconut source)
     @do  #453 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"NoLoggingT": lambda: not TYPE_CHECKING and NoLoggingT, "IO": lambda: not TYPE_CHECKING and IO, "int": lambda: not TYPE_CHECKING and int})  #454 (line in Coconut source)
     async def run() -> NoLoggingT[IO, int]:  #454 (line in Coconut source)
         await logFM(ErrorS(), "nowhere")  #455 (line in Coconut source)
         await katipAddNamespace("x", logMsg("y", ErrorS(), "nowhere"))  #456 (line in Coconut source)
         return pure(3)  #457 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"NoLoggingT": lambda: NoLoggingT, "IO": lambda: IO, "int": lambda: int})  #453 (line in Coconut source)
 
 
     assert unIO(runNoLoggingT(run())) == 3  #459 (line in Coconut source)
@@ -947,6 +925,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_logging)  #452 (line in
 
 def test_scribes_together() -> None:  #462 (line in Coconut source)
     @do  #463 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #464 (line in Coconut source)
     async def run() -> IO[T.Any]:  #464 (line in Coconut source)
         seen1, scribe1 = await _recording(_coconut_partial(permitItem, ErrorS()))  #465 (line in Coconut source)
         seen2, scribe2 = await _recording()  #466 (line in Coconut source)
@@ -956,9 +935,6 @@ def test_scribes_together() -> None:  #462 (line in Coconut source)
         await runKatipT(env2, (seqM)(logMsg("", InfoS(), "a"), logMsg("", ErrorS(), "b")))  #470 (line in Coconut source)
         await closeScribes(env2)  #471 (line in Coconut source)
         return (bind)(readIORef(seen1), (lambda xs: fmap(lambda ys: (xs, ys), readIORef(seen2))))  #472 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #463 (line in Coconut source)
 
 
     xs, ys = unIO(run())  #474 (line in Coconut source)
@@ -971,6 +947,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_scribes_together)  #462 (l
 
 def test_closing_scribes_that_fail() -> None:  #479 (line in Coconut source)
     @do  #480 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "T": lambda: not TYPE_CHECKING and T})  #481 (line in Coconut source)
     async def run() -> IO[T.Any]:  #481 (line in Coconut source)
         seen, scribe = await _recording()  #482 (line in Coconut source)
         env = await initLogEnv("app", "test")  #483 (line in Coconut source)
@@ -1001,9 +978,6 @@ def test_closing_scribes_that_fail() -> None:  #479 (line in Coconut source)
         return (fmap)(lambda xs: (exc, sorted(names), xs[-1]), readIORef(seen))  #497 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #480 (line in Coconut source)
-
-
     exc, names, last = unIO(run())  #499 (line in Coconut source)
     assert names == ["a", "b"] and last == "closed"  #500 (line in Coconut source)
     assert (isinstance)(exc, ValueError)  #501 (line in Coconut source)
@@ -1016,6 +990,7 @@ def test_file_scribe(tmp_path: T.Any) -> None:  #504 (line in Coconut source)
     path = str(tmp_path / "log.txt")  #505 (line in Coconut source)
 
     @do  #507 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #508 (line in Coconut source)
     async def run() -> IO[Unit]:  #508 (line in Coconut source)
         scribe = await mkFileScribe(path, _coconut_partial(permitItem, DebugS()), V3())  #509 (line in Coconut source)
         env = await initLogEnv("katip-test", "test")  #510 (line in Coconut source)
@@ -1025,9 +1000,6 @@ def test_file_scribe(tmp_path: T.Any) -> None:  #504 (line in Coconut source)
         await closeScribes(env2)  #514 (line in Coconut source)
         # (since nothing reads what's logged after that)
         return runKatipT(env2, logging)  #516 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #507 (line in Coconut source)
 
 
     unIO(run())  #518 (line in Coconut source)
@@ -1045,6 +1017,7 @@ def test_json_scribe(tmp_path: T.Any) -> None:  #526 (line in Coconut source)
     path = str(tmp_path / "log.json")  #527 (line in Coconut source)
 
     @do  #529 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #530 (line in Coconut source)
     async def run() -> IO[Unit]:  #530 (line in Coconut source)
         handle = await openFile(path, WriteMode())  #531 (line in Coconut source)
         scribe = await mkHandleScribeWithFormatter(  #532 (line in Coconut source)
@@ -1058,9 +1031,6 @@ def test_json_scribe(tmp_path: T.Any) -> None:  #526 (line in Coconut source)
             (seqM)(logFM(InfoS(), "one"), logFM(ErrorS(), "two")))  #541 (line in Coconut source)
         await closeScribes(env2)  #543 (line in Coconut source)
         return hClose(handle)  #544 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #529 (line in Coconut source)
 
 
     unIO(run())  #546 (line in Coconut source)

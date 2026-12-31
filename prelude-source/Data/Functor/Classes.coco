@@ -271,7 +271,9 @@ def readBinaryWith[A, B, R](
     readBinaryWith :: ReadPrec a -> ReadPrec b -> String -> (a -> b -> t) -> ReadPrec t
     """
     expectP(Ident(name)).__bind__(
-        _ => step(rp1).__bind__(x => step(rp2).__fmap__(y => cons(x, y)))
+        _ => step(rp1).__bind__(
+            x => step(rp2).__fmap__(y => cons(x, y))
+        )
     )
 
 

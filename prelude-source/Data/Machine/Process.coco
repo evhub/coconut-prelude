@@ -154,7 +154,11 @@ def autoM(func: T.Any -> T.Any) -> MachineT[Is[T.Any], T.Any] =
     autoM :: (Category k, Monad m) => (a -> m b) -> MachineT m (k a) b
     -- does an action for each input, and gives its result
     """
-    _asking(x => acting(func(x), y => Yield(y, Later(() => autoM(func)))))
+    _asking(
+        x => acting(
+            func(x), y => Yield(y, Later(() => autoM(func)))
+        )
+    )
 
 
 #: traversing :: (Category k, Monad m) => (a -> m b) -> MachineT m (k a) b
@@ -354,7 +358,9 @@ def reading[A](tp: T.Type[A]) -> MachineT[Is[str], A] =
     -- reads each input as a tp, and stops at one that isn't
     """
     _asking(
-        s => maybe(stopped, x => Yield(x, Later(() => reading(tp))), readMaybe(s, tp))
+        s => maybe(
+            stopped, x => Yield(x, Later(() => reading(tp))), readMaybe(s, tp)
+        )
     )
 
 

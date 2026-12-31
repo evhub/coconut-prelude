@@ -341,13 +341,15 @@ case def _expression:
         options,
         _,
         App(Builtin("List"), _) as tp,
-        Null() if options.omissibleLists
+        Null(),
+        if options.omissibleLists
     ) = ListLit(tp, ())
     case(
         _,
         _,
         Builtin("Natural"),
-        Number(n) if int(n) == n and n >= 0
+        Number(n),
+        if int(n) == n and n >= 0
     ) = NaturalLit(int(n))
     case(_, _, Builtin("Integer"), Number(n) if int(n) == n) = IntegerLit(int(n))
     case(_, _, Builtin("Double"), Number(n)) = DoubleLit(float(n))

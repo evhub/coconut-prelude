@@ -253,7 +253,11 @@ def localSeqUnlift(env: LocalEnv, inner: (T.Any -> Eff[T.Any]) -> T.Any) -> Eff[
     -- inner is given a function that makes actions from inside the operation
     --  into the handler's
     """
-    Eff(here => runIn(here, inner(m => Eff(_ => runIn(env.localEnv, m)))))
+    Eff(
+        here => runIn(
+            here, inner(m => Eff(_ => runIn(env.localEnv, m)))
+        )
+    )
 
 
 def localSeqUnliftIO(
@@ -277,7 +281,11 @@ def localSeqLift(env: LocalEnv, inner: (T.Any -> Eff[T.Any]) -> T.Any) -> Eff[T.
     -- inner is given a function that makes the handler's actions into ones
     --  that can be used inside the operation's
     """
-    Eff(here => runIn(here, inner(m => Eff(_ => runIn(here, m)))))
+    Eff(
+        here => runIn(
+            here, inner(m => Eff(_ => runIn(here, m)))
+        )
+    )
 
 
 def localSeqLend(

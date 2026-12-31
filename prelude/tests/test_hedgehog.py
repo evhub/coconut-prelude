@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4d2113ef
+# __coconut_hash__ = 0x38c11d21
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_hedgehog.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -261,24 +261,20 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(values)  #128 (line in Coconut 
 
 
 @property  #137 (line in Coconut source)
+@_coconut_lazy_annotated  #138 (line in Coconut source)
 async def prop_filter_repetition() -> PropertyT[IO, Unit]:  #138 (line in Coconut source)
     tree = await forAllWith(shown, toTree(Gen.filter((_coconut_complex_partial(_coconut_in, {1: "x"}, 2, ())), Gen.element("yx"))))  #139 (line in Coconut source)
     return (_coconut_op_U3d_U3d_U3d)(Tree.depth(tree), 1)  #140 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_filter_repetition)  #137 (line in Coconut source)
-
-
 @property  #143 (line in Coconut source)
+@_coconut_lazy_annotated  #144 (line in Coconut source)
 async def prop_filter_even() -> PropertyT[IO, Unit]:  #144 (line in Coconut source)
     tree = await forAllWith(  #145 (line in Coconut source)
         shown, toTree(Gen.filter((lambda n: n % 2 == 0), Gen.int(Range.constant(0, 8)))))  #146 (line in Coconut source)
     return (_coconut_op_U3d_U3d_U3d)({n for n in range(0, tree.value + 1) if n % 2 == 0}, {*values(tree)})  #148 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_filter_even)  #143 (line in Coconut source)
 
 
 @_coconut_tco  #151 (line in Coconut source)
@@ -291,6 +287,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mk_tree)  #151 (line in Coconut
 
 @_coconut_partial(withTests, 1)  #154 (line in Coconut source)
 @property  #155 (line in Coconut source)
+@_coconut_lazy_annotated  #156 (line in Coconut source)
 async def prop_mapMaybe() -> PropertyT[IO, Unit]:  #156 (line in Coconut source)
     original = mk_tree(5)  #157 (line in Coconut source)
     mapped = Tree.mapMaybe((lambda n: Just(str(n)) if n % 2 else nothing), original)  #158 (line in Coconut source)
@@ -302,11 +299,9 @@ async def prop_mapMaybe() -> PropertyT[IO, Unit]:  #156 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_mapMaybe)  #154 (line in Coconut source)
-
-
 @_coconut_partial(withTests, 30)  #166 (line in Coconut source)
 @property  #167 (line in Coconut source)
+@_coconut_lazy_annotated  #168 (line in Coconut source)
 async def prop_gen_applicative() -> PropertyT[IO, Unit]:  #168 (line in Coconut source)
     n = await forAll(Gen.int(Range.constant(1, 5)))  #169 (line in Coconut source)
     m = await forAll(Gen.int(Range.constant(1, 5)))  #170 (line in Coconut source)
@@ -323,31 +318,24 @@ async def prop_gen_applicative() -> PropertyT[IO, Unit]:  #168 (line in Coconut 
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_gen_applicative)  #166 (line in Coconut source)
-
-
 @verifiedTermination  #185 (line in Coconut source)
 @_coconut_partial(withConfidence, 10**9)  #186 (line in Coconut source)
 @property  #187 (line in Coconut source)
+@_coconut_lazy_annotated  #188 (line in Coconut source)
 async def prop_with_confidence() -> PropertyT[IO, Unit]:  #188 (line in Coconut source)
     number = await forAll(Gen.int(Range.linear(1, 10)))  #189 (line in Coconut source)
     return cover(20, "number == 1", number == 1)  #190 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_with_confidence)  #185 (line in Coconut source)
-
-
 @_coconut_partial(withConfidence, 10**9)  #193 (line in Coconut source)
 @_coconut_partial(withTests, 1000)  #194 (line in Coconut source)
 @property  #195 (line in Coconut source)
+@_coconut_lazy_annotated  #196 (line in Coconut source)
 async def prop_with_confidence_and_min_tests() -> PropertyT[IO, Unit]:  #196 (line in Coconut source)
     number = await forAll(Gen.int(Range.linear(1, 10)))  #197 (line in Coconut source)
     return cover(10, "number == 2", number == 2)  #198 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_with_confidence_and_min_tests)  #193 (line in Coconut source)
 
 
 gen_path: T.Any = Gen.list(Range.linear(0, 100), Gen.int(Range.linear(0, 100))).__fmap__(  #201 (line in Coconut source)
@@ -357,6 +345,7 @@ gen_count = Gen.int(Range.linear(0, 100))  #204 (line in Coconut source)
 
 
 @property  #207 (line in Coconut source)
+@_coconut_lazy_annotated  #208 (line in Coconut source)
 async def prop_compressSkip() -> PropertyT[IO, Unit]:  #208 (line in Coconut source)
     skip: T.Any = await forAll(Gen.choice([  #209 (line in Coconut source)
         Gen.constant(SkipNothing()),  #210 (line in Coconut source)
@@ -366,9 +355,6 @@ async def prop_compressSkip() -> PropertyT[IO, Unit]:  #208 (line in Coconut sou
 
 
 #: x :<- y, from the tests of Hedgehog.Applicative
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_compressSkip)  #207 (line in Coconut source)
-
 
 class Assigned(_coconut.NamedTuple("Assigned", [("var", 'int'), ("command", 'str')])):  #218 (line in Coconut source)
     __slots__ = ()  #218 (line in Coconut source)
@@ -396,6 +382,7 @@ class Assigned(_coconut.NamedTuple("Assigned", [("var", 'int'), ("command", 'str
 
 
 @property  #221 (line in Coconut source)
+@_coconut_lazy_annotated  #222 (line in Coconut source)
 async def prop_state_outside() -> PropertyT[IO, Unit]:  #222 (line in Coconut source)
     commands: T.Any = Gen.int(Range.constant(0, 3)).__bind__(lambda n: evalStateT(replicateM(n, liftA2(  #223 (line in Coconut source)
         Assigned,  #224 (line in Coconut source)
@@ -409,15 +396,11 @@ async def prop_state_outside() -> PropertyT[IO, Unit]:  #222 (line in Coconut so
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop_state_outside)  #221 (line in Coconut source)
-
-
 @pytest.mark.parametrize("name, prop", discover().groupProperties)  #235 (line in Coconut source)
+@_coconut_lazy_annotated  #236 (line in Coconut source)
 def test_property(name: str, prop: Property):  #236 (line in Coconut source)
     assert report_of(prop).reportStatus == OK()  #237 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_property)  #235 (line in Coconut source)
 
 
 def test_groups(capsys):  #240 (line in Coconut source)
@@ -498,6 +481,7 @@ def skip_test(log: IORef[T.List[Tried]]) -> Property:  #308 (line in Coconut sou
 
     @_coconut_partial(withTests, 5)  #314 (line in Coconut source)
     @property  #315 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PropertyT": lambda: not TYPE_CHECKING and PropertyT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #316 (line in Coconut source)
     async def prop() -> PropertyT[IO, Unit]:  #316 (line in Coconut source)
         size = await forAll(Gen.sized(Gen.constant))  #317 (line in Coconut source)
         should_pass, shrinks = await forAll(liftA2(  #318 (line in Coconut source)
@@ -510,9 +494,6 @@ def skip_test(log: IORef[T.List[Tried]]) -> Property:  #308 (line in Coconut sou
         if size == 1:  #326 (line in Coconut source)
             return discard  #327 (line in Coconut source)
         return assert_(should_pass)  #328 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #314 (line in Coconut source)
 
 
     return prop  #330 (line in Coconut source)
@@ -928,12 +909,10 @@ def test_recursive_shrinks_to_subterms():  #454 (line in Coconut source)
 
     @_coconut_partial(withTests, 1000)  #462 (line in Coconut source)
     @property  #463 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PropertyT": lambda: not TYPE_CHECKING and PropertyT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #464 (line in Coconut source)
     async def prop() -> PropertyT[IO, Unit]:  #464 (line in Coconut source)
         e = await forAll(gen_expr)  #465 (line in Coconut source)
         return assert_(not has_big_neg(e))  #466 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #462 (line in Coconut source)
 
 
     assert [note.text() for note in failure_of(prop).failureAnnotations] == [  #468 (line in Coconut source)
@@ -946,13 +925,11 @@ def test_transformed_generators():  #473 (line in Coconut source)
     log: IORef[int] = IORef(0)  #475 (line in Coconut source)
 
     @property  #477 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PropertyT": lambda: not TYPE_CHECKING and PropertyT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #478 (line in Coconut source)
     async def prop() -> PropertyT[IO, Unit]:  #478 (line in Coconut source)
         n: int = await forAll(Gen.int(Range.linear(0, 10)).__bind__(  #479 (line in Coconut source)
             lambda n: Gen.GenT.__liftIO__(modifyIORef(log, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))).__fmap__(const(n))))  #480 (line in Coconut source)
         return assert_(n <= 10)  #482 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #477 (line in Coconut source)
 
 
     assert report_of(prop).reportStatus == OK()  #484 (line in Coconut source)
@@ -967,12 +944,10 @@ def minimal(*gens, holds) -> T.List[str]:  #491 (line in Coconut source)
     """What the values that make a property fail shrink to."""  #492 (line in Coconut source)
 
     @property  #494 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PropertyT": lambda: not TYPE_CHECKING and PropertyT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #495 (line in Coconut source)
     async def prop() -> PropertyT[IO, Unit]:  #495 (line in Coconut source)
         found = await traverse_list(forAll, gens)  #496 (line in Coconut source)
         return assert_(holds(*found))  #497 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #494 (line in Coconut source)
 
 
     return [note.text() for note in failure_of(prop).failureAnnotations]  #499 (line in Coconut source)
@@ -983,474 +958,461 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimal)  #491 (line in Coconut
 
 def traverse_list(func, gens) -> PropertyT[IO, T.Any]:  #502 (line in Coconut source)
     return reduce(  #503 (line in Coconut source)
-        lambda acc, g: acc.__bind__(lambda xs: func(g).__fmap__(lambda x: xs + [x,])),  #504 (line in Coconut source)
-        gens,  #505 (line in Coconut source)
-        PropertyT.__pure__([]))  #506 (line in Coconut source)
+        lambda acc, g: acc.__bind__(  #504 (line in Coconut source)
+            lambda xs: func(g).__fmap__(lambda x: xs + [x,])),  #505 (line in Coconut source)
+        gens,  #507 (line in Coconut source)
+        PropertyT.__pure__([]))  #508 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverse_list)  #502 (line in Coconut source)
 
 
-def test_shrinks_to_minimal():  #510 (line in Coconut source)
-    ints = Gen.list(Range.linear(0, 100), Gen.int(Range.linear(0, 1000)))  #511 (line in Coconut source)
-    assert minimal(ints, holds=(lambda xs: sum(xs) < 50)) == ["[ 50 ]",]  #512 (line in Coconut source)
-    assert minimal(ints, holds=(lambda xs: len(xs) < 3)) == ["[ 0 , 0 , 0 ]",]  #513 (line in Coconut source)
+def test_shrinks_to_minimal():  #512 (line in Coconut source)
+    ints = Gen.list(Range.linear(0, 100), Gen.int(Range.linear(0, 1000)))  #513 (line in Coconut source)
+    assert minimal(ints, holds=(lambda xs: sum(xs) < 50)) == ["[ 50 ]",]  #514 (line in Coconut source)
+    assert minimal(ints, holds=(lambda xs: len(xs) < 3)) == ["[ 0 , 0 , 0 ]",]  #515 (line in Coconut source)
     # (as in Haskell, the search for the smallest number goes on from where it was, so it might not be 1)
-    assert re.fullmatch(  #515 (line in Coconut source)
-        r"\[ \d+ , 0 \]", minimal(ints, holds=(lambda xs: sorted(xs) == xs))[0])  #516 (line in Coconut source)
-    assert minimal(  #518 (line in Coconut source)
-        Gen.int(Range.linear(0, 100)),  #519 (line in Coconut source)
-        Gen.int(Range.linear(0, 100)),  #520 (line in Coconut source)
-        holds=(lambda a, b: a <= b)  #521 (line in Coconut source)
-        ) == ["1", "0"]  #522 (line in Coconut source)
+    assert re.fullmatch(  #517 (line in Coconut source)
+        r"\[ \d+ , 0 \]", minimal(ints, holds=(lambda xs: sorted(xs) == xs))[0])  #518 (line in Coconut source)
+    assert minimal(  #520 (line in Coconut source)
+        Gen.int(Range.linear(0, 100)),  #521 (line in Coconut source)
+        Gen.int(Range.linear(0, 100)),  #522 (line in Coconut source)
+        holds=(lambda a, b: a <= b)  #523 (line in Coconut source)
+        ) == ["1", "0"]  #524 (line in Coconut source)
 
 
 
-def test_failures():  #525 (line in Coconut source)
-    def error_of(thunk: _coconut.typing.Callable[[], T.Any]) -> str:  #526 (line in Coconut source)
-        return failure_of(property(thunk)).failureMessage  #526 (line in Coconut source)
+def test_failures():  #527 (line in Coconut source)
+    def error_of(thunk: _coconut.typing.Callable[[], T.Any]) -> str:  #528 (line in Coconut source)
+        return failure_of(property(thunk)).failureMessage  #528 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error_of, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "str": lambda: str})  #526 (line in Coconut source)
-
-
-    assert error_of(_coconut_implicit_lambda(lambda _=None: evalEither(Left("oh no")))) == '"oh no"'  #527 (line in Coconut source)
-    assert error_of(_coconut_implicit_lambda(lambda _=None: evalMaybe(nothing))) == "the value was Nothing"  #528 (line in Coconut source)
-    assert error_of(_coconut_implicit_lambda(lambda _=None: eval(_coconut_implicit_lambda(lambda _=None: 1 // 0)))).startswith(  #529 (line in Coconut source)
-        "━━━ Exception (ZeroDivisionError) ━━━\n")  #530 (line in Coconut source)
-    assert error_of(_coconut_implicit_lambda(lambda _=None: evalIO(IO(_coconut_implicit_lambda(lambda _=None: 1 // 0))))).startswith(  #532 (line in Coconut source)
-        "━━━ Exception (ZeroDivisionError) ━━━\n")  #533 (line in Coconut source)
-    assert error_of(_coconut_implicit_lambda(lambda _=None: evalNF(_coconut_implicit_lambda(lambda _=None: [x // 0 for x in (1, 2)])))).startswith(  #535 (line in Coconut source)
-        "━━━ Value could not be evaluated to normal form ━━━\n━━━ Exception (ZeroDivisionError) ━━━\n")  #536 (line in Coconut source)
-    assert error_of(_coconut_implicit_lambda(lambda _=None: 1 // 0)).startswith("━━━ Exception (ZeroDivisionError) ━━━\n")  #538 (line in Coconut source)
-    assert error_of(_coconut_implicit_lambda(lambda _=None: PropertyT.__fail__("just because"))) == "just because"  #539 (line in Coconut source)
-    assert error_of(_coconut_implicit_lambda(lambda _=None: Gen.bool)).startswith("━━━ Exception (TypeError) ━━━\n")  #540 (line in Coconut source)
-    assert [report_of(property(m)).reportStatus for m in [  #541 (line in Coconut source)
-        evalEither(Right(1)),  #542 (line in Coconut source)
-        evalMaybe(Just(1)),  #543 (line in Coconut source)
-        evalNF(_coconut_implicit_lambda(lambda _=None: [1,])),  #544 (line in Coconut source)
-        evalIO(pure(1)),  #545 (line in Coconut source)
-        diff(1, (_coconut.operator.lt), 2), (_coconut_op_U2f_U3d_U3d)(1,  #546 (line in Coconut source)
-        2),  #547 (line in Coconut source)
-        tripping(3, show, (lambda s: Just(int(s))))  #548 (line in Coconut source)
-        ]] == [OK(),] * 7  #549 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(error_of, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "str": lambda: str})  #528 (line in Coconut source)
 
 
-
-def test_tripping_failure():  #552 (line in Coconut source)
-    found = failure_of(property(tripping(123, (lambda n: str(n)[:2]), (lambda s: Just(int(s))))))  #553 (line in Coconut source)
-    assert found.failureMessage == '━━━ Intermediate ━━━\n"12"', TYPE_CHECKING or _coconut_assert_msg('found.failureMessage == \'\u2501\u2501\u2501 Intermediate \u2501\u2501\u2501\\n"12"\'', 'found.failureMessage', found.failureMessage)  #554 (line in Coconut source)
-    assert found.failureDiff is not None, TYPE_CHECKING or _coconut_assert_msg('found.failureDiff is not None', 'found.failureDiff', found.failureDiff)  #555 (line in Coconut source)
+    assert error_of(_coconut_implicit_lambda(lambda _=None: evalEither(Left("oh no")))) == '"oh no"'  #529 (line in Coconut source)
+    assert error_of(_coconut_implicit_lambda(lambda _=None: evalMaybe(nothing))) == "the value was Nothing"  #530 (line in Coconut source)
+    assert error_of(_coconut_implicit_lambda(lambda _=None: eval(_coconut_implicit_lambda(lambda _=None: 1 // 0)))).startswith(  #531 (line in Coconut source)
+        "━━━ Exception (ZeroDivisionError) ━━━\n")  #532 (line in Coconut source)
+    assert error_of(_coconut_implicit_lambda(lambda _=None: evalIO(IO(_coconut_implicit_lambda(lambda _=None: 1 // 0))))).startswith(  #534 (line in Coconut source)
+        "━━━ Exception (ZeroDivisionError) ━━━\n")  #535 (line in Coconut source)
+    assert error_of(_coconut_implicit_lambda(lambda _=None: evalNF(_coconut_implicit_lambda(lambda _=None: [x // 0 for x in (1, 2)])))).startswith(  #537 (line in Coconut source)
+        "━━━ Value could not be evaluated to normal form ━━━\n━━━ Exception (ZeroDivisionError) ━━━\n")  #538 (line in Coconut source)
+    assert error_of(_coconut_implicit_lambda(lambda _=None: 1 // 0)).startswith("━━━ Exception (ZeroDivisionError) ━━━\n")  #540 (line in Coconut source)
+    assert error_of(_coconut_implicit_lambda(lambda _=None: PropertyT.__fail__("just because"))) == "just because"  #541 (line in Coconut source)
+    assert error_of(_coconut_implicit_lambda(lambda _=None: Gen.bool)).startswith("━━━ Exception (TypeError) ━━━\n")  #542 (line in Coconut source)
+    assert [report_of(property(m)).reportStatus for m in [  #543 (line in Coconut source)
+        evalEither(Right(1)),  #544 (line in Coconut source)
+        evalMaybe(Just(1)),  #545 (line in Coconut source)
+        evalNF(_coconut_implicit_lambda(lambda _=None: [1,])),  #546 (line in Coconut source)
+        evalIO(pure(1)),  #547 (line in Coconut source)
+        diff(1, (_coconut.operator.lt), 2), (_coconut_op_U2f_U3d_U3d)(1,  #548 (line in Coconut source)
+        2),  #549 (line in Coconut source)
+        tripping(3, show, (lambda s: Just(int(s))))  #550 (line in Coconut source)
+        ]] == [OK(),] * 7  #551 (line in Coconut source)
 
 
 
-def test_giving_up():  #558 (line in Coconut source)
-    report = report_of(withDiscards(20, property(discard)))  #559 (line in Coconut source)
-    assert (report.reportStatus, report.reportTests, report.reportDiscards) == (  #560 (line in Coconut source)
-        GaveUp(), 0, 20)  #561 (line in Coconut source)
+def test_tripping_failure():  #554 (line in Coconut source)
+    found = failure_of(property(tripping(123, (lambda n: str(n)[:2]), (lambda s: Just(int(s))))))  #555 (line in Coconut source)
+    assert found.failureMessage == '━━━ Intermediate ━━━\n"12"', TYPE_CHECKING or _coconut_assert_msg('found.failureMessage == \'\u2501\u2501\u2501 Intermediate \u2501\u2501\u2501\\n"12"\'', 'found.failureMessage', found.failureMessage)  #556 (line in Coconut source)
+    assert found.failureDiff is not None, TYPE_CHECKING or _coconut_assert_msg('found.failureDiff is not None', 'found.failureDiff', found.failureDiff)  #557 (line in Coconut source)
 
 
 
-def test_limits():  #565 (line in Coconut source)
-    big = Gen.int(Range.constant(500, 1000))  #566 (line in Coconut source)
-
-    @property  #568 (line in Coconut source)
-    async def prop() -> PropertyT[IO, Unit]:  #569 (line in Coconut source)
-        n = await forAll(big)  #570 (line in Coconut source)
-        return assert_(n < 500)  #571 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #568 (line in Coconut source)
-
-
-    assert failure_of(withShrinks(0, prop)).failureShrinks == 0  #573 (line in Coconut source)
-    assert failure_of(prop).failureShrinks == 1  #574 (line in Coconut source)
-    assert report_of(withTests(7, property(success))).reportTests == 7  #575 (line in Coconut source)
+def test_giving_up():  #560 (line in Coconut source)
+    report = report_of(withDiscards(20, property(discard)))  #561 (line in Coconut source)
+    assert (report.reportStatus, report.reportTests, report.reportDiscards) == (  #562 (line in Coconut source)
+        GaveUp(), 0, 20)  #563 (line in Coconut source)
 
 
 
-def test_coverage():  #578 (line in Coconut source)
-    @property  #579 (line in Coconut source)
-    async def prop() -> PropertyT[IO, Unit]:  #580 (line in Coconut source)
-        n = await forAll(Gen.int(Range.constant(0, 9)))  #581 (line in Coconut source)
-        await classify("even", n % 2 == 0)  #582 (line in Coconut source)
-        await label("any")  #583 (line in Coconut source)
-        await collect(n < 5)  #584 (line in Coconut source)
-        return cover(95, "small", n < 9)  #585 (line in Coconut source)
+def test_limits():  #567 (line in Coconut source)
+    big = Gen.int(Range.constant(500, 1000))  #568 (line in Coconut source)
+
+    @property  #570 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PropertyT": lambda: not TYPE_CHECKING and PropertyT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #571 (line in Coconut source)
+    async def prop() -> PropertyT[IO, Unit]:  #571 (line in Coconut source)
+        n = await forAll(big)  #572 (line in Coconut source)
+        return assert_(n < 500)  #573 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #579 (line in Coconut source)
-
-
-    report = report_of(withTests(500, prop))  #587 (line in Coconut source)
-    counts = {name: l.labelAnnotation for name, l in report.reportCoverage.items()}  #588 (line in Coconut source)
-    assert counts["any"] == 500 == counts["True"] + counts["False"]  #589 (line in Coconut source)
-    assert 200 < counts["even"] < 300  #590 (line in Coconut source)
-    assert report.reportStatus.failure.failureMessage == "Labels not sufficiently covered after 500 tests", TYPE_CHECKING or _coconut_assert_msg('report.reportStatus.failure.failureMessage == "Labels not sufficiently covered after 500 tests"', 'report.reportStatus.failure.failureMessage',  #591 (line in Coconut source)
-        report.reportStatus.failure.failureMessage)  #592 (line in Coconut source)
-    confident = report_of(verifiedTermination(withConfidence(1000, prop)))  #595 (line in Coconut source)
-    assert confident.reportStatus.failure.failureMessage.startswith(  #596 (line in Coconut source)
-        "Test coverage cannot be reached after ")  #597 (line in Coconut source)
+    assert failure_of(withShrinks(0, prop)).failureShrinks == 0  #575 (line in Coconut source)
+    assert failure_of(prop).failureShrinks == 1  #576 (line in Coconut source)
+    assert report_of(withTests(7, property(success))).reportTests == 7  #577 (line in Coconut source)
 
 
 
-def test_retries():  #601 (line in Coconut source)
+def test_coverage():  #580 (line in Coconut source)
+    @property  #581 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PropertyT": lambda: not TYPE_CHECKING and PropertyT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #582 (line in Coconut source)
+    async def prop() -> PropertyT[IO, Unit]:  #582 (line in Coconut source)
+        n = await forAll(Gen.int(Range.constant(0, 9)))  #583 (line in Coconut source)
+        await classify("even", n % 2 == 0)  #584 (line in Coconut source)
+        await label("any")  #585 (line in Coconut source)
+        await collect(n < 5)  #586 (line in Coconut source)
+        return cover(95, "small", n < 9)  #587 (line in Coconut source)
+
+
+    report = report_of(withTests(500, prop))  #589 (line in Coconut source)
+    counts = {name: l.labelAnnotation for name, l in report.reportCoverage.items()}  #590 (line in Coconut source)
+    assert counts["any"] == 500 == counts["True"] + counts["False"]  #591 (line in Coconut source)
+    assert 200 < counts["even"] < 300  #592 (line in Coconut source)
+    assert report.reportStatus.failure.failureMessage == "Labels not sufficiently covered after 500 tests", TYPE_CHECKING or _coconut_assert_msg('report.reportStatus.failure.failureMessage == "Labels not sufficiently covered after 500 tests"', 'report.reportStatus.failure.failureMessage',  #593 (line in Coconut source)
+        report.reportStatus.failure.failureMessage)  #594 (line in Coconut source)
+    confident = report_of(verifiedTermination(withConfidence(1000, prop)))  #597 (line in Coconut source)
+    assert confident.reportStatus.failure.failureMessage.startswith(  #598 (line in Coconut source)
+        "Test coverage cannot be reached after ")  #599 (line in Coconut source)
+
+
+
+def test_retries():  #603 (line in Coconut source)
     # a test that only fails the second time that it sees each value
-    seen: IORef[T.Dict[int, int]] = IORef({})  #603 (line in Coconut source)
+    seen: IORef[T.Dict[int, int]] = IORef({})  #605 (line in Coconut source)
 
-    @property  #605 (line in Coconut source)
-    async def prop() -> PropertyT[IO, Unit]:  #606 (line in Coconut source)
-        n = await forAll(Gen.int(Range.constant(0, 100)))  #607 (line in Coconut source)
-        times = await evalIO(readIORef(seen))  #608 (line in Coconut source)
-        await evalIO(writeIORef(seen, {**times, n: times.get(n, 0) + 1}))  #609 (line in Coconut source)
-        return assert_(times.get(n, 0) != 1)  #610 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #605 (line in Coconut source)
+    @property  #607 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PropertyT": lambda: not TYPE_CHECKING and PropertyT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #608 (line in Coconut source)
+    async def prop() -> PropertyT[IO, Unit]:  #608 (line in Coconut source)
+        n = await forAll(Gen.int(Range.constant(0, 100)))  #609 (line in Coconut source)
+        times = await evalIO(readIORef(seen))  #610 (line in Coconut source)
+        await evalIO(writeIORef(seen, {**times, n: times.get(n, 0) + 1}))  #611 (line in Coconut source)
+        return assert_(times.get(n, 0) != 1)  #612 (line in Coconut source)
 
 
-    assert failure_of(withRetries(3, prop)).failureShrinks > 0  #612 (line in Coconut source)
+    assert failure_of(withRetries(3, prop)).failureShrinks > 0  #614 (line in Coconut source)
 
 
 # Reports:
 
 
 
-@property  #618 (line in Coconut source)
-async def report_example() -> PropertyT[IO, Unit]:  #619 (line in Coconut source)
-    n = await forAll(  #620 (line in Coconut source)
-        Gen.int(Range.linear(0, 1000)))  #621 (line in Coconut source)
-    await annotateShow(n + 1)  #623 (line in Coconut source)
-    await footnote("a footnote")  #624 (line in Coconut source)
-    return (_coconut_op_U3d_U3d_U3d)([n, 2], [min(n, 7), 2])  #625 (line in Coconut source)
+@property  #620 (line in Coconut source)
+@_coconut_lazy_annotated  #621 (line in Coconut source)
+async def report_example() -> PropertyT[IO, Unit]:  #621 (line in Coconut source)
+    n = await forAll(  #622 (line in Coconut source)
+        Gen.int(Range.linear(0, 1000)))  #623 (line in Coconut source)
+    await annotateShow(n + 1)  #625 (line in Coconut source)
+    await footnote("a footnote")  #626 (line in Coconut source)
+    return (_coconut_op_U3d_U3d_U3d)([n, 2], [min(n, 7), 2])  #627 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(report_example)  #618 (line in Coconut source)
-
-
-def test_report(capsys):  #628 (line in Coconut source)
-    unIO(recheckAt(SEED, "", report_example))  #629 (line in Coconut source)
-    lines = capsys.readouterr().out.split("\n")  #630 (line in Coconut source)
-    text = "\n".join((line.rstrip() for line in lines))  #631 (line in Coconut source)
-    assert re.match(  #632 (line in Coconut source)
-        r"  ✗ <interactive> failed at .*test_hedgehog\.\w+:\d+:5\n    after \d+ tests? and \d+ shrinks?",  #633 (line in Coconut source)
-        text)  #634 (line in Coconut source)
-    unnumbered = [re.sub(r"^ +\d* ┃ ?", "", line) for line in lines]  #636 (line in Coconut source)
-    source = unnumbered[unnumbered.index("@property"):]  #637 (line in Coconut source)
-    assert (  #638 (line in Coconut source)
-        "async def report_example() -> PropertyT[IO, Unit]:" in source[1]  #639 (line in Coconut source)
-        or "report_example" in source[1])  #640 (line in Coconut source)
-    assert "    │ 8" in source and "    │ 9" in source  #642 (line in Coconut source)
-    i = source.index("    │ ━━━ Failed (- lhs) (+ rhs) ━━━")  #643 (line in Coconut source)
-    assert set(source[i - 1].strip()) == {"^"}  #644 (line in Coconut source)
-    assert source[i + 1:i + 3] == ["    │ - [ 8 , 2 ]", "    │ + [ 7 , 2 ]"]  #645 (line in Coconut source)
-    assert "\n    a footnote\n" in text, TYPE_CHECKING or _coconut_assert_msg('"\\n    a footnote\\n" in text', 'text', text)  #646 (line in Coconut source)
-    again = re.search(r'recheckAt\((Seed\(\d+, \d+\)), "(.*)", <property>\)', text)  #647 (line in Coconut source)
-    assert again is not None, TYPE_CHECKING or _coconut_assert_msg('again is not None', 'again', again)  #648 (line in Coconut source)
-    assert Seed(*map(int, re.findall(r"\d+", again[1]))) == SEED  #649 (line in Coconut source)
-    unIO(recheckAt(SEED, again[2], report_example))  #650 (line in Coconut source)
-    assert again[0] in capsys.readouterr().out  #651 (line in Coconut source)
-
-
-
-class Settings(_coconut.NamedTuple("Settings", [("name", 'str'), ("sizes", 'T.List[int]'), ("notes", 'T.Dict[str, str]')])):  #654 (line in Coconut source)
-    __slots__ = ()  #654 (line in Coconut source)
-    _coconut_is_data = True  #654 (line in Coconut source)
-    __match_args__ = ('name', 'sizes', 'notes')  #654 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #654 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #654 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #654 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #654 (line in Coconut source)
-    def __eq__(self, other):  #654 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #654 (line in Coconut source)
-    def __hash__(self):  #654 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #654 (line in Coconut source)
-    if not TYPE_CHECKING:  #654 (line in Coconut source)
-        name: str  #654 (line in Coconut source)
-        sizes: T.List[int]  #654 (line in Coconut source)
-        notes: T.Dict[str, str]  #654 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #654 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #654 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #654 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #654 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #654 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (name, sizes, notes,) = _coconut.data_field_getters(3)  #654 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #654 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'sizes', 'notes'))  #654 (line in Coconut source)
-
-
-def test_line_diffs():  #657 (line in Coconut source)
-    old = Settings("some name", list(range(1000, 1030)), {"a": "b"})  #658 (line in Coconut source)
-    new = old._replace(sizes=[n if n != 1001 else 7 for n in old.sizes], notes={})  #659 (line in Coconut source)
-    found = diffOf(old, new)  #660 (line in Coconut source)
-    assert (isinstance)(found, Just)  #661 (line in Coconut source)
-    lines = renderValueDiff(found.x).split("\n")  #662 (line in Coconut source)
-    assert lines[:7] == [  #663 (line in Coconut source)
-        "  Settings",  #664 (line in Coconut source)
-        '    "some name" [',  #665 (line in Coconut source)
-        "      1000",  #666 (line in Coconut source)
-        "-   , 1001",  #667 (line in Coconut source)
-        "+   , 7",  #668 (line in Coconut source)
-        "    , 1002",  #669 (line in Coconut source)
-        "    , 1003"]  #670 (line in Coconut source)
-    assert lines[-4:] == [  #672 (line in Coconut source)
-        "    ]", '-   fromList [ ( "a" , "b" ) ]', "+   fromList []", ""]  #673 (line in Coconut source)
-    assert [renderLineDiff(line) for line in toLineDiff(found.x)] == lines[:-1]  #675 (line in Coconut source)
+def test_report(capsys):  #630 (line in Coconut source)
+    unIO(recheckAt(SEED, "", report_example))  #631 (line in Coconut source)
+    lines = capsys.readouterr().out.split("\n")  #632 (line in Coconut source)
+    text = "\n".join([line.rstrip() for line in lines])  #633 (line in Coconut source)
+    assert re.match(  #634 (line in Coconut source)
+        r"  ✗ <interactive> failed at .*test_hedgehog\.\w+:\d+:5\n    after \d+ tests? and \d+ shrinks?",  #635 (line in Coconut source)
+        text)  #636 (line in Coconut source)
+    unnumbered = [re.sub(r"^ +\d* ┃ ?", "", line) for line in lines]  #638 (line in Coconut source)
+    source = unnumbered[unnumbered.index("@property"):]  #639 (line in Coconut source)
+    # (compiled Coconut can have decorators of its own after this one)
+    undecorated = (  #641 (line in Coconut source)
+        (list)(  #644 (line in Coconut source)
+        (dropwhile)(((lambda _coconut_obj: _coconut_obj.startswith("@")) if TYPE_CHECKING else _coconut.operator.methodcaller("startswith", "@")), source)))  #643 (line in Coconut source)
+    assert "async def report_example() -> PropertyT[IO, Unit]:" in undecorated[0], TYPE_CHECKING or _coconut_assert_msg('"async def report_example() -> PropertyT[IO, Unit]:" in undecorated[0]', 'undecorated[0]', undecorated[0])  #646 (line in Coconut source)
+    assert "    │ 8" in source and "    │ 9" in source  #647 (line in Coconut source)
+    i = source.index("    │ ━━━ Failed (- lhs) (+ rhs) ━━━")  #648 (line in Coconut source)
+    assert set(source[i - 1].strip()) == {"^"}  #649 (line in Coconut source)
+    assert source[i + 1:i + 3] == ["    │ - [ 8 , 2 ]", "    │ + [ 7 , 2 ]"]  #650 (line in Coconut source)
+    assert "\n    a footnote\n" in text, TYPE_CHECKING or _coconut_assert_msg('"\\n    a footnote\\n" in text', 'text', text)  #651 (line in Coconut source)
+    again = re.search(r'recheckAt\((Seed\(\d+, \d+\)), "(.*)", <property>\)', text)  #652 (line in Coconut source)
+    assert again is not None, TYPE_CHECKING or _coconut_assert_msg('again is not None', 'again', again)  #653 (line in Coconut source)
+    assert Seed(*map(int, re.findall(r"\d+", again[1]))) == SEED  #654 (line in Coconut source)
+    unIO(recheckAt(SEED, again[2], report_example))  #655 (line in Coconut source)
+    assert again[0] in capsys.readouterr().out  #656 (line in Coconut source)
 
 
 
-def test_report_of_exception(capsys):  #678 (line in Coconut source)
-    @property  #679 (line in Coconut source)
-    async def prop() -> PropertyT[IO, Unit]:  #680 (line in Coconut source)
-        n = await forAll(Gen.int(Range.linear(0, 1000)))  #681 (line in Coconut source)
-        [1, 2, 3][n]  #682 (line in Coconut source)
-        return success  #683 (line in Coconut source)
+class Settings(_coconut.NamedTuple("Settings", [("name", 'str'), ("sizes", 'T.List[int]'), ("notes", 'T.Dict[str, str]')])):  #659 (line in Coconut source)
+    __slots__ = ()  #659 (line in Coconut source)
+    _coconut_is_data = True  #659 (line in Coconut source)
+    __match_args__ = ('name', 'sizes', 'notes')  #659 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #659 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #659 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #659 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #659 (line in Coconut source)
+    def __eq__(self, other):  #659 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #659 (line in Coconut source)
+    def __hash__(self):  #659 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #659 (line in Coconut source)
+    if not TYPE_CHECKING:  #659 (line in Coconut source)
+        name: str  #659 (line in Coconut source)
+        sizes: T.List[int]  #659 (line in Coconut source)
+        notes: T.Dict[str, str]  #659 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #659 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #659 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #659 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #659 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #659 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name, sizes, notes,) = _coconut.data_field_getters(3)  #659 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #659 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'sizes', 'notes'))  #659 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #679 (line in Coconut source)
+def test_line_diffs():  #662 (line in Coconut source)
+    old = Settings("some name", list(range(1000, 1030)), {"a": "b"})  #663 (line in Coconut source)
+    new = old._replace(sizes=[n if n != 1001 else 7 for n in old.sizes], notes={})  #664 (line in Coconut source)
+    found = diffOf(old, new)  #665 (line in Coconut source)
+    assert (isinstance)(found, Just)  #666 (line in Coconut source)
+    lines = renderValueDiff(found.x).split("\n")  #667 (line in Coconut source)
+    assert lines[:7] == [  #668 (line in Coconut source)
+        "  Settings",  #669 (line in Coconut source)
+        '    "some name" [',  #670 (line in Coconut source)
+        "      1000",  #671 (line in Coconut source)
+        "-   , 1001",  #672 (line in Coconut source)
+        "+   , 7",  #673 (line in Coconut source)
+        "    , 1002",  #674 (line in Coconut source)
+        "    , 1003"]  #675 (line in Coconut source)
+    assert lines[-4:] == [  #677 (line in Coconut source)
+        "    ]", '-   fromList [ ( "a" , "b" ) ]', "+   fromList []", ""]  #678 (line in Coconut source)
+    assert [renderLineDiff(line) for line in toLineDiff(found.x)] == lines[:-1]  #680 (line in Coconut source)
 
 
-    assert not unIO(check(prop))  #685 (line in Coconut source)
-    out = capsys.readouterr().out  #686 (line in Coconut source)
-    assert "│ 3\n" in out, TYPE_CHECKING or _coconut_assert_msg('"\u2502 3\\n" in out', 'out', out)  #687 (line in Coconut source)
-    assert re.search(  #688 (line in Coconut source)
-        r"\^+\n.*│ ━━━ Exception \(IndexError\) ━━━\n.*│ list index out of range\n", out)  #689 (line in Coconut source)
+
+def test_report_of_exception(capsys):  #683 (line in Coconut source)
+    @property  #684 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PropertyT": lambda: not TYPE_CHECKING and PropertyT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #685 (line in Coconut source)
+    async def prop() -> PropertyT[IO, Unit]:  #685 (line in Coconut source)
+        n = await forAll(Gen.int(Range.linear(0, 1000)))  #686 (line in Coconut source)
+        [1, 2, 3][n]  #687 (line in Coconut source)
+        return success  #688 (line in Coconut source)
+
+
+    assert not unIO(check(prop))  #690 (line in Coconut source)
+    out = capsys.readouterr().out  #691 (line in Coconut source)
+    assert "│ 3\n" in out, TYPE_CHECKING or _coconut_assert_msg('"\u2502 3\\n" in out', 'out', out)  #692 (line in Coconut source)
+    assert re.search(  #693 (line in Coconut source)
+        r"\^+\n.*│ ━━━ Exception \(IndexError\) ━━━\n.*│ list index out of range\n", out)  #694 (line in Coconut source)
 
 
 
-def test_report_coverage(capsys):  #693 (line in Coconut source)
-    @property  #694 (line in Coconut source)
-    async def prop() -> PropertyT[IO, Unit]:  #695 (line in Coconut source)
-        await cover(50, "always", True)  #696 (line in Coconut source)
-        return cover(50, "never", False)  #697 (line in Coconut source)
+def test_report_coverage(capsys):  #698 (line in Coconut source)
+    @property  #699 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PropertyT": lambda: not TYPE_CHECKING and PropertyT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #700 (line in Coconut source)
+    async def prop() -> PropertyT[IO, Unit]:  #700 (line in Coconut source)
+        await cover(50, "always", True)  #701 (line in Coconut source)
+        return cover(50, "never", False)  #702 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #694 (line in Coconut source)
-
-
-    assert not unIO(check(prop))  #699 (line in Coconut source)
-    out = capsys.readouterr().out  #700 (line in Coconut source)
-    assert "    always 100% ████████████████████ ✓ 50%\n  ⚠ never    0% ···················· ✗ 50%\n" in out, TYPE_CHECKING or _coconut_assert_msg('"    always 100% \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 \u2713 50%\\n  \u26a0 never    0% \xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7 \u2717 50%\\n" in out', 'out', out)  #701 (line in Coconut source)
-    assert "Failed (0% coverage)" in out, TYPE_CHECKING or _coconut_assert_msg('"Failed (0% coverage)" in out', 'out', out)  #705 (line in Coconut source)
+    assert not unIO(check(prop))  #704 (line in Coconut source)
+    out = capsys.readouterr().out  #705 (line in Coconut source)
+    assert "    always 100% ████████████████████ ✓ 50%\n  ⚠ never    0% ···················· ✗ 50%\n" in out, TYPE_CHECKING or _coconut_assert_msg('"    always 100% \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 \u2713 50%\\n  \u26a0 never    0% \xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7\xb7 \u2717 50%\\n" in out', 'out', out)  #706 (line in Coconut source)
+    assert "Failed (0% coverage)" in out, TYPE_CHECKING or _coconut_assert_msg('"Failed (0% coverage)" in out', 'out', out)  #710 (line in Coconut source)
 
 
 # State machines:
 
 
 
-class Put(_coconut.NamedTuple("Put", [("key", 'Var[str]'), ("value", 'int')])):  #711 (line in Coconut source)
-    __slots__ = ()  #711 (line in Coconut source)
-    _coconut_is_data = True  #711 (line in Coconut source)
-    __match_args__ = ('key', 'value')  #711 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #711 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #711 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #711 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #711 (line in Coconut source)
-    def __eq__(self, other):  #711 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #711 (line in Coconut source)
-    def __hash__(self):  #711 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #711 (line in Coconut source)
-    if not TYPE_CHECKING:  #711 (line in Coconut source)
-        key: Var[str]  #711 (line in Coconut source)
-        value: int  #711 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #711 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #711 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #711 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #711 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #711 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (key, value,) = _coconut.data_field_getters(2)  #711 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #711 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('key', 'value'))  #711 (line in Coconut source)
-class Fetch(_coconut.NamedTuple("Fetch", [("key", 'Var[str]')])):  #712 (line in Coconut source)
-    __slots__ = ()  #712 (line in Coconut source)
-    _coconut_is_data = True  #712 (line in Coconut source)
-    __match_args__ = ('key',)  #712 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #712 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #712 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #712 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #712 (line in Coconut source)
-    def __eq__(self, other):  #712 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #712 (line in Coconut source)
-    def __hash__(self):  #712 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #712 (line in Coconut source)
-    if not TYPE_CHECKING:  #712 (line in Coconut source)
-        key: Var[str]  #712 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #712 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #712 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #712 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #712 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #712 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (key,) = _coconut.data_field_getters(1)  #712 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #712 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('key',))  #712 (line in Coconut source)
-class New(_coconut.NamedTuple("New", [("name", 'str')])):  #713 (line in Coconut source)
-    __slots__ = ()  #713 (line in Coconut source)
-    _coconut_is_data = True  #713 (line in Coconut source)
-    __match_args__ = ('name',)  #713 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #713 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #713 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #713 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #713 (line in Coconut source)
-    def __eq__(self, other):  #713 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #713 (line in Coconut source)
-    def __hash__(self):  #713 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #713 (line in Coconut source)
-    if not TYPE_CHECKING:  #713 (line in Coconut source)
-        name: str  #713 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #713 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #713 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #713 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #713 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #713 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (name,) = _coconut.data_field_getters(1)  #713 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #713 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name',))  #713 (line in Coconut source)
+class Put(_coconut.NamedTuple("Put", [("key", 'Var[str]'), ("value", 'int')])):  #716 (line in Coconut source)
+    __slots__ = ()  #716 (line in Coconut source)
+    _coconut_is_data = True  #716 (line in Coconut source)
+    __match_args__ = ('key', 'value')  #716 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #716 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #716 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #716 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #716 (line in Coconut source)
+    def __eq__(self, other):  #716 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #716 (line in Coconut source)
+    def __hash__(self):  #716 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #716 (line in Coconut source)
+    if not TYPE_CHECKING:  #716 (line in Coconut source)
+        key: Var[str]  #716 (line in Coconut source)
+        value: int  #716 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #716 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #716 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #716 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #716 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #716 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (key, value,) = _coconut.data_field_getters(2)  #716 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #716 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('key', 'value'))  #716 (line in Coconut source)
+class Fetch(_coconut.NamedTuple("Fetch", [("key", 'Var[str]')])):  #717 (line in Coconut source)
+    __slots__ = ()  #717 (line in Coconut source)
+    _coconut_is_data = True  #717 (line in Coconut source)
+    __match_args__ = ('key',)  #717 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #717 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #717 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #717 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #717 (line in Coconut source)
+    def __eq__(self, other):  #717 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #717 (line in Coconut source)
+    def __hash__(self):  #717 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #717 (line in Coconut source)
+    if not TYPE_CHECKING:  #717 (line in Coconut source)
+        key: Var[str]  #717 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #717 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #717 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #717 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #717 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #717 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (key,) = _coconut.data_field_getters(1)  #717 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #717 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('key',))  #717 (line in Coconut source)
+class New(_coconut.NamedTuple("New", [("name", 'str')])):  #718 (line in Coconut source)
+    __slots__ = ()  #718 (line in Coconut source)
+    _coconut_is_data = True  #718 (line in Coconut source)
+    __match_args__ = ('name',)  #718 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #718 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #718 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #718 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #718 (line in Coconut source)
+    def __eq__(self, other):  #718 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #718 (line in Coconut source)
+    def __hash__(self):  #718 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #718 (line in Coconut source)
+    if not TYPE_CHECKING:  #718 (line in Coconut source)
+        name: str  #718 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #718 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #718 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #718 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #718 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #718 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name,) = _coconut.data_field_getters(1)  #718 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #718 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name',))  #718 (line in Coconut source)
 
 
-def store_commands(ref: IORef[T.Dict[str, int]], has_bug: bool) -> T.List[Command]:  #716 (line in Coconut source)
+def store_commands(ref: IORef[T.Dict[str, int]], has_bug: bool) -> T.List[Command]:  #721 (line in Coconut source)
     """
     A store of ints: New gives a key, which Put and Fetch use. (The model's
     state has the keys, as Vars, with their values.)
-    """  #720 (line in Coconut source)
-    new = Command(  #721 (line in Coconut source)
-        lambda state: Just(Gen.string(Range.linear(1, 5), Gen.lower).__fmap__(New)),  #722 (line in Coconut source)
-        lambda input_: modifyIORef(ref, lambda d: {**d, input_.name: 0}).__fmap__(  #723 (line in Coconut source)
-            const(input_.name)), [  #724 (line in Coconut source)
-            Require(lambda state, input_: all((name != input_.name for name, _, _ in state))),  #727 (line in Coconut source)
-            Update(lambda state, input_, output: state + [(input_.name, output, 0),])])  #728 (line in Coconut source)
-    put = Command(  #731 (line in Coconut source)
-        lambda state: Just(liftA2(  #732 (line in Coconut source)
-            Put, Gen.element([var for _, var, _ in state]), Gen.int(Range.linear(0, 200))  #733 (line in Coconut source)
-        )) if state else nothing,  #734 (line in Coconut source)
-        lambda input_: modifyIORef(  #735 (line in Coconut source)
-            ref,  #736 (line in Coconut source)
-            lambda d: {  #737 (line in Coconut source)
-                **d,  #738 (line in Coconut source)
-                concrete(input_.key): min(  #739 (line in Coconut source)
-                    input_.value, 100  #740 (line in Coconut source)
-                ) if has_bug else input_.value}), [  #741 (line in Coconut source)
-            Require(lambda state, input_: any((var == input_.key for _, var, _ in state))),  #745 (line in Coconut source)
-            Update(lambda state, input_, output: [  #746 (line in Coconut source)
-                (name, var, input_.value if var == input_.key else value)  #747 (line in Coconut source)
-                for name, var, value in state])])  #748 (line in Coconut source)
-    fetch = Command(  #752 (line in Coconut source)
-        lambda state: Just(  #753 (line in Coconut source)
-            Gen.element([var for _, var, _ in state]).__fmap__(Fetch)  #754 (line in Coconut source)
-        ) if state else nothing,  #755 (line in Coconut source)
-        lambda input_: readIORef(ref).__fmap__(lambda d: d[concrete(input_.key)]), [  #756 (line in Coconut source)
-            Require(lambda state, input_: any((var == input_.key for _, var, _ in state))),  #758 (line in Coconut source)
-            Ensure(lambda before, after, input_, output: ((_coconut_op_U3d_U3d_U3d)(  #759 (line in Coconut source)
-                output, next((value for _, var, value in after if var == input_.key)))))])  #760 (line in Coconut source)
-    return [new, put, fetch]  #764 (line in Coconut source)
+    """  #725 (line in Coconut source)
+    new = Command(  #726 (line in Coconut source)
+        lambda state: Just(Gen.string(Range.linear(1, 5), Gen.lower).__fmap__(New)),  #727 (line in Coconut source)
+        lambda input_: modifyIORef(ref, lambda d: {**d, input_.name: 0}).__fmap__(  #728 (line in Coconut source)
+            const(input_.name)), [  #729 (line in Coconut source)
+            Require(lambda state, input_: all((name != input_.name for name, _, _ in state))),  #732 (line in Coconut source)
+            Update(lambda state, input_, output: state + [(input_.name, output, 0),])])  #733 (line in Coconut source)
+    put = Command(  #736 (line in Coconut source)
+        lambda state: Just(liftA2(  #737 (line in Coconut source)
+            Put, Gen.element([var for _, var, _ in state]), Gen.int(Range.linear(0, 200))  #738 (line in Coconut source)
+        )) if state else nothing,  #739 (line in Coconut source)
+        lambda input_: modifyIORef(  #740 (line in Coconut source)
+            ref,  #741 (line in Coconut source)
+            lambda d: {  #742 (line in Coconut source)
+                **d,  #743 (line in Coconut source)
+                concrete(input_.key): min(  #744 (line in Coconut source)
+                    input_.value, 100  #745 (line in Coconut source)
+                ) if has_bug else input_.value}), [  #746 (line in Coconut source)
+            Require(lambda state, input_: any((var == input_.key for _, var, _ in state))),  #750 (line in Coconut source)
+            Update(lambda state, input_, output: [  #751 (line in Coconut source)
+                (name, var, input_.value if var == input_.key else value)  #752 (line in Coconut source)
+                for name, var, value in state])])  #753 (line in Coconut source)
+    fetch = Command(  #757 (line in Coconut source)
+        lambda state: Just(  #758 (line in Coconut source)
+            Gen.element([var for _, var, _ in state]).__fmap__(Fetch)  #759 (line in Coconut source)
+        ) if state else nothing,  #760 (line in Coconut source)
+        lambda input_: readIORef(ref).__fmap__(lambda d: d[concrete(input_.key)]), [  #761 (line in Coconut source)
+            Require(lambda state, input_: any((var == input_.key for _, var, _ in state))),  #763 (line in Coconut source)
+            Ensure(lambda before, after, input_, output: ((_coconut_op_U3d_U3d_U3d)(  #764 (line in Coconut source)
+                output, next((value for _, var, value in after if var == input_.key)))))])  #765 (line in Coconut source)
+    return [new, put, fetch]  #769 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(store_commands)  #716 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(store_commands)  #721 (line in Coconut source)
 
 
-def store_test(has_bug: bool) -> Property:  #767 (line in Coconut source)
-    ref: IORef[T.Dict[str, int]] = IORef({})  #768 (line in Coconut source)
-    commands = store_commands(ref, has_bug)  #769 (line in Coconut source)
+def store_test(has_bug: bool) -> Property:  #772 (line in Coconut source)
+    ref: IORef[T.Dict[str, int]] = IORef({})  #773 (line in Coconut source)
+    commands = store_commands(ref, has_bug)  #774 (line in Coconut source)
 
-    @property  #771 (line in Coconut source)
-    async def prop() -> PropertyT[IO, Unit]:  #772 (line in Coconut source)
-        actions = await forAll(Gen.sequential(Range.linear(1, 50), [], commands))  #773 (line in Coconut source)
-        await evalIO(writeIORef(ref, {}))  #774 (line in Coconut source)
-        return executeSequential([], actions)  #775 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #771 (line in Coconut source)
+    @property  #776 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"PropertyT": lambda: not TYPE_CHECKING and PropertyT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #777 (line in Coconut source)
+    async def prop() -> PropertyT[IO, Unit]:  #777 (line in Coconut source)
+        actions = await forAll(Gen.sequential(Range.linear(1, 50), [], commands))  #778 (line in Coconut source)
+        await evalIO(writeIORef(ref, {}))  #779 (line in Coconut source)
+        return executeSequential([], actions)  #780 (line in Coconut source)
 
 
-    return prop  #777 (line in Coconut source)
+    return prop  #782 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(store_test)  #767 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(store_test)  #772 (line in Coconut source)
 
 
-def test_sequential():  #780 (line in Coconut source)
-    assert report_of(store_test(False)).reportStatus == OK()  #781 (line in Coconut source)
-    assert ((re.sub)(r"Var \d+ =", "Var =", failure_of(store_test(True)).failureAnnotations[0].text())).split("\n") == ['Var = New "a"', "Var = Put (Var 0) 101", "Var = Fetch (Var 0)"]  #782 (line in Coconut source)
+def test_sequential():  #785 (line in Coconut source)
+    assert report_of(store_test(False)).reportStatus == OK()  #786 (line in Coconut source)
+    assert ((re.sub)(r"Var \d+ =", "Var =", failure_of(store_test(True)).failureAnnotations[0].text())).split("\n") == ['Var = New "a"', "Var = Put (Var 0) 101", "Var = Fetch (Var 0)"]  #787 (line in Coconut source)
 
 
 
-def meet(barrier: threading.Barrier) -> None:  #786 (line in Coconut source)
-    """Wait for another thread to get here too, if there is one."""  #787 (line in Coconut source)
-    try:  #788 (line in Coconut source)
-        barrier.wait(0.25)  #789 (line in Coconut source)
-    except threading.BrokenBarrierError:  #790 (line in Coconut source)
-        barrier.reset()  #791 (line in Coconut source)
+def meet(barrier: threading.Barrier) -> None:  #791 (line in Coconut source)
+    """Wait for another thread to get here too, if there is one."""  #792 (line in Coconut source)
+    try:  #793 (line in Coconut source)
+        barrier.wait(0.25)  #794 (line in Coconut source)
+    except threading.BrokenBarrierError:  #795 (line in Coconut source)
+        barrier.reset()  #796 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(meet)  #786 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(meet)  #791 (line in Coconut source)
 
 
-def test_parallel():  #794 (line in Coconut source)
-    ref: IORef[int] = IORef(0)  #795 (line in Coconut source)
-    barrier = threading.Barrier(2)  #796 (line in Coconut source)
+def test_parallel():  #799 (line in Coconut source)
+    ref: IORef[int] = IORef(0)  #800 (line in Coconut source)
+    barrier = threading.Barrier(2)  #801 (line in Coconut source)
 
-    @_coconut_tco  #798 (line in Coconut source)
-    def count_command(tick: IO[int]) -> Command:  #798 (line in Coconut source)
-        return _coconut_tail_call_of(Command)(  #798 (line in Coconut source)
-            const(Just(Gen.constant("count"))),  #799 (line in Coconut source)
-            const(tick), [  #800 (line in Coconut source)
-                Update(lambda state, _, output: state + 1),  #802 (line in Coconut source)
-                Ensure(lambda before, after, input_, output: (_coconut_op_U3d_U3d_U3d)(output, after))])  #803 (line in Coconut source)
+    @_coconut_tco  #803 (line in Coconut source)
+    def count_command(tick: IO[int]) -> Command:  #803 (line in Coconut source)
+        return _coconut_tail_call_of(Command)(  #803 (line in Coconut source)
+            const(Just(Gen.constant("count"))),  #804 (line in Coconut source)
+            const(tick), [  #805 (line in Coconut source)
+                Update(lambda state, _, output: state + 1),  #807 (line in Coconut source)
+                Ensure(lambda before, after, input_, output: (_coconut_op_U3d_U3d_U3d)(output, after))])  #808 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(count_command, None, lambda: {"IO": lambda: IO, "int": lambda: int, "Command": lambda: Command})  #798 (line in Coconut source)
-
-
-    def counts(tick: IO[int]) -> Property:  #807 (line in Coconut source)
-        @_coconut_partial(withTests, 20)  #808 (line in Coconut source)
-        @_coconut_partial(withRetries, 5)  #809 (line in Coconut source)
-        @property  #810 (line in Coconut source)
-        async def prop() -> PropertyT[IO, Unit]:  #811 (line in Coconut source)
-            actions = await forAll(Gen.parallel(  #812 (line in Coconut source)
-                Range.linear(0, 3), Range.linear(1, 3), 0, [count_command(tick),]))  #813 (line in Coconut source)
-            await evalIO(writeIORef(ref, 0))  #815 (line in Coconut source)
-            return executeParallel(0, actions)  #816 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(count_command, None, lambda: {"IO": lambda: IO, "int": lambda: int, "Command": lambda: Command})  #803 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, lambda: {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #808 (line in Coconut source)
+    def counts(tick: IO[int]) -> Property:  #812 (line in Coconut source)
+        @_coconut_partial(withTests, 20)  #813 (line in Coconut source)
+        @_coconut_partial(withRetries, 5)  #814 (line in Coconut source)
+        @property  #815 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"PropertyT": lambda: not TYPE_CHECKING and PropertyT, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #816 (line in Coconut source)
+        async def prop() -> PropertyT[IO, Unit]:  #816 (line in Coconut source)
+            actions = await forAll(Gen.parallel(  #817 (line in Coconut source)
+                Range.linear(0, 3), Range.linear(1, 3), 0, [count_command(tick),]))  #818 (line in Coconut source)
+            await evalIO(writeIORef(ref, 0))  #820 (line in Coconut source)
+            return executeParallel(0, actions)  #821 (line in Coconut source)
 
 
-        return prop  #818 (line in Coconut source)
+        return prop  #823 (line in Coconut source)
 
     # two threads that are both ticking always read the same number
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counts, None, lambda: {"IO": lambda: IO, "int": lambda: int, "Property": lambda: Property})  #807 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counts, None, lambda: {"IO": lambda: IO, "int": lambda: int, "Property": lambda: Property})  #812 (line in Coconut source)
 
 
-    racy = readIORef(ref).__bind__(  #821 (line in Coconut source)
-        lambda n: IO(lambda: meet(barrier)).__bind__(lambda _: writeIORef(ref, n + 1)).__fmap__(  #822 (line in Coconut source)
-            const(n + 1)))  #823 (line in Coconut source)
-    safe = atomicModifyIORef(ref, lambda n: (n + 1, n + 1))  #826 (line in Coconut source)
-    assert report_of(counts(safe)).reportStatus == OK()  #827 (line in Coconut source)
-    found = failure_of(counts(racy))  #828 (line in Coconut source)
-    assert found.failureMessage == "no valid interleaving", TYPE_CHECKING or _coconut_assert_msg('found.failureMessage == "no valid interleaving"', 'found.failureMessage', found.failureMessage)  #829 (line in Coconut source)
-    assert found.failureAnnotations[0].text().count("count") == 2  #830 (line in Coconut source)
+    racy = readIORef(ref).__bind__(  #826 (line in Coconut source)
+        lambda n: IO(lambda: meet(barrier)).__bind__(lambda _: writeIORef(ref, n + 1)).__fmap__(  #827 (line in Coconut source)
+            const(n + 1)))  #828 (line in Coconut source)
+    safe = atomicModifyIORef(ref, lambda n: (n + 1, n + 1))  #831 (line in Coconut source)
+    assert report_of(counts(safe)).reportStatus == OK()  #832 (line in Coconut source)
+    found = failure_of(counts(racy))  #833 (line in Coconut source)
+    assert found.failureMessage == "no valid interleaving", TYPE_CHECKING or _coconut_assert_msg('found.failureMessage == "no valid interleaving"', 'found.failureMessage', found.failureMessage)  #834 (line in Coconut source)
+    assert found.failureAnnotations[0].text().count("count") == 2  #835 (line in Coconut source)
 
 
 # Tasty:
 
 
 
-def tasty(capsys, tree: T.Any, *args: str) -> str:  #836 (line in Coconut source)
-    raised(_coconut_implicit_lambda(lambda _=None: unIO(withArgs(list(args), Tasty.defaultMain(tree)))))  #837 (line in Coconut source)
-    return capsys.readouterr().out  #838 (line in Coconut source)
+def tasty(capsys, tree: T.Any, *args: str) -> str:  #841 (line in Coconut source)
+    raised(_coconut_implicit_lambda(lambda _=None: unIO(withArgs(list(args), Tasty.defaultMain(tree)))))  #842 (line in Coconut source)
+    return capsys.readouterr().out  #843 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tasty)  #836 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tasty)  #841 (line in Coconut source)
 
 
-def test_tasty(capsys):  #841 (line in Coconut source)
-    group = Group("some", [("good", property(success)), ("bad", report_example)])  #842 (line in Coconut source)
-    out = tasty(capsys, HH.fromGroup(group), "--hedgehog-tests=30")  #843 (line in Coconut source)
-    assert re.match(  #844 (line in Coconut source)
-        r"some\n  good: OK.*\n    passed 30 tests\.\n  bad:  FAIL.*\n      ✗ bad failed at ",  #845 (line in Coconut source)
-        out)  #846 (line in Coconut source)
-    replay = re.search(r'--hedgehog-replay "(.*)"', out)  #848 (line in Coconut source)
-    assert replay is not None, TYPE_CHECKING or _coconut_assert_msg('replay is not None', 'replay', replay)  #849 (line in Coconut source)
-    again = tasty(  #850 (line in Coconut source)
-        capsys, HH.testProperty("bad", report_example), "--hedgehog-replay=" + replay[1])  #851 (line in Coconut source)
-    assert replay[0] in again, TYPE_CHECKING or _coconut_assert_msg('replay[0] in again', 'replay[0]', replay[0], 'again', again)  #853 (line in Coconut source)
-    assert "--hedgehog-replay" not in tasty(  #854 (line in Coconut source)
-        capsys, HH.testProperty("bad", report_example), "--hedgehog-show-replay=False")  #855 (line in Coconut source)
+def test_tasty(capsys):  #846 (line in Coconut source)
+    group = Group("some", [("good", property(success)), ("bad", report_example)])  #847 (line in Coconut source)
+    out = tasty(capsys, HH.fromGroup(group), "--hedgehog-tests=30")  #848 (line in Coconut source)
+    assert re.match(  #849 (line in Coconut source)
+        r"some\n  good: OK.*\n    passed 30 tests\.\n  bad:  FAIL.*\n      ✗ bad failed at ",  #850 (line in Coconut source)
+        out)  #851 (line in Coconut source)
+    replay = re.search(r'--hedgehog-replay "(.*)"', out)  #853 (line in Coconut source)
+    assert replay is not None, TYPE_CHECKING or _coconut_assert_msg('replay is not None', 'replay', replay)  #854 (line in Coconut source)
+    again = tasty(  #855 (line in Coconut source)
+        capsys, HH.testProperty("bad", report_example), "--hedgehog-replay=" + replay[1])  #856 (line in Coconut source)
+    assert replay[0] in again, TYPE_CHECKING or _coconut_assert_msg('replay[0] in again', 'replay[0]', replay[0], 'again', again)  #858 (line in Coconut source)
+    assert "--hedgehog-replay" not in tasty(  #859 (line in Coconut source)
+        capsys, HH.testProperty("bad", report_example), "--hedgehog-show-replay=False")  #860 (line in Coconut source)

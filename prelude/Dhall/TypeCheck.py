@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb1e0659
+# __coconut_hash__ = 0xec254ead
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/Dhall/TypeCheck.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -62,7 +62,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -1902,30 +1902,33 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_for_all)  #696 (line in Coconu
 @_coconut_tco  #699 (line in Coconut source)
 def _folded(name: str, step_name: str, end_name: str, step: _coconut.typing.Callable[[Val], Val]) -> Val:  #699 (line in Coconut source)
     """The type of a fold, once it's known what of."""  #700 (line in Coconut source)
-    return _coconut_tail_call_of(_for_all)(name, lambda a: VPi(step_name, step(a), lambda _: VPi(end_name, a, lambda _: a)))  #701 (line in Coconut source)
+    return _coconut_tail_call_of(_for_all)(  #701 (line in Coconut source)
+        name,  #702 (line in Coconut source)
+        lambda a: VPi(  #703 (line in Coconut source)
+            step_name, step(a), lambda _: VPi(end_name, a, lambda _: a)))  #704 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_folded)  #699 (line in Coconut source)
 
 
-_NATURAL_FOLD = _folded("natural", "succ", "zero", lambda natural: (_coconut_op_U7e_U3e)(natural, natural))  #704 (line in Coconut source)
+_NATURAL_FOLD = _folded("natural", "succ", "zero", lambda natural: (_coconut_op_U7e_U3e)(natural, natural))  #709 (line in Coconut source)
 
 
-@_coconut_tco  #707 (line in Coconut source)
-def _list_fold(a: Val) -> Val:  #707 (line in Coconut source)
-    return _coconut_tail_call_of(_folded)(  #707 (line in Coconut source)
-        "list", "cons", "nil", lambda list_: (_coconut_op_U7e_U3e)(a, ((_coconut_op_U7e_U3e)(list_, list_))))  #708 (line in Coconut source)
+@_coconut_tco  #712 (line in Coconut source)
+def _list_fold(a: Val) -> Val:  #712 (line in Coconut source)
+    return _coconut_tail_call_of(_folded)(  #712 (line in Coconut source)
+        "list", "cons", "nil", lambda list_: (_coconut_op_U7e_U3e)(a, ((_coconut_op_U7e_U3e)(list_, list_))))  #713 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list_fold)  #707 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_list_fold)  #712 (line in Coconut source)
 
 
-_TYPES: T.Dict[str, Val] = {**{name: vType for name in ("Bool", "Bytes", "Natural", "Integer", "Double", "Text", "Date", "Time", "TimeZone")}, "List": (_coconut_op_U7e_U3e)(vType, vType), "Optional": (_coconut_op_U7e_U3e)(vType, vType), "None": _for_all("A", vOptional), "Natural/fold": (_coconut_op_U7e_U3e)(vNatural, _NATURAL_FOLD), "Natural/build": (_coconut_op_U7e_U3e)(_NATURAL_FOLD, vNatural), **{name: (_coconut_op_U7e_U3e)(vNatural, vBool) for name in ("Natural/isZero", "Natural/even", "Natural/odd")}, "Natural/toInteger": (_coconut_op_U7e_U3e)(vNatural, vInteger), "Natural/show": (_coconut_op_U7e_U3e)(vNatural, vText), "Natural/subtract": (_coconut_op_U7e_U3e)(vNatural, ((_coconut_op_U7e_U3e)(vNatural, vNatural))), "Integer/clamp": (_coconut_op_U7e_U3e)(vInteger, vNatural), "Integer/negate": (_coconut_op_U7e_U3e)(vInteger, vInteger), "Integer/show": (_coconut_op_U7e_U3e)(vInteger, vText), "Integer/toDouble": (_coconut_op_U7e_U3e)(vInteger, vDouble), "Double/show": (_coconut_op_U7e_U3e)(vDouble, vText), "Text/show": (_coconut_op_U7e_U3e)(vText, vText), "Text/replace": VPi("needle", vText, lambda _: VPi("replacement", vText, lambda _: VPi("haystack", vText, lambda _: vText))), "Date/show": (_coconut_op_U7e_U3e)(vDate, vText), "Time/show": (_coconut_op_U7e_U3e)(vTime, vText), "TimeZone/show": (_coconut_op_U7e_U3e)(vTimeZone, vText), "List/build": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(_list_fold(a), vList(a))), "List/fold": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), _list_fold(a))), "List/length": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), vNatural)), "List/head": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), vOptional(a))), "List/last": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), vOptional(a))), "List/indexed": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), vList(Record({"index": vNatural, "value": a})))), "List/reverse": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), vList(a)))}  # type: ignore  #712 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  # type: ignore  #712 (line in Coconut source)
+_TYPES: T.Dict[str, Val] = {**{name: vType for name in ("Bool", "Bytes", "Natural", "Integer", "Double", "Text", "Date", "Time", "TimeZone")}, "List": (_coconut_op_U7e_U3e)(vType, vType), "Optional": (_coconut_op_U7e_U3e)(vType, vType), "None": _for_all("A", vOptional), "Natural/fold": (_coconut_op_U7e_U3e)(vNatural, _NATURAL_FOLD), "Natural/build": (_coconut_op_U7e_U3e)(_NATURAL_FOLD, vNatural), **{name: (_coconut_op_U7e_U3e)(vNatural, vBool) for name in ("Natural/isZero", "Natural/even", "Natural/odd")}, "Natural/toInteger": (_coconut_op_U7e_U3e)(vNatural, vInteger), "Natural/show": (_coconut_op_U7e_U3e)(vNatural, vText), "Natural/subtract": (_coconut_op_U7e_U3e)(vNatural, ((_coconut_op_U7e_U3e)(vNatural, vNatural))), "Integer/clamp": (_coconut_op_U7e_U3e)(vInteger, vNatural), "Integer/negate": (_coconut_op_U7e_U3e)(vInteger, vInteger), "Integer/show": (_coconut_op_U7e_U3e)(vInteger, vText), "Integer/toDouble": (_coconut_op_U7e_U3e)(vInteger, vDouble), "Double/show": (_coconut_op_U7e_U3e)(vDouble, vText), "Text/show": (_coconut_op_U7e_U3e)(vText, vText), "Text/replace": VPi("needle", vText, lambda _: VPi("replacement", vText, lambda _: VPi("haystack", vText, lambda _: vText))), "Date/show": (_coconut_op_U7e_U3e)(vDate, vText), "Time/show": (_coconut_op_U7e_U3e)(vTime, vText), "TimeZone/show": (_coconut_op_U7e_U3e)(vTimeZone, vText), "List/build": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(_list_fold(a), vList(a))), "List/fold": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), _list_fold(a))), "List/length": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), vNatural)), "List/head": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), vOptional(a))), "List/last": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), vOptional(a))), "List/indexed": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), vList(Record({"index": vNatural, "value": a})))), "List/reverse": _for_all("a", lambda a: (_coconut_op_U7e_U3e)(vList(a), vList(a)))}  # type: ignore  #717 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  # type: ignore  #717 (line in Coconut source)
 
 
-__all__ = [  #743 (line in Coconut source)
-    "Context",  #744 (line in Coconut source)
-    "TypeError_",  #745 (line in Coconut source)
-    "typeOf",  #746 (line in Coconut source)
-    "typeWith"]  #747 (line in Coconut source)
+__all__ = [  #748 (line in Coconut source)
+    "Context",  #749 (line in Coconut source)
+    "TypeError_",  #750 (line in Coconut source)
+    "typeOf",  #751 (line in Coconut source)
+    "typeWith"]  #752 (line in Coconut source)

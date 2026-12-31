@@ -79,7 +79,8 @@ case def _with_leaf:
     case(
         _Leaf(hashed, elements),
         leaf,
-        depth if _child(hashed, depth) == _child(leaf.hashed, depth)
+        depth,
+        if _child(hashed, depth) == _child(leaf.hashed, depth)
     ) =
         _Branch(
             {

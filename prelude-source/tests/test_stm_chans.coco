@@ -74,7 +74,9 @@ def test_consumers_stop_when_it_closes(module: T.Any) -> None:
         )
         totals = await withAsync(
             drained(q, 0),
-            a => drained(q, 0) `bind` (n => wait(a) `bind` (m => pure(n + m))),
+            a => drained(q, 0) `bind` (
+                n => wait(a) `bind` (m => pure(n + m))
+            ),
         )
         return pure(totals)
 

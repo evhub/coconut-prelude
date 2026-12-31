@@ -50,7 +50,8 @@ case def _controlT_at:
     type(func: Run -> T.Any, example: T.Any) -> T.Any
     case(
         func,
-        example if example `defines` "__controlT__"
+        example,
+        if example `defines` "__controlT__"
     ) = method(example, "__controlT__")(func)
     case(_, example) = noInstance("MonadTransControl", example)
 
@@ -186,14 +187,23 @@ def _lift_callCC(t: T.Any, callCC: T.Any, func: T.Any -> T.Any) -> T.Any =
     _layer(
         t,
         run => callCC(
-            k => run(func(a => _layer(t, run_there => run_there(pure(a)) `bind` k)))
+            k => run(
+                func(a => _layer(t, run_there => run_there(pure(a)) `bind` k))
+            )
         ),
     )
 
 
 def _lift_callCC_reset(t: T.Any, callCC: T.Any, func: T.Any -> T.Any) -> T.Any =
     """Escaping goes back to the state that callCC was called in (transformers' liftCallCC)."""
-    _layer(t, run => callCC(k => run(func(a => _layer(t, _ => run(pure(a)) `bind` k)))))
+    _layer(
+        t,
+        run => callCC(
+            k => run(
+                func(a => _layer(t, _ => run(pure(a)) `bind` k))
+            )
+        ),
+    )
 
 
 __all__ = [

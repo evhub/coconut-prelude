@@ -287,7 +287,8 @@ def makeLinesExplicit(path: Path) -> Path:
         type(i: int, step: PathStep) -> PathStep[]
         case(
             i,
-            (Arc(c, r, start, _) or ArcNeg(c, r, start, _)) as step if i > 0
+            (Arc(c, r, start, _) or ArcNeg(c, r, start, _)) as step,
+            if i > 0
         ) = [LineTo(_on_circle(c, r, start)), step]
         case(_, step) = [step]
 

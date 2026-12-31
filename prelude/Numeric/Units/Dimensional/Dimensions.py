@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x66ecb334
+# __coconut_hash__ = 0xf0e68403
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../../prelude-source/Numeric/Units/Dimensional/Dimensions.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -64,7 +64,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -354,10 +354,10 @@ if TYPE_CHECKING:  #109 (line in Coconut source)
             if (issubclass)(_coconut_case_x_2, Dimension):  #117 (line in Coconut source)
                 return SomeDimension(_coconut_case_x_2.dim)  #117 (line in Coconut source)
         _coconut_case_x_3 = _coconut_sentinel  #118 (line in Coconut source)
-        if (hasattr)(_coconut_case_x_3, "__dynamicDimension__") and not (isinstance)(_coconut_case_x_3, type):  #119 (line in Coconut source)
-            return _coconut_case_x_3.__dynamicDimension__()  #120 (line in Coconut source)
-        _coconut_case_x_4 = _coconut_sentinel  #121 (line in Coconut source)
-        return _of_type(unalias(_coconut_case_x_4))  #121 (line in Coconut source)
+        if (hasattr)(_coconut_case_x_3, "__dynamicDimension__") and not (isinstance)(_coconut_case_x_3, type):  #120 (line in Coconut source)
+            return _coconut_case_x_3.__dynamicDimension__()  #121 (line in Coconut source)
+        _coconut_case_x_4 = _coconut_sentinel  #122 (line in Coconut source)
+        return _of_type(unalias(_coconut_case_x_4))  #122 (line in Coconut source)
 
 
 else:  #109 (line in Coconut source)
@@ -425,23 +425,23 @@ else:  #109 (line in Coconut source)
                     _coconut_match_check_0 = True  #118 (line in Coconut source)
             if _coconut_match_check_0:  #118 (line in Coconut source)
                 x = _coconut_match_set_name_x  #118 (line in Coconut source)
-                if (hasattr)(x, "__dynamicDimension__") and not (isinstance)(x, type):  #119 (line in Coconut source)
+                if (hasattr)(x, "__dynamicDimension__") and not (isinstance)(x, type):  #120 (line in Coconut source)
 
-                    return _coconut_tail_call_of(x.__dynamicDimension__)()  #120 (line in Coconut source)
-                else:  #119 (line in Coconut source)
+                    return _coconut_tail_call_of(x.__dynamicDimension__)()  #121 (line in Coconut source)
+                else:  #120 (line in Coconut source)
                     _coconut_match_check_0 = False  #118 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #121 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #121 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #121 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #121 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_4  #121 (line in Coconut source)
-                if not _coconut_match_kwargs:  #121 (line in Coconut source)
-                    _coconut_match_check_0 = True  #121 (line in Coconut source)
-            if _coconut_match_check_0:  #121 (line in Coconut source)
-                x = _coconut_match_set_name_x  #121 (line in Coconut source)
+        if not _coconut_match_check_0:  #122 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #122 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #122 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #122 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_4  #122 (line in Coconut source)
+                if not _coconut_match_kwargs:  #122 (line in Coconut source)
+                    _coconut_match_check_0 = True  #122 (line in Coconut source)
+            if _coconut_match_check_0:  #122 (line in Coconut source)
+                x = _coconut_match_set_name_x  #122 (line in Coconut source)
 
-                return _coconut_tail_call_of(_of_type)(unalias(x))  #121 (line in Coconut source)
+                return _coconut_tail_call_of(_of_type)(unalias(x))  #122 (line in Coconut source)
 
 
 
@@ -451,260 +451,260 @@ else:  #109 (line in Coconut source)
 
 
 
-@_coconut_tco  #124 (line in Coconut source)
-def _of_type(tp: T.Any) -> DynamicDimension:  #124 (line in Coconut source)
-    """The dimension in Quantity[DLength, float]."""  #125 (line in Coconut source)
-    args = T.get_args(tp)  #126 (line in Coconut source)
-    if not args:  #127 (line in Coconut source)
-        raise TypeError(f"{tp!r} has no dimension")  #128 (line in Coconut source)
-    if args[0] is T.Any:  #129 (line in Coconut source)
-        return AnyDimension()  #129 (line in Coconut source)
-    return _coconut_tail_call_of(dynamicDimension)(unalias(args[0]))  #129 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def _of_type(tp: T.Any) -> DynamicDimension:  #125 (line in Coconut source)
+    """The dimension in Quantity[DLength, float]."""  #126 (line in Coconut source)
+    args = T.get_args(tp)  #127 (line in Coconut source)
+    if not args:  #128 (line in Coconut source)
+        raise TypeError(f"{tp!r} has no dimension")  #129 (line in Coconut source)
+    if args[0] is T.Any:  #130 (line in Coconut source)
+        return AnyDimension()  #130 (line in Coconut source)
+    return _coconut_tail_call_of(dynamicDimension)(unalias(args[0]))  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_of_type)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_of_type)  #125 (line in Coconut source)
 
 
-def dimension(x: T.Any) -> Dim:  #132 (line in Coconut source)
+def dimension(x: T.Any) -> Dim:  #133 (line in Coconut source)
     """
     dimension :: HasDimension a => a -> Dimension'
-    """  #135 (line in Coconut source)
-    _coconut_case_match_to_0 = dynamicDimension(x)  #136 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #137 (line in Coconut source)
-    if TYPE_CHECKING:  #137 (line in Coconut source)
-        _coconut_match_set_name_found = _coconut_sentinel  #137 (line in Coconut source)
-        found = _coconut_sentinel  #137 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, SomeDimension):  #137 (line in Coconut source)
-        _coconut_match_temp_5 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is SomeDimension and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, SomeDimension, 'SomeDimension', 1)  #137 (line in Coconut source)
-        if _coconut_match_temp_5 is not None:  #137 (line in Coconut source)
-            _coconut_match_set_name_found = _coconut_match_temp_5[0]  #137 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #137 (line in Coconut source)
-    if _coconut_case_match_check_0:  #137 (line in Coconut source)
-        found = _coconut_match_set_name_found  #137 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #137 (line in Coconut source)
-        return found  #138 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #139 (line in Coconut source)
-        raise DimensionError(f"{x!r} doesn't have one dimension")  #140 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    _coconut_case_match_to_0 = dynamicDimension(x)  #137 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #138 (line in Coconut source)
+    if TYPE_CHECKING:  #138 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut_sentinel  #138 (line in Coconut source)
+        found = _coconut_sentinel  #138 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, SomeDimension):  #138 (line in Coconut source)
+        _coconut_match_temp_5 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is SomeDimension and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, SomeDimension, 'SomeDimension', 1)  #138 (line in Coconut source)
+        if _coconut_match_temp_5 is not None:  #138 (line in Coconut source)
+            _coconut_match_set_name_found = _coconut_match_temp_5[0]  #138 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #138 (line in Coconut source)
+    if _coconut_case_match_check_0:  #138 (line in Coconut source)
+        found = _coconut_match_set_name_found  #138 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #138 (line in Coconut source)
+        return found  #139 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #140 (line in Coconut source)
+        raise DimensionError(f"{x!r} doesn't have one dimension")  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dimension)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dimension)  #133 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #143 (line in Coconut source)
-    def matchDimensions(x: DynamicDimension, y: DynamicDimension) -> DynamicDimension:  #143 (line in Coconut source)
+if TYPE_CHECKING:  #144 (line in Coconut source)
+    def matchDimensions(x: DynamicDimension, y: DynamicDimension) -> DynamicDimension:  #144 (line in Coconut source)
         """
     matchDimensions :: DynamicDimension -> DynamicDimension -> DynamicDimension
     -- the dimension that both have
-    """  #143 (line in Coconut source)
+    """  #144 (line in Coconut source)
 
-        if _coconut.isinstance(x, AnyDimension):  #149 (line in Coconut source)
-            return y  #149 (line in Coconut source)
-        if _coconut.isinstance(y, AnyDimension):  #150 (line in Coconut source)
-            return x  #150 (line in Coconut source)
-        if x == y:  #151 (line in Coconut source)
+        if _coconut.isinstance(x, AnyDimension):  #150 (line in Coconut source)
+            return y  #150 (line in Coconut source)
+        if _coconut.isinstance(y, AnyDimension):  #151 (line in Coconut source)
             return x  #151 (line in Coconut source)
-        return NoDimension()  #152 (line in Coconut source)
+        if x == y:  #152 (line in Coconut source)
+            return x  #152 (line in Coconut source)
+        return NoDimension()  #153 (line in Coconut source)
 
 
-else:  #143 (line in Coconut source)
-    @_coconut_match_params('0 x, y', {"x": 'DynamicDimension', "y": 'DynamicDimension', "return": 'DynamicDimension'})  #143 (line in Coconut source)
-    def matchDimensions(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #143 (line in Coconut source)
+else:  #144 (line in Coconut source)
+    @_coconut_match_params('0 x, y', {"x": 'DynamicDimension', "y": 'DynamicDimension', "return": 'DynamicDimension'})  #144 (line in Coconut source)
+    def matchDimensions(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #144 (line in Coconut source)
         """
     matchDimensions :: DynamicDimension -> DynamicDimension -> DynamicDimension
     -- the dimension that both have
-    """  #143 (line in Coconut source)
+    """  #144 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #143 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #143 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #144 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #144 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #143 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #143 (line in Coconut source)
-        if not _coconut_match_check_1:  #149 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #149 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #149 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #149 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #149 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, AnyDimension):  #149 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is AnyDimension and _coconut.len(_coconut_match_temp_6) == 0 else _coconut_match_data_fields(_coconut_match_temp_6, AnyDimension, 'AnyDimension', 0)  #149 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_7  #149 (line in Coconut source)
-                    if _coconut_match_temp_8 is not None:  #149 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #149 (line in Coconut source)
-                            _coconut_match_check_1 = True  #149 (line in Coconut source)
-            if _coconut_match_check_1:  #149 (line in Coconut source)
-                y = _coconut_match_set_name_y  #149 (line in Coconut source)
-
-                return y  #149 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #144 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #144 (line in Coconut source)
         if not _coconut_match_check_1:  #150 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #150 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #150 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_args[0]  #150 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[1]  #150 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_9, AnyDimension):  #150 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is AnyDimension and _coconut.len(_coconut_match_temp_9) == 0 else _coconut_match_data_fields(_coconut_match_temp_9, AnyDimension, 'AnyDimension', 0)  #150 (line in Coconut source)
-                    if _coconut_match_temp_10 is not None:  #150 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #150 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #150 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #150 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #150 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, AnyDimension):  #150 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is AnyDimension and _coconut.len(_coconut_match_temp_6) == 0 else _coconut_match_data_fields(_coconut_match_temp_6, AnyDimension, 'AnyDimension', 0)  #150 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_7  #150 (line in Coconut source)
+                    if _coconut_match_temp_8 is not None:  #150 (line in Coconut source)
                         if not _coconut_match_kwargs:  #150 (line in Coconut source)
                             _coconut_match_check_1 = True  #150 (line in Coconut source)
             if _coconut_match_check_1:  #150 (line in Coconut source)
-                x = _coconut_match_set_name_x  #150 (line in Coconut source)
+                y = _coconut_match_set_name_y  #150 (line in Coconut source)
 
-                return x  #150 (line in Coconut source)
+                return y  #150 (line in Coconut source)
 
         if not _coconut_match_check_1:  #151 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #151 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #151 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #151 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #151 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_11  #151 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_12  #151 (line in Coconut source)
-                if not _coconut_match_kwargs:  #151 (line in Coconut source)
-                    _coconut_match_check_1 = True  #151 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #151 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #151 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_args[0]  #151 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1]  #151 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_9, AnyDimension):  #151 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is AnyDimension and _coconut.len(_coconut_match_temp_9) == 0 else _coconut_match_data_fields(_coconut_match_temp_9, AnyDimension, 'AnyDimension', 0)  #151 (line in Coconut source)
+                    if _coconut_match_temp_10 is not None:  #151 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #151 (line in Coconut source)
+                            _coconut_match_check_1 = True  #151 (line in Coconut source)
             if _coconut_match_check_1:  #151 (line in Coconut source)
                 x = _coconut_match_set_name_x  #151 (line in Coconut source)
-                y = _coconut_match_set_name_y  #151 (line in Coconut source)
-                if x == y:  #151 (line in Coconut source)
 
-                    return x  #151 (line in Coconut source)
-                else:  #151 (line in Coconut source)
-                    _coconut_match_check_1 = False  #151 (line in Coconut source)
+                return x  #151 (line in Coconut source)
 
         if not _coconut_match_check_1:  #152 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #152 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #152 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #152 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #152 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #152 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #152 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_11  #152 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_12  #152 (line in Coconut source)
                 if not _coconut_match_kwargs:  #152 (line in Coconut source)
                     _coconut_match_check_1 = True  #152 (line in Coconut source)
             if _coconut_match_check_1:  #152 (line in Coconut source)
+                x = _coconut_match_set_name_x  #152 (line in Coconut source)
+                y = _coconut_match_set_name_y  #152 (line in Coconut source)
+                if x == y:  #152 (line in Coconut source)
 
-                return NoDimension()  #152 (line in Coconut source)
+                    return x  #152 (line in Coconut source)
+                else:  #152 (line in Coconut source)
+                    _coconut_match_check_1 = False  #152 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #153 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #153 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #153 (line in Coconut source)
+                if not _coconut_match_kwargs:  #153 (line in Coconut source)
+                    _coconut_match_check_1 = True  #153 (line in Coconut source)
+            if _coconut_match_check_1:  #153 (line in Coconut source)
+
+                return NoDimension()  #153 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #143 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def matchDimensions', _coconut_match_args, _coconut_match_kwargs)  #143 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #144 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def matchDimensions', _coconut_match_args, _coconut_match_kwargs)  #144 (line in Coconut source)
 
 
 
 
-def isCompatibleWith(x: T.Any, dim: Dim) -> bool:  #155 (line in Coconut source)
+def isCompatibleWith(x: T.Any, dim: Dim) -> bool:  #156 (line in Coconut source)
     """
     isCompatibleWith :: HasDynamicDimension a => a -> Dimension' -> Bool
-    """  #158 (line in Coconut source)
-    return dynamicDimension(x) in (AnyDimension(), SomeDimension(dim))  #159 (line in Coconut source)
+    """  #159 (line in Coconut source)
+    return dynamicDimension(x) in (AnyDimension(), SomeDimension(dim))  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isCompatibleWith)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isCompatibleWith)  #156 (line in Coconut source)
 
 
-def hasSomeDimension(x: T.Any) -> bool:  #162 (line in Coconut source)
+def hasSomeDimension(x: T.Any) -> bool:  #163 (line in Coconut source)
     """
     hasSomeDimension :: HasDynamicDimension a => a -> Bool
-    """  #165 (line in Coconut source)
-    return dynamicDimension(x) != NoDimension()  #166 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    return dynamicDimension(x) != NoDimension()  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasSomeDimension)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasSomeDimension)  #163 (line in Coconut source)
 
 
-def recip(dim: Dim) -> Dim:  #169 (line in Coconut source)
+def recip(dim: Dim) -> Dim:  #170 (line in Coconut source)
     """
     recip :: Dimension' -> Dimension'
-    """  #172 (line in Coconut source)
-    return dim**-1  #173 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    return dim**-1  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(recip)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(recip)  #170 (line in Coconut source)
 
 
-@_coconut_tco  #176 (line in Coconut source)
-def nroot(n: int, dim: Dim) -> Maybe[Dim]:  #176 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
+def nroot(n: int, dim: Dim) -> Maybe[Dim]:  #177 (line in Coconut source)
     """
     nroot :: Int -> Dimension' -> Maybe Dimension'
-    """  #179 (line in Coconut source)
-    if n:  #180 (line in Coconut source)
-        return _coconut_tail_call_of(fractionalPower)(dim, _Fraction(1, n))  #180 (line in Coconut source)
-    return nothing  #180 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    if n:  #181 (line in Coconut source)
+        return _coconut_tail_call_of(fractionalPower)(dim, _Fraction(1, n))  #181 (line in Coconut source)
+    return nothing  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nroot)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nroot)  #177 (line in Coconut source)
 
 
-@_coconut_tco  #183 (line in Coconut source)
-def sqrt(dim: Dim) -> Maybe[Dim]:  #183 (line in Coconut source)
+@_coconut_tco  #184 (line in Coconut source)
+def sqrt(dim: Dim) -> Maybe[Dim]:  #184 (line in Coconut source)
     """
     sqrt :: Dimension' -> Maybe Dimension'
-    """  #186 (line in Coconut source)
-    return _coconut_tail_call_of(nroot)(2, dim)  #187 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return _coconut_tail_call_of(nroot)(2, dim)  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sqrt)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sqrt)  #184 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def cbrt(dim: Dim) -> Maybe[Dim]:  #190 (line in Coconut source)
+@_coconut_tco  #191 (line in Coconut source)
+def cbrt(dim: Dim) -> Maybe[Dim]:  #191 (line in Coconut source)
     """
     cbrt :: Dimension' -> Maybe Dimension'
-    """  #193 (line in Coconut source)
-    return _coconut_tail_call_of(nroot)(3, dim)  #194 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(nroot)(3, dim)  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cbrt)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cbrt)  #191 (line in Coconut source)
 
 
-@_coconut_tco  #197 (line in Coconut source)
-def fractionalPower(dim: Dim, n: T.Any) -> Maybe[Dim]:  #197 (line in Coconut source)
-    """dim ** n, for any number n, if its powers are whole numbers."""  #198 (line in Coconut source)
-    powers = [power * n for power in dim]  #199 (line in Coconut source)
-    whole = [round(power) for power in powers]  #200 (line in Coconut source)
-    if all((abs(power - near) < 1e-9 for power, near in zip(powers, whole))):  #203 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(Dim(*whole))  #202 (line in Coconut source)
-    return nothing  #204 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
+def fractionalPower(dim: Dim, n: T.Any) -> Maybe[Dim]:  #198 (line in Coconut source)
+    """dim ** n, for any number n, if its powers are whole numbers."""  #199 (line in Coconut source)
+    powers = [power * n for power in dim]  #200 (line in Coconut source)
+    whole = [round(power) for power in powers]  #201 (line in Coconut source)
+    if all((abs(power - near) < 1e-9 for power, near in zip(powers, whole))):  #204 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(Dim(*whole))  #203 (line in Coconut source)
+    return nothing  #205 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fractionalPower)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fractionalPower)  #198 (line in Coconut source)
 
 
-def asList(dim: Dim) -> _coconut.typing.Sequence[int]:  #208 (line in Coconut source)
+def asList(dim: Dim) -> _coconut.typing.Sequence[int]:  #209 (line in Coconut source)
     """
     asList :: Dimension' -> [Int]
-    """  #211 (line in Coconut source)
-    return [*dim,]  #212 (line in Coconut source)
+    """  #212 (line in Coconut source)
+    return [*dim,]  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asList)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asList)  #209 (line in Coconut source)
 
 
-__all__ = [  #215 (line in Coconut source)
-    "Dim",  #216 (line in Coconut source)
-    "Dimension",  #217 (line in Coconut source)
-    "DOne",  #218 (line in Coconut source)
-    "DLength",  #219 (line in Coconut source)
-    "DMass",  #220 (line in Coconut source)
-    "DTime",  #221 (line in Coconut source)
-    "DElectricCurrent",  #222 (line in Coconut source)
-    "DThermodynamicTemperature",  #223 (line in Coconut source)
-    "DAmountOfSubstance",  #224 (line in Coconut source)
-    "DLuminousIntensity",  #225 (line in Coconut source)
-    "dOne",  #226 (line in Coconut source)
-    "dLength",  #227 (line in Coconut source)
-    "dMass",  #228 (line in Coconut source)
-    "dTime",  #229 (line in Coconut source)
-    "dElectricCurrent",  #230 (line in Coconut source)
-    "dThermodynamicTemperature",  #231 (line in Coconut source)
-    "dAmountOfSubstance",  #232 (line in Coconut source)
-    "dLuminousIntensity",  #233 (line in Coconut source)
-    "DimensionError",  #234 (line in Coconut source)
-    "DynamicDimension",  #235 (line in Coconut source)
-    "NoDimension",  #236 (line in Coconut source)
-    "SomeDimension",  #237 (line in Coconut source)
-    "AnyDimension",  #238 (line in Coconut source)
-    "dynamicDimension",  #239 (line in Coconut source)
-    "dimension",  #240 (line in Coconut source)
-    "matchDimensions",  #241 (line in Coconut source)
-    "isCompatibleWith",  #242 (line in Coconut source)
-    "hasSomeDimension",  #243 (line in Coconut source)
-    "recip",  #244 (line in Coconut source)
-    "nroot",  #245 (line in Coconut source)
-    "sqrt",  #246 (line in Coconut source)
-    "cbrt",  #247 (line in Coconut source)
-    "fractionalPower",  #248 (line in Coconut source)
-    "asList"]  #249 (line in Coconut source)
+__all__ = [  #216 (line in Coconut source)
+    "Dim",  #217 (line in Coconut source)
+    "Dimension",  #218 (line in Coconut source)
+    "DOne",  #219 (line in Coconut source)
+    "DLength",  #220 (line in Coconut source)
+    "DMass",  #221 (line in Coconut source)
+    "DTime",  #222 (line in Coconut source)
+    "DElectricCurrent",  #223 (line in Coconut source)
+    "DThermodynamicTemperature",  #224 (line in Coconut source)
+    "DAmountOfSubstance",  #225 (line in Coconut source)
+    "DLuminousIntensity",  #226 (line in Coconut source)
+    "dOne",  #227 (line in Coconut source)
+    "dLength",  #228 (line in Coconut source)
+    "dMass",  #229 (line in Coconut source)
+    "dTime",  #230 (line in Coconut source)
+    "dElectricCurrent",  #231 (line in Coconut source)
+    "dThermodynamicTemperature",  #232 (line in Coconut source)
+    "dAmountOfSubstance",  #233 (line in Coconut source)
+    "dLuminousIntensity",  #234 (line in Coconut source)
+    "DimensionError",  #235 (line in Coconut source)
+    "DynamicDimension",  #236 (line in Coconut source)
+    "NoDimension",  #237 (line in Coconut source)
+    "SomeDimension",  #238 (line in Coconut source)
+    "AnyDimension",  #239 (line in Coconut source)
+    "dynamicDimension",  #240 (line in Coconut source)
+    "dimension",  #241 (line in Coconut source)
+    "matchDimensions",  #242 (line in Coconut source)
+    "isCompatibleWith",  #243 (line in Coconut source)
+    "hasSomeDimension",  #244 (line in Coconut source)
+    "recip",  #245 (line in Coconut source)
+    "nroot",  #246 (line in Coconut source)
+    "sqrt",  #247 (line in Coconut source)
+    "cbrt",  #248 (line in Coconut source)
+    "fractionalPower",  #249 (line in Coconut source)
+    "asList"]  #250 (line in Coconut source)

@@ -267,7 +267,9 @@ def (s: Series) >< (t: Series) -> Series =
 def _values(types: T.Any$[]) -> Series[T.Tuple[T.Any, ...]] =
     """A value for each of the types."""
     reduce(
-        (found, tp) => found >>- (xs => series(tp) |> fmap$(x => (*xs, x))),
+        (found, tp) => found >>- (
+            xs => series(tp) |> fmap$(x => (*xs, x))
+        ),
         types,
         pure_(()),
     )
@@ -434,7 +436,8 @@ case def _series_as:
     case(
         origin,
         args,
-        _ if origin `defines` "__series__"
+        _,
+        if origin `defines` "__series__"
     ) = method(origin, "__series__")(*args)
     case(origin, _, _ if origin is T.Any or origin is int) =
         generate(d => range(0, -d - 1, -1)) | generate(d => range(1, d + 1))
@@ -471,7 +474,8 @@ case def _series_as:
     case(
         origin,
         args,
-        _ if origin `hasattr` "_fields"
+        _,
+        if origin `hasattr` "_fields"
     ) = _constructor(origin, args, origin)
     case(_, _, tp):
         raise TypeError("no Serial instance for " + repr(tp))
@@ -602,7 +606,8 @@ case def _coseries_as:
         origin,
         args,
         _,
-        rs if origin `defines` "__coseries__"
+        rs,
+        if origin `defines` "__coseries__"
     ) = method(origin, "__coseries__")(rs, *args)
     case(origin, _, _, rs if origin is T.Any or origin is int) = _by_case(
         rs,
@@ -626,7 +631,8 @@ case def _coseries_as:
         origin,
         args,
         _,
-        rs if origin in (_builtins.list, _abc.Sequence, _abc.Iterable)
+        rs,
+        if origin in (_builtins.list, _abc.Sequence, _abc.Iterable)
     ) =
         _by_case(rs, *_list_cases(args[0] if args else int))
     case(origin, args, _, rs if origin in (frozenset, set, _abc.Set)) =
@@ -646,7 +652,8 @@ case def _coseries_as:
         origin,
         args,
         _,
-        rs if origin `hasattr` "_fields" and issubclass(origin, Newtype)
+        rs,
+        if origin `hasattr` "_fields" and issubclass(origin, Newtype)
     ) =
         _via(
             rs, _builtins.list(field_types(origin, args, origin).values())[0], .unwrap()

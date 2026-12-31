@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7549b545
+# __coconut_hash__ = 0x7ef605c0
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/Data/Euclidean.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -66,7 +66,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -625,10 +625,10 @@ if TYPE_CHECKING:  #88 (line in Coconut source)
         if isZero(_coconut_case_x_16) or isZero(_coconut_case_y_10):  #95 (line in Coconut source)
             return (asTypeOf)(zero, _coconut_case_x_16)  #95 (line in Coconut source)
         _coconut_case_x_17 = _coconut_sentinel  #96 (line in Coconut source)
-        if not (defines)(_coconut_case_x_17, "__quotRem__") and not (defines)(_coconut_case_x_17, "__gcd__"):  #98 (line in Coconut source)
-            return (asTypeOf)(one, _coconut_case_x_17)  #99 (line in Coconut source)
-        _coconut_case_x_18 = _coconut_case_y_11 = _coconut_sentinel  #100 (line in Coconut source)
-        return (times)(_exact(divide(_coconut_case_x_18, gcd(_coconut_case_x_18, _coconut_case_y_11))), _coconut_case_y_11)  #100 (line in Coconut source)
+        if not (defines)(_coconut_case_x_17, "__quotRem__") and not (defines)(_coconut_case_x_17, "__gcd__"):  #99 (line in Coconut source)
+            return (asTypeOf)(one, _coconut_case_x_17)  #100 (line in Coconut source)
+        _coconut_case_x_18 = _coconut_case_y_11 = _coconut_sentinel  #101 (line in Coconut source)
+        return (times)(_exact(divide(_coconut_case_x_18, gcd(_coconut_case_x_18, _coconut_case_y_11))), _coconut_case_y_11)  #101 (line in Coconut source)
 
 
 else:  #88 (line in Coconut source)
@@ -705,26 +705,26 @@ else:  #88 (line in Coconut source)
                     _coconut_match_check_4 = True  #96 (line in Coconut source)
             if _coconut_match_check_4:  #96 (line in Coconut source)
                 x = _coconut_match_set_name_x  #96 (line in Coconut source)
-                if not (defines)(x, "__quotRem__") and not (defines)(x, "__gcd__"):  #98 (line in Coconut source)
+                if not (defines)(x, "__quotRem__") and not (defines)(x, "__gcd__"):  #99 (line in Coconut source)
 
-                    return _coconut_tail_call_of((asTypeOf))(one, x)  #99 (line in Coconut source)
-                else:  #98 (line in Coconut source)
+                    return _coconut_tail_call_of((asTypeOf))(one, x)  #100 (line in Coconut source)
+                else:  #99 (line in Coconut source)
                     _coconut_match_check_4 = False  #96 (line in Coconut source)
 
-        if not _coconut_match_check_4:  #100 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #100 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #100 (line in Coconut source)
-                _coconut_match_temp_28 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #100 (line in Coconut source)
-                _coconut_match_temp_29 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #100 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_28  #100 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_29  #100 (line in Coconut source)
-                if not _coconut_match_kwargs:  #100 (line in Coconut source)
-                    _coconut_match_check_4 = True  #100 (line in Coconut source)
-            if _coconut_match_check_4:  #100 (line in Coconut source)
-                x = _coconut_match_set_name_x  #100 (line in Coconut source)
-                y = _coconut_match_set_name_y  #100 (line in Coconut source)
+        if not _coconut_match_check_4:  #101 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #101 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #101 (line in Coconut source)
+                _coconut_match_temp_28 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #101 (line in Coconut source)
+                _coconut_match_temp_29 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #101 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_28  #101 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_29  #101 (line in Coconut source)
+                if not _coconut_match_kwargs:  #101 (line in Coconut source)
+                    _coconut_match_check_4 = True  #101 (line in Coconut source)
+            if _coconut_match_check_4:  #101 (line in Coconut source)
+                x = _coconut_match_set_name_x  #101 (line in Coconut source)
+                y = _coconut_match_set_name_y  #101 (line in Coconut source)
 
-                return _coconut_tail_call_of((times))(_exact(divide(x, gcd(x, y))), y)  #100 (line in Coconut source)
+                return _coconut_tail_call_of((times))(_exact(divide(x, gcd(x, y))), y)  #101 (line in Coconut source)
 
 
 
@@ -734,238 +734,238 @@ else:  #88 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #103 (line in Coconut source)
-    def _exact(quotient: Maybe[T.Any]) -> T.Any:  #103 (line in Coconut source)
+if TYPE_CHECKING:  #104 (line in Coconut source)
+    def _exact(quotient: Maybe[T.Any]) -> T.Any:  #104 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #103 (line in Coconut source)
-            if _coconut.isinstance(quotient, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(quotient, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #103 (line in Coconut source)
-                pass  #103 (line in Coconut source)
-            else:  #103 (line in Coconut source)
-                _coconut.match_must_be_total(quotient)  #103 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #105 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #106 (line in Coconut source)
-        if _coconut.isinstance(quotient, Just):  #105 (line in Coconut source)
-            x = _coconut.data_fields_tuple(_coconut.fields_of(Just)(quotient))[0]  #105 (line in Coconut source)
-            return x  #105 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #106 (line in Coconut source)
-        if _coconut.is_instance(quotient, _coconut_case_instance_1):  #106 (line in Coconut source)
-            raise ValueError("lcm: violated gcd invariant")  #107 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #104 (line in Coconut source)
+            if _coconut.isinstance(quotient, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(quotient, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #104 (line in Coconut source)
+                pass  #104 (line in Coconut source)
+            else:  #104 (line in Coconut source)
+                _coconut.match_must_be_total(quotient)  #104 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #106 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #107 (line in Coconut source)
+        if _coconut.isinstance(quotient, Just):  #106 (line in Coconut source)
+            x = _coconut.data_fields_tuple(_coconut.fields_of(Just)(quotient))[0]  #106 (line in Coconut source)
+            return x  #106 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #107 (line in Coconut source)
+        if _coconut.is_instance(quotient, _coconut_case_instance_1):  #107 (line in Coconut source)
+            raise ValueError("lcm: violated gcd invariant")  #108 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #103 (line in Coconut source)
-else:  #103 (line in Coconut source)
-    @_coconut_match_params('1 quotient', {"quotient": 'Maybe[T.Any]', "return": 'T.Any'})  #103 (line in Coconut source)
-    def _exact(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #103 (line in Coconut source)
+        raise _coconut.NotImplementedError  #104 (line in Coconut source)
+else:  #104 (line in Coconut source)
+    @_coconut_match_params('1 quotient', {"quotient": 'Maybe[T.Any]', "return": 'T.Any'})  #104 (line in Coconut source)
+    def _exact(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #104 (line in Coconut source)
 
-        _coconut_match_check_5 = False  # type: _coconut.bool  #103 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #103 (line in Coconut source)
+        _coconut_match_check_5 = False  # type: _coconut.bool  #104 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #104 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #103 (line in Coconut source)
-        if not _coconut_match_check_5:  #105 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #105 (line in Coconut source)
-                _coconut_match_temp_30 = _coconut_match_args[0]  #105 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_30, Just):  #105 (line in Coconut source)
-                    _coconut_match_temp_31 = _coconut_match_fields(_coconut_match_temp_30, Just, 'Just', 1)  # type: _coconut_matched_fields  #105 (line in Coconut source)
-                    if _coconut_match_temp_31 is not None:  #105 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_31[0]  #105 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #105 (line in Coconut source)
-                            _coconut_match_check_5 = True  #105 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_31 is None:  #105 (line in Coconut source)
-                        _coconut_match_check_5 = None  #105 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_30, Just, 'Just', 1, ())  #105 (line in Coconut source)
-            if _coconut_match_check_5:  #105 (line in Coconut source)
-                x = _coconut_match_set_name_x  #105 (line in Coconut source)
-
-                return x  #105 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #104 (line in Coconut source)
         if not _coconut_match_check_5:  #106 (line in Coconut source)
             if _coconut_match_args_len == 1:  #106 (line in Coconut source)
-                _coconut_match_temp_32 = _coconut_match_args[0]  #106 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_32, Nothing):  #106 (line in Coconut source)
-                    _coconut_match_temp_33 = _coconut_match_fields(_coconut_match_temp_32, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #106 (line in Coconut source)
-                    if _coconut_match_temp_33 is not None:  #106 (line in Coconut source)
+                _coconut_match_temp_30 = _coconut_match_args[0]  #106 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_30, Just):  #106 (line in Coconut source)
+                    _coconut_match_temp_31 = _coconut_match_fields(_coconut_match_temp_30, Just, 'Just', 1)  # type: _coconut_matched_fields  #106 (line in Coconut source)
+                    if _coconut_match_temp_31 is not None:  #106 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_31[0]  #106 (line in Coconut source)
                         if not _coconut_match_kwargs:  #106 (line in Coconut source)
                             _coconut_match_check_5 = True  #106 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_33 is None:  #106 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_31 is None:  #106 (line in Coconut source)
                         _coconut_match_check_5 = None  #106 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_32, Nothing, 'Nothing', 0, ())  #106 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_30, Just, 'Just', 1, ())  #106 (line in Coconut source)
             if _coconut_match_check_5:  #106 (line in Coconut source)
+                x = _coconut_match_set_name_x  #106 (line in Coconut source)
 
-                raise ValueError("lcm: violated gcd invariant")  #107 (line in Coconut source)
+                return x  #106 (line in Coconut source)
+
+        if not _coconut_match_check_5:  #107 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #107 (line in Coconut source)
+                _coconut_match_temp_32 = _coconut_match_args[0]  #107 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_32, Nothing):  #107 (line in Coconut source)
+                    _coconut_match_temp_33 = _coconut_match_fields(_coconut_match_temp_32, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #107 (line in Coconut source)
+                    if _coconut_match_temp_33 is not None:  #107 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #107 (line in Coconut source)
+                            _coconut_match_check_5 = True  #107 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_33 is None:  #107 (line in Coconut source)
+                        _coconut_match_check_5 = None  #107 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_32, Nothing, 'Nothing', 0, ())  #107 (line in Coconut source)
+            if _coconut_match_check_5:  #107 (line in Coconut source)
+
+                raise ValueError("lcm: violated gcd invariant")  #108 (line in Coconut source)
 
 
 
-        if not _coconut_match_check_5:  #103 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _exact', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_5 is None and _coconut_match_left_out_0)  #103 (line in Coconut source)
+        if not _coconut_match_check_5:  #104 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _exact', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_5 is None and _coconut_match_left_out_0)  #104 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #110 (line in Coconut source)
-    @_coconut_tco  #110 (line in Coconut source)
-    def coprime(x: T.Any, y: T.Any) -> bool:  #110 (line in Coconut source)
+if TYPE_CHECKING:  #111 (line in Coconut source)
+    @_coconut_tco  #111 (line in Coconut source)
+    def coprime(x: T.Any, y: T.Any) -> bool:  #111 (line in Coconut source)
         """
     coprime :: GcdDomain a => a -> a -> Bool
     -- whether only units divide both
-    """  #110 (line in Coconut source)
+    """  #111 (line in Coconut source)
 
-        _coconut_case_x_19 = x  #116 (line in Coconut source)
-        _coconut_case_y_12 = y  #116 (line in Coconut source)
-        if (defines)(_coconut_case_x_19, "__coprime__"):  #116 (line in Coconut source)
-            return method(_coconut_case_x_19, "__coprime__")(_coconut_case_y_12)  #116 (line in Coconut source)
-        _coconut_case_x_20 = _coconut_sentinel  #117 (line in Coconut source)
-        _coconut_where_common_0 = gcd(_coconut_case_x_20, y)  #120 (line in Coconut source)
+        _coconut_case_x_19 = x  #117 (line in Coconut source)
+        _coconut_case_y_12 = y  #117 (line in Coconut source)
+        if (defines)(_coconut_case_x_19, "__coprime__"):  #117 (line in Coconut source)
+            return method(_coconut_case_x_19, "__coprime__")(_coconut_case_y_12)  #117 (line in Coconut source)
+        _coconut_case_x_20 = _coconut_sentinel  #118 (line in Coconut source)
+        _coconut_where_common_0 = gcd(_coconut_case_x_20, y)  #121 (line in Coconut source)
 
 
-        return (  #117 (line in Coconut source)
-            bool(divide((asTypeOf)(one, _coconut_case_x_20), _coconut_where_common_0)) if not isZero(_coconut_where_common_0) else False)  #118 (line in Coconut source)
+        return (  #118 (line in Coconut source)
+            bool(divide((asTypeOf)(one, _coconut_case_x_20), _coconut_where_common_0)) if not isZero(_coconut_where_common_0) else False)  #119 (line in Coconut source)
 
-else:  #110 (line in Coconut source)
-    @_coconut_tco  #110 (line in Coconut source)
-    @_coconut_match_params('0 x, y', {"x": 'T.Any', "y": 'T.Any', "return": 'bool'})  #110 (line in Coconut source)
-    def coprime(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #110 (line in Coconut source)
+else:  #111 (line in Coconut source)
+    @_coconut_tco  #111 (line in Coconut source)
+    @_coconut_match_params('0 x, y', {"x": 'T.Any', "y": 'T.Any', "return": 'bool'})  #111 (line in Coconut source)
+    def coprime(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #111 (line in Coconut source)
         """
     coprime :: GcdDomain a => a -> a -> Bool
     -- whether only units divide both
-    """  #110 (line in Coconut source)
+    """  #111 (line in Coconut source)
 
-        _coconut_match_check_6 = False  # type: _coconut.bool  #110 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #110 (line in Coconut source)
+        _coconut_match_check_6 = False  # type: _coconut.bool  #111 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #111 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #110 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #110 (line in Coconut source)
-        if not _coconut_match_check_6:  #116 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #116 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #116 (line in Coconut source)
-                _coconut_match_temp_34 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #116 (line in Coconut source)
-                _coconut_match_temp_35 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #116 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_34  #116 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_35  #116 (line in Coconut source)
-                if not _coconut_match_kwargs:  #116 (line in Coconut source)
-                    _coconut_match_check_6 = True  #116 (line in Coconut source)
-            if _coconut_match_check_6:  #116 (line in Coconut source)
-                x = _coconut_match_set_name_x  #116 (line in Coconut source)
-                y = _coconut_match_set_name_y  #116 (line in Coconut source)
-                if (defines)(x, "__coprime__"):  #116 (line in Coconut source)
-
-                    return _coconut_tail_call_of(method(x, "__coprime__"))(y)  #116 (line in Coconut source)
-                else:  #116 (line in Coconut source)
-                    _coconut_match_check_6 = False  #116 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #111 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #111 (line in Coconut source)
         if not _coconut_match_check_6:  #117 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #117 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #117 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #117 (line in Coconut source)
-                _coconut_match_temp_36 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #117 (line in Coconut source)
-                _coconut_match_temp_37 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #117 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_36  #117 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_37  #117 (line in Coconut source)
+                _coconut_match_temp_34 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #117 (line in Coconut source)
+                _coconut_match_temp_35 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #117 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_34  #117 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_35  #117 (line in Coconut source)
                 if not _coconut_match_kwargs:  #117 (line in Coconut source)
                     _coconut_match_check_6 = True  #117 (line in Coconut source)
             if _coconut_match_check_6:  #117 (line in Coconut source)
                 x = _coconut_match_set_name_x  #117 (line in Coconut source)
                 y = _coconut_match_set_name_y  #117 (line in Coconut source)
+                if (defines)(x, "__coprime__"):  #117 (line in Coconut source)
 
-                _coconut_where_common_0 = gcd(x, y)  #120 (line in Coconut source)
+                    return _coconut_tail_call_of(method(x, "__coprime__"))(y)  #117 (line in Coconut source)
+                else:  #117 (line in Coconut source)
+                    _coconut_match_check_6 = False  #117 (line in Coconut source)
+
+        if not _coconut_match_check_6:  #118 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #118 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #118 (line in Coconut source)
+                _coconut_match_temp_36 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #118 (line in Coconut source)
+                _coconut_match_temp_37 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #118 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_36  #118 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_37  #118 (line in Coconut source)
+                if not _coconut_match_kwargs:  #118 (line in Coconut source)
+                    _coconut_match_check_6 = True  #118 (line in Coconut source)
+            if _coconut_match_check_6:  #118 (line in Coconut source)
+                x = _coconut_match_set_name_x  #118 (line in Coconut source)
+                y = _coconut_match_set_name_y  #118 (line in Coconut source)
+
+                _coconut_where_common_0 = gcd(x, y)  #121 (line in Coconut source)
 
 
-                return (bool(divide((asTypeOf)(one, x), _coconut_where_common_0)) if not isZero(_coconut_where_common_0) else False)  #118 (line in Coconut source)
+                return (bool(divide((asTypeOf)(one, x), _coconut_where_common_0)) if not isZero(_coconut_where_common_0) else False)  #119 (line in Coconut source)
 
 
-        if _coconut_match_check_6 is False:  #110 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def coprime', _coconut_match_args, _coconut_match_kwargs)  #110 (line in Coconut source)
+        if _coconut_match_check_6 is False:  #111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def coprime', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #123 (line in Coconut source)
-def gcdExt(x: T.Any, y: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #123 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
+def gcdExt(x: T.Any, y: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #124 (line in Coconut source)
     """
     gcdExt :: (Eq a, Euclidean a, Ring a) => a -> a -> (a, a)
     -- (g, s) with s*x + t*y == g for some t, where g is the gcd (or its
     --  negative)
-    """  #128 (line in Coconut source)
-    return _coconut_tail_call_of(_gcd_ext)((asTypeOf)(one, x), (asTypeOf)(zero, x), x, y)  #129 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call_of(_gcd_ext)((asTypeOf)(one, x), (asTypeOf)(zero, x), x, y)  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gcdExt)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gcdExt)  #124 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
-def _gcd_ext(s1: T.Any, s2: T.Any, r1: T.Any, r2: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #132 (line in Coconut source)
-    while True:  #132 (line in Coconut source)
-        if isZero(r2):  #133 (line in Coconut source)
-            return r1, s1  #134 (line in Coconut source)
-        q, r3 = quotRem(r1, r2)  #135 (line in Coconut source)
-        try:  #136 (line in Coconut source)
-            _coconut_tre_check_0 = _gcd_ext is _coconut_recursive_func_1  #136 (line in Coconut source)
-        except _coconut.NameError:  #136 (line in Coconut source)
-            _coconut_tre_check_0 = False  #136 (line in Coconut source)
-        if not TYPE_CHECKING and _coconut_tre_check_0:  #136 (line in Coconut source)
-            (s1, s2, r1, r2,) = (s2, (minus)(s1, ((times)(q, s2))), r2, r3,)  #136 (line in Coconut source)
-            continue  #136 (line in Coconut source)
-        else:  #136 (line in Coconut source)
-            return _coconut_tail_call_of(_gcd_ext)(s2, (minus)(s1, ((times)(q, s2))), r2, r3)  #136 (line in Coconut source)
-        return None  #132 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def _gcd_ext(s1: T.Any, s2: T.Any, r1: T.Any, r2: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #133 (line in Coconut source)
+    while True:  #133 (line in Coconut source)
+        if isZero(r2):  #134 (line in Coconut source)
+            return r1, s1  #135 (line in Coconut source)
+        q, r3 = quotRem(r1, r2)  #136 (line in Coconut source)
+        try:  #137 (line in Coconut source)
+            _coconut_tre_check_0 = _gcd_ext is _coconut_recursive_func_1  #137 (line in Coconut source)
+        except _coconut.NameError:  #137 (line in Coconut source)
+            _coconut_tre_check_0 = False  #137 (line in Coconut source)
+        if not TYPE_CHECKING and _coconut_tre_check_0:  #137 (line in Coconut source)
+            (s1, s2, r1, r2,) = (s2, (minus)(s1, ((times)(q, s2))), r2, r3,)  #137 (line in Coconut source)
+            continue  #137 (line in Coconut source)
+        else:  #137 (line in Coconut source)
+            return _coconut_tail_call_of(_gcd_ext)(s2, (minus)(s1, ((times)(q, s2))), r2, r3)  #137 (line in Coconut source)
+        return None  #133 (line in Coconut source)
 
 
-_coconut_recursive_func_1 = _gcd_ext  #132 (line in Coconut source)
+_coconut_recursive_func_1 = _gcd_ext  #133 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gcd_ext)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gcd_ext)  #133 (line in Coconut source)
 
 
-class GcdDomain(T.Protocol):  #139 (line in Coconut source)
+class GcdDomain(T.Protocol):  #140 (line in Coconut source)
     """
     class Semiring a => GcdDomain a where
         divide  :: a -> a -> Maybe a
         gcd     :: a -> a -> a
         lcm     :: a -> a -> a
         coprime :: a -> a -> Bool
-    """  #146 (line in Coconut source)
-    def __divide__(self, other: T.Any, /) -> Maybe[T.Any]:  #147 (line in Coconut source)
-        ...  #147 (line in Coconut source)
-
-    def __gcd__(self, other: T.Any, /) -> T.Any:  #148 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    def __divide__(self, other: T.Any, /) -> Maybe[T.Any]:  #148 (line in Coconut source)
         ...  #148 (line in Coconut source)
 
+    def __gcd__(self, other: T.Any, /) -> T.Any:  #149 (line in Coconut source)
+        ...  #149 (line in Coconut source)
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #148 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #148 (line in Coconut source)
 
-class Euclidean(T.Protocol):  #151 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #149 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #149 (line in Coconut source)
+
+class Euclidean(T.Protocol):  #152 (line in Coconut source)
     """
     class GcdDomain a => Euclidean a where
         quotRem :: a -> a -> (a, a)
         degree  :: a -> Natural
-    """  #156 (line in Coconut source)
-    def __quotRem__(self, other: T.Any, /) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #157 (line in Coconut source)
-        ...  #157 (line in Coconut source)
-
-    def __degree__(self) -> int:  #158 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    def __quotRem__(self, other: T.Any, /) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #158 (line in Coconut source)
         ...  #158 (line in Coconut source)
 
+    def __degree__(self) -> int:  #159 (line in Coconut source)
+        ...  #159 (line in Coconut source)
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #158 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #158 (line in Coconut source)
 
-class Field(Euclidean, Ring, T.Protocol):  #161 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #159 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #159 (line in Coconut source)
+
+class Field(Euclidean, Ring, T.Protocol):  #162 (line in Coconut source)
     """
     class (Euclidean a, Ring a) => Field a
     -- where every remainder is zero
-    """  #165 (line in Coconut source)
+    """  #166 (line in Coconut source)
 
 
-__all__ = [  #168 (line in Coconut source)
-    "Euclidean",  #169 (line in Coconut source)
-    "Field",  #170 (line in Coconut source)
-    "GcdDomain",  #171 (line in Coconut source)
-    "divide",  #172 (line in Coconut source)
-    "gcd",  #173 (line in Coconut source)
-    "lcm",  #174 (line in Coconut source)
-    "coprime",  #175 (line in Coconut source)
-    "quotRem",  #176 (line in Coconut source)
-    "quot",  #177 (line in Coconut source)
-    "rem",  #178 (line in Coconut source)
-    "degree",  #179 (line in Coconut source)
-    "gcdExt"]  #180 (line in Coconut source)
+__all__ = [  #169 (line in Coconut source)
+    "Euclidean",  #170 (line in Coconut source)
+    "Field",  #171 (line in Coconut source)
+    "GcdDomain",  #172 (line in Coconut source)
+    "divide",  #173 (line in Coconut source)
+    "gcd",  #174 (line in Coconut source)
+    "lcm",  #175 (line in Coconut source)
+    "coprime",  #176 (line in Coconut source)
+    "quotRem",  #177 (line in Coconut source)
+    "quot",  #178 (line in Coconut source)
+    "rem",  #179 (line in Coconut source)
+    "degree",  #180 (line in Coconut source)
+    "gcdExt"]  #181 (line in Coconut source)

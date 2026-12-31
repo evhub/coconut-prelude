@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x547d6bed
+# __coconut_hash__ = 0x352949a1
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Effectful/Dispatch/Dynamic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -40,7 +40,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -80,7 +80,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -430,84 +430,88 @@ def localSeqUnlift(env: LocalEnv, inner: _coconut.typing.Callable[[_coconut.typi
     -- inner is given a function that makes actions from inside the operation
     --  into the handler's
     """  #255 (line in Coconut source)
-    return _coconut_tail_call_of(Eff)(lambda here: runIn(here, inner(lambda m: Eff(lambda _: runIn(env.localEnv, m)))))  #256 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(  #256 (line in Coconut source)
+        lambda here: runIn(  #257 (line in Coconut source)
+            here, inner(lambda m: Eff(lambda _: runIn(env.localEnv, m)))))  #258 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqUnlift)  #250 (line in Coconut source)
 
 
-@_coconut_tco  #259 (line in Coconut source)
-def localSeqUnliftIO(  #259 (line in Coconut source)
-    env: LocalEnv,  #260 (line in Coconut source)
-    inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], IO[T.Any]]], IO[T.Any]]  #261 (line in Coconut source)
-    ) -> Eff[T.Any]:  #262 (line in Coconut source)
+@_coconut_tco  #263 (line in Coconut source)
+def localSeqUnliftIO(  #263 (line in Coconut source)
+    env: LocalEnv,  #264 (line in Coconut source)
+    inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], IO[T.Any]]], IO[T.Any]]  #265 (line in Coconut source)
+    ) -> Eff[T.Any]:  #266 (line in Coconut source)
     """
     localSeqUnliftIO :: (HasCallStack, SharedSuffix es handlerEs, IOE :> es) => LocalEnv localEs handlerEs -> ((forall r. Eff localEs r -> IO r) -> IO a) -> Eff es a
     -- inner is given a function that makes them into IO
-    """  #266 (line in Coconut source)
-    return _coconut_tail_call_of(unsafeEff)(  #267 (line in Coconut source)
-        lambda here: (lambda _: inner(  #268 (line in Coconut source)
-            lambda m: IO(lambda: runIn(env.localEnv, m))))(  #269 (line in Coconut source)
-        lookupEffect(IOE, here)))  #268 (line in Coconut source)
+    """  #270 (line in Coconut source)
+    return _coconut_tail_call_of(unsafeEff)(  #271 (line in Coconut source)
+        lambda here: (lambda _: inner(  #272 (line in Coconut source)
+            lambda m: IO(lambda: runIn(env.localEnv, m))))(  #273 (line in Coconut source)
+        lookupEffect(IOE, here)))  #272 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqUnliftIO)  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqUnliftIO)  #263 (line in Coconut source)
 
 
-@_coconut_tco  #274 (line in Coconut source)
-def localSeqLift(env: LocalEnv, inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], Eff[T.Any]]], T.Any]) -> Eff[T.Any]:  #274 (line in Coconut source)
+@_coconut_tco  #278 (line in Coconut source)
+def localSeqLift(env: LocalEnv, inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], Eff[T.Any]]], T.Any]) -> Eff[T.Any]:  #278 (line in Coconut source)
     """
     localSeqLift :: (HasCallStack, SharedSuffix es handlerEs) => LocalEnv localEs handlerEs -> ((forall r. Eff es r -> Eff localEs r) -> Eff es a) -> Eff es a
     -- inner is given a function that makes the handler's actions into ones
     --  that can be used inside the operation's
-    """  #279 (line in Coconut source)
-    return _coconut_tail_call_of(Eff)(lambda here: runIn(here, inner(lambda m: Eff(lambda _: runIn(here, m)))))  #280 (line in Coconut source)
+    """  #283 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(  #284 (line in Coconut source)
+        lambda here: runIn(  #285 (line in Coconut source)
+            here, inner(lambda m: Eff(lambda _: runIn(here, m)))))  #286 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqLift)  #274 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqLift)  #278 (line in Coconut source)
 
 
-@_coconut_tco  #283 (line in Coconut source)
-def localSeqLend(  #283 (line in Coconut source)
-    effects: _coconut.typing.Sequence[T.Any],  #284 (line in Coconut source)
-    env: LocalEnv,  #285 (line in Coconut source)
-    inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], Eff[T.Any]]], T.Any]  #286 (line in Coconut source)
-    ) -> Eff[T.Any]:  #287 (line in Coconut source)
+@_coconut_tco  #291 (line in Coconut source)
+def localSeqLend(  #291 (line in Coconut source)
+    effects: _coconut.typing.Sequence[T.Any],  #292 (line in Coconut source)
+    env: LocalEnv,  #293 (line in Coconut source)
+    inner: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], Eff[T.Any]]], T.Any]  #294 (line in Coconut source)
+    ) -> Eff[T.Any]:  #295 (line in Coconut source)
     """
     localSeqLend :: (HasCallStack, KnownSubset lentEs es, SharedSuffix es handlerEs) => LocalEnv localEs handlerEs -> ((forall r. Eff (lentEs ++ localEs) r -> Eff localEs r) -> Eff es a) -> Eff es a
     -- inner is given a function that lets actions from inside the operation
     --  use some of the handler's effects
-    """  #292 (line in Coconut source)
-    return _coconut_tail_call_of(Eff)(lambda here: runIn(here, inner(_coconut_lambda_partial(changingEnv,  #293 (line in Coconut source)
-        lambda local: _coconut_frozendict({**local, **{keyOf(e): lookupEffect(keyOf(e), here) for e in effects}})))))  #294 (line in Coconut source)
+    """  #300 (line in Coconut source)
+    return _coconut_tail_call_of(Eff)(lambda here: runIn(here, inner(_coconut_lambda_partial(changingEnv,  #301 (line in Coconut source)
+        lambda local: _coconut_frozendict({**local, **{keyOf(e): lookupEffect(keyOf(e), here) for e in effects}})))))  #302 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqLend)  #283 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(localSeqLend)  #291 (line in Coconut source)
 
 
-__all__ = [  #298 (line in Coconut source)
-    "send",  #299 (line in Coconut source)
-    "LocalEnv",  #300 (line in Coconut source)
-    "EffectHandler",  #301 (line in Coconut source)
-    "interpret_",  #302 (line in Coconut source)
-    "passthrough",  #303 (line in Coconut source)
-    "interpret",  #304 (line in Coconut source)
-    "interpretWith",  #305 (line in Coconut source)
-    "interpretWith_",  #306 (line in Coconut source)
-    "reinterpret",  #307 (line in Coconut source)
-    "reinterpret_",  #308 (line in Coconut source)
-    "reinterpretWith",  #309 (line in Coconut source)
-    "reinterpretWith_",  #310 (line in Coconut source)
-    "interpose",  #311 (line in Coconut source)
-    "interpose_",  #312 (line in Coconut source)
-    "interposeWith",  #313 (line in Coconut source)
-    "interposeWith_",  #314 (line in Coconut source)
-    "impose",  #315 (line in Coconut source)
-    "impose_",  #316 (line in Coconut source)
-    "imposeWith",  #317 (line in Coconut source)
-    "imposeWith_",  #318 (line in Coconut source)
-    "localSeqUnlift",  #319 (line in Coconut source)
-    "localSeqUnliftIO",  #320 (line in Coconut source)
-    "localSeqLift",  #321 (line in Coconut source)
-    "localSeqLend",  #322 (line in Coconut source)
-    "EffectHandler_"]  #323 (line in Coconut source)
+__all__ = [  #306 (line in Coconut source)
+    "send",  #307 (line in Coconut source)
+    "LocalEnv",  #308 (line in Coconut source)
+    "EffectHandler",  #309 (line in Coconut source)
+    "interpret_",  #310 (line in Coconut source)
+    "passthrough",  #311 (line in Coconut source)
+    "interpret",  #312 (line in Coconut source)
+    "interpretWith",  #313 (line in Coconut source)
+    "interpretWith_",  #314 (line in Coconut source)
+    "reinterpret",  #315 (line in Coconut source)
+    "reinterpret_",  #316 (line in Coconut source)
+    "reinterpretWith",  #317 (line in Coconut source)
+    "reinterpretWith_",  #318 (line in Coconut source)
+    "interpose",  #319 (line in Coconut source)
+    "interpose_",  #320 (line in Coconut source)
+    "interposeWith",  #321 (line in Coconut source)
+    "interposeWith_",  #322 (line in Coconut source)
+    "impose",  #323 (line in Coconut source)
+    "impose_",  #324 (line in Coconut source)
+    "imposeWith",  #325 (line in Coconut source)
+    "imposeWith_",  #326 (line in Coconut source)
+    "localSeqUnlift",  #327 (line in Coconut source)
+    "localSeqUnliftIO",  #328 (line in Coconut source)
+    "localSeqLift",  #329 (line in Coconut source)
+    "localSeqLend",  #330 (line in Coconut source)
+    "EffectHandler_"]  #331 (line in Coconut source)

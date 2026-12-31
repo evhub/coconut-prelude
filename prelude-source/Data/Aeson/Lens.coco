@@ -71,7 +71,8 @@ case def _Value:
     """
     type(k: T.Any) -> T.Any
     case(
-        k if k `isinstance` Indexed or callable(k) or k `defines` "__wander__"
+        k,
+        if k `isinstance` Indexed or callable(k) or k `defines` "__wander__"
     ) = plain(_traverse_value, k)
     case(k) = prism_(toJSON, _text_value)(k)
 

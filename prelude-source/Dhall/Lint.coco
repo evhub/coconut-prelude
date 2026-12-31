@@ -57,7 +57,7 @@ case def removeUnusedBindings:
     """
     type(e: Expr) -> Maybe[Expr]
     case(
-        Let(name, _, value, body)
+        Let(name, _, value, body),
         if not freeIn(name, 0, body) and not isOrContainsAssert(value)
     ) =
         Just(\shift(-1, name, 0, body))
@@ -98,7 +98,8 @@ case def fixParentPath:
     """
     type(e: Expr) -> Maybe[Expr]
     case(
-        Embed(Import(Local(".", ("..", *path)), hash_, mode)) if path
+        Embed(Import(Local(".", ("..", *path)), hash_, mode)),
+        if path
     ) = Just(Embed(Import(Local("..", tuple(path)), hash_, mode)))
     case(_) = nothing
 
@@ -116,7 +117,7 @@ case def addPreludeExtensions:
                 hash_,
                 mode,
             )
-        )
+        ),
         if not file.endswith(".dhall")
     ) =
         Just(Embed(Import(url._replace(path=(*path, file + ".dhall")), hash_, mode)))

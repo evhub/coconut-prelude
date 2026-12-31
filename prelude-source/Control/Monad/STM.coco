@@ -206,7 +206,11 @@ def atomically[A](stm: STM[A]) -> IO[A] =
     --  retries, or raising BlockedIndefinitelyOnSTM if no thread is left
     --  that could change what it read
     """
-    IO(() => _masking_state() |> (state => _masked(() => _atomically(stm, state))))
+    IO(
+        () => _masking_state() |> (
+            state => _masked(() => _atomically(stm, state))
+        )
+    )
 
 
 def _raise_retry(log: _Log) -> T.NoReturn:

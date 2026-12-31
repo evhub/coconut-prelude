@@ -27,7 +27,8 @@ case def bitraverse:
     case(
         f,
         g,
-        (*init, p, q) as x if _is_plain_tuple(x)
+        (*init, p, q) as x,
+        if _is_plain_tuple(x)
     ) = liftA2((c, d) => (*init, c, d), f(p), g(q))
     case(_, _, x):
         raise TypeError(f"{type(x).__name__} is not Bitraversable")

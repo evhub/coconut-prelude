@@ -684,7 +684,8 @@ case def _meaning:
         None,
         None,
         char,
-        _ if char in _ESCAPED
+        _,
+        if char in _ESCAPED
     ) = _ESCAPED[char ?? ""]
     case(s, m, None, None, None, None, char, _):
         problem, at = (

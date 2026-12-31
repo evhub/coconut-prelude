@@ -394,11 +394,13 @@ case def _next_match:
     case(_, (xs, ys) if not xs or not ys) = None
     case(
         func,
-        (xs, ys) if minimum(xs) < minimum(ys)
+        (xs, ys),
+        if minimum(xs) < minimum(ys)
     ) = _next_match(func, (deleteMin(xs), ys))
     case(
         func,
-        (xs, ys) if minimum(ys) < minimum(xs)
+        (xs, ys),
+        if minimum(ys) < minimum(xs)
     ) = _next_match(func, (xs, deleteMin(ys)))
     case(func, (xs, ys)) = (
         func(minimum(xs), minimum(ys)), (deleteMin(xs), deleteMin(ys))

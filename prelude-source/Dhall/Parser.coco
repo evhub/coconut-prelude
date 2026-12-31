@@ -902,7 +902,9 @@ def _separated_after[A](item: Parsec[A]) -> Parsec[T.List[A]] =
 
 
 _field_type: Parsec[(str; Expr)] = lazy(
-    () => _any_label_or_some.__bind__(name => _annotation.__fmap__(tp => (name, tp)))
+    () => _any_label_or_some.__bind__(
+        name => _annotation.__fmap__(tp => (name, tp))
+    )
 )
 
 

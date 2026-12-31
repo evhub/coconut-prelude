@@ -555,7 +555,11 @@ def peekForever[I, O](inner: ConduitT[I, O, Unit]) -> Conduit[I, O] =
     peekForever :: Monad m => ConduitT i o m () -> ConduitT i o m ()
     -- runs inner again and again until the input ends
     """
-    _on_input(x => _then(leftover(x), () => _then(inner, () => peekForever(inner))))
+    _on_input(
+        x => _then(
+            leftover(x), () => _then(inner, () => peekForever(inner))
+        )
+    )
 
 
 def peekForeverE[O](inner: ConduitT[_Chunk, O, Unit]) -> Conduit[_Chunk, O] =
@@ -645,7 +649,11 @@ def intersperse[A](sep: A) -> Conduit[A, A] =
     """
     intersperse :: Monad m => a -> ConduitT a a m ()
     """
-    _on_input(x => _then(_Yield(x), () => \concatMap(y => [sep, y])))
+    _on_input(
+        x => _then(
+            _Yield(x), () => \concatMap(y => [sep, y])
+        )
+    )
 
 
 def slidingWindow(size: int) -> Conduit[T.Any, T.List[T.Any]] =

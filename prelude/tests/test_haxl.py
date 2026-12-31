@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x379588bd
+# __coconut_hash__ = 0xf4afd446
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_haxl.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -547,6 +547,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(friendCount)  #129 (line in Coc
 
 
 @do  #134 (line in Coconut source)
+@_coconut_lazy_annotated  #135 (line in Coconut source)
 async def batching1() -> GenHaxl[T.Any, T.Any, int]:  #135 (line in Coconut source)
     a = await id1  #136 (line in Coconut source)
     b = await id2  #137 (line in Coconut source)
@@ -554,10 +555,8 @@ async def batching1() -> GenHaxl[T.Any, T.Any, int]:  #135 (line in Coconut sour
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(batching1)  #134 (line in Coconut source)
-
-
 @do  #141 (line in Coconut source)
+@_coconut_lazy_annotated  #142 (line in Coconut source)
 async def batching2() -> GenHaxl[T.Any, T.Any, int]:  #142 (line in Coconut source)
     a = await id1  #143 (line in Coconut source)
     b = await id2  #144 (line in Coconut source)
@@ -567,9 +566,6 @@ async def batching2() -> GenHaxl[T.Any, T.Any, int]:  #142 (line in Coconut sour
         (sum)(  #149 (line in Coconut source)
         (map)(len, fs))))  #148 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(batching2)  #141 (line in Coconut source)
 
 
 batching3 = fmap(len, (_coconut_op_U2e_U2b_U2b)(((bind)(id1, FriendsOf)), ((bind)(id2, FriendsOf))))  #154 (line in Coconut source)
@@ -592,6 +588,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fetches)  #167 (line in Coconu
 
 
 @pytest.mark.parametrize("future", [False, True])  #170 (line in Coconut source)
+@_coconut_lazy_annotated  #171 (line in Coconut source)
 def test_batching(future) -> None:  #171 (line in Coconut source)
     batchings = [  #172 (line in Coconut source)
         batching1(), batching2(), batching3, batching4, batching5,  #173 (line in Coconut source)
@@ -612,10 +609,9 @@ def test_batching(future) -> None:  #171 (line in Coconut source)
             ] == [1, 1, 1, 1, 1, 1, 2, 3, 2]  #193 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_batching)  #170 (line in Coconut source)
-
 
 @pytest.mark.parametrize("future", [False, True])  #196 (line in Coconut source)
+@_coconut_lazy_annotated  #197 (line in Coconut source)
 def test_caching(future) -> None:  #197 (line in Coconut source)
     nf = friendCount  #198 (line in Coconut source)
     cases = [  #199 (line in Coconut source)
@@ -640,10 +636,9 @@ def test_caching(future) -> None:  #197 (line in Coconut source)
     assert _fetches(forgetful) == 4  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_caching)  #196 (line in Coconut source)
-
 
 @pytest.mark.parametrize("future", [False, True])  #222 (line in Coconut source)
+@_coconut_lazy_annotated  #223 (line in Coconut source)
 def test_exceptions(future) -> None:  #223 (line in Coconut source)
     run = lambda m: unIO(runHaxl(taoEnv(future), m))  #224 (line in Coconut source)
     assert run(withDefault([], FriendsOf(101))) == []  #225 (line in Coconut source)
@@ -662,10 +657,9 @@ def test_exceptions(future) -> None:  #223 (line in Coconut source)
     assert unIO(runHaxl(env, m)) == Left(NotFound("xxx"))  #238 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions)  #222 (line in Coconut source)
-
 
 @pytest.mark.parametrize("future", [False, True])  #241 (line in Coconut source)
+@_coconut_lazy_annotated  #242 (line in Coconut source)
 def test_pOr_pAnd(future) -> None:  #242 (line in Coconut source)
     env = taoEnv(future)  #243 (line in Coconut source)
     run = lambda m: unIO(runHaxl(env, m))  #244 (line in Coconut source)
@@ -701,8 +695,6 @@ def test_pOr_pAnd(future) -> None:  #242 (line in Coconut source)
 # TestExampleDataSource:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pOr_pAnd)  #241 (line in Coconut source)
-
 
 def test_example() -> None:  #281 (line in Coconut source)
     env = exampleEnv()  #282 (line in Coconut source)
@@ -725,6 +717,7 @@ def test_order() -> None:  #293 (line in Coconut source)
     tick = lambda n: unsafeLiftIO(modifyIORef(ref, (_coconut_complex_partial(_coconut.operator.add, {1: [n,]}, 2, ()))))  #296 (line in Coconut source)
 
     @do  #298 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"GenHaxl": lambda: not TYPE_CHECKING and GenHaxl, "T": lambda: not TYPE_CHECKING and T, "int": lambda: not TYPE_CHECKING and int})  #299 (line in Coconut source)
     async def left() -> GenHaxl[T.Any, T.Any, int]:  #299 (line in Coconut source)
         await tick(1)  #300 (line in Coconut source)
         r = await CountAardvarks("abcabc")  #301 (line in Coconut source)
@@ -732,18 +725,13 @@ def test_order() -> None:  #293 (line in Coconut source)
         return pure(r)  #303 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(left, None, lambda: {"GenHaxl": lambda: GenHaxl, "T": lambda: T, "int": lambda: int})  #298 (line in Coconut source)
-
-
     @do  #305 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"GenHaxl": lambda: not TYPE_CHECKING and GenHaxl, "T": lambda: not TYPE_CHECKING and T, "int": lambda: not TYPE_CHECKING and int})  #306 (line in Coconut source)
     async def right() -> GenHaxl[T.Any, T.Any, int]:  #306 (line in Coconut source)
         await tick(3)  #307 (line in Coconut source)
         r = await ListWombats(3)  #308 (line in Coconut source)
         await tick(4)  #309 (line in Coconut source)
         return pure(len(r))  #310 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(right, None, lambda: {"GenHaxl": lambda: GenHaxl, "T": lambda: T, "int": lambda: int})  #305 (line in Coconut source)
 
 
     assert unIO(runHaxl(env, left() + right())) == 5  #312 (line in Coconut source)
@@ -757,13 +745,11 @@ def test_cacheRequest() -> None:  #316 (line in Coconut source)
     env = exampleEnv()  #317 (line in Coconut source)
 
     @do  #319 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"GenHaxl": lambda: not TYPE_CHECKING and GenHaxl, "T": lambda: not TYPE_CHECKING and T, "int": lambda: not TYPE_CHECKING and int})  #320 (line in Coconut source)
     async def known() -> GenHaxl[T.Any, T.Any, int]:  #320 (line in Coconut source)
         await cacheRequest(CountAardvarks("xxx"), Right(3))  #321 (line in Coconut source)
         await cacheRequest(ListWombats(1000000), Right([1, 2, 3]))  #322 (line in Coconut source)
         return CountAardvarks("xxx") + fmap(len, ListWombats(1000000))  #323 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(known, None, lambda: {"GenHaxl": lambda: GenHaxl, "T": lambda: T, "int": lambda: int})  #319 (line in Coconut source)
 
 
     assert unIO(runHaxl(env, known())) == 6  #325 (line in Coconut source)
@@ -784,6 +770,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cacheRequest)  #316 (line 
 
 
 @do  #339 (line in Coconut source)
+@_coconut_lazy_annotated  #340 (line in Coconut source)
 async def _wombats() -> GenHaxl[T.Any, T.Any, int]:  #340 (line in Coconut source)
     a = await ListWombats(10)  #341 (line in Coconut source)
     b = await ListWombats(20)  #342 (line in Coconut source)
@@ -791,10 +778,8 @@ async def _wombats() -> GenHaxl[T.Any, T.Any, int]:  #340 (line in Coconut sourc
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wombats)  #339 (line in Coconut source)
-
-
 @pytest.mark.parametrize("cached", [cachedComputation, memo])  #346 (line in Coconut source)
+@_coconut_lazy_annotated  #347 (line in Coconut source)
 def test_cachedComputation(cached, capsys) -> None:  #347 (line in Coconut source)
     env = exampleEnv()  #348 (line in Coconut source)
     x = cached(CountAardvarks("ababa"), _wombats())  #349 (line in Coconut source)
@@ -807,8 +792,6 @@ def test_cachedComputation(cached, capsys) -> None:  #347 (line in Coconut sourc
         if cached is cachedComputation  #356 (line in Coconut source)
         else None)  #357 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cachedComputation)  #346 (line in Coconut source)
 
 
 def test_cacheResult() -> None:  #361 (line in Coconut source)
@@ -886,14 +869,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(exec_)  #419 (line in Coconut s
 
 
 @do  #431 (line in Coconut source)
+@_coconut_lazy_annotated  #432 (line in Coconut source)
 async def _twice(m: T.Any) -> GenHaxl[T.Any, T.Any, T.Any]:  #432 (line in Coconut source)
     x = await m  #433 (line in Coconut source)
     y = await m  #434 (line in Coconut source)
     return pure((x, y))  #435 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_twice)  #431 (line in Coconut source)
 
 
 def test_memo() -> None:  #438 (line in Coconut source)
@@ -909,6 +890,7 @@ def test_memo() -> None:  #438 (line in Coconut source)
     assert unIO(runHaxl(env, (bind)(memoize(impure), _twice))) == (2, 2)  #449 (line in Coconut source)
 
     @do  #451 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"GenHaxl": lambda: not TYPE_CHECKING and GenHaxl, "T": lambda: not TYPE_CHECKING and T, "int": lambda: not TYPE_CHECKING and int})  #452 (line in Coconut source)
     async def dependent() -> GenHaxl[T.Any, T.Any, int]:  #452 (line in Coconut source)
         f = await newMemo  #453 (line in Coconut source)
         g = await newMemo  #454 (line in Coconut source)
@@ -917,9 +899,6 @@ def test_memo() -> None:  #438 (line in Coconut source)
         a = await runMemo(f)  #457 (line in Coconut source)
         b = await runMemo(g)  #458 (line in Coconut source)
         return pure(a + b)  #459 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(dependent, None, lambda: {"GenHaxl": lambda: GenHaxl, "T": lambda: T, "int": lambda: int})  #451 (line in Coconut source)
 
 
     assert unIO(runHaxl(env, dependent())) == 85  #461 (line in Coconut source)
@@ -941,13 +920,11 @@ def test_memoize_functions() -> None:  #467 (line in Coconut source)
 
 
     @do  #474 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"GenHaxl": lambda: not TYPE_CHECKING and GenHaxl, "T": lambda: not TYPE_CHECKING and T})  #475 (line in Coconut source)
     async def both() -> GenHaxl[T.Any, T.Any, T.Any]:  #475 (line in Coconut source)
         f = await memoize1(noted)  #476 (line in Coconut source)
         g = await memoize2(noted)  #477 (line in Coconut source)
         return sequence([f(1), f(2), f(1), g(1, 2), g(2, 1), g(1, 2)])  #478 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"GenHaxl": lambda: GenHaxl, "T": lambda: T})  #474 (line in Coconut source)
 
 
     assert unIO(runHaxl(env, both())) == [1, 2, 1, 3, 3, 3]  #480 (line in Coconut source)
@@ -1031,16 +1008,15 @@ class SimpleWrite(_coconut.NamedTuple("SimpleWrite", [("text", 'str')])):  #509 
 
 
 @do  #512 (line in Coconut source)
+@_coconut_lazy_annotated  #513 (line in Coconut source)
 async def innerWrite() -> GenHaxl[T.Any, T.Any, int]:  #513 (line in Coconut source)
     await tellWrite("inner")  #514 (line in Coconut source)
     return pure(0)  #515 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(innerWrite)  #512 (line in Coconut source)
-
-
 @do  #518 (line in Coconut source)
+@_coconut_lazy_annotated  #519 (line in Coconut source)
 async def outerWrite() -> GenHaxl[T.Any, T.Any, int]:  #519 (line in Coconut source)
     await tellWrite("outer1")  #520 (line in Coconut source)
     inner = await newMemoWith(innerWrite())  #521 (line in Coconut source)
@@ -1051,18 +1027,13 @@ async def outerWrite() -> GenHaxl[T.Any, T.Any, int]:  #519 (line in Coconut sou
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(outerWrite)  #518 (line in Coconut source)
-
-
 @do  #528 (line in Coconut source)
+@_coconut_lazy_annotated  #529 (line in Coconut source)
 async def nonMemoWrites() -> GenHaxl[T.Any, T.Any, int]:  #529 (line in Coconut source)
     await tellWrite("inner")  #530 (line in Coconut source)
     await tellWriteNoMemo("inner not memo")  #531 (line in Coconut source)
     return pure(0)  #532 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonMemoWrites)  #528 (line in Coconut source)
 
 
 def _written(m: T.Any, env: T.Any=None) -> (_coconut.typing.Tuple[T.Any, _coconut.typing.Sequence[str]]):  #535 (line in Coconut source)
@@ -1250,15 +1221,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_answer)  #642 (line in Coconut
 
 
 @do  #648 (line in Coconut source)
+@_coconut_lazy_annotated  #649 (line in Coconut source)
 async def _enqueue(jobs: MVar[T.Any], req: T.Any) -> IO[T.Any]:  #649 (line in Coconut source)
     var = await newEmptyMVar  #650 (line in Coconut source)
     await modifyMVar_(  #651 (line in Coconut source)
         jobs, lambda js: pure([*js, (bind)(tryWithRethrow(_answer(req)), _coconut_partial(putMVar, var))]))  #652 (line in Coconut source)
     return pure(takeMVar(var))  #654 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_enqueue)  #648 (line in Coconut source)
 
 
 @_coconut_tco  #657 (line in Coconut source)

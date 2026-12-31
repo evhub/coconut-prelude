@@ -27,11 +27,13 @@ case def _callCC_at:
     type(func: T.Any, example: T.Any) -> T.Any
     case(
         func,
-        example if example `defines` "__callCC__"
+        example,
+        if example `defines` "__callCC__"
     ) = method(example, "__callCC__")(func)
     case(
         func,
-        example if example `defines` "__controlT__"
+        example,
+        if example `defines` "__controlT__"
     ) = _lift_callCC(example, callCC, func)
     case(_, example) = noInstance("MonadCont", example)
 

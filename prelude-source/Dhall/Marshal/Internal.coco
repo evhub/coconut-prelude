@@ -461,7 +461,8 @@ def alternatives(decoders: T.Mapping[str, Decoder[T.Any]?]) -> Decoder[T.Any]:
         type(e: Expr) -> Extractor[T.Any]
         case(Field(Union(_), name) if decoders.get(name, 0) is None) = Success(name)
         case(
-            App(Field(Union(_), name), x) if decoders.get(name) is not None
+            App(Field(Union(_), name), x),
+            if decoders.get(name) is not None
         ) = T.cast(Decoder, decoders[name]).extract(x)
         case(e) = typeError(expected, e)
 
@@ -974,7 +975,8 @@ case def _by_type:
     case(
         above,
         origin,
-        args if _key(origin, args) in above
+        args,
+        if _key(origin, args) in above
     ) = _inside(*above[_key(origin, args)])
     case(_, origin, _ if origin in _simple) = _simple[origin]
     case(_, origin, _ if origin in _times) = _times[origin]
@@ -987,7 +989,8 @@ case def _by_type:
     case(
         above,
         origin,
-        args if origin `defines` "__fromDhall__" or origin `defines` "__toDhall__"
+        args,
+        if origin `defines` "__fromDhall__" or origin `defines` "__toDhall__"
     ) =
         _defined(above, origin, args)
     case(_, origin, _ if origin `isinstance` type and origin `issubclass` FixedInt) = (
@@ -1022,7 +1025,8 @@ case def _by_type:
     case(
         above,
         origin,
-        args if origin `isinstance` type and origin `issubclass` T.Mapping
+        args,
+        if origin `isinstance` type and origin `issubclass` T.Mapping
     ) =
         (
             map_(key, value).__fmap__(ident if origin is _abc.Mapping else origin),
@@ -1040,7 +1044,8 @@ case def _by_type:
     case(
         above,
         origin,
-        args if origin `isinstance` type and origin `issubclass` Wrapper
+        args,
+        if origin `isinstance` type and origin `issubclass` Wrapper
     ) =
         (decoder.__fmap__(origin), encoder.__contramap__(.unwrap())) where:
             decoder, encoder = _both(

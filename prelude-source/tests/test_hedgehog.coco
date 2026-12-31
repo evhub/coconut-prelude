@@ -501,7 +501,9 @@ def minimal(*gens, holds) -> T.List[str]:
 
 def traverse_list(func, gens) -> PropertyT[IO, T.Any] =
     reduce(
-        (acc, g) => acc.__bind__(xs => func(g).__fmap__(x => xs + [x])),
+        (acc, g) => acc.__bind__(
+            xs => func(g).__fmap__(x => xs + [x])
+        ),
         gens,
         PropertyT.__pure__([]),
     )
@@ -635,10 +637,13 @@ def test_report(capsys):
     )
     unnumbered = [re.sub(r"^ +\d* ┃ ?", "", line) for line in lines]
     source = unnumbered[unnumbered.index("@property") :]
-    assert (
-        "async def report_example() -> PropertyT[IO, Unit]:" in source[1]
-        or "report_example" in source[1]
+    # (compiled Coconut can have decorators of its own after this one)
+    undecorated = (
+        source
+        |> dropwhile$(.startswith("@"))
+        |> list
     )
+    assert "async def report_example() -> PropertyT[IO, Unit]:" in undecorated[0]
     assert "    │ 8" in source and "    │ 9" in source
     i = source.index("    │ ━━━ Failed (- lhs) (+ rhs) ━━━")
     assert set(source[i - 1].strip()) == {"^"}

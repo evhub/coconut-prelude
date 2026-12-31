@@ -167,7 +167,8 @@ case def test:
     type(t: T.Any) -> Test
     case(t `isinstance` Test) = t
     case(
-        t `isinstance` _abc.Iterable if not t `isinstance` (str, tuple)
+        t `isinstance` _abc.Iterable,
+        if not t `isinstance` (str, tuple)
     ) = TestList(list(map(test, t)))
     case(t) = TestCase(assert_(t))
 

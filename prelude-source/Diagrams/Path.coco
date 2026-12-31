@@ -111,7 +111,8 @@ case def toPath:
     type(x: T.Any) -> Path
     case(x `defines` "__toPath__") = method(x, "__toPath__")()
     case(
-        Located(p, x) if x `isinstance` (Linear, Cubic)
+        Located(p, x),
+        if x `isinstance` (Linear, Cubic)
     ) = Path((at(trailFromSegments([x]), p),))
     case(Located(p, xs) if xs `isinstance` list) = Path((at(trailFromSegments(xs), p),))
     case(x if x `isinstance` (Located, Line, Loop)) = Path((toLocTrail(x),))

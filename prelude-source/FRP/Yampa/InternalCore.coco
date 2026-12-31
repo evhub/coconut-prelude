@@ -126,7 +126,8 @@ case def _composed:
     type(before: SF[T.Any, T.Any], after: SF[T.Any, T.Any]) -> SF[T.Any, T.Any]
     case(
         SF(_, f),
-        SF(_, g) if f is not None and g is not None
+        SF(_, g),
+        if f is not None and g is not None
     ) = SF.__arr__(x => g(f(x)))
     case(SF(before, _), SF(after, _)) = SF(
         _in_turn$((_, x) => before(x), (_, y) => after(y), 0)

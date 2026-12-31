@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd58d4b9b
+# __coconut_hash__ = 0x858b2e78
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Test/QuickCheck/Monadic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -72,7 +72,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -229,215 +229,217 @@ def run(m: T.Any) -> PropertyM[T.Any]:  #70 (line in Coconut source)
     run :: Monad m => m a -> PropertyM m a
     -- runs an action of the monad being tested
     """  #74 (line in Coconut source)
-    return PropertyM(lambda k: Gen(lambda n, r: (bind)(m, (lambda x: k(x).run(n, r)))))  #75 (line in Coconut source)
+    return PropertyM(  #75 (line in Coconut source)
+        lambda k: Gen(  #76 (line in Coconut source)
+            lambda n, r: (bind)(m, (lambda x: k(x).run(n, r)))))  #77 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(run)  #70 (line in Coconut source)
 
 
-def stop(prop: T.Any) -> PropertyM[T.Any]:  #78 (line in Coconut source)
+def stop(prop: T.Any) -> PropertyM[T.Any]:  #82 (line in Coconut source)
     """
     stop :: (Testable prop, Monad m) => prop -> PropertyM m a
     -- ends the test here, with prop
-    """  #82 (line in Coconut source)
-    return PropertyM(lambda _: Gen.__pure__(pure(property(prop))))  #83 (line in Coconut source)
+    """  #86 (line in Coconut source)
+    return PropertyM(lambda _: Gen.__pure__(pure(property(prop))))  #87 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stop)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stop)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #86 (line in Coconut source)
-def assert_(ok: bool) -> PropertyM[Unit]:  #86 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def assert_(ok: bool) -> PropertyM[Unit]:  #90 (line in Coconut source)
     """
     assert :: Monad m => Bool -> PropertyM m ()
-    """  #89 (line in Coconut source)
-    if ok:  #90 (line in Coconut source)
-        return _coconut_tail_call_of(PropertyM.__pure__)(())  #90 (line in Coconut source)
-    return _coconut_tail_call_of(stop)(False)  #90 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    if ok:  #94 (line in Coconut source)
+        return _coconut_tail_call_of(PropertyM.__pure__)(())  #94 (line in Coconut source)
+    return _coconut_tail_call_of(stop)(False)  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assert_)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assert_)  #90 (line in Coconut source)
 
 
-@_coconut_tco  #93 (line in Coconut source)
-def assertWith(ok: bool, msg: str) -> PropertyM[Unit]:  #93 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def assertWith(ok: bool, msg: str) -> PropertyM[Unit]:  #97 (line in Coconut source)
     """
     assertWith :: Monad m => Bool -> String -> PropertyM m ()
     -- shows msg if the test fails (here or later on)
-    """  #97 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(monitor(_coconut_partial(counterexample, (" Passed: " if ok else " Failed: ") + msg)),  #98 (line in Coconut source)
-        (lambda _: assert_(ok)))  #99 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(monitor(_coconut_partial(counterexample, (" Passed: " if ok else " Failed: ") + msg)),  #102 (line in Coconut source)
+        (lambda _: assert_(ok)))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertWith)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertWith)  #97 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def pre(ok: bool) -> PropertyM[Unit]:  #103 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def pre(ok: bool) -> PropertyM[Unit]:  #107 (line in Coconut source)
     """
     pre :: Monad m => Bool -> PropertyM m ()
     -- discards the test case unless ok
-    """  #107 (line in Coconut source)
-    if ok:  #108 (line in Coconut source)
-        return _coconut_tail_call_of(PropertyM.__pure__)(())  #108 (line in Coconut source)
-    return _coconut_tail_call_of(stop)(Property(const(_outcome_rose(None))))  #108 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    if ok:  #112 (line in Coconut source)
+        return _coconut_tail_call_of(PropertyM.__pure__)(())  #112 (line in Coconut source)
+    return _coconut_tail_call_of(stop)(Property(const(_outcome_rose(None))))  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pre)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pre)  #107 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #111 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #115 (line in Coconut source)
 
-def pick(gen: Gen[_coconut_typevar_A_2]) -> PropertyM[_coconut_typevar_A_2]:  #111 (line in Coconut source)
+def pick(gen: Gen[_coconut_typevar_A_2]) -> PropertyM[_coconut_typevar_A_2]:  #115 (line in Coconut source)
     """
     pick :: (Monad m, Show a) => Gen a -> PropertyM m a
     -- a random value (that's shown if the test fails, but not shrunk)
-    """  #115 (line in Coconut source)
-    return PropertyM(lambda k: Gen(lambda n, r: _picked(gen.run(n, r), k, n, r)))  #116 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return PropertyM(lambda k: Gen(lambda n, r: _picked(gen.run(n, r), k, n, r)))  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pick)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pick)  #115 (line in Coconut source)
 
 
-@_coconut_tco  #119 (line in Coconut source)
-def _picked(x: T.Any, k: _coconut.typing.Callable[[T.Any], Gen[T.Any]], n: int, r: T.Any) -> T.Any:  #119 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda prop: forAll(Gen.__pure__(x), const(prop)), k(x).run(n, r))  #120 (line in Coconut source)
+@_coconut_tco  #123 (line in Coconut source)
+def _picked(x: T.Any, k: _coconut.typing.Callable[[T.Any], Gen[T.Any]], n: int, r: T.Any) -> T.Any:  #123 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda prop: forAll(Gen.__pure__(x), const(prop)), k(x).run(n, r))  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_picked)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_picked)  #123 (line in Coconut source)
 
 
-def monitor(func: _coconut.typing.Callable[[Property], Property]) -> PropertyM[Unit]:  #123 (line in Coconut source)
+def monitor(func: _coconut.typing.Callable[[Property], Property]) -> PropertyM[Unit]:  #127 (line in Coconut source)
     """
     monitor :: Monad m => (Property -> Property) -> PropertyM m ()
     -- applies func (e.g. label$("big"), or counterexample$(msg)) to the
     --  property being tested
-    """  #128 (line in Coconut source)
-    return PropertyM(lambda k: (fmap)(_coconut_partial(fmap, func), k(())))  #129 (line in Coconut source)
+    """  #132 (line in Coconut source)
+    return PropertyM(lambda k: (fmap)(_coconut_partial(fmap, func), k(())))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(monitor)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(monitor)  #127 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
-def wp(m: T.Any, k: _coconut.typing.Callable[[T.Any], PropertyM[T.Any]]) -> PropertyM[T.Any]:  #132 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def wp(m: T.Any, k: _coconut.typing.Callable[[T.Any], PropertyM[T.Any]]) -> PropertyM[T.Any]:  #136 (line in Coconut source)
     """
     wp :: Monad m => m a -> (a -> PropertyM m b) -> PropertyM m b
     -- the weakest precondition for m to establish k
-    """  #136 (line in Coconut source)
-    return _coconut_tail_call_of(run(m).__bind__)(k)  #137 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(run(m).__bind__)(k)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wp)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wp)  #136 (line in Coconut source)
 
 
-@_coconut_tco  #140 (line in Coconut source)
-def forAllM(gen: Gen[T.Any], k: _coconut.typing.Callable[[T.Any], PropertyM[T.Any]]) -> PropertyM[T.Any]:  #140 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def forAllM(gen: Gen[T.Any], k: _coconut.typing.Callable[[T.Any], PropertyM[T.Any]]) -> PropertyM[T.Any]:  #144 (line in Coconut source)
     """
     forAllM :: (Monad m, Show a) => Gen a -> (a -> PropertyM m b) -> PropertyM m b
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call_of(pick(gen).__bind__)(k)  #144 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of(pick(gen).__bind__)(k)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forAllM)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forAllM)  #144 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def assertException(pred: _coconut.typing.Callable[[Exception], bool], thunk: _coconut.typing.Callable[[], T.Any]) -> PropertyM[Unit]:  #147 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def assertException(pred: _coconut.typing.Callable[[Exception], bool], thunk: _coconut.typing.Callable[[], T.Any]) -> PropertyM[Unit]:  #151 (line in Coconut source)
     """
     assertException :: Exception exception => (exception -> Bool) -> a -> PropertyM IO ()
     -- thunk() must raise an exception that satisfies pred
-    """  #151 (line in Coconut source)
-    return _coconut_tail_call_of(assertExceptionIO)(pred, IO(thunk))  #152 (line in Coconut source)
+    """  #155 (line in Coconut source)
+    return _coconut_tail_call_of(assertExceptionIO)(pred, IO(thunk))  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertException)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertException)  #151 (line in Coconut source)
 
 
-@_coconut_tco  #155 (line in Coconut source)
-def _raises(pred: _coconut.typing.Callable[[Exception], bool], action: IO[T.Any]) -> bool:  #155 (line in Coconut source)
-    try:  #156 (line in Coconut source)
-        unIO(action)  #157 (line in Coconut source)
-    except Exception as exc:  #158 (line in Coconut source)
-        return _coconut_tail_call_of(pred)(exc)  #159 (line in Coconut source)
-    return False  #160 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
+def _raises(pred: _coconut.typing.Callable[[Exception], bool], action: IO[T.Any]) -> bool:  #159 (line in Coconut source)
+    try:  #160 (line in Coconut source)
+        unIO(action)  #161 (line in Coconut source)
+    except Exception as exc:  #162 (line in Coconut source)
+        return _coconut_tail_call_of(pred)(exc)  #163 (line in Coconut source)
+    return False  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raises)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raises)  #159 (line in Coconut source)
 
 
-@_coconut_tco  #163 (line in Coconut source)
-def assertExceptionIO(pred: _coconut.typing.Callable[[Exception], bool], action: IO[T.Any]) -> PropertyM[Unit]:  #163 (line in Coconut source)
+@_coconut_tco  #167 (line in Coconut source)
+def assertExceptionIO(pred: _coconut.typing.Callable[[Exception], bool], action: IO[T.Any]) -> PropertyM[Unit]:  #167 (line in Coconut source)
     """
     assertExceptionIO :: Exception exception => (exception -> Bool) -> IO a -> PropertyM IO ()
-    """  #166 (line in Coconut source)
-    return _coconut_tail_call_of(run(IO(lambda: _raises(pred, action))).__bind__)(  #167 (line in Coconut source)
-        lambda ok: assertWith(ok, "expected an exception"))  #168 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    return _coconut_tail_call_of(run(IO(lambda: _raises(pred, action))).__bind__)(  #171 (line in Coconut source)
+        lambda ok: assertWith(ok, "expected an exception"))  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertExceptionIO)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertExceptionIO)  #167 (line in Coconut source)
 
 
-@_coconut_tco  #172 (line in Coconut source)
-def monadic(runner: _coconut.typing.Callable[[T.Any], T.Any], m: PropertyM[T.Any]) -> Property:  #172 (line in Coconut source)
+@_coconut_tco  #176 (line in Coconut source)
+def monadic(runner: _coconut.typing.Callable[[T.Any], T.Any], m: PropertyM[T.Any]) -> Property:  #176 (line in Coconut source)
     """
     monadic :: (Testable a, Monad m) => (m Property -> Property) -> PropertyM m a -> Property
     -- runner runs an action of the monad, giving the property in it, e.g.
     --  s => evalState(s, 0)
-    """  #177 (line in Coconut source)
-    return _coconut_tail_call_of(Property)(  #178 (line in Coconut source)
-        lambda n, r: property(runner(asPropertyM(m).unPropertyM(_finish).run(n, r))).rose(  #179 (line in Coconut source)
-            n, r))  #180 (line in Coconut source)
+    """  #181 (line in Coconut source)
+    return _coconut_tail_call_of(Property)(  #182 (line in Coconut source)
+        lambda n, r: property(runner(asPropertyM(m).unPropertyM(_finish).run(n, r))).rose(  #183 (line in Coconut source)
+            n, r))  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(monadic)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(monadic)  #176 (line in Coconut source)
 
 
-@_coconut_tco  #185 (line in Coconut source)
-def _finish(result: T.Any) -> Gen[T.Any]:  #185 (line in Coconut source)
-    return _coconut_tail_call_of(Gen.__pure__)(  #185 (line in Coconut source)
-        pure(property(True if result == () else result)))  #186 (line in Coconut source)
+@_coconut_tco  #189 (line in Coconut source)
+def _finish(result: T.Any) -> Gen[T.Any]:  #189 (line in Coconut source)
+    return _coconut_tail_call_of(Gen.__pure__)(  #189 (line in Coconut source)
+        pure(property(True if result == () else result)))  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_finish)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_finish)  #189 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def monadicIO(m: PropertyM[T.Any]) -> Property:  #190 (line in Coconut source)
+@_coconut_tco  #194 (line in Coconut source)
+def monadicIO(m: PropertyM[T.Any]) -> Property:  #194 (line in Coconut source)
     """
     monadicIO :: Testable a => PropertyM IO a -> Property
-    """  #193 (line in Coconut source)
-    return _coconut_tail_call_of(monadic)(lambda io: ioProperty((asTypeOf)(io, IO(lambda: None))), m)  #194 (line in Coconut source)
+    """  #197 (line in Coconut source)
+    return _coconut_tail_call_of(monadic)(lambda io: ioProperty((asTypeOf)(io, IO(lambda: None))), m)  #198 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(monadicIO)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(monadicIO)  #194 (line in Coconut source)
 
 
-@_coconut_tco  #197 (line in Coconut source)
-def monadicST(m: PropertyM[T.Any]) -> Property:  #197 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
+def monadicST(m: PropertyM[T.Any]) -> Property:  #201 (line in Coconut source)
     """
     monadicST :: Testable a => (forall s. PropertyM (ST s) a) -> Property
-    """  #200 (line in Coconut source)
-    return _coconut_tail_call_of(monadic)(lambda st: runST((asTypeOf)(st, IO(lambda: None))), m)  #201 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    return _coconut_tail_call_of(monadic)(lambda st: runST((asTypeOf)(st, IO(lambda: None))), m)  #205 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(monadicST)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(monadicST)  #201 (line in Coconut source)
 
 
-__all__ = [  #204 (line in Coconut source)
-    "PropertyM",  #205 (line in Coconut source)
-    "asPropertyM",  #206 (line in Coconut source)
-    "run",  #207 (line in Coconut source)
-    "stop",  #208 (line in Coconut source)
-    "assert_",  #209 (line in Coconut source)
-    "assertWith",  #210 (line in Coconut source)
-    "pre",  #211 (line in Coconut source)
-    "pick",  #212 (line in Coconut source)
-    "monitor",  #213 (line in Coconut source)
-    "wp",  #214 (line in Coconut source)
-    "forAllM",  #215 (line in Coconut source)
-    "assertException",  #216 (line in Coconut source)
-    "assertExceptionIO",  #217 (line in Coconut source)
-    "monadic",  #218 (line in Coconut source)
-    "monadicIO",  #219 (line in Coconut source)
-    "monadicST"]  #220 (line in Coconut source)
+__all__ = [  #208 (line in Coconut source)
+    "PropertyM",  #209 (line in Coconut source)
+    "asPropertyM",  #210 (line in Coconut source)
+    "run",  #211 (line in Coconut source)
+    "stop",  #212 (line in Coconut source)
+    "assert_",  #213 (line in Coconut source)
+    "assertWith",  #214 (line in Coconut source)
+    "pre",  #215 (line in Coconut source)
+    "pick",  #216 (line in Coconut source)
+    "monitor",  #217 (line in Coconut source)
+    "wp",  #218 (line in Coconut source)
+    "forAllM",  #219 (line in Coconut source)
+    "assertException",  #220 (line in Coconut source)
+    "assertExceptionIO",  #221 (line in Coconut source)
+    "monadic",  #222 (line in Coconut source)
+    "monadicIO",  #223 (line in Coconut source)
+    "monadicST"]  #224 (line in Coconut source)

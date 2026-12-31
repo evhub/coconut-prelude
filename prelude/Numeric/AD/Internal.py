@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5f2fc83d
+# __coconut_hash__ = 0xe41b1432
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Numeric/AD/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -74,7 +74,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -603,9 +603,9 @@ if TYPE_CHECKING:  #284 (line in Coconut source)
 
         _coconut_case_x_1 = x  #292 (line in Coconut source)
         _coconut_case_y_0 = y  #292 (line in Coconut source)
-        if _is_number(_coconut_case_x_1) and _is_number(_coconut_case_y_0):  #297 (line in Coconut source)
-            return _apply(name, func, partials, (_coconut_case_x_1, _coconut_case_y_0))  #298 (line in Coconut source)
-        return NotImplemented  #299 (line in Coconut source)
+        if _is_number(_coconut_case_x_1) and _is_number(_coconut_case_y_0):  #298 (line in Coconut source)
+            return _apply(name, func, partials, (_coconut_case_x_1, _coconut_case_y_0))  #299 (line in Coconut source)
+        return NotImplemented  #300 (line in Coconut source)
 
 
 else:  #284 (line in Coconut source)
@@ -639,20 +639,20 @@ else:  #284 (line in Coconut source)
                 partials = _coconut_match_set_name_partials  #292 (line in Coconut source)
                 x = _coconut_match_set_name_x  #292 (line in Coconut source)
                 y = _coconut_match_set_name_y  #292 (line in Coconut source)
-                if _is_number(x) and _is_number(y):  #297 (line in Coconut source)
+                if _is_number(x) and _is_number(y):  #298 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_apply)(name, func, partials, (x, y))  #298 (line in Coconut source)
-                else:  #297 (line in Coconut source)
+                    return _coconut_tail_call_of(_apply)(name, func, partials, (x, y))  #299 (line in Coconut source)
+                else:  #298 (line in Coconut source)
                     _coconut_match_check_1 = False  #292 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #299 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #299 (line in Coconut source)
-            if _coconut_match_args_len == 5:  #299 (line in Coconut source)
-                if not _coconut_match_kwargs:  #299 (line in Coconut source)
-                    _coconut_match_check_1 = True  #299 (line in Coconut source)
-            if _coconut_match_check_1:  #299 (line in Coconut source)
+        if not _coconut_match_check_1:  #300 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #300 (line in Coconut source)
+            if _coconut_match_args_len == 5:  #300 (line in Coconut source)
+                if not _coconut_match_kwargs:  #300 (line in Coconut source)
+                    _coconut_match_check_1 = True  #300 (line in Coconut source)
+            if _coconut_match_check_1:  #300 (line in Coconut source)
 
-                return NotImplemented  #299 (line in Coconut source)
+                return NotImplemented  #300 (line in Coconut source)
 
 
 
@@ -662,876 +662,876 @@ else:  #284 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #302 (line in Coconut source)
-    @_coconut_tco  #302 (line in Coconut source)
-    def _reciprocal(x: T.Any) -> T.Any:  #302 (line in Coconut source)
+if TYPE_CHECKING:  #303 (line in Coconut source)
+    @_coconut_tco  #303 (line in Coconut source)
+    def _reciprocal(x: T.Any) -> T.Any:  #303 (line in Coconut source)
         """
     1 / x, whose derivative is only made of products: the derivative of a
     quotient has a quotient in it, so a tower of them would go on forever.
-    """  #302 (line in Coconut source)
+    """  #303 (line in Coconut source)
 
-        _coconut_case_instance_1 = _coconut.instance_of(ADNumber, _coconut.typing.cast(ADNumber, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #308 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_1):  #308 (line in Coconut source)
-            _coconut_case_x_2 = x  #308 (line in Coconut source)
-            return _apply(  #308 (line in Coconut source)
-                "reciprocal", (_coconut_left_section(_coconut.operator.truediv, 1)), (lambda _, r: -r * r,), (_coconut_case_x_2,))  #309 (line in Coconut source)
-        return 1 / x  #311 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(ADNumber, _coconut.typing.cast(ADNumber, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #309 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_1):  #309 (line in Coconut source)
+            _coconut_case_x_2 = x  #309 (line in Coconut source)
+            return _apply(  #309 (line in Coconut source)
+                "reciprocal", (_coconut_left_section(_coconut.operator.truediv, 1)), (lambda _, r: -r * r,), (_coconut_case_x_2,))  #310 (line in Coconut source)
+        return 1 / x  #312 (line in Coconut source)
 
 
-else:  #302 (line in Coconut source)
-    @_coconut_tco  #302 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.Any'})  #302 (line in Coconut source)
-    def _reciprocal(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #302 (line in Coconut source)
+else:  #303 (line in Coconut source)
+    @_coconut_tco  #303 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.Any'})  #303 (line in Coconut source)
+    def _reciprocal(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #303 (line in Coconut source)
         """
     1 / x, whose derivative is only made of products: the derivative of a
     quotient has a quotient in it, so a tower of them would go on forever.
-    """  #302 (line in Coconut source)
+    """  #303 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #302 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #302 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #303 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #303 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #302 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #302 (line in Coconut source)
-        if not _coconut_match_check_2:  #308 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #308 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #308 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #308 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_7, ADNumber):  #308 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_7  #308 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #308 (line in Coconut source)
-                        _coconut_match_check_2 = True  #308 (line in Coconut source)
-            if _coconut_match_check_2:  #308 (line in Coconut source)
-                x = _coconut_match_set_name_x  #308 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #303 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #303 (line in Coconut source)
+        if not _coconut_match_check_2:  #309 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #309 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #309 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #309 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_7, ADNumber):  #309 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_7  #309 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #309 (line in Coconut source)
+                        _coconut_match_check_2 = True  #309 (line in Coconut source)
+            if _coconut_match_check_2:  #309 (line in Coconut source)
+                x = _coconut_match_set_name_x  #309 (line in Coconut source)
 
-                return _coconut_tail_call_of(_apply)(  #308 (line in Coconut source)
-                    "reciprocal", (_coconut_left_section(_coconut.operator.truediv, 1)), (lambda _, r: -r * r,), (x,))  #309 (line in Coconut source)
+                return _coconut_tail_call_of(_apply)(  #309 (line in Coconut source)
+                    "reciprocal", (_coconut_left_section(_coconut.operator.truediv, 1)), (lambda _, r: -r * r,), (x,))  #310 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #311 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #311 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #311 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #311 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_8  #311 (line in Coconut source)
-                if not _coconut_match_kwargs:  #311 (line in Coconut source)
-                    _coconut_match_check_2 = True  #311 (line in Coconut source)
-            if _coconut_match_check_2:  #311 (line in Coconut source)
-                x = _coconut_match_set_name_x  #311 (line in Coconut source)
+        if not _coconut_match_check_2:  #312 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #312 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #312 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #312 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_8  #312 (line in Coconut source)
+                if not _coconut_match_kwargs:  #312 (line in Coconut source)
+                    _coconut_match_check_2 = True  #312 (line in Coconut source)
+            if _coconut_match_check_2:  #312 (line in Coconut source)
+                x = _coconut_match_set_name_x  #312 (line in Coconut source)
 
-                return 1 / x  #311 (line in Coconut source)
-
-
-
-        if _coconut_match_check_2 is False:  #302 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _reciprocal', _coconut_match_args, _coconut_match_kwargs)  #302 (line in Coconut source)
+                return 1 / x  #312 (line in Coconut source)
 
 
 
-
-def _is_number(x: T.Any) -> bool:  #314 (line in Coconut source)
-    """Whether x can be a constant: anything that isn't a vector, or some other container of numbers."""  #315 (line in Coconut source)
-    return (isinstance)(x, ADNumber) or not (hasattr)(x, "__iter__")  #316 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #303 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _reciprocal', _coconut_match_args, _coconut_match_kwargs)  #303 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_number)  #314 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #319 (line in Coconut source)
-    @_coconut_tco  #319 (line in Coconut source)
-    def _power(x: T.Any, n: T.Any) -> T.Any:  #319 (line in Coconut source)
+def _is_number(x: T.Any) -> bool:  #315 (line in Coconut source)
+    """Whether x can be a constant: anything that isn't a vector, or some other container of numbers."""  #316 (line in Coconut source)
+    return (isinstance)(x, ADNumber) or not (hasattr)(x, "__iter__")  #317 (line in Coconut source)
 
-        _coconut_case_x_3 = x  #321 (line in Coconut source)
-        _coconut_case_n_0 = n  #321 (line in Coconut source)
-        if not (_is_number(_coconut_case_x_3) and _is_number(_coconut_case_n_0)):  #321 (line in Coconut source)
-            return NotImplemented  #321 (line in Coconut source)
-        _coconut_case_item_0 = n  #322 (line in Coconut source)
-        if _coconut.bool():  #322 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, int)  #322 (line in Coconut source)
-            _coconut_case_x_4 = x  #322 (line in Coconut source)
-            _coconut_case_n_1 = _coconut_case_item_0  #322 (line in Coconut source)
-            if _coconut_case_n_1 == 0:  #322 (line in Coconut source)
-                return 1 if (isinstance)(value(_coconut_case_x_4), int) else 1.0  #322 (line in Coconut source)
-        _coconut_case_item_1 = x  #323 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(Tower, _coconut.typing.cast(Tower, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #323 (line in Coconut source)
-        _coconut_case_item_2 = n  #323 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_number)  #315 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #320 (line in Coconut source)
+    @_coconut_tco  #320 (line in Coconut source)
+    def _power(x: T.Any, n: T.Any) -> T.Any:  #320 (line in Coconut source)
+
+        _coconut_case_x_3 = x  #322 (line in Coconut source)
+        _coconut_case_n_0 = n  #322 (line in Coconut source)
+        if not (_is_number(_coconut_case_x_3) and _is_number(_coconut_case_n_0)):  #322 (line in Coconut source)
+            return NotImplemented  #322 (line in Coconut source)
+        _coconut_case_item_0 = n  #323 (line in Coconut source)
         if _coconut.bool():  #323 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_1, _coconut_case_instance_2)  #323 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_2, int)  #323 (line in Coconut source)
-            _coconut_case_x_5 = _coconut_case_item_1  #323 (line in Coconut source)
-            _coconut_case_n_2 = _coconut_case_item_2  #323 (line in Coconut source)
-            if _coconut_case_n_2 > 0:  #323 (line in Coconut source)
-                return _repeated(_coconut_case_x_5, _coconut_case_n_2)  #323 (line in Coconut source)
-        _coconut_case_item_3 = x  #324 (line in Coconut source)
-        _coconut_case_instance_3 = _coconut.instance_of(Tower, _coconut.typing.cast(Tower, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #324 (line in Coconut source)
-        _coconut_case_item_4 = n  #324 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, int)  #323 (line in Coconut source)
+            _coconut_case_x_4 = x  #323 (line in Coconut source)
+            _coconut_case_n_1 = _coconut_case_item_0  #323 (line in Coconut source)
+            if _coconut_case_n_1 == 0:  #323 (line in Coconut source)
+                return 1 if (isinstance)(value(_coconut_case_x_4), int) else 1.0  #323 (line in Coconut source)
+        _coconut_case_item_1 = x  #324 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(Tower, _coconut.typing.cast(Tower, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #324 (line in Coconut source)
+        _coconut_case_item_2 = n  #324 (line in Coconut source)
         if _coconut.bool():  #324 (line in Coconut source)
-            _coconut_case_x_6 = _coconut_case_n_3 = _coconut_sentinel  #324 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_3, _coconut_case_instance_3)  #324 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_4, int)  #324 (line in Coconut source)
-            return 1 / _repeated(_coconut_case_x_6, -_coconut_case_n_3)  #324 (line in Coconut source)
-        _coconut_case_item_5 = x  #325 (line in Coconut source)
-        _coconut_case_instance_4 = _coconut.instance_of(Tower, _coconut.typing.cast(Tower, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #325 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_1, _coconut_case_instance_2)  #324 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_2, int)  #324 (line in Coconut source)
+            _coconut_case_x_5 = _coconut_case_item_1  #324 (line in Coconut source)
+            _coconut_case_n_2 = _coconut_case_item_2  #324 (line in Coconut source)
+            if _coconut_case_n_2 > 0:  #324 (line in Coconut source)
+                return _repeated(_coconut_case_x_5, _coconut_case_n_2)  #324 (line in Coconut source)
+        _coconut_case_item_3 = x  #325 (line in Coconut source)
+        _coconut_case_instance_3 = _coconut.instance_of(Tower, _coconut.typing.cast(Tower, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #325 (line in Coconut source)
+        _coconut_case_item_4 = n  #325 (line in Coconut source)
         if _coconut.bool():  #325 (line in Coconut source)
-            _coconut_case_x_7 = _coconut_case_n_4 = _coconut_sentinel  #325 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_5, _coconut_case_instance_4)  #325 (line in Coconut source)
-            if not (isinstance)(_coconut_case_n_4, ADNumber):  #325 (line in Coconut source)
-                return _apply(f"power of {_coconut_case_n_4!r}", _coconut_complex_partial((_coconut.operator.pow), {1: _coconut_case_n_4}, 2, ()), (lambda x, y: _coconut_case_n_4 * y / x,), (_coconut_case_x_7,))  #326 (line in Coconut source)
-        _coconut_case_x_8 = _coconut_case_n_5 = _coconut_sentinel  #327 (line in Coconut source)
-        if not (isinstance)(_coconut_case_n_5, ADNumber):  #327 (line in Coconut source)
-            return _apply(f"power of {_coconut_case_n_5!r}", _coconut_complex_partial((_coconut.operator.pow), {1: _coconut_case_n_5}, 2, ()), (lambda x, _: _coconut_case_n_5 * x**(_coconut_case_n_5 - 1),), (_coconut_case_x_8,))  #328 (line in Coconut source)
-        b = _coconut_case_x_9 = _coconut_sentinel  #329 (line in Coconut source)
-        if not (isinstance)(b, ADNumber):  #329 (line in Coconut source)
-            return _apply(f"power from {b!r}", _coconut_partial((_coconut.operator.pow), b), (lambda _, y: _times_log(y, b),), (_coconut_case_x_9,))  #330 (line in Coconut source)
-        _coconut_case_x_10 = _coconut_case_y_1 = _coconut_sentinel  #331 (line in Coconut source)
-        return _apply(  #331 (line in Coconut source)
-            "power", (_coconut.operator.pow), (lambda x, y, z: y * z / x, lambda x, _, z: _times_log(z, x)), (_coconut_case_x_10, _coconut_case_y_1))  #332 (line in Coconut source)
+            _coconut_case_x_6 = _coconut_case_n_3 = _coconut_sentinel  #325 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_3, _coconut_case_instance_3)  #325 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_4, int)  #325 (line in Coconut source)
+            return 1 / _repeated(_coconut_case_x_6, -_coconut_case_n_3)  #325 (line in Coconut source)
+        _coconut_case_item_5 = x  #326 (line in Coconut source)
+        _coconut_case_instance_4 = _coconut.instance_of(Tower, _coconut.typing.cast(Tower, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #326 (line in Coconut source)
+        if _coconut.bool():  #326 (line in Coconut source)
+            _coconut_case_x_7 = _coconut_case_n_4 = _coconut_sentinel  #326 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_5, _coconut_case_instance_4)  #326 (line in Coconut source)
+            if not (isinstance)(_coconut_case_n_4, ADNumber):  #326 (line in Coconut source)
+                return _apply(f"power of {_coconut_case_n_4!r}", _coconut_complex_partial((_coconut.operator.pow), {1: _coconut_case_n_4}, 2, ()), (lambda x, y: _coconut_case_n_4 * y / x,), (_coconut_case_x_7,))  #327 (line in Coconut source)
+        _coconut_case_x_8 = _coconut_case_n_5 = _coconut_sentinel  #328 (line in Coconut source)
+        if not (isinstance)(_coconut_case_n_5, ADNumber):  #328 (line in Coconut source)
+            return _apply(f"power of {_coconut_case_n_5!r}", _coconut_complex_partial((_coconut.operator.pow), {1: _coconut_case_n_5}, 2, ()), (lambda x, _: _coconut_case_n_5 * x**(_coconut_case_n_5 - 1),), (_coconut_case_x_8,))  #329 (line in Coconut source)
+        b = _coconut_case_x_9 = _coconut_sentinel  #330 (line in Coconut source)
+        if not (isinstance)(b, ADNumber):  #330 (line in Coconut source)
+            return _apply(f"power from {b!r}", _coconut_partial((_coconut.operator.pow), b), (lambda _, y: _times_log(y, b),), (_coconut_case_x_9,))  #331 (line in Coconut source)
+        _coconut_case_x_10 = _coconut_case_y_1 = _coconut_sentinel  #332 (line in Coconut source)
+        return _apply(  #332 (line in Coconut source)
+            "power", (_coconut.operator.pow), (lambda x, y, z: y * z / x, lambda x, _, z: _times_log(z, x)), (_coconut_case_x_10, _coconut_case_y_1))  #333 (line in Coconut source)
 
 
-else:  #319 (line in Coconut source)
-    @_coconut_tco  #319 (line in Coconut source)
-    @_coconut_match_params('0 x, n', {"x": 'T.Any', "n": 'T.Any', "return": 'T.Any'})  #319 (line in Coconut source)
-    def _power(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #319 (line in Coconut source)
+else:  #320 (line in Coconut source)
+    @_coconut_tco  #320 (line in Coconut source)
+    @_coconut_match_params('0 x, n', {"x": 'T.Any', "n": 'T.Any', "return": 'T.Any'})  #320 (line in Coconut source)
+    def _power(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #320 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #319 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #319 (line in Coconut source)
+        _coconut_match_check_3 = False  # type: _coconut.bool  #320 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #320 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #319 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #319 (line in Coconut source)
-        if not _coconut_match_check_3:  #321 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #321 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #321 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #321 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #321 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_9  #321 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_10  #321 (line in Coconut source)
-                if not _coconut_match_kwargs:  #321 (line in Coconut source)
-                    _coconut_match_check_3 = True  #321 (line in Coconut source)
-            if _coconut_match_check_3:  #321 (line in Coconut source)
-                x = _coconut_match_set_name_x  #321 (line in Coconut source)
-                n = _coconut_match_set_name_n  #321 (line in Coconut source)
-                if not (_is_number(x) and _is_number(n)):  #321 (line in Coconut source)
-
-                    return NotImplemented  #321 (line in Coconut source)
-                else:  #321 (line in Coconut source)
-                    _coconut_match_check_3 = False  #321 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #320 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #320 (line in Coconut source)
         if not _coconut_match_check_3:  #322 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #322 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #322 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #322 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #322 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_11  #322 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_12, int):  #322 (line in Coconut source)
-                    _coconut_match_set_name_n = _coconut_match_temp_12  #322 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #322 (line in Coconut source)
-                        _coconut_match_check_3 = True  #322 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #322 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #322 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_9  #322 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_10  #322 (line in Coconut source)
+                if not _coconut_match_kwargs:  #322 (line in Coconut source)
+                    _coconut_match_check_3 = True  #322 (line in Coconut source)
             if _coconut_match_check_3:  #322 (line in Coconut source)
                 x = _coconut_match_set_name_x  #322 (line in Coconut source)
                 n = _coconut_match_set_name_n  #322 (line in Coconut source)
-                if n == 0:  #322 (line in Coconut source)
+                if not (_is_number(x) and _is_number(n)):  #322 (line in Coconut source)
 
-                    return 1 if (isinstance)(value(x), int) else 1.0  #322 (line in Coconut source)
+                    return NotImplemented  #322 (line in Coconut source)
                 else:  #322 (line in Coconut source)
                     _coconut_match_check_3 = False  #322 (line in Coconut source)
 
         if not _coconut_match_check_3:  #323 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #323 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #323 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #323 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #323 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_13, Tower):  #323 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_13  #323 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_14, int):  #323 (line in Coconut source)
-                        _coconut_match_set_name_n = _coconut_match_temp_14  #323 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #323 (line in Coconut source)
-                            _coconut_match_check_3 = True  #323 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #323 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #323 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_11  #323 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_12, int):  #323 (line in Coconut source)
+                    _coconut_match_set_name_n = _coconut_match_temp_12  #323 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #323 (line in Coconut source)
+                        _coconut_match_check_3 = True  #323 (line in Coconut source)
             if _coconut_match_check_3:  #323 (line in Coconut source)
                 x = _coconut_match_set_name_x  #323 (line in Coconut source)
                 n = _coconut_match_set_name_n  #323 (line in Coconut source)
-                if n > 0:  #323 (line in Coconut source)
+                if n == 0:  #323 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_repeated)(x, n)  #323 (line in Coconut source)
+                    return 1 if (isinstance)(value(x), int) else 1.0  #323 (line in Coconut source)
                 else:  #323 (line in Coconut source)
                     _coconut_match_check_3 = False  #323 (line in Coconut source)
 
         if not _coconut_match_check_3:  #324 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #324 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #324 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #324 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #324 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_15, Tower):  #324 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_15  #324 (line in Coconut source)
-                    if (isinstance)(_coconut_match_temp_16, int):  #324 (line in Coconut source)
-                        _coconut_match_set_name_n = _coconut_match_temp_16  #324 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #324 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #324 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_13, Tower):  #324 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_13  #324 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_14, int):  #324 (line in Coconut source)
+                        _coconut_match_set_name_n = _coconut_match_temp_14  #324 (line in Coconut source)
                         if not _coconut_match_kwargs:  #324 (line in Coconut source)
                             _coconut_match_check_3 = True  #324 (line in Coconut source)
             if _coconut_match_check_3:  #324 (line in Coconut source)
                 x = _coconut_match_set_name_x  #324 (line in Coconut source)
                 n = _coconut_match_set_name_n  #324 (line in Coconut source)
+                if n > 0:  #324 (line in Coconut source)
 
-                return 1 / _repeated(x, -n)  #324 (line in Coconut source)
+                    return _coconut_tail_call_of(_repeated)(x, n)  #324 (line in Coconut source)
+                else:  #324 (line in Coconut source)
+                    _coconut_match_check_3 = False  #324 (line in Coconut source)
 
         if not _coconut_match_check_3:  #325 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #325 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #325 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #325 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #325 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_17, Tower):  #325 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_17  #325 (line in Coconut source)
-                    _coconut_match_set_name_n = _coconut_match_temp_18  #325 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #325 (line in Coconut source)
-                        _coconut_match_check_3 = True  #325 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #325 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #325 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_15, Tower):  #325 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_15  #325 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_16, int):  #325 (line in Coconut source)
+                        _coconut_match_set_name_n = _coconut_match_temp_16  #325 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #325 (line in Coconut source)
+                            _coconut_match_check_3 = True  #325 (line in Coconut source)
             if _coconut_match_check_3:  #325 (line in Coconut source)
                 x = _coconut_match_set_name_x  #325 (line in Coconut source)
                 n = _coconut_match_set_name_n  #325 (line in Coconut source)
-                if not (isinstance)(n, ADNumber):  #325 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_apply)(f"power of {n!r}", _coconut_complex_partial((_coconut.operator.pow), {1: n}, 2, ()), (lambda x, y: n * y / x,), (x,))  #326 (line in Coconut source)
-                else:  #325 (line in Coconut source)
-                    _coconut_match_check_3 = False  #325 (line in Coconut source)
+                return 1 / _repeated(x, -n)  #325 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #327 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #327 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #327 (line in Coconut source)
-                _coconut_match_temp_19 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #327 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #327 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_19  #327 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_20  #327 (line in Coconut source)
-                if not _coconut_match_kwargs:  #327 (line in Coconut source)
-                    _coconut_match_check_3 = True  #327 (line in Coconut source)
-            if _coconut_match_check_3:  #327 (line in Coconut source)
-                x = _coconut_match_set_name_x  #327 (line in Coconut source)
-                n = _coconut_match_set_name_n  #327 (line in Coconut source)
-                if not (isinstance)(n, ADNumber):  #327 (line in Coconut source)
+        if not _coconut_match_check_3:  #326 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #326 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #326 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #326 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #326 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_17, Tower):  #326 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_17  #326 (line in Coconut source)
+                    _coconut_match_set_name_n = _coconut_match_temp_18  #326 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #326 (line in Coconut source)
+                        _coconut_match_check_3 = True  #326 (line in Coconut source)
+            if _coconut_match_check_3:  #326 (line in Coconut source)
+                x = _coconut_match_set_name_x  #326 (line in Coconut source)
+                n = _coconut_match_set_name_n  #326 (line in Coconut source)
+                if not (isinstance)(n, ADNumber):  #326 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_apply)(f"power of {n!r}", _coconut_complex_partial((_coconut.operator.pow), {1: n}, 2, ()), (lambda x, _: n * x**(n - 1),), (x,))  #328 (line in Coconut source)
-                else:  #327 (line in Coconut source)
-                    _coconut_match_check_3 = False  #327 (line in Coconut source)
+                    return _coconut_tail_call_of(_apply)(f"power of {n!r}", _coconut_complex_partial((_coconut.operator.pow), {1: n}, 2, ()), (lambda x, y: n * y / x,), (x,))  #327 (line in Coconut source)
+                else:  #326 (line in Coconut source)
+                    _coconut_match_check_3 = False  #326 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #329 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #329 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("b" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #329 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("b")  #329 (line in Coconut source)
-                _coconut_match_temp_22 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #329 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_match_temp_21  #329 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_22  #329 (line in Coconut source)
-                if not _coconut_match_kwargs:  #329 (line in Coconut source)
-                    _coconut_match_check_3 = True  #329 (line in Coconut source)
-            if _coconut_match_check_3:  #329 (line in Coconut source)
-                b = _coconut_match_set_name_b  #329 (line in Coconut source)
-                x = _coconut_match_set_name_x  #329 (line in Coconut source)
-                if not (isinstance)(b, ADNumber):  #329 (line in Coconut source)
+        if not _coconut_match_check_3:  #328 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #328 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #328 (line in Coconut source)
+                _coconut_match_temp_19 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #328 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #328 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_19  #328 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_20  #328 (line in Coconut source)
+                if not _coconut_match_kwargs:  #328 (line in Coconut source)
+                    _coconut_match_check_3 = True  #328 (line in Coconut source)
+            if _coconut_match_check_3:  #328 (line in Coconut source)
+                x = _coconut_match_set_name_x  #328 (line in Coconut source)
+                n = _coconut_match_set_name_n  #328 (line in Coconut source)
+                if not (isinstance)(n, ADNumber):  #328 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_apply)(f"power from {b!r}", _coconut_partial((_coconut.operator.pow), b), (lambda _, y: _times_log(y, b),), (x,))  #330 (line in Coconut source)
-                else:  #329 (line in Coconut source)
-                    _coconut_match_check_3 = False  #329 (line in Coconut source)
+                    return _coconut_tail_call_of(_apply)(f"power of {n!r}", _coconut_complex_partial((_coconut.operator.pow), {1: n}, 2, ()), (lambda x, _: n * x**(n - 1),), (x,))  #329 (line in Coconut source)
+                else:  #328 (line in Coconut source)
+                    _coconut_match_check_3 = False  #328 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #331 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #331 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #331 (line in Coconut source)
-                _coconut_match_temp_23 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #331 (line in Coconut source)
-                _coconut_match_temp_24 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #331 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_23  #331 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_24  #331 (line in Coconut source)
-                if not _coconut_match_kwargs:  #331 (line in Coconut source)
-                    _coconut_match_check_3 = True  #331 (line in Coconut source)
-            if _coconut_match_check_3:  #331 (line in Coconut source)
-                x = _coconut_match_set_name_x  #331 (line in Coconut source)
-                y = _coconut_match_set_name_y  #331 (line in Coconut source)
+        if not _coconut_match_check_3:  #330 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #330 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("b" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #330 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("b")  #330 (line in Coconut source)
+                _coconut_match_temp_22 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #330 (line in Coconut source)
+                _coconut_match_set_name_b = _coconut_match_temp_21  #330 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_22  #330 (line in Coconut source)
+                if not _coconut_match_kwargs:  #330 (line in Coconut source)
+                    _coconut_match_check_3 = True  #330 (line in Coconut source)
+            if _coconut_match_check_3:  #330 (line in Coconut source)
+                b = _coconut_match_set_name_b  #330 (line in Coconut source)
+                x = _coconut_match_set_name_x  #330 (line in Coconut source)
+                if not (isinstance)(b, ADNumber):  #330 (line in Coconut source)
 
-                return _coconut_tail_call_of(_apply)(  #331 (line in Coconut source)
-                    "power", (_coconut.operator.pow), (lambda x, y, z: y * z / x, lambda x, _, z: _times_log(z, x)), (x, y))  #332 (line in Coconut source)
+                    return _coconut_tail_call_of(_apply)(f"power from {b!r}", _coconut_partial((_coconut.operator.pow), b), (lambda _, y: _times_log(y, b),), (x,))  #331 (line in Coconut source)
+                else:  #330 (line in Coconut source)
+                    _coconut_match_check_3 = False  #330 (line in Coconut source)
 
+        if not _coconut_match_check_3:  #332 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #332 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #332 (line in Coconut source)
+                _coconut_match_temp_23 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #332 (line in Coconut source)
+                _coconut_match_temp_24 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #332 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_23  #332 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_24  #332 (line in Coconut source)
+                if not _coconut_match_kwargs:  #332 (line in Coconut source)
+                    _coconut_match_check_3 = True  #332 (line in Coconut source)
+            if _coconut_match_check_3:  #332 (line in Coconut source)
+                x = _coconut_match_set_name_x  #332 (line in Coconut source)
+                y = _coconut_match_set_name_y  #332 (line in Coconut source)
 
-
-        if _coconut_match_check_3 is False:  #319 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _power', _coconut_match_args, _coconut_match_kwargs)  #319 (line in Coconut source)
-
-
-
-
-def _times_log(y: T.Any, x: T.Any) -> T.Any:  #336 (line in Coconut source)
-    """y * log(x), which is 0 for a y of 0 even if x is 0, as in the derivative of 0 ** x."""  #337 (line in Coconut source)
-    return y * log(x) if value(x) != 0 else 0 * y  #338 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_times_log)  #336 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #341 (line in Coconut source)
-    def _repeated(x: Tower, n: int) -> T.Any:  #341 (line in Coconut source)
-        """x ** n, with only products, so that the derivatives of a polynomial of ints are ints."""  #341 (line in Coconut source)
-
-        if n == 1:  #344 (line in Coconut source)
-            return x  #344 (line in Coconut source)
-        if n % 2 == 0:  #345 (line in Coconut source)
-            _coconut_where_half_0 = _repeated(x, n // 2)  #346 (line in Coconut source)
-            return _coconut_where_half_0 * _coconut_where_half_0  #345 (line in Coconut source)
-
-        _coconut_where_half_1 = _repeated(x, n // 2)  #348 (line in Coconut source)
+                return _coconut_tail_call_of(_apply)(  #332 (line in Coconut source)
+                    "power", (_coconut.operator.pow), (lambda x, y, z: y * z / x, lambda x, _, z: _times_log(z, x)), (x, y))  #333 (line in Coconut source)
 
 
-        return _coconut_where_half_1 * _coconut_where_half_1 * x  #347 (line in Coconut source)
 
-else:  #341 (line in Coconut source)
-    @_coconut_match_params('0 x, n', {"x": 'Tower', "n": 'int', "return": 'T.Any'})  #341 (line in Coconut source)
-    def _repeated(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #341 (line in Coconut source)
-        """x ** n, with only products, so that the derivatives of a polynomial of ints are ints."""  #341 (line in Coconut source)
+        if _coconut_match_check_3 is False:  #320 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _power', _coconut_match_args, _coconut_match_kwargs)  #320 (line in Coconut source)
 
-        _coconut_match_check_4 = False  # type: _coconut.bool  #341 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #341 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #341 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #341 (line in Coconut source)
-        if not _coconut_match_check_4:  #344 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #344 (line in Coconut source)
-                if _coconut_match_args[1] == 1:  #344 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_args[0]  #344 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #344 (line in Coconut source)
-                        _coconut_match_check_4 = True  #344 (line in Coconut source)
-            if _coconut_match_check_4:  #344 (line in Coconut source)
-                x = _coconut_match_set_name_x  #344 (line in Coconut source)
 
-                return x  #344 (line in Coconut source)
 
+def _times_log(y: T.Any, x: T.Any) -> T.Any:  #337 (line in Coconut source)
+    """y * log(x), which is 0 for a y of 0 even if x is 0, as in the derivative of 0 ** x."""  #338 (line in Coconut source)
+    return y * log(x) if value(x) != 0 else 0 * y  #339 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_times_log)  #337 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #342 (line in Coconut source)
+    def _repeated(x: Tower, n: int) -> T.Any:  #342 (line in Coconut source)
+        """x ** n, with only products, so that the derivatives of a polynomial of ints are ints."""  #342 (line in Coconut source)
+
+        if n == 1:  #345 (line in Coconut source)
+            return x  #345 (line in Coconut source)
+        if n % 2 == 0:  #346 (line in Coconut source)
+            _coconut_where_half_0 = _repeated(x, n // 2)  #347 (line in Coconut source)
+            return _coconut_where_half_0 * _coconut_where_half_0  #346 (line in Coconut source)
+
+        _coconut_where_half_1 = _repeated(x, n // 2)  #349 (line in Coconut source)
+
+
+        return _coconut_where_half_1 * _coconut_where_half_1 * x  #348 (line in Coconut source)
+
+else:  #342 (line in Coconut source)
+    @_coconut_match_params('0 x, n', {"x": 'Tower', "n": 'int', "return": 'T.Any'})  #342 (line in Coconut source)
+    def _repeated(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #342 (line in Coconut source)
+        """x ** n, with only products, so that the derivatives of a polynomial of ints are ints."""  #342 (line in Coconut source)
+
+        _coconut_match_check_4 = False  # type: _coconut.bool  #342 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #342 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #342 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #342 (line in Coconut source)
         if not _coconut_match_check_4:  #345 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #345 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #345 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #345 (line in Coconut source)
-                _coconut_match_temp_26 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #345 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_25  #345 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_26  #345 (line in Coconut source)
-                if not _coconut_match_kwargs:  #345 (line in Coconut source)
-                    _coconut_match_check_4 = True  #345 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #345 (line in Coconut source)
+                if _coconut_match_args[1] == 1:  #345 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_args[0]  #345 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #345 (line in Coconut source)
+                        _coconut_match_check_4 = True  #345 (line in Coconut source)
             if _coconut_match_check_4:  #345 (line in Coconut source)
                 x = _coconut_match_set_name_x  #345 (line in Coconut source)
-                n = _coconut_match_set_name_n  #345 (line in Coconut source)
-                if n % 2 == 0:  #345 (line in Coconut source)
 
-                    _coconut_where_half_0 = _repeated(x, n // 2)  #346 (line in Coconut source)
-                    return _coconut_where_half_0 * _coconut_where_half_0  #345 (line in Coconut source)
+                return x  #345 (line in Coconut source)
 
-                else:  #345 (line in Coconut source)
-                    _coconut_match_check_4 = False  #345 (line in Coconut source)
+        if not _coconut_match_check_4:  #346 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #346 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #346 (line in Coconut source)
+                _coconut_match_temp_25 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #346 (line in Coconut source)
+                _coconut_match_temp_26 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #346 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_25  #346 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_26  #346 (line in Coconut source)
+                if not _coconut_match_kwargs:  #346 (line in Coconut source)
+                    _coconut_match_check_4 = True  #346 (line in Coconut source)
+            if _coconut_match_check_4:  #346 (line in Coconut source)
+                x = _coconut_match_set_name_x  #346 (line in Coconut source)
+                n = _coconut_match_set_name_n  #346 (line in Coconut source)
+                if n % 2 == 0:  #346 (line in Coconut source)
 
-        if not _coconut_match_check_4:  #347 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #347 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #347 (line in Coconut source)
-                _coconut_match_temp_27 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #347 (line in Coconut source)
-                _coconut_match_temp_28 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #347 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_27  #347 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_28  #347 (line in Coconut source)
-                if not _coconut_match_kwargs:  #347 (line in Coconut source)
-                    _coconut_match_check_4 = True  #347 (line in Coconut source)
-            if _coconut_match_check_4:  #347 (line in Coconut source)
-                x = _coconut_match_set_name_x  #347 (line in Coconut source)
-                n = _coconut_match_set_name_n  #347 (line in Coconut source)
+                    _coconut_where_half_0 = _repeated(x, n // 2)  #347 (line in Coconut source)
+                    return _coconut_where_half_0 * _coconut_where_half_0  #346 (line in Coconut source)
 
-                _coconut_where_half_1 = _repeated(x, n // 2)  #348 (line in Coconut source)
+                else:  #346 (line in Coconut source)
+                    _coconut_match_check_4 = False  #346 (line in Coconut source)
 
+        if not _coconut_match_check_4:  #348 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #348 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #348 (line in Coconut source)
+                _coconut_match_temp_27 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #348 (line in Coconut source)
+                _coconut_match_temp_28 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("n")  #348 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_27  #348 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_28  #348 (line in Coconut source)
+                if not _coconut_match_kwargs:  #348 (line in Coconut source)
+                    _coconut_match_check_4 = True  #348 (line in Coconut source)
+            if _coconut_match_check_4:  #348 (line in Coconut source)
+                x = _coconut_match_set_name_x  #348 (line in Coconut source)
+                n = _coconut_match_set_name_n  #348 (line in Coconut source)
 
-                return _coconut_where_half_1 * _coconut_where_half_1 * x  #347 (line in Coconut source)
-
-
-        if _coconut_match_check_4 is False:  #341 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _repeated', _coconut_match_args, _coconut_match_kwargs)  #341 (line in Coconut source)
-
+                _coconut_where_half_1 = _repeated(x, n // 2)  #349 (line in Coconut source)
 
 
+                return _coconut_where_half_1 * _coconut_where_half_1 * x  #348 (line in Coconut source)
 
-_levels = _itertools.count(1)  #351 (line in Coconut source)
+
+        if _coconut_match_check_4 is False:  #342 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _repeated', _coconut_match_args, _coconut_match_kwargs)  #342 (line in Coconut source)
 
 
-def new_level() -> int:  #354 (line in Coconut source)
-    """The level of a new call, which is higher than those of the calls that it's in."""  #355 (line in Coconut source)
-    return next(_levels)  # NOQA (each call needs a number of its own)  #356 (line in Coconut source)
+
+
+_levels = _itertools.count(1)  #352 (line in Coconut source)
+
+
+def new_level() -> int:  #355 (line in Coconut source)
+    """The level of a new call, which is higher than those of the calls that it's in."""  #356 (line in Coconut source)
+    return next(_levels)  # NOQA (each call needs a number of its own)  #357 (line in Coconut source)
 
 
 # Forward mode:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(new_level)  #354 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(new_level)  #355 (line in Coconut source)
 
 
-class Forward(ADNumber):  #362 (line in Coconut source)
-    """A number together with its derivative, the tangent."""  #363 (line in Coconut source)
+class Forward(ADNumber):  #363 (line in Coconut source)
+    """A number together with its derivative, the tangent."""  #364 (line in Coconut source)
 
-    def __init__(self, primal: T.Any, tangent: T.Any, level: int) -> None:  #365 (line in Coconut source)
-        super().__init__(primal, level)  #366 (line in Coconut source)
-        self.tangent = tangent  # NOQA (setting the fields of a new object)  #367 (line in Coconut source)
-
-
-    def _derived(self, y: T.Any, terms: T.List[(_coconut.typing.Tuple[T.Any, T.Any])]) -> Forward:  #369 (line in Coconut source)
-        return Forward(  #370 (line in Coconut source)
-            y, reduce((_coconut.operator.add), [partial * x.tangent for x, partial in terms]), self.level)  #371 (line in Coconut source)
+    def __init__(self, primal: T.Any, tangent: T.Any, level: int) -> None:  #366 (line in Coconut source)
+        super().__init__(primal, level)  #367 (line in Coconut source)
+        self.tangent = tangent  # NOQA (setting the fields of a new object)  #368 (line in Coconut source)
 
 
+    def _derived(self, y: T.Any, terms: T.List[(_coconut.typing.Tuple[T.Any, T.Any])]) -> Forward:  #370 (line in Coconut source)
+        return Forward(  #371 (line in Coconut source)
+            y, reduce((_coconut.operator.add), [partial * x.tangent for x, partial in terms]), self.level)  #372 (line in Coconut source)
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #370 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #370 (line in Coconut source)
 
-if TYPE_CHECKING:  #375 (line in Coconut source)
-    def split(level: int, y: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #375 (line in Coconut source)
+
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #371 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #371 (line in Coconut source)
+
+if TYPE_CHECKING:  #376 (line in Coconut source)
+    def split(level: int, y: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #376 (line in Coconut source)
         """
     The value and the derivative of the result of a function that was given
     Forwards of a level: something else is a constant.
-    """  #375 (line in Coconut source)
+    """  #376 (line in Coconut source)
 
-        _coconut_case_item_6 = y  #381 (line in Coconut source)
-        _coconut_case_instance_5 = _coconut.instance_of(Forward, _coconut.typing.cast(Forward, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #381 (line in Coconut source)
-        if _coconut.bool():  #381 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_6, _coconut_case_instance_5)  #381 (line in Coconut source)
-            _coconut_case_y_2 = _coconut_case_item_6  #381 (line in Coconut source)
-            if _coconut_case_y_2.level == level:  #381 (line in Coconut source)
-                return (_coconut_case_y_2.primal, _coconut_case_y_2.tangent)  #381 (line in Coconut source)
-        return (y, 0 * y)  #382 (line in Coconut source)
+        _coconut_case_item_6 = y  #382 (line in Coconut source)
+        _coconut_case_instance_5 = _coconut.instance_of(Forward, _coconut.typing.cast(Forward, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #382 (line in Coconut source)
+        if _coconut.bool():  #382 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_6, _coconut_case_instance_5)  #382 (line in Coconut source)
+            _coconut_case_y_2 = _coconut_case_item_6  #382 (line in Coconut source)
+            if _coconut_case_y_2.level == level:  #382 (line in Coconut source)
+                return (_coconut_case_y_2.primal, _coconut_case_y_2.tangent)  #382 (line in Coconut source)
+        return (y, 0 * y)  #383 (line in Coconut source)
 
 
 # Reverse mode:
 
 
-else:  #375 (line in Coconut source)
-    @_coconut_match_params('0 level, y', {"level": 'int', "y": 'T.Any', "return": '(_coconut.typing.Tuple[T.Any, T.Any])'})  #375 (line in Coconut source)
-    def split(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #375 (line in Coconut source)
+else:  #376 (line in Coconut source)
+    @_coconut_match_params('0 level, y', {"level": 'int', "y": 'T.Any', "return": '(_coconut.typing.Tuple[T.Any, T.Any])'})  #376 (line in Coconut source)
+    def split(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #376 (line in Coconut source)
         """
     The value and the derivative of the result of a function that was given
     Forwards of a level: something else is a constant.
-    """  #375 (line in Coconut source)
+    """  #376 (line in Coconut source)
 
-        _coconut_match_check_5 = False  # type: _coconut.bool  #375 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #375 (line in Coconut source)
+        _coconut_match_check_5 = False  # type: _coconut.bool  #376 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #376 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #375 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #375 (line in Coconut source)
-        if not _coconut_match_check_5:  #381 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #381 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("level" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #381 (line in Coconut source)
-                _coconut_match_temp_29 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("level")  #381 (line in Coconut source)
-                _coconut_match_temp_30 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #381 (line in Coconut source)
-                _coconut_match_set_name_level = _coconut_match_temp_29  #381 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_30, Forward):  #381 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_30  #381 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #381 (line in Coconut source)
-                        _coconut_match_check_5 = True  #381 (line in Coconut source)
-            if _coconut_match_check_5:  #381 (line in Coconut source)
-                level = _coconut_match_set_name_level  #381 (line in Coconut source)
-                y = _coconut_match_set_name_y  #381 (line in Coconut source)
-                if y.level == level:  #381 (line in Coconut source)
-
-                    return (y.primal, y.tangent)  #381 (line in Coconut source)
-                else:  #381 (line in Coconut source)
-                    _coconut_match_check_5 = False  #381 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #376 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #376 (line in Coconut source)
         if not _coconut_match_check_5:  #382 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #382 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #382 (line in Coconut source)
-                _coconut_match_temp_31 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #382 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_31  #382 (line in Coconut source)
-                if not _coconut_match_kwargs:  #382 (line in Coconut source)
-                    _coconut_match_check_5 = True  #382 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #382 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("level" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #382 (line in Coconut source)
+                _coconut_match_temp_29 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("level")  #382 (line in Coconut source)
+                _coconut_match_temp_30 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #382 (line in Coconut source)
+                _coconut_match_set_name_level = _coconut_match_temp_29  #382 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_30, Forward):  #382 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_30  #382 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #382 (line in Coconut source)
+                        _coconut_match_check_5 = True  #382 (line in Coconut source)
             if _coconut_match_check_5:  #382 (line in Coconut source)
+                level = _coconut_match_set_name_level  #382 (line in Coconut source)
                 y = _coconut_match_set_name_y  #382 (line in Coconut source)
+                if y.level == level:  #382 (line in Coconut source)
 
-                return (y, 0 * y)  #382 (line in Coconut source)
+                    return (y.primal, y.tangent)  #382 (line in Coconut source)
+                else:  #382 (line in Coconut source)
+                    _coconut_match_check_5 = False  #382 (line in Coconut source)
+
+        if not _coconut_match_check_5:  #383 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #383 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #383 (line in Coconut source)
+                _coconut_match_temp_31 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #383 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_31  #383 (line in Coconut source)
+                if not _coconut_match_kwargs:  #383 (line in Coconut source)
+                    _coconut_match_check_5 = True  #383 (line in Coconut source)
+            if _coconut_match_check_5:  #383 (line in Coconut source)
+                y = _coconut_match_set_name_y  #383 (line in Coconut source)
+
+                return (y, 0 * y)  #383 (line in Coconut source)
 
 
 
 
 
 
-        if _coconut_match_check_5 is False:  #375 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def split', _coconut_match_args, _coconut_match_kwargs)  #375 (line in Coconut source)
+        if _coconut_match_check_5 is False:  #376 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def split', _coconut_match_args, _coconut_match_kwargs)  #376 (line in Coconut source)
 
 
 
 
-class Reverse(ADNumber):  #388 (line in Coconut source)
+class Reverse(ADNumber):  #389 (line in Coconut source)
     """
     A place on a tape: the list of what each number was computed from, as
     (place, derivative by it) pairs.
-    """  #392 (line in Coconut source)
+    """  #393 (line in Coconut source)
 
-    def __init__(  #394 (line in Coconut source)
-        self,  #395 (line in Coconut source)
-        primal: T.Any,  #396 (line in Coconut source)
-        tape: T.List[T.List[(_coconut.typing.Tuple[int, T.Any])]],  #397 (line in Coconut source)
-        place: int,  #398 (line in Coconut source)
-        level: int  #399 (line in Coconut source)
-        ) -> None:  #400 (line in Coconut source)
-        super().__init__(primal, level)  #401 (line in Coconut source)
-        self.tape = tape  # NOQA (setting the fields of a new object)  #402 (line in Coconut source)
-        self.place = place  # NOQA (setting the fields of a new object)  #403 (line in Coconut source)
-
-
-    def _derived(self, y: T.Any, terms: T.List[(_coconut.typing.Tuple[T.Any, T.Any])]) -> Reverse:  #405 (line in Coconut source)
-        place = len(self.tape)  #406 (line in Coconut source)
-        self.tape.append([(x.place, partial) for x, partial in terms])  # NOQA (the tape is what records the computation)  #407 (line in Coconut source)
-        return Reverse(y, self.tape, place, self.level)  #408 (line in Coconut source)
+    def __init__(  #395 (line in Coconut source)
+        self,  #396 (line in Coconut source)
+        primal: T.Any,  #397 (line in Coconut source)
+        tape: T.List[T.List[(_coconut.typing.Tuple[int, T.Any])]],  #398 (line in Coconut source)
+        place: int,  #399 (line in Coconut source)
+        level: int  #400 (line in Coconut source)
+        ) -> None:  #401 (line in Coconut source)
+        super().__init__(primal, level)  #402 (line in Coconut source)
+        self.tape = tape  # NOQA (setting the fields of a new object)  #403 (line in Coconut source)
+        self.place = place  # NOQA (setting the fields of a new object)  #404 (line in Coconut source)
 
 
-
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #408 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #408 (line in Coconut source)
-
-def variables(xs: T.List[T.Any]) -> (_coconut.typing.Tuple[int, T.List[Reverse]]):  #411 (line in Coconut source)
-    """The level of a new tape, and a variable on it for each number."""  #412 (line in Coconut source)
-    _coconut_where_level_0 = new_level()  #414 (line in Coconut source)
-    _coconut_where_tape_0: T.List[T.List[(_coconut.typing.Tuple[int, T.Any])]] = [[] for _ in xs]  #415 (line in Coconut source)
+    def _derived(self, y: T.Any, terms: T.List[(_coconut.typing.Tuple[T.Any, T.Any])]) -> Reverse:  #406 (line in Coconut source)
+        place = len(self.tape)  #407 (line in Coconut source)
+        self.tape.append([(x.place, partial) for x, partial in terms])  # NOQA (the tape is what records the computation)  #408 (line in Coconut source)
+        return Reverse(y, self.tape, place, self.level)  #409 (line in Coconut source)
 
 
-    return (_coconut_where_level_0, [Reverse(x, _coconut_where_tape_0, i, _coconut_where_level_0) for i, x in enumerate(xs)])  #413 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(variables)  #411 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #409 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #409 (line in Coconut source)
+
+def variables(xs: T.List[T.Any]) -> (_coconut.typing.Tuple[int, T.List[Reverse]]):  #412 (line in Coconut source)
+    """The level of a new tape, and a variable on it for each number."""  #413 (line in Coconut source)
+    _coconut_where_level_0 = new_level()  #415 (line in Coconut source)
+    _coconut_where_tape_0: T.List[T.List[(_coconut.typing.Tuple[int, T.Any])]] = [[] for _ in xs]  #416 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #418 (line in Coconut source)
-    def sensitivities(level: int, xs: T.List[T.Any], y: T.Any) -> (_coconut.typing.Tuple[T.Any, T.List[T.Any]]):  #418 (line in Coconut source)
+    return (_coconut_where_level_0, [Reverse(x, _coconut_where_tape_0, i, _coconut_where_level_0) for i, x in enumerate(xs)])  #414 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(variables)  #412 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #419 (line in Coconut source)
+    def sensitivities(level: int, xs: T.List[T.Any], y: T.Any) -> (_coconut.typing.Tuple[T.Any, T.List[T.Any]]):  #419 (line in Coconut source)
         """
     The value of the result of a function that was given the variables of a tape,
     and its derivative by each of them.
-    """  #418 (line in Coconut source)
+    """  #419 (line in Coconut source)
 
-        _coconut_case_item_7 = y  #424 (line in Coconut source)
-        _coconut_case_instance_6 = _coconut.instance_of(Reverse, _coconut.typing.cast(Reverse, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #424 (line in Coconut source)
-        if _coconut.bool():  #424 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_7, _coconut_case_instance_6)  #424 (line in Coconut source)
-            _coconut_case_y_3 = _coconut_case_item_7  #424 (line in Coconut source)
-            if _coconut_case_y_3.level == level:  #424 (line in Coconut source)
-                totals: T.List[T.Any] = [None,] * _coconut_case_y_3.place + [1,]  #425 (line in Coconut source)
+        _coconut_case_item_7 = y  #425 (line in Coconut source)
+        _coconut_case_instance_6 = _coconut.instance_of(Reverse, _coconut.typing.cast(Reverse, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #425 (line in Coconut source)
+        if _coconut.bool():  #425 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_7, _coconut_case_instance_6)  #425 (line in Coconut source)
+            _coconut_case_y_3 = _coconut_case_item_7  #425 (line in Coconut source)
+            if _coconut_case_y_3.level == level:  #425 (line in Coconut source)
+                totals: T.List[T.Any] = [None,] * _coconut_case_y_3.place + [1,]  #426 (line in Coconut source)
 
-                def contribute(i: int) -> None:  #427 (line in Coconut source)
-                    if totals[i] is not None:  #428 (line in Coconut source)
-                        consume(  #429 (line in Coconut source)
-                            (_add_to(totals, j, totals[i] * partial) for j, partial in _coconut_case_y_3.tape[i]))  #430 (line in Coconut source)
+                def contribute(i: int) -> None:  #428 (line in Coconut source)
+                    if totals[i] is not None:  #429 (line in Coconut source)
+                        consume(  #430 (line in Coconut source)
+                            (_add_to(totals, j, totals[i] * partial) for j, partial in _coconut_case_y_3.tape[i]))  #431 (line in Coconut source)
 
-                if not TYPE_CHECKING: _coconut_lazy_annotate_def(contribute, None, lambda: {"int": lambda: int})  #427 (line in Coconut source)
-
-
-                consume(map(contribute, range(_coconut_case_y_3.place, len(xs) - 1, -1)))  #433 (line in Coconut source)
-                return (  #434 (line in Coconut source)
-                    _coconut_case_y_3.primal, [  #435 (line in Coconut source)
-                        _zero_or(totals[i] if i < len(totals) else None) * _one(x)  #437 (line in Coconut source)
-                        for i, x in enumerate(xs)])  #438 (line in Coconut source)
-        return (y, [0 * x for x in xs])  #441 (line in Coconut source)
+                if not TYPE_CHECKING: _coconut_lazy_annotate_def(contribute, None, lambda: {"int": lambda: int})  #428 (line in Coconut source)
 
 
-else:  #418 (line in Coconut source)
-    @_coconut_match_params('0 level, xs, y', {"level": 'int', "xs": 'T.List[T.Any]', "y": 'T.Any', "return": '(_coconut.typing.Tuple[T.Any, T.List[T.Any]])'})  #418 (line in Coconut source)
-    def sensitivities(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #418 (line in Coconut source)
+                consume(map(contribute, range(_coconut_case_y_3.place, len(xs) - 1, -1)))  #434 (line in Coconut source)
+                return (  #435 (line in Coconut source)
+                    _coconut_case_y_3.primal, [  #436 (line in Coconut source)
+                        _zero_or(totals[i] if i < len(totals) else None) * _one(x)  #438 (line in Coconut source)
+                        for i, x in enumerate(xs)])  #439 (line in Coconut source)
+        return (y, [0 * x for x in xs])  #442 (line in Coconut source)
+
+
+else:  #419 (line in Coconut source)
+    @_coconut_match_params('0 level, xs, y', {"level": 'int', "xs": 'T.List[T.Any]', "y": 'T.Any', "return": '(_coconut.typing.Tuple[T.Any, T.List[T.Any]])'})  #419 (line in Coconut source)
+    def sensitivities(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #419 (line in Coconut source)
         """
     The value of the result of a function that was given the variables of a tape,
     and its derivative by each of them.
-    """  #418 (line in Coconut source)
+    """  #419 (line in Coconut source)
 
-        _coconut_match_check_6 = False  # type: _coconut.bool  #418 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #418 (line in Coconut source)
+        _coconut_match_check_6 = False  # type: _coconut.bool  #419 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #419 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #418 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #418 (line in Coconut source)
-        if not _coconut_match_check_6:  #424 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #424 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("level" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("y" in _coconut_match_kwargs)):  #424 (line in Coconut source)
-                _coconut_match_temp_32 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("level")  #424 (line in Coconut source)
-                _coconut_match_temp_33 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #424 (line in Coconut source)
-                _coconut_match_temp_34 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("y")  #424 (line in Coconut source)
-                _coconut_match_set_name_level = _coconut_match_temp_32  #424 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_match_temp_33  #424 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_34, Reverse):  #424 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_34  #424 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #424 (line in Coconut source)
-                        _coconut_match_check_6 = True  #424 (line in Coconut source)
-            if _coconut_match_check_6:  #424 (line in Coconut source)
-                level = _coconut_match_set_name_level  #424 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #424 (line in Coconut source)
-                y = _coconut_match_set_name_y  #424 (line in Coconut source)
-                if y.level == level:  #424 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #419 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #419 (line in Coconut source)
+        if not _coconut_match_check_6:  #425 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #425 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("level" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("y" in _coconut_match_kwargs)):  #425 (line in Coconut source)
+                _coconut_match_temp_32 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("level")  #425 (line in Coconut source)
+                _coconut_match_temp_33 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #425 (line in Coconut source)
+                _coconut_match_temp_34 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("y")  #425 (line in Coconut source)
+                _coconut_match_set_name_level = _coconut_match_temp_32  #425 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_match_temp_33  #425 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_34, Reverse):  #425 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_34  #425 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #425 (line in Coconut source)
+                        _coconut_match_check_6 = True  #425 (line in Coconut source)
+            if _coconut_match_check_6:  #425 (line in Coconut source)
+                level = _coconut_match_set_name_level  #425 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #425 (line in Coconut source)
+                y = _coconut_match_set_name_y  #425 (line in Coconut source)
+                if y.level == level:  #425 (line in Coconut source)
 
-                    totals: T.List[T.Any] = [None,] * y.place + [1,]  #425 (line in Coconut source)
+                    totals: T.List[T.Any] = [None,] * y.place + [1,]  #426 (line in Coconut source)
 
-                    def contribute(i: int) -> None:  #427 (line in Coconut source)
-                        if totals[i] is not None:  #428 (line in Coconut source)
-                            consume(  #429 (line in Coconut source)
-                                (_add_to(totals, j, totals[i] * partial) for j, partial in y.tape[i]))  #430 (line in Coconut source)
+                    def contribute(i: int) -> None:  #428 (line in Coconut source)
+                        if totals[i] is not None:  #429 (line in Coconut source)
+                            consume(  #430 (line in Coconut source)
+                                (_add_to(totals, j, totals[i] * partial) for j, partial in y.tape[i]))  #431 (line in Coconut source)
 
-                    if not TYPE_CHECKING: _coconut_lazy_annotate_def(contribute, None, lambda: {"int": lambda: int})  #427 (line in Coconut source)
-
-
-                    consume(map(contribute, range(y.place, len(xs) - 1, -1)))  #433 (line in Coconut source)
-                    return (y.primal, [  #435 (line in Coconut source)
-                            _zero_or(totals[i] if i < len(totals) else None) * _one(x)  #437 (line in Coconut source)
-                            for i, x in enumerate(xs)])  #438 (line in Coconut source)
-                else:  #424 (line in Coconut source)
-                    _coconut_match_check_6 = False  #424 (line in Coconut source)
-
-        if not _coconut_match_check_6:  #441 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #441 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("y" in _coconut_match_kwargs)):  #441 (line in Coconut source)
-                _coconut_match_temp_35 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #441 (line in Coconut source)
-                _coconut_match_temp_36 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("y")  #441 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_match_temp_35  #441 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_36  #441 (line in Coconut source)
-                if not _coconut_match_kwargs:  #441 (line in Coconut source)
-                    _coconut_match_check_6 = True  #441 (line in Coconut source)
-            if _coconut_match_check_6:  #441 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #441 (line in Coconut source)
-                y = _coconut_match_set_name_y  #441 (line in Coconut source)
-
-                return (y, [0 * x for x in xs])  #441 (line in Coconut source)
+                    if not TYPE_CHECKING: _coconut_lazy_annotate_def(contribute, None, lambda: {"int": lambda: int})  #428 (line in Coconut source)
 
 
+                    consume(map(contribute, range(y.place, len(xs) - 1, -1)))  #434 (line in Coconut source)
+                    return (y.primal, [  #436 (line in Coconut source)
+                            _zero_or(totals[i] if i < len(totals) else None) * _one(x)  #438 (line in Coconut source)
+                            for i, x in enumerate(xs)])  #439 (line in Coconut source)
+                else:  #425 (line in Coconut source)
+                    _coconut_match_check_6 = False  #425 (line in Coconut source)
 
-        if _coconut_match_check_6 is False:  #418 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def sensitivities', _coconut_match_args, _coconut_match_kwargs)  #418 (line in Coconut source)
+        if not _coconut_match_check_6:  #442 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #442 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("y" in _coconut_match_kwargs)):  #442 (line in Coconut source)
+                _coconut_match_temp_35 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #442 (line in Coconut source)
+                _coconut_match_temp_36 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("y")  #442 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_match_temp_35  #442 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_36  #442 (line in Coconut source)
+                if not _coconut_match_kwargs:  #442 (line in Coconut source)
+                    _coconut_match_check_6 = True  #442 (line in Coconut source)
+            if _coconut_match_check_6:  #442 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #442 (line in Coconut source)
+                y = _coconut_match_set_name_y  #442 (line in Coconut source)
+
+                return (y, [0 * x for x in xs])  #442 (line in Coconut source)
 
 
 
-
-def _add_to(totals: T.List[T.Any], i: int, x: T.Any) -> None:  #444 (line in Coconut source)
-    totals[i] = x if totals[i] is None else totals[i] + x  # NOQA (going backwards through a tape is for doing this quickly)  #445 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_to)  #444 (line in Coconut source)
+        if _coconut_match_check_6 is False:  #419 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def sensitivities', _coconut_match_args, _coconut_match_kwargs)  #419 (line in Coconut source)
 
 
-def _zero_or(total: T.Any) -> T.Any:  #448 (line in Coconut source)
-    return (0 if total is None else total)  #448 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zero_or)  #448 (line in Coconut source)
+def _add_to(totals: T.List[T.Any], i: int, x: T.Any) -> None:  #445 (line in Coconut source)
+    totals[i] = x if totals[i] is None else totals[i] + x  # NOQA (going backwards through a tape is for doing this quickly)  #446 (line in Coconut source)
 
 
-def _one(x: T.Any) -> T.Any:  #451 (line in Coconut source)
-    """1, as the type of number that x is, so that derivatives by a float are floats."""  #452 (line in Coconut source)
-    return 1.0 if (isinstance)(value(x), float) else 1  #453 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_to)  #445 (line in Coconut source)
+
+
+def _zero_or(total: T.Any) -> T.Any:  #449 (line in Coconut source)
+    return (0 if total is None else total)  #449 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zero_or)  #449 (line in Coconut source)
+
+
+def _one(x: T.Any) -> T.Any:  #452 (line in Coconut source)
+    """1, as the type of number that x is, so that derivatives by a float are floats."""  #453 (line in Coconut source)
+    return 1.0 if (isinstance)(value(x), float) else 1  #454 (line in Coconut source)
 
 
 # Towers of derivatives:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_one)  #451 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_one)  #452 (line in Coconut source)
 
 
-class _Entry():  #459 (line in Coconut source)
+class _Entry():  #460 (line in Coconut source)
     """
     The derivatives of one number on a tape of towers: those that are known,
     and the (derivative by, number) pairs that the next ones come from.
-    """  #463 (line in Coconut source)
+    """  #464 (line in Coconut source)
 
-    def __init__(self, known: T.List[T.Any]) -> None:  #465 (line in Coconut source)
-        self.known = known  # NOQA (setting the fields of a new object)  #466 (line in Coconut source)
-        self.terms: T.List[(_coconut.typing.Tuple[T.Any, T.Any])] = []  # NOQA (setting the fields of a new object)  #467 (line in Coconut source)
-        self.degree: float = _math.inf  # NOQA (setting the fields of a new object)  #468 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (setting the fields of a new object)  #468 (line in Coconut source)
-
-class _TowerTape():  #471 (line in Coconut source)
-    """The numbers of a computation, in order, and the ones that are functions of one other, by which they are."""  #472 (line in Coconut source)
-
-    def __init__(self) -> None:  #474 (line in Coconut source)
-        self.entries: T.List[_Entry] = []  # NOQA (setting the fields of a new object)  #475 (line in Coconut source)
-        self.functions: T.Dict[(_coconut.typing.Tuple[str, int]), Tower] = {}  # NOQA (setting the fields of a new object)  #476 (line in Coconut source)
-        self.order = 0  # NOQA (setting the fields of a new object)  #477 (line in Coconut source)
+    def __init__(self, known: T.List[T.Any]) -> None:  #466 (line in Coconut source)
+        self.known = known  # NOQA (setting the fields of a new object)  #467 (line in Coconut source)
+        self.terms: T.List[(_coconut.typing.Tuple[T.Any, T.Any])] = []  # NOQA (setting the fields of a new object)  #468 (line in Coconut source)
+        self.degree: float = _math.inf  # NOQA (setting the fields of a new object)  #469 (line in Coconut source)
 
 
-    def add(self, entry: _Entry) -> int:  #479 (line in Coconut source)
-        self.entries.append(entry)  # NOQA (the tape is what records the computation)  #480 (line in Coconut source)
-        return len(self.entries) - 1  #481 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (setting the fields of a new object)  #469 (line in Coconut source)
+
+class _TowerTape():  #472 (line in Coconut source)
+    """The numbers of a computation, in order, and the ones that are functions of one other, by which they are."""  #473 (line in Coconut source)
+
+    def __init__(self) -> None:  #475 (line in Coconut source)
+        self.entries: T.List[_Entry] = []  # NOQA (setting the fields of a new object)  #476 (line in Coconut source)
+        self.functions: T.Dict[(_coconut.typing.Tuple[str, int]), Tower] = {}  # NOQA (setting the fields of a new object)  #477 (line in Coconut source)
+        self.order = 0  # NOQA (setting the fields of a new object)  #478 (line in Coconut source)
 
 
-    def extend(self, order: int) -> None:  #483 (line in Coconut source)
+    def add(self, entry: _Entry) -> int:  #480 (line in Coconut source)
+        self.entries.append(entry)  # NOQA (the tape is what records the computation)  #481 (line in Coconut source)
+        return len(self.entries) - 1  #482 (line in Coconut source)
+
+
+    def extend(self, order: int) -> None:  #484 (line in Coconut source)
         """
         Finds derivatives up to an order, one order at a time for everything
         on the tape, since one of an order only needs the lower orders of what
         comes after it on the tape.
-        """  #488 (line in Coconut source)
-        consume(map(self._extend_to, range(self.order + 1, order + 1)))  #489 (line in Coconut source)
+        """  #489 (line in Coconut source)
+        consume(map(self._extend_to, range(self.order + 1, order + 1)))  #490 (line in Coconut source)
 
 
-    def _extend_to(self, order: int) -> None:  #491 (line in Coconut source)
-        consume(map(_coconut_partial(self._next_of, order), self.entries))  #492 (line in Coconut source)
-        self.order = order  # NOQA (remembering what's been worked out)  #493 (line in Coconut source)
+    def _extend_to(self, order: int) -> None:  #492 (line in Coconut source)
+        consume(map(_coconut_partial(self._next_of, order), self.entries))  #493 (line in Coconut source)
+        self.order = order  # NOQA (remembering what's been worked out)  #494 (line in Coconut source)
 
 
-    def _next_of(self, order: int, entry: _Entry) -> None:  #495 (line in Coconut source)
-        if entry.terms:  #496 (line in Coconut source)
-            entry.known.append(self._next(order, entry.terms))  # NOQA (remembering what's been worked out)  #497 (line in Coconut source)
-        elif order >= len(entry.known):  #498 (line in Coconut source)
-            entry.known.append(0)  # NOQA (remembering what's been worked out)  #499 (line in Coconut source)
+    def _next_of(self, order: int, entry: _Entry) -> None:  #496 (line in Coconut source)
+        if entry.terms:  #497 (line in Coconut source)
+            entry.known.append(self._next(order, entry.terms))  # NOQA (remembering what's been worked out)  #498 (line in Coconut source)
+        elif order >= len(entry.known):  #499 (line in Coconut source)
+            entry.known.append(0)  # NOQA (remembering what's been worked out)  #500 (line in Coconut source)
 
 
-    def _next(self, n: int, terms: T.List[(_coconut.typing.Tuple[T.Any, T.Any])]) -> T.Any:  #501 (line in Coconut source)
-        """The nth derivative of y, where y' is the sum of p * x' for each (p, x): by Leibniz's rule."""  #502 (line in Coconut source)
-        return reduce((_coconut.operator.add), [  #503 (line in Coconut source)
-            _math.comb(n - 1, k) * self._at(p, k) * self._at(x, n - k)  #504 (line in Coconut source)
-            for p, x in terms for k in range(n) if k == 0 or self.degree(p) >= k])  #505 (line in Coconut source)
+    def _next(self, n: int, terms: T.List[(_coconut.typing.Tuple[T.Any, T.Any])]) -> T.Any:  #502 (line in Coconut source)
+        """The nth derivative of y, where y' is the sum of p * x' for each (p, x): by Leibniz's rule."""  #503 (line in Coconut source)
+        return reduce((_coconut.operator.add), [  #504 (line in Coconut source)
+            _math.comb(n - 1, k) * self._at(p, k) * self._at(x, n - k)  #505 (line in Coconut source)
+            for p, x in terms for k in range(n) if k == 0 or self.degree(p) >= k])  #506 (line in Coconut source)
 
 
-    def degree(self, x: T.Any) -> float:  #508 (line in Coconut source)
-        """The highest order of derivative of a number that isn't known to be 0."""  #509 (line in Coconut source)
-        return x.entry.degree if (isinstance)(x, Tower) and x.tape is self else 0  #510 (line in Coconut source)
+    def degree(self, x: T.Any) -> float:  #509 (line in Coconut source)
+        """The highest order of derivative of a number that isn't known to be 0."""  #510 (line in Coconut source)
+        return x.entry.degree if (isinstance)(x, Tower) and x.tape is self else 0  #511 (line in Coconut source)
 
 
-    def _at(self, x: T.Any, order: int) -> T.Any:  #512 (line in Coconut source)
-        """A derivative of a number that's on the tape, or of a constant."""  #513 (line in Coconut source)
-        return (self.entries[x.place].known[order]  #515 (line in Coconut source)
-            if (isinstance)(x, Tower) and x.tape is self  #516 (line in Coconut source)
-            else x  #517 (line in Coconut source)
-            if order == 0  #518 (line in Coconut source)
-            else 0)  #519 (line in Coconut source)
+    def _at(self, x: T.Any, order: int) -> T.Any:  #513 (line in Coconut source)
+        """A derivative of a number that's on the tape, or of a constant."""  #514 (line in Coconut source)
+        return (self.entries[x.place].known[order]  #516 (line in Coconut source)
+            if (isinstance)(x, Tower) and x.tape is self  #517 (line in Coconut source)
+            else x  #518 (line in Coconut source)
+            if order == 0  #519 (line in Coconut source)
+            else 0)  #520 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #514 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #515 (line in Coconut source)
 
-class Tower(ADNumber):  #523 (line in Coconut source)
-    """A number together with all of its derivatives, which are kept on a tape."""  #524 (line in Coconut source)
+class Tower(ADNumber):  #524 (line in Coconut source)
+    """A number together with all of its derivatives, which are kept on a tape."""  #525 (line in Coconut source)
 
-    def __init__(self, primal: T.Any, tape: _TowerTape, place: int, level: int) -> None:  #526 (line in Coconut source)
-        super().__init__(primal, level)  #527 (line in Coconut source)
-        self.tape = tape  # NOQA (setting the fields of a new object)  #528 (line in Coconut source)
-        self.place = place  # NOQA (setting the fields of a new object)  #529 (line in Coconut source)
-
-
-    @property  #531 (line in Coconut source)
-    def entry(self) -> _Entry:  #532 (line in Coconut source)
-        return self.tape.entries[self.place]  #532 (line in Coconut source)
+    def __init__(self, primal: T.Any, tape: _TowerTape, place: int, level: int) -> None:  #527 (line in Coconut source)
+        super().__init__(primal, level)  #528 (line in Coconut source)
+        self.tape = tape  # NOQA (setting the fields of a new object)  #529 (line in Coconut source)
+        self.place = place  # NOQA (setting the fields of a new object)  #530 (line in Coconut source)
 
 
-    def _lifted(  #534 (line in Coconut source)
-        self,  #535 (line in Coconut source)
-        name: str,  #536 (line in Coconut source)
-        func: _coconut.typing.Callable[..., T.Any],  #537 (line in Coconut source)
-        partials: Partials,  #538 (line in Coconut source)
-        args: T.Tuple[T.Any, ...]  #539 (line in Coconut source)
-        ) -> T.Any:  #540 (line in Coconut source)
-        key = (name, self.place)  #541 (line in Coconut source)
-        if len(args) == 1 and key in self.tape.functions:  #542 (line in Coconut source)
-            return self.tape.functions[key]  #543 (line in Coconut source)
-        y = func(*[_value(self.level, x) for x in args])  #544 (line in Coconut source)
-        entry = _Entry([y,])  #545 (line in Coconut source)
-        tower = Tower(y, self.tape, self.tape.add(entry), self.level)  #546 (line in Coconut source)
-        if len(args) == 1:  #547 (line in Coconut source)
+    @property  #532 (line in Coconut source)
+    def entry(self) -> _Entry:  #533 (line in Coconut source)
+        return self.tape.entries[self.place]  #533 (line in Coconut source)
+
+
+    def _lifted(  #535 (line in Coconut source)
+        self,  #536 (line in Coconut source)
+        name: str,  #537 (line in Coconut source)
+        func: _coconut.typing.Callable[..., T.Any],  #538 (line in Coconut source)
+        partials: Partials,  #539 (line in Coconut source)
+        args: T.Tuple[T.Any, ...]  #540 (line in Coconut source)
+        ) -> T.Any:  #541 (line in Coconut source)
+        key = (name, self.place)  #542 (line in Coconut source)
+        if len(args) == 1 and key in self.tape.functions:  #543 (line in Coconut source)
+            return self.tape.functions[key]  #544 (line in Coconut source)
+        y = func(*[_value(self.level, x) for x in args])  #545 (line in Coconut source)
+        entry = _Entry([y,])  #546 (line in Coconut source)
+        tower = Tower(y, self.tape, self.tape.add(entry), self.level)  #547 (line in Coconut source)
+        if len(args) == 1:  #548 (line in Coconut source)
             # the derivative of sin(x) is cos(x), whose own is -sin(x), which has to be this one
-            self.tape.functions[key] = tower  # NOQA (remembering what's been worked out)  #549 (line in Coconut source)
-        by_each = _by_quotient_of_towers if name == "div" else partials  #550 (line in Coconut source)
-        entry.terms = [(partial(*args, tower), x) for x, partial in zip(args, by_each) if _is_active(self.level, x)]  # NOQA (a derivative can be in terms of the number itself)  #551 (line in Coconut source)
-        entry.degree = max((self.tape.degree(p) + self.tape.degree(x) for p, x in entry.terms))  # NOQA (as above)  #554 (line in Coconut source)
-        return tower  #555 (line in Coconut source)
+            self.tape.functions[key] = tower  # NOQA (remembering what's been worked out)  #550 (line in Coconut source)
+        by_each = _by_quotient_of_towers if name == "div" else partials  #551 (line in Coconut source)
+        entry.terms = [(partial(*args, tower), x) for x, partial in zip(args, by_each) if _is_active(self.level, x)]  # NOQA (a derivative can be in terms of the number itself)  #552 (line in Coconut source)
+        entry.degree = max((self.tape.degree(p) + self.tape.degree(x) for p, x in entry.terms))  # NOQA (as above)  #555 (line in Coconut source)
+        return tower  #556 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #555 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #555 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #556 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #556 (line in Coconut source)
 
-def towers(xss: T.List[T.List[T.Any]]) -> (_coconut.typing.Tuple[int, T.List[T.Any]]):  #558 (line in Coconut source)
-    """The level of a new tape, and a variable on it for each number's derivatives (itself, then its first, ...)."""  #559 (line in Coconut source)
-    level = new_level()  #560 (line in Coconut source)
-    tape = _TowerTape()  #561 (line in Coconut source)
+def towers(xss: T.List[T.List[T.Any]]) -> (_coconut.typing.Tuple[int, T.List[T.Any]]):  #559 (line in Coconut source)
+    """The level of a new tape, and a variable on it for each number's derivatives (itself, then its first, ...)."""  #560 (line in Coconut source)
+    level = new_level()  #561 (line in Coconut source)
+    tape = _TowerTape()  #562 (line in Coconut source)
 
-    def variable(xs: T.List[T.Any]) -> Tower:  #563 (line in Coconut source)
-        entry = _Entry(list(xs))  #564 (line in Coconut source)
-        entry.degree = len(xs) - 1  # NOQA (setting the fields of a new object)  #565 (line in Coconut source)
-        return Tower(xs[0], tape, tape.add(entry), level)  #566 (line in Coconut source)
+    def variable(xs: T.List[T.Any]) -> Tower:  #564 (line in Coconut source)
+        entry = _Entry(list(xs))  #565 (line in Coconut source)
+        entry.degree = len(xs) - 1  # NOQA (setting the fields of a new object)  #566 (line in Coconut source)
+        return Tower(xs[0], tape, tape.add(entry), level)  #567 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(variable, None, lambda: {"T": lambda: T, "Tower": lambda: Tower})  #563 (line in Coconut source)
-
-
-    return (level, list(map(variable, xss)))  #568 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(variable, None, lambda: {"T": lambda: T, "Tower": lambda: Tower})  #564 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(towers)  #558 (line in Coconut source)
+    return (level, list(map(variable, xss)))  #569 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #571 (line in Coconut source)
-    def derivatives(level: int, y: T.Any) -> _coconut.typing.Iterable[T.Any]:  #571 (line in Coconut source)
-        """All of the derivatives of a Tower, starting with its value (or just that for a constant); there may be no end to them."""  #571 (line in Coconut source)
-
-        _coconut_case_item_8 = y  #574 (line in Coconut source)
-        _coconut_case_instance_7 = _coconut.instance_of(Tower, _coconut.typing.cast(Tower, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #574 (line in Coconut source)
-        if _coconut.bool():  #574 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_8, _coconut_case_instance_7)  #574 (line in Coconut source)
-            _coconut_case_y_4 = _coconut_case_item_8  #574 (line in Coconut source)
-            if _coconut_case_y_4.level == level:  #574 (line in Coconut source)
-                def derivative(n: int) -> T.Any:  #575 (line in Coconut source)
-                    _coconut_case_y_4.tape.extend(n)  #576 (line in Coconut source)
-                    return _coconut_case_y_4.entry.known[n]  #577 (line in Coconut source)
-
-                if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivative, None, lambda: {"int": lambda: int, "T": lambda: T})  #575 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(towers)  #559 (line in Coconut source)
 
 
-                return map(  #579 (line in Coconut source)
-                    derivative,  #580 (line in Coconut source)
-                    count() if _coconut_case_y_4.entry.degree == _math.inf else range(int(_coconut_case_y_4.entry.degree) + 1))  #581 (line in Coconut source)
-        return [y,]  #583 (line in Coconut source)
+if TYPE_CHECKING:  #572 (line in Coconut source)
+    def derivatives(level: int, y: T.Any) -> _coconut.typing.Iterable[T.Any]:  #572 (line in Coconut source)
+        """All of the derivatives of a Tower, starting with its value (or just that for a constant); there may be no end to them."""  #572 (line in Coconut source)
+
+        _coconut_case_item_8 = y  #575 (line in Coconut source)
+        _coconut_case_instance_7 = _coconut.instance_of(Tower, _coconut.typing.cast(Tower, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #575 (line in Coconut source)
+        if _coconut.bool():  #575 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_8, _coconut_case_instance_7)  #575 (line in Coconut source)
+            _coconut_case_y_4 = _coconut_case_item_8  #575 (line in Coconut source)
+            if _coconut_case_y_4.level == level:  #575 (line in Coconut source)
+                def derivative(n: int) -> T.Any:  #576 (line in Coconut source)
+                    _coconut_case_y_4.tape.extend(n)  #577 (line in Coconut source)
+                    return _coconut_case_y_4.entry.known[n]  #578 (line in Coconut source)
+
+                if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivative, None, lambda: {"int": lambda: int, "T": lambda: T})  #576 (line in Coconut source)
 
 
-else:  #571 (line in Coconut source)
-    @_coconut_match_params('0 level, y', {"level": 'int', "y": 'T.Any', "return": '_coconut.typing.Iterable[T.Any]'})  #571 (line in Coconut source)
-    def derivatives(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #571 (line in Coconut source)
-        """All of the derivatives of a Tower, starting with its value (or just that for a constant); there may be no end to them."""  #571 (line in Coconut source)
-
-        _coconut_match_check_7 = False  # type: _coconut.bool  #571 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #571 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #571 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #571 (line in Coconut source)
-        if not _coconut_match_check_7:  #574 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #574 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("level" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #574 (line in Coconut source)
-                _coconut_match_temp_37 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("level")  #574 (line in Coconut source)
-                _coconut_match_temp_38 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #574 (line in Coconut source)
-                _coconut_match_set_name_level = _coconut_match_temp_37  #574 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_38, Tower):  #574 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_38  #574 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #574 (line in Coconut source)
-                        _coconut_match_check_7 = True  #574 (line in Coconut source)
-            if _coconut_match_check_7:  #574 (line in Coconut source)
-                level = _coconut_match_set_name_level  #574 (line in Coconut source)
-                y = _coconut_match_set_name_y  #574 (line in Coconut source)
-                if y.level == level:  #574 (line in Coconut source)
-
-                    def derivative(n: int) -> T.Any:  #575 (line in Coconut source)
-                        y.tape.extend(n)  #576 (line in Coconut source)
-                        return y.entry.known[n]  #577 (line in Coconut source)
-
-                    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivative, None, lambda: {"int": lambda: int, "T": lambda: T})  #575 (line in Coconut source)
+                return map(  #580 (line in Coconut source)
+                    derivative,  #581 (line in Coconut source)
+                    count() if _coconut_case_y_4.entry.degree == _math.inf else range(int(_coconut_case_y_4.entry.degree) + 1))  #582 (line in Coconut source)
+        return [y,]  #584 (line in Coconut source)
 
 
-                    return map(  #579 (line in Coconut source)
-                        derivative,  #580 (line in Coconut source)
-                        count() if y.entry.degree == _math.inf else range(int(y.entry.degree) + 1))  #581 (line in Coconut source)
-                else:  #574 (line in Coconut source)
-                    _coconut_match_check_7 = False  #574 (line in Coconut source)
+else:  #572 (line in Coconut source)
+    @_coconut_match_params('0 level, y', {"level": 'int', "y": 'T.Any', "return": '_coconut.typing.Iterable[T.Any]'})  #572 (line in Coconut source)
+    def derivatives(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #572 (line in Coconut source)
+        """All of the derivatives of a Tower, starting with its value (or just that for a constant); there may be no end to them."""  #572 (line in Coconut source)
 
-        if not _coconut_match_check_7:  #583 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #583 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #583 (line in Coconut source)
-                _coconut_match_temp_39 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #583 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_39  #583 (line in Coconut source)
-                if not _coconut_match_kwargs:  #583 (line in Coconut source)
-                    _coconut_match_check_7 = True  #583 (line in Coconut source)
-            if _coconut_match_check_7:  #583 (line in Coconut source)
-                y = _coconut_match_set_name_y  #583 (line in Coconut source)
+        _coconut_match_check_7 = False  # type: _coconut.bool  #572 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #572 (line in Coconut source)
 
-                return [y,]  #583 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #572 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #572 (line in Coconut source)
+        if not _coconut_match_check_7:  #575 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #575 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("level" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #575 (line in Coconut source)
+                _coconut_match_temp_37 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("level")  #575 (line in Coconut source)
+                _coconut_match_temp_38 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #575 (line in Coconut source)
+                _coconut_match_set_name_level = _coconut_match_temp_37  #575 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_38, Tower):  #575 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_38  #575 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #575 (line in Coconut source)
+                        _coconut_match_check_7 = True  #575 (line in Coconut source)
+            if _coconut_match_check_7:  #575 (line in Coconut source)
+                level = _coconut_match_set_name_level  #575 (line in Coconut source)
+                y = _coconut_match_set_name_y  #575 (line in Coconut source)
+                if y.level == level:  #575 (line in Coconut source)
+
+                    def derivative(n: int) -> T.Any:  #576 (line in Coconut source)
+                        y.tape.extend(n)  #577 (line in Coconut source)
+                        return y.entry.known[n]  #578 (line in Coconut source)
+
+                    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivative, None, lambda: {"int": lambda: int, "T": lambda: T})  #576 (line in Coconut source)
 
 
+                    return map(  #580 (line in Coconut source)
+                        derivative,  #581 (line in Coconut source)
+                        count() if y.entry.degree == _math.inf else range(int(y.entry.degree) + 1))  #582 (line in Coconut source)
+                else:  #575 (line in Coconut source)
+                    _coconut_match_check_7 = False  #575 (line in Coconut source)
 
-        if _coconut_match_check_7 is False:  #571 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def derivatives', _coconut_match_args, _coconut_match_kwargs)  #571 (line in Coconut source)
+        if not _coconut_match_check_7:  #584 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #584 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #584 (line in Coconut source)
+                _coconut_match_temp_39 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #584 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_39  #584 (line in Coconut source)
+                if not _coconut_match_kwargs:  #584 (line in Coconut source)
+                    _coconut_match_check_7 = True  #584 (line in Coconut source)
+            if _coconut_match_check_7:  #584 (line in Coconut source)
+                y = _coconut_match_set_name_y  #584 (line in Coconut source)
+
+                return [y,]  #584 (line in Coconut source)
 
 
 
+        if _coconut_match_check_7 is False:  #572 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def derivatives', _coconut_match_args, _coconut_match_kwargs)  #572 (line in Coconut source)
 
-__all__ = [  #586 (line in Coconut source)
-    "ADNumber",  #587 (line in Coconut source)
-    "Forward",  #588 (line in Coconut source)
-    "Reverse",  #589 (line in Coconut source)
-    "Tower",  #590 (line in Coconut source)
-    "value",  #591 (line in Coconut source)
-    "new_level",  #592 (line in Coconut source)
-    "split",  #593 (line in Coconut source)
-    "variables",  #594 (line in Coconut source)
-    "sensitivities",  #595 (line in Coconut source)
-    "towers",  #596 (line in Coconut source)
-    "derivatives"]  #597 (line in Coconut source)
+
+
+
+__all__ = [  #587 (line in Coconut source)
+    "ADNumber",  #588 (line in Coconut source)
+    "Forward",  #589 (line in Coconut source)
+    "Reverse",  #590 (line in Coconut source)
+    "Tower",  #591 (line in Coconut source)
+    "value",  #592 (line in Coconut source)
+    "new_level",  #593 (line in Coconut source)
+    "split",  #594 (line in Coconut source)
+    "variables",  #595 (line in Coconut source)
+    "sensitivities",  #596 (line in Coconut source)
+    "towers",  #597 (line in Coconut source)
+    "derivatives"]  #598 (line in Coconut source)

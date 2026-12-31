@@ -68,7 +68,9 @@ def taggedM(func: T.Any -> T.Any) -> _P =
     taggedM :: Monad m => (a -> m (Maybe i)) -> ProcessT m a (Either i a)
     """
     Await(
-        x => acting(func(x), tag => _tagging(tag, x, Later(() => taggedM(func)))),
+        x => acting(
+            func(x), tag => _tagging(tag, x, Later(() => taggedM(func)))
+        ),
         Refl,
         stopped,
     )

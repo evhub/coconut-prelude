@@ -784,7 +784,9 @@ def _logged(output_format: T.Any, path: str, **kwargs: T.Any) -> str:
     settings = RequestLoggerSettings(
         output_format,
         destination=Callback_(
-            line => IO(() => ident((), side_effect=(_) => lines.append(line)))
+            line => IO(
+                () => ident((), side_effect=(_) => lines.append(line))
+            )
         ),
     )
     ask(unIO(mkRequestLogger(settings))(app), path, **kwargs)
@@ -1185,7 +1187,9 @@ def test_warp_raw_and_timeout() -> None:
 def test_warp_logger_and_shutdown() -> None:
     seen: T.List[T.Any] = []
     stop: T.List[T.Any] = []
-    note = (xs, x) => IO(() => ident((), side_effect=(_) => xs.append(x)))
+    note = (xs, x) => IO(
+        () => ident((), side_effect=(_) => xs.append(x))
+    )
     port, sock = unIO(openFreePort())
     settings = defaultSettings |> setLogger$(
         (req, status, size) => note(seen, (req.rawPathInfo, status.statusCode, size))

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd655cdb2
+# __coconut_hash__ = 0xa06c8d5b
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Control/Concurrent/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -231,297 +231,298 @@ def forkIOWithUnmask(body: _coconut.typing.Callable[[_coconut.typing.Callable[[I
     forkIOWithUnmask :: ((forall a . IO a -> IO a) -> IO ()) -> IO ThreadId
     -- forks body, passing it a function that runs an action unmasked
     """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(forkIO)(body(lambda action: IO(lambda: _with_mask(Unmasked(), lambda: unIO(action)))))  #116 (line in Coconut source)
+    return _coconut_tail_call_of(forkIO)(  #116 (line in Coconut source)
+        body(  #117 (line in Coconut source)
+            lambda action: IO(  #118 (line in Coconut source)
+                lambda: _with_mask(Unmasked(), lambda: unIO(action)))))  #119 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkIOWithUnmask)  #111 (line in Coconut source)
 
 
-@_coconut_tco  #119 (line in Coconut source)
-def killThread(tid: ThreadId) -> IO[Unit]:  #119 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def killThread(tid: ThreadId) -> IO[Unit]:  #125 (line in Coconut source)
     """
     killThread :: ThreadId -> IO ()
     -- throws ThreadKilled to the thread
-    """  #123 (line in Coconut source)
-    return _coconut_tail_call_of(throwTo)(tid, ThreadKilled())  #124 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call_of(throwTo)(tid, ThreadKilled())  #130 (line in Coconut source)
 
 
 #: myThreadId :: IO ThreadId
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(killThread)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(killThread)  #125 (line in Coconut source)
 
 
-myThreadId: IO[ThreadId] = IO(lambda: ThreadId(_threading.current_thread()))  #128 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #128 (line in Coconut source)
+myThreadId: IO[ThreadId] = IO(lambda: ThreadId(_threading.current_thread()))  #134 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #134 (line in Coconut source)
 
 
-def _nap(left: float) -> None:  #131 (line in Coconut source)
-    """One step of _sleep_until, with left seconds to go."""  #132 (line in Coconut source)
-    _interruptible_point()  #133 (line in Coconut source)
-    _time.sleep(min(left, 0.01))  #134 (line in Coconut source)
+def _nap(left: float) -> None:  #137 (line in Coconut source)
+    """One step of _sleep_until, with left seconds to go."""  #138 (line in Coconut source)
+    _interruptible_point()  #139 (line in Coconut source)
+    _time.sleep(min(left, 0.01))  #140 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nap)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nap)  #137 (line in Coconut source)
 
 
-def _sleep_until(deadline: float) -> None:  #137 (line in Coconut source)
-    """Sleeps in short steps, so that an exception thrown to the thread arrives promptly."""  #138 (line in Coconut source)
-    ((  #139 (line in Coconut source)
-        consume)(  #143 (line in Coconut source)
-        (map)(_nap,  #142 (line in Coconut source)
-        (takewhile)(_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ()),  #141 (line in Coconut source)
-        (deadline - _time.monotonic() for _ in count())))))  #140 (line in Coconut source)
+def _sleep_until(deadline: float) -> None:  #143 (line in Coconut source)
+    """Sleeps in short steps, so that an exception thrown to the thread arrives promptly."""  #144 (line in Coconut source)
+    ((  #145 (line in Coconut source)
+        consume)(  #149 (line in Coconut source)
+        (map)(_nap,  #148 (line in Coconut source)
+        (takewhile)(_coconut_complex_partial(_coconut.operator.gt, {1: 0}, 2, ()),  #147 (line in Coconut source)
+        (deadline - _time.monotonic() for _ in count())))))  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sleep_until)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sleep_until)  #143 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def threadDelay(microseconds: int) -> IO[Unit]:  #147 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
+def threadDelay(microseconds: int) -> IO[Unit]:  #153 (line in Coconut source)
     """
     threadDelay :: Int -> IO ()
     -- interruptible by throwTo and killThread (even inside mask), as in GHC
-    """  #151 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _sleep_until(_time.monotonic() + microseconds / 10**6) or ())  #152 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _sleep_until(_time.monotonic() + microseconds / 10**6) or ())  #158 (line in Coconut source)
 
 
 #: yield :: IO ()
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadDelay)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadDelay)  #153 (line in Coconut source)
 
 
-yield_: IO[Unit] = IO(lambda: _time.sleep(0) or ())  #156 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #156 (line in Coconut source)
+yield_: IO[Unit] = IO(lambda: _time.sleep(0) or ())  #162 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #162 (line in Coconut source)
 
 
-@_coconut_tco  #159 (line in Coconut source)
-def waitThread(tid: ThreadId) -> IO[Unit]:  #159 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def waitThread(tid: ThreadId) -> IO[Unit]:  #165 (line in Coconut source)
     """
     waitThread :: ThreadId -> IO ()
     -- waits for a thread to finish (not in Haskell, where you'd use an MVar)
-    """  #163 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _masked(  #164 (line in Coconut source)
-        lambda: _wait_until(  #165 (line in Coconut source)
-            lambda: tid.thread.join(0.05),  #166 (line in Coconut source)
-            lambda: not tid.thread.is_alive(),  #167 (line in Coconut source)
-            BlockedIndefinitelyOnMVar)  #168 (line in Coconut source)
-        ) or ())  #170 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _masked(  #170 (line in Coconut source)
+        lambda: _wait_until(  #171 (line in Coconut source)
+            lambda: tid.thread.join(0.05),  #172 (line in Coconut source)
+            lambda: not tid.thread.is_alive(),  #173 (line in Coconut source)
+            BlockedIndefinitelyOnMVar)  #174 (line in Coconut source)
+        ) or ())  #176 (line in Coconut source)
 
 
 # Capabilities and OS threads (every Python thread is an OS thread, and
 # the OS decides where it runs):
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitThread)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitThread)  #165 (line in Coconut source)
 
 
-@_coconut_tco  #177 (line in Coconut source)
-def forkOn(_: int, action: IO[T.Any]) -> IO[ThreadId]:  #177 (line in Coconut source)
+@_coconut_tco  #183 (line in Coconut source)
+def forkOn(_: int, action: IO[T.Any]) -> IO[ThreadId]:  #183 (line in Coconut source)
     """
     forkOn :: Int -> IO () -> IO ThreadId
     -- the same as forkIO, since the OS picks the processor
-    """  #181 (line in Coconut source)
-    return _coconut_tail_call_of(forkIO)(action)  #182 (line in Coconut source)
+    """  #187 (line in Coconut source)
+    return _coconut_tail_call_of(forkIO)(action)  #188 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkOn)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkOn)  #183 (line in Coconut source)
 
 
-@_coconut_tco  #185 (line in Coconut source)
-def forkOnWithUnmask(_: int, body: _coconut.typing.Callable[[_coconut.typing.Callable[[IO], IO]], IO[T.Any]]) -> IO[ThreadId]:  #185 (line in Coconut source)
+@_coconut_tco  #191 (line in Coconut source)
+def forkOnWithUnmask(_: int, body: _coconut.typing.Callable[[_coconut.typing.Callable[[IO], IO]], IO[T.Any]]) -> IO[ThreadId]:  #191 (line in Coconut source)
     """
     forkOnWithUnmask :: Int -> ((forall a . IO a -> IO a) -> IO ()) -> IO ThreadId
-    """  #188 (line in Coconut source)
-    return _coconut_tail_call_of(forkIOWithUnmask)(body)  #189 (line in Coconut source)
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(forkIOWithUnmask)(body)  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkOnWithUnmask)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forkOnWithUnmask)  #191 (line in Coconut source)
 
 
-forkOS = forkIO  #192 (line in Coconut source)
-forkOSWithUnmask = forkIOWithUnmask  #193 (line in Coconut source)
+forkOS = forkIO  #198 (line in Coconut source)
+forkOSWithUnmask = forkIOWithUnmask  #199 (line in Coconut source)
 
-rtsSupportsBoundThreads: bool = True  #195 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #195 (line in Coconut source)
+rtsSupportsBoundThreads: bool = True  #201 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #201 (line in Coconut source)
 
 #: isCurrentThreadBound :: IO Bool
-isCurrentThreadBound: IO[bool] = IO.__pure__(True)  #198 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #198 (line in Coconut source)
+isCurrentThreadBound: IO[bool] = IO.__pure__(True)  #204 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #204 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #201 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #207 (line in Coconut source)
 
-def runInBoundThread(action: IO[_coconut_typevar_A_1]) -> IO[_coconut_typevar_A_1]:  #201 (line in Coconut source)
+def runInBoundThread(action: IO[_coconut_typevar_A_1]) -> IO[_coconut_typevar_A_1]:  #207 (line in Coconut source)
     """
     runInBoundThread :: IO a -> IO a
-    """  #204 (line in Coconut source)
-    return action  #205 (line in Coconut source)
+    """  #210 (line in Coconut source)
+    return action  #211 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runInBoundThread)  #201 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runInBoundThread)  #207 (line in Coconut source)
 
 
-runInUnboundThread = runInBoundThread  #208 (line in Coconut source)
+runInUnboundThread = runInBoundThread  #214 (line in Coconut source)
 
 
-@_coconut_tco  #211 (line in Coconut source)
-def _gil_enabled() -> bool:  #211 (line in Coconut source)
-    return _coconut_tail_call_of(getattr(_sys, "_is_gil_enabled", lambda: True))()  #211 (line in Coconut source)
+@_coconut_tco  #217 (line in Coconut source)
+def _gil_enabled() -> bool:  #217 (line in Coconut source)
+    return _coconut_tail_call_of(getattr(_sys, "_is_gil_enabled", lambda: True))()  #217 (line in Coconut source)
 
 
 #: getNumCapabilities :: IO Int
 #: -- how many threads can run Python code at once: 1, unless Python was
 #: --  built without its global lock (there's no setNumCapabilities)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gil_enabled)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_gil_enabled)  #217 (line in Coconut source)
 
 
-getNumCapabilities: IO[int] = IO(lambda: 1 if _gil_enabled() else _os.cpu_count() or 1)  #217 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #217 (line in Coconut source)
+getNumCapabilities: IO[int] = IO(lambda: 1 if _gil_enabled() else _os.cpu_count() or 1)  #223 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #223 (line in Coconut source)
 
 
-@_coconut_tco  #220 (line in Coconut source)
-def threadCapability(tid: ThreadId) -> IO[(_coconut.typing.Tuple[int, bool])]:  #220 (line in Coconut source)
+@_coconut_tco  #226 (line in Coconut source)
+def threadCapability(tid: ThreadId) -> IO[(_coconut.typing.Tuple[int, bool])]:  #226 (line in Coconut source)
     """
     threadCapability :: ThreadId -> IO (Int, Bool)
     -- which capability a thread is on (always 0), and whether it's pinned there
-    """  #224 (line in Coconut source)
-    return _coconut_tail_call_of(IO.__pure__)((0, False))  #225 (line in Coconut source)
+    """  #230 (line in Coconut source)
+    return _coconut_tail_call_of(IO.__pure__)((0, False))  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadCapability)  #220 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadCapability)  #226 (line in Coconut source)
 
 
-def _wait_for_fd(reading: T.List[T.Any], writing: T.List[T.Any]) -> Unit:  #228 (line in Coconut source)
-    while not any(_select.select(reading, writing, [], 0.05)):  #229 (line in Coconut source)
-        _interruptible_point()  #230 (line in Coconut source)
-    return ()  #231 (line in Coconut source)
+def _wait_for_fd(reading: T.List[T.Any], writing: T.List[T.Any]) -> Unit:  #234 (line in Coconut source)
+    while not any(_select.select(reading, writing, [], 0.05)):  #235 (line in Coconut source)
+        _interruptible_point()  #236 (line in Coconut source)
+    return ()  #237 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_for_fd)  #228 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_for_fd)  #234 (line in Coconut source)
 
 
-@_coconut_tco  #234 (line in Coconut source)
-def threadWaitRead(fd: T.Any) -> IO[Unit]:  #234 (line in Coconut source)
+@_coconut_tco  #240 (line in Coconut source)
+def threadWaitRead(fd: T.Any) -> IO[Unit]:  #240 (line in Coconut source)
     """
     threadWaitRead :: Fd -> IO ()
     -- waits until fd (a file descriptor, socket, or pipe) has something to read
-    """  #238 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _wait_for_fd([fd,], []))  #239 (line in Coconut source)
+    """  #244 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _wait_for_fd([fd,], []))  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadWaitRead)  #234 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadWaitRead)  #240 (line in Coconut source)
 
 
-@_coconut_tco  #242 (line in Coconut source)
-def threadWaitWrite(fd: T.Any) -> IO[Unit]:  #242 (line in Coconut source)
+@_coconut_tco  #248 (line in Coconut source)
+def threadWaitWrite(fd: T.Any) -> IO[Unit]:  #248 (line in Coconut source)
     """
     threadWaitWrite :: Fd -> IO ()
-    """  #245 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _wait_for_fd([], [fd,]))  #246 (line in Coconut source)
+    """  #251 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _wait_for_fd([], [fd,]))  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadWaitWrite)  #242 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadWaitWrite)  #248 (line in Coconut source)
 
 
-@_coconut_tco  #249 (line in Coconut source)
-def mkWeakThreadId(tid: ThreadId) -> IO[Weak[ThreadId]]:  #249 (line in Coconut source)
+@_coconut_tco  #255 (line in Coconut source)
+def mkWeakThreadId(tid: ThreadId) -> IO[Weak[ThreadId]]:  #255 (line in Coconut source)
     """
     mkWeakThreadId :: ThreadId -> IO (Weak ThreadId)
-    """  #252 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: Weak(tid.thread, ThreadId, nothing))  #253 (line in Coconut source)
+    """  #258 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: Weak(tid.thread, ThreadId, nothing))  #259 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakThreadId)  #249 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakThreadId)  #255 (line in Coconut source)
 
 
-@_coconut_tco  #256 (line in Coconut source)
-def _wait_in_stm(wait: IO[Unit]) -> IO[(_coconut.typing.Tuple[T.Any, IO[Unit]])]:  #256 (line in Coconut source)
-    """A transaction that retries until wait is done, and an action to stop waiting."""  #257 (line in Coconut source)
-    from prelude.Control.Monad.STM import newTVarIO  #258 (line in Coconut source)
-    from prelude.Control.Monad.STM import readTVar  #258 (line in Coconut source)
-    from prelude.Control.Monad.STM import writeTVar  #258 (line in Coconut source)
-    from prelude.Control.Monad.STM import atomically  #258 (line in Coconut source)
-    from prelude.Control.Monad.STM import check  #258 (line in Coconut source)
-    from prelude.Control.Monad.STM import STM  #258 (line in Coconut source)
+@_coconut_tco  #262 (line in Coconut source)
+def _wait_in_stm(wait: IO[Unit]) -> IO[(_coconut.typing.Tuple[T.Any, IO[Unit]])]:  #262 (line in Coconut source)
+    """A transaction that retries until wait is done, and an action to stop waiting."""  #263 (line in Coconut source)
+    from prelude.Control.Monad.STM import newTVarIO  #264 (line in Coconut source)
+    from prelude.Control.Monad.STM import readTVar  #264 (line in Coconut source)
+    from prelude.Control.Monad.STM import writeTVar  #264 (line in Coconut source)
+    from prelude.Control.Monad.STM import atomically  #264 (line in Coconut source)
+    from prelude.Control.Monad.STM import check  #264 (line in Coconut source)
+    from prelude.Control.Monad.STM import STM  #264 (line in Coconut source)
 
-    @do  #267 (line in Coconut source)
-    async def start() -> IO[(_coconut.typing.Tuple[STM[Unit], IO[Unit]])]:  #268 (line in Coconut source)
-        ready = await newTVarIO(False)  #269 (line in Coconut source)
-        tid = await forkIO((seqM)(wait, atomically(writeTVar(ready, True))))  #270 (line in Coconut source)
-        return IO.__pure__(((bind)(readTVar(ready), check), killThread(tid)))  #271 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(start, None, lambda: {"IO": lambda: IO, "_coconut": lambda: _coconut, "STM": lambda: STM, "Unit": lambda: Unit})  #267 (line in Coconut source)
+    @do  #273 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"IO": lambda: not TYPE_CHECKING and IO, "_coconut": lambda: not TYPE_CHECKING and _coconut, "STM": lambda: not TYPE_CHECKING and STM, "Unit": lambda: not TYPE_CHECKING and Unit})  #274 (line in Coconut source)
+    async def start() -> IO[(_coconut.typing.Tuple[STM[Unit], IO[Unit]])]:  #274 (line in Coconut source)
+        ready = await newTVarIO(False)  #275 (line in Coconut source)
+        tid = await forkIO((seqM)(wait, atomically(writeTVar(ready, True))))  #276 (line in Coconut source)
+        return IO.__pure__(((bind)(readTVar(ready), check), killThread(tid)))  #277 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(start)()  #273 (line in Coconut source)
+    return _coconut_tail_call_of(start)()  #279 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_in_stm)  #256 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_in_stm)  #262 (line in Coconut source)
 
 
-@_coconut_tco  #276 (line in Coconut source)
-def threadWaitReadSTM(fd: T.Any) -> IO[(_coconut.typing.Tuple[T.Any, IO[Unit]])]:  #276 (line in Coconut source)
+@_coconut_tco  #282 (line in Coconut source)
+def threadWaitReadSTM(fd: T.Any) -> IO[(_coconut.typing.Tuple[T.Any, IO[Unit]])]:  #282 (line in Coconut source)
     """
     threadWaitReadSTM :: Fd -> IO (STM (), IO ())
     -- starts waiting for fd to have something to read, and gives a
     --  transaction that retries until it does, and an action to stop waiting
-    """  #281 (line in Coconut source)
-    return _coconut_tail_call_of(_wait_in_stm)(threadWaitRead(fd))  #282 (line in Coconut source)
+    """  #287 (line in Coconut source)
+    return _coconut_tail_call_of(_wait_in_stm)(threadWaitRead(fd))  #288 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadWaitReadSTM)  #276 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadWaitReadSTM)  #282 (line in Coconut source)
 
 
-@_coconut_tco  #285 (line in Coconut source)
-def threadWaitWriteSTM(fd: T.Any) -> IO[(_coconut.typing.Tuple[T.Any, IO[Unit]])]:  #285 (line in Coconut source)
+@_coconut_tco  #291 (line in Coconut source)
+def threadWaitWriteSTM(fd: T.Any) -> IO[(_coconut.typing.Tuple[T.Any, IO[Unit]])]:  #291 (line in Coconut source)
     """
     threadWaitWriteSTM :: Fd -> IO (STM (), IO ())
-    """  #288 (line in Coconut source)
-    return _coconut_tail_call_of(_wait_in_stm)(threadWaitWrite(fd))  #289 (line in Coconut source)
+    """  #294 (line in Coconut source)
+    return _coconut_tail_call_of(_wait_in_stm)(threadWaitWrite(fd))  #295 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadWaitWriteSTM)  #285 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(threadWaitWriteSTM)  #291 (line in Coconut source)
 
 
-__all__ = [  #292 (line in Coconut source)
-    "ThreadId",  #293 (line in Coconut source)
-    "forkIO",  #294 (line in Coconut source)
-    "forkFinally",  #295 (line in Coconut source)
-    "forkIOWithUnmask",  #296 (line in Coconut source)
-    "killThread",  #297 (line in Coconut source)
-    "throwTo",  #298 (line in Coconut source)
-    "myThreadId",  #299 (line in Coconut source)
-    "threadDelay",  #300 (line in Coconut source)
-    "yield_",  #301 (line in Coconut source)
-    "waitThread",  #302 (line in Coconut source)
-    "MVar",  #303 (line in Coconut source)
-    "newMVar",  #304 (line in Coconut source)
-    "newEmptyMVar",  #305 (line in Coconut source)
-    "takeMVar",  #306 (line in Coconut source)
-    "putMVar",  #307 (line in Coconut source)
-    "readMVar",  #308 (line in Coconut source)
-    "modifyMVar_",  #309 (line in Coconut source)
-    "modifyMVar",  #310 (line in Coconut source)
-    "tryTakeMVar",  #311 (line in Coconut source)
-    "tryPutMVar",  #312 (line in Coconut source)
-    "Chan",  #313 (line in Coconut source)
-    "newChan",  #314 (line in Coconut source)
-    "writeChan",  #315 (line in Coconut source)
-    "readChan",  #316 (line in Coconut source)
-    "dupChan",  #317 (line in Coconut source)
-    "getChanContents",  #318 (line in Coconut source)
-    "writeList2Chan",  #319 (line in Coconut source)
-    "forkOn",  #320 (line in Coconut source)
-    "forkOnWithUnmask",  #321 (line in Coconut source)
-    "forkOS",  #322 (line in Coconut source)
-    "forkOSWithUnmask",  #323 (line in Coconut source)
-    "rtsSupportsBoundThreads",  #324 (line in Coconut source)
-    "isCurrentThreadBound",  #325 (line in Coconut source)
-    "runInBoundThread",  #326 (line in Coconut source)
-    "runInUnboundThread",  #327 (line in Coconut source)
-    "getNumCapabilities",  #328 (line in Coconut source)
-    "threadCapability",  #329 (line in Coconut source)
-    "threadWaitRead",  #330 (line in Coconut source)
-    "threadWaitWrite",  #331 (line in Coconut source)
-    "mkWeakThreadId",  #332 (line in Coconut source)
-    "threadWaitReadSTM",  #333 (line in Coconut source)
-    "threadWaitWriteSTM"]  #334 (line in Coconut source)
+__all__ = [  #298 (line in Coconut source)
+    "ThreadId",  #299 (line in Coconut source)
+    "forkIO",  #300 (line in Coconut source)
+    "forkFinally",  #301 (line in Coconut source)
+    "forkIOWithUnmask",  #302 (line in Coconut source)
+    "killThread",  #303 (line in Coconut source)
+    "throwTo",  #304 (line in Coconut source)
+    "myThreadId",  #305 (line in Coconut source)
+    "threadDelay",  #306 (line in Coconut source)
+    "yield_",  #307 (line in Coconut source)
+    "waitThread",  #308 (line in Coconut source)
+    "MVar",  #309 (line in Coconut source)
+    "newMVar",  #310 (line in Coconut source)
+    "newEmptyMVar",  #311 (line in Coconut source)
+    "takeMVar",  #312 (line in Coconut source)
+    "putMVar",  #313 (line in Coconut source)
+    "readMVar",  #314 (line in Coconut source)
+    "modifyMVar_",  #315 (line in Coconut source)
+    "modifyMVar",  #316 (line in Coconut source)
+    "tryTakeMVar",  #317 (line in Coconut source)
+    "tryPutMVar",  #318 (line in Coconut source)
+    "Chan",  #319 (line in Coconut source)
+    "newChan",  #320 (line in Coconut source)
+    "writeChan",  #321 (line in Coconut source)
+    "readChan",  #322 (line in Coconut source)
+    "dupChan",  #323 (line in Coconut source)
+    "getChanContents",  #324 (line in Coconut source)
+    "writeList2Chan",  #325 (line in Coconut source)
+    "forkOn",  #326 (line in Coconut source)
+    "forkOnWithUnmask",  #327 (line in Coconut source)
+    "forkOS",  #328 (line in Coconut source)
+    "forkOSWithUnmask",  #329 (line in Coconut source)
+    "rtsSupportsBoundThreads",  #330 (line in Coconut source)
+    "isCurrentThreadBound",  #331 (line in Coconut source)
+    "runInBoundThread",  #332 (line in Coconut source)
+    "runInUnboundThread",  #333 (line in Coconut source)
+    "getNumCapabilities",  #334 (line in Coconut source)
+    "threadCapability",  #335 (line in Coconut source)
+    "threadWaitRead",  #336 (line in Coconut source)
+    "threadWaitWrite",  #337 (line in Coconut source)
+    "mkWeakThreadId",  #338 (line in Coconut source)
+    "threadWaitReadSTM",  #339 (line in Coconut source)
+    "threadWaitWriteSTM"]  #340 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5f5342a5
+# __coconut_hash__ = 0x1e40c77d
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/Attributes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -59,7 +59,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -173,6 +173,7 @@ from prelude.Text.Parsec import try_  #71 (line in Coconut source)
 
 @overloaded  #84 (line in Coconut source)
 @_coconut_tco  #85 (line in Coconut source)
+@_coconut_lazy_annotated  #85 (line in Coconut source)
 def div_(x: T.Any) -> T.Any:  #85 (line in Coconut source)
     """
     div_ :: HasDiv bl => bl -> bl
@@ -181,11 +182,10 @@ def div_(x: T.Any) -> T.Any:  #85 (line in Coconut source)
     return _coconut_tail_call_of(noInstance)("HasDiv", x)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(div_)  #84 (line in Coconut source)
-
 
 @overloaded  #93 (line in Coconut source)
 @_coconut_tco  #94 (line in Coconut source)
+@_coconut_lazy_annotated  #94 (line in Coconut source)
 def spanWith(x: T.Any, attributes: Attributes) -> T.Any:  #94 (line in Coconut source)
     """
     spanWith :: HasSpan a => Attributes -> a -> a
@@ -193,8 +193,6 @@ def spanWith(x: T.Any, attributes: Attributes) -> T.Any:  #94 (line in Coconut s
     """  #98 (line in Coconut source)
     return _coconut_tail_call_of(noInstance)("HasSpan", x)  #99 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanWith)  #93 (line in Coconut source)
 
 
 @instance(Html)  #102 (line in Coconut source)
@@ -245,6 +243,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_in_value)  #129 (line in Co
 
 @lazy  #135 (line in Coconut source)
 @do  #136 (line in Coconut source)
+@_coconut_lazy_annotated  #137 (line in Coconut source)
 async def _key_value() -> Parsec[Attribute]:  #137 (line in Coconut source)
     name = await htmlAttributeName  #138 (line in Coconut source)
     await symbol("=")  #139 (line in Coconut source)
@@ -254,15 +253,13 @@ async def _key_value() -> Parsec[Attribute]:  #137 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_key_value)  #135 (line in Coconut source)
-
-
 _attribute: Parsec[Attribute] = choice([_identifier, _class, _key_value])  #146 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #146 (line in Coconut source)
 
 
 @lazy  #149 (line in Coconut source)
 @do  #150 (line in Coconut source)
+@_coconut_lazy_annotated  #151 (line in Coconut source)
 async def _braces() -> Parsec[Attributes]:  #151 (line in Coconut source)
     await symbol("{")  #152 (line in Coconut source)
     await optional(whitespace)  #153 (line in Coconut source)
@@ -274,9 +271,6 @@ async def _braces() -> Parsec[Attributes]:  #151 (line in Coconut source)
 
 
 #: pAttributes :: Monad m => ParsecT [Tok] u m Attributes
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_braces)  #149 (line in Coconut source)
-
 
 pAttributes: Parsec[Attributes] = many1(try_(_braces)).__fmap__(  #162 (line in Coconut source)
     lambda found: tuple(flatten(found)))  #163 (line in Coconut source)
@@ -317,6 +311,7 @@ class DivData(_coconut.NamedTuple("DivData", [("divFence", 'int'), ("divIndent",
 
 @lazy  #176 (line in Coconut source)
 @do  #177 (line in Coconut source)
+@_coconut_lazy_annotated  #178 (line in Coconut source)
 async def _div_start() -> BlockParser[BlockStartResult]:  #178 (line in Coconut source)
     before = await getPosition  #179 (line in Coconut source)
     await nonindentSpaces  #180 (line in Coconut source)
@@ -336,10 +331,8 @@ async def _div_start() -> BlockParser[BlockStartResult]:  #178 (line in Coconut 
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_div_start)  #176 (line in Coconut source)
-
-
 @do  #197 (line in Coconut source)
+@_coconut_lazy_annotated  #198 (line in Coconut source)
 async def _div_end(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #198 (line in Coconut source)
     await nonindentSpaces  #199 (line in Coconut source)
     pos = await getPosition  #200 (line in Coconut source)
@@ -362,18 +355,13 @@ async def _div_end(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[Source
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_div_end)  #197 (line in Coconut source)
-
-
 @do  #223 (line in Coconut source)
+@_coconut_lazy_annotated  #224 (line in Coconut source)
 async def _div_line(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #224 (line in Coconut source)
     pos = await getPosition  #225 (line in Coconut source)
     await gobbleUpToSpaces(node.rootLabel.blockData.divIndent)  #226 (line in Coconut source)
     return pure((pos, node))  #227 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_div_line)  #223 (line in Coconut source)
 
 
 @_coconut_tco  #230 (line in Coconut source)
@@ -411,6 +399,7 @@ bracketedSpanSpec = SyntaxSpec(syntaxBracketedSpecs=[BracketedSpec(  #250 (line 
 
 @lazy  #262 (line in Coconut source)
 @do  #263 (line in Coconut source)
+@_coconut_lazy_annotated  #264 (line in Coconut source)
 async def _raw_attribute() -> Parsec[Format]:  #264 (line in Coconut source)
     await symbol("{")  #265 (line in Coconut source)
     await optional(whitespace)  #266 (line in Coconut source)
@@ -422,15 +411,13 @@ async def _raw_attribute() -> Parsec[Format]:  #264 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raw_attribute)  #262 (line in Coconut source)
-
-
 _raw_format: Parsec[Format] = try_(_raw_attribute)  #274 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #274 (line in Coconut source)
 
 
 @lazy  #277 (line in Coconut source)
 @do  #278 (line in Coconut source)
+@_coconut_lazy_annotated  #279 (line in Coconut source)
 async def _raw_span() -> InlineParser[T.Any]:  #279 (line in Coconut source)
     tok = await symbol("`")  #280 (line in Coconut source)
     found = await pBacktickSpan(tok)  #281 (line in Coconut source)
@@ -479,9 +466,6 @@ async def _raw_span() -> InlineParser[T.Any]:  #279 (line in Coconut source)
             assert not _coconut.isinstance(found, (_coconut.unhandled_data_type(Left, 1)[0] or Left, _coconut.unhandled_data_type(Right, 1)[0] or Right))  #283 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raw_span)  #277 (line in Coconut source)
-
-
 class RawData(_coconut.NamedTuple("RawData", [("rawFence", 'str'), ("rawLength", 'int'), ("rawIndent", 'int'), ("rawFormat", 'Format')])):  #293 (line in Coconut source)
     __slots__ = ()  #293 (line in Coconut source)
     _coconut_is_data = True  #293 (line in Coconut source)
@@ -511,6 +495,7 @@ class RawData(_coconut.NamedTuple("RawData", [("rawFence", 'str'), ("rawLength",
 
 @lazy  #296 (line in Coconut source)
 @do  #297 (line in Coconut source)
+@_coconut_lazy_annotated  #298 (line in Coconut source)
 async def _raw_start() -> BlockParser[BlockStartResult]:  #298 (line in Coconut source)
     before = await getPosition  #299 (line in Coconut source)
     await nonindentSpaces  #300 (line in Coconut source)
@@ -528,10 +513,8 @@ async def _raw_start() -> BlockParser[BlockStartResult]:  #298 (line in Coconut 
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raw_start)  #296 (line in Coconut source)
-
-
 @do  #315 (line in Coconut source)
+@_coconut_lazy_annotated  #316 (line in Coconut source)
 async def _raw_end(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #316 (line in Coconut source)
     await nonindentSpaces  #317 (line in Coconut source)
     pos = await getPosition  #318 (line in Coconut source)
@@ -544,18 +527,13 @@ async def _raw_end(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[Source
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raw_end)  #315 (line in Coconut source)
-
-
 @do  #327 (line in Coconut source)
+@_coconut_lazy_annotated  #328 (line in Coconut source)
 async def _raw_line(node: BlockNode) -> BlockParser[(_coconut.typing.Tuple[SourcePos, BlockNode])]:  #328 (line in Coconut source)
     pos = await getPosition  #329 (line in Coconut source)
     await gobbleUpToSpaces(node.rootLabel.blockData.rawIndent)  #330 (line in Coconut source)
     return pure((pos, node))  #331 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raw_line)  #327 (line in Coconut source)
 
 
 rawAttributeBlockSpec = BlockSpec(  #334 (line in Coconut source)

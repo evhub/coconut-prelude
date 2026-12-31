@@ -198,7 +198,11 @@ def getContents(s: Socket) -> IO[bytes] =
     -- everything until the other side has nothing more to send (lazily, in
     --  Haskell's Network.Socket.ByteString.Lazy)
     """
-    IO(() => b"".join(iter(() => _once_ready(s, False, () => s.sock.recv(65536)), b"")))
+    IO(
+        () => b"".join(
+            iter(() => _once_ready(s, False, () => s.sock.recv(65536)), b"")
+        )
+    )
 
 
 def _received_from(s: Socket, most: int) -> (bytes; SockAddr):

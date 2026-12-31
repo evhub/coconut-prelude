@@ -259,7 +259,8 @@ case def _from_form:
     case(
         origin,
         args,
-        form if origin `defines` "__fromForm__"
+        form,
+        if origin `defines` "__fromForm__"
     ) = method(origin, "__fromForm__")(form, *args)
     case(origin, args, form if origin in (dict, _abc.Mapping)) =
         \fmap(dict, toEntriesByKey(args[0], type_parts(args[1])[1][0], form))
@@ -345,7 +346,8 @@ case def _from_values:
         args,
         _,
         key,
-        form if origin is Maybe or origin is Just
+        form,
+        if origin is Maybe or origin is Just
     ) = parseMaybe(args[0], key, form)
     case(==T.Union, args, _, key, form if type(None) in args) =
         \fmap(maybe$(None, ident), parseMaybe(T.Union[tuple(tp for tp in args if tp is not type(None))], key, form))  # type: ignore
@@ -354,7 +356,8 @@ case def _from_values:
         args,
         _,
         key,
-        form if origin in (list, _abc.Sequence, _abc.Iterable)
+        form,
+        if origin in (list, _abc.Sequence, _abc.Iterable)
     ) = parseAll(args[0], key, form)
     case(_, _, tp, key, form) = parseUnique(tp, key, form)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xebb09002
+# __coconut_hash__ = 0xe952fc55
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/History.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -65,7 +65,7 @@ if TYPE_CHECKING:
     from __coconut__ import TYPE_CHECKING, Expected, reduce, takewhile, dropwhile, tee, count, makedata, derive_data_methods, consume, process_map, thread_map, addpattern, recursive_generator, starmap, reiterable, scan, groupsof, memoize, zip_longest, override, flatten, ident, call, safe_call, flip, const, lift, lift_apart, all_equal, collectby, mapreduce, multi_enumerate, cartesian_product, multiset, frozendict, sentinel, cycle, iterate, unfold, windowsof, and_then, and_then_await, async_map, py_bytes, py_chr, py_dict, py_hex, py_input, py_int, py_map, py_object, py_oct, py_open, py_print, py_range, py_str, py_super, py_zip, py_filter, py_reversed, py_enumerate, py_repr, py_breakpoint, py_min, py_max, py_sum, py_pow, py_round, MatchError, CoconutWarning, MYPY, enumerate, filter, map, max, min, reversed, zip, concurrent_map, datamaker, of, parallel_map, prepattern, recursive_iterator  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
 else:
     from __coconut__ import *
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -404,20 +404,20 @@ if TYPE_CHECKING:  #210 (line in Coconut source)
             else:  #210 (line in Coconut source)
                 _coconut.match_must_be_total(depends)  #210 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #218 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  # type: ignore  #229 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  # type: ignore  #230 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #218 (line in Coconut source)
         if _coconut.is_instance(depends, _coconut_case_instance_0):  #218 (line in Coconut source)
             return env.shared.diagnostic(  #218 (line in Coconut source)
                 lambda: f"Dependency with no identity for {_shown(env)}")  #219 (line in Coconut source)
-        if not all((_os.path.isfile(path) for _, path in local.produces)):  #226 (line in Coconut source)
-            return env.shared.diagnostic(lambda: f"Files that weren't made for {_shown(env)}")  #228 (line in Coconut source)
-        if _coconut.isinstance(depends, Just):  # type: ignore  #229 (line in Coconut source)
-            _coconut_case_depends_0 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(depends))[0]  # type: ignore  #229 (line in Coconut source)
-            _coconut_where_opts_0 = T.cast(T.Any, env.shared.opts)  #240 (line in Coconut source)
-            _coconut_where_key_0 = _put_key(env, _own_key(env))  #241 (line in Coconut source)
+        if not all((_os.path.isfile(path) for _, path in local.produces)):  #227 (line in Coconut source)
+            return env.shared.diagnostic(lambda: f"Files that weren't made for {_shown(env)}")  #229 (line in Coconut source)
+        if _coconut.isinstance(depends, Just):  # type: ignore  #230 (line in Coconut source)
+            _coconut_case_depends_0 = _coconut.data_fields_tuple(_coconut.fields_of(Just)(depends))[0]  # type: ignore  #230 (line in Coconut source)
+            _coconut_where_opts_0 = T.cast(T.Any, env.shared.opts)  #241 (line in Coconut source)
+            _coconut_where_key_0 = _put_key(env, _own_key(env))  #242 (line in Coconut source)
 
 
-            return (seqM)(IO(lambda: _save(_key_directory(_root(_coconut_where_opts_0).x, _coconut_where_key_0), _coconut_where_opts_0.shakeSymlink, Kept(_coconut_where_key_0, (_coconut_where_opts_0.shakeVersion, env.version, version), _coconut_case_depends_0, result, tuple(((path, _hash_file(path)) for _, path in local.produces))))), env.shared.diagnostic(lambda: f"History saved for {_shown(env)}"))  # type: ignore  #229 (line in Coconut source)
+            return (seqM)(IO(lambda: _save(_key_directory(_root(_coconut_where_opts_0).x, _coconut_where_key_0), _coconut_where_opts_0.shakeSymlink, Kept(_coconut_where_key_0, (_coconut_where_opts_0.shakeVersion, env.version, version), _coconut_case_depends_0, result, tuple(((path, _hash_file(path)) for _, path in local.produces))))), env.shared.diagnostic(lambda: f"History saved for {_shown(env)}"))  # type: ignore  #230 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #210 (line in Coconut source)
 else:  #210 (line in Coconut source)
@@ -456,40 +456,40 @@ else:  #210 (line in Coconut source)
             if _coconut_match_check_0:  #221 (line in Coconut source)
                 env = _coconut_match_set_name_env  #221 (line in Coconut source)
                 local = _coconut_match_set_name_local  #221 (line in Coconut source)
-                if not all((_os.path.isfile(path) for _, path in local.produces)):  #226 (line in Coconut source)
+                if not all((_os.path.isfile(path) for _, path in local.produces)):  #227 (line in Coconut source)
 
-                    return _coconut_tail_call_of(env.shared.diagnostic)(lambda: f"Files that weren't made for {_shown(env)}")  #228 (line in Coconut source)
-                else:  #226 (line in Coconut source)
+                    return _coconut_tail_call_of(env.shared.diagnostic)(lambda: f"Files that weren't made for {_shown(env)}")  #229 (line in Coconut source)
+                else:  #227 (line in Coconut source)
                     _coconut_match_check_0 = False  #221 (line in Coconut source)
 
-        if not _coconut_match_check_0:  # type: ignore  #229 (line in Coconut source)
-            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("version" not in _coconut_match_kwargs) and ("result" not in _coconut_match_kwargs) and ("env" not in _coconut_match_kwargs) and ("local" not in _coconut_match_kwargs):  # type: ignore  #229 (line in Coconut source)
-                _coconut_match_set_name_version = _coconut_match_args[0]  # type: ignore  #229 (line in Coconut source)
-                _coconut_match_set_name_result = _coconut_match_args[1]  # type: ignore  #229 (line in Coconut source)
-                _coconut_match_set_name_env = _coconut_match_args[2]  # type: ignore  #229 (line in Coconut source)
-                _coconut_match_set_name_local = _coconut_match_args[3]  # type: ignore  #229 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[4]  # type: ignore  #229 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Just):  # type: ignore  #229 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  # type: _coconut_matched_fields  # type: ignore  #229 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  # type: ignore  #229 (line in Coconut source)
-                        _coconut_match_set_name_depends = _coconut_match_temp_3[0]  # type: ignore  #229 (line in Coconut source)
-                        if not _coconut_match_kwargs:  # type: ignore  #229 (line in Coconut source)
-                            _coconut_match_check_0 = True  # type: ignore  #229 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  # type: ignore  #229 (line in Coconut source)
-                        _coconut_match_check_0 = None  # type: ignore  #229 (line in Coconut source)
-                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Just, 'Just', 1, ())  # type: ignore  #229 (line in Coconut source)
-            if _coconut_match_check_0:  # type: ignore  #229 (line in Coconut source)
-                version = _coconut_match_set_name_version  # type: ignore  #229 (line in Coconut source)
-                result = _coconut_match_set_name_result  # type: ignore  #229 (line in Coconut source)
-                env = _coconut_match_set_name_env  # type: ignore  #229 (line in Coconut source)
-                local = _coconut_match_set_name_local  # type: ignore  #229 (line in Coconut source)
-                depends = _coconut_match_set_name_depends  # type: ignore  #229 (line in Coconut source)
+        if not _coconut_match_check_0:  # type: ignore  #230 (line in Coconut source)
+            if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (_coconut_match_args_len == 5) and ("version" not in _coconut_match_kwargs) and ("result" not in _coconut_match_kwargs) and ("env" not in _coconut_match_kwargs) and ("local" not in _coconut_match_kwargs):  # type: ignore  #230 (line in Coconut source)
+                _coconut_match_set_name_version = _coconut_match_args[0]  # type: ignore  #230 (line in Coconut source)
+                _coconut_match_set_name_result = _coconut_match_args[1]  # type: ignore  #230 (line in Coconut source)
+                _coconut_match_set_name_env = _coconut_match_args[2]  # type: ignore  #230 (line in Coconut source)
+                _coconut_match_set_name_local = _coconut_match_args[3]  # type: ignore  #230 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[4]  # type: ignore  #230 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Just):  # type: ignore  #230 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  # type: _coconut_matched_fields  # type: ignore  #230 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  # type: ignore  #230 (line in Coconut source)
+                        _coconut_match_set_name_depends = _coconut_match_temp_3[0]  # type: ignore  #230 (line in Coconut source)
+                        if not _coconut_match_kwargs:  # type: ignore  #230 (line in Coconut source)
+                            _coconut_match_check_0 = True  # type: ignore  #230 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_3 is None:  # type: ignore  #230 (line in Coconut source)
+                        _coconut_match_check_0 = None  # type: ignore  #230 (line in Coconut source)
+                        _coconut_match_left_out_0 = (_coconut_match_temp_2, Just, 'Just', 1, ())  # type: ignore  #230 (line in Coconut source)
+            if _coconut_match_check_0:  # type: ignore  #230 (line in Coconut source)
+                version = _coconut_match_set_name_version  # type: ignore  #230 (line in Coconut source)
+                result = _coconut_match_set_name_result  # type: ignore  #230 (line in Coconut source)
+                env = _coconut_match_set_name_env  # type: ignore  #230 (line in Coconut source)
+                local = _coconut_match_set_name_local  # type: ignore  #230 (line in Coconut source)
+                depends = _coconut_match_set_name_depends  # type: ignore  #230 (line in Coconut source)
 
-                _coconut_where_opts_0 = T.cast(T.Any, env.shared.opts)  #240 (line in Coconut source)
-                _coconut_where_key_0 = _put_key(env, _own_key(env))  #241 (line in Coconut source)
+                _coconut_where_opts_0 = T.cast(T.Any, env.shared.opts)  #241 (line in Coconut source)
+                _coconut_where_key_0 = _put_key(env, _own_key(env))  #242 (line in Coconut source)
 
 
-                return _coconut_tail_call_of((seqM))(IO(lambda: _save(_key_directory(_root(_coconut_where_opts_0).x, _coconut_where_key_0), _coconut_where_opts_0.shakeSymlink, Kept(_coconut_where_key_0, (_coconut_where_opts_0.shakeVersion, env.version, version), depends, result, tuple(((path, _hash_file(path)) for _, path in local.produces))))), env.shared.diagnostic(lambda: f"History saved for {_shown(env)}"))  # type: ignore  #229 (line in Coconut source)
+                return _coconut_tail_call_of((seqM))(IO(lambda: _save(_key_directory(_root(_coconut_where_opts_0).x, _coconut_where_key_0), _coconut_where_opts_0.shakeSymlink, Kept(_coconut_where_key_0, (_coconut_where_opts_0.shakeVersion, env.version, version), depends, result, tuple(((path, _hash_file(path)) for _, path in local.produces))))), env.shared.diagnostic(lambda: f"History saved for {_shown(env)}"))  # type: ignore  #230 (line in Coconut source)
 
 
         if not _coconut_match_check_0:  #210 (line in Coconut source)
@@ -498,338 +498,338 @@ else:  #210 (line in Coconut source)
 
 
 
-def _own_key(env: Env) -> T.Any:  #244 (line in Coconut source)
-    return T.cast(T.Any, topKey(env)).x  #244 (line in Coconut source)
+def _own_key(env: Env) -> T.Any:  #245 (line in Coconut source)
+    return T.cast(T.Any, topKey(env)).x  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_own_key)  #244 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_own_key)  #245 (line in Coconut source)
 
 
-@_coconut_tco  #247 (line in Coconut source)
-def _shown(env: Env) -> str:  #247 (line in Coconut source)
-    return _coconut_tail_call_of(showKey)(_own_key(env))  #247 (line in Coconut source)
+@_coconut_tco  #248 (line in Coconut source)
+def _shown(env: Env) -> str:  #248 (line in Coconut source)
+    return _coconut_tail_call_of(showKey)(_own_key(env))  #248 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown)  #247 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown)  #248 (line in Coconut source)
 
 
-@_coconut_tco  #250 (line in Coconut source)
-def _identity(env: Env, key: T.Any, result: Result) -> Maybe[bytes]:  #250 (line in Coconut source)
-    return _coconut_tail_call_of(ruleFor(env.shared.rules, key).identity)(key, result.value)  #251 (line in Coconut source)
+@_coconut_tco  #251 (line in Coconut source)
+def _identity(env: Env, key: T.Any, result: Result) -> Maybe[bytes]:  #251 (line in Coconut source)
+    return _coconut_tail_call_of(ruleFor(env.shared.rules, key).identity)(key, result.value)  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_identity)  #250 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_identity)  #251 (line in Coconut source)
 
 
-@_coconut_tco  #254 (line in Coconut source)
-def _identities(env: Env, local: Local) -> Maybe[_Groups]:  #254 (line in Coconut source)
-    _coconut_where_groups_0 = [[(  #264 (line in Coconut source)
-                _put_key(env, entry.key),  #267 (line in Coconut source)
-                _identity(env, entry.key, T.cast(T.Any, statusOf(entry)).result))  #268 (line in Coconut source)
-            for entry in group]  #270 (line in Coconut source)
-        for group in flattenDepends(local.depends)]  #272 (line in Coconut source)
+@_coconut_tco  #255 (line in Coconut source)
+def _identities(env: Env, local: Local) -> Maybe[_Groups]:  #255 (line in Coconut source)
+    _coconut_where_groups_0 = [[(  #265 (line in Coconut source)
+                _put_key(env, entry.key),  #268 (line in Coconut source)
+                _identity(env, entry.key, T.cast(T.Any, statusOf(entry)).result))  #269 (line in Coconut source)
+            for entry in group]  #271 (line in Coconut source)
+        for group in flattenDepends(local.depends)]  #273 (line in Coconut source)
 
 
-    if any(((isinstance)(found, Nothing) for group in _coconut_where_groups_0 for _, found in group)):  #256 (line in Coconut source)
-        return nothing  #255 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(  #257 (line in Coconut source)
-            tuple(  #258 (line in Coconut source)
-                (tuple(((key, T.cast(T.Any, found).x) for key, found in group)) for group in _coconut_where_groups_0)))  #259 (line in Coconut source)
+    if any(((isinstance)(found, Nothing) for group in _coconut_where_groups_0 for _, found in group)):  #257 (line in Coconut source)
+        return nothing  #256 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(  #258 (line in Coconut source)
+            tuple(  #259 (line in Coconut source)
+                (tuple(((key, T.cast(T.Any, found).x) for key, found in group)) for group in _coconut_where_groups_0)))  #260 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_identities)  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_identities)  #255 (line in Coconut source)
 
 
-@_coconut_tco  #276 (line in Coconut source)
-def historyLoad(version: int) -> Action[Maybe[bytes]]:  #276 (line in Coconut source)
+@_coconut_tco  #277 (line in Coconut source)
+def historyLoad(version: int) -> Action[Maybe[bytes]]:  #277 (line in Coconut source)
     """
     historyLoad :: Int -> Action (Maybe ByteString)
     -- what historySave kept in a build where everything that the rule needed
     --  was the same as it is now, if there was one, once the files that it
     --  made are put back
-    """  #282 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(historyIsEnabled,  #283 (line in Coconut source)
-        (lambda enabled: _load_history(version) if enabled else pure(nothing)))  #284 (line in Coconut source)
+    """  #283 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(historyIsEnabled,  #284 (line in Coconut source)
+        (lambda enabled: _load_history(version) if enabled else pure(nothing)))  #285 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(historyLoad)  #276 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(historyLoad)  #277 (line in Coconut source)
 
 
-@_coconut_tco  #288 (line in Coconut source)
-def _load_history(version: int) -> Action[Maybe[bytes]]:  #288 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(getEnv, (lambda env: _look_in(  #288 (line in Coconut source)
-        env,  #289 (line in Coconut source)
-        version,  #290 (line in Coconut source)
-        _put_key(env, _own_key(env)),  #291 (line in Coconut source)
-        _key_directory(T.cast(T.Any, _root(env.shared.opts)).x, _put_key(env, _own_key(env))))))  #292 (line in Coconut source)
+@_coconut_tco  #289 (line in Coconut source)
+def _load_history(version: int) -> Action[Maybe[bytes]]:  #289 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(getEnv, (lambda env: _look_in(  #289 (line in Coconut source)
+        env,  #290 (line in Coconut source)
+        version,  #291 (line in Coconut source)
+        _put_key(env, _own_key(env)),  #292 (line in Coconut source)
+        _key_directory(T.cast(T.Any, _root(env.shared.opts)).x, _put_key(env, _own_key(env))))))  #293 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_load_history)  #288 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_load_history)  #289 (line in Coconut source)
 
 
-@_coconut_tco  #296 (line in Coconut source)
-def _look_in(  #296 (line in Coconut source)
-    env: Env,  #297 (line in Coconut source)
-    version: int,  #298 (line in Coconut source)
-    key: bytes,  #299 (line in Coconut source)
-    directory: str  #300 (line in Coconut source)
-    ) -> Action[Maybe[bytes]]:  #301 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((bind)(liftAction(IO(lambda: [  #302 (line in Coconut source)
-        kept for kept in map(_load, _kept_in(directory))  #303 (line in Coconut source)
-        if kept.key == key and kept.versions == (  #304 (line in Coconut source)
-            env.shared.opts.shakeVersion, env.version, version)])),  #305 (line in Coconut source)
-        (lambda found: timed(_first_same(env, iter(found))))), _coconut_partial(_restored, env, directory))  #307 (line in Coconut source)
+@_coconut_tco  #297 (line in Coconut source)
+def _look_in(  #297 (line in Coconut source)
+    env: Env,  #298 (line in Coconut source)
+    version: int,  #299 (line in Coconut source)
+    key: bytes,  #300 (line in Coconut source)
+    directory: str  #301 (line in Coconut source)
+    ) -> Action[Maybe[bytes]]:  #302 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((bind)(liftAction(IO(lambda: [  #303 (line in Coconut source)
+        kept for kept in map(_load, _kept_in(directory))  #304 (line in Coconut source)
+        if kept.key == key and kept.versions == (  #305 (line in Coconut source)
+            env.shared.opts.shakeVersion, env.version, version)])),  #306 (line in Coconut source)
+        (lambda found: timed(_first_same(env, iter(found))))), _coconut_partial(_restored, env, directory))  #308 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_look_in)  #296 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_look_in)  #297 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #310 (line in Coconut source)
-    @_coconut_tco  #310 (line in Coconut source)
-    def _restored(env: Env, directory: str, found: Maybe[Kept]) -> Action[Maybe[bytes]]:  #310 (line in Coconut source)
+if TYPE_CHECKING:  #311 (line in Coconut source)
+    @_coconut_tco  #311 (line in Coconut source)
+    def _restored(env: Env, directory: str, found: Maybe[Kept]) -> Action[Maybe[bytes]]:  #311 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #310 (line in Coconut source)
-            if _coconut.isinstance(found, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(found, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #310 (line in Coconut source)
-                pass  #310 (line in Coconut source)
-            else:  #310 (line in Coconut source)
-                _coconut.match_must_be_total(found)  #310 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #312 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #313 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #312 (line in Coconut source)
-        if _coconut.is_instance(found, _coconut_case_instance_1):  #312 (line in Coconut source)
-            return pure(nothing)  #312 (line in Coconut source)
-        if _coconut.isinstance(found, Just):  #313 (line in Coconut source)
-            kept = _coconut.data_fields_tuple(_coconut.fields_of(Just)(found))[0]  #313 (line in Coconut source)
-            return (seqM)((seqM)(liftAction((seqM)(env.shared.diagnostic(lambda: f"History hit for {_shown(env)}"), IO(  #314 (line in Coconut source)
-                lambda: _restore(directory, env.shared.opts.shakeSymlink, kept)))),  #315 (line in Coconut source)
-                modifyLocal(_coconut.operator.methodcaller("_replace", depends=reduce(  #316 (line in Coconut source)
-                lambda rest, group: (group, rest), T.cast(T.Any, _entries_of(env, kept)).x, ())))),  #317 (line in Coconut source)
-                pure(Just(kept.result)))  #318 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #311 (line in Coconut source)
+            if _coconut.isinstance(found, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(found, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #311 (line in Coconut source)
+                pass  #311 (line in Coconut source)
+            else:  #311 (line in Coconut source)
+                _coconut.match_must_be_total(found)  #311 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #313 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #314 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #313 (line in Coconut source)
+        if _coconut.is_instance(found, _coconut_case_instance_1):  #313 (line in Coconut source)
+            return pure(nothing)  #313 (line in Coconut source)
+        if _coconut.isinstance(found, Just):  #314 (line in Coconut source)
+            kept = _coconut.data_fields_tuple(_coconut.fields_of(Just)(found))[0]  #314 (line in Coconut source)
+            return (seqM)((seqM)(liftAction((seqM)(env.shared.diagnostic(lambda: f"History hit for {_shown(env)}"), IO(  #315 (line in Coconut source)
+                lambda: _restore(directory, env.shared.opts.shakeSymlink, kept)))),  #316 (line in Coconut source)
+                modifyLocal(_coconut.operator.methodcaller("_replace", depends=reduce(  #317 (line in Coconut source)
+                lambda rest, group: (group, rest), T.cast(T.Any, _entries_of(env, kept)).x, ())))),  #318 (line in Coconut source)
+                pure(Just(kept.result)))  #319 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #310 (line in Coconut source)
-else:  #310 (line in Coconut source)
-    @_coconut_tco  #310 (line in Coconut source)
-    @_coconut_match_params('3 env, directory, found', {"env": 'Env', "directory": 'str', "found": 'Maybe[Kept]', "return": 'Action[Maybe[bytes]]'})  #310 (line in Coconut source)
-    def _restored(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #310 (line in Coconut source)
+        raise _coconut.NotImplementedError  #311 (line in Coconut source)
+else:  #311 (line in Coconut source)
+    @_coconut_tco  #311 (line in Coconut source)
+    @_coconut_match_params('3 env, directory, found', {"env": 'Env', "directory": 'str', "found": 'Maybe[Kept]', "return": 'Action[Maybe[bytes]]'})  #311 (line in Coconut source)
+    def _restored(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #311 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #310 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #310 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #311 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #311 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #310 (line in Coconut source)
-        if not _coconut_match_check_1:  #312 (line in Coconut source)
-            if _coconut_match_args_len == 3:  #312 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[2]  #312 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, Nothing):  #312 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #312 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #312 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #312 (line in Coconut source)
-                            _coconut_match_check_1 = True  #312 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  #312 (line in Coconut source)
-                        _coconut_match_check_1 = None  #312 (line in Coconut source)
-                        _coconut_match_left_out_1 = (_coconut_match_temp_4, Nothing, 'Nothing', 0, ())  #312 (line in Coconut source)
-            if _coconut_match_check_1:  #312 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure)(nothing)  #312 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #311 (line in Coconut source)
         if not _coconut_match_check_1:  #313 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("env" not in _coconut_match_kwargs) and ("directory" not in _coconut_match_kwargs):  #313 (line in Coconut source)
-                _coconut_match_set_name_env = _coconut_match_args[0]  #313 (line in Coconut source)
-                _coconut_match_set_name_directory = _coconut_match_args[1]  #313 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[2]  #313 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, Just):  #313 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Just, 'Just', 1)  # type: _coconut_matched_fields  #313 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #313 (line in Coconut source)
-                        _coconut_match_set_name_kept = _coconut_match_temp_7[0]  #313 (line in Coconut source)
+            if _coconut_match_args_len == 3:  #313 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[2]  #313 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, Nothing):  #313 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #313 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #313 (line in Coconut source)
                         if not _coconut_match_kwargs:  #313 (line in Coconut source)
                             _coconut_match_check_1 = True  #313 (line in Coconut source)
-                    elif not TYPE_CHECKING and _coconut_match_temp_7 is None:  #313 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_5 is None:  #313 (line in Coconut source)
                         _coconut_match_check_1 = None  #313 (line in Coconut source)
-                        _coconut_match_left_out_1 = (_coconut_match_temp_6, Just, 'Just', 1, ())  #313 (line in Coconut source)
+                        _coconut_match_left_out_1 = (_coconut_match_temp_4, Nothing, 'Nothing', 0, ())  #313 (line in Coconut source)
             if _coconut_match_check_1:  #313 (line in Coconut source)
-                env = _coconut_match_set_name_env  #313 (line in Coconut source)
-                directory = _coconut_match_set_name_directory  #313 (line in Coconut source)
-                kept = _coconut_match_set_name_kept  #313 (line in Coconut source)
 
-                return _coconut_tail_call_of((seqM))((seqM)(liftAction((seqM)(env.shared.diagnostic(lambda: f"History hit for {_shown(env)}"), IO(  #314 (line in Coconut source)
-                    lambda: _restore(directory, env.shared.opts.shakeSymlink, kept)))),  #315 (line in Coconut source)
-                    modifyLocal(_coconut.operator.methodcaller("_replace", depends=reduce(  #316 (line in Coconut source)
-                    lambda rest, group: (group, rest), T.cast(T.Any, _entries_of(env, kept)).x, ())))),  #317 (line in Coconut source)
-                    pure(Just(kept.result)))  #318 (line in Coconut source)
+                return _coconut_tail_call_of(pure)(nothing)  #313 (line in Coconut source)
 
+        if not _coconut_match_check_1:  #314 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("env" not in _coconut_match_kwargs) and ("directory" not in _coconut_match_kwargs):  #314 (line in Coconut source)
+                _coconut_match_set_name_env = _coconut_match_args[0]  #314 (line in Coconut source)
+                _coconut_match_set_name_directory = _coconut_match_args[1]  #314 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[2]  #314 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, Just):  #314 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Just, 'Just', 1)  # type: _coconut_matched_fields  #314 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #314 (line in Coconut source)
+                        _coconut_match_set_name_kept = _coconut_match_temp_7[0]  #314 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #314 (line in Coconut source)
+                            _coconut_match_check_1 = True  #314 (line in Coconut source)
+                    elif not TYPE_CHECKING and _coconut_match_temp_7 is None:  #314 (line in Coconut source)
+                        _coconut_match_check_1 = None  #314 (line in Coconut source)
+                        _coconut_match_left_out_1 = (_coconut_match_temp_6, Just, 'Just', 1, ())  #314 (line in Coconut source)
+            if _coconut_match_check_1:  #314 (line in Coconut source)
+                env = _coconut_match_set_name_env  #314 (line in Coconut source)
+                directory = _coconut_match_set_name_directory  #314 (line in Coconut source)
+                kept = _coconut_match_set_name_kept  #314 (line in Coconut source)
 
-
-        if not _coconut_match_check_1:  #310 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _restored', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_1 is None and _coconut_match_left_out_1)  #310 (line in Coconut source)
-
-
-
-
-@_coconut_tco  #321 (line in Coconut source)
-def _entries_of(env: Env, kept: Kept) -> Maybe[T.List[T.Tuple[Entry, ...]]]:  #321 (line in Coconut source)
-    _coconut_where_keys_0 = [[_get_key(env, key) for key, _ in group] for group in kept.depends]  #332 (line in Coconut source)
-
-
-    if any(((isinstance)(key, Nothing) for group in _coconut_where_keys_0 for key in group)):  #322 (line in Coconut source)
-        return nothing  #322 (line in Coconut source)
-    return _coconut_tail_call_of(Just)([  #323 (line in Coconut source)
-                tuple(  #325 (line in Coconut source)
-                    (entryOf(env.shared.database, T.cast(T.Any, key).x) for key in group)) for group in _coconut_where_keys_0])  #326 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entries_of)  #321 (line in Coconut source)
+                return _coconut_tail_call_of((seqM))((seqM)(liftAction((seqM)(env.shared.diagnostic(lambda: f"History hit for {_shown(env)}"), IO(  #315 (line in Coconut source)
+                    lambda: _restore(directory, env.shared.opts.shakeSymlink, kept)))),  #316 (line in Coconut source)
+                    modifyLocal(_coconut.operator.methodcaller("_replace", depends=reduce(  #317 (line in Coconut source)
+                    lambda rest, group: (group, rest), T.cast(T.Any, _entries_of(env, kept)).x, ())))),  #318 (line in Coconut source)
+                    pure(Just(kept.result)))  #319 (line in Coconut source)
 
 
-@_coconut_tco  #335 (line in Coconut source)
-def _first_same(env: Env, found: T.Iterator[Kept]) -> Action[Maybe[Kept]]:  #335 (line in Coconut source)
-    if (kept := next(found, None)) is None:  #336 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(nothing)  #336 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(maybe(pure(False), lambda groups: _all_same(env, zip(groups, kept.depends)), _entries_of(env, kept)),  #337 (line in Coconut source)
-            (lambda same: pure(Just(kept)) if same else _first_same(env, found)))  #338 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #311 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _restored', _coconut_match_args, _coconut_match_kwargs, not TYPE_CHECKING and _coconut_match_check_1 is None and _coconut_match_left_out_1)  #311 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_same)  #335 (line in Coconut source)
 
 
-@_coconut_tco  #343 (line in Coconut source)
-def _all_same(  #343 (line in Coconut source)
-    env: Env,  #344 (line in Coconut source)
-    groups: T.Iterator[(_coconut.typing.Tuple[T.Tuple[Entry, ...], T.Tuple[(_coconut.typing.Tuple[bytes, bytes]), ...]])]  #345 (line in Coconut source)
-    ) -> Action[bool]:  #346 (line in Coconut source)
+@_coconut_tco  #322 (line in Coconut source)
+def _entries_of(env: Env, kept: Kept) -> Maybe[T.List[T.Tuple[Entry, ...]]]:  #322 (line in Coconut source)
+    _coconut_where_keys_0 = [[_get_key(env, key) for key, _ in group] for group in kept.depends]  #333 (line in Coconut source)
+
+
+    if any(((isinstance)(key, Nothing) for group in _coconut_where_keys_0 for key in group)):  #323 (line in Coconut source)
+        return nothing  #323 (line in Coconut source)
+    return _coconut_tail_call_of(Just)([  #324 (line in Coconut source)
+                tuple(  #326 (line in Coconut source)
+                    (entryOf(env.shared.database, T.cast(T.Any, key).x) for key in group)) for group in _coconut_where_keys_0])  #327 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entries_of)  #322 (line in Coconut source)
+
+
+@_coconut_tco  #336 (line in Coconut source)
+def _first_same(env: Env, found: T.Iterator[Kept]) -> Action[Maybe[Kept]]:  #336 (line in Coconut source)
+    if (kept := next(found, None)) is None:  #337 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(nothing)  #337 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(maybe(pure(False), lambda groups: _all_same(env, zip(groups, kept.depends)), _entries_of(env, kept)),  #338 (line in Coconut source)
+            (lambda same: pure(Just(kept)) if same else _first_same(env, found)))  #339 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_same)  #336 (line in Coconut source)
+
+
+@_coconut_tco  #344 (line in Coconut source)
+def _all_same(  #344 (line in Coconut source)
+    env: Env,  #345 (line in Coconut source)
+    groups: T.Iterator[(_coconut.typing.Tuple[T.Tuple[Entry, ...], T.Tuple[(_coconut.typing.Tuple[bytes, bytes]), ...]])]  #346 (line in Coconut source)
+    ) -> Action[bool]:  #347 (line in Coconut source)
     # (what's needed later might depend on what's earlier, so this goes in order)
-    if (group := next(groups, None)) is None:  #349 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(True)  #349 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(demandAll(group[0], _failed, False),  #350 (line in Coconut source)
-            (lambda failed: _all_same(env, groups) if failed == nothing and all(  #351 (line in Coconut source)
-                (_identity(env, entry.key, T.cast(T.Any, statusOf(entry)).result) == Just(  #352 (line in Coconut source)
-                    wanted)  #353 (line in Coconut source)
-                for entry, (_, wanted) in zip(*group))  #355 (line in Coconut source)
-            ) else pure(False)))  #356 (line in Coconut source)
+    if (group := next(groups, None)) is None:  #350 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(True)  #350 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(demandAll(group[0], _failed, False),  #351 (line in Coconut source)
+            (lambda failed: _all_same(env, groups) if failed == nothing and all(  #352 (line in Coconut source)
+                (_identity(env, entry.key, T.cast(T.Any, statusOf(entry)).result) == Just(  #353 (line in Coconut source)
+                    wanted)  #354 (line in Coconut source)
+                for entry, (_, wanted) in zip(*group))  #356 (line in Coconut source)
+            ) else pure(False)))  #357 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_same)  #343 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_same)  #344 (line in Coconut source)
 
 
-def _failed(result: Either[BaseException, Result]) -> bool:  #361 (line in Coconut source)
-    return (isinstance)(result, Left)  #361 (line in Coconut source)
+def _failed(result: Either[BaseException, Result]) -> bool:  #362 (line in Coconut source)
+    return (isinstance)(result, Left)  #362 (line in Coconut source)
 
 
 # Looking at a shared directory:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failed)  #361 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failed)  #362 (line in Coconut source)
 
 
-def _directories(opts: ShakeOptions) -> T.List[str]:  #367 (line in Coconut source)
-    _coconut_where_root_0 = _root(opts)  #374 (line in Coconut source)
+def _directories(opts: ShakeOptions) -> T.List[str]:  #368 (line in Coconut source)
+    _coconut_where_root_0 = _root(opts)  #375 (line in Coconut source)
 
 
-    return [  #368 (line in Coconut source)
-        _os.path.join(path, name) for path in (  #369 (line in Coconut source)
-            [_coconut_where_root_0.x,] if (isinstance)(_coconut_where_root_0, Just) and _os.path.isdir(_coconut_where_root_0.x) else [])  #370 (line in Coconut source)
-        for name in sorted(_os.listdir(path))]  #372 (line in Coconut source)
+    return [  #369 (line in Coconut source)
+        _os.path.join(path, name) for path in (  #370 (line in Coconut source)
+            [_coconut_where_root_0.x,] if (isinstance)(_coconut_where_root_0, Just) and _os.path.isdir(_coconut_where_root_0.x) else [])  #371 (line in Coconut source)
+        for name in sorted(_os.listdir(path))]  #373 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directories)  #367 (line in Coconut source)
-
-
-@_coconut_tco  #377 (line in Coconut source)
-def _describe(env: Env, kept: Kept) -> str:  #377 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(  #377 (line in Coconut source)
-        "<unknown>", showKey, _get_key(env, kept.key))  #378 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directories)  #368 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_describe)  #377 (line in Coconut source)
+@_coconut_tco  #378 (line in Coconut source)
+def _describe(env: Env, kept: Kept) -> str:  #378 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(  #378 (line in Coconut source)
+        "<unknown>", showKey, _get_key(env, kept.key))  #379 (line in Coconut source)
 
 
-@_coconut_tco  #382 (line in Coconut source)
-def _listed(env: Env, details: _coconut.typing.Callable[[Kept], (_coconut.typing.Callable[[str], _coconut.typing.Sequence[str]])]) -> Action[Unit]:  #382 (line in Coconut source)
-    return _coconut_tail_call_of(liftAction)(  #383 (line in Coconut source)
-        (bind)  #391 (line in Coconut source)
-        (IO(lambda: [  #383 (line in Coconut source)
-        line for directory in _directories(env.shared.opts) for line in [  #384 (line in Coconut source)
-            f"Directory: {directory}", *(  #385 (line in Coconut source)
-                line for kept in map(_load, _kept_in(directory))  #387 (line in Coconut source)
-                for line in [f"  Key: {_describe(env, kept)}", *details(kept)(directory)])]]),  #388 (line in Coconut source)
-        _coconut_partial(mapM_, putStrLn)))  #391 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_describe)  #378 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_listed)  #382 (line in Coconut source)
+@_coconut_tco  #383 (line in Coconut source)
+def _listed(env: Env, details: _coconut.typing.Callable[[Kept], (_coconut.typing.Callable[[str], _coconut.typing.Sequence[str]])]) -> Action[Unit]:  #383 (line in Coconut source)
+    return _coconut_tail_call_of(liftAction)(  #384 (line in Coconut source)
+        (bind)  #392 (line in Coconut source)
+        (IO(lambda: [  #384 (line in Coconut source)
+        line for directory in _directories(env.shared.opts) for line in [  #385 (line in Coconut source)
+            f"Directory: {directory}", *(  #386 (line in Coconut source)
+                line for kept in map(_load, _kept_in(directory))  #388 (line in Coconut source)
+                for line in [f"  Key: {_describe(env, kept)}", *details(kept)(directory)])]]),  #389 (line in Coconut source)
+        _coconut_partial(mapM_, putStrLn)))  #392 (line in Coconut source)
 
 
-def _checked(directory: str, name: str) -> str:  #394 (line in Coconut source)
-    _coconut_where_path_0 = _os.path.join(directory, name)  #401 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_listed)  #383 (line in Coconut source)
+
+
+def _checked(directory: str, name: str) -> str:  #395 (line in Coconut source)
+    _coconut_where_path_0 = _os.path.join(directory, name)  #402 (line in Coconut source)
 
 
     #: actionShareList :: Action ()
     #: -- prints what's in shakeShare
-    return ("Error: cache file does not exist" if not _os.path.isfile(_coconut_where_path_0)  #395 (line in Coconut source)
-        else "Error: cache file hash does not match stored hash" if _hash_file(  #396 (line in Coconut source)
-        _coconut_where_path_0) != name  #398 (line in Coconut source)
-        else "OK")  #399 (line in Coconut source)
+    return ("Error: cache file does not exist" if not _os.path.isfile(_coconut_where_path_0)  #396 (line in Coconut source)
+        else "Error: cache file hash does not match stored hash" if _hash_file(  #397 (line in Coconut source)
+        _coconut_where_path_0) != name  #399 (line in Coconut source)
+        else "OK")  #400 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #394 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #395 (line in Coconut source)
 
 
-actionShareList: Action[Unit] = (bind)(getEnv, (lambda env: _listed(env, lambda kept:  #406 (line in Coconut source)
-    (lambda _: [f"    File: {path}" for path, _name in kept.files]))))  #407 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #406 (line in Coconut source)
+actionShareList: Action[Unit] = (bind)(getEnv, (lambda env: _listed(env, lambda kept:  #407 (line in Coconut source)
+    (lambda _: [f"    File: {path}" for path, _name in kept.files]))))  #408 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #407 (line in Coconut source)
 
 
 #: actionShareSanity :: Action ()
 #: -- checks that the files in shakeShare are what they were
-actionShareSanity: Action[Unit] = (bind)(getEnv, (lambda env: _listed(env, lambda kept:  #413 (line in Coconut source)
-    (lambda directory: [  #414 (line in Coconut source)
-        f"    File: {path}\n      {_checked(directory, name)}"  #415 (line in Coconut source)
-        for path, name in kept.files]))))  #416 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #413 (line in Coconut source)
+actionShareSanity: Action[Unit] = (bind)(getEnv, (lambda env: _listed(env, lambda kept:  #414 (line in Coconut source)
+    (lambda directory: [  #415 (line in Coconut source)
+        f"    File: {path}\n      {_checked(directory, name)}"  #416 (line in Coconut source)
+        for path, name in kept.files]))))  #417 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #414 (line in Coconut source)
 
 
-@_coconut_tco  #421 (line in Coconut source)
-def actionShareRemove(parts: _coconut.typing.Sequence[str]) -> Action[Unit]:  #421 (line in Coconut source)
+@_coconut_tco  #422 (line in Coconut source)
+def actionShareRemove(parts: _coconut.typing.Sequence[str]) -> Action[Unit]:  #422 (line in Coconut source)
     """
     actionShareRemove :: [String] -> Action ()
     -- removes everything whose key contains one of parts from shakeShare
-    """  #425 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(getEnv, (lambda env: liftAction((bind)(IO(lambda: _remove(env, parts)),  #426 (line in Coconut source)
-        (lambda removed: putStrLn(f"Deleted {removed} entries"))))))  #427 (line in Coconut source)
+    """  #426 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(getEnv, (lambda env: liftAction((bind)(IO(lambda: _remove(env, parts)),  #427 (line in Coconut source)
+        (lambda removed: putStrLn(f"Deleted {removed} entries"))))))  #428 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(actionShareRemove)  #421 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(actionShareRemove)  #422 (line in Coconut source)
 
 
-def _remove(env: Env, parts: _coconut.typing.Sequence[str]) -> int:  #431 (line in Coconut source)
-    found = [  #432 (line in Coconut source)
-        directory for directory in _directories(env.shared.opts)  #433 (line in Coconut source)
-        if any(  #434 (line in Coconut source)
-            (part in _describe(env, _load(path))  #435 (line in Coconut source)
-            for path in _kept_in(directory)  #436 (line in Coconut source)
-            for part in parts))]  #437 (line in Coconut source)
-    consume(map(_shutil.rmtree, found))  #440 (line in Coconut source)
-    return len(found)  #441 (line in Coconut source)
+def _remove(env: Env, parts: _coconut.typing.Sequence[str]) -> int:  #432 (line in Coconut source)
+    found = [  #433 (line in Coconut source)
+        directory for directory in _directories(env.shared.opts)  #434 (line in Coconut source)
+        if any(  #435 (line in Coconut source)
+            (part in _describe(env, _load(path))  #436 (line in Coconut source)
+            for path in _kept_in(directory)  #437 (line in Coconut source)
+            for part in parts))]  #438 (line in Coconut source)
+    consume(map(_shutil.rmtree, found))  #441 (line in Coconut source)
+    return len(found)  #442 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove)  #431 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_remove)  #432 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #444 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #445 (line in Coconut source)
 
-@_coconut_tco  #445 (line in Coconut source)
-def withHistory(version: int, act: Action[_coconut_typevar_A_0], again: Action[_coconut_typevar_A_0]) -> Action[_coconut_typevar_A_0]:  #444 (line in Coconut source)
-    """act, which makes files, or again if they were in shakeShare."""  #445 (line in Coconut source)
-    return _coconut_tail_call_of(historyLoad(version).__bind__)(  #446 (line in Coconut source)
-        lambda found: again if (isinstance)(found, Just)  #447 (line in Coconut source)
-        else act.__bind__(lambda x: (fmap)(lambda _: x, historySave(version, b""))))  #448 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withHistory)  #444 (line in Coconut source)
+@_coconut_tco  #446 (line in Coconut source)
+def withHistory(version: int, act: Action[_coconut_typevar_A_0], again: Action[_coconut_typevar_A_0]) -> Action[_coconut_typevar_A_0]:  #445 (line in Coconut source)
+    """act, which makes files, or again if they were in shakeShare."""  #446 (line in Coconut source)
+    return _coconut_tail_call_of(historyLoad(version).__bind__)(  #447 (line in Coconut source)
+        lambda found: again if (isinstance)(found, Just)  #448 (line in Coconut source)
+        else act.__bind__(lambda x: (fmap)(lambda _: x, historySave(version, b""))))  #449 (line in Coconut source)
 
 
-__all__ = [  #452 (line in Coconut source)
-    "Kept",  #453 (line in Coconut source)
-    "kindName",  #454 (line in Coconut source)
-    "historyDisable",  #455 (line in Coconut source)
-    "historyIsEnabled",  #456 (line in Coconut source)
-    "historySave",  #457 (line in Coconut source)
-    "historyLoad",  #458 (line in Coconut source)
-    "actionShareList",  #459 (line in Coconut source)
-    "actionShareSanity",  #460 (line in Coconut source)
-    "actionShareRemove",  #461 (line in Coconut source)
-    "withHistory"]  #462 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withHistory)  #445 (line in Coconut source)
+
+
+__all__ = [  #453 (line in Coconut source)
+    "Kept",  #454 (line in Coconut source)
+    "kindName",  #455 (line in Coconut source)
+    "historyDisable",  #456 (line in Coconut source)
+    "historyIsEnabled",  #457 (line in Coconut source)
+    "historySave",  #458 (line in Coconut source)
+    "historyLoad",  #459 (line in Coconut source)
+    "actionShareList",  #460 (line in Coconut source)
+    "actionShareSanity",  #461 (line in Coconut source)
+    "actionShareRemove",  #462 (line in Coconut source)
+    "withHistory"]  #463 (line in Coconut source)

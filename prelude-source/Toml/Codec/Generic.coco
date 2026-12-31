@@ -180,7 +180,8 @@ case def _item:
     case(
         origin,
         _,
-        _ if origin `defines` "__hasItemCodec__"
+        _,
+        if origin `defines` "__hasItemCodec__"
     ) = method(origin, "__hasItemCodec__")()
     case(origin, _, _ if origin in _value_types) = Left(_value_types[origin])
     case(==list, args, _) =
@@ -236,7 +237,8 @@ case def _codec:
         origin,
         _,
         _,
-        name if origin `defines` "__hasCodec__"
+        name,
+        if origin `defines` "__hasCodec__"
     ) = method(origin, "__hasCodec__")(name)
     case(origin, args, _, name if origin in (Maybe, Just)) = dioptional(
         hasCodec(args[0] if args else T.Any, name)
@@ -257,7 +259,8 @@ case def _codec:
         origin,
         args,
         _,
-        name if origin `isinstance` type and origin `issubclass` T.Mapping
+        name,
+        if origin `isinstance` type and origin `issubclass` T.Mapping
     ) =
         Codecs.map(hasCodec(key_type, "key"), hasCodec(val_type, "val"), name) where:
             key_type, val_type = args or (str, T.Any)

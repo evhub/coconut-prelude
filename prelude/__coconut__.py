@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev117', '39', True)
+_coconut_header_info = ('3.4.0-post_dev120', '39', True)
 _coconut_own_path = _coconut_sys.path.pop(0) if _coconut_sys.path and _coconut_sys.path[0] == _coconut_os.path.dirname(_coconut_os.path.abspath(__file__)) else None
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
@@ -2431,7 +2431,7 @@ class reversed(_coconut_has_iter):
         next_iter = None
         if _coconut.getattr(iterable, "__reversed__", None) is not None and not _coconut.isinstance(iterable, (_coconut.list, _coconut.tuple)):
             next_iter = _coconut.reversed(iterable)
-            if next_iter is _coconut.NotImplemented or _coconut.isinstance(next_iter, _coconut_baseclass) or _coconut.iter(next_iter) is not next_iter or _coconut.iter(iterable) is iterable:
+            if next_iter is _coconut.NotImplemented or _coconut.isinstance(next_iter, _coconut_baseclass) or _coconut.iter(next_iter) is not next_iter or _coconut.getattr(iterable, "__iter__", None) is None and not _coconut.hasattr(iterable, "__getitem__") or _coconut.iter(iterable) is iterable:
                 return next_iter
         elif _coconut.isinstance(iterable, (_coconut.list, _coconut.tuple)):
             next_iter = _coconut.reversed(iterable)
@@ -3050,6 +3050,9 @@ class process_map(_coconut_base_parallel_map):
         return None if get_all_start_methods is None else get_all_start_methods()
     @classmethod
     def _make_pool(cls, max_workers=None):
+        # a worker that isn't forked first runs the program's file again to get what's defined in it, during which it can't start workers (so it would exit with an error, and then be replaced with another worker that does the same, forever)
+        if _coconut.getattr(_coconut.multiprocessing.current_process(), "_inheriting", False):
+            return _coconut_serial_pool()
         # prefer fork when __main__ is interactive (fork was the default on Linux before Python 3.14)
         start_methods = cls._start_methods()
         if start_methods is not None and "fork" in start_methods and cls._main_is_interactive():
@@ -4514,12 +4517,13 @@ def _coconut_lazy_annotate_def(obj, classdict=None, closure=None, data_fields=()
     """Make the annotations of the function that obj was defined as (which may have been decorated) lazy (see _coconut_lazy_annotations)."""
     # (this should never break code that worked when annotations were strings, whatever obj is)
     try:
-        if _coconut_shares_annotations and _coconut_type(obj) is _coconut_FunctionType and classdict is None and not _coconut.hasattr(obj, "__wrapped__") and _coconut_share_annotations(obj, closure):
+        is_undecorated = _coconut_type(obj) is _coconut_FunctionType and not _coconut.hasattr(obj, "__wrapped__")
+        if _coconut_shares_annotations and is_undecorated and classdict is None and _coconut_share_annotations(obj, closure):
             return
         # find the original function, keeping track of everything around it, which may share its annotations
         #  (including wrappers that are functions themselves, like _coconut_tco, whose globals aren't the original function's)
-        func, wrappers = obj, []
-        while True:
+        func, wrappers, is_plain_func = obj, [], is_undecorated
+        while not is_undecorated:
             is_plain_func = _coconut_type(func) is _coconut_FunctionType
             if not is_plain_func and _coconut.isinstance(func, _coconut.property):
                 for accessor in (func.fget, func.fset, func.fdel):
@@ -4551,6 +4555,27 @@ def _coconut_lazy_annotate_def(obj, classdict=None, closure=None, data_fields=()
         func.__annotations__ = lazy_annotations
     except _coconut.Exception:
         pass
+def _coconut_lazy_annotated(func, classdict=None, closure=None):
+    """Decorator that makes the annotations of a function lazy before any other decorators (which could look at them) get it."""
+    _coconut_lazy_annotate_def(func, classdict, closure, classdict.get("__match_args__", ()) if classdict and "_coconut_is_data" in classdict else ())
+    if _coconut_copies_annotate:
+        annotations = func.__annotations__
+        def __annotate__(format):
+            import annotationlib
+            if format == annotationlib.Format.VALUE_WITH_FAKE_GLOBALS:
+                raise _coconut.NotImplementedError
+            return annotationlib.annotations_to_string(annotations) if format == annotationlib.Format.STRING else annotations
+        func.__annotate__ = __annotate__
+    return func
+def _coconut_lazy_annotated_method(func):
+    """_coconut_lazy_annotated for a function defined directly in a class body, whose namespace it finds."""
+    get_frame = _coconut.getattr(_coconut_sys, "_getframe", None)
+    return func if get_frame is None else _coconut_lazy_annotated(func, get_frame(1).f_locals)
+def _coconut_lazy_annotated_in(classdict, closure):
+    """_coconut_lazy_annotated for a function whose annotations need a closure (see _coconut_make_lazy_annotations)."""
+    def make_lazy(func):
+        return _coconut_lazy_annotated(func, classdict, closure)
+    return make_lazy
 class _coconut_lazy_annotations_hook:
     """Make the annotations of the class this is defined in lazy once the class is created (see _coconut_lazy_annotate_namespace)."""
     __slots__ = ("globals", "classdict", "closure", "data_fields")

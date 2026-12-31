@@ -127,7 +127,8 @@ case def _round_digits:
         base,
         0,
         even_prev,
-        [x] + rest if x == base // 2 and even_prev and all(r == 0 for r in rest)
+        [x] + rest,
+        if x == base // 2 and even_prev and all(r == 0 for r in rest)
     ) = (0, [])
     case(base, 0, _, [x] + _) = (1 if x >= base // 2 else 0, [])
     case(base, n, _, [i] + rest) =

@@ -113,7 +113,8 @@ case def addToRequest:
     case(
         part,
         args,
-        req if part `defines` "__addToRequest__"
+        req,
+        if part `defines` "__addToRequest__"
     ) = method(part, "__addToRequest__")(req, *args)
     case(name `isinstance` str, _, req) = appendToPath(name, req)
     case(_ `isinstance` _A.CaptureOf, (x,), req) = appendToPath(toUrlPiece(x), req)
@@ -392,7 +393,8 @@ case def runEndpoint:
     type(end: T.Any, req: Request) -> T.Any
     case(
         end,
-        req if end `defines` "__runEndpoint__"
+        req,
+        if end `defines` "__runEndpoint__"
     ) = method(end, "__runEndpoint__")(req)
     case(end `isinstance` _A.Verb, req) =
         _then(

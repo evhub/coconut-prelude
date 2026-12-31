@@ -39,7 +39,8 @@ case def _set_index:
     case(
         s,
         i,
-        b if s `hasattr` "_replace" and not s `defines` "__traverse__"
+        b,
+        if s `hasattr` "_replace" and not s `defines` "__traverse__"
     ) = s._replace(**{s._fields[i]: b})
     case(s, i, b) = rebuild(s, [*xs[:n], b, *xs[n + 1 :]]) where:
         xs = list(toList(s))

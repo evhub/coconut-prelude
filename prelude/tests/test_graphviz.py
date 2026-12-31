@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef682eaf
+# __coconut_hash__ = 0x8e578f67
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_graphviz.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -217,11 +217,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_round_trips)  #117 (line in Co
 
 
 @pytest.mark.parametrize("con", by_constructor, ids=((lambda _coconut_obj: _coconut_obj.__name__) if TYPE_CHECKING else _coconut.operator.attrgetter("__name__")))  #120 (line in Coconut source)
+@_coconut_lazy_annotated  #121 (line in Coconut source)
 def test_attributes(con: T.Any) -> None:  #121 (line in Coconut source)
     assert _holds(by_constructor[con], lambda a: _round_trips(A.Attribute, a))  #122 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_attributes)  #120 (line in Coconut source)
 
 
 def test_html_labels() -> None:  #125 (line in Coconut source)
@@ -238,14 +237,13 @@ _KINDS = (Canonical.DotGraph, Generalised.DotGraph, Graph.DotGraph)  #132 (line 
 
 
 @pytest.mark.parametrize("gen", [canonical_graph, generalised_graph])  #135 (line in Coconut source)
+@_coconut_lazy_annotated  #136 (line in Coconut source)
 def test_graphs(gen: T.Any) -> None:  #136 (line in Coconut source)
     kind = Canonical.DotGraph if gen is canonical_graph else Generalised.DotGraph  #137 (line in Coconut source)
     _coconut_type_expr_0 = lambda: not TYPE_CHECKING and kind[int]  # type: ignore  #138 (line in Coconut source)
     assert _holds(gen, lambda graph: parseDotGraph(_coconut.Annotated['kind[int]', _coconut_type_expr_0], printDotGraph(graph)) == graph)  # type: ignore  #138 (line in Coconut source)
     assert _holds(gen, lambda graph: preProcess(printDotGraph(graph)) == printDotGraph(graph))  #139 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_graphs)  #135 (line in Coconut source)
 
 
 def test_generalising_keeps_code() -> None:  #142 (line in Coconut source)
@@ -339,6 +337,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #196 (
 
 
 @pytest.mark.parametrize("kind", _KINDS, ids=["Canonical", "Generalised", "Graph"])  #203 (line in Coconut source)
+@_coconut_lazy_annotated  #204 (line in Coconut source)
 def test_everything_is_found(kind: T.Any) -> None:  #204 (line in Coconut source)
     def right(g: T.Any) -> bool:  #205 (line in Coconut source)
         directed = fromCanonical(kind, graphToDot(nonClusteredParams, g))  #206 (line in Coconut source)
@@ -354,8 +353,6 @@ def test_everything_is_found(kind: T.Any) -> None:  #204 (line in Coconut source
 
     assert _holds(_fgl, right)  #216 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_everything_is_found)  #203 (line in Coconut source)
 
 
 def test_nodes_only_in_edges() -> None:  #219 (line in Coconut source)
@@ -509,6 +506,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unanonymising)  #341 (line
 
 
 @do  #353 (line in Coconut source)
+@_coconut_lazy_annotated  #354 (line in Coconut source)
 async def _inside() -> Monadic.DotM[str, Unit]:  #354 (line in Coconut source)
     await Monadic.nodeAttrs([style(filled), color(X11.White)])  #355 (line in Coconut source)
     await ((_coconut_op_U2d_U2d_U3e)("a0", "a1"))  #356 (line in Coconut source)
@@ -517,10 +515,8 @@ async def _inside() -> Monadic.DotM[str, Unit]:  #354 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inside)  #353 (line in Coconut source)
-
-
 @do  #361 (line in Coconut source)
+@_coconut_lazy_annotated  #362 (line in Coconut source)
 async def _whole() -> Monadic.DotM[str, Unit]:  #362 (line in Coconut source)
     await Monadic.cluster(Num(V.Int(0)), _inside())  #363 (line in Coconut source)
     await Monadic.node("start", [shape(MDiamond()),])  #364 (line in Coconut source)
@@ -529,9 +525,6 @@ async def _whole() -> Monadic.DotM[str, Unit]:  #362 (line in Coconut source)
     await Monadic.anonSubgraph(Monadic.node_("d"))  #367 (line in Coconut source)
     return Monadic.DotM.__pure__(())  #368 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_whole)  #361 (line in Coconut source)
 
 
 def test_monadic() -> None:  #371 (line in Coconut source)
@@ -695,6 +688,7 @@ _needs_dot = pytest.mark.skipif(  #510 (line in Coconut source)
 
 
 @_needs_dot  #515 (line in Coconut source)
+@_coconut_lazy_annotated  #516 (line in Coconut source)
 def test_drawing(tmp_path: T.Any) -> None:  #516 (line in Coconut source)
     path = str(tmp_path / "graph")  #517 (line in Coconut source)
     dot = graphToDot(quickParams, _colors)  #518 (line in Coconut source)
@@ -710,10 +704,9 @@ def test_drawing(tmp_path: T.Any) -> None:  #516 (line in Coconut source)
     assert "xdot99" in str(err)  #529 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_drawing)  #515 (line in Coconut source)
-
 
 @_needs_dot  #532 (line in Coconut source)
+@_coconut_lazy_annotated  #533 (line in Coconut source)
 def test_layout() -> None:  #533 (line in Coconut source)
     laid_out = dotizeGraph(defaultParams, _colors)  #534 (line in Coconut source)
     assert emap(_coconut.operator.itemgetter((1)), nmap(_coconut.operator.itemgetter((1)), laid_out)) == _colors  #535 (line in Coconut source)
@@ -726,10 +719,9 @@ def test_layout() -> None:  #533 (line in Coconut source)
     assert routes[0] != routes[1], TYPE_CHECKING or _coconut_assert_msg('routes[0] != routes[1]', 'routes[0]', routes[0], 'routes[1]', routes[1])  #544 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_layout)  #532 (line in Coconut source)
-
 
 @_needs_dot  #547 (line in Coconut source)
+@_coconut_lazy_annotated  #548 (line in Coconut source)
 def test_graphviz_reads_every_kind_of_label(tmp_path: T.Any) -> None:  #548 (line in Coconut source)
     dot = Canonical.DotGraph(  #549 (line in Coconut source)
         False,  #550 (line in Coconut source)
@@ -748,8 +740,6 @@ def test_graphviz_reads_every_kind_of_label(tmp_path: T.Any) -> None:  #548 (lin
     svg = (tmp_path / "labels.svg").read_text()  #574 (line in Coconut source)
     assert all((s in svg for s in ("quotes", "é", "a &lt; b &amp; c", ">a|b<")))  #575 (line in Coconut source)
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_graphviz_reads_every_kind_of_label)  #547 (line in Coconut source)
 
 
 def test_missing_program() -> None:  #578 (line in Coconut source)
@@ -776,7 +766,6 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quitting_without_graphviz)
 
 
 @_needs_dot  #596 (line in Coconut source)
+@_coconut_lazy_annotated  #597 (line in Coconut source)
 def test_going_on_with_graphviz() -> None:  #597 (line in Coconut source)
     assert unIO(quitWithoutGraphviz("Graphviz is needed")) == ()  #598 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_going_on_with_graphviz)  #596 (line in Coconut source)

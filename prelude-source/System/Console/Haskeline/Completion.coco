@@ -80,7 +80,8 @@ case def _escaped_break:
         Just(e),
         is_space,
         line,
-        found="" if line[1:2] == e and (line[0] == e or is_space(line[0]))
+        found="",
+        if line[1:2] == e and (line[0] == e or is_space(line[0]))
     ) =
         _escaped_break(Just(e), is_space, line[2:], found + line[0])
     case(esc, is_space, line, found="" if line and not is_space(line[0])) =
@@ -209,7 +210,8 @@ case def _fixed:
     type(directory: str) -> str
     case("") = "."
     case(
-        "~" + rest if rest and isPathSeparator(rest[0])
+        "~" + rest,
+        if rest and isPathSeparator(rest[0])
     ) = _os.path.expanduser("~") + rest
     case(directory) = directory
 

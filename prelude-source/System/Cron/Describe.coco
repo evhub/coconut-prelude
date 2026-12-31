@@ -215,7 +215,8 @@ case def _describeTime:
     case(
         twenty_four,
         Field(SpecificField(m)),
-        ListField(hs) if Star() not in toList(hs)
+        ListField(hs),
+        if Star() not in toList(hs)
     ) =
         [_Concrete("at " + _listed([_hourAt(twenty_four, m, h) for h in toList(hs)]))]
     case(twenty_four, minute, hour) = [

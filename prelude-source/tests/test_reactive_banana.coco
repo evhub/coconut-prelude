@@ -139,7 +139,10 @@ def test_accumulating() -> None:
 def test_operators() -> None:
     assert (
         _given(
-            e => B.stepper(0, e) |> fmap$(b => fmap(x => y => x - y, b) <@> e), [5, 7]
+            e => B.stepper(0, e) |> fmap$(
+                b => fmap(x => y => x - y, b) <@> e
+            ),
+            [5, 7],
         )
         == [-5, -2]
     )

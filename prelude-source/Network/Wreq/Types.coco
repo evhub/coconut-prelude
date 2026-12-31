@@ -215,16 +215,19 @@ case def putPayload:
     case(x `isinstance` FormParam, req) = _form([x], req)
     case(
         x,
-        req if _is_plain_tuple(x) and len(x) == 2 and x[0] `isinstance` (str, bytes)
+        req,
+        if _is_plain_tuple(x) and len(x) == 2 and x[0] `isinstance` (str, bytes)
     ) = _form([x], req)
     case(
         x `isinstance` (list, tuple),
-        req if x and all(part `isinstance` Part for part in x)
+        req,
+        if x and all(part `isinstance` Part for part in x)
     ) =
         formDataBody(x, req) |> fmap$(._replace(method=req.method))
     case(
         x `isinstance` (list, tuple),
-        req if all(field `isinstance` _FORM_PARTS for field in x)
+        req,
+        if all(field `isinstance` _FORM_PARTS for field in x)
     ) = _form(x, req)
     case(x, _) = _raise_no_payload(x)
 

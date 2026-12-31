@@ -35,7 +35,9 @@ def _slow(n: int) -> IO = threadDelay(n * 5 * 10**4) `seqM` IO(() => n)
 
 def _together(size: int) -> int -> IO[int] =
     """Actions that each wait until size of them are running at once (or fail)."""
-    n => IO(() => ident(n, side_effect=_ => barrier.wait())) where:
+    n => IO(
+        () => ident(n, side_effect=_ => barrier.wait())
+    ) where:
         barrier = _Barrier(size, timeout=30)
 
 

@@ -95,7 +95,8 @@ case def \lcm:
     case(x, y if isZero(x) or isZero(y)) = zero `asTypeOf` x
     case(
         x,
-        _ if not x `defines` "__quotRem__" and not x `defines` "__gcd__"
+        _,
+        if not x `defines` "__quotRem__" and not x `defines` "__gcd__"
     ) = one `asTypeOf` x
     case(x, y) = _exact(divide(x, \gcd(x, y))) `times` y
 

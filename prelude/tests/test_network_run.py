@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa0840ecf
+# __coconut_hash__ = 0x1dc6912c
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../prelude-source/tests/test_network_run.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -146,13 +146,11 @@ HOST = "127.0.0.1"  #48 (line in Coconut source)
 
 
 @do  #51 (line in Coconut source)
+@_coconut_lazy_annotated  #52 (line in Coconut source)
 async def echo(s: Socket) -> IO[Unit]:  #52 (line in Coconut source)
     message = await recv(s, 1024)  #53 (line in Coconut source)
     return (seqM)(sendAll(s, message), echo(s)) if message else pure(())  #54 (line in Coconut source)
 
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(echo)  #51 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #57 (line in Coconut source)
@@ -165,14 +163,12 @@ def serving(  #57 (line in Coconut source)
     """The result of an action that's given the port of a server, and the Async that runs it."""  #62 (line in Coconut source)
 
     @do  #64 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Socket": lambda: not TYPE_CHECKING and Socket, "IO": lambda: not TYPE_CHECKING and IO, "_coconut_typevar_A_0": lambda: not TYPE_CHECKING and _coconut_typevar_A_0})  #65 (line in Coconut source)
     async def ran(s: Socket) -> IO[_coconut_typevar_A_0]:  #65 (line in Coconut source)
         port = await socketPort(s)  #66 (line in Coconut source)
         return withAsync(  #67 (line in Coconut source)
             runTCPServerWithSocketAndSettings(settings, s, server),  #68 (line in Coconut source)
             lambda running: use(str(port), running))  #69 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ran, None, lambda: {"Socket": lambda: Socket, "IO": lambda: IO, "_coconut_typevar_A_0": lambda: _coconut_typevar_A_0})  #64 (line in Coconut source)
 
 
     return _coconut_tail_call_of(unIO)(  #72 (line in Coconut source)
@@ -217,13 +213,11 @@ def test_exceptions_of_connections() -> None:  #97 (line in Coconut source)
 
 
     @do  #104 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"str": lambda: not TYPE_CHECKING and str, "T": lambda: not TYPE_CHECKING and T, "IO": lambda: not TYPE_CHECKING and IO, "bytes": lambda: not TYPE_CHECKING and bytes})  #105 (line in Coconut source)
     async def asked(port: str, _: T.Any) -> IO[bytes]:  #105 (line in Coconut source)
         await runTCPClient(HOST, port, lambda s: (seqM)(sendAll(s, b"x"), getContents(s)))  #106 (line in Coconut source)
         # the server goes on
         return runTCPClient(HOST, port, lambda s: (seqM)(sendAll(s, b"3"), getContents(s)))  #108 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(asked, None, lambda: {"str": lambda: str, "T": lambda: T, "IO": lambda: IO, "bytes": lambda: bytes})  #104 (line in Coconut source)
 
 
     note = lambda peer, err: modifyIORef(  #110 (line in Coconut source)
@@ -239,8 +233,10 @@ def test_stopping() -> None:  #117 (line in Coconut source)
     stop: IORef[IO[Unit]] = unIO(newIORef(pure(())))  #118 (line in Coconut source)
 
     @do  #120 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"str": lambda: not TYPE_CHECKING and str, "T": lambda: not TYPE_CHECKING and T, "IO": lambda: not TYPE_CHECKING and IO, "bytes": lambda: not TYPE_CHECKING and bytes})  #121 (line in Coconut source)
     async def stopped(port: str, running: T.Any) -> IO[bytes]:  #121 (line in Coconut source)
         @do  #122 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"Socket": lambda: not TYPE_CHECKING and Socket, "IO": lambda: not TYPE_CHECKING and IO, "bytes": lambda: not TYPE_CHECKING and bytes})  #123 (line in Coconut source)
         async def talking(s: Socket) -> IO[bytes]:  #123 (line in Coconut source)
             await sendAll(s, b"a")  #124 (line in Coconut source)
             first = await recv(s, 1)  #125 (line in Coconut source)
@@ -251,15 +247,9 @@ def test_stopping() -> None:  #117 (line in Coconut source)
             return pure(first + await recv(s, 1))  #130 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(talking, None, lambda: {"Socket": lambda: Socket, "IO": lambda: IO, "bytes": lambda: bytes})  #122 (line in Coconut source)
-
-
         answer = await runTCPClient(HOST, port, talking)  #132 (line in Coconut source)
         await wait(running)  #133 (line in Coconut source)
         return pure(answer)  #134 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(stopped, None, lambda: {"str": lambda: str, "T": lambda: T, "IO": lambda: IO, "bytes": lambda: bytes})  #120 (line in Coconut source)
 
 
     assert (  #136 (line in Coconut source)
@@ -271,23 +261,19 @@ def test_stopping() -> None:  #117 (line in Coconut source)
 
     # with a limit, connections that don't end are stopped
     @do  #146 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"str": lambda: not TYPE_CHECKING and str, "T": lambda: not TYPE_CHECKING and T, "IO": lambda: not TYPE_CHECKING and IO, "bytes": lambda: not TYPE_CHECKING and bytes})  #147 (line in Coconut source)
     async def given_up_on(port: str, running: T.Any) -> IO[bytes]:  #147 (line in Coconut source)
         @do  #148 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"Socket": lambda: not TYPE_CHECKING and Socket, "IO": lambda: not TYPE_CHECKING and IO, "bytes": lambda: not TYPE_CHECKING and bytes})  #149 (line in Coconut source)
         async def talking(s: Socket) -> IO[bytes]:  #149 (line in Coconut source)
             await ask(port, b"to be sure that it's accepting")  #150 (line in Coconut source)
             await (await readIORef(stop))  #151 (line in Coconut source)
             return getContents(s)  #152 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(talking, None, lambda: {"Socket": lambda: Socket, "IO": lambda: IO, "bytes": lambda: bytes})  #148 (line in Coconut source)
-
-
         rest = await runTCPClient(HOST, port, talking)  #154 (line in Coconut source)
         await wait(running)  #155 (line in Coconut source)
         return pure(rest)  #156 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(given_up_on, None, lambda: {"str": lambda: str, "T": lambda: T, "IO": lambda: IO, "bytes": lambda: bytes})  #146 (line in Coconut source)
 
 
     limited = ServerSettings(  #158 (line in Coconut source)
@@ -301,8 +287,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stopping)  #117 (line in C
 
 def test_cancelling() -> None:  #165 (line in Coconut source)
     @do  #166 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"str": lambda: not TYPE_CHECKING and str, "T": lambda: not TYPE_CHECKING and T, "IO": lambda: not TYPE_CHECKING and IO, "bytes": lambda: not TYPE_CHECKING and bytes})  #167 (line in Coconut source)
     async def cancelled(port: str, running: T.Any) -> IO[bytes]:  #167 (line in Coconut source)
         @do  #168 (line in Coconut source)
+        @_coconut_lazy_annotated_in(None, lambda: {"Socket": lambda: not TYPE_CHECKING and Socket, "IO": lambda: not TYPE_CHECKING and IO, "bytes": lambda: not TYPE_CHECKING and bytes})  #169 (line in Coconut source)
         async def talking(s: Socket) -> IO[bytes]:  #169 (line in Coconut source)
             await sendAll(s, b"a")  #170 (line in Coconut source)
             await recv(s, 1)  #171 (line in Coconut source)
@@ -310,13 +298,7 @@ def test_cancelling() -> None:  #165 (line in Coconut source)
             return getContents(s)  #173 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(talking, None, lambda: {"Socket": lambda: Socket, "IO": lambda: IO, "bytes": lambda: bytes})  #168 (line in Coconut source)
-
-
         return runTCPClient(HOST, port, talking)  #175 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(cancelled, None, lambda: {"str": lambda: str, "T": lambda: T, "IO": lambda: IO, "bytes": lambda: bytes})  #166 (line in Coconut source)
 
 
     assert serving(ServerSettings(), echo, cancelled) == b""  #177 (line in Coconut source)
@@ -329,13 +311,11 @@ def test_client_settings() -> None:  #180 (line in Coconut source)
     made: IORef[T.List[int]] = unIO(newIORef([]))  #181 (line in Coconut source)
 
     @do  #183 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"T": lambda: not TYPE_CHECKING and T, "IO": lambda: not TYPE_CHECKING and IO, "Socket": lambda: not TYPE_CHECKING and Socket})  #184 (line in Coconut source)
     async def opened(info: T.Any) -> IO[Socket]:  #184 (line in Coconut source)
         s = await openSocket(info)  #185 (line in Coconut source)
         await modifyIORef(made, lambda seen: [*seen, info.addrProtocol])  #186 (line in Coconut source)
         return pure(s)  #187 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(opened, None, lambda: {"T": lambda: T, "IO": lambda: IO, "Socket": lambda: Socket})  #183 (line in Coconut source)
 
 
     settings = defaultSettings._replace(settingsOpenClientSocket=opened)  #189 (line in Coconut source)
@@ -362,6 +342,7 @@ def _asked_until_answered(message: bytes) -> _coconut.typing.Callable[[Socket, S
     """Datagrams sent before the server's there are lost."""  #207 (line in Coconut source)
 
     @do  #209 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Socket": lambda: not TYPE_CHECKING and Socket, "SockAddr": lambda: not TYPE_CHECKING and SockAddr, "IO": lambda: not TYPE_CHECKING and IO, "bytes": lambda: not TYPE_CHECKING and bytes})  #210 (line in Coconut source)
     async def asked(s: Socket, server: SockAddr) -> IO[bytes]:  #210 (line in Coconut source)
         await sendTo(s, message, server)  #211 (line in Coconut source)
         answer = await timeout(100000, recvFrom(s, 1024))  #212 (line in Coconut source)
@@ -393,9 +374,6 @@ def _asked_until_answered(message: bytes) -> _coconut.typing.Callable[[Socket, S
         return maybe(asked(s, server), (((lambda _coconut_lambda_arg_0: ([(pure(found)) for [found, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), answer)  #213 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(asked, None, lambda: {"Socket": lambda: Socket, "SockAddr": lambda: SockAddr, "IO": lambda: IO, "bytes": lambda: bytes})  #209 (line in Coconut source)
-
-
     return asked  #215 (line in Coconut source)
 
 
@@ -404,13 +382,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_asked_until_answered)  #206 (l
 
 def test_udp() -> None:  #218 (line in Coconut source)
     @do  #219 (line in Coconut source)
+    @_coconut_lazy_annotated_in(None, lambda: {"Socket": lambda: not TYPE_CHECKING and Socket, "IO": lambda: not TYPE_CHECKING and IO, "Unit": lambda: not TYPE_CHECKING and Unit})  #220 (line in Coconut source)
     async def server(s: Socket) -> IO[Unit]:  #220 (line in Coconut source)
         message, peer = await recvFrom(s, 1024)  #221 (line in Coconut source)
         await sendTo(s, message.upper(), peer)  #222 (line in Coconut source)
         return server(s)  #223 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(server, None, lambda: {"Socket": lambda: Socket, "IO": lambda: IO, "Unit": lambda: Unit})  #219 (line in Coconut source)
 
 
     port = _free_port()  #225 (line in Coconut source)

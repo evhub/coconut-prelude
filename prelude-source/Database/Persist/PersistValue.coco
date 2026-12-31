@@ -207,7 +207,8 @@ case def toPersistValue:
         tuple((str(k), toPersistValue(v)) for k, v in x.items())
     )
     case(
-        x if x `isinstance` (list, _abc.Set) or _is_plain_tuple(x)
+        x,
+        if x `isinstance` (list, _abc.Set) or _is_plain_tuple(x)
     ) = PersistList(tuple(map(toPersistValue, x)))
     case(x if _data_type(type(x)) and not x._fields) = PersistText(type(x).__name__)
     case(x if _data_type(type(x))) = PersistMap(
@@ -301,7 +302,8 @@ case def _parser:
     case(
         origin,
         _,
-        _ if origin is None or origin is type(None)
+        _,
+        if origin is None or origin is type(None)
     ) = _expecting(origin, "null", [(PersistNull, Right)])
     case(origin, _, _ if origin `_is_subclass` bool) = (
         _expecting(
@@ -390,7 +392,7 @@ case def _parser:
     case(
         origin,
         args,
-        tp
+        tp,
         if origin `_is_subclass` tuple
         and not origin `hasattr` "_fields"
         and Ellipsis not in args
@@ -404,7 +406,8 @@ case def _parser:
     case(
         origin,
         args,
-        tp if origin `_is_subclass` (_abc.Collection) and not origin `hasattr` "_fields"
+        tp,
+        if origin `_is_subclass` (_abc.Collection) and not origin `hasattr` "_fields"
     ) =
         parser = persistParser(args[0] if args else T.Any)
         make = _collection_type(origin)
@@ -579,11 +582,13 @@ case def _sql_type:
     type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> SqlType
     case(
         origin,
-        args if origin `defines` "__sqlType__"
+        args,
+        if origin `defines` "__sqlType__"
     ) = method(origin, "__sqlType__")(*args)
     case(
         origin,
-        args if origin is Maybe or origin is Just
+        args,
+        if origin is Maybe or origin is Just
     ) = sqlType(args[0] if args else T.Any)
     case(==T.Union, args) = sqlType(next(arg for arg in args if arg is not type(None)))
     case(==PersistValue, _) = SqlInt64()
@@ -599,7 +604,8 @@ case def _sql_type:
     case(==UUID, _) = SqlOther("UUID")
     case(
         origin,
-        args if origin `_is_subclass` Wrapper
+        args,
+        if origin `_is_subclass` Wrapper
     ) = sqlType(*field_types(origin, args).values())
     case(_, _) = SqlString()
 

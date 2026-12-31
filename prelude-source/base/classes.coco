@@ -144,7 +144,8 @@ case def rebuild:
     case(example, items if _is_subtype(example, _Mapping)) = _type_of(example)(items)  # type: ignore
     case(
         example,
-        items if _is_subtype(example, _Iterator) or not _is_subtype(example, _Iterable)
+        items,
+        if _is_subtype(example, _Iterator) or not _is_subtype(example, _Iterable)
     ) = iter(tuple(items))
     case(example, items) = makedata(_type_of(example), *items, fallback_to_init=True)
 
@@ -199,7 +200,8 @@ case def mempty_as:
     case(example if example `defines` "__mempty__") = method(example, "__mempty__")()
     case(example if example is None or example is type(None)) = None
     case(
-        example if _is_plain_tuple(example) and not example `isinstance` type
+        example,
+        if _is_plain_tuple(example) and not example `isinstance` type
     ) = tuple(mempty_as(x) for x in example)
     case(example `_function_value`) = const(mempty)
     case(example if _is_subtype(example, (bool, int, float, complex))):
@@ -547,7 +549,8 @@ case def \fmap[A, B, R, F]:
     # (Coconut's fmap maps a Mapping's items and rebuilds it; Haskell's maps its values)
     case(
         func,
-        obj `isinstance` _Mapping if not obj `defines` "__fmap__"
+        obj `isinstance` _Mapping,
+        if not obj `defines` "__fmap__"
     ) = _builtin_fmap((def ((k, v)) => (k, func(v))), obj)
     case(func, obj) = _builtin_fmap(func, obj)
 
@@ -692,7 +695,8 @@ case def bind[A, B, R, F]:
     type(m: T.Any, func: T.Any) -> T.Any
     case(
         m `isinstance` Polymorphic,
-        func if m `defines` "__bind__"
+        func,
+        if m `defines` "__bind__"
     ) = method(m, "__bind__")(func)
     # (these resolve func's placeholders themselves, since func might return an
     #  action of a monad transformer)
@@ -879,12 +883,13 @@ case def alt:
     case(x, Empty()) = x
     case(
         x `isinstance` Generalizable,
-        y if x `defines` "__alt__"
+        y,
+        if x `defines` "__alt__"
     ) = method(x, "__alt__")(y)
     case(x `isinstance` Generalizable, y) = x.generalize() `alt` y
     case(
         x `isinstance` Polymorphic,
-        y `isinstance` Generalizable
+        y `isinstance` Generalizable,
         if not (y `defines` "__alt__" and x `isinstance` (Pure, Fail))
     ) = x `alt` y.generalize()
     case(x, y) = (x `asTypeOf` y) |> rx => _alt(rx, y `asTypeOf` rx)

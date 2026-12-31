@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1c138803
+# __coconut_hash__ = 0x8dd9e58
 
-# Compiled with Coconut version 3.4.0-post_dev117
+# Compiled with Coconut version 3.4.0-post_dev120
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev117', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev120', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -65,7 +65,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType, reportWildcardImportFromLibrary]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_iterable_types, _coconut_match_take, _coconut_match_rest, _coconut_match_iterators, _coconut_pattern_iterators, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_fields_eq, _coconut_fields_hash, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotated, _coconut_lazy_annotated_method, _coconut_lazy_annotated_in, _coconut_lazy_annotate_namespace, _coconut_type_alias, _coconut_star_import, _coconut_header_vars
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -689,10 +689,10 @@ if TYPE_CHECKING:  #204 (line in Coconut source)
     def _is_eof(file: T.Any) -> bool:  #204 (line in Coconut source)
 
         _coconut_case_file_5 = file  #206 (line in Coconut source)
-        if not _coconut_case_file_5.seekable() and (hasattr)(_coconut_case_file_5, "buffer") and _coconut_case_file_5 not in _ahead:  #207 (line in Coconut source)
-            return not _coconut_case_file_5.buffer.peek(1)  #208 (line in Coconut source)
-        _coconut_case_file_6 = _coconut_sentinel  #209 (line in Coconut source)
-        return not _peek_char(_coconut_case_file_6)  #209 (line in Coconut source)
+        if not _coconut_case_file_5.seekable() and (hasattr)(_coconut_case_file_5, "buffer") and _coconut_case_file_5 not in _ahead:  #208 (line in Coconut source)
+            return not _coconut_case_file_5.buffer.peek(1)  #209 (line in Coconut source)
+        _coconut_case_file_6 = _coconut_sentinel  #210 (line in Coconut source)
+        return not _peek_char(_coconut_case_file_6)  #210 (line in Coconut source)
 
 
 else:  #204 (line in Coconut source)
@@ -713,23 +713,23 @@ else:  #204 (line in Coconut source)
                     _coconut_match_check_2 = True  #206 (line in Coconut source)
             if _coconut_match_check_2:  #206 (line in Coconut source)
                 file = _coconut_match_set_name_file  #206 (line in Coconut source)
-                if not file.seekable() and (hasattr)(file, "buffer") and file not in _ahead:  #207 (line in Coconut source)
+                if not file.seekable() and (hasattr)(file, "buffer") and file not in _ahead:  #208 (line in Coconut source)
 
-                    return not file.buffer.peek(1)  #208 (line in Coconut source)
-                else:  #207 (line in Coconut source)
+                    return not file.buffer.peek(1)  #209 (line in Coconut source)
+                else:  #208 (line in Coconut source)
                     _coconut_match_check_2 = False  #206 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #209 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #209 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("file" in _coconut_match_kwargs)):  #209 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("file")  #209 (line in Coconut source)
-                _coconut_match_set_name_file = _coconut_match_temp_14  #209 (line in Coconut source)
-                if not _coconut_match_kwargs:  #209 (line in Coconut source)
-                    _coconut_match_check_2 = True  #209 (line in Coconut source)
-            if _coconut_match_check_2:  #209 (line in Coconut source)
-                file = _coconut_match_set_name_file  #209 (line in Coconut source)
+        if not _coconut_match_check_2:  #210 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #210 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("file" in _coconut_match_kwargs)):  #210 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("file")  #210 (line in Coconut source)
+                _coconut_match_set_name_file = _coconut_match_temp_14  #210 (line in Coconut source)
+                if not _coconut_match_kwargs:  #210 (line in Coconut source)
+                    _coconut_match_check_2 = True  #210 (line in Coconut source)
+            if _coconut_match_check_2:  #210 (line in Coconut source)
+                file = _coconut_match_set_name_file  #210 (line in Coconut source)
 
-                return not _peek_char(file)  #209 (line in Coconut source)
+                return not _peek_char(file)  #210 (line in Coconut source)
 
 
 
@@ -739,302 +739,282 @@ else:  #204 (line in Coconut source)
 
 
 
-@_coconut_tco  #212 (line in Coconut source)
-def hIsEOF(handle: T.Any) -> IO[bool]:  #212 (line in Coconut source)
+@_coconut_tco  #213 (line in Coconut source)
+def hIsEOF(handle: T.Any) -> IO[bool]:  #213 (line in Coconut source)
     """
     hIsEOF :: Handle -> IO Bool
     -- waits for input if there is none yet, as in Haskell
-    """  #216 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _is_eof(_file(handle, "hIsEOF")))  #217 (line in Coconut source)
+    """  #217 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _is_eof(_file(handle, "hIsEOF")))  #218 (line in Coconut source)
 
 
 #: isEOF :: IO Bool
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsEOF)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsEOF)  #213 (line in Coconut source)
 
 
-isEOF: IO[bool] = hIsEOF(stdin)  #221 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #221 (line in Coconut source)
+isEOF: IO[bool] = hIsEOF(stdin)  #222 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #222 (line in Coconut source)
 
 
-@_coconut_tco  #224 (line in Coconut source)
-def hLookAhead(handle: T.Any) -> IO[str]:  #224 (line in Coconut source)
+@_coconut_tco  #225 (line in Coconut source)
+def hLookAhead(handle: T.Any) -> IO[str]:  #225 (line in Coconut source)
     """
     hLookAhead :: Handle -> IO Char
     -- the next character, without reading it
-    """  #228 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _peek_char(_file(handle, "hLookAhead")) or _throw_eof("hLookAhead", handle))  #229 (line in Coconut source)
+    """  #229 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _peek_char(_file(handle, "hLookAhead")) or _throw_eof("hLookAhead", handle))  #230 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hLookAhead)  #224 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hLookAhead)  #225 (line in Coconut source)
 
 
-def _probe(file: T.Any) -> bool:  #232 (line in Coconut source)
-    """Whether a pipe has input that's already been read into its buffers, which select can't see."""  #233 (line in Coconut source)
-    _os.set_blocking(file.fileno(), False)  #234 (line in Coconut source)
-    try:  #235 (line in Coconut source)
-        return bool(_peek_char(file))  #236 (line in Coconut source)
-    finally:  #237 (line in Coconut source)
-        _os.set_blocking(file.fileno(), True)  #238 (line in Coconut source)
+def _probe(file: T.Any) -> bool:  #233 (line in Coconut source)
+    """Whether a pipe has input that's already been read into its buffers, which select can't see."""  #234 (line in Coconut source)
+    _os.set_blocking(file.fileno(), False)  #235 (line in Coconut source)
+    try:  #236 (line in Coconut source)
+        return bool(_peek_char(file))  #237 (line in Coconut source)
+    finally:  #238 (line in Coconut source)
+        _os.set_blocking(file.fileno(), True)  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_probe)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_probe)  #233 (line in Coconut source)
 
 
-def _selects(file: T.Any, timeout: _coconut.typing.Optional[float]) -> bool:  #241 (line in Coconut source)
-    return bool(  #241 (line in Coconut source)
-        _select.select([file.fileno(),], [], [], timeout)[0])  #242 (line in Coconut source)
+def _selects(file: T.Any, timeout: _coconut.typing.Optional[float]) -> bool:  #242 (line in Coconut source)
+    return bool(  #242 (line in Coconut source)
+        _select.select([file.fileno(),], [], [], timeout)[0])  #243 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_selects)  #241 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_selects)  #242 (line in Coconut source)
 
 
-def _wait_for_input(handle: T.Any, timeout: _coconut.typing.Optional[float]) -> bool:  #246 (line in Coconut source)
-    file = _file(handle, "hWaitForInput")  #247 (line in Coconut source)
-    if (  #248 (line in Coconut source)
-        not file.seekable()  #249 (line in Coconut source)
-        and not _ahead.get(file)  #250 (line in Coconut source)
-        and not _selects(file, 0)  #251 (line in Coconut source)
-        and not _probe(file)  #252 (line in Coconut source)
-        and not _selects(file, timeout)):  #253 (line in Coconut source)
-        return False  #255 (line in Coconut source)
-    if _is_eof(file):  #256 (line in Coconut source)
-        _throw_eof("hWaitForInput", handle)  #257 (line in Coconut source)
-    return True  #258 (line in Coconut source)
+def _wait_for_input(handle: T.Any, timeout: _coconut.typing.Optional[float]) -> bool:  #247 (line in Coconut source)
+    file = _file(handle, "hWaitForInput")  #248 (line in Coconut source)
+    if (  #249 (line in Coconut source)
+        not file.seekable()  #250 (line in Coconut source)
+        and not _ahead.get(file)  #251 (line in Coconut source)
+        and not _selects(file, 0)  #252 (line in Coconut source)
+        and not _probe(file)  #253 (line in Coconut source)
+        and not _selects(file, timeout)):  #254 (line in Coconut source)
+        return False  #256 (line in Coconut source)
+    if _is_eof(file):  #257 (line in Coconut source)
+        _throw_eof("hWaitForInput", handle)  #258 (line in Coconut source)
+    return True  #259 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_for_input)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_for_input)  #247 (line in Coconut source)
 
 
-@_coconut_tco  #261 (line in Coconut source)
-def hWaitForInput(handle: T.Any, millis: int) -> IO[bool]:  #261 (line in Coconut source)
+@_coconut_tco  #262 (line in Coconut source)
+def hWaitForInput(handle: T.Any, millis: int) -> IO[bool]:  #262 (line in Coconut source)
     """
     hWaitForInput :: Handle -> Int -> IO Bool
     -- waits up to millis milliseconds (or forever, if it's negative) for
     --  input, and returns whether there is any; raises an EOF error at the
     --  end of the input
-    """  #267 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _wait_for_input(handle, None if millis < 0 else millis / 1000))  #268 (line in Coconut source)
+    """  #268 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _wait_for_input(handle, None if millis < 0 else millis / 1000))  #269 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hWaitForInput)  #261 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hWaitForInput)  #262 (line in Coconut source)
 
 
-@_coconut_tco  #271 (line in Coconut source)
-def hReady(handle: T.Any) -> IO[bool]:  #271 (line in Coconut source)
+@_coconut_tco  #272 (line in Coconut source)
+def hReady(handle: T.Any) -> IO[bool]:  #272 (line in Coconut source)
     """
     hReady :: Handle -> IO Bool
     -- whether there's input that can be read without waiting
-    """  #275 (line in Coconut source)
-    return _coconut_tail_call_of(hWaitForInput)(handle, 0)  #276 (line in Coconut source)
+    """  #276 (line in Coconut source)
+    return _coconut_tail_call_of(hWaitForInput)(handle, 0)  #277 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hReady)  #271 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hReady)  #272 (line in Coconut source)
 
 
-readFile_ = readFile  #279 (line in Coconut source)
+readFile_ = readFile  #280 (line in Coconut source)
 
 
 # Writing:
 
 
-@_coconut_tco  #285 (line in Coconut source)
-def hPutStr(handle: T.Any, s: str) -> IO[Unit]:  #285 (line in Coconut source)
+@_coconut_tco  #286 (line in Coconut source)
+def hPutStr(handle: T.Any, s: str) -> IO[Unit]:  #286 (line in Coconut source)
     """
     hPutStr :: Handle -> String -> IO ()
-    """  #288 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _write(handle, s, "hPutStr"))  #289 (line in Coconut source)
+    """  #289 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _write(handle, s, "hPutStr"))  #290 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutStr)  #285 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutStr)  #286 (line in Coconut source)
 
 
-@_coconut_tco  #292 (line in Coconut source)
-def hPutStrLn(handle: T.Any, s: str) -> IO[Unit]:  #292 (line in Coconut source)
+@_coconut_tco  #293 (line in Coconut source)
+def hPutStrLn(handle: T.Any, s: str) -> IO[Unit]:  #293 (line in Coconut source)
     """
     hPutStrLn :: Handle -> String -> IO ()
-    """  #295 (line in Coconut source)
-    return _coconut_tail_call_of(hPutStr)(handle, s + "\n")  #296 (line in Coconut source)
+    """  #296 (line in Coconut source)
+    return _coconut_tail_call_of(hPutStr)(handle, s + "\n")  #297 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutStrLn)  #292 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutStrLn)  #293 (line in Coconut source)
 
 
-@_coconut_tco  #299 (line in Coconut source)
-def hPutChar(handle: T.Any, c: str) -> IO[Unit]:  #299 (line in Coconut source)
+@_coconut_tco  #300 (line in Coconut source)
+def hPutChar(handle: T.Any, c: str) -> IO[Unit]:  #300 (line in Coconut source)
     """
     hPutChar :: Handle -> Char -> IO ()
-    """  #302 (line in Coconut source)
-    return _coconut_tail_call_of(hPutStr)(handle, c)  #303 (line in Coconut source)
+    """  #303 (line in Coconut source)
+    return _coconut_tail_call_of(hPutStr)(handle, c)  #304 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutChar)  #299 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutChar)  #300 (line in Coconut source)
 
 
-@_coconut_tco  #306 (line in Coconut source)
-def hPrint(handle: T.Any, x: T.Any) -> IO[Unit]:  #306 (line in Coconut source)
+@_coconut_tco  #307 (line in Coconut source)
+def hPrint(handle: T.Any, x: T.Any) -> IO[Unit]:  #307 (line in Coconut source)
     """
     hPrint :: Show a => Handle -> a -> IO ()
-    """  #309 (line in Coconut source)
-    return _coconut_tail_call_of(hPutStrLn)(handle, show(x))  #310 (line in Coconut source)
+    """  #310 (line in Coconut source)
+    return _coconut_tail_call_of(hPutStrLn)(handle, show(x))  #311 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPrint)  #306 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPrint)  #307 (line in Coconut source)
 
 
-@_coconut_tco  #313 (line in Coconut source)
-def hFlush(handle: T.Any) -> IO[Unit]:  #313 (line in Coconut source)
+@_coconut_tco  #314 (line in Coconut source)
+def hFlush(handle: T.Any) -> IO[Unit]:  #314 (line in Coconut source)
     """
     hFlush :: Handle -> IO ()
-    """  #316 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hFlush").flush() or ())  #317 (line in Coconut source)
+    """  #317 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hFlush").flush() or ())  #318 (line in Coconut source)
 
 
 # Buffering:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hFlush)  #313 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hFlush)  #314 (line in Coconut source)
 
 
-@_coconut_tco  #323 (line in Coconut source)
-def hSetBuffering(handle: T.Any, mode: BufferMode) -> IO[Unit]:  #323 (line in Coconut source)
+@_coconut_tco  #324 (line in Coconut source)
+def hSetBuffering(handle: T.Any, mode: BufferMode) -> IO[Unit]:  #324 (line in Coconut source)
     """
     hSetBuffering :: Handle -> BufferMode -> IO ()
     -- changes when what's written to a text handle reaches the file: at
     --  once, at the end of each line, or when the buffer fills up (Python
     --  chooses its size). Binary handles keep the buffering they have
-    """  #329 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _set_buffering(_file(handle, "hSetBuffering"), mode))  #330 (line in Coconut source)
+    """  #330 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _set_buffering(_file(handle, "hSetBuffering"), mode))  #331 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetBuffering)  #323 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetBuffering)  #324 (line in Coconut source)
 
 
-def _set_buffering(file: T.Any, mode: BufferMode) -> Unit:  #333 (line in Coconut source)
-    if (hasattr)(file, "reconfigure"):  #334 (line in Coconut source)
-        file.reconfigure(  #335 (line in Coconut source)
-            line_buffering=(isinstance)(mode, LineBuffering),  #336 (line in Coconut source)
-            write_through=(isinstance)(mode, NoBuffering))  #337 (line in Coconut source)
-    file.flush()  #339 (line in Coconut source)
-    return ()  #340 (line in Coconut source)
+def _set_buffering(file: T.Any, mode: BufferMode) -> Unit:  #334 (line in Coconut source)
+    if (hasattr)(file, "reconfigure"):  #335 (line in Coconut source)
+        file.reconfigure(  #336 (line in Coconut source)
+            line_buffering=(isinstance)(mode, LineBuffering),  #337 (line in Coconut source)
+            write_through=(isinstance)(mode, NoBuffering))  #338 (line in Coconut source)
+    file.flush()  #340 (line in Coconut source)
+    return ()  #341 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_buffering)  #333 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_buffering)  #334 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #343 (line in Coconut source)
-    def _get_buffering(file: T.Any) -> BufferMode:  #343 (line in Coconut source)
+if TYPE_CHECKING:  #344 (line in Coconut source)
+    def _get_buffering(file: T.Any) -> BufferMode:  #344 (line in Coconut source)
 
-        _coconut_case_file_7 = file  #345 (line in Coconut source)
-        if getattr(_coconut_case_file_7, "write_through", False):  #345 (line in Coconut source)
-            return NoBuffering()  #345 (line in Coconut source)
-        _coconut_case_file_8 = _coconut_sentinel  #346 (line in Coconut source)
-        if getattr(_coconut_case_file_8, "line_buffering", False):  #346 (line in Coconut source)
-            return LineBuffering()  #346 (line in Coconut source)
-        return BlockBuffering(nothing)  #347 (line in Coconut source)
+        _coconut_case_file_7 = file  #346 (line in Coconut source)
+        if getattr(_coconut_case_file_7, "write_through", False):  #346 (line in Coconut source)
+            return NoBuffering()  #346 (line in Coconut source)
+        _coconut_case_file_8 = _coconut_sentinel  #347 (line in Coconut source)
+        if getattr(_coconut_case_file_8, "line_buffering", False):  #347 (line in Coconut source)
+            return LineBuffering()  #347 (line in Coconut source)
+        return BlockBuffering(nothing)  #348 (line in Coconut source)
 
 
-else:  #343 (line in Coconut source)
-    @_coconut_match_params('0 file', {"file": 'T.Any', "return": 'BufferMode'})  #343 (line in Coconut source)
-    def _get_buffering(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #343 (line in Coconut source)
+else:  #344 (line in Coconut source)
+    @_coconut_match_params('0 file', {"file": 'T.Any', "return": 'BufferMode'})  #344 (line in Coconut source)
+    def _get_buffering(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #344 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #343 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #343 (line in Coconut source)
+        _coconut_match_check_3 = False  # type: _coconut.bool  #344 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #344 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #343 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #343 (line in Coconut source)
-        if not _coconut_match_check_3:  #345 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #345 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("file" in _coconut_match_kwargs)):  #345 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("file")  #345 (line in Coconut source)
-                _coconut_match_set_name_file = _coconut_match_temp_15  #345 (line in Coconut source)
-                if not _coconut_match_kwargs:  #345 (line in Coconut source)
-                    _coconut_match_check_3 = True  #345 (line in Coconut source)
-            if _coconut_match_check_3:  #345 (line in Coconut source)
-                file = _coconut_match_set_name_file  #345 (line in Coconut source)
-                if getattr(file, "write_through", False):  #345 (line in Coconut source)
-
-                    return NoBuffering()  #345 (line in Coconut source)
-                else:  #345 (line in Coconut source)
-                    _coconut_match_check_3 = False  #345 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #344 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #344 (line in Coconut source)
         if not _coconut_match_check_3:  #346 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #346 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("file" in _coconut_match_kwargs)):  #346 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("file")  #346 (line in Coconut source)
-                _coconut_match_set_name_file = _coconut_match_temp_16  #346 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("file")  #346 (line in Coconut source)
+                _coconut_match_set_name_file = _coconut_match_temp_15  #346 (line in Coconut source)
                 if not _coconut_match_kwargs:  #346 (line in Coconut source)
                     _coconut_match_check_3 = True  #346 (line in Coconut source)
             if _coconut_match_check_3:  #346 (line in Coconut source)
                 file = _coconut_match_set_name_file  #346 (line in Coconut source)
-                if getattr(file, "line_buffering", False):  #346 (line in Coconut source)
+                if getattr(file, "write_through", False):  #346 (line in Coconut source)
 
-                    return LineBuffering()  #346 (line in Coconut source)
+                    return NoBuffering()  #346 (line in Coconut source)
                 else:  #346 (line in Coconut source)
                     _coconut_match_check_3 = False  #346 (line in Coconut source)
 
         if not _coconut_match_check_3:  #347 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #347 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #347 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #347 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("file" in _coconut_match_kwargs)):  #347 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("file")  #347 (line in Coconut source)
+                _coconut_match_set_name_file = _coconut_match_temp_16  #347 (line in Coconut source)
                 if not _coconut_match_kwargs:  #347 (line in Coconut source)
                     _coconut_match_check_3 = True  #347 (line in Coconut source)
             if _coconut_match_check_3:  #347 (line in Coconut source)
+                file = _coconut_match_set_name_file  #347 (line in Coconut source)
+                if getattr(file, "line_buffering", False):  #347 (line in Coconut source)
 
-                return BlockBuffering(nothing)  #347 (line in Coconut source)
+                    return LineBuffering()  #347 (line in Coconut source)
+                else:  #347 (line in Coconut source)
+                    _coconut_match_check_3 = False  #347 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #348 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #348 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #348 (line in Coconut source)
+                if not _coconut_match_kwargs:  #348 (line in Coconut source)
+                    _coconut_match_check_3 = True  #348 (line in Coconut source)
+            if _coconut_match_check_3:  #348 (line in Coconut source)
+
+                return BlockBuffering(nothing)  #348 (line in Coconut source)
 
 
 
-        if _coconut_match_check_3 is False:  #343 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _get_buffering', _coconut_match_args, _coconut_match_kwargs)  #343 (line in Coconut source)
+        if _coconut_match_check_3 is False:  #344 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _get_buffering', _coconut_match_args, _coconut_match_kwargs)  #344 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #350 (line in Coconut source)
-def hGetBuffering(handle: T.Any) -> IO[BufferMode]:  #350 (line in Coconut source)
+@_coconut_tco  #351 (line in Coconut source)
+def hGetBuffering(handle: T.Any) -> IO[BufferMode]:  #351 (line in Coconut source)
     """
     hGetBuffering :: Handle -> IO BufferMode
-    """  #353 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _get_buffering(_file(handle, "hGetBuffering")))  #354 (line in Coconut source)
+    """  #354 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _get_buffering(_file(handle, "hGetBuffering")))  #355 (line in Coconut source)
 
 
 # Seeking and file sizes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetBuffering)  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetBuffering)  #351 (line in Coconut source)
 
 
-class _coconut_union_SeekMode(_coconut.union_base):  #360 (line in Coconut source)
+class _coconut_union_SeekMode(_coconut.union_base):  #361 (line in Coconut source)
     """
     data SeekMode = AbsoluteSeek | RelativeSeek | SeekFromEnd
-    """  #363 (line in Coconut source)
-    __slots__ = ()  #360 (line in Coconut source)
-    if TYPE_CHECKING:  #360 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[AbsoluteSeek], _coconut.typing.Type[RelativeSeek], _coconut.typing.Type[SeekFromEnd]], ...]]'  #360 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_SeekMode]]'  #360 (line in Coconut source)
-    else:  #360 (line in Coconut source)
-        _coconut_union_variants = ('AbsoluteSeek', 'RelativeSeek', 'SeekFromEnd')  #360 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_union_SeekMode = _coconut.class_named(_coconut_py_str('SeekMode'))(_coconut_union_SeekMode)  #360 (line in Coconut source)
-class AbsoluteSeek(_coconut_union_SeekMode, _coconut.collections.namedtuple("AbsoluteSeek", ()), _coconut.union_variant):  #364 (line in Coconut source)
-    __slots__ = ()  #364 (line in Coconut source)
-    _coconut_is_data = True  #364 (line in Coconut source)
-    __match_args__ = ()  #364 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #364 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #364 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #364 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #364 (line in Coconut source)
-    def __eq__(self, other):  #364 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #364 (line in Coconut source)
-    def __hash__(self):  #364 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #364 (line in Coconut source)
-    if not TYPE_CHECKING:  #364 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #364 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #364 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #364 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #364 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #364 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #364 (line in Coconut source)
-
-class RelativeSeek(_coconut_union_SeekMode, _coconut.collections.namedtuple("RelativeSeek", ()), _coconut.union_variant):  #365 (line in Coconut source)
+    """  #364 (line in Coconut source)
+    __slots__ = ()  #361 (line in Coconut source)
+    if TYPE_CHECKING:  #361 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[AbsoluteSeek], _coconut.typing.Type[RelativeSeek], _coconut.typing.Type[SeekFromEnd]], ...]]'  #361 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_SeekMode]]'  #361 (line in Coconut source)
+    else:  #361 (line in Coconut source)
+        _coconut_union_variants = ('AbsoluteSeek', 'RelativeSeek', 'SeekFromEnd')  #361 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_SeekMode = _coconut.class_named(_coconut_py_str('SeekMode'))(_coconut_union_SeekMode)  #361 (line in Coconut source)
+class AbsoluteSeek(_coconut_union_SeekMode, _coconut.collections.namedtuple("AbsoluteSeek", ()), _coconut.union_variant):  #365 (line in Coconut source)
     __slots__ = ()  #365 (line in Coconut source)
     _coconut_is_data = True  #365 (line in Coconut source)
     __match_args__ = ()  #365 (line in Coconut source)
@@ -1054,7 +1034,7 @@ class RelativeSeek(_coconut_union_SeekMode, _coconut.collections.namedtuple("Rel
         __replace__ = _coconut.data_copy_replace  #365 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #365 (line in Coconut source)
 
-class SeekFromEnd(_coconut_union_SeekMode, _coconut.collections.namedtuple("SeekFromEnd", ()), _coconut.union_variant):  #366 (line in Coconut source)
+class RelativeSeek(_coconut_union_SeekMode, _coconut.collections.namedtuple("RelativeSeek", ()), _coconut.union_variant):  #366 (line in Coconut source)
     __slots__ = ()  #366 (line in Coconut source)
     _coconut_is_data = True  #366 (line in Coconut source)
     __match_args__ = ()  #366 (line in Coconut source)
@@ -1074,724 +1054,724 @@ class SeekFromEnd(_coconut_union_SeekMode, _coconut.collections.namedtuple("Seek
         __replace__ = _coconut.data_copy_replace  #366 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #366 (line in Coconut source)
 
+class SeekFromEnd(_coconut_union_SeekMode, _coconut.collections.namedtuple("SeekFromEnd", ()), _coconut.union_variant):  #367 (line in Coconut source)
+    __slots__ = ()  #367 (line in Coconut source)
+    _coconut_is_data = True  #367 (line in Coconut source)
+    __match_args__ = ()  #367 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #367 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #367 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #367 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #367 (line in Coconut source)
+    def __eq__(self, other):  #367 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #367 (line in Coconut source)
+    def __hash__(self):  #367 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #367 (line in Coconut source)
+    if not TYPE_CHECKING:  #367 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #367 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #367 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #367 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #367 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #367 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #367 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #360 (line in Coconut source)
-    SeekMode: _coconut.typing.TypeAlias = AbsoluteSeek | RelativeSeek | SeekFromEnd  #360 (line in Coconut source)
-else:  #360 (line in Coconut source)
-    _coconut_union_SeekMode.__union_variants__ = (AbsoluteSeek, RelativeSeek, SeekFromEnd)  #360 (line in Coconut source)
-    _coconut_union_SeekMode.__union__ = _coconut_union_SeekMode  #360 (line in Coconut source)
-    SeekMode = _coconut_union_SeekMode  #360 (line in Coconut source)
 
-@_coconut_tco  #369 (line in Coconut source)
-def hTell(handle: T.Any) -> IO[int]:  #369 (line in Coconut source)
+if TYPE_CHECKING:  #361 (line in Coconut source)
+    SeekMode: _coconut.typing.TypeAlias = AbsoluteSeek | RelativeSeek | SeekFromEnd  #361 (line in Coconut source)
+else:  #361 (line in Coconut source)
+    _coconut_union_SeekMode.__union_variants__ = (AbsoluteSeek, RelativeSeek, SeekFromEnd)  #361 (line in Coconut source)
+    _coconut_union_SeekMode.__union__ = _coconut_union_SeekMode  #361 (line in Coconut source)
+    SeekMode = _coconut_union_SeekMode  #361 (line in Coconut source)
+
+@_coconut_tco  #370 (line in Coconut source)
+def hTell(handle: T.Any) -> IO[int]:  #370 (line in Coconut source)
     """
     hTell :: Handle -> IO Integer
     -- the position in the file, in bytes for a binary handle; for a text
     --  handle, what it's for is to be given back to hSeek
-    """  #374 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hTell").tell())  #375 (line in Coconut source)
+    """  #375 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hTell").tell())  #376 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hTell)  #369 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hTell)  #370 (line in Coconut source)
 
 
-def _end_of(file: T.Any) -> int:  #378 (line in Coconut source)
-    """The position of the end of file, leaving file where it was."""  #379 (line in Coconut source)
-    pos = file.tell()  #380 (line in Coconut source)
-    end = file.seek(0, _os.SEEK_END)  #381 (line in Coconut source)
-    file.seek(pos)  #382 (line in Coconut source)
-    return end  #383 (line in Coconut source)
+def _end_of(file: T.Any) -> int:  #379 (line in Coconut source)
+    """The position of the end of file, leaving file where it was."""  #380 (line in Coconut source)
+    pos = file.tell()  #381 (line in Coconut source)
+    end = file.seek(0, _os.SEEK_END)  #382 (line in Coconut source)
+    file.seek(pos)  #383 (line in Coconut source)
+    return end  #384 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_end_of)  #378 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_end_of)  #379 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #386 (line in Coconut source)
-    def _seek_target(file: T.Any, mode: SeekMode, offset: int) -> int:  #386 (line in Coconut source)
-        """The absolute position to seek to (Python only seeks relatively in binary files)."""  #386 (line in Coconut source)
+if TYPE_CHECKING:  #387 (line in Coconut source)
+    def _seek_target(file: T.Any, mode: SeekMode, offset: int) -> int:  #387 (line in Coconut source)
+        """The absolute position to seek to (Python only seeks relatively in binary files)."""  #387 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #386 (line in Coconut source)
-            if _coconut.isinstance(mode, AbsoluteSeek) or _coconut.isinstance(mode, RelativeSeek) or _coconut.isinstance(mode, SeekFromEnd):  #386 (line in Coconut source)
-                pass  #386 (line in Coconut source)
-            else:  #386 (line in Coconut source)
-                _coconut.match_must_be_total(mode)  #386 (line in Coconut source)
-        if _coconut.isinstance(mode, AbsoluteSeek):  #389 (line in Coconut source)
-            return offset  #389 (line in Coconut source)
-        if _coconut.isinstance(mode, RelativeSeek):  #390 (line in Coconut source)
-            return file.tell() + offset  #390 (line in Coconut source)
-        if _coconut.isinstance(mode, SeekFromEnd):  #391 (line in Coconut source)
-            return _end_of(file) + offset  #391 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #387 (line in Coconut source)
+            if _coconut.isinstance(mode, AbsoluteSeek) or _coconut.isinstance(mode, RelativeSeek) or _coconut.isinstance(mode, SeekFromEnd):  #387 (line in Coconut source)
+                pass  #387 (line in Coconut source)
+            else:  #387 (line in Coconut source)
+                _coconut.match_must_be_total(mode)  #387 (line in Coconut source)
+        if _coconut.isinstance(mode, AbsoluteSeek):  #390 (line in Coconut source)
+            return offset  #390 (line in Coconut source)
+        if _coconut.isinstance(mode, RelativeSeek):  #391 (line in Coconut source)
+            return file.tell() + offset  #391 (line in Coconut source)
+        if _coconut.isinstance(mode, SeekFromEnd):  #392 (line in Coconut source)
+            return _end_of(file) + offset  #392 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #386 (line in Coconut source)
-else:  #386 (line in Coconut source)
-    @_coconut_match_params('2 file, mode, offset', {"file": 'T.Any', "mode": 'SeekMode', "offset": 'int', "return": 'int'})  #386 (line in Coconut source)
-    def _seek_target(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #386 (line in Coconut source)
-        """The absolute position to seek to (Python only seeks relatively in binary files)."""  #386 (line in Coconut source)
+        raise _coconut.NotImplementedError  #387 (line in Coconut source)
+else:  #387 (line in Coconut source)
+    @_coconut_match_params('2 file, mode, offset', {"file": 'T.Any', "mode": 'SeekMode', "offset": 'int', "return": 'int'})  #387 (line in Coconut source)
+    def _seek_target(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #387 (line in Coconut source)
+        """The absolute position to seek to (Python only seeks relatively in binary files)."""  #387 (line in Coconut source)
 
-        _coconut_match_check_4 = False  # type: _coconut.bool  #386 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #386 (line in Coconut source)
+        _coconut_match_check_4 = False  # type: _coconut.bool  #387 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #387 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #386 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #386 (line in Coconut source)
-        if not _coconut_match_check_4:  #389 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #389 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("offset" in _coconut_match_kwargs)):  #389 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[1]  #389 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("offset")  #389 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_17, AbsoluteSeek):  #389 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is AbsoluteSeek and _coconut.len(_coconut_match_temp_17) == 0 else _coconut_match_data_fields(_coconut_match_temp_17, AbsoluteSeek, 'AbsoluteSeek', 0)  #389 (line in Coconut source)
-                    _coconut_match_set_name_offset = _coconut_match_temp_18  #389 (line in Coconut source)
-                    if _coconut_match_temp_19 is not None:  #389 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #389 (line in Coconut source)
-                            _coconut_match_check_4 = True  #389 (line in Coconut source)
-            if _coconut_match_check_4:  #389 (line in Coconut source)
-                offset = _coconut_match_set_name_offset  #389 (line in Coconut source)
-
-                return offset  #389 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #387 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #387 (line in Coconut source)
         if not _coconut_match_check_4:  #390 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #390 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("file" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("offset" in _coconut_match_kwargs)):  #390 (line in Coconut source)
-                _coconut_match_set_name_file = _coconut_match_args[0]  #390 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[1]  #390 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("offset")  #390 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_20, RelativeSeek):  #390 (line in Coconut source)
-                    _coconut_match_temp_22 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is RelativeSeek and _coconut.len(_coconut_match_temp_20) == 0 else _coconut_match_data_fields(_coconut_match_temp_20, RelativeSeek, 'RelativeSeek', 0)  #390 (line in Coconut source)
-                    _coconut_match_set_name_offset = _coconut_match_temp_21  #390 (line in Coconut source)
-                    if _coconut_match_temp_22 is not None:  #390 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("offset" in _coconut_match_kwargs)):  #390 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[1]  #390 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("offset")  #390 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_17, AbsoluteSeek):  #390 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is AbsoluteSeek and _coconut.len(_coconut_match_temp_17) == 0 else _coconut_match_data_fields(_coconut_match_temp_17, AbsoluteSeek, 'AbsoluteSeek', 0)  #390 (line in Coconut source)
+                    _coconut_match_set_name_offset = _coconut_match_temp_18  #390 (line in Coconut source)
+                    if _coconut_match_temp_19 is not None:  #390 (line in Coconut source)
                         if not _coconut_match_kwargs:  #390 (line in Coconut source)
                             _coconut_match_check_4 = True  #390 (line in Coconut source)
             if _coconut_match_check_4:  #390 (line in Coconut source)
-                file = _coconut_match_set_name_file  #390 (line in Coconut source)
                 offset = _coconut_match_set_name_offset  #390 (line in Coconut source)
 
-                return file.tell() + offset  #390 (line in Coconut source)
+                return offset  #390 (line in Coconut source)
 
         if not _coconut_match_check_4:  #391 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #391 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #391 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("file" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("offset" in _coconut_match_kwargs)):  #391 (line in Coconut source)
                 _coconut_match_set_name_file = _coconut_match_args[0]  #391 (line in Coconut source)
-                _coconut_match_temp_23 = _coconut_match_args[1]  #391 (line in Coconut source)
-                _coconut_match_temp_24 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("offset")  #391 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_23, SeekFromEnd):  #391 (line in Coconut source)
-                    _coconut_match_temp_25 = _coconut_match_temp_23 if _coconut_type(_coconut_match_temp_23) is SeekFromEnd and _coconut.len(_coconut_match_temp_23) == 0 else _coconut_match_data_fields(_coconut_match_temp_23, SeekFromEnd, 'SeekFromEnd', 0)  #391 (line in Coconut source)
-                    _coconut_match_set_name_offset = _coconut_match_temp_24  #391 (line in Coconut source)
-                    if _coconut_match_temp_25 is not None:  #391 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[1]  #391 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("offset")  #391 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_20, RelativeSeek):  #391 (line in Coconut source)
+                    _coconut_match_temp_22 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is RelativeSeek and _coconut.len(_coconut_match_temp_20) == 0 else _coconut_match_data_fields(_coconut_match_temp_20, RelativeSeek, 'RelativeSeek', 0)  #391 (line in Coconut source)
+                    _coconut_match_set_name_offset = _coconut_match_temp_21  #391 (line in Coconut source)
+                    if _coconut_match_temp_22 is not None:  #391 (line in Coconut source)
                         if not _coconut_match_kwargs:  #391 (line in Coconut source)
                             _coconut_match_check_4 = True  #391 (line in Coconut source)
             if _coconut_match_check_4:  #391 (line in Coconut source)
                 file = _coconut_match_set_name_file  #391 (line in Coconut source)
                 offset = _coconut_match_set_name_offset  #391 (line in Coconut source)
 
-                return _end_of(file) + offset  #391 (line in Coconut source)
+                return file.tell() + offset  #391 (line in Coconut source)
+
+        if not _coconut_match_check_4:  #392 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #392 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("file" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("offset" in _coconut_match_kwargs)):  #392 (line in Coconut source)
+                _coconut_match_set_name_file = _coconut_match_args[0]  #392 (line in Coconut source)
+                _coconut_match_temp_23 = _coconut_match_args[1]  #392 (line in Coconut source)
+                _coconut_match_temp_24 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("offset")  #392 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_23, SeekFromEnd):  #392 (line in Coconut source)
+                    _coconut_match_temp_25 = _coconut_match_temp_23 if _coconut_type(_coconut_match_temp_23) is SeekFromEnd and _coconut.len(_coconut_match_temp_23) == 0 else _coconut_match_data_fields(_coconut_match_temp_23, SeekFromEnd, 'SeekFromEnd', 0)  #392 (line in Coconut source)
+                    _coconut_match_set_name_offset = _coconut_match_temp_24  #392 (line in Coconut source)
+                    if _coconut_match_temp_25 is not None:  #392 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #392 (line in Coconut source)
+                            _coconut_match_check_4 = True  #392 (line in Coconut source)
+            if _coconut_match_check_4:  #392 (line in Coconut source)
+                file = _coconut_match_set_name_file  #392 (line in Coconut source)
+                offset = _coconut_match_set_name_offset  #392 (line in Coconut source)
+
+                return _end_of(file) + offset  #392 (line in Coconut source)
 
 
 
-        if _coconut_match_check_4 is False:  #386 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _seek_target', _coconut_match_args, _coconut_match_kwargs)  #386 (line in Coconut source)
+        if _coconut_match_check_4 is False:  #387 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _seek_target', _coconut_match_args, _coconut_match_kwargs)  #387 (line in Coconut source)
 
 
 
 
-def _seek(handle: T.Any, mode: SeekMode, offset: int) -> Unit:  #394 (line in Coconut source)
-    file = _file(handle, "hSeek")  #395 (line in Coconut source)
-    target = _seek_target(file, mode, offset)  #396 (line in Coconut source)
-    if target < 0:  #397 (line in Coconut source)
-        raise _io_error(InvalidArgument(), "hSeek", "negative position", handle)  #398 (line in Coconut source)
-    file.seek(target)  #399 (line in Coconut source)
-    return ()  #400 (line in Coconut source)
+def _seek(handle: T.Any, mode: SeekMode, offset: int) -> Unit:  #395 (line in Coconut source)
+    file = _file(handle, "hSeek")  #396 (line in Coconut source)
+    target = _seek_target(file, mode, offset)  #397 (line in Coconut source)
+    if target < 0:  #398 (line in Coconut source)
+        raise _io_error(InvalidArgument(), "hSeek", "negative position", handle)  #399 (line in Coconut source)
+    file.seek(target)  #400 (line in Coconut source)
+    return ()  #401 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_seek)  #394 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_seek)  #395 (line in Coconut source)
 
 
-@_coconut_tco  #403 (line in Coconut source)
-def hSeek(handle: T.Any, mode: SeekMode, offset: int) -> IO[Unit]:  #403 (line in Coconut source)
+@_coconut_tco  #404 (line in Coconut source)
+def hSeek(handle: T.Any, mode: SeekMode, offset: int) -> IO[Unit]:  #404 (line in Coconut source)
     """
     hSeek :: Handle -> SeekMode -> Integer -> IO ()
-    """  #406 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _seek(handle, mode, offset))  #407 (line in Coconut source)
+    """  #407 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _seek(handle, mode, offset))  #408 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSeek)  #403 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSeek)  #404 (line in Coconut source)
 
 
-class HandlePosn(_coconut.NamedTuple("HandlePosn", [("handle", 'T.Any'), ("position", 'int')])):  #410 (line in Coconut source)
+class HandlePosn(_coconut.NamedTuple("HandlePosn", [("handle", 'T.Any'), ("position", 'int')])):  #411 (line in Coconut source)
     """
     data HandlePosn
     -- a position in a file, from hGetPosn, that hSetPosn returns to
-    """  #414 (line in Coconut source)
-    __slots__ = ()  #410 (line in Coconut source)
-    _coconut_is_data = True  #410 (line in Coconut source)
-    __match_args__ = ('handle', 'position')  #410 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #410 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #410 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #410 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #410 (line in Coconut source)
-    def __eq__(self, other):  #410 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #410 (line in Coconut source)
-    def __hash__(self):  #410 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #410 (line in Coconut source)
-    if not TYPE_CHECKING:  #410 (line in Coconut source)
-        handle: T.Any  #410 (line in Coconut source)
-        position: int  #410 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #410 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #410 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #410 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #410 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #410 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (handle, position,) = _coconut.data_field_getters(2)  #410 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #410 (line in Coconut source)
+    """  #415 (line in Coconut source)
+    __slots__ = ()  #411 (line in Coconut source)
+    _coconut_is_data = True  #411 (line in Coconut source)
+    __match_args__ = ('handle', 'position')  #411 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #411 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #411 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #411 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #411 (line in Coconut source)
+    def __eq__(self, other):  #411 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #411 (line in Coconut source)
+    def __hash__(self):  #411 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #411 (line in Coconut source)
+    if not TYPE_CHECKING:  #411 (line in Coconut source)
+        handle: T.Any  #411 (line in Coconut source)
+        position: int  #411 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #411 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #411 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #411 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #411 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #411 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (handle, position,) = _coconut.data_field_getters(2)  #411 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #411 (line in Coconut source)
 
-    def __show__(self) -> str:  #415 (line in Coconut source)
-        return f"{self.handle!r} at position {self.position}"  #415 (line in Coconut source)
+    def __show__(self) -> str:  #416 (line in Coconut source)
+        return f"{self.handle!r} at position {self.position}"  #416 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('handle', 'position'))  #415 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('handle', 'position'))  #416 (line in Coconut source)
 
-@_coconut_tco  #418 (line in Coconut source)
-def hGetPosn(handle: T.Any) -> IO[HandlePosn]:  #418 (line in Coconut source)
+@_coconut_tco  #419 (line in Coconut source)
+def hGetPosn(handle: T.Any) -> IO[HandlePosn]:  #419 (line in Coconut source)
     """
     hGetPosn :: Handle -> IO HandlePosn
-    """  #421 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: HandlePosn(handle, _file(handle, "hGetPosn").tell()))  #422 (line in Coconut source)
+    """  #422 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: HandlePosn(handle, _file(handle, "hGetPosn").tell()))  #423 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetPosn)  #418 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetPosn)  #419 (line in Coconut source)
 
 
-@_coconut_tco  #425 (line in Coconut source)
-def hSetPosn(posn: HandlePosn) -> IO[Unit]:  #425 (line in Coconut source)
+@_coconut_tco  #426 (line in Coconut source)
+def hSetPosn(posn: HandlePosn) -> IO[Unit]:  #426 (line in Coconut source)
     """
     hSetPosn :: HandlePosn -> IO ()
-    """  #428 (line in Coconut source)
-    return _coconut_tail_call_of(hSeek)(posn.handle, AbsoluteSeek(), posn.position)  #429 (line in Coconut source)
+    """  #429 (line in Coconut source)
+    return _coconut_tail_call_of(hSeek)(posn.handle, AbsoluteSeek(), posn.position)  #430 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetPosn)  #425 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetPosn)  #426 (line in Coconut source)
 
 
-@_coconut_tco  #432 (line in Coconut source)
-def _file_size(file: T.Any) -> int:  #432 (line in Coconut source)
-    file.flush()  #433 (line in Coconut source)
-    return _coconut_tail_call_of(_end_of)(file)  #434 (line in Coconut source)
+@_coconut_tco  #433 (line in Coconut source)
+def _file_size(file: T.Any) -> int:  #433 (line in Coconut source)
+    file.flush()  #434 (line in Coconut source)
+    return _coconut_tail_call_of(_end_of)(file)  #435 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file_size)  #432 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file_size)  #433 (line in Coconut source)
 
 
-@_coconut_tco  #437 (line in Coconut source)
-def hFileSize(handle: T.Any) -> IO[int]:  #437 (line in Coconut source)
+@_coconut_tco  #438 (line in Coconut source)
+def hFileSize(handle: T.Any) -> IO[int]:  #438 (line in Coconut source)
     """
     hFileSize :: Handle -> IO Integer
     -- in bytes
-    """  #441 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _file_size(_file(handle, "hFileSize")))  #442 (line in Coconut source)
+    """  #442 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _file_size(_file(handle, "hFileSize")))  #443 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hFileSize)  #437 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hFileSize)  #438 (line in Coconut source)
 
 
-def _set_file_size(file: T.Any, size: int) -> Unit:  #445 (line in Coconut source)
-    file.flush()  #446 (line in Coconut source)
-    file.truncate(size)  #447 (line in Coconut source)
-    return ()  #448 (line in Coconut source)
+def _set_file_size(file: T.Any, size: int) -> Unit:  #446 (line in Coconut source)
+    file.flush()  #447 (line in Coconut source)
+    file.truncate(size)  #448 (line in Coconut source)
+    return ()  #449 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_file_size)  #445 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_file_size)  #446 (line in Coconut source)
 
 
-@_coconut_tco  #451 (line in Coconut source)
-def hSetFileSize(handle: T.Any, size: int) -> IO[Unit]:  #451 (line in Coconut source)
+@_coconut_tco  #452 (line in Coconut source)
+def hSetFileSize(handle: T.Any, size: int) -> IO[Unit]:  #452 (line in Coconut source)
     """
     hSetFileSize :: Handle -> Integer -> IO ()
     -- truncates the file, or extends it with zero bytes
-    """  #455 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _set_file_size(_file(handle, "hSetFileSize"), size))  #456 (line in Coconut source)
+    """  #456 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _set_file_size(_file(handle, "hSetFileSize"), size))  #457 (line in Coconut source)
 
 
 # Properties of handles:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetFileSize)  #451 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetFileSize)  #452 (line in Coconut source)
 
 
-@_coconut_tco  #462 (line in Coconut source)
-def _closed(handle: T.Any) -> bool:  #462 (line in Coconut source)
-    return _coconut_tail_call_of(getattr)(handle, "closed", False)  #462 (line in Coconut source)
+@_coconut_tco  #463 (line in Coconut source)
+def _closed(handle: T.Any) -> bool:  #463 (line in Coconut source)
+    return _coconut_tail_call_of(getattr)(handle, "closed", False)  #463 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_closed)  #462 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_closed)  #463 (line in Coconut source)
 
 
-@_coconut_tco  #465 (line in Coconut source)
-def hIsOpen(handle: T.Any) -> IO[bool]:  #465 (line in Coconut source)
+@_coconut_tco  #466 (line in Coconut source)
+def hIsOpen(handle: T.Any) -> IO[bool]:  #466 (line in Coconut source)
     """
     hIsOpen :: Handle -> IO Bool
-    """  #468 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: not _closed(handle))  #469 (line in Coconut source)
+    """  #469 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: not _closed(handle))  #470 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsOpen)  #465 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsOpen)  #466 (line in Coconut source)
 
 
-@_coconut_tco  #472 (line in Coconut source)
-def hIsClosed(handle: T.Any) -> IO[bool]:  #472 (line in Coconut source)
+@_coconut_tco  #473 (line in Coconut source)
+def hIsClosed(handle: T.Any) -> IO[bool]:  #473 (line in Coconut source)
     """
     hIsClosed :: Handle -> IO Bool
-    """  #475 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _closed(handle))  #476 (line in Coconut source)
+    """  #476 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _closed(handle))  #477 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsClosed)  #472 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsClosed)  #473 (line in Coconut source)
 
 
-@_coconut_tco  #479 (line in Coconut source)
-def hIsReadable(handle: T.Any) -> IO[bool]:  #479 (line in Coconut source)
+@_coconut_tco  #480 (line in Coconut source)
+def hIsReadable(handle: T.Any) -> IO[bool]:  #480 (line in Coconut source)
     """
     hIsReadable :: Handle -> IO Bool
-    """  #482 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hIsReadable").readable())  #483 (line in Coconut source)
+    """  #483 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hIsReadable").readable())  #484 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsReadable)  #479 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsReadable)  #480 (line in Coconut source)
 
 
-@_coconut_tco  #486 (line in Coconut source)
-def hIsWritable(handle: T.Any) -> IO[bool]:  #486 (line in Coconut source)
+@_coconut_tco  #487 (line in Coconut source)
+def hIsWritable(handle: T.Any) -> IO[bool]:  #487 (line in Coconut source)
     """
     hIsWritable :: Handle -> IO Bool
-    """  #489 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hIsWritable").writable())  #490 (line in Coconut source)
+    """  #490 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hIsWritable").writable())  #491 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsWritable)  #486 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsWritable)  #487 (line in Coconut source)
 
 
-@_coconut_tco  #493 (line in Coconut source)
-def hIsSeekable(handle: T.Any) -> IO[bool]:  #493 (line in Coconut source)
+@_coconut_tco  #494 (line in Coconut source)
+def hIsSeekable(handle: T.Any) -> IO[bool]:  #494 (line in Coconut source)
     """
     hIsSeekable :: Handle -> IO Bool
-    """  #496 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hIsSeekable").seekable())  #497 (line in Coconut source)
+    """  #497 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hIsSeekable").seekable())  #498 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsSeekable)  #493 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsSeekable)  #494 (line in Coconut source)
 
 
-@_coconut_tco  #500 (line in Coconut source)
-def hIsTerminalDevice(handle: T.Any) -> IO[bool]:  #500 (line in Coconut source)
+@_coconut_tco  #501 (line in Coconut source)
+def hIsTerminalDevice(handle: T.Any) -> IO[bool]:  #501 (line in Coconut source)
     """
     hIsTerminalDevice :: Handle -> IO Bool
-    """  #503 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hIsTerminalDevice").isatty())  #504 (line in Coconut source)
+    """  #504 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _file(handle, "hIsTerminalDevice").isatty())  #505 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsTerminalDevice)  #500 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsTerminalDevice)  #501 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #507 (line in Coconut source)
-    def _show_buffering(mode: BufferMode) -> str:  #507 (line in Coconut source)
+if TYPE_CHECKING:  #508 (line in Coconut source)
+    def _show_buffering(mode: BufferMode) -> str:  #508 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #507 (line in Coconut source)
-            if _coconut.isinstance(mode, NoBuffering) or _coconut.isinstance(mode, LineBuffering) or _coconut.isinstance(mode, BlockBuffering):  #507 (line in Coconut source)
-                pass  #507 (line in Coconut source)
-            else:  #507 (line in Coconut source)
-                _coconut.match_must_be_total(mode)  #507 (line in Coconut source)
-        if _coconut.isinstance(mode, NoBuffering):  #509 (line in Coconut source)
-            return "none"  #509 (line in Coconut source)
-        if _coconut.isinstance(mode, LineBuffering):  #510 (line in Coconut source)
-            return "line"  #510 (line in Coconut source)
-        if _coconut.isinstance(mode, BlockBuffering):  #511 (line in Coconut source)
-            return "block (default)"  #511 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #508 (line in Coconut source)
+            if _coconut.isinstance(mode, NoBuffering) or _coconut.isinstance(mode, LineBuffering) or _coconut.isinstance(mode, BlockBuffering):  #508 (line in Coconut source)
+                pass  #508 (line in Coconut source)
+            else:  #508 (line in Coconut source)
+                _coconut.match_must_be_total(mode)  #508 (line in Coconut source)
+        if _coconut.isinstance(mode, NoBuffering):  #510 (line in Coconut source)
+            return "none"  #510 (line in Coconut source)
+        if _coconut.isinstance(mode, LineBuffering):  #511 (line in Coconut source)
+            return "line"  #511 (line in Coconut source)
+        if _coconut.isinstance(mode, BlockBuffering):  #512 (line in Coconut source)
+            return "block (default)"  #512 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #507 (line in Coconut source)
-else:  #507 (line in Coconut source)
-    @_coconut_match_params('1 mode', {"mode": 'BufferMode', "return": 'str'})  #507 (line in Coconut source)
-    def _show_buffering(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #507 (line in Coconut source)
+        raise _coconut.NotImplementedError  #508 (line in Coconut source)
+else:  #508 (line in Coconut source)
+    @_coconut_match_params('1 mode', {"mode": 'BufferMode', "return": 'str'})  #508 (line in Coconut source)
+    def _show_buffering(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #508 (line in Coconut source)
 
-        _coconut_match_check_5 = False  # type: _coconut.bool  #507 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #507 (line in Coconut source)
+        _coconut_match_check_5 = False  # type: _coconut.bool  #508 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #508 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #507 (line in Coconut source)
-        if not _coconut_match_check_5:  #509 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #509 (line in Coconut source)
-                _coconut_match_temp_26 = _coconut_match_args[0]  #509 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_26, NoBuffering):  #509 (line in Coconut source)
-                    _coconut_match_temp_27 = _coconut_match_temp_26 if _coconut_type(_coconut_match_temp_26) is NoBuffering and _coconut.len(_coconut_match_temp_26) == 0 else _coconut_match_data_fields(_coconut_match_temp_26, NoBuffering, 'NoBuffering', 0)  #509 (line in Coconut source)
-                    if _coconut_match_temp_27 is not None:  #509 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #509 (line in Coconut source)
-                            _coconut_match_check_5 = True  #509 (line in Coconut source)
-            if _coconut_match_check_5:  #509 (line in Coconut source)
-
-                return "none"  #509 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #508 (line in Coconut source)
         if not _coconut_match_check_5:  #510 (line in Coconut source)
             if _coconut_match_args_len == 1:  #510 (line in Coconut source)
-                _coconut_match_temp_28 = _coconut_match_args[0]  #510 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_28, LineBuffering):  #510 (line in Coconut source)
-                    _coconut_match_temp_29 = _coconut_match_temp_28 if _coconut_type(_coconut_match_temp_28) is LineBuffering and _coconut.len(_coconut_match_temp_28) == 0 else _coconut_match_data_fields(_coconut_match_temp_28, LineBuffering, 'LineBuffering', 0)  #510 (line in Coconut source)
-                    if _coconut_match_temp_29 is not None:  #510 (line in Coconut source)
+                _coconut_match_temp_26 = _coconut_match_args[0]  #510 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_26, NoBuffering):  #510 (line in Coconut source)
+                    _coconut_match_temp_27 = _coconut_match_temp_26 if _coconut_type(_coconut_match_temp_26) is NoBuffering and _coconut.len(_coconut_match_temp_26) == 0 else _coconut_match_data_fields(_coconut_match_temp_26, NoBuffering, 'NoBuffering', 0)  #510 (line in Coconut source)
+                    if _coconut_match_temp_27 is not None:  #510 (line in Coconut source)
                         if not _coconut_match_kwargs:  #510 (line in Coconut source)
                             _coconut_match_check_5 = True  #510 (line in Coconut source)
             if _coconut_match_check_5:  #510 (line in Coconut source)
 
-                return "line"  #510 (line in Coconut source)
+                return "none"  #510 (line in Coconut source)
 
         if not _coconut_match_check_5:  #511 (line in Coconut source)
             if _coconut_match_args_len == 1:  #511 (line in Coconut source)
-                _coconut_match_temp_30 = _coconut_match_args[0]  #511 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_30, BlockBuffering):  #511 (line in Coconut source)
-                    _coconut_match_temp_31 = _coconut_match_temp_30 if _coconut_type(_coconut_match_temp_30) is BlockBuffering and _coconut.len(_coconut_match_temp_30) == 1 else _coconut_match_data_fields(_coconut_match_temp_30, BlockBuffering, 'BlockBuffering', 1)  #511 (line in Coconut source)
-                    if _coconut_match_temp_31 is not None:  #511 (line in Coconut source)
+                _coconut_match_temp_28 = _coconut_match_args[0]  #511 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_28, LineBuffering):  #511 (line in Coconut source)
+                    _coconut_match_temp_29 = _coconut_match_temp_28 if _coconut_type(_coconut_match_temp_28) is LineBuffering and _coconut.len(_coconut_match_temp_28) == 0 else _coconut_match_data_fields(_coconut_match_temp_28, LineBuffering, 'LineBuffering', 0)  #511 (line in Coconut source)
+                    if _coconut_match_temp_29 is not None:  #511 (line in Coconut source)
                         if not _coconut_match_kwargs:  #511 (line in Coconut source)
                             _coconut_match_check_5 = True  #511 (line in Coconut source)
             if _coconut_match_check_5:  #511 (line in Coconut source)
 
-                return "block (default)"  #511 (line in Coconut source)
+                return "line"  #511 (line in Coconut source)
+
+        if not _coconut_match_check_5:  #512 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #512 (line in Coconut source)
+                _coconut_match_temp_30 = _coconut_match_args[0]  #512 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_30, BlockBuffering):  #512 (line in Coconut source)
+                    _coconut_match_temp_31 = _coconut_match_temp_30 if _coconut_type(_coconut_match_temp_30) is BlockBuffering and _coconut.len(_coconut_match_temp_30) == 1 else _coconut_match_data_fields(_coconut_match_temp_30, BlockBuffering, 'BlockBuffering', 1)  #512 (line in Coconut source)
+                    if _coconut_match_temp_31 is not None:  #512 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #512 (line in Coconut source)
+                            _coconut_match_check_5 = True  #512 (line in Coconut source)
+            if _coconut_match_check_5:  #512 (line in Coconut source)
+
+                return "block (default)"  #512 (line in Coconut source)
 
 
 
-        if _coconut_match_check_5 is False:  #507 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _show_buffering', _coconut_match_args, _coconut_match_kwargs)  #507 (line in Coconut source)
+        if _coconut_match_check_5 is False:  #508 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _show_buffering', _coconut_match_args, _coconut_match_kwargs)  #508 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #514 (line in Coconut source)
-    def _show_handle(handle: T.Any) -> str:  #514 (line in Coconut source)
+if TYPE_CHECKING:  #515 (line in Coconut source)
+    def _show_handle(handle: T.Any) -> str:  #515 (line in Coconut source)
 
-        _coconut_case_item_0 = handle  #516 (line in Coconut source)
-        if _coconut.bool():  #516 (line in Coconut source)
-            _coconut_case_handle_0 = _coconut_sentinel  #516 (line in Coconut source)
-            return f"{{loc={_location(_coconut_case_handle_0)},type=closed}}"  #516 (line in Coconut source)
-        _coconut_case_handle_1 = _coconut_sentinel  #517 (line in Coconut source)
-        _coconut_where_access_0 = " and ".join(  #519 (line in Coconut source)
-            (kind for kind in ("readable", "writable") if getattr(_coconut_case_handle_1, kind)()))  #520 (line in Coconut source)
+        _coconut_case_item_0 = handle  #517 (line in Coconut source)
+        if _coconut.bool():  #517 (line in Coconut source)
+            _coconut_case_handle_0 = _coconut_sentinel  #517 (line in Coconut source)
+            return f"{{loc={_location(_coconut_case_handle_0)},type=closed}}"  #517 (line in Coconut source)
+        _coconut_case_handle_1 = _coconut_sentinel  #518 (line in Coconut source)
+        _coconut_where_access_0 = " and ".join(  #520 (line in Coconut source)
+            [kind for kind in ("readable", "writable") if getattr(_coconut_case_handle_1, kind)()])  #521 (line in Coconut source)
 
 
-        return f"{{loc={_location(_coconut_case_handle_1)},type={_coconut_where_access_0},buffering={_show_buffering(_get_buffering(_coconut_case_handle_1))}}}"  #518 (line in Coconut source)
+        return f"{{loc={_location(_coconut_case_handle_1)},type={_coconut_where_access_0},buffering={_show_buffering(_get_buffering(_coconut_case_handle_1))}}}"  #519 (line in Coconut source)
 
-else:  #514 (line in Coconut source)
-    @_coconut_match_params('0 handle', {"handle": 'T.Any', "return": 'str'})  #514 (line in Coconut source)
-    def _show_handle(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #514 (line in Coconut source)
+else:  #515 (line in Coconut source)
+    @_coconut_match_params('0 handle', {"handle": 'T.Any', "return": 'str'})  #515 (line in Coconut source)
+    def _show_handle(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #515 (line in Coconut source)
 
-        _coconut_match_check_6 = False  # type: _coconut.bool  #514 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #514 (line in Coconut source)
+        _coconut_match_check_6 = False  # type: _coconut.bool  #515 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #515 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #514 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #514 (line in Coconut source)
-        if not _coconut_match_check_6:  #516 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #516 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("handle" in _coconut_match_kwargs)):  #516 (line in Coconut source)
-                _coconut_match_temp_32 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("handle")  #516 (line in Coconut source)
-                if (_closed)(_coconut_match_temp_32):  #516 (line in Coconut source)
-                    _coconut_match_set_name_handle = _coconut_match_temp_32  #516 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #516 (line in Coconut source)
-                        _coconut_match_check_6 = True  #516 (line in Coconut source)
-            if _coconut_match_check_6:  #516 (line in Coconut source)
-                handle = _coconut_match_set_name_handle  #516 (line in Coconut source)
-
-                return f"{{loc={_location(handle)},type=closed}}"  #516 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #515 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #515 (line in Coconut source)
         if not _coconut_match_check_6:  #517 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #517 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #517 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("handle" in _coconut_match_kwargs)):  #517 (line in Coconut source)
-                _coconut_match_temp_33 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("handle")  #517 (line in Coconut source)
-                _coconut_match_set_name_handle = _coconut_match_temp_33  #517 (line in Coconut source)
-                if not _coconut_match_kwargs:  #517 (line in Coconut source)
-                    _coconut_match_check_6 = True  #517 (line in Coconut source)
+                _coconut_match_temp_32 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("handle")  #517 (line in Coconut source)
+                if (_closed)(_coconut_match_temp_32):  #517 (line in Coconut source)
+                    _coconut_match_set_name_handle = _coconut_match_temp_32  #517 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #517 (line in Coconut source)
+                        _coconut_match_check_6 = True  #517 (line in Coconut source)
             if _coconut_match_check_6:  #517 (line in Coconut source)
                 handle = _coconut_match_set_name_handle  #517 (line in Coconut source)
 
-                _coconut_where_access_0 = " and ".join(  #519 (line in Coconut source)
-                    (kind for kind in ("readable", "writable") if getattr(handle, kind)()))  #520 (line in Coconut source)
+                return f"{{loc={_location(handle)},type=closed}}"  #517 (line in Coconut source)
+
+        if not _coconut_match_check_6:  #518 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #518 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("handle" in _coconut_match_kwargs)):  #518 (line in Coconut source)
+                _coconut_match_temp_33 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("handle")  #518 (line in Coconut source)
+                _coconut_match_set_name_handle = _coconut_match_temp_33  #518 (line in Coconut source)
+                if not _coconut_match_kwargs:  #518 (line in Coconut source)
+                    _coconut_match_check_6 = True  #518 (line in Coconut source)
+            if _coconut_match_check_6:  #518 (line in Coconut source)
+                handle = _coconut_match_set_name_handle  #518 (line in Coconut source)
+
+                _coconut_where_access_0 = " and ".join(  #520 (line in Coconut source)
+                    [kind for kind in ("readable", "writable") if getattr(handle, kind)()])  #521 (line in Coconut source)
 
 
-                return f"{{loc={_location(handle)},type={_coconut_where_access_0},buffering={_show_buffering(_get_buffering(handle))}}}"  #518 (line in Coconut source)
+                return f"{{loc={_location(handle)},type={_coconut_where_access_0},buffering={_show_buffering(_get_buffering(handle))}}}"  #519 (line in Coconut source)
 
 
-        if _coconut_match_check_6 is False:  #514 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _show_handle', _coconut_match_args, _coconut_match_kwargs)  #514 (line in Coconut source)
+        if _coconut_match_check_6 is False:  #515 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _show_handle', _coconut_match_args, _coconut_match_kwargs)  #515 (line in Coconut source)
 
 
 
 
-def _location(handle: T.Any) -> str:  #524 (line in Coconut source)
-    return (repr(handle)  #525 (line in Coconut source)
-        if (isinstance)(handle, _StdHandle)  #526 (line in Coconut source)
-        else str(getattr(handle, "name", handle)))  #527 (line in Coconut source)
+def _location(handle: T.Any) -> str:  #525 (line in Coconut source)
+    return (repr(handle)  #526 (line in Coconut source)
+        if (isinstance)(handle, _StdHandle)  #527 (line in Coconut source)
+        else str(getattr(handle, "name", handle)))  #528 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_location)  #524 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_location)  #525 (line in Coconut source)
 
 
-@_coconut_tco  #531 (line in Coconut source)
-def hShow(handle: T.Any) -> IO[str]:  #531 (line in Coconut source)
+@_coconut_tco  #532 (line in Coconut source)
+def hShow(handle: T.Any) -> IO[str]:  #532 (line in Coconut source)
     """
     hShow :: Handle -> IO String
     -- describes the handle's current state, for debugging
-    """  #535 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _show_handle(handle))  #536 (line in Coconut source)
+    """  #536 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _show_handle(handle))  #537 (line in Coconut source)
 
 
 # Text encodings:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hShow)  #531 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hShow)  #532 (line in Coconut source)
 
 
-class TextEncoding(_coconut.NamedTuple("TextEncoding", [("textEncodingName", 'str'), ("codec", 'str'), ("errors", 'str')])):  #542 (line in Coconut source)
+class TextEncoding(_coconut.NamedTuple("TextEncoding", [("textEncodingName", 'str'), ("codec", 'str'), ("errors", 'str')])):  #543 (line in Coconut source)
     """
     data TextEncoding
     -- how a text handle's characters are stored as bytes: a name, the
     --  Python codec it stands for, and what to do with characters that it
     --  can't encode or decode
-    """  #548 (line in Coconut source)
-    __slots__ = ()  #542 (line in Coconut source)
-    _coconut_is_data = True  #542 (line in Coconut source)
-    __match_args__ = ('textEncodingName', 'codec', 'errors')  #542 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #542 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #542 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #542 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #542 (line in Coconut source)
-    def __eq__(self, other):  #542 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #542 (line in Coconut source)
-    def __hash__(self):  #542 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #542 (line in Coconut source)
-    if not TYPE_CHECKING:  #542 (line in Coconut source)
-        textEncodingName: str  #542 (line in Coconut source)
-        codec: str  #542 (line in Coconut source)
-        errors: str  #542 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #542 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #542 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #542 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #542 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #542 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (textEncodingName, codec, errors,) = _coconut.data_field_getters(3)  #542 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #542 (line in Coconut source)
-    def __new__(cls, textEncodingName: str, codec: str, errors: str="strict"):  #542 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (textEncodingName, codec, errors))  #542 (line in Coconut source)
-    if not TYPE_CHECKING:  #542 (line in Coconut source)
-        _coconut_data_defaults = {2: __new__.__defaults__[0]}  #542 (line in Coconut source)
-        _field_defaults = {"errors": __new__.__defaults__[0]}  #542 (line in Coconut source)
+    """  #549 (line in Coconut source)
+    __slots__ = ()  #543 (line in Coconut source)
+    _coconut_is_data = True  #543 (line in Coconut source)
+    __match_args__ = ('textEncodingName', 'codec', 'errors')  #543 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #543 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #543 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #543 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #543 (line in Coconut source)
+    def __eq__(self, other):  #543 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #543 (line in Coconut source)
+    def __hash__(self):  #543 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #543 (line in Coconut source)
+    if not TYPE_CHECKING:  #543 (line in Coconut source)
+        textEncodingName: str  #543 (line in Coconut source)
+        codec: str  #543 (line in Coconut source)
+        errors: str  #543 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #543 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #543 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #543 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #543 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #543 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (textEncodingName, codec, errors,) = _coconut.data_field_getters(3)  #543 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #543 (line in Coconut source)
+    def __new__(cls, textEncodingName: str, codec: str, errors: str="strict"):  #543 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (textEncodingName, codec, errors))  #543 (line in Coconut source)
+    if not TYPE_CHECKING:  #543 (line in Coconut source)
+        _coconut_data_defaults = {2: __new__.__defaults__[0]}  #543 (line in Coconut source)
+        _field_defaults = {"errors": __new__.__defaults__[0]}  #543 (line in Coconut source)
 
-    def __show__(self) -> str:  #549 (line in Coconut source)
-        return self.textEncodingName  #549 (line in Coconut source)
+    def __show__(self) -> str:  #550 (line in Coconut source)
+        return self.textEncodingName  #550 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('textEncodingName', 'codec', 'errors'))  #549 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('textEncodingName', 'codec', 'errors'))  #550 (line in Coconut source)
 
-latin1 = TextEncoding("ISO-8859-1", "latin-1")  #552 (line in Coconut source)
-utf8 = TextEncoding("UTF-8", "utf-8")  #553 (line in Coconut source)
-utf8_bom = TextEncoding("UTF-8BOM", "utf-8-sig")  #554 (line in Coconut source)
-utf16 = TextEncoding("UTF-16", "utf-16")  #555 (line in Coconut source)
-utf16le = TextEncoding("UTF-16LE", "utf-16-le")  #556 (line in Coconut source)
-utf16be = TextEncoding("UTF-16BE", "utf-16-be")  #557 (line in Coconut source)
-utf32 = TextEncoding("UTF-32", "utf-32")  #558 (line in Coconut source)
-utf32le = TextEncoding("UTF-32LE", "utf-32-le")  #559 (line in Coconut source)
-utf32be = TextEncoding("UTF-32BE", "utf-32-be")  #560 (line in Coconut source)
+latin1 = TextEncoding("ISO-8859-1", "latin-1")  #553 (line in Coconut source)
+utf8 = TextEncoding("UTF-8", "utf-8")  #554 (line in Coconut source)
+utf8_bom = TextEncoding("UTF-8BOM", "utf-8-sig")  #555 (line in Coconut source)
+utf16 = TextEncoding("UTF-16", "utf-16")  #556 (line in Coconut source)
+utf16le = TextEncoding("UTF-16LE", "utf-16-le")  #557 (line in Coconut source)
+utf16be = TextEncoding("UTF-16BE", "utf-16-be")  #558 (line in Coconut source)
+utf32 = TextEncoding("UTF-32", "utf-32")  #559 (line in Coconut source)
+utf32le = TextEncoding("UTF-32LE", "utf-32-le")  #560 (line in Coconut source)
+utf32be = TextEncoding("UTF-32BE", "utf-32-be")  #561 (line in Coconut source)
 #: -- each character is one byte
-char8 = TextEncoding("binary", "latin-1")  #562 (line in Coconut source)
+char8 = TextEncoding("binary", "latin-1")  #563 (line in Coconut source)
 #: -- the encoding that openFile and readFile use
-localeEncoding = (lambda codec: TextEncoding(codec, codec))(  #564 (line in Coconut source)
-    _locale.getpreferredencoding(False))  #565 (line in Coconut source)
+localeEncoding = (lambda codec: TextEncoding(codec, codec))(  #565 (line in Coconut source)
+    _locale.getpreferredencoding(False))  #566 (line in Coconut source)
 
 #: GHC's suffixes for encoding names, as Python's error handlers
-_error_suffixes: T.Dict[str, str] = {  #569 (line in Coconut source)
-    "": "strict",  #570 (line in Coconut source)
-    "IGNORE": "ignore",  #571 (line in Coconut source)
-    "TRANSLIT": "replace",  #572 (line in Coconut source)
-    "ROUNDTRIP": "surrogateescape"}  #573 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #569 (line in Coconut source)
+_error_suffixes: T.Dict[str, str] = {  #570 (line in Coconut source)
+    "": "strict",  #571 (line in Coconut source)
+    "IGNORE": "ignore",  #572 (line in Coconut source)
+    "TRANSLIT": "replace",  #573 (line in Coconut source)
+    "ROUNDTRIP": "surrogateescape"}  #574 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #570 (line in Coconut source)
 
 
-def _make_encoding(name: str) -> TextEncoding:  #577 (line in Coconut source)
-    codec, _, suffix = name.partition("//")  #578 (line in Coconut source)
-    if suffix not in _error_suffixes or safe_call("".encode, codec).error is not None:  #579 (line in Coconut source)
-        raise _io_error(InvalidArgument(), "mkTextEncoding", f"unknown encoding: {name}")  #580 (line in Coconut source)
-    return TextEncoding(name, codec, _error_suffixes[suffix])  #581 (line in Coconut source)
+def _make_encoding(name: str) -> TextEncoding:  #578 (line in Coconut source)
+    codec, _, suffix = name.partition("//")  #579 (line in Coconut source)
+    if suffix not in _error_suffixes or safe_call("".encode, codec).error is not None:  #580 (line in Coconut source)
+        raise _io_error(InvalidArgument(), "mkTextEncoding", f"unknown encoding: {name}")  #581 (line in Coconut source)
+    return TextEncoding(name, codec, _error_suffixes[suffix])  #582 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_make_encoding)  #577 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_make_encoding)  #578 (line in Coconut source)
 
 
-@_coconut_tco  #584 (line in Coconut source)
-def mkTextEncoding(name: str) -> IO[TextEncoding]:  #584 (line in Coconut source)
+@_coconut_tco  #585 (line in Coconut source)
+def mkTextEncoding(name: str) -> IO[TextEncoding]:  #585 (line in Coconut source)
     """
     mkTextEncoding :: String -> IO TextEncoding
     -- the encoding called name, which can end in //IGNORE (to skip invalid
     --  characters), //TRANSLIT (to replace them), or //ROUNDTRIP
-    """  #589 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _make_encoding(name))  #590 (line in Coconut source)
+    """  #590 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _make_encoding(name))  #591 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkTextEncoding)  #584 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkTextEncoding)  #585 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #593 (line in Coconut source)
-    def _reconfigure(handle: T.Any, location: str, **options: T.Any) -> Unit:  #593 (line in Coconut source)
-        """Changes how a text handle translates text (which Python doesn't allow after reading from it)."""  #593 (line in Coconut source)
+if TYPE_CHECKING:  #594 (line in Coconut source)
+    def _reconfigure(handle: T.Any, location: str, **options: T.Any) -> Unit:  #594 (line in Coconut source)
+        """Changes how a text handle translates text (which Python doesn't allow after reading from it)."""  #594 (line in Coconut source)
 
-        _coconut_case_handle_2 = handle  #596 (line in Coconut source)
-        if not (hasattr)(_file(_coconut_case_handle_2, location), "reconfigure"):  #596 (line in Coconut source)
-            raise _io_error(  #597 (line in Coconut source)
-                UnsupportedOperation(), location, "not a text file handle", _coconut_case_handle_2)  #598 (line in Coconut source)
-        return ((() if  #600 (line in Coconut source)
-            (__coconut_none_coalesce_0__ := _file(handle, location).reconfigure(**options)) is None else __coconut_none_coalesce_0__))  #601 (line in Coconut source)
-
-
-else:  #593 (line in Coconut source)
-    @_coconut_match_params('0 handle, location, **options', {"handle": 'T.Any', "location": 'str', "options": 'T.Any', "return": 'Unit'})  #593 (line in Coconut source)
-    def _reconfigure(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #593 (line in Coconut source)
-        """Changes how a text handle translates text (which Python doesn't allow after reading from it)."""  #593 (line in Coconut source)
-
-        _coconut_match_check_7 = False  # type: _coconut.bool  #593 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #593 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #593 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #593 (line in Coconut source)
-        if not _coconut_match_check_7:  #596 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #596 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("handle" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("location" in _coconut_match_kwargs)):  #596 (line in Coconut source)
-                _coconut_match_temp_34 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("handle")  #596 (line in Coconut source)
-                _coconut_match_temp_35 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("location")  #596 (line in Coconut source)
-                _coconut_match_set_name_handle = _coconut_match_temp_34  #596 (line in Coconut source)
-                _coconut_match_set_name_location = _coconut_match_temp_35  #596 (line in Coconut source)
-                _coconut_match_check_7 = True  #596 (line in Coconut source)
-            if _coconut_match_check_7:  #596 (line in Coconut source)
-                handle = _coconut_match_set_name_handle  #596 (line in Coconut source)
-                location = _coconut_match_set_name_location  #596 (line in Coconut source)
-                if not (hasattr)(_file(handle, location), "reconfigure"):  #596 (line in Coconut source)
-
-                    raise _io_error(  #597 (line in Coconut source)
-                        UnsupportedOperation(), location, "not a text file handle", handle)  #598 (line in Coconut source)
-                else:  #596 (line in Coconut source)
-                    _coconut_match_check_7 = False  #596 (line in Coconut source)
-
-        if not _coconut_match_check_7:  #600 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #600 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("handle" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("location" in _coconut_match_kwargs)):  #600 (line in Coconut source)
-                _coconut_match_temp_36 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("handle")  #600 (line in Coconut source)
-                _coconut_match_temp_37 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("location")  #600 (line in Coconut source)
-                _coconut_match_set_name_handle = _coconut_match_temp_36  #600 (line in Coconut source)
-                _coconut_match_set_name_location = _coconut_match_temp_37  #600 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_match_kwargs  #600 (line in Coconut source)
-                _coconut_match_check_7 = True  #600 (line in Coconut source)
-            if _coconut_match_check_7:  #600 (line in Coconut source)
-                handle = _coconut_match_set_name_handle  #600 (line in Coconut source)
-                location = _coconut_match_set_name_location  #600 (line in Coconut source)
-                options = _coconut_match_set_name_options  #600 (line in Coconut source)
-
-                return ((() if (__coconut_none_coalesce_0__ := _file(handle, location).reconfigure(**options)) is None else __coconut_none_coalesce_0__))  #601 (line in Coconut source)
+        _coconut_case_handle_2 = handle  #597 (line in Coconut source)
+        if not (hasattr)(_file(_coconut_case_handle_2, location), "reconfigure"):  #597 (line in Coconut source)
+            raise _io_error(  #598 (line in Coconut source)
+                UnsupportedOperation(), location, "not a text file handle", _coconut_case_handle_2)  #599 (line in Coconut source)
+        return ((() if  #601 (line in Coconut source)
+            (__coconut_none_coalesce_0__ := _file(handle, location).reconfigure(**options)) is None else __coconut_none_coalesce_0__))  #602 (line in Coconut source)
 
 
+else:  #594 (line in Coconut source)
+    @_coconut_match_params('0 handle, location, **options', {"handle": 'T.Any', "location": 'str', "options": 'T.Any', "return": 'Unit'})  #594 (line in Coconut source)
+    def _reconfigure(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #594 (line in Coconut source)
+        """Changes how a text handle translates text (which Python doesn't allow after reading from it)."""  #594 (line in Coconut source)
 
-        if _coconut_match_check_7 is False:  #593 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _reconfigure', _coconut_match_args)  #593 (line in Coconut source)
+        _coconut_match_check_7 = False  # type: _coconut.bool  #594 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #594 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #594 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #594 (line in Coconut source)
+        if not _coconut_match_check_7:  #597 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy()  #597 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("handle" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("location" in _coconut_match_kwargs)):  #597 (line in Coconut source)
+                _coconut_match_temp_34 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("handle")  #597 (line in Coconut source)
+                _coconut_match_temp_35 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("location")  #597 (line in Coconut source)
+                _coconut_match_set_name_handle = _coconut_match_temp_34  #597 (line in Coconut source)
+                _coconut_match_set_name_location = _coconut_match_temp_35  #597 (line in Coconut source)
+                _coconut_match_check_7 = True  #597 (line in Coconut source)
+            if _coconut_match_check_7:  #597 (line in Coconut source)
+                handle = _coconut_match_set_name_handle  #597 (line in Coconut source)
+                location = _coconut_match_set_name_location  #597 (line in Coconut source)
+                if not (hasattr)(_file(handle, location), "reconfigure"):  #597 (line in Coconut source)
+
+                    raise _io_error(  #598 (line in Coconut source)
+                        UnsupportedOperation(), location, "not a text file handle", handle)  #599 (line in Coconut source)
+                else:  #597 (line in Coconut source)
+                    _coconut_match_check_7 = False  #597 (line in Coconut source)
+
+        if not _coconut_match_check_7:  #601 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #601 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("handle" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("location" in _coconut_match_kwargs)):  #601 (line in Coconut source)
+                _coconut_match_temp_36 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("handle")  #601 (line in Coconut source)
+                _coconut_match_temp_37 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("location")  #601 (line in Coconut source)
+                _coconut_match_set_name_handle = _coconut_match_temp_36  #601 (line in Coconut source)
+                _coconut_match_set_name_location = _coconut_match_temp_37  #601 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_match_kwargs  #601 (line in Coconut source)
+                _coconut_match_check_7 = True  #601 (line in Coconut source)
+            if _coconut_match_check_7:  #601 (line in Coconut source)
+                handle = _coconut_match_set_name_handle  #601 (line in Coconut source)
+                location = _coconut_match_set_name_location  #601 (line in Coconut source)
+                options = _coconut_match_set_name_options  #601 (line in Coconut source)
+
+                return ((() if (__coconut_none_coalesce_0__ := _file(handle, location).reconfigure(**options)) is None else __coconut_none_coalesce_0__))  #602 (line in Coconut source)
 
 
 
+        if _coconut_match_check_7 is False:  #594 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _reconfigure', _coconut_match_args)  #594 (line in Coconut source)
 
-@_coconut_tco  #605 (line in Coconut source)
-def hSetEncoding(handle: T.Any, encoding: TextEncoding) -> IO[Unit]:  #605 (line in Coconut source)
+
+
+
+@_coconut_tco  #606 (line in Coconut source)
+def hSetEncoding(handle: T.Any, encoding: TextEncoding) -> IO[Unit]:  #606 (line in Coconut source)
     """
     hSetEncoding :: Handle -> TextEncoding -> IO ()
     -- (Python only allows this before anything is read from the handle)
-    """  #609 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(  #610 (line in Coconut source)
-        lambda: _reconfigure(  #611 (line in Coconut source)
-            handle, "hSetEncoding", encoding=encoding.codec, errors=encoding.errors))  #612 (line in Coconut source)
+    """  #610 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #611 (line in Coconut source)
+        lambda: _reconfigure(  #612 (line in Coconut source)
+            handle, "hSetEncoding", encoding=encoding.codec, errors=encoding.errors))  #613 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetEncoding)  #605 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetEncoding)  #606 (line in Coconut source)
 
 
-@_coconut_tco  #617 (line in Coconut source)
-def _get_encoding(file: T.Any) -> Maybe[TextEncoding]:  #617 (line in Coconut source)
-    codec = getattr(file, "encoding", None)  #618 (line in Coconut source)
-    if codec is None:  #621 (line in Coconut source)
-        return nothing  #620 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(TextEncoding(codec, codec, file.errors or "strict"))  #622 (line in Coconut source)
+@_coconut_tco  #618 (line in Coconut source)
+def _get_encoding(file: T.Any) -> Maybe[TextEncoding]:  #618 (line in Coconut source)
+    codec = getattr(file, "encoding", None)  #619 (line in Coconut source)
+    if codec is None:  #622 (line in Coconut source)
+        return nothing  #621 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(TextEncoding(codec, codec, file.errors or "strict"))  #623 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_encoding)  #617 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_encoding)  #618 (line in Coconut source)
 
 
-@_coconut_tco  #626 (line in Coconut source)
-def hGetEncoding(handle: T.Any) -> IO[Maybe[TextEncoding]]:  #626 (line in Coconut source)
+@_coconut_tco  #627 (line in Coconut source)
+def hGetEncoding(handle: T.Any) -> IO[Maybe[TextEncoding]]:  #627 (line in Coconut source)
     """
     hGetEncoding :: Handle -> IO (Maybe TextEncoding)
     -- Nothing for a binary handle
-    """  #630 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _get_encoding(_file(handle, "hGetEncoding")))  #631 (line in Coconut source)
+    """  #631 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _get_encoding(_file(handle, "hGetEncoding")))  #632 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetEncoding)  #626 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetEncoding)  #627 (line in Coconut source)
 
 
-@_coconut_tco  #634 (line in Coconut source)
-def hSetBinaryMode(handle: T.Any, binary: bool) -> IO[Unit]:  #634 (line in Coconut source)
+@_coconut_tco  #635 (line in Coconut source)
+def hSetBinaryMode(handle: T.Any, binary: bool) -> IO[Unit]:  #635 (line in Coconut source)
     """
     hSetBinaryMode :: Handle -> Bool -> IO ()
     -- in binary mode, a text handle's characters are its bytes, and
     --  newlines aren't translated
-    """  #639 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (  #640 (line in Coconut source)
-        _reconfigure(  #641 (line in Coconut source)
-            handle, "hSetBinaryMode", encoding=char8.codec, errors="strict", newline="")  #642 (line in Coconut source)
-        if binary  #644 (line in Coconut source)
-        else _reconfigure(  #645 (line in Coconut source)
-            handle,  #646 (line in Coconut source)
-            "hSetBinaryMode",  #647 (line in Coconut source)
-            encoding=localeEncoding.codec,  #648 (line in Coconut source)
-            errors="strict",  #649 (line in Coconut source)
-            newline=None)))  #650 (line in Coconut source)
+    """  #640 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (  #641 (line in Coconut source)
+        _reconfigure(  #642 (line in Coconut source)
+            handle, "hSetBinaryMode", encoding=char8.codec, errors="strict", newline="")  #643 (line in Coconut source)
+        if binary  #645 (line in Coconut source)
+        else _reconfigure(  #646 (line in Coconut source)
+            handle,  #647 (line in Coconut source)
+            "hSetBinaryMode",  #648 (line in Coconut source)
+            encoding=localeEncoding.codec,  #649 (line in Coconut source)
+            errors="strict",  #650 (line in Coconut source)
+            newline=None)))  #651 (line in Coconut source)
 
 
 # Newlines:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetBinaryMode)  #634 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetBinaryMode)  #635 (line in Coconut source)
 
 
-class _coconut_union_Newline(_coconut.union_base):  #658 (line in Coconut source)
+class _coconut_union_Newline(_coconut.union_base):  #659 (line in Coconut source)
     """
     data Newline = LF | CRLF
-    """  #661 (line in Coconut source)
-    __slots__ = ()  #658 (line in Coconut source)
-    if TYPE_CHECKING:  #658 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[LF], _coconut.typing.Type[CRLF]], ...]]'  #658 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Newline]]'  #658 (line in Coconut source)
-    else:  #658 (line in Coconut source)
-        _coconut_union_variants = ('LF', 'CRLF')  #658 (line in Coconut source)
-if not TYPE_CHECKING: _coconut_union_Newline = _coconut.class_named(_coconut_py_str('Newline'))(_coconut_union_Newline)  #658 (line in Coconut source)
-class LF(_coconut_union_Newline, _coconut.collections.namedtuple("LF", ()), _coconut.union_variant):  #662 (line in Coconut source)
-    __slots__ = ()  #662 (line in Coconut source)
-    _coconut_is_data = True  #662 (line in Coconut source)
-    __match_args__ = ()  #662 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #662 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #662 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #662 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #662 (line in Coconut source)
-    def __eq__(self, other):  #662 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #662 (line in Coconut source)
-    def __hash__(self):  #662 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #662 (line in Coconut source)
-    if not TYPE_CHECKING:  #662 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #662 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #662 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #662 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #662 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #662 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #662 (line in Coconut source)
-
-class CRLF(_coconut_union_Newline, _coconut.collections.namedtuple("CRLF", ()), _coconut.union_variant):  #663 (line in Coconut source)
+    """  #662 (line in Coconut source)
+    __slots__ = ()  #659 (line in Coconut source)
+    if TYPE_CHECKING:  #659 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[LF], _coconut.typing.Type[CRLF]], ...]]'  #659 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Newline]]'  #659 (line in Coconut source)
+    else:  #659 (line in Coconut source)
+        _coconut_union_variants = ('LF', 'CRLF')  #659 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_union_Newline = _coconut.class_named(_coconut_py_str('Newline'))(_coconut_union_Newline)  #659 (line in Coconut source)
+class LF(_coconut_union_Newline, _coconut.collections.namedtuple("LF", ()), _coconut.union_variant):  #663 (line in Coconut source)
     __slots__ = ()  #663 (line in Coconut source)
     _coconut_is_data = True  #663 (line in Coconut source)
     __match_args__ = ()  #663 (line in Coconut source)
@@ -1811,481 +1791,501 @@ class CRLF(_coconut_union_Newline, _coconut.collections.namedtuple("CRLF", ()), 
         __replace__ = _coconut.data_copy_replace  #663 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #663 (line in Coconut source)
 
+class CRLF(_coconut_union_Newline, _coconut.collections.namedtuple("CRLF", ()), _coconut.union_variant):  #664 (line in Coconut source)
+    __slots__ = ()  #664 (line in Coconut source)
+    _coconut_is_data = True  #664 (line in Coconut source)
+    __match_args__ = ()  #664 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #664 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #664 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #664 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #664 (line in Coconut source)
+    def __eq__(self, other):  #664 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #664 (line in Coconut source)
+    def __hash__(self):  #664 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #664 (line in Coconut source)
+    if not TYPE_CHECKING:  #664 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #664 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #664 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #664 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #664 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #664 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #664 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #658 (line in Coconut source)
-    Newline: _coconut.typing.TypeAlias = LF | CRLF  #658 (line in Coconut source)
-else:  #658 (line in Coconut source)
-    _coconut_union_Newline.__union_variants__ = (LF, CRLF)  #658 (line in Coconut source)
-    _coconut_union_Newline.__union__ = _coconut_union_Newline  #658 (line in Coconut source)
-    Newline = _coconut_union_Newline  #658 (line in Coconut source)
 
-class NewlineMode(_coconut.NamedTuple("NewlineMode", [("inputNL", 'Newline'), ("outputNL", 'Newline')])):  #666 (line in Coconut source)
+if TYPE_CHECKING:  #659 (line in Coconut source)
+    Newline: _coconut.typing.TypeAlias = LF | CRLF  #659 (line in Coconut source)
+else:  #659 (line in Coconut source)
+    _coconut_union_Newline.__union_variants__ = (LF, CRLF)  #659 (line in Coconut source)
+    _coconut_union_Newline.__union__ = _coconut_union_Newline  #659 (line in Coconut source)
+    Newline = _coconut_union_Newline  #659 (line in Coconut source)
+
+class NewlineMode(_coconut.NamedTuple("NewlineMode", [("inputNL", 'Newline'), ("outputNL", 'Newline')])):  #667 (line in Coconut source)
     """
     data NewlineMode = NewlineMode {inputNL :: Newline, outputNL :: Newline}
     -- which newlines in a file "\n" stands for, when reading and writing
-    """  #670 (line in Coconut source)
+    """  #671 (line in Coconut source)
 
 
-    __slots__ = ()  #666 (line in Coconut source)
-    _coconut_is_data = True  #666 (line in Coconut source)
-    __match_args__ = ('inputNL', 'outputNL')  #666 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #666 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #666 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #666 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #666 (line in Coconut source)
-    def __eq__(self, other):  #666 (line in Coconut source)
-        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #666 (line in Coconut source)
-    def __hash__(self):  #666 (line in Coconut source)
-        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #666 (line in Coconut source)
-    if not TYPE_CHECKING:  #666 (line in Coconut source)
-        inputNL: Newline  #666 (line in Coconut source)
-        outputNL: Newline  #666 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #666 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #666 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #666 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #666 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #666 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (inputNL, outputNL,) = _coconut.data_field_getters(2)  #666 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #666 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('inputNL', 'outputNL'))  #666 (line in Coconut source)
+    __slots__ = ()  #667 (line in Coconut source)
+    _coconut_is_data = True  #667 (line in Coconut source)
+    __match_args__ = ('inputNL', 'outputNL')  #667 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #667 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #667 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #667 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #667 (line in Coconut source)
+    def __eq__(self, other):  #667 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #667 (line in Coconut source)
+    def __hash__(self):  #667 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #667 (line in Coconut source)
+    if not TYPE_CHECKING:  #667 (line in Coconut source)
+        inputNL: Newline  #667 (line in Coconut source)
+        outputNL: Newline  #667 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #667 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #667 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #667 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #667 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #667 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (inputNL, outputNL,) = _coconut.data_field_getters(2)  #667 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #667 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('inputNL', 'outputNL'))  #667 (line in Coconut source)
 
-nativeNewline: Newline = CRLF() if _os.linesep == "\r\n" else LF()  #673 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #673 (line in Coconut source)
-universalNewlineMode = NewlineMode(CRLF(), nativeNewline)  #674 (line in Coconut source)
-nativeNewlineMode = NewlineMode(nativeNewline, nativeNewline)  #675 (line in Coconut source)
-noNewlineTranslation = NewlineMode(LF(), LF())  #676 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #679 (line in Coconut source)
-    def _python_newline(mode: NewlineMode, readable: bool, writable: bool) -> _coconut.typing.Optional[str]:  #679 (line in Coconut source)
-        """Python's newline argument for a mode, for reading (if readable) and writing (if writable)."""  #679 (line in Coconut source)
-
-        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.inputNL, LF) and _coconut.isinstance(mode.outputNL, LF) and _coconut.bool():  #682 (line in Coconut source)
-            return "\n"  #682 (line in Coconut source)
-        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.inputNL, CRLF) and _coconut.bool():  #683 (line in Coconut source)
-            out = mode.outputNL  #683 (line in Coconut source)
-            if out == nativeNewline:  #683 (line in Coconut source)
-                return None  #683 (line in Coconut source)
-        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.inputNL, LF) and _coconut.isinstance(writable, _coconut.bool) and writable is False and _coconut.bool():  #684 (line in Coconut source)
-            return "\n"  #684 (line in Coconut source)
-        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.inputNL, CRLF) and _coconut.isinstance(writable, _coconut.bool) and writable is False and _coconut.bool():  #685 (line in Coconut source)
-            return None  #685 (line in Coconut source)
-        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.outputNL, LF) and _coconut.isinstance(readable, _coconut.bool) and readable is False and _coconut.bool():  #686 (line in Coconut source)
-            return "\n"  #686 (line in Coconut source)
-        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.outputNL, CRLF) and _coconut.isinstance(readable, _coconut.bool) and readable is False and _coconut.bool():  #687 (line in Coconut source)
-            return "\r\n"  #687 (line in Coconut source)
-        raise _io_error(  #689 (line in Coconut source)
-            UnsupportedOperation(),  #690 (line in Coconut source)
-            "hSetNewlineMode",  #691 (line in Coconut source)
-            "a handle for both reading and writing has to translate both")  #692 (line in Coconut source)
+nativeNewline: Newline = CRLF() if _os.linesep == "\r\n" else LF()  #674 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #674 (line in Coconut source)
+universalNewlineMode = NewlineMode(CRLF(), nativeNewline)  #675 (line in Coconut source)
+nativeNewlineMode = NewlineMode(nativeNewline, nativeNewline)  #676 (line in Coconut source)
+noNewlineTranslation = NewlineMode(LF(), LF())  #677 (line in Coconut source)
 
 
-else:  #679 (line in Coconut source)
-    @_coconut_match_params('3 mode, readable, writable', {"mode": 'NewlineMode', "readable": 'bool', "writable": 'bool', "return": '_coconut.typing.Optional[str]'})  #679 (line in Coconut source)
-    def _python_newline(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #679 (line in Coconut source)
-        """Python's newline argument for a mode, for reading (if readable) and writing (if writable)."""  #679 (line in Coconut source)
+if TYPE_CHECKING:  #680 (line in Coconut source)
+    def _python_newline(mode: NewlineMode, readable: bool, writable: bool) -> _coconut.typing.Optional[str]:  #680 (line in Coconut source)
+        """Python's newline argument for a mode, for reading (if readable) and writing (if writable)."""  #680 (line in Coconut source)
 
-        _coconut_match_check_8 = False  # type: _coconut.bool  #679 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #679 (line in Coconut source)
+        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.inputNL, LF) and _coconut.isinstance(mode.outputNL, LF) and _coconut.bool():  #683 (line in Coconut source)
+            return "\n"  #683 (line in Coconut source)
+        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.inputNL, CRLF) and _coconut.bool():  #684 (line in Coconut source)
+            out = mode.outputNL  #684 (line in Coconut source)
+            if out == nativeNewline:  #684 (line in Coconut source)
+                return None  #684 (line in Coconut source)
+        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.inputNL, LF) and _coconut.isinstance(writable, _coconut.bool) and writable is False and _coconut.bool():  #685 (line in Coconut source)
+            return "\n"  #685 (line in Coconut source)
+        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.inputNL, CRLF) and _coconut.isinstance(writable, _coconut.bool) and writable is False and _coconut.bool():  #686 (line in Coconut source)
+            return None  #686 (line in Coconut source)
+        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.outputNL, LF) and _coconut.isinstance(readable, _coconut.bool) and readable is False and _coconut.bool():  #687 (line in Coconut source)
+            return "\n"  #687 (line in Coconut source)
+        if _coconut.isinstance(mode, NewlineMode) and _coconut.isinstance(mode.outputNL, CRLF) and _coconut.isinstance(readable, _coconut.bool) and readable is False and _coconut.bool():  #688 (line in Coconut source)
+            return "\r\n"  #688 (line in Coconut source)
+        raise _io_error(  #690 (line in Coconut source)
+            UnsupportedOperation(),  #691 (line in Coconut source)
+            "hSetNewlineMode",  #692 (line in Coconut source)
+            "a handle for both reading and writing has to translate both")  #693 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #679 (line in Coconut source)
-        if not _coconut_match_check_8:  #682 (line in Coconut source)
-            if _coconut_match_args_len == 3:  #682 (line in Coconut source)
-                _coconut_match_temp_38 = _coconut_match_args[0]  #682 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_38, NewlineMode):  #682 (line in Coconut source)
-                    _coconut_match_temp_39 = _coconut_match_temp_38 if _coconut_type(_coconut_match_temp_38) is NewlineMode and _coconut.len(_coconut_match_temp_38) == 2 else _coconut_match_data_fields(_coconut_match_temp_38, NewlineMode, 'NewlineMode', 2)  #682 (line in Coconut source)
-                    if _coconut_match_temp_39 is not None:  #682 (line in Coconut source)
-                        _coconut_match_temp_40 = _coconut_match_temp_39[0]  #682 (line in Coconut source)
-                        _coconut_match_temp_41 = _coconut_match_temp_39[1]  #682 (line in Coconut source)
-                        if (_coconut.isinstance(_coconut_match_temp_40, LF)) and (_coconut.isinstance(_coconut_match_temp_41, LF)):  #682 (line in Coconut source)
-                            _coconut_match_temp_42 = _coconut_match_temp_40 if _coconut_type(_coconut_match_temp_40) is LF and _coconut.len(_coconut_match_temp_40) == 0 else _coconut_match_data_fields(_coconut_match_temp_40, LF, 'LF', 0)  #682 (line in Coconut source)
-                            _coconut_match_temp_43 = _coconut_match_temp_41 if _coconut_type(_coconut_match_temp_41) is LF and _coconut.len(_coconut_match_temp_41) == 0 else _coconut_match_data_fields(_coconut_match_temp_41, LF, 'LF', 0)  #682 (line in Coconut source)
-                            if (_coconut_match_temp_42 is not None) and (_coconut_match_temp_43 is not None):  #682 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #682 (line in Coconut source)
-                                    _coconut_match_check_8 = True  #682 (line in Coconut source)
-            if _coconut_match_check_8:  #682 (line in Coconut source)
 
-                return "\n"  #682 (line in Coconut source)
+else:  #680 (line in Coconut source)
+    @_coconut_match_params('3 mode, readable, writable', {"mode": 'NewlineMode', "readable": 'bool', "writable": 'bool', "return": '_coconut.typing.Optional[str]'})  #680 (line in Coconut source)
+    def _python_newline(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #680 (line in Coconut source)
+        """Python's newline argument for a mode, for reading (if readable) and writing (if writable)."""  #680 (line in Coconut source)
 
+        _coconut_match_check_8 = False  # type: _coconut.bool  #680 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #680 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #680 (line in Coconut source)
         if not _coconut_match_check_8:  #683 (line in Coconut source)
             if _coconut_match_args_len == 3:  #683 (line in Coconut source)
-                _coconut_match_temp_44 = _coconut_match_args[0]  #683 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_44, NewlineMode):  #683 (line in Coconut source)
-                    _coconut_match_temp_45 = _coconut_match_temp_44 if _coconut_type(_coconut_match_temp_44) is NewlineMode and _coconut.len(_coconut_match_temp_44) == 2 else _coconut_match_data_fields(_coconut_match_temp_44, NewlineMode, 'NewlineMode', 2)  #683 (line in Coconut source)
-                    if _coconut_match_temp_45 is not None:  #683 (line in Coconut source)
-                        _coconut_match_temp_46 = _coconut_match_temp_45[0]  #683 (line in Coconut source)
-                        _coconut_match_set_name_out = _coconut_match_temp_45[1]  #683 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_46, CRLF):  #683 (line in Coconut source)
-                            _coconut_match_temp_47 = _coconut_match_temp_46 if _coconut_type(_coconut_match_temp_46) is CRLF and _coconut.len(_coconut_match_temp_46) == 0 else _coconut_match_data_fields(_coconut_match_temp_46, CRLF, 'CRLF', 0)  #683 (line in Coconut source)
-                            if _coconut_match_temp_47 is not None:  #683 (line in Coconut source)
+                _coconut_match_temp_38 = _coconut_match_args[0]  #683 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_38, NewlineMode):  #683 (line in Coconut source)
+                    _coconut_match_temp_39 = _coconut_match_temp_38 if _coconut_type(_coconut_match_temp_38) is NewlineMode and _coconut.len(_coconut_match_temp_38) == 2 else _coconut_match_data_fields(_coconut_match_temp_38, NewlineMode, 'NewlineMode', 2)  #683 (line in Coconut source)
+                    if _coconut_match_temp_39 is not None:  #683 (line in Coconut source)
+                        _coconut_match_temp_40 = _coconut_match_temp_39[0]  #683 (line in Coconut source)
+                        _coconut_match_temp_41 = _coconut_match_temp_39[1]  #683 (line in Coconut source)
+                        if (_coconut.isinstance(_coconut_match_temp_40, LF)) and (_coconut.isinstance(_coconut_match_temp_41, LF)):  #683 (line in Coconut source)
+                            _coconut_match_temp_42 = _coconut_match_temp_40 if _coconut_type(_coconut_match_temp_40) is LF and _coconut.len(_coconut_match_temp_40) == 0 else _coconut_match_data_fields(_coconut_match_temp_40, LF, 'LF', 0)  #683 (line in Coconut source)
+                            _coconut_match_temp_43 = _coconut_match_temp_41 if _coconut_type(_coconut_match_temp_41) is LF and _coconut.len(_coconut_match_temp_41) == 0 else _coconut_match_data_fields(_coconut_match_temp_41, LF, 'LF', 0)  #683 (line in Coconut source)
+                            if (_coconut_match_temp_42 is not None) and (_coconut_match_temp_43 is not None):  #683 (line in Coconut source)
                                 if not _coconut_match_kwargs:  #683 (line in Coconut source)
                                     _coconut_match_check_8 = True  #683 (line in Coconut source)
             if _coconut_match_check_8:  #683 (line in Coconut source)
-                out = _coconut_match_set_name_out  #683 (line in Coconut source)
-                if out == nativeNewline:  #683 (line in Coconut source)
 
-                    return None  #683 (line in Coconut source)
-                else:  #683 (line in Coconut source)
-                    _coconut_match_check_8 = False  #683 (line in Coconut source)
+                return "\n"  #683 (line in Coconut source)
 
         if not _coconut_match_check_8:  #684 (line in Coconut source)
             if _coconut_match_args_len == 3:  #684 (line in Coconut source)
-                if _coconut_match_args[2] is False:  #684 (line in Coconut source)
-                    _coconut_match_temp_48 = _coconut_match_args[0]  #684 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_48, NewlineMode):  #684 (line in Coconut source)
-                        _coconut_match_temp_49 = _coconut_match_temp_48 if _coconut_type(_coconut_match_temp_48) is NewlineMode and _coconut.len(_coconut_match_temp_48) == 2 else _coconut_match_data_fields(_coconut_match_temp_48, NewlineMode, 'NewlineMode', 2)  #684 (line in Coconut source)
-                        if _coconut_match_temp_49 is not None:  #684 (line in Coconut source)
-                            _coconut_match_temp_50 = _coconut_match_temp_49[0]  #684 (line in Coconut source)
-                            if _coconut.isinstance(_coconut_match_temp_50, LF):  #684 (line in Coconut source)
-                                _coconut_match_temp_51 = _coconut_match_temp_50 if _coconut_type(_coconut_match_temp_50) is LF and _coconut.len(_coconut_match_temp_50) == 0 else _coconut_match_data_fields(_coconut_match_temp_50, LF, 'LF', 0)  #684 (line in Coconut source)
-                                if _coconut_match_temp_51 is not None:  #684 (line in Coconut source)
-                                    if not _coconut_match_kwargs:  #684 (line in Coconut source)
-                                        _coconut_match_check_8 = True  #684 (line in Coconut source)
+                _coconut_match_temp_44 = _coconut_match_args[0]  #684 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_44, NewlineMode):  #684 (line in Coconut source)
+                    _coconut_match_temp_45 = _coconut_match_temp_44 if _coconut_type(_coconut_match_temp_44) is NewlineMode and _coconut.len(_coconut_match_temp_44) == 2 else _coconut_match_data_fields(_coconut_match_temp_44, NewlineMode, 'NewlineMode', 2)  #684 (line in Coconut source)
+                    if _coconut_match_temp_45 is not None:  #684 (line in Coconut source)
+                        _coconut_match_temp_46 = _coconut_match_temp_45[0]  #684 (line in Coconut source)
+                        _coconut_match_set_name_out = _coconut_match_temp_45[1]  #684 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_46, CRLF):  #684 (line in Coconut source)
+                            _coconut_match_temp_47 = _coconut_match_temp_46 if _coconut_type(_coconut_match_temp_46) is CRLF and _coconut.len(_coconut_match_temp_46) == 0 else _coconut_match_data_fields(_coconut_match_temp_46, CRLF, 'CRLF', 0)  #684 (line in Coconut source)
+                            if _coconut_match_temp_47 is not None:  #684 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #684 (line in Coconut source)
+                                    _coconut_match_check_8 = True  #684 (line in Coconut source)
             if _coconut_match_check_8:  #684 (line in Coconut source)
+                out = _coconut_match_set_name_out  #684 (line in Coconut source)
+                if out == nativeNewline:  #684 (line in Coconut source)
 
-                return "\n"  #684 (line in Coconut source)
+                    return None  #684 (line in Coconut source)
+                else:  #684 (line in Coconut source)
+                    _coconut_match_check_8 = False  #684 (line in Coconut source)
 
         if not _coconut_match_check_8:  #685 (line in Coconut source)
             if _coconut_match_args_len == 3:  #685 (line in Coconut source)
                 if _coconut_match_args[2] is False:  #685 (line in Coconut source)
-                    _coconut_match_temp_52 = _coconut_match_args[0]  #685 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_52, NewlineMode):  #685 (line in Coconut source)
-                        _coconut_match_temp_53 = _coconut_match_temp_52 if _coconut_type(_coconut_match_temp_52) is NewlineMode and _coconut.len(_coconut_match_temp_52) == 2 else _coconut_match_data_fields(_coconut_match_temp_52, NewlineMode, 'NewlineMode', 2)  #685 (line in Coconut source)
-                        if _coconut_match_temp_53 is not None:  #685 (line in Coconut source)
-                            _coconut_match_temp_54 = _coconut_match_temp_53[0]  #685 (line in Coconut source)
-                            if _coconut.isinstance(_coconut_match_temp_54, CRLF):  #685 (line in Coconut source)
-                                _coconut_match_temp_55 = _coconut_match_temp_54 if _coconut_type(_coconut_match_temp_54) is CRLF and _coconut.len(_coconut_match_temp_54) == 0 else _coconut_match_data_fields(_coconut_match_temp_54, CRLF, 'CRLF', 0)  #685 (line in Coconut source)
-                                if _coconut_match_temp_55 is not None:  #685 (line in Coconut source)
+                    _coconut_match_temp_48 = _coconut_match_args[0]  #685 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_48, NewlineMode):  #685 (line in Coconut source)
+                        _coconut_match_temp_49 = _coconut_match_temp_48 if _coconut_type(_coconut_match_temp_48) is NewlineMode and _coconut.len(_coconut_match_temp_48) == 2 else _coconut_match_data_fields(_coconut_match_temp_48, NewlineMode, 'NewlineMode', 2)  #685 (line in Coconut source)
+                        if _coconut_match_temp_49 is not None:  #685 (line in Coconut source)
+                            _coconut_match_temp_50 = _coconut_match_temp_49[0]  #685 (line in Coconut source)
+                            if _coconut.isinstance(_coconut_match_temp_50, LF):  #685 (line in Coconut source)
+                                _coconut_match_temp_51 = _coconut_match_temp_50 if _coconut_type(_coconut_match_temp_50) is LF and _coconut.len(_coconut_match_temp_50) == 0 else _coconut_match_data_fields(_coconut_match_temp_50, LF, 'LF', 0)  #685 (line in Coconut source)
+                                if _coconut_match_temp_51 is not None:  #685 (line in Coconut source)
                                     if not _coconut_match_kwargs:  #685 (line in Coconut source)
                                         _coconut_match_check_8 = True  #685 (line in Coconut source)
             if _coconut_match_check_8:  #685 (line in Coconut source)
 
-                return None  #685 (line in Coconut source)
+                return "\n"  #685 (line in Coconut source)
 
         if not _coconut_match_check_8:  #686 (line in Coconut source)
             if _coconut_match_args_len == 3:  #686 (line in Coconut source)
-                if _coconut_match_args[1] is False:  #686 (line in Coconut source)
-                    _coconut_match_temp_56 = _coconut_match_args[0]  #686 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_56, NewlineMode):  #686 (line in Coconut source)
-                        _coconut_match_temp_57 = _coconut_match_temp_56 if _coconut_type(_coconut_match_temp_56) is NewlineMode and _coconut.len(_coconut_match_temp_56) == 2 else _coconut_match_data_fields(_coconut_match_temp_56, NewlineMode, 'NewlineMode', 2)  #686 (line in Coconut source)
-                        if _coconut_match_temp_57 is not None:  #686 (line in Coconut source)
-                            _coconut_match_temp_58 = _coconut_match_temp_57[1]  #686 (line in Coconut source)
-                            if _coconut.isinstance(_coconut_match_temp_58, LF):  #686 (line in Coconut source)
-                                _coconut_match_temp_59 = _coconut_match_temp_58 if _coconut_type(_coconut_match_temp_58) is LF and _coconut.len(_coconut_match_temp_58) == 0 else _coconut_match_data_fields(_coconut_match_temp_58, LF, 'LF', 0)  #686 (line in Coconut source)
-                                if _coconut_match_temp_59 is not None:  #686 (line in Coconut source)
+                if _coconut_match_args[2] is False:  #686 (line in Coconut source)
+                    _coconut_match_temp_52 = _coconut_match_args[0]  #686 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_52, NewlineMode):  #686 (line in Coconut source)
+                        _coconut_match_temp_53 = _coconut_match_temp_52 if _coconut_type(_coconut_match_temp_52) is NewlineMode and _coconut.len(_coconut_match_temp_52) == 2 else _coconut_match_data_fields(_coconut_match_temp_52, NewlineMode, 'NewlineMode', 2)  #686 (line in Coconut source)
+                        if _coconut_match_temp_53 is not None:  #686 (line in Coconut source)
+                            _coconut_match_temp_54 = _coconut_match_temp_53[0]  #686 (line in Coconut source)
+                            if _coconut.isinstance(_coconut_match_temp_54, CRLF):  #686 (line in Coconut source)
+                                _coconut_match_temp_55 = _coconut_match_temp_54 if _coconut_type(_coconut_match_temp_54) is CRLF and _coconut.len(_coconut_match_temp_54) == 0 else _coconut_match_data_fields(_coconut_match_temp_54, CRLF, 'CRLF', 0)  #686 (line in Coconut source)
+                                if _coconut_match_temp_55 is not None:  #686 (line in Coconut source)
                                     if not _coconut_match_kwargs:  #686 (line in Coconut source)
                                         _coconut_match_check_8 = True  #686 (line in Coconut source)
             if _coconut_match_check_8:  #686 (line in Coconut source)
 
-                return "\n"  #686 (line in Coconut source)
+                return None  #686 (line in Coconut source)
 
         if not _coconut_match_check_8:  #687 (line in Coconut source)
             if _coconut_match_args_len == 3:  #687 (line in Coconut source)
                 if _coconut_match_args[1] is False:  #687 (line in Coconut source)
-                    _coconut_match_temp_60 = _coconut_match_args[0]  #687 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_60, NewlineMode):  #687 (line in Coconut source)
-                        _coconut_match_temp_61 = _coconut_match_temp_60 if _coconut_type(_coconut_match_temp_60) is NewlineMode and _coconut.len(_coconut_match_temp_60) == 2 else _coconut_match_data_fields(_coconut_match_temp_60, NewlineMode, 'NewlineMode', 2)  #687 (line in Coconut source)
-                        if _coconut_match_temp_61 is not None:  #687 (line in Coconut source)
-                            _coconut_match_temp_62 = _coconut_match_temp_61[1]  #687 (line in Coconut source)
-                            if _coconut.isinstance(_coconut_match_temp_62, CRLF):  #687 (line in Coconut source)
-                                _coconut_match_temp_63 = _coconut_match_temp_62 if _coconut_type(_coconut_match_temp_62) is CRLF and _coconut.len(_coconut_match_temp_62) == 0 else _coconut_match_data_fields(_coconut_match_temp_62, CRLF, 'CRLF', 0)  #687 (line in Coconut source)
-                                if _coconut_match_temp_63 is not None:  #687 (line in Coconut source)
+                    _coconut_match_temp_56 = _coconut_match_args[0]  #687 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_56, NewlineMode):  #687 (line in Coconut source)
+                        _coconut_match_temp_57 = _coconut_match_temp_56 if _coconut_type(_coconut_match_temp_56) is NewlineMode and _coconut.len(_coconut_match_temp_56) == 2 else _coconut_match_data_fields(_coconut_match_temp_56, NewlineMode, 'NewlineMode', 2)  #687 (line in Coconut source)
+                        if _coconut_match_temp_57 is not None:  #687 (line in Coconut source)
+                            _coconut_match_temp_58 = _coconut_match_temp_57[1]  #687 (line in Coconut source)
+                            if _coconut.isinstance(_coconut_match_temp_58, LF):  #687 (line in Coconut source)
+                                _coconut_match_temp_59 = _coconut_match_temp_58 if _coconut_type(_coconut_match_temp_58) is LF and _coconut.len(_coconut_match_temp_58) == 0 else _coconut_match_data_fields(_coconut_match_temp_58, LF, 'LF', 0)  #687 (line in Coconut source)
+                                if _coconut_match_temp_59 is not None:  #687 (line in Coconut source)
                                     if not _coconut_match_kwargs:  #687 (line in Coconut source)
                                         _coconut_match_check_8 = True  #687 (line in Coconut source)
             if _coconut_match_check_8:  #687 (line in Coconut source)
 
-                return "\r\n"  #687 (line in Coconut source)
+                return "\n"  #687 (line in Coconut source)
 
         if not _coconut_match_check_8:  #688 (line in Coconut source)
             if _coconut_match_args_len == 3:  #688 (line in Coconut source)
-                if not _coconut_match_kwargs:  #688 (line in Coconut source)
-                    _coconut_match_check_8 = True  #688 (line in Coconut source)
+                if _coconut_match_args[1] is False:  #688 (line in Coconut source)
+                    _coconut_match_temp_60 = _coconut_match_args[0]  #688 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_60, NewlineMode):  #688 (line in Coconut source)
+                        _coconut_match_temp_61 = _coconut_match_temp_60 if _coconut_type(_coconut_match_temp_60) is NewlineMode and _coconut.len(_coconut_match_temp_60) == 2 else _coconut_match_data_fields(_coconut_match_temp_60, NewlineMode, 'NewlineMode', 2)  #688 (line in Coconut source)
+                        if _coconut_match_temp_61 is not None:  #688 (line in Coconut source)
+                            _coconut_match_temp_62 = _coconut_match_temp_61[1]  #688 (line in Coconut source)
+                            if _coconut.isinstance(_coconut_match_temp_62, CRLF):  #688 (line in Coconut source)
+                                _coconut_match_temp_63 = _coconut_match_temp_62 if _coconut_type(_coconut_match_temp_62) is CRLF and _coconut.len(_coconut_match_temp_62) == 0 else _coconut_match_data_fields(_coconut_match_temp_62, CRLF, 'CRLF', 0)  #688 (line in Coconut source)
+                                if _coconut_match_temp_63 is not None:  #688 (line in Coconut source)
+                                    if not _coconut_match_kwargs:  #688 (line in Coconut source)
+                                        _coconut_match_check_8 = True  #688 (line in Coconut source)
             if _coconut_match_check_8:  #688 (line in Coconut source)
 
-                raise _io_error(  #689 (line in Coconut source)
-                    UnsupportedOperation(),  #690 (line in Coconut source)
-                    "hSetNewlineMode",  #691 (line in Coconut source)
-                    "a handle for both reading and writing has to translate both")  #692 (line in Coconut source)
+                return "\r\n"  #688 (line in Coconut source)
+
+        if not _coconut_match_check_8:  #689 (line in Coconut source)
+            if _coconut_match_args_len == 3:  #689 (line in Coconut source)
+                if not _coconut_match_kwargs:  #689 (line in Coconut source)
+                    _coconut_match_check_8 = True  #689 (line in Coconut source)
+            if _coconut_match_check_8:  #689 (line in Coconut source)
+
+                raise _io_error(  #690 (line in Coconut source)
+                    UnsupportedOperation(),  #691 (line in Coconut source)
+                    "hSetNewlineMode",  #692 (line in Coconut source)
+                    "a handle for both reading and writing has to translate both")  #693 (line in Coconut source)
 
 
 
-        if _coconut_match_check_8 is False:  #679 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _python_newline', _coconut_match_args, _coconut_match_kwargs)  #679 (line in Coconut source)
+        if _coconut_match_check_8 is False:  #680 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _python_newline', _coconut_match_args, _coconut_match_kwargs)  #680 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #696 (line in Coconut source)
-def _set_newline_mode(handle: T.Any, mode: NewlineMode) -> Unit:  #696 (line in Coconut source)
-    file = _file(handle, "hSetNewlineMode")  #697 (line in Coconut source)
-    return _coconut_tail_call_of(_reconfigure)(  #698 (line in Coconut source)
-        handle,  #699 (line in Coconut source)
-        "hSetNewlineMode",  #700 (line in Coconut source)
-        newline=_python_newline(mode, file.readable(), file.writable()))  #701 (line in Coconut source)
+@_coconut_tco  #697 (line in Coconut source)
+def _set_newline_mode(handle: T.Any, mode: NewlineMode) -> Unit:  #697 (line in Coconut source)
+    file = _file(handle, "hSetNewlineMode")  #698 (line in Coconut source)
+    return _coconut_tail_call_of(_reconfigure)(  #699 (line in Coconut source)
+        handle,  #700 (line in Coconut source)
+        "hSetNewlineMode",  #701 (line in Coconut source)
+        newline=_python_newline(mode, file.readable(), file.writable()))  #702 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_newline_mode)  #696 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_newline_mode)  #697 (line in Coconut source)
 
 
-@_coconut_tco  #705 (line in Coconut source)
-def hSetNewlineMode(handle: T.Any, mode: NewlineMode) -> IO[Unit]:  #705 (line in Coconut source)
+@_coconut_tco  #706 (line in Coconut source)
+def hSetNewlineMode(handle: T.Any, mode: NewlineMode) -> IO[Unit]:  #706 (line in Coconut source)
     """
     hSetNewlineMode :: Handle -> NewlineMode -> IO ()
     -- (reading CRLF newlines also accepts "\n" and "\r", as Python does)
-    """  #709 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _set_newline_mode(handle, mode))  #710 (line in Coconut source)
+    """  #710 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _set_newline_mode(handle, mode))  #711 (line in Coconut source)
 
 
 # Temporary files:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetNewlineMode)  #705 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetNewlineMode)  #706 (line in Coconut source)
 
 
-def _open_temp(  #716 (line in Coconut source)
-    directory: str,  #717 (line in Coconut source)
-    template: str,  #718 (line in Coconut source)
-    binary: bool,  #719 (line in Coconut source)
-    private: bool) -> (  #720 (line in Coconut source)
-    _coconut.typing.Tuple[str, T.Any]):  #721 (line in Coconut source)
-    stem, ext = _os.path.splitext(template)  #722 (line in Coconut source)
-    fd, path = _tempfile.mkstemp(ext, stem, directory)  #723 (line in Coconut source)
-    if not private:  #724 (line in Coconut source)
-        umask = _os.umask(0)  #725 (line in Coconut source)
-        _os.umask(umask)  #726 (line in Coconut source)
-        _os.chmod(path, 0o666 & ~umask)  #727 (line in Coconut source)
-    return (path, _os.fdopen(fd, "w+b" if binary else "w+"))  #728 (line in Coconut source)
+def _open_temp(  #717 (line in Coconut source)
+    directory: str,  #718 (line in Coconut source)
+    template: str,  #719 (line in Coconut source)
+    binary: bool,  #720 (line in Coconut source)
+    private: bool) -> (  #721 (line in Coconut source)
+    _coconut.typing.Tuple[str, T.Any]):  #722 (line in Coconut source)
+    stem, ext = _os.path.splitext(template)  #723 (line in Coconut source)
+    fd, path = _tempfile.mkstemp(ext, stem, directory)  #724 (line in Coconut source)
+    if not private:  #725 (line in Coconut source)
+        umask = _os.umask(0)  #726 (line in Coconut source)
+        _os.umask(umask)  #727 (line in Coconut source)
+        _os.chmod(path, 0o666 & ~umask)  #728 (line in Coconut source)
+    return (path, _os.fdopen(fd, "w+b" if binary else "w+"))  #729 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_open_temp)  #716 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_open_temp)  #717 (line in Coconut source)
 
 
-@_coconut_tco  #731 (line in Coconut source)
-def openTempFile(directory: str, template: str) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #731 (line in Coconut source)
+@_coconut_tco  #732 (line in Coconut source)
+def openTempFile(directory: str, template: str) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #732 (line in Coconut source)
     """
     openTempFile :: FilePath -> String -> IO (FilePath, Handle)
     -- creates a file in dir with a new name like template's, readable only
     --  by its owner, and opens it for reading and writing; e.g.
     --  openTempFile("/tmp", "foo.ext") makes something like /tmp/fooXYZ.ext.
     --  Deleting it is up to you
-    """  #738 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, False, True))  #739 (line in Coconut source)
+    """  #739 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, False, True))  #740 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(openTempFile)  #731 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(openTempFile)  #732 (line in Coconut source)
 
 
-@_coconut_tco  #742 (line in Coconut source)
-def openBinaryTempFile(directory: str, template: str) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #742 (line in Coconut source)
+@_coconut_tco  #743 (line in Coconut source)
+def openBinaryTempFile(directory: str, template: str) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #743 (line in Coconut source)
     """
     openBinaryTempFile :: FilePath -> String -> IO (FilePath, Handle)
-    """  #745 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, True, True))  #746 (line in Coconut source)
+    """  #746 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, True, True))  #747 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryTempFile)  #742 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryTempFile)  #743 (line in Coconut source)
 
 
-@_coconut_tco  #749 (line in Coconut source)
-def openTempFileWithDefaultPermissions(  #749 (line in Coconut source)
-    directory: str,  #750 (line in Coconut source)
-    template: str  #751 (line in Coconut source)
-    ) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #752 (line in Coconut source)
+@_coconut_tco  #750 (line in Coconut source)
+def openTempFileWithDefaultPermissions(  #750 (line in Coconut source)
+    directory: str,  #751 (line in Coconut source)
+    template: str  #752 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #753 (line in Coconut source)
     """
     openTempFileWithDefaultPermissions :: FilePath -> String -> IO (FilePath, Handle)
-    """  #755 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, False, False))  #756 (line in Coconut source)
+    """  #756 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, False, False))  #757 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(openTempFileWithDefaultPermissions)  #749 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(openTempFileWithDefaultPermissions)  #750 (line in Coconut source)
 
 
-@_coconut_tco  #759 (line in Coconut source)
-def openBinaryTempFileWithDefaultPermissions(  #759 (line in Coconut source)
-    directory: str,  #760 (line in Coconut source)
-    template: str  #761 (line in Coconut source)
-    ) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #762 (line in Coconut source)
+@_coconut_tco  #760 (line in Coconut source)
+def openBinaryTempFileWithDefaultPermissions(  #760 (line in Coconut source)
+    directory: str,  #761 (line in Coconut source)
+    template: str  #762 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #763 (line in Coconut source)
     """
     openBinaryTempFileWithDefaultPermissions :: FilePath -> String -> IO (FilePath, Handle)
-    """  #765 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, True, False))  #766 (line in Coconut source)
+    """  #766 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, True, False))  #767 (line in Coconut source)
 
 
 # Terminals:
 
 
 #: the termios module, where there is one (not on Windows)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryTempFileWithDefaultPermissions)  #759 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryTempFileWithDefaultPermissions)  #760 (line in Coconut source)
 
 
-_termios: T.Any = safe_call(_importlib.import_module, "termios").result_or(None)  #773 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #773 (line in Coconut source)
+_termios: T.Any = safe_call(_importlib.import_module, "termios").result_or(None)  #774 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #774 (line in Coconut source)
 
 
-@_coconut_tco  #776 (line in Coconut source)
-def _termios_attrs(handle: T.Any) -> T.Any:  #776 (line in Coconut source)
-    """The handle's terminal attributes, or None if it isn't a terminal (or termios is missing)."""  #777 (line in Coconut source)
-    if _termios is not None and (hasattr)(handle, "isatty") and handle.isatty():  #780 (line in Coconut source)
-        return _coconut_tail_call_of(_termios.tcgetattr)(  #778 (line in Coconut source)
-            handle.fileno())  #779 (line in Coconut source)
-    return None  #778 (line in Coconut source)
+@_coconut_tco  #777 (line in Coconut source)
+def _termios_attrs(handle: T.Any) -> T.Any:  #777 (line in Coconut source)
+    """The handle's terminal attributes, or None if it isn't a terminal (or termios is missing)."""  #778 (line in Coconut source)
+    if _termios is not None and (hasattr)(handle, "isatty") and handle.isatty():  #781 (line in Coconut source)
+        return _coconut_tail_call_of(_termios.tcgetattr)(  #779 (line in Coconut source)
+            handle.fileno())  #780 (line in Coconut source)
+    return None  #779 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_termios_attrs)  #776 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_termios_attrs)  #777 (line in Coconut source)
 
 
-def _get_echo(handle: T.Any) -> bool:  #783 (line in Coconut source)
-    _coconut_where_attrs_0 = _termios_attrs(handle)  #785 (line in Coconut source)
+def _get_echo(handle: T.Any) -> bool:  #784 (line in Coconut source)
+    _coconut_where_attrs_0 = _termios_attrs(handle)  #786 (line in Coconut source)
 
 
-    return _coconut_where_attrs_0 is None or bool(_coconut_where_attrs_0[3] & _termios.ECHO)  #784 (line in Coconut source)
+    return _coconut_where_attrs_0 is None or bool(_coconut_where_attrs_0[3] & _termios.ECHO)  #785 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_echo)  #783 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_echo)  #784 (line in Coconut source)
 
 
-@_coconut_tco  #788 (line in Coconut source)
-def hGetEcho(handle: T.Any) -> IO[bool]:  #788 (line in Coconut source)
+@_coconut_tco  #789 (line in Coconut source)
+def hGetEcho(handle: T.Any) -> IO[bool]:  #789 (line in Coconut source)
     """
     hGetEcho :: Handle -> IO Bool
     -- whether the terminal echoes input (True for handles that aren't terminals)
-    """  #792 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _get_echo(handle))  #793 (line in Coconut source)
+    """  #793 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _get_echo(handle))  #794 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetEcho)  #788 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetEcho)  #789 (line in Coconut source)
 
 
-def _set_echo(handle: T.Any, echo: bool) -> (_coconut.typing.Tuple[()]):  #796 (line in Coconut source)
-    attrs = _termios_attrs(handle)  #797 (line in Coconut source)
-    if attrs is not None:  #798 (line in Coconut source)
-        lflag = attrs[3] | _termios.ECHO if echo else attrs[3] & ~_termios.ECHO  #799 (line in Coconut source)
-        _termios.tcsetattr(  #800 (line in Coconut source)
-            handle.fileno(), _termios.TCSANOW, attrs[:3] + [lflag,] + attrs[4:])  #801 (line in Coconut source)
-    return ()  #803 (line in Coconut source)
+def _set_echo(handle: T.Any, echo: bool) -> (_coconut.typing.Tuple[()]):  #797 (line in Coconut source)
+    attrs = _termios_attrs(handle)  #798 (line in Coconut source)
+    if attrs is not None:  #799 (line in Coconut source)
+        lflag = attrs[3] | _termios.ECHO if echo else attrs[3] & ~_termios.ECHO  #800 (line in Coconut source)
+        _termios.tcsetattr(  #801 (line in Coconut source)
+            handle.fileno(), _termios.TCSANOW, attrs[:3] + [lflag,] + attrs[4:])  #802 (line in Coconut source)
+    return ()  #804 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_echo)  #796 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_echo)  #797 (line in Coconut source)
 
 
-@_coconut_tco  #806 (line in Coconut source)
-def hSetEcho(handle: T.Any, echo: bool) -> IO[Unit]:  #806 (line in Coconut source)
+@_coconut_tco  #807 (line in Coconut source)
+def hSetEcho(handle: T.Any, echo: bool) -> IO[Unit]:  #807 (line in Coconut source)
     """
     hSetEcho :: Handle -> Bool -> IO ()
     -- turns terminal echo on or off (does nothing for handles that aren't
     --  terminals), as for reading a password
-    """  #811 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _set_echo(handle, echo))  #812 (line in Coconut source)
+    """  #812 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _set_echo(handle, echo))  #813 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetEcho)  #806 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetEcho)  #807 (line in Coconut source)
 
 
-__all__ = [  #815 (line in Coconut source)
-    "IO",  #816 (line in Coconut source)
-    "asIO",  #817 (line in Coconut source)
-    "unIO",  #818 (line in Coconut source)
-    "runIO",  #819 (line in Coconut source)
-    "fixIO",  #820 (line in Coconut source)
-    "putStr",  #821 (line in Coconut source)
-    "putChar",  #822 (line in Coconut source)
-    "putStrLn",  #823 (line in Coconut source)
-    "print",  #824 (line in Coconut source)
-    "getChar",  #825 (line in Coconut source)
-    "getLine",  #826 (line in Coconut source)
-    "getContents",  #827 (line in Coconut source)
-    "interact",  #828 (line in Coconut source)
-    "readIO",  #829 (line in Coconut source)
-    "readLn",  #830 (line in Coconut source)
-    "FilePath",  #831 (line in Coconut source)
-    "readFile",  #832 (line in Coconut source)
-    "readFile_",  #833 (line in Coconut source)
-    "writeFile",  #834 (line in Coconut source)
-    "appendFile",  #835 (line in Coconut source)
-    "IOError",  #836 (line in Coconut source)
-    "ioError",  #837 (line in Coconut source)
-    "userError",  #838 (line in Coconut source)
-    "Handle",  #839 (line in Coconut source)
-    "stdin",  #840 (line in Coconut source)
-    "stdout",  #841 (line in Coconut source)
-    "stderr",  #842 (line in Coconut source)
-    "IOMode",  #843 (line in Coconut source)
-    "ReadMode",  #844 (line in Coconut source)
-    "WriteMode",  #845 (line in Coconut source)
-    "AppendMode",  #846 (line in Coconut source)
-    "ReadWriteMode",  #847 (line in Coconut source)
-    "BufferMode",  #848 (line in Coconut source)
-    "NoBuffering",  #849 (line in Coconut source)
-    "LineBuffering",  #850 (line in Coconut source)
-    "BlockBuffering",  #851 (line in Coconut source)
-    "openFile",  #852 (line in Coconut source)
-    "openBinaryFile",  #853 (line in Coconut source)
-    "hClose",  #854 (line in Coconut source)
-    "withFile",  #855 (line in Coconut source)
-    "hGetLine",  #856 (line in Coconut source)
-    "hGetContents",  #857 (line in Coconut source)
-    "hGetContents_",  #858 (line in Coconut source)
-    "hGetChar",  #859 (line in Coconut source)
-    "hIsEOF",  #860 (line in Coconut source)
-    "isEOF",  #861 (line in Coconut source)
-    "hPutStr",  #862 (line in Coconut source)
-    "hPutStrLn",  #863 (line in Coconut source)
-    "hPutChar",  #864 (line in Coconut source)
-    "hPrint",  #865 (line in Coconut source)
-    "hFlush",  #866 (line in Coconut source)
-    "hSetBuffering",  #867 (line in Coconut source)
-    "hGetEcho",  #868 (line in Coconut source)
-    "hSetEcho",  #869 (line in Coconut source)
-    "getContents_",  #870 (line in Coconut source)
-    "withBinaryFile",  #871 (line in Coconut source)
-    "hLookAhead",  #872 (line in Coconut source)
-    "hWaitForInput",  #873 (line in Coconut source)
-    "hReady",  #874 (line in Coconut source)
-    "hGetBuffering",  #875 (line in Coconut source)
-    "SeekMode",  #876 (line in Coconut source)
-    "AbsoluteSeek",  #877 (line in Coconut source)
-    "RelativeSeek",  #878 (line in Coconut source)
-    "SeekFromEnd",  #879 (line in Coconut source)
-    "hTell",  #880 (line in Coconut source)
-    "hSeek",  #881 (line in Coconut source)
-    "HandlePosn",  #882 (line in Coconut source)
-    "hGetPosn",  #883 (line in Coconut source)
-    "hSetPosn",  #884 (line in Coconut source)
-    "hFileSize",  #885 (line in Coconut source)
-    "hSetFileSize",  #886 (line in Coconut source)
-    "hIsOpen",  #887 (line in Coconut source)
-    "hIsClosed",  #888 (line in Coconut source)
-    "hIsReadable",  #889 (line in Coconut source)
-    "hIsWritable",  #890 (line in Coconut source)
-    "hIsSeekable",  #891 (line in Coconut source)
-    "hIsTerminalDevice",  #892 (line in Coconut source)
-    "hShow",  #893 (line in Coconut source)
-    "TextEncoding",  #894 (line in Coconut source)
-    "latin1",  #895 (line in Coconut source)
-    "utf8",  #896 (line in Coconut source)
-    "utf8_bom",  #897 (line in Coconut source)
-    "utf16",  #898 (line in Coconut source)
-    "utf16le",  #899 (line in Coconut source)
-    "utf16be",  #900 (line in Coconut source)
-    "utf32",  #901 (line in Coconut source)
-    "utf32le",  #902 (line in Coconut source)
-    "utf32be",  #903 (line in Coconut source)
-    "char8",  #904 (line in Coconut source)
-    "localeEncoding",  #905 (line in Coconut source)
-    "mkTextEncoding",  #906 (line in Coconut source)
-    "hSetEncoding",  #907 (line in Coconut source)
-    "hGetEncoding",  #908 (line in Coconut source)
-    "hSetBinaryMode",  #909 (line in Coconut source)
-    "Newline",  #910 (line in Coconut source)
-    "LF",  #911 (line in Coconut source)
-    "CRLF",  #912 (line in Coconut source)
-    "NewlineMode",  #913 (line in Coconut source)
-    "nativeNewline",  #914 (line in Coconut source)
-    "universalNewlineMode",  #915 (line in Coconut source)
-    "nativeNewlineMode",  #916 (line in Coconut source)
-    "noNewlineTranslation",  #917 (line in Coconut source)
-    "hSetNewlineMode",  #918 (line in Coconut source)
-    "openTempFile",  #919 (line in Coconut source)
-    "openBinaryTempFile",  #920 (line in Coconut source)
-    "openTempFileWithDefaultPermissions",  #921 (line in Coconut source)
-    "openBinaryTempFileWithDefaultPermissions"]  #922 (line in Coconut source)
+__all__ = [  #816 (line in Coconut source)
+    "IO",  #817 (line in Coconut source)
+    "asIO",  #818 (line in Coconut source)
+    "unIO",  #819 (line in Coconut source)
+    "runIO",  #820 (line in Coconut source)
+    "fixIO",  #821 (line in Coconut source)
+    "putStr",  #822 (line in Coconut source)
+    "putChar",  #823 (line in Coconut source)
+    "putStrLn",  #824 (line in Coconut source)
+    "print",  #825 (line in Coconut source)
+    "getChar",  #826 (line in Coconut source)
+    "getLine",  #827 (line in Coconut source)
+    "getContents",  #828 (line in Coconut source)
+    "interact",  #829 (line in Coconut source)
+    "readIO",  #830 (line in Coconut source)
+    "readLn",  #831 (line in Coconut source)
+    "FilePath",  #832 (line in Coconut source)
+    "readFile",  #833 (line in Coconut source)
+    "readFile_",  #834 (line in Coconut source)
+    "writeFile",  #835 (line in Coconut source)
+    "appendFile",  #836 (line in Coconut source)
+    "IOError",  #837 (line in Coconut source)
+    "ioError",  #838 (line in Coconut source)
+    "userError",  #839 (line in Coconut source)
+    "Handle",  #840 (line in Coconut source)
+    "stdin",  #841 (line in Coconut source)
+    "stdout",  #842 (line in Coconut source)
+    "stderr",  #843 (line in Coconut source)
+    "IOMode",  #844 (line in Coconut source)
+    "ReadMode",  #845 (line in Coconut source)
+    "WriteMode",  #846 (line in Coconut source)
+    "AppendMode",  #847 (line in Coconut source)
+    "ReadWriteMode",  #848 (line in Coconut source)
+    "BufferMode",  #849 (line in Coconut source)
+    "NoBuffering",  #850 (line in Coconut source)
+    "LineBuffering",  #851 (line in Coconut source)
+    "BlockBuffering",  #852 (line in Coconut source)
+    "openFile",  #853 (line in Coconut source)
+    "openBinaryFile",  #854 (line in Coconut source)
+    "hClose",  #855 (line in Coconut source)
+    "withFile",  #856 (line in Coconut source)
+    "hGetLine",  #857 (line in Coconut source)
+    "hGetContents",  #858 (line in Coconut source)
+    "hGetContents_",  #859 (line in Coconut source)
+    "hGetChar",  #860 (line in Coconut source)
+    "hIsEOF",  #861 (line in Coconut source)
+    "isEOF",  #862 (line in Coconut source)
+    "hPutStr",  #863 (line in Coconut source)
+    "hPutStrLn",  #864 (line in Coconut source)
+    "hPutChar",  #865 (line in Coconut source)
+    "hPrint",  #866 (line in Coconut source)
+    "hFlush",  #867 (line in Coconut source)
+    "hSetBuffering",  #868 (line in Coconut source)
+    "hGetEcho",  #869 (line in Coconut source)
+    "hSetEcho",  #870 (line in Coconut source)
+    "getContents_",  #871 (line in Coconut source)
+    "withBinaryFile",  #872 (line in Coconut source)
+    "hLookAhead",  #873 (line in Coconut source)
+    "hWaitForInput",  #874 (line in Coconut source)
+    "hReady",  #875 (line in Coconut source)
+    "hGetBuffering",  #876 (line in Coconut source)
+    "SeekMode",  #877 (line in Coconut source)
+    "AbsoluteSeek",  #878 (line in Coconut source)
+    "RelativeSeek",  #879 (line in Coconut source)
+    "SeekFromEnd",  #880 (line in Coconut source)
+    "hTell",  #881 (line in Coconut source)
+    "hSeek",  #882 (line in Coconut source)
+    "HandlePosn",  #883 (line in Coconut source)
+    "hGetPosn",  #884 (line in Coconut source)
+    "hSetPosn",  #885 (line in Coconut source)
+    "hFileSize",  #886 (line in Coconut source)
+    "hSetFileSize",  #887 (line in Coconut source)
+    "hIsOpen",  #888 (line in Coconut source)
+    "hIsClosed",  #889 (line in Coconut source)
+    "hIsReadable",  #890 (line in Coconut source)
+    "hIsWritable",  #891 (line in Coconut source)
+    "hIsSeekable",  #892 (line in Coconut source)
+    "hIsTerminalDevice",  #893 (line in Coconut source)
+    "hShow",  #894 (line in Coconut source)
+    "TextEncoding",  #895 (line in Coconut source)
+    "latin1",  #896 (line in Coconut source)
+    "utf8",  #897 (line in Coconut source)
+    "utf8_bom",  #898 (line in Coconut source)
+    "utf16",  #899 (line in Coconut source)
+    "utf16le",  #900 (line in Coconut source)
+    "utf16be",  #901 (line in Coconut source)
+    "utf32",  #902 (line in Coconut source)
+    "utf32le",  #903 (line in Coconut source)
+    "utf32be",  #904 (line in Coconut source)
+    "char8",  #905 (line in Coconut source)
+    "localeEncoding",  #906 (line in Coconut source)
+    "mkTextEncoding",  #907 (line in Coconut source)
+    "hSetEncoding",  #908 (line in Coconut source)
+    "hGetEncoding",  #909 (line in Coconut source)
+    "hSetBinaryMode",  #910 (line in Coconut source)
+    "Newline",  #911 (line in Coconut source)
+    "LF",  #912 (line in Coconut source)
+    "CRLF",  #913 (line in Coconut source)
+    "NewlineMode",  #914 (line in Coconut source)
+    "nativeNewline",  #915 (line in Coconut source)
+    "universalNewlineMode",  #916 (line in Coconut source)
+    "nativeNewlineMode",  #917 (line in Coconut source)
+    "noNewlineTranslation",  #918 (line in Coconut source)
+    "hSetNewlineMode",  #919 (line in Coconut source)
+    "openTempFile",  #920 (line in Coconut source)
+    "openBinaryTempFile",  #921 (line in Coconut source)
+    "openTempFileWithDefaultPermissions",  #922 (line in Coconut source)
+    "openBinaryTempFileWithDefaultPermissions"]  #923 (line in Coconut source)
