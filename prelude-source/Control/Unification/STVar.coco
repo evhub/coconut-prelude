@@ -1,0 +1,73 @@
+"""
+Control.Unification.STVar (the unification-fd package): unification with variables that are
+references, which is the fastest.
+
+    runSTBinding(freeVar.__bind__(lookupVar)) == nothing
+"""
+
+from prelude.base.do_notation import do
+from prelude.base.classes import \lift, pure
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, nothing, Unit
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import ask, ReaderT, runReaderT
+from prelude.Control.Monad.ST import runST
+from prelude.Control.Unification.Types import Term
+from prelude.Data.IORef import IORef
+from prelude.Data.STRef import newSTRef, readSTRef, writeSTRef
+
+
+class STVar:
+    """
+    data STVar s t -- a variable, which only makes sense in the runSTBinding it's from
+    """
+
+    def __init__(self, number: int, ref: IORef[Maybe[Term[STVar]]]) -> None:
+        self.number = number
+        self.ref = ref
+
+    def __repr__(self) -> str = f"STVar {self.number}"
+
+    def __eq__(self, other: object) -> bool = (
+        other `isinstance` STVar and self.ref is other.ref
+    )
+
+    def __hash__(self) -> int = hash(self.number)
+
+    def __getVarID__(self) -> int = self.number
+
+
+data STBinding[A](unSTB: ReaderT[IORef[int], IO, A]) from MonadNewtype[A]:
+    """
+    newtype STBinding s a -- a BindingMonad
+    """
+
+    @staticmethod
+    def __lookupVar__(var: STVar) -> STBinding[Maybe[Term[STVar]]] =
+        STBinding.over(lift(readSTRef(var.ref)))
+
+    @staticmethod
+    def __freeVar__() -> STBinding[STVar] = STBinding.over(_new_var())
+
+    @staticmethod
+    def __bindVar__(var: STVar, term: Term[STVar]) -> STBinding[Unit] =
+        STBinding.over(lift(writeSTRef(var.ref, Just(term))))
+
+
+@do
+async def _new_var() -> ReaderT[IORef[int], IO, STVar]:
+    counter = await ask
+    number = await lift(readSTRef(counter))
+    await lift(writeSTRef(counter, number + 1))
+    ref = await lift(newSTRef(nothing))
+    return pure(STVar(number, ref))
+
+
+def runSTBinding[A](m: STBinding[A]) -> A =
+    """
+    runSTBinding :: (forall s. STBinding s a) -> a
+    """
+    runST(newSTRef(0).__bind__(runReaderT$(STBinding.resolve(m).unSTB)))
+
+
+__all__ = ["STVar", "STBinding", "runSTBinding"]

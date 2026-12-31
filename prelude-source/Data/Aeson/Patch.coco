@@ -1,0 +1,175 @@
+"""
+Data.Aeson.Patch: JSON patches (RFC 6902), which Data.Aeson.Diff makes and applies (part of
+the aeson-diff package). They're JSON themselves:
+
+    remove = Patch([Rem(Pointer([OKey("a")]))])
+    encode(remove) == b'[{"op":"remove","path":"/a"}]'
+    decode(Patch, encode(remove)) == Just(remove)
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Read
+from prelude.base.types import Either, Left
+from prelude.Control.Monad import mapM
+from prelude.Data.Aeson import (
+    Array,
+    encode,
+    field,
+    modifyFailure,
+    \object,
+    Object,
+    parseJSON,
+    String,
+    toJSON,
+    typeMismatch,
+    Value,
+)
+from prelude.Data.Aeson.Pointer import Pointer
+
+
+@deriving(Read)
+union Operation:
+    """
+    data Operation
+      = Add {changePointer :: Pointer, changeValue :: Value}
+      | Cpy {changePointer :: Pointer, fromPointer :: Pointer}
+      | Mov {changePointer :: Pointer, fromPointer :: Pointer}
+      | Rem {changePointer :: Pointer}
+      | Rep {changePointer :: Pointer, changeValue :: Value}
+      | Tst {changePointer :: Pointer, changeValue :: Value}
+    -- adding, copying, moving, removing, replacing, and testing for a value
+    """
+    data Add(changePointer: Pointer, changeValue: Value)
+    data Cpy(changePointer: Pointer, fromPointer: Pointer)
+    data Mov(changePointer: Pointer, fromPointer: Pointer)
+    data Rem(changePointer: Pointer)
+    data Rep(changePointer: Pointer, changeValue: Value)
+    data Tst(changePointer: Pointer, changeValue: Value)
+
+    with:
+        def __toJSON__(self) -> Value =
+            \object([
+                ("op", _NAMES[type(self)]),
+                *(
+                    (_FIELDS[name], x)
+                    for name, x in zip(self._fields, tuple.__iter__(self))
+                ),
+            ])
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, Operation]:
+            if not v `isinstance` Object:
+                return typeMismatch("Operation", v)
+            found = [
+                tp for tp, name in _NAMES.items() if v.items.get("op") == String(name)
+            ]
+            if not found:
+                text = encode(v).decode("utf-8")
+                return Left(f"Expected a JSON patch operation, encountered: {text}")
+            parsed = mapM(
+                name => (
+                    field(
+                        v.items,
+                        _FIELDS[name],
+                        Value if name == "changeValue" else Pointer,
+                    )
+                ),
+                found[0]._fields,
+            )
+            return parsed.__fmap__(fields => T.cast(T.Any, found[0])(*fields))
+
+
+#: -- what each operation is in JSON, and each of its fields
+_NAMES: T.Mapping[T.Any, str] = {
+    Add: "add", Cpy: "copy", Mov: "move", Rem: "remove", Rep: "replace", Tst: "test"
+}
+_FIELDS = {"changePointer": "path", "changeValue": "value", "fromPointer": "from"}
+
+
+@deriving(Read)
+data Patch(patchOperations: T.List[Operation]):
+    """
+    newtype Patch = Patch {patchOperations :: [Operation]}
+    """
+
+    def __mappend__(self, other: Patch) -> Patch =
+        Patch([*self.patchOperations, *other.patchOperations])
+
+    @staticmethod
+    def __mempty__() -> Patch = Patch([])
+
+    def __toJSON__(self) -> Value = toJSON(self.patchOperations)
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either[str, Patch] =
+        modifyFailure(
+            ("Could not parse patch: "+.),
+            parseJSON(type Operation[], v).__fmap__(ops => Patch(list(ops))) if v `isinstance` Array else (
+                typeMismatch("Array", v)
+            ),
+        )
+
+
+def modifyPointer(func: Pointer -> Pointer, op: Operation) -> Operation =
+    """
+    modifyPointer :: (Pointer -> Pointer) -> Operation -> Operation
+    """
+    T.cast(T.Any, type(op))(
+        *(func(x) if x `isinstance` Pointer else x for x in tuple.__iter__(op))
+    )
+
+
+def modifyPointers(func: Pointer -> Pointer, patch: Patch) -> Patch =
+    """
+    modifyPointers :: (Pointer -> Pointer) -> Patch -> Patch
+    """
+    Patch([modifyPointer(func, op) for op in patch.patchOperations])
+
+
+def isAdd(op: Operation) -> bool =
+    """
+    isAdd :: Operation -> Bool
+    """
+    op `isinstance` Add
+
+
+def isCpy(op: Operation) -> bool =
+    """
+    isCpy :: Operation -> Bool
+    """
+    op `isinstance` Cpy
+
+
+def isMov(op: Operation) -> bool =
+    """
+    isMov :: Operation -> Bool
+    """
+    op `isinstance` Mov
+
+
+def isRem(op: Operation) -> bool =
+    """
+    isRem :: Operation -> Bool
+    """
+    op `isinstance` Rem
+
+
+def isRep(op: Operation) -> bool =
+    """
+    isRep :: Operation -> Bool
+    """
+    op `isinstance` Rep
+
+
+def isTst(op: Operation) -> bool =
+    """
+    isTst :: Operation -> Bool
+    """
+    op `isinstance` Tst
+
+
+__all__ = [
+    "Patch", "Operation", "Add", "Cpy", "Mov", "Rem", "Rep", "Tst", "modifyPointer",
+    "modifyPointers", "isAdd", "isRem", "isRep", "isMov", "isCpy", "isTst",
+]

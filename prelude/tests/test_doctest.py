@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4ae5dee2
+# __coconut_hash__ = 0x1f14e203
 
 # Compiled with Coconut version 3.4.0-post_dev128
 # This file was compiled from ../../prelude-source/tests/test_doctest.coco by the Coconut compiler; edit that file rather than this one.
@@ -308,6 +308,7 @@ _FIB = '''"""A module to check."""
 
 import typing as T
 from prelude.base.io import IO, putStrLn
+from prelude.base.types import Unit
 from prelude.Test.QuickCheck import NonNegative
 
 operator <+>
@@ -343,7 +344,7 @@ def (x: int) <+> (y: int) -> int =
     """
     x + y
 
-def hello(name: str) -> IO[(;)] =
+def hello(name: str) -> IO[Unit] =
     """
     >>> hello("you")
     Hello, you!
@@ -365,36 +366,36 @@ def hello(name: str) -> IO[(;)] =
     8
     """
     putStrLn("Hello, " + name + "!")
-'''  #274 (line in Coconut source)
+'''  #275 (line in Coconut source)
 
 
-def _check(  #277 (line in Coconut source)
-    path: T.Any,  #278 (line in Coconut source)
-    capsys: T.Any,  #279 (line in Coconut source)
-    config: Config=defaultConfig) -> (  #280 (line in Coconut source)
-    _coconut.typing.Tuple[Summary, str]):  #281 (line in Coconut source)
-    """Checks a file, and gives what it says."""  #282 (line in Coconut source)
-    summary = unIO(doctestWithResult(config, [str(path),]))  #283 (line in Coconut source)
-    return (summary, capsys.readouterr().err.replace(str(path), "FILE"))  #284 (line in Coconut source)
+def _check(  #278 (line in Coconut source)
+    path: T.Any,  #279 (line in Coconut source)
+    capsys: T.Any,  #280 (line in Coconut source)
+    config: Config=defaultConfig) -> (  #281 (line in Coconut source)
+    _coconut.typing.Tuple[Summary, str]):  #282 (line in Coconut source)
+    """Checks a file, and gives what it says."""  #283 (line in Coconut source)
+    summary = unIO(doctestWithResult(config, [str(path),]))  #284 (line in Coconut source)
+    return (summary, capsys.readouterr().err.replace(str(path), "FILE"))  #285 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check)  #277 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check)  #278 (line in Coconut source)
 
 
-def test_checking(tmp_path: T.Any, capsys: T.Any) -> None:  #287 (line in Coconut source)
-    path = tmp_path / "Fibonacci.coco"  #288 (line in Coconut source)
-    path.write_text(_FIB, encoding="utf-8")  #289 (line in Coconut source)
-    summary, said = _check(path, capsys)  #290 (line in Coconut source)
-    assert said == "Examples: 15  Tried: 15  Errors: 0  Failures: 0\n", TYPE_CHECKING or _coconut_assert_msg('said == "Examples: 15  Tried: 15  Errors: 0  Failures: 0\\n"', 'said', said)  #291 (line in Coconut source)
-    assert summary == Summary(15, 15, 0, 0)  #292 (line in Coconut source)
+def test_checking(tmp_path: T.Any, capsys: T.Any) -> None:  #288 (line in Coconut source)
+    path = tmp_path / "Fibonacci.coco"  #289 (line in Coconut source)
+    path.write_text(_FIB, encoding="utf-8")  #290 (line in Coconut source)
+    summary, said = _check(path, capsys)  #291 (line in Coconut source)
+    assert said == "Examples: 15  Tried: 15  Errors: 0  Failures: 0\n", TYPE_CHECKING or _coconut_assert_msg('said == "Examples: 15  Tried: 15  Errors: 0  Failures: 0\\n"', 'said', said)  #292 (line in Coconut source)
+    assert summary == Summary(15, 15, 0, 0)  #293 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_checking)  #287 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_checking)  #288 (line in Coconut source)
 
 
-def test_failures(tmp_path: T.Any, capsys: T.Any) -> None:  #295 (line in Coconut source)
-    path = tmp_path / "failing_module.py"  #296 (line in Coconut source)
-    path.write_text(  #297 (line in Coconut source)
+def test_failures(tmp_path: T.Any, capsys: T.Any) -> None:  #296 (line in Coconut source)
+    path = tmp_path / "failing_module.py"  #297 (line in Coconut source)
+    path.write_text(  #298 (line in Coconut source)
         '''"""
 >>> x = Just(1) if (. > 0)(1) else 0
 >>> 23
@@ -418,47 +419,47 @@ def g():
     >>> Just("a")
     Just "a"
     """
-''',  #321 (line in Coconut source)
-        encoding="utf-8")  #322 (line in Coconut source)
-    summary, said = _check(path, capsys)  #324 (line in Coconut source)
-    assert summary == Summary(8, 7, 2, 3)  #325 (line in Coconut source)
-    assert "FILE:3: failure in expression `23'\nexpected: 42\n but got: 23\n          ^\n\n" in said, TYPE_CHECKING or _coconut_assert_msg('"FILE:3: failure in expression `23\'\\nexpected: 42\\n but got: 23\\n          ^\\n\\n" in said', 'said', said)  #326 (line in Coconut source)
-    assert "FILE:7: failure in expression `x > 3'\n*** Failed! Falsified (after 1 test" in said, TYPE_CHECKING or _coconut_assert_msg('"FILE:7: failure in expression `x > 3\'\\n*** Failed! Falsified (after 1 test" in said', 'said', said)  #330 (line in Coconut source)
-    assert "FILE:8: error in expression `x +'\n*** Exception: CoconutParseError" in said, TYPE_CHECKING or _coconut_assert_msg('"FILE:8: error in expression `x +\'\\n*** Exception: CoconutParseError" in said', 'said', said)  #334 (line in Coconut source)
-    assert "FILE:16: error in expression `:{ x'\nunterminated multi-line command\n\n" in said, TYPE_CHECKING or _coconut_assert_msg('"FILE:16: error in expression `:{ x\'\\nunterminated multi-line command\\n\\n" in said', 'said', said)  #335 (line in Coconut source)
-    assert "FILE:21: failure in expression `Just(\"a\")'\nexpected: Just \"a\"\n but got: Just(" in said, TYPE_CHECKING or _coconut_assert_msg('"FILE:21: failure in expression `Just(\\"a\\")\'\\nexpected: Just \\"a\\"\\n but got: Just(" in said', 'said', said)  #339 (line in Coconut source)
+''',  #322 (line in Coconut source)
+        encoding="utf-8")  #323 (line in Coconut source)
+    summary, said = _check(path, capsys)  #325 (line in Coconut source)
+    assert summary == Summary(8, 7, 2, 3)  #326 (line in Coconut source)
+    assert "FILE:3: failure in expression `23'\nexpected: 42\n but got: 23\n          ^\n\n" in said, TYPE_CHECKING or _coconut_assert_msg('"FILE:3: failure in expression `23\'\\nexpected: 42\\n but got: 23\\n          ^\\n\\n" in said', 'said', said)  #327 (line in Coconut source)
+    assert "FILE:7: failure in expression `x > 3'\n*** Failed! Falsified (after 1 test" in said, TYPE_CHECKING or _coconut_assert_msg('"FILE:7: failure in expression `x > 3\'\\n*** Failed! Falsified (after 1 test" in said', 'said', said)  #331 (line in Coconut source)
+    assert "FILE:8: error in expression `x +'\n*** Exception: CoconutParseError" in said, TYPE_CHECKING or _coconut_assert_msg('"FILE:8: error in expression `x +\'\\n*** Exception: CoconutParseError" in said', 'said', said)  #335 (line in Coconut source)
+    assert "FILE:16: error in expression `:{ x'\nunterminated multi-line command\n\n" in said, TYPE_CHECKING or _coconut_assert_msg('"FILE:16: error in expression `:{ x\'\\nunterminated multi-line command\\n\\n" in said', 'said', said)  #336 (line in Coconut source)
+    assert "FILE:21: failure in expression `Just(\"a\")'\nexpected: Just \"a\"\n but got: Just(" in said, TYPE_CHECKING or _coconut_assert_msg('"FILE:21: failure in expression `Just(\\"a\\")\'\\nexpected: Just \\"a\\"\\n but got: Just(" in said', 'said', said)  #340 (line in Coconut source)
     # (Haskell's show, and stopping early)
-    shown, _ = _check(path, capsys, defaultConfig._replace(interactivePrint=show_))  #344 (line in Coconut source)
-    assert shown == Summary(8, 7, 2, 2)  #345 (line in Coconut source)
-    stopped, _ = _check(path, capsys, Config(failFast=True))  #346 (line in Coconut source)
-    assert stopped == Summary(8, 2, 0, 1)  #347 (line in Coconut source)
+    shown, _ = _check(path, capsys, defaultConfig._replace(interactivePrint=show_))  #345 (line in Coconut source)
+    assert shown == Summary(8, 7, 2, 2)  #346 (line in Coconut source)
+    stopped, _ = _check(path, capsys, Config(failFast=True))  #347 (line in Coconut source)
+    assert stopped == Summary(8, 2, 0, 1)  #348 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failures)  #295 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failures)  #296 (line in Coconut source)
 
 
-def test_groups(tmp_path: T.Any, capsys: T.Any) -> None:  #350 (line in Coconut source)
-    path = tmp_path / "module_with_groups.py"  #351 (line in Coconut source)
-    path.write_text(  #352 (line in Coconut source)
-        '"""\n>>> x = 1\n"""\ndef f():\n    """\n    >>> x\n    1\n    """\n',  #353 (line in Coconut source)
-        encoding="utf-8")  #354 (line in Coconut source)
-    assert _check(path, capsys)[0] == Summary(2, 2, 0, 1)  #356 (line in Coconut source)
-    assert _check(path, capsys, Config(fastMode=True))[0] == Summary(2, 2, 0, 0)  #357 (line in Coconut source)
-    broken = tmp_path / "module_with_setup.py"  #358 (line in Coconut source)
-    broken.write_text("# $setup\n# >>> 1 + x\n\n#: >>> skipped\n", encoding="utf-8")  #359 (line in Coconut source)
-    summary, said = _check(broken, capsys)  #360 (line in Coconut source)
-    assert (  #361 (line in Coconut source)
-        summary == Summary(2, 1, 0, 1)  #362 (line in Coconut source)
-        and "expected: \n but got: *** Exception: NameError" in said)  #363 (line in Coconut source)
+def test_groups(tmp_path: T.Any, capsys: T.Any) -> None:  #351 (line in Coconut source)
+    path = tmp_path / "module_with_groups.py"  #352 (line in Coconut source)
+    path.write_text(  #353 (line in Coconut source)
+        '"""\n>>> x = 1\n"""\ndef f():\n    """\n    >>> x\n    1\n    """\n',  #354 (line in Coconut source)
+        encoding="utf-8")  #355 (line in Coconut source)
+    assert _check(path, capsys)[0] == Summary(2, 2, 0, 1)  #357 (line in Coconut source)
+    assert _check(path, capsys, Config(fastMode=True))[0] == Summary(2, 2, 0, 0)  #358 (line in Coconut source)
+    broken = tmp_path / "module_with_setup.py"  #359 (line in Coconut source)
+    broken.write_text("# $setup\n# >>> 1 + x\n\n#: >>> skipped\n", encoding="utf-8")  #360 (line in Coconut source)
+    summary, said = _check(broken, capsys)  #361 (line in Coconut source)
+    assert (  #362 (line in Coconut source)
+        summary == Summary(2, 1, 0, 1)  #363 (line in Coconut source)
+        and "expected: \n but got: *** Exception: NameError" in said)  #364 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_groups)  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_groups)  #351 (line in Coconut source)
 
 
-def test_verbose(tmp_path: T.Any, capsys: T.Any) -> None:  #367 (line in Coconut source)
-    path = tmp_path / "verbose_module.py"  #368 (line in Coconut source)
-    path.write_text('"""\n>>> 1 + 1\n2\n\nprop> True\n"""\n', encoding="utf-8")  #369 (line in Coconut source)
-    unIO(doctest(["--verbose", str(path)]))  #370 (line in Coconut source)
+def test_verbose(tmp_path: T.Any, capsys: T.Any) -> None:  #368 (line in Coconut source)
+    path = tmp_path / "verbose_module.py"  #369 (line in Coconut source)
+    path.write_text('"""\n>>> 1 + 1\n2\n\nprop> True\n"""\n', encoding="utf-8")  #370 (line in Coconut source)
+    unIO(doctest(["--verbose", str(path)]))  #371 (line in Coconut source)
     assert capsys.readouterr().err.replace(str(path), "FILE") == """### Started execution at FILE:2.
 ### example:
 1 + 1
@@ -471,44 +472,44 @@ True
 
 # Final summary:
 Examples: 2  Tried: 2  Errors: 0  Failures: 0
-"""  #383 (line in Coconut source)
+"""  #384 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_verbose)  #367 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_verbose)  #368 (line in Coconut source)
 
 
-def test_command(tmp_path: T.Any, capsys: T.Any) -> None:  #386 (line in Coconut source)
-    (tmp_path / "inside").mkdir()  #387 (line in Coconut source)
-    consume(  #388 (line in Coconut source)
-        ((tmp_path / name).write_text(text, encoding="utf-8")  #389 (line in Coconut source)
-        for name, text in (  #390 (line in Coconut source)
-            ("one.coco", '">>>"\n"""\n>>> (. + 1)(1)\n2\n"""'), ("one.py", "x = 1\n"),  #391 (line in Coconut source)
-            ("inside/two.py", "#: >>> 1\n#: 2\n"), ("notes.txt", ">>> 1"))))  #392 (line in Coconut source)
-    found = [os.path.relpath(file, tmp_path) for file in expandDirs(str(tmp_path))]  #395 (line in Coconut source)
-    assert found == [os.path.join("inside", "two.py"), "one.coco"]  #396 (line in Coconut source)
-    assert expandDirs("foo bar") == ["foo bar",]  #397 (line in Coconut source)
-    ran = subprocess.run(  #398 (line in Coconut source)
-        [sys.executable, "-m", "prelude.Test.DocTest", str(tmp_path)],  #399 (line in Coconut source)
-        capture_output=True, text=True, encoding="utf-8",  #400 (line in Coconut source)
-        env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)})  #401 (line in Coconut source)
-    assert ran.returncode == 1 and ran.stderr.endswith(  #403 (line in Coconut source)
-        "Examples: 2  Tried: 2  Errors: 0  Failures: 1\n")  #404 (line in Coconut source)
-    exits = [raised(lambda: unIO(doctest(args))) for args in ([], ["--wrong", "x"])]  #406 (line in Coconut source)
-    assert [type(exc) for exc in exits] == [SystemExit,] * 2  #407 (line in Coconut source)
-    assert "unrecognized option `--wrong'" in capsys.readouterr().err  #408 (line in Coconut source)
-    unIO(doctest(["--help",]))  #409 (line in Coconut source)
-    assert capsys.readouterr().out.startswith("Usage:")  #410 (line in Coconut source)
+def test_command(tmp_path: T.Any, capsys: T.Any) -> None:  #387 (line in Coconut source)
+    (tmp_path / "inside").mkdir()  #388 (line in Coconut source)
+    consume(  #389 (line in Coconut source)
+        ((tmp_path / name).write_text(text, encoding="utf-8")  #390 (line in Coconut source)
+        for name, text in (  #391 (line in Coconut source)
+            ("one.coco", '">>>"\n"""\n>>> (. + 1)(1)\n2\n"""'), ("one.py", "x = 1\n"),  #392 (line in Coconut source)
+            ("inside/two.py", "#: >>> 1\n#: 2\n"), ("notes.txt", ">>> 1"))))  #393 (line in Coconut source)
+    found = [os.path.relpath(file, tmp_path) for file in expandDirs(str(tmp_path))]  #396 (line in Coconut source)
+    assert found == [os.path.join("inside", "two.py"), "one.coco"]  #397 (line in Coconut source)
+    assert expandDirs("foo bar") == ["foo bar",]  #398 (line in Coconut source)
+    ran = subprocess.run(  #399 (line in Coconut source)
+        [sys.executable, "-m", "prelude.Test.DocTest", str(tmp_path)],  #400 (line in Coconut source)
+        capture_output=True, text=True, encoding="utf-8", cwd=tmp_path,  #401 (line in Coconut source)
+        env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)})  #402 (line in Coconut source)
+    assert ran.returncode == 1 and ran.stderr.endswith(  #404 (line in Coconut source)
+        "Examples: 2  Tried: 2  Errors: 0  Failures: 1\n")  #405 (line in Coconut source)
+    exits = [raised(lambda: unIO(doctest(args))) for args in ([], ["--wrong", "x"])]  #407 (line in Coconut source)
+    assert [type(exc) for exc in exits] == [SystemExit,] * 2  #408 (line in Coconut source)
+    assert "unrecognized option `--wrong'" in capsys.readouterr().err  #409 (line in Coconut source)
+    unIO(doctest(["--help",]))  #410 (line in Coconut source)
+    assert capsys.readouterr().out.startswith("Usage:")  #411 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_command)  #386 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_command)  #387 (line in Coconut source)
 
 
-def test_summary() -> None:  #413 (line in Coconut source)
-    both = Summary(1, 2, 3, 4).__mappend__(Summary(1, 1, 1, 1))  #414 (line in Coconut source)
-    assert (  #415 (line in Coconut source)
-        formatSummary(both)  #416 (line in Coconut source)
-        == "Examples: 2  Tried: 3  Errors: 4  Failures: 5"  #417 (line in Coconut source)
-        == show_(both))  #418 (line in Coconut source)
-    assert not isSuccess(both) and isSuccess(Summary.__mempty__())  #420 (line in Coconut source)
+def test_summary() -> None:  #414 (line in Coconut source)
+    both = Summary(1, 2, 3, 4).__mappend__(Summary(1, 1, 1, 1))  #415 (line in Coconut source)
+    assert (  #416 (line in Coconut source)
+        formatSummary(both)  #417 (line in Coconut source)
+        == "Examples: 2  Tried: 3  Errors: 4  Failures: 5"  #418 (line in Coconut source)
+        == show_(both))  #419 (line in Coconut source)
+    assert not isSuccess(both) and isSuccess(Summary.__mempty__())  #421 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_summary)  #413 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_summary)  #414 (line in Coconut source)

@@ -1,0 +1,459 @@
+"""
+Control.Unification: first-order unification of terms of any structure (the unification-fd
+package).
+
+    @deriving(Functor, Foldable, Traversable)
+    union Type[A]:
+        data Con(name: str)
+        data Fun(arg: A, res: A)
+
+    @do
+    async def example() -> T.Any:
+        a, b = await freeVar, await freeVar
+        # a -> Int, and b -> a
+        left = UTerm(Fun(UVar(a), UTerm(Con("Int"))))
+        await unify(left, UTerm(Fun(UVar(b), UVar(a))))
+        return applyBindings(UVar(b))
+
+    runIdentity(evalIntBindingT(runExceptT(example()))) == Right(UTerm(Con("Int")))
+
+A term is a UVar, or a UTerm of a structure whose elements are terms. Any Traversable type
+can be the structure. Two of them are matched if they're the same except for their elements,
+but a type can have its own __zipMatch__ (see zipMatch).
+
+What variables stand for is known by a BindingMonad: IntBindingT, or STBinding (in IntVar and
+STVar), whose actions can be lifted through any transformers. Those that can fail throw a
+UFailure, so they need an ExceptT, say. Haskell's operators =:= and <:= are only the functions
+unify and subsumes, as an operator can't have a colon.
+"""
+
+import typing as T
+
+from prelude.base import inttree
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import toList, traverse
+from prelude.base.types import Just, Left, Nothing, nothing, Right
+from prelude.Control.Monad import foldM
+from prelude.Control.Monad.Except import throwError
+from prelude.Control.Monad.Extra import allM, anyM
+from prelude.Control.Monad.State.Class import get, modify
+from prelude.Control.Monad.Trans.State import evalStateT
+from prelude.Control.Unification.Types import (
+    BindingMonad, bindVar, freeVar, freeze, getVarID, lookupVar, MismatchFailure, newVar,
+    OccursFailure, Term, UFailure, unfreeze, Unifiable, UTerm, UVar, Variable, zipMatch,
+)
+from prelude.Data.Maybe import fromJust
+
+operator ===
+operator =~=
+
+
+# Pruning:
+
+
+@do
+async def fullprune(term: Term[T.Any]) -> T.Any:
+    """
+    fullprune :: BindingMonad t v m => UTerm t v -> m (UTerm t v)
+    -- what a variable stands for in the end: a structure, or a free variable. The variables
+    -- on the way there are changed to stand for that themselves
+    """
+    if term `isinstance` UTerm:
+        return pure(term)
+    match (await lookupVar(term.var)):
+        case Just(next_term):
+            final = await fullprune(next_term)
+            await bindVar(term.var, final)
+            return pure(final)
+        case _:
+            return pure(term)
+
+
+@do
+async def semiprune(term: Term[T.Any]) -> T.Any:
+    """
+    semiprune :: BindingMonad t v m => UTerm t v -> m (UTerm t v)
+    -- as fullprune, but stops at a variable that stands for a structure
+    """
+    if term `isinstance` UTerm:
+        return pure(term)
+    match (await lookupVar(term.var)):
+        case Just(UVar(_) as next_term):
+            final = await semiprune(next_term)
+            await bindVar(term.var, final)
+            return pure(final)
+        case _:
+            return pure(term)
+
+
+@do
+async def _structure(term: Term[T.Any]) -> T.Any:
+    """The structure that a semipruned term is, or that a semipruned variable stands for."""
+    if term `isinstance` UTerm:
+        return pure(Just(term.term))
+    return fmap(.__fmap__(.term), lookupVar(term.var))
+
+
+@do
+async def occursIn(var: T.Any, term: Term[T.Any]) -> T.Any:
+    """
+    occursIn :: BindingMonad t v m => v -> UTerm t v -> m Bool
+    """
+    pruned = await fullprune(term)
+    if pruned `isinstance` UVar:
+        return pure(pruned.var == var)
+    return anyM(occursIn$(var), toList(pruned.term))
+
+
+# Free variables, and terms without the bound ones:
+
+
+@do
+async def _free(acc: (frozenset[int]; T.Tuple[T.Any, ...]), term: Term[T.Any]) -> T.Any:
+    """Adds to the variables that have been seen, and to those of them that are free."""
+    seen, found = acc
+    pruned = await semiprune(term)
+    if pruned `isinstance` UTerm:
+        return foldM(_free, acc, toList(pruned.term))
+    number = getVarID(pruned.var)
+    if number in seen:
+        return pure(acc)
+    match (await lookupVar(pruned.var)):
+        case Just(bound):
+            return _free((seen | {number}, found), bound)
+        case _:
+            return pure((seen | {number}, (*found, pruned.var)))
+
+
+def getFreeVars(term: Term[T.Any]) -> T.Any =
+    """
+    getFreeVars :: BindingMonad t v m => UTerm t v -> m [v]
+    """
+    getFreeVarsAll([term])
+
+
+def getFreeVarsAll(terms: T.Any) -> T.Any =
+    """
+    getFreeVarsAll :: (BindingMonad t v m, Foldable s) => s (UTerm t v) -> m [v]
+    -- each of them once
+    """
+    fmap(
+        acc => sorted(acc[1], key=getVarID),
+        foldM(_free, (frozenset(), ()), toList(terms)),
+    )
+
+
+@do
+async def _rebuilt(
+    on_free: T.Any -> T.Any,
+    on_bound: T.Any -> T.Any,
+    term: Term[T.Any],
+) -> T.Any:
+    """
+    A term where a variable is what on_free gives for it, or on_bound for what it stood for
+    (rebuilt). The state is a map from the variables so far to Right of those, or to Left of a
+    term that isn't done, which can't have the variable inside.
+    """
+    pruned = await semiprune(term)
+    again = _rebuilt$(on_free, on_bound)
+    if pruned `isinstance` UTerm:
+        return fmap(UTerm, traverse(again, pruned.term))
+    var, number = pruned.var, getVarID(pruned.var)
+    match inttree.lookup(number, await get):
+        case Right(done):
+            return pure(done)
+        case Left(doing):
+            return throwError(OccursFailure(var, doing))
+        case _:
+            result = await _replacement(on_free, on_bound, again, var, number)
+            await modify(inttree.insert$(number, Right(result)))
+            return pure(result)
+
+
+@do
+async def _replacement(
+    on_free: T.Any -> T.Any,
+    on_bound: T.Any -> T.Any,
+    again: T.Any -> T.Any,
+    var: T.Any,
+    number: int,
+) -> T.Any:
+    match (await lookupVar(var)):
+        case Just(bound):
+            await modify(inttree.insert$(number, Left(bound)))
+            return on_bound(await again(bound))
+        case _:
+            return on_free(var)
+
+
+def applyBindings(term: Term[T.Any]) -> T.Any =
+    """
+    applyBindings
+      :: (BindingMonad t v m, Fallible t v e, MonadTrans em, MonadError e (em m))
+      => UTerm t v -> em m (UTerm t v)
+    -- a term where all variables are free ones. It's an OccursFailure if that never ends
+    """
+    fmap(.[0], applyBindingsAll([term]))
+
+
+def applyBindingsAll(terms: T.Any) -> T.Any =
+    """
+    applyBindingsAll
+      :: (BindingMonad t v m, Fallible t v e, MonadTrans em, MonadError e (em m), Traversable s)
+      => s (UTerm t v) -> em m (s (UTerm t v))
+    """
+    evalStateT(traverse(_rebuilt$(UVar ..> pure, pure), terms), None)
+
+
+def freshen(term: Term[T.Any]) -> T.Any =
+    """
+    freshen
+      :: (BindingMonad t v m, Fallible t v e, MonadTrans em, MonadError e (em m))
+      => UTerm t v -> em m (UTerm t v)
+    -- a term with new variables, so that unifying it leaves the old one as it is
+    """
+    fmap(.[0], freshenAll([term]))
+
+
+def freshenAll(terms: T.Any) -> T.Any =
+    """
+    freshenAll
+      :: (BindingMonad t v m, Fallible t v e, MonadTrans em, MonadError e (em m), Traversable s)
+      => s (UTerm t v) -> em m (s (UTerm t v))
+    -- terms that shared variables share the new ones
+    """
+    evalStateT(
+        traverse(
+            _rebuilt$(_ => fmap(UVar, freeVar), term => fmap(UVar, newVar(term))), terms
+        ),
+        None,
+    )
+
+
+# Comparing:
+
+
+@do
+async def equals(left: Term[T.Any], right: Term[T.Any]) -> T.Any:
+    """
+    equals :: BindingMonad t v m => UTerm t v -> UTerm t v -> m Bool
+    -- whether two terms are the same, down to the names of their free variables
+    """
+    x, y = await semiprune(left), await semiprune(right)
+    if x `isinstance` UVar and x == y:
+        return pure(True)
+    if type(x) is not type(y):
+        return pure(False)
+    match (await _structure(x), await _structure(y)):
+        case (Just(s), Just(t)):
+            return _all_match(equals, s, t)
+        case _:
+            return pure(False)
+
+
+#: -- whether two structures match, and so do each two elements
+def _all_match(
+    test: (T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    y: T.Any,
+) -> T.Any = match zipMatch(x, y):
+    case Just(both) = allM(
+        each => test(*each.x) if each `isinstance` Right else pure(True), toList(both)
+    )
+    case _ = pure(False)
+
+
+def (left: Term[T.Any]) === (right: Term[T.Any]) -> T.Any =
+    """
+    (===) :: BindingMonad t v m => UTerm t v -> UTerm t v -> m Bool
+    """
+    equals(left, right)
+
+
+def equiv(left: Term[T.Any], right: Term[T.Any]) -> T.Any =
+    """
+    equiv :: BindingMonad t v m => UTerm t v -> UTerm t v -> m (Maybe (IntMap Int))
+    -- whether two terms are the same except for their free variables' names: a map from the
+    -- first's variables to the second's (by getVarID)
+    """
+    _equiv(Just(frozendict()), (left, right))
+
+
+@do
+async def _equiv(names, (left, right)):
+    if names == nothing:
+        return pure(nothing)
+    match (await fullprune(left), await fullprune(right)):
+        case (UVar(v), UVar(w)):
+            known = fromJust(names)
+            number = known.get(getVarID(v), getVarID(w))
+            return pure(
+                Just(known | fd{getVarID(v): number})
+                if number == getVarID(w)
+                else nothing
+            )
+        case (UTerm(s), UTerm(t)):
+            both = zipMatch(s, t)
+            return pure(nothing) if both == nothing else (
+                foldM(
+                    _equiv,
+                    names,
+                    [e.x for e in toList(fromJust(both)) if e `isinstance` Right],
+                )
+            )
+        case _:
+            return pure(nothing)
+
+
+def (left: Term[T.Any]) =~= (right: Term[T.Any]) -> T.Any =
+    """
+    (=~=) :: BindingMonad t v m => UTerm t v -> UTerm t v -> m (Maybe (IntMap Int))
+    """
+    equiv(left, right)
+
+
+# Unifying:
+
+#: -- the variables that are being matched, with their structures, which can't have them inside
+type _Seen = T.Mapping[int, T.Any]
+
+
+def _see(seen: _Seen, terms: T.List[(Term[T.Any]; T.Any)]) -> T.Any =
+    """What's been seen, with each of the terms that's a variable."""
+    foldM(_see_one, seen, terms)
+
+
+def _see_one(seen, (term, structure)):
+    if term `isinstance` UTerm:
+        return pure(seen)
+    number = getVarID(term.var)
+    if number in seen:
+        return throwError(OccursFailure(term.var, UTerm(seen[number])))
+    return pure({**seen, number: structure})
+
+
+@do
+async def _unified(
+    occurs: bool,
+    seen: _Seen,
+    left: Term[T.Any],
+    right: Term[T.Any],
+) -> T.Any:
+    x, y = await semiprune(left), await semiprune(right)
+    if x `isinstance` UVar and x == y:
+        return pure(y)
+    match (x, await _structure(x), y, await _structure(y)):
+        case (UVar(v), Nothing(), _, _):
+            await _solve(occurs, v, y)
+            return pure(y if y `isinstance` UVar else x)
+        case (_, _, UVar(v), Nothing()):
+            await _solve(occurs, v, x)
+            return pure(x if x `isinstance` UVar else y)
+        case (_, Just(s), _, Just(t)):
+            now = await _see(seen, [(x, s), (y, t)])
+            matched = await _matched(occurs, now, s, t)
+            if y `isinstance` UVar:
+                await bindVar(y.var, matched)
+            # (so that the variables on the left lead to the one on the right)
+            result = y if y `isinstance` UVar else matched
+            if x `isinstance` UVar:
+                await bindVar(x.var, result)
+            return pure(x if x `isinstance` UVar and y `isinstance` UTerm else result)
+
+
+@do
+async def _solve(occurs: bool, var: T.Any, term: Term[T.Any]) -> T.Any:
+    if occurs and await occursIn(var, term):
+        return throwError(OccursFailure(var, term))
+    return bindVar(var, term)
+
+
+def _matched(
+    occurs: bool,
+    seen: _Seen,
+    x: T.Any,
+    y: T.Any,
+) -> T.Any = match zipMatch(x, y):
+    case Just(both) = fmap(UTerm, traverse(
+        each => _unified(occurs, seen, *each.x) if each `isinstance` Right else pure(
+            each.x
+        ),
+        both,
+    ))
+    case _ = throwError(MismatchFailure(x, y))
+
+
+def unify(left: Term[T.Any], right: Term[T.Any]) -> T.Any =
+    """
+    unify
+      :: (BindingMonad t v m, Fallible t v e, MonadTrans em, MonadError e (em m))
+      => UTerm t v -> UTerm t v -> em m (UTerm t v)
+    -- makes two terms the same, by what their variables stand for, and gives that term. A
+    -- variable that has to be inside of itself is only noticed later (by applyBindings, or
+    -- by another unify), which is faster
+    """
+    _unified(False, {}, left, right)
+
+
+def unifyOccurs(left: Term[T.Any], right: Term[T.Any]) -> T.Any =
+    """
+    unifyOccurs
+      :: (BindingMonad t v m, Fallible t v e, MonadTrans em, MonadError e (em m))
+      => UTerm t v -> UTerm t v -> em m (UTerm t v)
+    -- as unify, but a variable that has to be inside of itself is an OccursFailure at once
+    """
+    _unified(True, {}, left, right)
+
+
+def subsumes(left: Term[T.Any], right: Term[T.Any]) -> T.Any =
+    """
+    subsumes
+      :: (BindingMonad t v m, Fallible t v e, MonadTrans em, MonadError e (em m))
+      => UTerm t v -> UTerm t v -> em m Bool
+    -- whether the second is a special case of the first, which its variables are made to
+    -- stand for
+    """
+    _subsumed({}, left, right)
+
+
+@do
+async def _subsumed(seen: _Seen, left: Term[T.Any], right: Term[T.Any]) -> T.Any:
+    x, y = await semiprune(left), await semiprune(right)
+    if x `isinstance` UVar and x == y:
+        return pure(True)
+    match (x, await _structure(x), y, await _structure(y)):
+        case (UVar(v), Nothing(), _, _):
+            await bindVar(v, y)
+            return pure(True)
+        case (UVar(_), Just(s), _, Just(t)) or (UTerm(s), _, UTerm(t), _):
+            now = await _see(seen, [(x, s), (y, t)])
+            return _all_match(_subsumed$(now), s, t)
+        case _:
+            return pure(False)
+
+
+__all__ = [
+    "Term", "UTerm", "UVar", "freeze", "unfreeze", "UFailure", "OccursFailure",
+    "MismatchFailure", "Unifiable", "zipMatch", "Variable", "getVarID", "BindingMonad",
+    "lookupVar",
+    "freeVar",
+    "newVar",
+    "bindVar",
+    "getFreeVars",
+    "applyBindings",
+    "freshen",
+    (===).__name__,
+    (=~=).__name__,
+    "equals",
+    "equiv",
+    "unify",
+    "unifyOccurs",
+    "subsumes",
+    "getFreeVarsAll",
+    "applyBindingsAll",
+    "freshenAll",
+    "fullprune",
+    "semiprune",
+    "occursIn",
+]

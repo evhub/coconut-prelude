@@ -1,0 +1,270 @@
+"""
+System.Log.Logger (the hslogger package): logging from anywhere in a program,
+without passing anything around.
+
+    await updateGlobalLogger("MyApp.Database", setLevel$(DEBUG()))
+    await debugM("MyApp.Database", "connecting")
+
+Loggers' names are a hierarchy, by their dots. A message of MyApp.Database goes to its
+handlers, those of MyApp, and those of the root logger, which is rootLoggerName: that has one
+for stderr from the start. A logger without a level of its own takes the nearest one above it,
+which starts out as the root's WARNING.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, nothing, Unit
+from prelude.Control.Concurrent.MVar import modifyMVar, modifyMVar_, MVar, newMVar
+from prelude.Control.Exception import catch, SomeException, throwIO
+from prelude.Control.Monad import mapM_, unless
+from prelude.Data.Maybe import catMaybes
+from prelude.System.IO import stderr
+from prelude.System.Log import (
+    ALERT, CRITICAL, DEBUG, EMERGENCY, ERROR, INFO, LogRecord, NOTICE, Priority, WARNING,
+)
+from prelude.System.Log.Handler import close, handle, LogHandler
+from prelude.System.Log.Handler.Simple import streamHandler
+
+
+data Logger(level: Maybe[Priority], handlers: T.Tuple[LogHandler, ...], name: str):
+    """
+    data Logger -- a logger's level (or Nothing for the one above it) and handlers
+    """
+
+
+type _LogTree = T.Mapping[str, Logger]
+
+#: rootLoggerName :: String
+rootLoggerName = ""
+
+_tree: MVar[_LogTree] = unIO(
+    streamHandler(stderr, DEBUG()).__bind__(
+        handler => newMVar(
+            frozendict(
+                {rootLoggerName: Logger(Just(WARNING()), (handler,), rootLoggerName)}
+            )
+        )
+    )
+)
+
+
+def _lineage(name: str) -> T.List[str] =
+    """The names of the logger and of those above it, from the root to itself."""
+    [
+        rootLoggerName,
+        *scan((above, part) => f"{above}.{part}", name.split(".") if name else []),
+    ]
+
+
+def _grown(tree: _LogTree, names: T.List[str]) -> _LogTree =
+    """The tree, with loggers of these names if there weren't any."""
+    tree if not missing else frozendict({**tree, **missing}) where:
+        missing = {n: Logger(nothing, (), n) for n in names if n not in tree}
+
+
+def getLogger(name: str) -> IO[Logger] =
+    """
+    getLogger :: String -> IO Logger
+    -- the logger of this name, which is made if there isn't one
+    """
+    modifyMVar(_tree, tree => IO(() => _with_logger(name, tree)))
+
+
+def _twice[A](x: A) -> (A; A) = (x, x)
+
+
+def _with_logger(name: str, tree: _LogTree) -> (_LogTree; Logger) =
+    (grown, grown[name]) where:
+        grown = _grown(tree, _lineage(name))
+
+
+#: getRootLogger :: IO Logger
+getRootLogger: IO[Logger] = getLogger(rootLoggerName)
+
+
+def logM(name: str, priority: Priority, msg: str) -> IO[Unit] =
+    """
+    logM :: String -> Priority -> String -> IO ()
+    -- logs a message with the logger of a name
+    """
+    getLogger(name).__bind__(logL$(?, priority, msg))
+
+
+@do
+async def logL(logger: Logger, priority: Priority, msg: str) -> IO[Unit]:
+    """
+    logL :: Logger -> Priority -> String -> IO ()
+    """
+    names = _lineage(logger.name)[:-1]
+    tree = await modifyMVar(_tree, tree => IO(() => _twice(_grown(tree, names))))
+    above = [tree[name] for name in reversed(names)]
+    least, *_ = [*catMaybes(l.level for l in [logger, *above]), DEBUG()]
+    handlers = [h for l in [*above, logger] for h in l.handlers]
+    record: LogRecord = (priority, msg)
+    return unless(priority < least, mapM_(handle$(?, record, logger.name), handlers))
+
+
+def debugM(name: str, msg: str) -> IO[Unit] =
+    """
+    debugM :: String -> String -> IO ()
+    """
+    logM(name, DEBUG(), msg)
+
+
+def infoM(name: str, msg: str) -> IO[Unit] =
+    """
+    infoM :: String -> String -> IO ()
+    """
+    logM(name, INFO(), msg)
+
+
+def noticeM(name: str, msg: str) -> IO[Unit] =
+    """
+    noticeM :: String -> String -> IO ()
+    """
+    logM(name, NOTICE(), msg)
+
+
+def warningM(name: str, msg: str) -> IO[Unit] =
+    """
+    warningM :: String -> String -> IO ()
+    """
+    logM(name, WARNING(), msg)
+
+
+def errorM(name: str, msg: str) -> IO[Unit] =
+    """
+    errorM :: String -> String -> IO ()
+    """
+    logM(name, ERROR(), msg)
+
+
+def criticalM(name: str, msg: str) -> IO[Unit] =
+    """
+    criticalM :: String -> String -> IO ()
+    """
+    logM(name, CRITICAL(), msg)
+
+
+def alertM(name: str, msg: str) -> IO[Unit] =
+    """
+    alertM :: String -> String -> IO ()
+    """
+    logM(name, ALERT(), msg)
+
+
+def emergencyM(name: str, msg: str) -> IO[Unit] =
+    """
+    emergencyM :: String -> String -> IO ()
+    """
+    logM(name, EMERGENCY(), msg)
+
+
+def traplogging[A](
+    name: str,
+    priority: Priority,
+    description: str,
+    action: IO[A],
+) -> IO[A] =
+    """
+    traplogging :: String -> Priority -> String -> IO a -> IO a
+    -- logs an exception, after what it says about it, and raises it again
+    """
+    catch(action, (
+        def (e: SomeException) -> IO[A] => logM(
+            name, priority, f"{description}: {show(e)}" if description else show(e)
+        ).__bind__(_ => throwIO(e))
+    ))
+
+
+def addHandler(handler: LogHandler, logger: Logger) -> Logger =
+    """
+    addHandler :: LogHandler a => a -> Logger -> Logger
+    """
+    logger._replace(handlers=(handler, *logger.handlers))
+
+
+def removeHandler(logger: Logger) -> Logger =
+    """
+    removeHandler :: Logger -> Logger
+    -- removes the handler that was added last
+    """
+    logger._replace(handlers=logger.handlers[1:])
+
+
+def setHandlers(handlers: LogHandler[], logger: Logger) -> Logger =
+    """
+    setHandlers :: LogHandler a => [a] -> Logger -> Logger
+    -- which can be of different types here
+    """
+    logger._replace(handlers=tuple(handlers))
+
+
+def getLevel(logger: Logger) -> Maybe[Priority] =
+    """
+    getLevel :: Logger -> Maybe Priority
+    """
+    logger.level
+
+
+def setLevel(priority: Priority, logger: Logger) -> Logger =
+    """
+    setLevel :: Priority -> Logger -> Logger
+    """
+    logger._replace(level=Just(priority))
+
+
+def clearLevel(logger: Logger) -> Logger =
+    """
+    clearLevel :: Logger -> Logger
+    -- goes back to the level of the logger above it
+    """
+    logger._replace(level=nothing)
+
+
+def saveGlobalLogger(logger: Logger) -> IO[Unit] =
+    """
+    saveGlobalLogger :: Logger -> IO ()
+    -- makes a logger that was changed the one of its name
+    """
+    modifyMVar_(_tree, tree => IO(() => frozendict({**tree, logger.name: logger})))
+
+
+def updateGlobalLogger(name: str, func: Logger -> Logger) -> IO[Unit] =
+    """
+    updateGlobalLogger :: String -> (Logger -> Logger) -> IO ()
+    """
+    getLogger(name).__bind__(func ..> saveGlobalLogger)
+
+
+#: removeAllHandlers :: IO ()
+#: -- closes and removes the handlers of all loggers, such as before the program ends
+removeAllHandlers: IO[Unit] = modifyMVar_(_tree, tree => (
+    mapM_(close, [h for logger in tree.values() for h in logger.handlers])
+    .__fmap__(_ => frozendict({n: l._replace(handlers=()) for n, l in tree.items()}))
+))
+
+
+__all__ = [
+    "Logger",
+    "Priority",
+    "DEBUG",
+    "INFO",
+    "NOTICE",
+    "WARNING",
+    "ERROR",
+    "CRITICAL",
+    "ALERT",
+    "EMERGENCY", "logM", "debugM", "infoM", "noticeM", "warningM", "errorM", "criticalM",
+    "alertM", "emergencyM", "removeAllHandlers", "traplogging", "logL", "getLogger",
+    "getRootLogger",
+    "rootLoggerName",
+    "addHandler",
+    "removeHandler",
+    "setHandlers",
+    "getLevel",
+    "setLevel", "clearLevel", "saveGlobalLogger", "updateGlobalLogger",
+]

@@ -1,0 +1,220 @@
+"""
+Data.Time.Zones.Read (the tz package): reading time zones from the files of the
+IANA database, which most systems have.
+"""
+
+import os as _os
+import re as _re
+import typing as T
+import zoneinfo as _zoneinfo
+from datetime import date as _date
+from importlib import resources as _resources
+from struct import calcsize as _calcsize, unpack_from as _unpack_from
+
+from prelude.base.io import IO
+from prelude.base.types import ErrorCall
+from prelude.Data.Time.Zones.Types import _start, TZ  # NOQA (private)
+
+#: an offset in seconds, whether it's a summer time, and its abbreviation
+type _Offset = (int; bool; str)
+
+
+def _headers(b: bytes, start: int) -> (bytes; T.Tuple[int, ...]):
+    """The version, and how many there are of each thing in a block that starts here."""
+    if len(b) < start + 44 or b[start : start + 4] != b"TZif":
+        raise ErrorCall("olsonHeader: bad magic")
+    version, *counts = _unpack_from(">4xc15x6l", b, start)
+    return version, tuple(counts)
+
+
+def _block(
+    b: bytes,
+    start: int,
+    time_size: int,
+    counts: T.Tuple[int, ...],
+) -> (T.List[(int; _Offset)]; T.List[_Offset]; int) =
+    """What's in a block: the offsets from each time, all of the offsets, and where it ends."""
+    (list(zip(times, map(offsets.__getitem__, indices))), offsets, end) where:
+        is_utc, is_std, leaps, time_count, type_count, char_count = counts
+        layout = f">{time_count}{'q' if time_size == 8 else 'l'}{time_count}B"
+        found = _unpack_from(layout, b, start + 44)
+        times, indices = found[:time_count], found[time_count:]
+        types_at = start + 44 + _calcsize(layout)
+        names_at = types_at + 6 * type_count
+        end = names_at + char_count + leaps * (time_size + 4) + is_std + is_utc
+
+        def offset_at(i: int) -> _Offset =
+            (seconds, is_dst, name) where:
+                seconds, is_dst, name_at = _unpack_from(">l?B", b, types_at + 6 * i)
+                name = (
+                    b[names_at + name_at :].split(b"\0", 1)[0].decode("ascii", "replace")
+                )
+
+        offsets = list(map(offset_at, range(type_count)))
+
+
+# The rule for the times after those in the file, such as CET-1CEST,M3.5.0,M10.5.0/3:
+
+_NAME = r"([A-Za-z]{3,}|<[^>]+>)"
+_TIME = r"[+-]?\d+(?::\d+){0,2}"
+_rule = _re.compile(
+    rf"{_NAME}({_TIME}){_NAME}({_TIME})?,([^,/]+)(?:/({_TIME}))?,([^,/]+)(?:/({_TIME}))?"
+)
+
+
+def _seconds(time: str) -> int =
+    -total if time.startswith("-") else total where:
+        total = sum(
+            int(part) * 60 ** (2 - i)
+            for i, part in enumerate(time.lstrip("+-").split(":"))
+        )
+
+
+def _day_of(day: str, year: int) -> int:
+    """The number of days from 1970 to what a rule says for a year: J60, 59, or M3.5.0 for a last Sunday."""
+    new_year = _date(year, 1, 1).toordinal() - _date(1970, 1, 1).toordinal()
+    if day.startswith("J"):
+        number = int(day[1:])
+        is_leap = _date(year, 12, 31).timetuple().tm_yday == 366
+        return new_year + number - (0 if is_leap and number >= 60 else 1)
+    if not day.startswith("M"):
+        return new_year + int(day)
+    month, week, weekday = map(int, day[1:].split("."))
+    first = _date(year, month, 1)
+    after = _date(year + month // 12, month % 12 + 1, 1)
+    days = range((weekday - first.isoweekday()) % 7, (after - first).days, 7)
+    return (
+        first.toordinal()
+        - _date(1970, 1, 1).toordinal()
+        + days[min(week, len(days)) - 1]
+    )
+
+
+def _ruled(rule: str, last: int) -> T.List[(int; _Offset)]:
+    """The offsets after a time until 2037, which is as far as files that don't need the rule go."""
+    found = _rule.fullmatch(rule)
+    if not found:
+        return []
+    std_name, std_time, dst_name, dst_time, start, start_time, end, end_time = (
+        found.groups()
+    )
+    std = (-_seconds(std_time), False, std_name.strip("<>"))
+    dst = (
+        -_seconds(dst_time) if dst_time else std[0] + 3600,
+        True,
+        dst_name.strip("<>"),
+    )
+    changes = [
+        (_day_of(day, year) * 86400 + _seconds(time or "2") - before[0], after)
+        for year in range(1970, 2038)
+        for day, time, before, after in (
+            (start, start_time, std, dst),
+            (end, end_time, dst, std),
+        )
+    ]
+    return sorted((time, offset) for time, offset in changes if time > last)
+
+
+def parseOlson(b: bytes) -> TZ:
+    """
+    parseOlson :: ByteString -> TZ
+    -- a time zone from a file of the database
+    """
+    version, counts = _headers(b, 0)
+    if version not in b"\x00234":
+        raise ErrorCall(
+            f"olsonGet: invalid version character: {version.decode('latin-1')!r}"
+        )
+    small = _block(b, 0, 4, counts)
+    changes, offsets, end = (
+        small if version == b"\0" else _block(b, small[2], 8, _headers(b, small[2])[1])
+    )
+    rule = b"" if version == b"\0" else b[end:].strip(b"\n")
+    later = _ruled(rule.decode("ascii", "replace"), changes[-1][0]) if changes else []
+    # (some files begin with an offset for the beginning of time)
+    has_start = changes and changes[0][0] <= -(1 << 59)
+    first = (
+        changes[0][1] if has_start else ([o for o in offsets if not o[1]] + offsets)[0]
+    )
+    everything = [(_start, first), *changes[1 if has_start else 0 :], *later]
+    return TZ(
+        tuple(time for time, _ in everything),
+        tuple(seconds for _, (seconds, _, _) in everything),
+        tuple((is_dst, name) for _, (_, is_dst, name) in everything),
+    )
+
+
+def _read(path: str) -> bytes:
+    with open(path, "rb") as file:
+        return file.read()
+
+
+def _load(path: str) -> TZ = parseOlson(_read(path))
+
+
+def loadTZFromFile(path: str) -> IO[TZ] =
+    """
+    loadTZFromFile :: FilePath -> IO TZ
+    """
+    IO(_load$(path))
+
+
+def _system_path(name: str) -> str = (
+    (_os.environ.get("TZDIR") ?? "/usr/share/zoneinfo") + "/" + name
+)
+
+
+def pathForSystemTZ(name: str) -> IO[str] =
+    """
+    pathForSystemTZ :: String -> IO FilePath
+    -- where the system has a time zone: in the folder that TZDIR says, or /usr/share/zoneinfo
+    """
+    IO(_system_path$(name))
+
+
+def loadSystemTZ(name: str) -> IO[TZ] =
+    """
+    loadSystemTZ :: String -> IO TZ
+    -- loadSystemTZ("Europe/Paris")
+    """
+    IO(_system_path$(name) ..> _load)
+
+
+def _local() -> TZ =
+    _load("/etc/localtime" if name is None else _system_path(name or "UTC")) where:
+        name = _os.environ.get("TZ")
+
+
+#: loadLocalTZ :: IO TZ
+#: -- the time zone that the TZ environment variable names, or /etc/localtime's
+loadLocalTZ: IO[TZ] = IO(_local)
+
+
+def _from_database(name: str) -> TZ:
+    parts = name.split("/")
+    if all(_re.fullmatch(r"[\w+-]+", part) for part in parts):
+        paths = [_os.path.join(folder, *parts) for folder in _zoneinfo.TZPATH]
+        found = [path for path in paths if _os.path.isfile(path)]
+        if found:
+            return _load(found[0])
+        try:
+            package = _resources.files(".".join(["tzdata.zoneinfo", *parts[:-1]]))
+            return parseOlson(package.joinpath(parts[-1]).read_bytes())
+        except (ImportError, OSError):
+            pass
+    raise FileNotFoundError(2, "No time zone found with key", name)
+
+
+def loadTZFromDB(name: str) -> IO[TZ] =
+    """
+    loadTZFromDB :: String -> IO TZ
+    -- from the first of the folders of zoneinfo.TZPATH that has it, or else from the tzdata
+    -- package, if that's installed (Haskell's tz comes with a database of its own)
+    """
+    IO(_from_database$(name))
+
+
+__all__ = [
+    "loadTZFromFile", "loadSystemTZ", "pathForSystemTZ", "loadLocalTZ", "loadTZFromDB",
+    "parseOlson",
+]

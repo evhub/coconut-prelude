@@ -1,0 +1,92 @@
+"""
+System.Log.Handler.Simple (the hslogger package): writing messages to files.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent.MVar import newMVar, withMVar
+from prelude.Control.Exception import catch
+from prelude.System.IO import AppendMode, hClose, hFlush, hPutStrLn, openFile
+from prelude.System.Log import LogRecord, Priority
+from prelude.System.Log.Formatter import LogFormatter, nullFormatter, simpleLogFormatter
+from prelude.System.Log.Handler import LogHandler, setFormatter
+
+
+data GenericHandler(
+    priority: Priority,
+    formatter: LogFormatter,
+    privData: T.Any,
+    writeFunc: (T.Any, str) -> IO[T.Any],
+    closeFunc: T.Any -> IO[T.Any],
+) from LogHandler:
+    """
+    data GenericHandler a = GenericHandler
+      { priority :: Priority
+      , formatter :: LogFormatter (GenericHandler a)
+      , privData :: a
+      , writeFunc :: a -> String -> IO ()
+      , closeFunc :: a -> IO ()
+      }
+    -- a handler from functions of something, such as of a file's Handle
+    """
+
+    def __emit__(self, record: LogRecord, name: str) -> IO[T.Any] =
+        self.writeFunc(self.privData, record[1])
+
+    def __close__(self) -> IO[T.Any] = self.closeFunc(self.privData)
+
+
+def _write_line(handle: T.Any, msg: str) -> IO[Unit] =
+    """Writes a line, or if the file's encoding doesn't have all of its characters, their numbers."""
+    catch(hPutStrLn(handle, msg), (
+        def (e: UnicodeEncodeError) -> IO[Unit] => hPutStrLn(
+            handle,
+            "".join(
+                c if ord(c) < 128 else f"\\{ord(c)}"
+                for c in f"Error writing log message: {e} (original message: {msg})"
+            ),
+        )
+    ))
+
+
+@do
+async def streamHandler(handle: T.Any, priority: Priority) -> IO[GenericHandler]:
+    """
+    streamHandler :: Handle -> Priority -> IO (GenericHandler Handle)
+    -- writes to a handle, such as stderr, one message at a time. Closing the handler
+    -- doesn't close it
+    """
+    lock = await newMVar(())
+    write = (handle, msg) => withMVar(
+        lock, _ => _write_line(handle, msg).__bind__(_ => hFlush(handle))
+    )
+    return pure(
+        GenericHandler(priority, nullFormatter, handle, write, _ => IO(const(())))
+    )
+
+
+@do
+async def fileHandler(path: str, priority: Priority) -> IO[GenericHandler]:
+    """
+    fileHandler :: FilePath -> Priority -> IO (GenericHandler Handle)
+    -- adds to the end of a file
+    """
+    handler = await openFile(path, AppendMode()).__bind__(streamHandler$(?, priority))
+    return pure(handler._replace(closeFunc=hClose))
+
+
+def verboseStreamHandler(handle: T.Any, priority: Priority) -> IO[GenericHandler] =
+    """
+    verboseStreamHandler :: Handle -> Priority -> IO (GenericHandler Handle)
+    -- streamHandler, with the logger's name and the priority before each message
+    """
+    streamHandler(handle, priority).__fmap__(
+        setFormatter$(?, simpleLogFormatter("[$loggername/$prio] $msg"))
+    )
+
+
+__all__ = ["streamHandler", "fileHandler", "GenericHandler", "verboseStreamHandler"]

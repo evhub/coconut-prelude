@@ -1,0 +1,139 @@
+"""
+Data.Aeson.Pointer: JSON pointers (RFC 6901), the paths to values that Data.Aeson.Patch's
+operations have (part of the aeson-diff package).
+
+    parsePointer("/a~1b/0") == Right(Pointer([OKey("a/b"), AKey(0)]))
+    pointer = Pointer([OKey("xs"), AKey(1)])
+    formatPointer(pointer) == "/xs/1"
+    get(pointer, toJSON({"xs": [3, 4]})) == Success(Number(4))
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Aeson import (
+    Array, encode, Error, modifyFailure, Number, Object, Result, String, Success, Value,
+)
+
+
+@deriving(Ord, Read)
+union Key:
+    """
+    data Key = OKey Key | AKey Int
+    -- into an object, or into an array (or an object, whose key is a number's digits)
+    """
+    data OKey(key: str)
+    data AKey(index: int)
+
+    with:
+        def __toJSON__(self) -> Value = match self:
+            case OKey(key) = String(key)
+            case AKey(index) = Number(index)
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either[str, Key] = match v:
+            case String(key) = Right(OKey(key))
+            case Number(n) if n == int(n) = Right(AKey(int(n)))
+            case Number(_) = Left("A numeric key must be a positive whole number.")
+            case _ = Left("A key element must be a number or a string.")
+
+
+type Path = T.List[Key]
+
+
+@deriving(Ord, Read)
+data Pointer(pointerPath: Path):
+    """
+    newtype Pointer = Pointer {pointerPath :: Path}
+    """
+
+    def __mappend__(self, other: Pointer) -> Pointer =
+        Pointer([*self.pointerPath, *other.pointerPath])
+
+    @staticmethod
+    def __mempty__() -> Pointer = Pointer([])
+
+    def __toJSON__(self) -> Value = String(formatPointer(self))
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either[str, Pointer] =
+        modifyFailure(
+            ("Could not parse JSON pointer: "+.),
+            parsePointer(v.text) if v `isinstance` String else (
+                Left("A JSON pointer must be a string.")
+            ),
+        )
+
+
+def toAesonKey(key: Key) -> str =
+    """
+    toAesonKey :: Key -> Key
+    """
+    key.key if key `isinstance` OKey else str(key.index)
+
+
+def _format_key(key: Key) -> str = toAesonKey(key).replace("~", "~0").replace("/", "~1")
+
+
+def formatPointer(pointer: Pointer) -> str =
+    """
+    formatPointer :: Pointer -> Text
+    """
+    "".join("/" + _format_key(key) for key in pointer.pointerPath)
+
+
+def _parse_key(text: str) -> Key =
+    # (an index is written without leading zeros, so "07" can only be an object's key)
+    AKey(int(text)) if text.isdecimal() and str(int(text)) == text else (
+        OKey(text.replace("~1", "/").replace("~0", "~"))
+    )
+
+
+def parsePointer(text: str) -> Either[str, Pointer] =
+    """
+    parsePointer :: Text -> Parser Pointer
+    """
+    Right(Pointer([_parse_key(part) for part in text.split("/")[1:]]))
+
+
+case def get:
+    """
+    get :: Pointer -> Value -> Result Value
+    """
+    type(pointer: Pointer, value: Value) -> Result[Value]
+    case(Pointer([]), value) = Success(value)
+    case(Pointer([AKey(i)] + rest), Array(elems)) =
+        get(Pointer(rest), elems[i]) if i < len(elems) else Error("")
+    case(Pointer([key] + rest), Object(items)) =
+        name = toAesonKey(key)
+        get(Pointer(rest), items[name]) if name in items else Error("")
+    case(pointer, value) = pointerFailure(pointer, value)
+
+
+def pointerFailure(pointer: Pointer, value: Value) -> Result[T.Any]:
+    """
+    pointerFailure :: Pointer -> Value -> Result a
+    -- an Error, about a pointer whose first key isn't one of the value's
+    """
+    path = pointer.pointerPath
+    if not path:
+        return Error("Cannot follow empty pointer. This is impossible.")
+    expected = "array" if path[0] `isinstance` AKey else "object"
+    return Error(
+        f"Cannot follow pointer {encode(path).decode('utf-8')}. "
+        + f"Expected {expected} but got {encode(value).decode('utf-8')}"
+    )
+
+
+__all__ = [
+    "Pointer",
+    "Key",
+    "OKey",
+    "AKey",
+    "Path",
+    "formatPointer",
+    "parsePointer",
+    "toAesonKey",
+    "get", "pointerFailure",
+]

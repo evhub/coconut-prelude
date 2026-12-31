@@ -1,0 +1,105 @@
+"""
+System.Log.Handler.Log4jXML (the hslogger package): messages as XML, for the
+programs that show Log4j's logs.
+"""
+
+import typing as T
+from xml.sax.saxutils import escape as _escape
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.Control.Concurrent import myThreadId
+from prelude.Data.Time.Clock import getCurrentTime
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime
+from prelude.System.IO import AppendMode, hClose, openFile
+from prelude.System.Log import (
+    ALERT, CRITICAL, EMERGENCY, LogRecord, NOTICE, Priority, WARNING
+)
+from prelude.System.Log.Handler import setFormatter
+from prelude.System.Log.Handler.Simple import GenericHandler, streamHandler
+
+
+@do
+async def _event(
+    show_priority: Priority -> str,
+    handler: T.Any,
+    record: LogRecord,
+    name: str,
+) -> IO[str]:
+    now = await getCurrentTime
+    thread = await myThreadId
+    attributes = [
+        ("logger", name),
+        ("timestamp", formatTime(defaultTimeLocale, "%s", now) + _milliseconds(now)),
+        ("level", show_priority(record[0])),
+        ("thread", show(thread)),
+    ]
+    shown = "".join(f' {k}="{_escape(v, _quotes)}"' for k, v in attributes)
+    # (the text can't have the end of a CDATA section)
+    text = record[1].replace("]]>", "]]&lt;")
+    return pure(
+        f"<log4j:event{shown}><log4j:message><![CDATA[{text}]]></log4j:message></log4j:event>"
+    )
+
+
+_quotes = {'"': "&quot;"}
+
+
+def _milliseconds(now: T.Any) -> str = formatTime(defaultTimeLocale, "%q", now)[:3]
+
+
+def log4jStreamHandler(handle: T.Any, priority: Priority) -> IO[GenericHandler] =
+    """
+    log4jStreamHandler :: Handle -> Priority -> IO (GenericHandler Handle)
+    """
+    streamHandler(handle, priority).__fmap__(setFormatter$(?, _event$(show)))
+
+
+case def _log4j_level:
+    """The nearest of Log4j's priorities."""
+    type(priority: Priority) -> str
+    case(NOTICE()) = "INFO"
+    case(WARNING()) = "WARN"
+    case(CRITICAL() or ALERT()) = "ERROR"
+    case(EMERGENCY()) = "FATAL"
+    case(priority) = show(priority)
+
+
+def log4jStreamHandler_(handle: T.Any, priority: Priority) -> IO[GenericHandler] =
+    """
+    log4jStreamHandler' :: Handle -> Priority -> IO (GenericHandler Handle)
+    -- with the names of Log4j's priorities, for programs that only know those
+    """
+    streamHandler(handle, priority).__fmap__(setFormatter$(?, _event$(_log4j_level)))
+
+
+def _file(
+    stream_handler: (T.Any, Priority) -> IO[GenericHandler],
+    path: str,
+    priority: Priority,
+) -> IO[GenericHandler] = (
+    openFile(path, AppendMode())
+    .__bind__(stream_handler$(?, priority))
+    .__fmap__(._replace(closeFunc=hClose))
+)
+
+
+def log4jFileHandler(path: str, priority: Priority) -> IO[GenericHandler] =
+    """
+    log4jFileHandler :: FilePath -> Priority -> IO (GenericHandler Handle)
+    """
+    _file(log4jStreamHandler, path, priority)
+
+
+def log4jFileHandler_(path: str, priority: Priority) -> IO[GenericHandler] =
+    """
+    log4jFileHandler' :: FilePath -> Priority -> IO (GenericHandler Handle)
+    """
+    _file(log4jStreamHandler_, path, priority)
+
+
+__all__ = [
+    "log4jStreamHandler", "log4jFileHandler", "log4jStreamHandler_", "log4jFileHandler_",
+]

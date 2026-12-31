@@ -1,0 +1,132 @@
+"""
+Configuration.Dotenv: environment variables from .env files (the dotenv package).
+
+    unIO(loadFile(defaultConfig))  # from .env, except for variables that are set already
+    unIO(onMissingFile(loadFile(defaultConfig), load(False, [("PORT", "80")])))
+
+A line of a file is NAME=value. In a value, unless it's in single quotes, $NAME and ${NAME}
+are other variables, and $(command) is what a program writes when it's run:
+
+    # where things are
+    ROOT="$HOME/project"
+    LOGS=${ROOT}/logs
+    USER=$(whoami)
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, ioError, putStrLn, readFile, userError
+from prelude.base.types import error, Just, Left, Right, Unit
+from prelude.Configuration.Dotenv.Environment import getEnvironment, lookupEnv, setEnv
+from prelude.Configuration.Dotenv.Parse import configParser
+from prelude.Configuration.Dotenv.ParsedVariable import interpolateParsedVariables
+from prelude.Configuration.Dotenv.Types import Config, defaultConfig
+from prelude.Control.Monad import mapM, when
+from prelude.Control.Monad.Catch import catchIf
+from prelude.System.IO.Error import isDoesNotExistError
+from prelude.Text.Megaparsec import errorBundlePretty, parse
+
+
+@do
+async def _set(config: Config, name: str, value: str) -> IO[Unit]:
+    current = await lookupEnv(name)
+    if current `isinstance` Just and not config.configOverride:
+        return pure(())
+    await when(
+        config.configVerbose or config.configDryRun,
+        putStrLn(f"[INFO]: Load env '{name}' with value '{value}'"),
+    )
+    return setEnv(name, value)
+
+
+# (dict keeps the last value of each)
+def _set_all(config: Config, variables: T.List[(str; str)]) -> IO[Unit] =
+    mapM_(
+        (def ((name, value)) => _set(config, name, value)),
+        sorted(dict(variables).items()),
+    )
+
+
+def load(override: bool, variables: T.List[(str; str)]) -> IO[Unit] =
+    """
+    load :: MonadIO m => Bool -> [(String, String)] -> m ()
+    -- sets variables, and with True, also those that are set already
+    """
+    _set_all(defaultConfig._replace(configOverride=override), variables)
+
+
+@do
+async def _parse_all(paths: T.List[str]) -> IO[T.List[(str; str)]]:
+    files = await mapM(parseFile, paths) if paths else []
+    return pure([variable for file in files for variable in file])
+
+
+@do
+async def loadFile(config: Config) -> IO[Unit]:
+    """
+    loadFile :: MonadIO m => Config -> m ()
+    -- sets the variables in the files. It's an ErrorCall if one of the example files' isn't
+    -- set by then, and an IOError if one is there twice when that isn't allowed
+    """
+    environment = await getEnvironment
+    variables = await _parse_all(config.configPath)
+    needed = await _parse_all(config.configExamplePath if config.configPath else [])
+    present = {name for name, _ in [*environment, *variables]}
+    missing = [name for name, _ in needed if name not in present]
+    if missing:
+        return error(
+            "The following variables are present in "
+            + _paths("one of ", config.configExamplePath)
+            + ", but not set in the current environment, or "
+            + f"{_paths('any of ', config.configPath)}: {', '.join(missing)}"
+        )
+    names = [name for name, _ in variables]
+    repeated = [name for i, name in enumerate(names) if name in names[i + 1 :]]
+    if repeated and not config.allowDuplicates:
+        return ioError(
+            userError(
+                f"[ERROR]: Env '{repeated[0]}' is duplicated in a dotenv file. "
+                + "Please, fix that (or remove --no-dups)."
+            )
+        )
+    return _set_all(config, variables)
+
+
+def _paths(prefix: str, paths: T.List[str]) -> str =
+    (prefix if len(paths) > 1 else "") + ", ".join(paths)
+
+
+@do
+async def parseFile(path: str) -> IO[T.List[(str; str)]]:
+    """
+    parseFile :: MonadIO m => FilePath -> m [(String, String)]
+    -- a file's variables, without setting them. A file that can't be parsed is an ErrorCall
+    """
+    contents = await readFile(path)
+    match parse(configParser, path, contents):
+        case Left(e):
+            return error(errorBundlePretty(e))
+        case Right(variables):
+            return interpolateParsedVariables(variables)
+
+
+def onMissingFile[A](action: IO[A], handler: IO[A]) -> IO[A] =
+    """
+    onMissingFile :: MonadCatch m => m a -> m a -> m a
+    -- does something else if a file isn't there
+    """
+    catchIf(isDoesNotExistError, action, const(handler))
+
+
+__all__ = [
+    "load",
+    "loadFile",
+    "parseFile",
+    "onMissingFile",
+    "configParser",
+    "Config",
+    "defaultConfig",
+]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1fef4f8a
+# __coconut_hash__ = 0xfd5e1ccb
 
 # Compiled with Coconut version 3.4.0-post_dev128
 # This file was compiled from ../../prelude-source/Dhall/JSON.coco by the Coconut compiler; edit that file rather than this one.
@@ -323,8 +323,8 @@ if TYPE_CHECKING:  #101 (line in Coconut source)
             _coconut_case_item_28 = _coconut.data_fields_tuple(_coconut.fields_of(App)(e))[1]  #109 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_28, ListLit)  #109 (line in Coconut source)
             _coconut_case_items_0 = _coconut.data_fields_tuple(_coconut.fields_of(ListLit)(_coconut_case_item_28))[1]  #109 (line in Coconut source)
-            _coconut_where_values_0 = [_arbitrary(item) for item in _coconut_case_items_0]  #111 (line in Coconut source)
-            return Array(tuple(_coconut_where_values_0)) if None not in _coconut_where_values_0 else None  #110 (line in Coconut source)
+            _coconut_where_values_0 = tuple((v for v in map(_arbitrary, _coconut_case_items_0) if v is not None))  #111 (line in Coconut source)
+            return Array(_coconut_where_values_0) if len(_coconut_where_values_0) == len(_coconut_case_items_0) else None  #110 (line in Coconut source)
 
         if _coconut.isinstance(e, App) and _coconut.bool():  #112 (line in Coconut source)
             _coconut_case_item_29 = _coconut.data_fields_tuple(_coconut.fields_of(App)(e))[0]  #112 (line in Coconut source)
@@ -568,9 +568,9 @@ else:  #101 (line in Coconut source)
                 if _coconut_match_check_0:  #109 (line in Coconut source)
                     items = _coconut_match_set_name_items  #109 (line in Coconut source)
 
-                    _coconut_where_values_0 = [_arbitrary(item) for item in items]  #111 (line in Coconut source)
-                    if None not in _coconut_where_values_0:  #110 (line in Coconut source)
-                        return _coconut_tail_call_of(Array)(tuple(_coconut_where_values_0))  #110 (line in Coconut source)
+                    _coconut_where_values_0 = tuple((v for v in map(_arbitrary, items) if v is not None))  #111 (line in Coconut source)
+                    if len(_coconut_where_values_0) == len(items):  #110 (line in Coconut source)
+                        return _coconut_tail_call_of(Array)(_coconut_where_values_0)  #110 (line in Coconut source)
                     return None  #110 (line in Coconut source)
 
 

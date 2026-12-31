@@ -1,0 +1,180 @@
+"""
+Data.Time.Zones: times in places whose offset from UTC changes (the tz package). A
+TimeZone is one offset, and a TZ has all of those that a place has had.
+
+    paris = await loadTZFromDB("Europe/Paris")
+    utcToLocalTimeTZ(paris, await getCurrentTime)
+
+For times of day that a place skips, or has twice, see localTimeToUTCFull.
+"""
+
+import math
+from bisect import bisect_right as _bisect_right
+
+from prelude.base.deriving import deriving, Read as _Read  # (Read is a module here)
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Time.Clock import addUTCTime, UTCTime
+from prelude.Data.Time.Clock.POSIX import utcTimeToPOSIXSeconds
+from prelude.Data.Time.LocalTime import (
+    LocalTime, localTimeToUTC, TimeZone, utc, utcToLocalTime,
+)
+from prelude.Data.Time.Zones.Read import (
+    loadLocalTZ,
+    loadSystemTZ,
+    loadTZFromDB,
+    loadTZFromFile,
+)
+from prelude.Data.Time.Zones.Types import _zone_at, TZ, utcTZ  # NOQA (private)
+
+
+def _index_at(tz: TZ, seconds: int) -> int = _bisect_right(tz.trans, seconds, 1) - 1
+
+
+def _posix(t: UTCTime) -> int = math.floor(utcTimeToPOSIXSeconds(t))
+
+
+def diffForPOSIX(tz: TZ, seconds: int) -> int =
+    """
+    diffForPOSIX :: TZ -> Int64 -> Int
+    -- the offset from UTC in seconds, at a time in seconds since 1970
+    """
+    tz.diffs[_index_at(tz, seconds)]
+
+
+def timeZoneForPOSIX(tz: TZ, seconds: int) -> TimeZone =
+    """
+    timeZoneForPOSIX :: TZ -> Int64 -> TimeZone
+    -- the offset at a time. It's rounded down to a minute, which only makes a difference for the
+    -- old ones that a place had by its longitude
+    """
+    _zone_at(tz, _index_at(tz, seconds))
+
+
+def timeZoneForUTCTime(tz: TZ, t: UTCTime) -> TimeZone =
+    """
+    timeZoneForUTCTime :: TZ -> UTCTime -> TimeZone
+    """
+    timeZoneForPOSIX(tz, _posix(t))
+
+
+def utcToLocalTimeTZ(tz: TZ, t: UTCTime) -> LocalTime =
+    """
+    utcToLocalTimeTZ :: TZ -> UTCTime -> LocalTime
+    """
+    utcToLocalTime(utc, addUTCTime(diffForPOSIX(tz, _posix(t)), t))
+
+
+@deriving(_Read)
+union FromLocal:
+    """
+    data FromLocal
+      = FLGap {_flIx :: Int, _flRes :: Int64}
+      | FLUnique {_flIx :: Int, _flRes :: Int64}
+      | FLDouble {_flIx :: Int, _flRes1 :: Int64, _flRes2 :: Int64}
+    -- what localToPOSIX finds, with the index of the (first) offset
+    """
+    data FLGap(ix: int, res: int)
+    data FLUnique(ix: int, res: int)
+    data FLDouble(ix: int, res1: int, res2: int)
+
+
+def localToPOSIX(tz: TZ, local: int) -> FromLocal:
+    """
+    localToPOSIX :: TZ -> Int64 -> FromLocal
+    -- from a local time, as the seconds since 1970 that it would be in UTC
+    """
+    i = _index_at(tz, local - 86400)
+    before = local - tz.diffs[i]
+    if i == len(tz.trans) - 1:
+        return FLUnique(i, before)
+    change, after = tz.trans[i + 1], local - tz.diffs[i + 1]
+    match (before < change, after >= change):
+        case (False, False):
+            return FLGap(i, before)
+        case (True, False):
+            return FLUnique(i, before)
+        case (False, True):
+            return FLUnique(i + 1, after)
+        case _:
+            return FLDouble(i, before, after)
+
+
+@deriving(_Read)
+union LocalToUTCResult:
+    """
+    data LocalToUTCResult
+      = LTUNone {_ltuResult :: UTCTime, _ltuZone :: TimeZone}
+      | LTUUnique {_ltuResult :: UTCTime, _ltuZone :: TimeZone}
+      | LTUAmbiguous
+          { _ltuFirst :: UTCTime, _ltuSecond :: UTCTime
+          , _ltuFirstZone :: TimeZone, _ltuSecondZone :: TimeZone }
+    -- LTUNone is for a time that's skipped, as if the clocks hadn't changed yet, and
+    -- LTUAmbiguous for one that there is twice
+    """
+    data LTUNone(result: UTCTime, zone: TimeZone)
+    data LTUUnique(result: UTCTime, zone: TimeZone)
+
+    data LTUAmbiguous(
+        first: UTCTime,
+        second: UTCTime,
+        firstZone: TimeZone,
+        secondZone: TimeZone,
+    )
+
+
+case def _full_result:
+    type(tz: TZ, as_utc: UTCTime, found: FromLocal) -> LocalToUTCResult
+    case(tz, as_utc, FLGap(i, _)) = LTUNone(_at_offset(tz, i, as_utc), _zone_at(tz, i))
+    case(tz, as_utc, FLUnique(i, _)) = LTUUnique(
+        _at_offset(tz, i, as_utc), _zone_at(tz, i)
+    )
+    case(tz, as_utc, FLDouble(i, _, _)) = LTUAmbiguous(
+        _at_offset(tz, i, as_utc),
+        _at_offset(tz, i + 1, as_utc),
+        _zone_at(tz, i),
+        _zone_at(tz, i + 1),
+    )
+
+
+def _at_offset(tz: TZ, i: int, as_utc: UTCTime) -> UTCTime = addUTCTime(
+    -tz.diffs[i], as_utc
+)
+
+
+def localTimeToUTCFull(tz: TZ, t: LocalTime) -> LocalToUTCResult =
+    """
+    localTimeToUTCFull :: TZ -> LocalTime -> LocalToUTCResult
+    """
+    _full_result(tz, as_utc, localToPOSIX(tz, _posix(as_utc))) where:
+        as_utc = localTimeToUTC(utc, t)
+
+
+#: localTimeToUTCTZ :: TZ -> LocalTime -> UTCTime
+#: -- the second one, if there is a time twice
+def localTimeToUTCTZ(tz: TZ, t: LocalTime) -> UTCTime = match localTimeToUTCFull(tz, t):
+    case LTUNone(result, _) = result
+    case LTUUnique(result, _) = result
+    case LTUAmbiguous(_, second, _, _) = second
+
+
+def diffForAbbr(tz: TZ, name: str) -> Maybe[int] =
+    """
+    diffForAbbr :: TZ -> String -> Maybe Int
+    -- the offset that had an abbreviation last, such as "CEST"
+    """
+    Just(found[-1]) if found else nothing where:
+        found = [diff for diff, (_, abbr) in zip(tz.diffs, tz.infos) if abbr == name]
+
+
+__all__ = [
+    "TZ", "utcTZ", "diffForPOSIX", "timeZoneForPOSIX", "timeZoneForUTCTime",
+    "utcToLocalTimeTZ", "LocalToUTCResult", "LTUNone", "LTUUnique", "LTUAmbiguous",
+    "localTimeToUTCFull",
+    "localTimeToUTCTZ",
+    "FromLocal",
+    "FLGap",
+    "FLUnique",
+    "FLDouble",
+    "localToPOSIX", "loadTZFromFile", "loadTZFromDB", "loadSystemTZ", "loadLocalTZ",
+    "diffForAbbr",
+]

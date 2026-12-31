@@ -1,6 +1,37 @@
 """
-System.Log: see System.Log.FastLogger, and Control.Monad.Logger for a class
-of monads that log messages.
+System.Log (the hslogger package): how much a message matters. System.Log.Logger
+has what logs them, System.Log.Handler what to do with them, and
+System.Log.Formatter how to write them.
+
+There's also System.Log.FastLogger, and Control.Monad.Logger for a class of monads
+that log messages, and Katip for structured ones.
 """
 
-__all__ = []
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union Priority:
+    """
+    data Priority
+      = DEBUG | INFO | NOTICE | WARNING | ERROR | CRITICAL | ALERT | EMERGENCY
+    -- in the order of how much they matter
+    """
+    data DEBUG()
+    data INFO()
+    data NOTICE()
+    data WARNING()
+    data ERROR()
+    data CRITICAL()
+    data ALERT()
+    data EMERGENCY()
+
+
+#: type LogRecord = (Priority, String)
+type LogRecord = (Priority; str)
+
+
+__all__ = [
+    "Priority", "DEBUG", "INFO", "NOTICE", "WARNING", "ERROR", "CRITICAL", "ALERT",
+    "EMERGENCY", "LogRecord",
+]

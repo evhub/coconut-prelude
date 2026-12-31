@@ -76,3 +76,12 @@ def test_bytes() -> None:
     assert read('["a","b"]', type bytes[]) == [b"a", b"b"]
     assert read(show(bytearray(b"x")), bytearray) == bytearray(b"x")
     assert raised(() => read('"\\256"', bytes)) `isinstance` ValueError
+
+
+def test_tuples_of_any_length() -> None:
+    """A tuple of one element is a MkSolo, as in Haskell."""
+    ways = [(), (1,), (1, 2), (1, 2, 3)]
+    assert [read(show(xs), T.Tuple[float, ...]) for xs in ways] == ways
+    assert show(read("MkSolo 1", T.Tuple[float, ...])) == "MkSolo 1.0"
+    assert read("MkSolo (MkSolo 1)", T.Tuple[T.Tuple[int], ...]) == ((1,),)
+    assert readMaybe("MkSolo 1", int) == nothing

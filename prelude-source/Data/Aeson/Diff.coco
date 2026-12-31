@@ -1,0 +1,250 @@
+"""
+Data.Aeson.Diff: the difference between two JSON values, as a patch, and applying one (the
+aeson-diff package).
+
+    old = {"name": "Al", "tags": ["a", "b"]}
+    new = {"name": "Al", "tags": ["b"]}
+    encode(diff(old, new)) == b'[{"op":"remove","path":"/tags/0"}]'
+    patch(diff(old, new), old) == Success(toJSON(new))
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.Control.Monad import foldM
+from prelude.Data.Aeson import (
+    Array, Error, Null, Object, Result, Success, toJSON, Value,
+)
+from prelude.Data.Aeson.Patch import (
+    Add, Cpy, modifyPointer, Mov, Operation, Patch, Rem, Rep, Tst,
+)
+from prelude.Data.Aeson.Pointer import (
+    AKey, formatPointer, get, Key, OKey, Pointer, pointerFailure, toAesonKey,
+)
+from prelude.Data.Monoid import Sum
+from prelude.Data.Vector.Distance import leastChanges, Params
+
+
+data Config(configTstBeforeRem: bool):
+    """
+    newtype Config = Config {configTstBeforeRem :: Bool}
+    -- whether to test for each value that's removed first
+    """
+
+
+# Making patches:
+
+
+case def _size:
+    """How many leaves a value has."""
+    type(value: Value) -> int
+    case(Object(items)) = sum(map(_size, items.values()))
+    case(Array(elems)) = sum(map(_size, elems))
+    case(_) = 1
+
+
+def _cost(ops: T.List[Operation]) -> Sum[int] =
+    Sum(
+        sum(
+            _size(op.changeValue) if op `isinstance` (Add, Rep, Tst) else 1 for op in ops
+        )
+    )
+
+
+def _removal(conf: Config, key: Key, value: Value) -> T.List[Operation] =
+    [*([Tst(at, value)] if conf.configTstBeforeRem else []), Rem(at)] where:
+        at = Pointer([key])
+
+
+def _within(key: Key, ops: T.List[Operation]) -> T.List[Operation] =
+    [modifyPointer(Pointer([key]).__mappend__, op) for op in ops]
+
+
+def _offset(ops: T.List[Operation]) -> int =
+    """How far a change of one element moves the ones after it: not at all, if it's removed."""
+    0 if any(
+        op `isinstance` Rem and len(op.changePointer.pointerPath) == 1 for op in ops
+    ) else 1
+
+
+def _array_params(conf: Config) -> Params[Value, T.List[Operation], Sum[int]] =
+    Params(
+        equivalent=(==),
+        delete=(i, x) => _removal(conf, AKey(i), x),
+        insert=(i, x) => [Add(Pointer([AKey(i)]), x)],
+        substitute=(i, x, y) => _within(AKey(i), _changes(conf, x, y)),
+        cost=_cost,
+        positionOffset=_offset,
+    )
+
+
+case def _changes:
+    """The operations that turn one value into another."""
+    type(conf: Config, old: Value, new: Value) -> T.List[Operation]
+    case(_, old, new if old == new) = []
+    case(conf, Array(old), Array(new)) =
+        [op for ops in leastChanges(_array_params(conf), old, new)[1] for op in ops]
+    case(conf, Object(old), Object(new)) =
+        [
+            *(
+                op
+                for k, x in old.items()
+                if k not in new
+                for op in _removal(conf, OKey(k), x)
+            ),
+            *(Add(Pointer([OKey(k)]), x) for k, x in new.items() if k not in old),
+            *(
+                op
+                for k, x in old.items() if k in new
+                for op in _within(OKey(k), _changes(conf, x, new[k]))
+            ),
+        ]
+    case(_, _, new) = [Rep(Pointer([]), new)]
+
+
+def diff_(conf: Config, old: T.Any, new: T.Any) -> Patch =
+    """
+    diff' :: Config -> Value -> Value -> Patch
+    """
+    Patch(_changes(conf, toJSON(old), toJSON(new)))
+
+
+def diff(old: T.Any, new: T.Any) -> Patch =
+    """
+    diff :: Value -> Value -> Patch
+    -- (of two Values, or of anything that toJSON makes into one)
+    """
+    diff_(Config(configTstBeforeRem=False), old, new)
+
+
+# Applying them:
+
+
+def patch(changes: Patch, value: T.Any) -> Result[Value] =
+    """
+    patch :: Patch -> Value -> Result Value
+    """
+    (
+        foldM(flip(applyOperation), toJSON(value), changes.patchOperations)
+        if changes.patchOperations
+        else Success(toJSON(value))
+    )
+
+
+case def applyOperation:
+    """
+    applyOperation :: Operation -> Value -> Result Value
+    """
+    type(op: Operation, value: Value) -> Result[Value]
+    case(Add(at, new), value) = _add(at, new, value)
+    case(Rem(at), value) = _remove(at, value)
+    case(Rep(at, new), value) = _remove(at, value).__bind__(_add$(at, new))
+    case(Cpy(at, start), value) = get(start, value).__bind__(_add$(at, ?, value))
+    case(Mov(at, start), value) =
+        get(start, value).__bind__(x => _remove(start, value).__bind__(_add$(at, x)))
+    case(Tst(at, expected), value) =
+        get(at, value).__bind__(
+            found => Success(value) if found == expected else (
+                Error(f'Element at "{formatPointer(at)}" fails test.')
+            )
+        )
+
+
+def _add(at: Pointer, new: Value, value: Value) -> Result[Value] =
+    _edit(at, ("insert", "insert"), _inserted$(new), at.pointerPath, value) if at.pointerPath else (
+        Success(new)
+    )
+
+
+def _remove(at: Pointer, value: Value) -> Result[Value] =
+    _edit(at, ("traverse", "delete"), _removed$(at), at.pointerPath, value) if at.pointerPath else (
+        Success(Null())
+    )
+
+
+case def _place:
+    """Where a key is in an array or an object, or None if it's for the other of them."""
+    type(key: Key, value: Value) -> (int | str)?
+    case(AKey(i), Array(_)) = i
+    case(OKey("-"), Array(elems)) = len(elems)
+    case(key, Object(_)) = toAesonKey(key)
+    case(_, _) = None
+
+
+def _edit(
+    whole: Pointer,
+    verbs: (str; str),
+    finish: (T.Any, Value) -> Result[Value],
+    path: T.List[Key],
+    value: Value,
+) -> Result[Value]:
+    """
+    A value whose part at a path was changed by finish, which gets the last key's place and
+    the value that it's a place in.
+    """
+    place: T.Any = _place(path[0], value)
+    if place is None:
+        return pointerFailure(Pointer(path), value)
+    if len(path) == 1:
+        return finish(place, value)
+    child = _child(place, value)
+    if child is None:
+        return _cannot(verbs[0], value, place, whole)
+    return _edit(whole, verbs, finish, path[1:], child).__fmap__(
+        _replaced$(place, ?, value)
+    )
+
+
+case def _child:
+    type(place: T.Any, value: Value) -> Value?
+    case(i, Array(elems)) = elems[i] if i < len(elems) else None
+    case(k, Object(items)) = items.get(k)
+    case(_, _) = None
+
+
+case def _replaced:
+    type(place: T.Any, new: Value, value: Value) -> Value
+    case(i, new, Array(elems)) = Array((*elems[:i], new, *elems[i + 1 :]))
+    case(k, new, Object(items)) = Object(frozendict({**items, k: new}))
+    case(_, _, value) = value
+
+
+case def _inserted:
+    type(new: Value, place: T.Any, value: Value) -> Result[Value]
+    case(new, i, Array(elems)) = Success(Array((*elems[:i], new, *elems[i:])))
+    case(new, k, value) = Success(_replaced(k, new, value))
+
+
+case def _removed:
+    type(at: Pointer, place: T.Any, value: Value) -> Result[Value]
+    case(at, place, value if _child(place, value) is None) = _cannot(
+        "delete", value, place, at
+    )
+    case(_, i, Array(elems)) = Success(Array((*elems[:i], *elems[i + 1 :])))
+    case(_, k, Object(items)) =
+        Success(Object(fd{name: x for name, x in items.items() if name != k}))
+    case(at, _, value) = pointerFailure(at, value)
+
+
+def _cannot(verb: str, value: Value, place: T.Any, at: Pointer) -> Result[T.Any] =
+    kind = "array" if value `isinstance` Array else "object"
+    Error(
+        f"Cannot {verb} missing {kind} member at index {show(place)} "
+        + f'in pointer "{formatPointer(at)}".'
+    )
+
+
+__all__ = [
+    "Patch",
+    "Pointer",
+    "Key",
+    "OKey",
+    "AKey",
+    "Operation",
+    "Add",
+    "Cpy",
+    "Mov",
+    "Rem",
+    "Rep",
+    "Tst", "Config", "diff", "diff_", "patch", "applyOperation",
+]

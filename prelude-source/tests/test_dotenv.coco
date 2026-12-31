@@ -1,0 +1,158 @@
+"""Tests for Configuration.Dotenv (the dotenv package), most of them that package's."""
+
+import os
+import sys
+import typing as T
+
+import pytest
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import ErrorCall, Just, Left, nothing, Right
+from prelude.Configuration.Dotenv import (
+    configParser, defaultConfig, load, loadFile, onMissingFile, parseFile,
+)
+from prelude.Configuration.Dotenv.Environment import lookupEnv, unsetEnv
+from prelude.Configuration.Dotenv.ParsedVariable import (
+    CommandInterpolation,
+    DoubleQuoted,
+    ParsedVariable,
+    SingleQuoted,
+    Unquoted,
+    VarInterpolation,
+    VarLiteral,
+)
+from prelude.tests.helpers import raised
+from prelude.Text.Megaparsec import parse
+
+_text = VarLiteral
+_home = VarInterpolation("HOME")
+_parse = parse$(configParser, "")
+
+
+@pytest.mark.parametrize("line, value", [
+    ("FOO=bar", Unquoted([_text("bar")])),
+    ("FOO =bar", Unquoted([_text("bar")])),
+    ("FOO =\t bar ", Unquoted([_text("bar")])),
+    ('FOO="bar"', DoubleQuoted([_text("bar")])),
+    ("FOO='bar' ", SingleQuoted([_text("bar")])),
+    ('FOO="escaped\\"bar"', DoubleQuoted([_text('escaped"bar')])),
+    ("FOO=", Unquoted([])),
+    ("FOO=$HOME", Unquoted([_home])),
+    ("FOO=abc_$HOME", Unquoted([_text("abc_"), _home])),
+    ("FOO=${HOME}", Unquoted([_home])),
+    ('FOO="abc_${HOME}"', DoubleQuoted([_text("abc_"), _home])),
+    ("FOO='$HOME'", SingleQuoted([_text("$HOME")])),
+    ("FOO='abc_${HOME}'", SingleQuoted([_text("abc_${HOME}")])),
+    ('FOO="bar\nbaz"', DoubleQuoted([_text("bar\nbaz")])),
+    ("FOO=bar # this is foo", Unquoted([_text("bar")])),
+    ('FOO="bar#baz" # comment', DoubleQuoted([_text("bar#baz")])),
+    ("\n\t \n\n # HERE GOES FOO \nFOO=bar", Unquoted([_text("bar")])),
+    ("FOO=$(command)", Unquoted([CommandInterpolation("command", [])])),
+    (
+        "FOO=asdf_$(command)",
+        Unquoted([_text("asdf_"), CommandInterpolation("command", [])]),
+    ),
+    (
+        "FOO=$(foo-bar arg1 arg2)",
+        Unquoted([CommandInterpolation("foo-bar", ["arg1", "arg2"])]),
+    ),
+    (
+        'FOO=$(foo.sh "arg 1"\narg2\n)',
+        Unquoted([CommandInterpolation("foo.sh", ["arg 1", "arg2"])]),
+    ),
+    ("FOO=$( )", Unquoted([_text("")])),
+])
+def test_values(line: str, value: T.Any) -> None:
+    assert _parse(line) == Right([ParsedVariable("FOO", value)])
+
+
+def test_lines() -> None:
+    two = [
+        ParsedVariable(name, Unquoted([_text(text)]))
+        for name, text in [("F_1", "a"), ("b", "c")]
+    ]
+    assert _parse("F_1=a\r\nb=c") == Right(two) == _parse("\n \t  \nF_1=a\n \nb=c\n")
+    assert _parse("") == Right([])
+    wrong = [
+        "lol$wut", "KEY=\nVALUE", "KEY\n=VALUE", "FOO-BAR=foobar", "45FOO_BAR=foobar",
+        "foo='bar'baz='buz'",
+    ]
+    assert all(_parse(line) `isinstance` Left for line in wrong)
+
+
+@pytest.fixture(autouse=True)
+def files(tmp_path, monkeypatch):
+    """The package's files, in a directory, and none of their variables."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(os, "environ", os.environ.copy())
+    program = sys.executable.replace("\\", "\\\\")
+    texts = {
+        ".env": (
+            'DOTENV=true\nUNICODE_TEST=Manabí\nENVIRONMENT="$SOME_HOME"\nPREVIOUS="$DOTENV"\n'
+            + f'ME="$("{program}" -c \'print(6 * 7)\')"\nBLANK=\nQUOTED=\'$DOTENV\'\n'
+        ),
+        "dup": "FOO=first\nBAR=tender\nFOO=last\n",
+        "example": "DOTENV=\nUNICODE_TEST=\nANOTHER_ENV=\n",
+        "bad": "FOO-BAR=1\n",
+    }
+    consume(map((name => (tmp_path / name).write_text(texts[name], "utf-8")), texts))
+
+
+_look = lookupEnv ..> unIO
+
+
+def test_load() -> None:
+    unIO(load(False, [("DOT_A", "first"), ("DOT_B", "second"), ("DOT_A", "third")]))
+    assert [_look("DOT_A"), _look("DOT_B")] == [Just("third"), Just("second")]
+    unIO(load(False, [("DOT_A", "new")]))
+    assert _look("DOT_A") == Just("third")
+    unIO(load(True, [("DOT_A", "new")]))
+    assert _look("DOT_A") == Just("new")
+    unIO(unsetEnv("DOT_A"))
+    assert _look("DOT_A") == nothing
+
+
+def test_parse_file() -> None:
+    unIO(load(True, [("SOME_HOME", "/home/me")]))
+    variables = [
+        ("DOTENV", "true"), ("UNICODE_TEST", "Manabí"), ("ENVIRONMENT", "/home/me"),
+        ("PREVIOUS", "true"), ("BLANK", ""), ("QUOTED", "$DOTENV"),
+    ]
+    found = unIO(parseFile(".env"))
+    assert [(name, value) for name, value in found if name != "ME"] == variables
+    assert dict(found)["ME"].strip() == "42"
+    assert _look("DOTENV") == nothing
+    assert raised(() => unIO(parseFile("bad"))) `isinstance` ErrorCall
+
+
+def test_load_file(capsys) -> None:
+    unIO(loadFile(defaultConfig))
+    assert _look("DOTENV") == Just("true") and _look("UNICODE_TEST") == Just("Manabí")
+    dup = defaultConfig._replace(configPath=["dup"])
+    error = raised(() => unIO(loadFile(dup._replace(allowDuplicates=False))))
+    assert "'FOO' is duplicated" in str(error) and _look("BAR") == nothing
+    assert capsys.readouterr().out == ""
+    unIO(loadFile(dup._replace(configVerbose=True)))
+    assert (_look("FOO"), _look("BAR")) == (Just("last"), Just("tender"))
+    assert capsys.readouterr().out == (
+        "[INFO]: Load env 'BAR' with value 'tender'\n[INFO]: Load env 'FOO' with value 'last'\n"
+    )
+
+
+def test_examples() -> None:
+    config = defaultConfig._replace(configExamplePath=["example"])
+    error = raised(() => unIO(loadFile(config)))
+    assert str(error) == (
+        "The following variables are present in example, but not set in the current environment, "
+        + "or .env: ANOTHER_ENV"
+    )
+    unIO(load(True, [("ANOTHER_ENV", "hello"), ("DOTENV", "preset")]))
+    unIO(loadFile(config))
+    assert _look("DOTENV") == Just("preset")
+
+
+def test_missing_files() -> None:
+    missing = loadFile(defaultConfig._replace(configPath=[".foo"])).__fmap__(const(True))
+    assert unIO(onMissingFile(missing, IO.__pure__(False))) is False
+    there = loadFile(defaultConfig).__fmap__(const(True))
+    assert unIO(onMissingFile(there, IO.__pure__(False))) is True

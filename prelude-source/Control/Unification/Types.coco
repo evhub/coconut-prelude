@@ -1,0 +1,198 @@
+"""
+Control.Unification.Types (the unification-fd package): terms with variables, and the
+classes of what's needed to unify them.
+"""
+
+import collections.abc as _abc
+import typing as T
+
+from prelude.base.classes import asTypeOf, ByType, \fmap, Monadic, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import toList, traverse
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.show import showsPrec
+from prelude.base.types import Just, Maybe, nothing, Right
+from prelude.Data.Fix import Fix
+from prelude.Data.Traversable import mapAccumL
+
+
+union Term[V] from Monadic[V]:
+    """
+    data UTerm t v = UVar v | UTerm (t (UTerm t v))
+    -- a variable, or a structure t of terms. (The type is called Term here, since a
+    -- constructor can't have its type's name.) It's a monad, whose bind replaces variables
+    """
+    data UVar(var: V)
+    data UTerm(term: T.Any)
+
+    with:
+        def __showsPrec__(self, d: int) -> str -> str = showsPrec(
+            d, tuple.__getitem__(self, 0)
+        )
+
+        @staticmethod
+        def __pure__(x: T.Any) -> Term[T.Any] = UVar(x)
+
+        case def __fmap__[B]:
+            type(self, func: V -> B) -> Term[B]
+            case(UVar(v), func) = UVar(func(v))
+            case(UTerm(t), func) = UTerm(fmap(.__fmap__(func), t))
+
+        case def __bind__[B]:
+            type(self, func: V -> Term[B]) -> Term[B]
+            case(UVar(v), func) = func(v)
+            case(UTerm(t), func) = UTerm(fmap(.__bind__(func), t))
+
+        case def __toList__:
+            type(self) -> V[]
+            case(UVar(v)) = [v]
+            case(UTerm(t)) = [v for x in toList(t) for v in x.__toList__()]
+
+        case def __traverse__:
+            type(self, func: T.Any) -> T.Any
+            case(UVar(v), func) = fmap(UVar, func(v))
+            case(UTerm(t), func) = fmap(UTerm, traverse(.__traverse__(func), t))
+
+
+def unfreeze(term: Fix) -> Term[T.Any] =
+    """
+    unfreeze :: Functor t => Fix t -> UTerm t v
+    -- a term without variables, from one that can't have any
+    """
+    UTerm(fmap(unfreeze, term.unFix))
+
+
+case def freeze:
+    """
+    freeze :: Traversable t => UTerm t v -> Maybe (Fix t)
+    -- Nothing if there are variables in it
+    """
+    type(term: Term[T.Any]) -> Maybe[Fix]
+    case(UVar(_)) = nothing
+    case(UTerm(t)) =
+        T.cast(Maybe[T.Any], traverse(freeze, t) `asTypeOf` nothing).__fmap__(Fix)
+
+
+union UFailure[V]:
+    """
+    data UFailure t v = OccursFailure v (UTerm t v) | MismatchFailure (t (UTerm t v)) (t (UTerm t v))
+    -- why terms can't be unified: a variable would have to be inside of itself, or two
+    -- structures are different. (For Haskell's class Fallible, whose errors are of any type,
+    -- change these with withExceptT)
+    """
+    data OccursFailure(var: V, term: Term[V])
+    data MismatchFailure(left: T.Any, right: T.Any)
+
+
+class Unifiable(T.Protocol):
+    """
+    class Traversable t => Unifiable t where
+      zipMatch :: t a -> t a -> Maybe (t (Either a (a, a)))
+    -- for a type to match in its own way (all Traversable types have one anyway)
+    """
+    def __zipMatch__(self, other: T.Any, /) -> Maybe[T.Any]: ...
+
+
+case def zipMatch:
+    """
+    zipMatch :: Unifiable t => t a -> t a -> Maybe (t (Either a (a, a)))
+    -- one layer of a structure from two, if they're the same except for their elements. Each
+    -- element is Right of two to unify, or Left of one that needs nothing more
+    """
+    type(x: T.Any, y: T.Any) -> Maybe[T.Any]
+    case(x, y if x `defines` "__zipMatch__") = method(x, "__zipMatch__")(y)
+    case(x `isinstance` _abc.Mapping, y) =
+        Just({k: Right((v, y[k])) for k, v in x.items()}) if (
+            y `isinstance` _abc.Mapping and x.keys() == y.keys()
+        ) else nothing
+    case(x, y) =
+        Just(mapAccumL((i, a) => (i + 1, Right((a, ys[i]))), 0, x)[1]) if (
+            type(x) is type(y)
+            and len(list(toList(x))) == len(ys)
+            and _shape(x) == _shape(y)
+        ) else nothing where:
+            ys = list(toList(y)) if type(x) is type(y) else []
+
+
+def _shape(x: T.Any) -> T.Any = fmap(const(()), x)
+
+
+class Variable(T.Protocol):
+    """
+    class Eq v => Variable v where getVarID :: v -> Int
+    -- a different number for each variable
+    """
+    def __getVarID__(self) -> int: ...
+
+
+def getVarID(var: Variable) -> int =
+    """
+    getVarID :: Variable v => v -> Int
+    """
+    method(var, "__getVarID__")()
+
+
+class BindingMonad(T.Protocol):
+    """
+    class (Unifiable t, Variable v, Monad m) => BindingMonad t v m where
+      lookupVar :: v -> m (Maybe (UTerm t v))
+      freeVar :: m v
+      newVar :: UTerm t v -> m v
+      bindVar :: v -> UTerm t v -> m ()
+    -- a monad that knows what variables stand for. Transformers over one are too
+    """
+    @staticmethod
+    def __lookupVar__(var: T.Any, /) -> T.Any: ...
+    @staticmethod
+    def __freeVar__() -> T.Any: ...
+    @staticmethod
+    def __bindVar__(var: T.Any, term: T.Any, /) -> T.Any: ...
+
+
+case def _binding_at:
+    type(name: str, args: T.Any[], example: T.Any) -> T.Any
+    case(name, args, example if example `defines` name) = method(example, name)(*args)
+    case(name, args, example if example `defines` "__lift__") =
+        method(example, "__lift__")(_binding(name, *args))
+    case(_, _, example) = noInstance("BindingMonad", example)
+
+
+def _binding(name: str, *args: T.Any) -> T.Any = ByType(name, _binding_at$(name, args))
+
+
+def lookupVar(var: T.Any) -> T.Any =
+    """
+    lookupVar :: BindingMonad t v m => v -> m (Maybe (UTerm t v))
+    -- what a variable stands for, or Nothing if it's free
+    """
+    _binding("__lookupVar__", var)
+
+
+#: freeVar :: BindingMonad t v m => m v -- a new variable
+freeVar: T.Any = _binding("__freeVar__")
+
+
+@do
+async def newVar(term: Term[T.Any]) -> T.Any:
+    """
+    newVar :: BindingMonad t v m => UTerm t v -> m v
+    -- a new variable that stands for a term
+    """
+    var = await freeVar
+    await bindVar(var, term)
+    return pure(var)
+
+
+def bindVar(var: T.Any, term: Term[T.Any]) -> T.Any =
+    """
+    bindVar :: BindingMonad t v m => v -> UTerm t v -> m ()
+    -- makes a variable stand for a term, whatever it was for before
+    """
+    _binding("__bindVar__", var, term)
+
+
+__all__ = [
+    "Term", "UVar", "UTerm", "freeze", "unfreeze", "UFailure", "OccursFailure",
+    "MismatchFailure", "Unifiable", "zipMatch", "Variable", "getVarID", "BindingMonad",
+    "lookupVar", "freeVar", "newVar", "bindVar",
+]

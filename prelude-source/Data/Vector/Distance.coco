@@ -1,0 +1,138 @@
+"""
+Data.Vector.Distance: the cheapest changes from one sequence to another, for any kinds of
+changes and costs (the edit-distance-vector package).
+
+    leastChanges(strParams, "kitten", "sitting") == (
+        Sum(3), [("replace", 0, "s"), ("replace", 4, "i"), ("insert", 6, "g")]
+    )
+
+Each change's position counts the changes before it, so that they can be made in order.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.Data.Monoid import Sum
+
+
+data Params[V, O, C](
+    equivalent: (V, V) -> bool,
+    delete: (int, V) -> O,
+    insert: (int, V) -> O,
+    substitute: (int, V, V) -> O,
+    cost: O -> C,
+    positionOffset: O -> int,
+):
+    """
+    data Params v o c = Params
+      {equivalent :: v -> v -> Bool, delete, insert :: Int -> v -> o,
+       substitute :: Int -> v -> v -> o, cost :: o -> c, positionOffset :: o -> Int}
+    -- how to tell what's the same, what the changes are, what each of them costs (in a
+    -- monoid that can be ordered), and how far each moves the position of the next
+    """
+
+
+#: -- the changes up to one place in both sequences: their cost, the position after them, and
+#: -- the changes themselves, last first (nested, so that the next place can share them)
+type _Path = (T.Any; int; T.Any)
+
+_start: _Path = (mempty, 0, None)
+
+
+def _changed(params: Params[T.Any, T.Any, T.Any], change: T.Any, before: _Path) -> _Path:
+    cost, position, changes = before
+    return (
+        mappend(params.cost(change), cost),
+        position + params.positionOffset(change),
+        (change, changes),
+    )
+
+
+def _deleted(params: Params[T.Any, T.Any, T.Any], before: _Path, x: T.Any) -> _Path =
+    _changed(params, params.delete(before[1], x), before)
+
+
+def _inserted(params: Params[T.Any, T.Any, T.Any], before: _Path, y: T.Any) -> _Path =
+    _changed(params, params.insert(before[1], y), before)
+
+
+def _next_column(
+    params: Params[T.Any, T.Any, T.Any],
+    source: T.Any[],
+    column: T.List[_Path],
+    y: T.Any,
+) -> T.List[_Path] =
+    """The paths to each place in the source and just after y, from those to just before it."""
+    list(
+        scan(step, zip(source, column, column[1:]), _inserted(params, column[0], y))
+    ) where:
+        def step(above, (x, diagonal, left)):
+            if params.equivalent(x, y):
+                return (diagonal[0], diagonal[1] + 1, diagonal[2])
+            replacement = params.substitute(diagonal[1], x, y)
+            return min(
+                _deleted(params, above, x),
+                _inserted(params, left, y),
+                _changed(params, replacement, diagonal),
+                key=.[0],
+            )
+
+
+def _finished(path: _Path) -> (T.Any; T.List[T.Any]) =
+    (path[0], list(unfold(rest => rest and (rest[0], rest[1]), path[2]))[::-1])
+
+
+def _columns(
+    params: Params[T.Any, T.Any, T.Any],
+    source: T.Any[],
+    destination: T.Any[],
+) -> T.List[_Path]$[] =
+    scan(
+        _next_column$(params, source),
+        destination,
+        list(scan(_deleted$(params), source, _start)),
+    )
+
+
+def leastChanges[V, O, C](
+    params: Params[V, O, C],
+    source: V[],
+    destination: V[],
+) -> (C; T.List[O]) =
+    """
+    leastChanges :: (Monoid c, Ord c) => Params v o c -> Vector v -> Vector v -> (c, [o])
+    -- the changes that turn the source into the destination, and what they cost together
+    -- (mempty if there are none)
+    """
+    _finished(_columns(params, source, destination)$[-1][-1])
+
+
+def allChanges[V, O, C](
+    params: Params[V, O, C],
+    source: V[],
+    destination: V[],
+) -> T.List[(C; T.List[O])] =
+    """
+    allChanges :: (Monoid c, Ord c) => Params v o c -> Vector v -> Vector v -> ChangeMatrix o c
+    -- those from each start of the source to each start of the destination: all of the
+    -- former for the empty destination, and so on
+    """
+    [
+        _finished(path)
+        for column in _columns(params, source, destination)
+        for path in column
+    ]
+
+
+#: strParams :: Params Char (String, Int, Char) (Sum Int)
+strParams: Params[str, (str; int; str), Sum[int]] = Params(
+    equivalent=(==),
+    delete=(i, c) => ("delete", i, c),
+    insert=(i, c) => ("insert", i, c),
+    substitute=(i, _, c) => ("replace", i, c),
+    cost=const(Sum(1)),
+    positionOffset=change => 0 if change[0] == "delete" else 1,
+)
+
+
+__all__ = ["Params", "leastChanges", "allChanges", "strParams"]

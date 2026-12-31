@@ -1,0 +1,96 @@
+"""
+Configuration.Dotenv.ParsedVariable (the dotenv package): variables as they're written in a
+file, and what they stand for.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import maybe
+from prelude.Configuration.Dotenv.Environment import lookupEnv
+from prelude.Control.Monad import foldM, mapM
+from prelude.System.Process import readProcess
+
+
+union VarFragment:
+    """
+    data VarFragment = VarInterpolation String | VarLiteral String
+                     | CommandInterpolation String [String]
+    """
+    data VarInterpolation(variable: str)
+    data VarLiteral(text: str)
+    data CommandInterpolation(command: str, arguments: T.List[str])
+
+
+union VarValue:
+    """
+    data VarValue = Unquoted VarContents | SingleQuoted VarContents | DoubleQuoted VarContents
+    """
+    data Unquoted(contents: T.List[VarFragment])
+    data SingleQuoted(contents: T.List[VarFragment])
+    data DoubleQuoted(contents: T.List[VarFragment])
+
+
+data ParsedVariable(name: str, setting: VarValue):
+    """
+    data ParsedVariable = ParsedVariable VarName VarValue
+    """
+
+
+def _as_written(fragment: VarFragment) -> str = match fragment:
+    case CommandInterpolation(command, arguments) = " ".join([command, *arguments])
+    case VarInterpolation(name) = name
+    case VarLiteral(text) = text
+
+
+case def _expanded:
+    """A fragment's text, where variables from earlier in the file go before the environment's."""
+    type(previous: T.List[(str; str)], fragment: VarFragment) -> IO[str]
+    case(_, VarLiteral(text)) = IO.__pure__(text)
+    case(previous, VarInterpolation(name)) =
+        found = [value for key, value in previous if key == name]
+        IO.__pure__(found[-1]) if found else lookupEnv(name).__fmap__(maybe$("", ident))
+    # (without the newline that a command ends its output with)
+    case(_, CommandInterpolation(command, arguments)) =
+        readProcess(command, arguments, "").__fmap__(.[:-1])
+
+
+def _expand(previous: T.List[(str; str)], value: VarValue) -> IO[str] =
+    IO.__pure__("".join(map(_as_written, value.contents))) if value `isinstance` SingleQuoted else (
+        _joined(previous, value.contents)
+    )
+
+
+def _joined(previous: T.List[(str; str)], contents: T.List[VarFragment]) -> IO[str] = (
+    mapM(_expanded$(previous), contents).__fmap__("".join)
+    if contents
+    else IO.__pure__("")
+)
+
+
+def interpolateParsedVariables(
+    variables: T.List[ParsedVariable],
+) -> IO[T.List[(str; str)]]:
+    """
+    interpolateParsedVariables :: [ParsedVariable] -> IO [(String, String)]
+    """
+
+    def add(previous, ParsedVariable(name, value)):
+        return _expand(previous, value).__fmap__(text => [*previous, (name, text)])
+
+    start: T.List[(str; str)] = []
+    return foldM(add, start, variables) if variables else IO.__pure__(start)
+
+
+__all__ = [
+    "ParsedVariable",
+    "VarValue",
+    "Unquoted",
+    "SingleQuoted",
+    "DoubleQuoted",
+    "VarFragment",
+    "VarInterpolation",
+    "VarLiteral",
+    "CommandInterpolation",
+    "interpolateParsedVariables",
+]

@@ -1,0 +1,376 @@
+"""Tests for Control.Unification (the unification-fd package)."""
+
+import typing as T
+
+import pytest
+
+from prelude.base.classes import alt, empty, \fmap, pure
+from prelude.base.deriving import deriving, Foldable, Functor, Traversable
+from prelude.base.do_notation import do
+from prelude.base.foldable import toList, traverse
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Maybe, nothing, Right
+from prelude.Control.Monad.Except import throwError
+from prelude.Control.Monad.Logic import observeAll
+from prelude.Control.Monad.Reader import ask, local, runReaderT
+from prelude.Control.Monad.Trans.Except import runExceptT
+from prelude.Control.Unification import *  # NOQA (all of it is tested)
+from prelude.Control.Unification import operator ===, operator =~=
+from prelude.Control.Unification.IntVar import (
+    evalIntBindingT, execIntBindingT, IntBindingT, IntVar, runIntBindingT,
+)
+from prelude.Control.Unification.STVar import runSTBinding, STBinding
+from prelude.Data.Fix import Fix
+from prelude.Data.Functor.Identity import runIdentity
+
+
+@deriving(Functor, Foldable, Traversable)
+union Type[A]:
+    data Con(name: str, args: A[])
+    data Fun(arg: A, res: A)
+
+
+def _con(name: str, *args: T.Any) -> T.Any = UTerm(Con(name, list(args)))
+
+
+def _fun(arg: T.Any, res: T.Any) -> T.Any = UTerm(Fun(arg, res))
+
+
+_int = _con("Int")
+_bool = _con("Bool")
+
+#: -- how to run an action in each of the monads
+_RUNNERS = {
+    "IntVar": runExceptT ..> evalIntBindingT ..> runIdentity,
+    "STVar": runExceptT ..> runSTBinding,
+}
+
+each_monad = pytest.mark.parametrize("run", _RUNNERS.values(), ids=_RUNNERS)
+
+
+@each_monad
+def test_unify(run: T.Any) -> None:
+    @do
+    async def example() -> T.Any:
+        a, b, c = await freeVar, await freeVar, await freeVar
+        left = _fun(UVar(a), _con("List", UVar(b)))
+        right = _fun(_con("List", UVar(c)), UVar(a))
+        await unify(left, right)
+        await unify(UVar(c), _int)
+        same = await equals(left, right)
+        return fmap(t => (same, t), applyBindings(left))
+
+    list_int = _con("List", _int)
+    # (the variables are different, but they stand for the same)
+    assert run(example()) == Right((False, _fun(list_int, list_int)))
+
+
+@each_monad
+def test_mismatches(run: T.Any) -> None:
+    assert run(unify(_int, _bool)) == Left(
+        MismatchFailure(Con("Int", []), Con("Bool", []))
+    )
+    assert run(unify(_con("P", _int), _con("P"))) `isinstance` Left
+    assert run(unify(_int, _fun(_int, _int))) `isinstance` Left
+    assert run(unify(_fun(_int, _bool), _fun(_int, _int))) == Left(
+        MismatchFailure(Con("Bool", []), Con("Int", []))
+    )
+    assert run(unify(_fun(_int, _bool), _fun(_int, _bool))) == Right(_fun(_int, _bool))
+
+
+@each_monad
+def test_occurs_check(run: T.Any) -> None:
+    @do
+    async def inside_itself(unifier: T.Any) -> T.Any:
+        a = await freeVar
+        await unifier(UVar(a), _fun(UVar(a), _int))
+        return pure(a)
+
+    @do
+    async def applied() -> T.Any:
+        a = await inside_itself(unify)
+        return applyBindings(UVar(a))
+
+    @do
+    async def again() -> T.Any:
+        a = await inside_itself(unify)
+        b = await inside_itself(unify)
+        return unify(UVar(a), UVar(b))
+
+    def fails_on_itself(m: T.Any) -> bool = run(m).__toList__() == [] and (
+        T.cast(T.Any, run(m)).x `isinstance` OccursFailure
+    )
+
+    assert run(inside_itself(unify)) `isinstance` Right
+    assert all(map(fails_on_itself, [inside_itself(unifyOccurs), applied(), again()]))
+    assert run(applyBindings(_int)) == Right(_int) == run(unifyOccurs(_int, _int))
+
+
+@each_monad
+def test_comparing(run: T.Any) -> None:
+    @do
+    async def example() -> T.Any:
+        a, b, c = await freeVar, await freeVar, await freeVar
+        d = await newVar(_int)
+        left, right = _fun(UVar(a), UVar(b)), _fun(UVar(b), UVar(c))
+        same = [
+            await (left === left), await (left === right), await (UVar(d) === _int),
+            await equals(_con("P", UVar(d)), _con("P", UVar(await newVar(_int)))),
+        ]
+        ids = [getVarID(v) for v in (a, b, c)]
+        renamed = await (left =~= right)
+        failures = [
+            await equiv(_fun(UVar(a), UVar(a)), left), await equiv(left, _int),
+            await equiv(UVar(a), _int),
+        ]
+        return pure((
+            same, renamed == Just({ids[0]: ids[1], ids[1]: ids[2]}), failures,
+            await equiv(_fun(UVar(d), _int), _fun(_int, _int)),
+        ))
+
+    assert run(example()) == Right(
+        ([True, False, False, True], True, [nothing] * 3, Just(frozendict()))
+    )
+
+
+@each_monad
+def test_subsumes(run: T.Any) -> None:
+    @do
+    async def example() -> T.Any:
+        a, b = await freeVar, await freeVar
+        general = _fun(UVar(a), UVar(a))
+        results = [
+            await subsumes(_int, UVar(b)), await subsumes(general, _fun(_int, _int)),
+            await subsumes(general, _fun(_int, _bool)), await subsumes(UVar(b), UVar(b)),
+            await subsumes(_int, _fun(_int, _int)),
+        ]
+        return fmap(t => (results, t), applyBindings(general))
+
+    assert run(example()) == Right(([False, True, False, True, False], _fun(_int, _int)))
+
+
+@each_monad
+def test_freshen(run: T.Any) -> None:
+    @do
+    async def example() -> T.Any:
+        a = await freeVar
+        b = await newVar(_con("List", UVar(a)))
+        old = _fun(UVar(a), UVar(b))
+        new = await freshen(old)
+        await unify(new, _fun(_int, _con("List", _int)))
+        pair = await freshenAll([UVar(a), UVar(a), UVar(b)])
+        return pure((
+            await applyBindings(new),
+            (await applyBindings(old)) == _fun(UVar(a), _con("List", UVar(a))),
+            pair[0] == pair[1] != UVar(a), len(await getFreeVarsAll([old, *pair])),
+            (await getFreeVars(old)) == [a], await getFreeVars(new),
+        ))
+
+    assert run(example()) == Right(
+        (_fun(_int, _con("List", _int)), True, True, 2, True, [])
+    )
+
+
+@each_monad
+def test_pruning(run: T.Any) -> None:
+    @do
+    async def example() -> T.Any:
+        a = await newVar(_int)
+        b = await newVar(UVar(a))
+        c = await newVar(UVar(b))
+        semi, full = await semiprune(UVar(c)), await fullprune(UVar(c))
+        now = await lookupVar(c)
+        d = await freeVar
+        await bindVar(d, _fun(UVar(c), UVar(d)))
+        e = await freeVar
+        return pure((
+            semi == UVar(a), full, now, await occursIn(e, UVar(c)),
+            await occursIn(e, _fun(UVar(c), UVar(e))),
+        ))
+
+    assert run(example()) == Right((True, _int, Just(_int), False, True))
+
+
+def test_terms() -> None:
+    term = _fun(UVar(1), _con("P", UVar(2), _int))
+    assert term.__fmap__((.+1)) == _fun(UVar(2), _con("P", UVar(3), _int))
+    assert term.__bind__(n => _bool if n == 1 else UVar(n)) == _fun(
+        _bool, _con("P", UVar(2), _int)
+    )
+    assert (toList(term), toList(_int)) == ([1, 2], [])
+    assert freeze(term) == nothing
+    closed = _fun(_int, _con("P", _bool))
+    frozen = Fix(Fun(Fix(Con("Int", [])), Fix(Con("P", [Fix(Con("Bool", []))]))))
+    assert freeze(closed) == Just(frozen) and unfreeze(frozen) == closed
+    assert show(_fun(UVar(IntVar(3)), _int)) == 'Fun (IntVar 3) (Con "Int" [])'
+
+
+data Record(fields: T.Mapping[str, T.Any]):
+    """A record that matches one with more fields."""
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Record =
+        Record({k: func(v) for k, v in self.fields.items()})
+
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
+        fmap(Record, traverse(func, self.fields))
+
+    def __toList__(self) -> T.Any[] = list(self.fields.values())
+
+    def __zipMatch__(self, other: Record) -> Maybe[Record] =
+        Just(Record({
+            k: Right((mine[k], theirs[k])) if k in mine and k in theirs else Left(
+                mine.get(k, theirs.get(k))
+            )
+            for k in [*mine, *(k for k in theirs if k not in mine)]
+        })) where:
+            mine, theirs = self.fields, other.fields
+
+
+def test_matching() -> None:
+    assert zipMatch([1, 2], [3, 4]) == Just([Right((1, 3)), Right((2, 4))])
+    assert zipMatch([1], [1, 2]) == nothing == zipMatch([1], (1,))
+    assert zipMatch({"a": 1, "b": 2}, {"b": 3, "a": 4}) == Just(
+        {"a": Right((1, 4)), "b": Right((2, 3))}
+    )
+    assert zipMatch({"a": 1}, {"b": 1}) == nothing
+    run = _RUNNERS["IntVar"]
+
+    @do
+    async def example() -> T.Any:
+        a = await freeVar
+        both = await unify(
+            UTerm(Record({"x": _int, "y": UVar(a)})),
+            UTerm(Record({"y": _bool, "z": _int})),
+        )
+        return applyBindings(both)
+
+    assert run(example()) == Right(UTerm(Record({"x": _int, "y": _bool, "z": _int})))
+
+
+def test_states() -> None:
+    @do
+    async def example() -> T.Any:
+        a = await freeVar
+        await bindVar(a, _int)
+        return freeVar
+
+    result, state = runIdentity(runIntBindingT(example()))
+    assert (result, state.nextFreeVar) == (IntVar(1), 2)
+    assert (
+        state.varBindings
+        == {0: _int}
+        == runIdentity(execIntBindingT(example())).varBindings
+    )
+    assert show(state) == (
+        'IntBindingState { nextFreeVar = 2, varBindings = fromList [(0,Con "Int" [])]}'
+    )
+    assert repr(runSTBinding(freeVar)) == "STVar 0"
+    many = reduce(
+        (m, _) => m.__bind__(const(freeVar)), range(3000), IntBindingT.resolve(freeVar)
+    )
+    assert runIdentity(evalIntBindingT(many)) == IntVar(3000)
+
+
+def test_search() -> None:
+    """Each branch of a search has its own bindings."""
+    edges = [("a", "b"), ("b", "c"), ("c", "d")]
+    atom = _con
+
+    def one_of(terms: T.Any[]) -> T.Any = reduce(alt, terms)
+
+    def edge(x: T.Any, y: T.Any) -> T.Any =
+        one_of([
+            runExceptT(unify(_fun(x, y), _fun(atom(a), atom(b)))).__bind__(_only_right)
+            for a, b in edges
+        ])
+
+    @do
+    async def path(x: T.Any, y: T.Any) -> T.Any:
+        z = await freeVar
+        await edge(x, UVar(z))
+        return one_of([
+            IntBindingT.resolve(runExceptT(unify(UVar(z), y)).__bind__(_only_right)),
+            path(UVar(z), y),
+        ])
+
+    @do
+    async def reachable() -> T.Any:
+        end = await freeVar
+        await path(atom("b"), UVar(end))
+        return fmap(.x.term.name, runExceptT(applyBindings(UVar(end))))
+
+    assert observeAll(evalIntBindingT(reachable())) == ["c", "d"]
+
+
+def _only_right(result: T.Any) -> T.Any =
+    pure(result.x) if result `isinstance` Right else empty
+
+
+# Type inference:
+
+
+union Expr:
+    data Var(name: str)
+    data Lam(param: str, body: Expr)
+    data App(func: Expr, arg: Expr)
+    data Let(name: str, bound: Expr, body: Expr)
+    data Lit(n: int)
+
+
+case def _infer:
+    """The type of an expression. The environment has a function to each name's type."""
+    type(e: Expr) -> T.Any
+    case(Lit(_)) = pure(_int)
+    case(Var(name)) =
+        ask.__bind__(
+            env => env[name]() if name in env else throwError(f"{name} isn't defined")
+        )
+    case(Lam(param, body)) = _infer_lambda(param, body)
+    case(App(func, arg)) = _infer_call(func, arg)
+    case(Let(name, bound, body)) =
+        # (each use of the name has variables of its own)
+        _infer(bound).__bind__(
+            t => local((. | fd{name: () => freshen(t)}), _infer(body))
+        )
+
+
+@do
+async def _infer_lambda(param: str, body: Expr) -> T.Any:
+    var = UVar(await freeVar)
+    return fmap(_fun$(var), local((. | fd{param: () => pure(var)}), _infer(body)))
+
+
+@do
+async def _infer_call(func: Expr, arg: Expr) -> T.Any:
+    f, x = await _infer(func), await _infer(arg)
+    result = UVar(await freeVar)
+    await unify(f, _fun(x, result))
+    return pure(result)
+
+
+def _type_of(e: Expr) -> T.Any = _RUNNERS["STVar"](
+    runReaderT(_infer(e), frozendict()).__bind__(applyBindings)
+)
+
+
+def test_type_inference() -> None:
+    identity = Lam("x", Var("x"))
+    assert _type_of(App(identity, Lit(1))) == Right(_int)
+    twice = Let("id", identity, App(App(Var("id"), Var("id")), Lit(2)))
+    assert _type_of(twice) == Right(_int)
+    kinds = _type_of(Lam("f", Lam("x", App(Var("f"), App(Var("f"), Var("x"))))))
+    match kinds:
+        case Right(UTerm(Fun(UTerm(Fun(a, b)), UTerm(Fun(c, d))))):
+            assert a == b == c == d and a `isinstance` UVar
+        case _:
+            assert False, kinds
+    assert _type_of(Var("y")) == Left("y isn't defined")
+    assert _type_of(App(Lit(1), Lit(2))) `isinstance` Left
+    # (f f would need a type that's inside of itself)
+    assert _type_of(Lam("f", App(Var("f"), Var("f")))) `isinstance` Left
+
+
+def test_monads() -> None:
+    assert evalIntBindingT(pure(1)) == pure(1) and runSTBinding(pure(2)) == 2
+    assert runIdentity(evalIntBindingT(freeVar.__bind__(lookupVar))) == nothing
+    assert STBinding.resolve(freeVar) `isinstance` STBinding

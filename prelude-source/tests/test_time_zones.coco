@@ -1,0 +1,213 @@
+"""Tests for Data.Time.Zones (the tz package)."""
+
+import os
+import typing as T
+import zoneinfo
+from datetime import datetime, timedelta, timezone
+from struct import pack
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.base.show import show
+from prelude.base.types import ErrorCall, Just, nothing
+from prelude.Data.Default import def_
+from prelude.Data.Fixed import Pico
+from prelude.Data.Time import (
+    fromGregorian,
+    LocalTime,
+    minutesToTimeZone,
+    TimeOfDay,
+    timeOfDayToTime,
+    TimeZone,
+    UTCTime,
+)
+from prelude.Data.Time.Zones import *  # NOQA (all of it is tested)
+from prelude.Data.Time.Zones.All import tzByName
+from prelude.Data.Time.Zones.Read import parseOlson
+from prelude.tests.helpers import raised
+from prelude.Text.Read import readMaybe
+
+names = sorted(zoneinfo.available_timezones())
+needs_database = pytest.mark.skipif(
+    not names, reason="there's no database of time zones here"
+)
+
+
+def _local(year: int, month: int, day: int, h: int, m: int, s: T.Any) -> LocalTime =
+    LocalTime(fromGregorian(year, month, day), TimeOfDay(h, m, s))
+
+
+def _utc(year: int, month: int, day: int, h: int, m: int, s: T.Any) -> UTCTime =
+    UTCTime(fromGregorian(year, month, day), timeOfDayToTime(TimeOfDay(h, m, s)))
+
+
+def _load(name: str) -> TZ = unIO(loadTZFromDB(name))
+
+
+def test_utc() -> None:
+    assert timeZoneForPOSIX(utcTZ, 0) == TimeZone(0, False, "UTC")
+    assert diffForPOSIX(utcTZ, 0) == 0 and def_(TZ) == utcTZ
+    assert diffForAbbr(utcTZ, "UTC") == Just(0) and diffForAbbr(utcTZ, "XYZ") == nothing
+    assert readMaybe(show(utcTZ), TZ) == Just(utcTZ)
+
+
+winter, summer = TimeZone(60, False, "CET"), TimeZone(120, True, "CEST")
+
+
+@needs_database
+def test_changes() -> None:
+    tz = _load("Europe/Budapest")
+    full = localTimeToUTCFull$(tz)
+    assert full(_local(1970, 1, 1, 1, 0, 0)) == LTUUnique(
+        _utc(1970, 1, 1, 0, 0, 0), winter
+    )
+    # (the clocks skip this hour)
+    assert full(_local(2014, 3, 30, 2, 15, 15)) == LTUNone(
+        _utc(2014, 3, 30, 1, 15, 15), winter
+    )
+    assert full(_local(2014, 3, 30, 3, 15, 15)) == LTUUnique(
+        _utc(2014, 3, 30, 1, 15, 15), summer
+    )
+    precise = Pico("8.987654321999")
+    assert full(_local(2014, 4, 5, 6, 7, precise)) == LTUUnique(
+        _utc(2014, 4, 5, 4, 7, precise), summer
+    )
+    # (and have this one twice)
+    twice = _local(2013, 10, 27, 2, 15, 15)
+    first, second = _utc(2013, 10, 27, 0, 15, 15), _utc(2013, 10, 27, 1, 15, 15)
+    assert full(twice) == LTUAmbiguous(first, second, summer, winter)
+    assert localTimeToUTCTZ(tz, twice) == second
+    assert utcToLocalTimeTZ(tz, first) == utcToLocalTimeTZ(tz, second) == twice
+    assert localTimeToUTCTZ(tz, _local(2014, 3, 30, 2, 15, 15)) == _utc(
+        2014, 3, 30, 1, 15, 15
+    )
+    assert (
+        timeZoneForUTCTime(tz, first) == summer
+        and timeZoneForUTCTime(tz, second) == winter
+    )
+
+
+@needs_database
+def test_abbreviations() -> None:
+    paris = _load("Europe/Paris")
+    assert [diffForAbbr(paris, name) for name in ("CET", "CEST", "WET", "LMT", "XYZ")] == [
+        Just(3600), Just(7200), Just(0), Just(561), nothing
+    ]
+    assert timeZoneForPOSIX(_load("Europe/Moscow"), 1448226000) == TimeZone(
+        180, False, "MSK"
+    )
+
+
+def _seconds(t: timedelta?) -> float = -1 if t is None else t.total_seconds()
+
+
+@needs_database
+@pytest.mark.parametrize(
+    "name", names[::12] + ["America/New_York", "Europe/Dublin", "Australia/Lord_Howe"]
+)
+def test_as_python(name: str) -> None:
+    """The offsets are the same as Python's, until 2037."""
+    tz, info = _load(name), zoneinfo.ZoneInfo(name)
+
+    def python_offset(seconds: int) -> float =
+        _seconds(
+            (datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=seconds))
+            .astimezone(info)
+            .utcoffset()
+        )
+
+    edges = [t + d for t in tz.trans[1:] for d in (-1, 0)]
+    times = [*edges, *range(-2 * 10**9, 2145916800, 9876543)]
+    assert [diffForPOSIX(tz, t) for t in times] == list(map(python_offset, times))
+
+
+def _file(
+    times: T.List[(int; int)],
+    offsets: T.List[(int; bool; int)],
+    abbreviations: bytes,
+    rule: str,
+) -> bytes =
+    """A file of the second version, whose first block is empty."""
+    (
+        b"TZif2" + bytes(15) + pack(">6l", 0, 0, 0, 0, 1, 1) + pack(">l?Bx", 0, False, 0)
+        + b"TZif2" + bytes(15) + pack(
+            ">6l", 0, 0, 0, len(times), len(offsets), len(abbreviations)
+        )
+        + b"".join(pack(">q", time) for time, _ in times) + bytes(i for _, i in times)
+        + b"".join(pack(">l?B", *offset) for offset in offsets) + abbreviations
+        + f"\n{rule}\n".encode()
+    )
+
+
+def test_rules() -> None:
+    """Times after those in a file are by the rule at its end."""
+    tz = parseOlson(_file(
+        [(0, 1), (1004853600, 0)],
+        [(-18000, False, 0), (-14400, True, 4)],
+        b"EST\0EDT\0",
+        "EST5EDT,M3.2.0,M11.1.0",
+    ))
+    assert tz.infos[:3] == ((False, "EST"), (True, "EDT"), (False, "EST"))
+    # (from 2002, twice a year)
+    assert len(tz.trans) == 3 + 2 * 36
+    est, edt = TimeZone(-300, False, "EST"), TimeZone(-240, True, "EDT")
+    change = _utc(2030, 3, 10, 7, 0, 0)
+    assert timeZoneForUTCTime(tz, change) == edt
+    assert timeZoneForUTCTime(tz, _utc(2030, 3, 10, 6, 59, 59)) == est
+    assert localTimeToUTCFull(tz, _local(2030, 11, 3, 1, 30, 0)) == LTUAmbiguous(
+        _utc(2030, 11, 3, 5, 30, 0), _utc(2030, 11, 3, 6, 30, 0), edt, est
+    )
+
+    def changes(rule: str) -> T.List[int] =
+        [
+            t
+            for t in parseOlson(_file([(0, 0)], [(0, False, 0)], b"UTC\0", rule)).trans
+            if t > 2 * 10**9
+        ]
+
+    assert changes("UTC0") == []
+    # (March 1st and October 1st, first as the days of a year without February 29th)
+    julian, zero_based = (
+        changes("AAA0BBB,J60/0,J274/1"), changes("<-00>0<+01>-1:00,59/0,273/1")
+    )
+    first_of_march = [
+        int((datetime(y, 3, 1) - datetime(1970, 1, 1)).total_seconds())
+        for y in (2034, 2036)
+    ]
+    assert first_of_march[0] in julian and first_of_march[1] in julian
+    assert first_of_march[0] in zero_based and first_of_march[1] - 86400 in zero_based
+
+
+def test_bad_files() -> None:
+    assert raised(() => parseOlson(b"nothing")) `isinstance` ErrorCall
+    assert raised(() => parseOlson(b"TZif9" + bytes(40))) `isinstance` ErrorCall
+
+
+@needs_database
+def test_loading(tmp_path: T.Any, monkeypatch: T.Any) -> None:
+    assert _load("UTC") == utcTZ and tzByName("Etc/UTC") == Just(utcTZ)
+    assert tzByName("No/Where") == nothing == tzByName("../zoneinfo/UTC")
+    assert raised(() => _load("No/Where")) `isinstance` FileNotFoundError
+    file = _file([(0, 0)], [(1800, False, 0)], b"HALF\0", "HALF-0:30")
+    os.makedirs(tmp_path / "My")
+    (tmp_path / "My" / "Zone").write_bytes(file)
+    half = parseOlson(file)
+    monkeypatch.setenv("TZDIR", str(tmp_path))
+    assert (
+        unIO(loadTZFromFile(str(tmp_path / "My" / "Zone")))
+        == half
+        == unIO(loadSystemTZ("My/Zone"))
+    )
+    monkeypatch.setenv("TZ", "My/Zone")
+    assert unIO(loadLocalTZ) == half
+    assert timeZoneForPOSIX(half, 5)._replace(timeZoneName="") == minutesToTimeZone(30)
+
+
+def test_positions() -> None:
+    tz = TZ(
+        (-(1 << 63), 1000, 2000), (0, 100, 0), ((False, "A"), (True, "B"), (False, "A"))
+    )
+    found = [localToPOSIX(tz, t) for t in (500, 1050, 1100, 2050, 90000)]
+    assert found[:3] == [FLUnique(0, 500), FLGap(0, 1050), FLUnique(1, 1000)]
+    assert found[4] == FLUnique(2, 90000)

@@ -1,0 +1,20 @@
+"""
+Configuration.Dotenv.Environment (the dotenv package): environment variables, which can be
+set to nothing at all.
+"""
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.System.Environment import getEnvironment, unsetEnv
+from prelude.System.Environment.Blank import getEnv as lookupEnv
+from prelude.System.Environment.Blank import setEnv as _set_env
+
+
+def setEnv(name: str, value: str) -> IO[Unit] =
+    """
+    setEnv :: String -> String -> IO ()
+    """
+    _set_env(name, value, True)
+
+
+__all__ = ["getEnvironment", "lookupEnv", "setEnv", "unsetEnv"]

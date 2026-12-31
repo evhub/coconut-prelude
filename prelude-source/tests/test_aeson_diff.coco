@@ -1,0 +1,430 @@
+"""
+Tests for Data.Aeson.Diff, Patch, and Pointer (aeson-diff), Data.Aeson.Encode.Pretty
+(aeson-pretty), and Data.Vector.Distance (edit-distance-vector).
+"""
+
+import json
+import typing as T
+
+import pytest
+
+from prelude.base.classes import mempty
+from prelude.base.io import unIO
+from prelude.base.show import show
+from prelude.base.types import EQ, GT, Just, Left, LT, Right
+from prelude.Data.Aeson import (
+    Bool, decode, eitherDecode, encode, Error, fromJSON, Null, Number, parseJSON,
+    String, Success, toJSON, Value,
+)
+from prelude.Data.Aeson.Diff import Config, diff, diff_, patch
+from prelude.Data.Aeson.Encode.Pretty import Config as PrettyConfig
+from prelude.Data.Aeson.Encode.Pretty import (
+    Custom,
+    Decimal,
+    defConfig,
+    encodePretty,
+    encodePretty_,
+    encodePrettyToTextBuilder,
+    keyOrder,
+    Scientific,
+    Spaces,
+    Tab,
+    compare,
+)
+from prelude.Data.Aeson.Patch import *  # NOQA (all of it is tested)
+from prelude.Data.Aeson.Text import encodeToLazyText
+from prelude.Data.Aeson.Pointer import *  # NOQA (all of it is tested)
+from prelude.Data.Either import fromRight
+from prelude.Data.Maybe import fromJust
+from prelude.Data.Monoid import Sum
+from prelude.Data.Text.Lazy.Builder import toLazyText
+from prelude.Data.Vector.Distance import allChanges, leastChanges, strParams
+from prelude.Test.QuickCheck import (
+    isSuccess,
+    quickCheckResult,
+    quickCheckWithResult,
+    stdArgs,
+)
+from prelude.Text.Read import readMaybe
+
+#: the package's examples, most of which are RFC 6902's: a value, a patch, and the result (or
+#: an error)
+_examples: T.List[(str; str; str; str)] = [
+    (
+        "cases-case1",
+        '[[0,1,2,3],["a","b","c"]]',
+        '[{"path":"/0/0","op":"remove"},{"path":"/0/0","op":"remove"},{"value":null,"path":"/0/0","op":"add"},{"path":"/1","value":true,"op":"add"}]',
+        '[[null,2,3],true,["a","b","c"]]',
+    ),
+    (
+        "cases-case2",
+        '[[[null],[]],{"":[-1]},{"wut":{"":-1}}]',
+        '[{"op":"replace","path":"/0/0","value":{}},{"op":"remove","path":"/0/1"},{"op":"replace","path":"/1","value":[]},{"op":"add","path":"/2/hello","value":[0]},{"op":"replace","path":"/2/wut","value":[false]}]',
+        '[[{}],[],{"wut":[false],"hello":[0]}]',
+    ),
+    (
+        "cases-case3",
+        '{}',
+        '{"name":"Hello"}',
+        'Error in $: Could not parse patch: expected Array, but encountered Object',
+    ),
+    (
+        "cases-case4",
+        '{"a":1}',
+        '[{"op":"remove","path":"/missing"}]',
+        'Cannot delete missing object member at index "missing" in pointer "/missing".',
+    ),
+    (
+        "cases-case5",
+        '["hello"]',
+        '[{"op":"remove","path":"/1"}]',
+        'Cannot delete missing array member at index 1 in pointer "/1".',
+    ),
+    (
+        "rfc6902-a1",
+        '{"foo":"bar"}',
+        '[{"op":"add","path":"/baz","value":"qux"}]',
+        '{"baz":"qux","foo":"bar"}',
+    ),
+    (
+        "rfc6902-a10",
+        '{"foo":"bar"}',
+        '[{"op":"add","path":"/child","value":{"grandchild":{}}}]',
+        '{"child":{"grandchild":{}},"foo":"bar"}',
+    ),
+    (
+        "rfc6902-a11",
+        '{"foo":"bar"}',
+        '[{"op":"add","path":"/baz","value":"qux","xyz":123}]',
+        '{"baz":"qux","foo":"bar"}',
+    ),
+    (
+        "rfc6902-a12",
+        '{"foo":"bar"}',
+        '[{"op":"add","path":"/baz/bat","value":"qux"}]',
+        'Cannot insert missing object member at index "baz" in pointer "/baz/bat".',
+    ),
+    (
+        "rfc6902-a14",
+        '{"/":9,"~1":10}',
+        '[{"op":"test","path":"/~01","value":10}]',
+        '{"/":9,"~1":10}',
+    ),
+    (
+        "rfc6902-a15",
+        '{"/":9,"~1":10}',
+        '[{"op":"test","path":"/~01","value":"10"}]',
+        'Element at "/~01" fails test.',
+    ),
+    (
+        "rfc6902-a16",
+        '{"foo":["bar"]}',
+        '[{"op":"add","path":"/foo/-","value":["abc","def"]}]',
+        '{"foo":["bar",["abc","def"]]}',
+    ),
+    (
+        "rfc6902-a2",
+        '{"foo":["bar","baz"]}',
+        '[{"op":"add","path":"/foo/1","value":"qux"}]',
+        '{"foo":["bar","qux","baz"]}',
+    ),
+    (
+        "rfc6902-a3",
+        '{"baz":"qux","foo":"bar"}',
+        '[{"op":"remove","path":"/baz"}]',
+        '{"foo":"bar"}',
+    ),
+    (
+        "rfc6902-a4",
+        '{"foo":["bar","qux","baz"]}',
+        '[{"op":"remove","path":"/foo/1"}]',
+        '{"foo":["bar","baz"]}',
+    ),
+    (
+        "rfc6902-a5",
+        '{"baz":"qux","foo":"bar"}',
+        '[{"op":"replace","path":"/baz","value":"boo"}]',
+        '{"baz":"boo","foo":"bar"}',
+    ),
+    (
+        "rfc6902-a6",
+        '{"foo":{"bar":"baz","waldo":"fred"},"qux":{"corge":"grault"}}',
+        '[{"from":"/foo/waldo","op":"move","path":"/qux/thud"}]',
+        '{"foo":{"bar":"baz"},"qux":{"corge":"grault","thud":"fred"}}',
+    ),
+    (
+        "rfc6902-a7",
+        '{"foo":["all","grass","cows","eat"]}',
+        '[{"from":"/foo/1","op":"move","path":"/foo/3"}]',
+        '{"foo":["all","cows","eat","grass"]}',
+    ),
+    (
+        "rfc6902-a8",
+        '{"baz":"qux","foo":["a",2,"c"]}',
+        '[{"op":"test","path":"/baz","value":"qux"},{"op":"test","path":"/foo/1","value":2}]',
+        '{"baz":"qux","foo":["a",2,"c"]}',
+    ),
+    (
+        "rfc6902-a9",
+        '{"baz":"qux"}',
+        '[{"op":"test","path":"/baz","value":"bar"}]',
+        'Element at "/baz" fails test.',
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "original, changes, expected",
+    [e[1:] for e in _examples],
+    ids=[e[0] for e in _examples],
+)
+def test_examples(original: str, changes: str, expected: str) -> None:
+    parsed = eitherDecode(Patch, changes)
+    if parsed `isinstance` Left:
+        assert parsed == Left(expected)
+    else:
+        applied = patch(parsed.x, json.loads(original))
+        assert applied == (
+            Success(toJSON(json.loads(expected)))
+            if expected[0] in "[{"
+            else Error(expected)
+        )
+
+
+def _applies(old: Value, new: Value) -> bool = patch(diff(old, new), old) == Success(new)
+
+
+def _arrays_apply(old: T.List[Value], new: T.List[Value]) -> bool =
+    _applies(toJSON(old), toJSON(new))
+
+
+def _tests_first(old: Value, new: Value) -> bool =
+    """Every removal has a test of the same place just before it."""
+    all(
+        op.changePointer == before.changePointer and isTst(before)
+        for before, op in zip(ops, ops[1:]) if isRem(op)
+    ) and not (ops and isRem(ops[0])) where:
+        ops = diff_(Config(configTstBeforeRem=True), old, new).patchOperations
+
+
+def _pretty_is_the_same(value: Value) -> bool =
+    # (a number above 1e19 would be in scientific notation otherwise, and be read as a float)
+    decode(Value, encodePretty_(conf, value)) == Just(value) where:
+        conf = defConfig._replace(confNumFormat=Custom(encodeToLazyText))
+
+
+# (the arrays inside two arrays are all compared with each other)
+_small = stdArgs._replace(maxSize=30, chatty=False)
+
+
+@pytest.mark.parametrize("law", [
+    _applies, _arrays_apply, _tests_first, _pretty_is_the_same,
+    (def (value: Value) => diff(value, value) == Patch([])),
+    (
+        # (which needn't be equal, since a key like "7" is read as an index)
+        def (old: Value, new: Value) => decode(Patch, encode(diff(old, new))).__fmap__(
+            patch$(?, old)
+        ) == Just(Success(new))
+    ),
+])
+def test_laws(law: T.Any) -> None:
+    assert isSuccess(unIO(quickCheckWithResult(_small, law)))
+
+
+def test_keys_that_look_like_numbers() -> None:
+    old, new = {"7": 0, "07": 1, "\u0663": 2}, {"7": [1], "07": 3}
+    read = fromJust(decode(Patch, encode(diff(old, new))))
+    assert patch(read, old) == Success(toJSON(new))
+    assert parsePointer("/7/07") == Right(Pointer([AKey(7), OKey("07")]))
+
+
+def test_diff() -> None:
+    old = {"a": 1, "b": [1, 2, {"c": 3}], "d": None}
+    new = {"b": [0, 1, {"c": 4, "e": "x"}], "d": True}
+    assert encode(diff(old, new)) == (
+        b'[{"op":"remove","path":"/a"},{"op":"add","path":"/b/0","value":0},'
+        + b'{"op":"replace","path":"/b/2","value":{"c":4,"e":"x"}},'
+        + b'{"op":"remove","path":"/b/3"},{"op":"replace","path":"/d","value":true}]'
+    )
+    assert patch(diff(old, new), old) == Success(toJSON(new))
+    # (whichever is the cheapest)
+    assert diff([[1, 2, 3], 5], [5]).patchOperations == [Rem(Pointer([AKey(0)]))]
+
+
+def test_pointers() -> None:
+    cases = [
+        ("", []), ("/", [OKey("")]), ("/a~1b/~0c", [OKey("a/b"), OKey("~c")]),
+        ("/~01/12", [OKey("~1"), AKey(12)]), ("/-", [OKey("-")]),
+    ]
+    assert [parsePointer(text) for text, _ in cases] == [
+        Right(Pointer(p)) for _, p in cases
+    ]
+    assert [formatPointer(Pointer(path)) for _, path in cases] == [
+        text for text, _ in cases
+    ]
+    value = toJSON({"xs": [3, {"5": "found"}]})
+    found = [("", value), ("/xs/0", Number(3)), ("/xs/1/5", String("found"))]
+    of = def (text: str) => get(fromRight(Pointer([]), parsePointer(text)), value)
+    assert [of(text) for text, _ in found] == [Success(v) for _, v in found]
+    assert of("/xs/7") == of("/ys") == Error("")
+    assert of("/xs/a") == Error(
+        'Cannot follow pointer ["a"]. Expected object but got [3,{"5":"found"}]'
+    )
+    assert of("/xs/0/1") == Error("Cannot follow pointer [1]. Expected array but got 3")
+    assert pointerFailure(Pointer([]), value) `isinstance` Error
+    pointer = Pointer([OKey("a"), AKey(1)])
+    assert decode(Pointer, encode(pointer)) == Just(pointer)
+    assert readMaybe(show(pointer), Pointer) == Just(pointer)
+    assert parseJSON(Pointer, Number(1)) == Left(
+        "Could not parse JSON pointer: A JSON pointer must be a string."
+    )
+    assert [parseJSON(Key, v) for v in (String("a"), Number(2))] == [
+        Right(OKey("a")),
+        Right(AKey(2)),
+    ]
+    assert all(parseJSON(Key, v) `isinstance` Left for v in (Number(1.5), Null()))
+    assert Pointer([AKey(1)]) < Pointer([AKey(2)]) and toAesonKey(AKey(3)) == "3"
+
+
+def test_patches() -> None:
+    at = Pointer([OKey("a")])
+    ops: T.List[Operation] = [
+        Add(at, Null()),
+        Cpy(at, at),
+        Mov(at, at),
+        Rem(at),
+        Rep(at, Bool(True)),
+        Tst(at, Null()),
+    ]
+    tests = [isAdd, isCpy, isMov, isRem, isRep, isTst]
+    assert [[test(op) for test in tests] for op in ops] == [
+        [i == j for j in range(6)] for i in range(6)
+    ]
+    whole = Patch(ops)
+    assert decode(Patch, encode(whole)) == Just(whole) == readMaybe(show(whole), Patch)
+    assert Patch(ops[:2]).__mappend__(Patch(ops[2:])) == whole
+    moved = modifyPointers(Pointer([AKey(0)]).__mappend__, whole)
+    assert (
+        [formatPointer(op.changePointer) for op in moved.patchOperations] == ["/0/a"] * 6
+    )
+    assert moved.patchOperations[1] == Cpy(*[Pointer([AKey(0), OKey("a")])] * 2)
+    assert modifyPointer(const(Pointer([])), Rem(at)) == Rem(Pointer([]))
+    assert eitherDecode(Patch, b'[{"op":"jump"}]') == Left(
+        "Error in $[0]: Could not parse patch: Expected a JSON patch operation, encountered: "
+        + '{"op":"jump"}'
+    )
+
+
+def test_whole_documents() -> None:
+    root = Pointer([])
+    ops = [Rep(root, Number(1)), Add(root, Number(2)), Tst(root, Number(2)), Rem(root)]
+    results = [patch(Patch(ops[:i]), None) for i in range(5)]
+    assert results == [Success(toJSON(x)) for x in (None, 1, 2, 2, None)]
+
+
+def test_result() -> None:
+    parsed = fromJSON(int, Number(3))
+    assert parsed.__fmap__((.+1)) == Success(4) == parsed.__bind__(x => Success(x + 1))
+    failed = fromJSON(int, String("x"))
+    assert failed.__fmap__((.+1)) == failed and failed `isinstance` Error
+    assert failed.__alt__(parsed) == parsed == parsed.__alt__(failed)
+    assert (list(parsed.__toList__()), list(failed.__toList__())) == ([3], [])
+
+
+def test_pretty() -> None:
+    value = {"name": "Al", "xs": [1, [], {}, 2.5], "é": {"n": None}}
+    assert encodePretty(value).decode("utf-8") == json.dumps(
+        value, indent=4, ensure_ascii=False
+    )
+    assert toLazyText(encodePrettyToTextBuilder([1])) == "[\n    1\n]"
+    of = defConfig._replace
+    tabs = of(confIndent=Tab(), confTrailingNewline=True)
+    assert encodePretty_(tabs, {"a": [1]}) == b'{\n\t"a": [\n\t\t1\n\t]\n}\n'
+    flat = of(confIndent=Spaces(0))
+    assert encodePretty_(flat, value) == encode(value)
+    assert (
+        encodePretty_(flat._replace(confCompare=compare), {"b": 1, "a": 2})
+        == b'{"a":2,"b":1}'
+    )
+    ordered = flat._replace(confCompare=keyOrder(["z", "y"]))
+    assert (
+        encodePretty_(ordered, {"b": 1, "y": 2, "a": 3, "z": 4})
+        == b'{"z":4,"y":2,"b":1,"a":3}'
+    )
+    order = keyOrder(["z", "y"])
+    assert [order("z", "y"), order("a", "z"), order("a", "b")] == [LT(), GT(), EQ()]
+    assert defConfig == PrettyConfig(Spaces(4), mempty, defConfig.confNumFormat, False)
+
+
+def test_numbers() -> None:
+    numbers = [1, 0.05, 2 * 10**19]
+    written = def (style: T.Any) => encodePretty_(
+        defConfig._replace(confIndent=Spaces(0), confNumFormat=style), numbers
+    )
+    assert (
+        encodePretty_(defConfig._replace(confIndent=Spaces(0)), numbers)
+        == b"[1,0.05,2.0e19]"
+    )
+    assert written(Scientific()) == b"[1.0e0,5.0e-2,2.0e19]"
+    assert written(Decimal()) == b"[1.0,0.05,20000000000000000000.0]"
+    assert written(Custom(n => f"{n:.1f}")) == b"[1.0,0.1,20000000000000000000.0]"
+
+
+def _run(
+    changes: T.List[(str; int; str)],
+    text: str,
+) -> str = reduce(_change, changes, text)
+
+
+case def _change:
+    type(text: str, change: (str; int; str)) -> str
+    case(text, ("delete", i, _)) = text[:i] + text[i + 1 :]
+    case(text, ("insert", i, c)) = text[:i] + c + text[i:]
+    case(text, (_, i, c)) = text[:i] + c + text[i + 1 :]
+
+
+def test_distance() -> None:
+    cases = [
+        (
+            "sitting",
+            "kitten",
+            [("replace", 0, "k"), ("replace", 4, "e"), ("delete", 6, "g")],
+        ),
+        (
+            "kitten",
+            "sitting",
+            [("replace", 0, "s"), ("replace", 4, "i"), ("insert", 6, "g")],
+        ),
+        (
+            "Saturday",
+            "Sunday",
+            [("delete", 1, "a"), ("delete", 1, "t"), ("replace", 2, "n")],
+        ),
+        (
+            "Sunday",
+            "Saturday",
+            [("insert", 1, "a"), ("insert", 2, "t"), ("replace", 4, "r")],
+        ),
+        ("abc", "", [("delete", 0, c) for c in "abc"]),
+        ("", "abc", [("insert", i, c) for i, c in enumerate("abc")]),
+    ]
+    assert [leastChanges(strParams, a, b) for a, b, _ in cases] == [
+        (Sum(3), changes) for _, _, changes in cases
+    ]
+    assert leastChanges(strParams, "same", "same") == (mempty, [])
+    assert [len(changes) for _, changes in allChanges(strParams, "ab", "b")] == [
+        0,
+        1,
+        2,
+        1,
+        1,
+        1,
+    ]
+    assert isSuccess(unIO(quickCheckResult(
+        def (a: str, b: str) => _run(leastChanges(strParams, a, b)[1], a) == b
+    )))
+
+
+def test_read() -> None:
+    values = [toJSON(x) for x in ({"a": [1, None, {}]}, 1.5, 10**30, [], "x", True)]
+    assert [readMaybe(show(v), Value) for v in values] == [Just(v) for v in values]

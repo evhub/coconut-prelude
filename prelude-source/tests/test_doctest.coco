@@ -214,6 +214,7 @@ _FIB = '''"""A module to check."""
 
 import typing as T
 from prelude.base.io import IO, putStrLn
+from prelude.base.types import Unit
 from prelude.Test.QuickCheck import NonNegative
 
 operator <+>
@@ -249,7 +250,7 @@ def (x: int) <+> (y: int) -> int =
     """
     x + y
 
-def hello(name: str) -> IO[(;)] =
+def hello(name: str) -> IO[Unit] =
     """
     >>> hello("you")
     Hello, you!
@@ -397,7 +398,7 @@ def test_command(tmp_path: T.Any, capsys: T.Any) -> None:
     assert expandDirs("foo bar") == ["foo bar"]
     ran = subprocess.run(
         [sys.executable, "-m", "prelude.Test.DocTest", str(tmp_path)],
-        capture_output=True, text=True, encoding="utf-8",
+        capture_output=True, text=True, encoding="utf-8", cwd=tmp_path,
         env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
     )
     assert ran.returncode == 1 and ran.stderr.endswith(

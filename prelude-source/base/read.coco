@@ -359,6 +359,8 @@ case def _read_token:
         for items, t in _reads_prec(11, rest)
         if items `isinstance` list
     ]
+    # (how a tuple of one element is shown)
+    case(d, "MkSolo", rest if d <= 10) = [((x,), t) for x, t in _reads_prec(11, rest)]
     case(_, ("NaN" | "Infinity") as token, rest) = [
         (float(token.lower().replace("infinity", "inf")), rest)
     ]
@@ -534,10 +536,11 @@ case def _convert_to:
         origin(x, "latin-1") if all(ord(c) < 256 for c in x) else _mismatch(x, typ)
     # Python has several types for what Haskell would write as a list
     case(
-        x `isinstance` list,
+        x,
         ==tuple,
         (elem, ==...),
         _,
+        if type(x) in (list, tuple)
     ) = tuple(_convert(y, elem) for y in x)
     case(x, ==tuple, args, typ if type(x) is tuple and args and args[-1] is not ...) =
         tuple(map(_convert, x, args)) if len(x) == len(args) else _mismatch(x, typ)

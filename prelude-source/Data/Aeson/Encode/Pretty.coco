@@ -1,0 +1,174 @@
+"""
+Data.Aeson.Encode.Pretty: JSON for people to read (the aeson-pretty package).
+
+    encodePretty({"a": [1, 2]}) == (
+        b'{\\n    "a": [\\n        1,\\n        2\\n    ]\\n}'
+    )
+    tidy = defConfig._replace(confIndent=Tab(), confCompare=keyOrder(["name", "age"]))
+    encodePretty_(tidy, {"age": 5, "name": "Al"}) == b'{\\n\\t"name": "Al",\\n\\t"age": 5\\n}'
+"""
+
+import typing as T
+from functools import cmp_to_key
+
+from prelude.base.classes import mempty
+from prelude.base.enum import fromEnum
+from prelude.base.types import compare, nothing, Ordering
+from prelude.Data.Aeson import Array, Number, Object, toJSON, Value
+from prelude.Data.Aeson.Text import encodeToLazyText
+from prelude.Data.Scientific import formatScientific, fromFloatDigits
+from prelude.Data.Scientific import Scientific as _Scientific
+from prelude.Data.Text.Lazy.Builder import Builder, fromText
+from prelude.Data.Text.Lazy.Builder.RealFloat import Exponent, Fixed
+
+
+union Indent:
+    """
+    data Indent = Spaces Int | Tab
+    -- what each level is indented by. Spaces(0) leaves out all of the spaces and newlines
+    """
+    data Spaces(spaces: int)
+    data Tab()
+
+
+union NumberFormat:
+    """
+    data NumberFormat = Generic | Scientific | Decimal | Custom (Scientific -> Builder)
+    -- as encode writes them (except that those above 1e19 are in scientific notation),
+    -- all in scientific notation, none, or by a function to a str or a Builder
+    """
+    data Generic()
+    data Scientific()
+    data Decimal()
+    data Custom(format: T.Any -> str | Builder)
+
+
+data Config(
+    confIndent: Indent,
+    confCompare: T.Any,
+    confNumFormat: NumberFormat,
+    confTrailingNewline: bool,
+):
+    """
+    data Config = Config
+      {confIndent :: Indent, confCompare :: Text -> Text -> Ordering,
+       confNumFormat :: NumberFormat, confTrailingNewline :: Bool}
+    -- confCompare orders an object's keys, unless it's mempty
+    """
+    __record_syntax__ = True
+
+
+#: defConfig :: Config
+defConfig = Config(
+    confIndent=Spaces(4),
+    confCompare=mempty,
+    confNumFormat=Generic(),
+    confTrailingNewline=False,
+)
+
+
+def keyOrder(keys: T.List[str]) -> (str, str) -> Ordering =
+    """
+    keyOrder :: [Text] -> Text -> Text -> Ordering
+    -- the order of the keys in a list, with all others after them, as they were
+    """
+    (a, b) => compare(place(a), place(b)) where:
+        def place(key: str) -> int = keys.index(key) if key in keys else len(keys)
+
+
+def _exact(n: int | float | _Scientific) -> _Scientific = match n:
+    case int() = _Scientific(n, 0)
+    case float() = fromFloatDigits(n)
+    case _ = n
+
+
+def _number(style: NumberFormat, n: T.Any) -> str = match style:
+    case Generic() if abs(n) <= 10**19 = encodeToLazyText(Number(n))
+    case Decimal() = formatScientific(Fixed(), nothing, _exact(n))
+    case Custom(write) = str(write(n))
+    case _ = formatScientific(Exponent(), nothing, _exact(n))
+
+
+case def _pretty:
+    """A value's text, where each new line starts with margin."""
+    type(conf: Config, margin: str, v: Value) -> str
+    case(conf, _, Number(n)) = _number(conf.confNumFormat, n)
+    case(conf, margin, Array(elems) if elems) =
+        _bracketed(conf, margin, "[]", [_pretty(conf, inner, v) for v in elems]) where:
+            inner = margin + _step(conf)
+    case(conf, margin, Object(items) if items) =
+        _bracketed(
+            conf,
+            margin,
+            "{}",
+            [
+                encodeToLazyText(k) + colon + _pretty(conf, inner, items[k])
+                for k in _sorted(conf, list(items))
+            ],
+        ) where:
+            inner = margin + _step(conf)
+            colon = ": " if _step(conf) else ":"
+    case(_, _, v) = encodeToLazyText(v)
+
+
+def _step(conf: Config) -> str = match conf.confIndent:
+    case Spaces(n) = " " * n
+    case Tab() = "\t"
+
+
+def _sorted(conf: Config, keys: T.List[str]) -> T.List[str] =
+    keys if conf.confCompare is mempty else (
+        sorted(keys, key=cmp_to_key((a, b) => _sign(conf.confCompare(a, b))))
+    )
+
+
+def _sign(ordering: Ordering) -> int = fromEnum(ordering) - 1
+
+
+def _bracketed(conf: Config, margin: str, brackets: str, items: T.List[str]) -> str =
+    brackets[0] + inner + f",{inner}".join(items) + newline + brackets[1] where:
+        newline = "\n" + margin if _step(conf) else ""
+        inner = newline + _step(conf)
+
+
+def _to_text(conf: Config, x: T.Any) -> str =
+    _pretty(conf, "", toJSON(x)) + ("\n" if conf.confTrailingNewline else "")
+
+
+def encodePretty_(conf: Config, x: T.Any) -> bytes =
+    """
+    encodePretty' :: ToJSON a => Config -> a -> ByteString
+    """
+    _to_text(conf, x).encode("utf-8")
+
+
+#: encodePretty :: ToJSON a => a -> ByteString -- with defConfig
+encodePretty = encodePretty_$(defConfig)
+
+
+def encodePrettyToTextBuilder_(conf: Config, x: T.Any) -> Builder =
+    """
+    encodePrettyToTextBuilder' :: ToJSON a => Config -> a -> Builder
+    """
+    fromText(_to_text(conf, x))
+
+
+#: encodePrettyToTextBuilder :: ToJSON a => a -> Builder
+encodePrettyToTextBuilder = encodePrettyToTextBuilder_$(defConfig)
+
+
+__all__ = [
+    "encodePretty",
+    "encodePretty_",
+    "encodePrettyToTextBuilder",
+    "encodePrettyToTextBuilder_",
+    "Config",
+    "defConfig",
+    "Indent",
+    "Spaces",
+    "Tab",
+    "NumberFormat",
+    "Generic",
+    "Scientific",
+    "Decimal", "Custom", "keyOrder", "mempty", "compare",
+]

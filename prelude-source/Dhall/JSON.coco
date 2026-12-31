@@ -107,8 +107,8 @@ case def _arbitrary:
     case(App(Field(Var(_, 0), "integer"), IntegerLit(x))) = Number(x)
     case(App(Field(Var(_, 0), "number" or "double"), DoubleLit(x))) = Number(x)
     case(App(Field(Var(_, 0), "array"), ListLit(_, items))) =
-        Array(tuple(values)) if None not in values else None where:
-            values = [_arbitrary(item) for item in items]
+        Array(values) if len(values) == len(items) else None where:
+            values = tuple(v for v in map(_arbitrary, items) if v is not None)
     case(App(Field(Var(_, 0), "object"), ListLit(_, items))) =
         Object(frozendict(values)) if len(values) == len(items) else None where:
             entries = map(_key_value$("mapKey", "mapValue"), items)

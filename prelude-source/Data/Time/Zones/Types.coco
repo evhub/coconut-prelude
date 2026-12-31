@@ -1,0 +1,39 @@
+"""
+Data.Time.Zones.Types (the tz package): all of the offsets that a place has had.
+"""
+
+import typing as T
+
+from prelude.base.deriving import deriving, Read
+from prelude.Data.Time.LocalTime import TimeZone
+
+#: the time from which the first offset holds, which is minBound :: Int64
+_start = -(1 << 63)
+
+
+@deriving(Read)
+data TZ(
+    trans: T.Tuple[int, ...],
+    diffs: T.Tuple[int, ...],
+    infos: T.Tuple[(bool; str), ...],
+):
+    """
+    data TZ = TZ
+      { _tzTrans :: Vector Int64, _tzDiffs :: Vector Int, _tzInfos :: Vector (Bool, String) }
+    -- the times (as POSIX's) from which each offset holds, the offsets in seconds, and whether
+    -- each is a summer time, with its abbreviation
+    """
+    @staticmethod
+    def __def__() -> TZ = utcTZ
+
+
+#: utcTZ :: TZ
+utcTZ = TZ((_start,), (0,), ((False, "UTC"),))
+
+
+def _zone_at(tz: TZ, i: int) -> TimeZone =
+    """The offset at an index, without its seconds."""
+    TimeZone(tz.diffs[i] // 60, *tz.infos[i])
+
+
+__all__ = ["TZ", "utcTZ"]

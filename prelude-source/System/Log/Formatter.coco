@@ -1,0 +1,96 @@
+"""
+System.Log.Formatter (the hslogger package): what a handler writes for a message.
+"""
+
+import os as _os
+import re as _re
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.Control.Concurrent import myThreadId
+from prelude.Control.Monad import mapM
+from prelude.Data.Time.Clock import getCurrentTime
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime
+from prelude.Data.Time.LocalTime import getZonedTime
+from prelude.System.Log import LogRecord
+
+#: type LogFormatter a = a -> LogRecord -> String -> IO String
+#: -- from the handler, the message with its priority, and the logger's name
+type LogFormatter = (T.Any, LogRecord, str) -> IO[str]
+
+
+def nullFormatter(handler: T.Any, record: LogRecord, name: str) -> IO[str] =
+    """
+    nullFormatter :: LogFormatter a
+    -- only the message
+    """
+    IO(const(record[1]))
+
+
+def simpleLogFormatter(\format: str) -> LogFormatter =
+    """
+    simpleLogFormatter :: String -> LogFormatter a
+    -- simpleLogFormatter("$time $loggername $prio $msg"), where $msg, $loggername, and $prio
+    -- are the message's, $tid is the thread's, $pid the process's, and $time and $utcTime
+    -- are when it's written
+    """
+    tfLogFormatter("%F %X %Z", format)
+
+
+def tfLogFormatter(timeFormat: str, \format: str) -> LogFormatter =
+    """
+    tfLogFormatter :: String -> String -> LogFormatter a
+    -- simpleLogFormatter, with a format for the times, as formatTime's
+    """
+    varFormatter(
+        [("time", _formatted(getZonedTime)), ("utcTime", _formatted(getCurrentTime))],
+        format,
+    ) where:
+        def _formatted(now: IO[T.Any]) -> IO[str] =
+            now.__fmap__(formatTime$(defaultTimeLocale, timeFormat))
+
+
+def varFormatter(\vars: T.List[(str; IO[str])], \format: str) -> LogFormatter =
+    """
+    varFormatter :: [(String, IO String)] -> String -> LogFormatter a
+    -- with variables of your own, which can hide the usual ones (but there's no $time)
+    """
+
+    def (_, (prio, msg), name) => replaceVarM(
+        [
+            *vars,
+            ("msg", IO(const(msg))),
+            ("prio", IO(() => show(prio))),
+            ("loggername", IO(const(name))),
+            ("tid", myThreadId.__fmap__(show)),
+            ("pid", IO(() => str(_os.getpid()))),
+        ],
+        format,
+    )
+
+
+def replaceVarM(\vars: T.List[(str; IO[str])], \format: str) -> IO[str] =
+    """
+    replaceVarM :: [(String, IO String)] -> String -> IO String
+    -- a string, with what each $name in it stands for. If more than one of the names could be
+    -- meant (such as $time in "$timezone"), it's the one that comes first
+    """
+    mapM(ident, parts).__fmap__("".join) where:
+        names = "|".join(_re.escape(name) for name, _ in vars)
+        actions = dict(reversed(vars))
+        # (split gives the text before each name, the name, and so on)
+        pieces = _re.split(rf"\$({names})", format) if vars else [format]
+        parts = [
+            actions[piece] if i % 2 else IO(const(piece))
+            for i, piece in enumerate(pieces)
+        ]
+
+
+__all__ = [
+    "LogFormatter",
+    "nullFormatter",
+    "simpleLogFormatter",
+    "tfLogFormatter",
+    "varFormatter",
+]

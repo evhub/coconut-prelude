@@ -1,0 +1,40 @@
+"""
+Data.ByteString.Base32.Hex (the base32-bytestring package): bytes as text of
+the digits 0 to 9 and the letters A to V, which is in the same order as the bytes.
+"""
+
+from prelude.base.types import Either
+from prelude.Data.ByteString.Base32 import _decode, _lenient, encode as _encode  # NOQA (private)
+
+_hex = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
+_standard = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+_to_hex = bytes.maketrans(_standard, _hex)
+_from_hex = bytes.maketrans(_hex + _hex.lower(), _standard * 2)
+_digits = "0-9A-Va-v"
+
+
+def encode(b: bytes) -> bytes =
+    """
+    encode :: ByteString -> Base32Hex
+    -- encode(b"foobar") == b"CPNMUOJ1E8======"
+    """
+    _encode(b).translate(_to_hex)
+
+
+def decode(b: bytes) -> Either[str, bytes] =
+    """
+    decode :: Base32Hex -> Either String ByteString
+    -- which doesn't need the padding
+    """
+    _decode(.translate(_from_hex), _digits, b)
+
+
+def decodeLenient(b: bytes) -> Either[str, bytes] =
+    """
+    decodeLenient :: Base32Hex -> Either String ByteString
+    -- ignores anything that isn't a digit
+    """
+    decode(_lenient(_digits, b))
+
+
+__all__ = ["encode", "decode", "decodeLenient"]

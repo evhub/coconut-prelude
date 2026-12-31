@@ -1,0 +1,22 @@
+"""
+Data.Time.Zones.All (the tz package): time zones by their names, without IO.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Time.Zones.Read import _from_database  # NOQA (private)
+from prelude.Data.Time.Zones.Types import TZ
+
+
+@memoize(None)
+def tzByName(name: str) -> Maybe[TZ]:
+    """
+    tzByName :: ByteString -> Maybe TZ
+    -- tzByName("Asia/Tokyo"), which reads a zone's file the first time (see loadTZFromDB)
+    """
+    try:
+        return Just(_from_database(name))
+    except FileNotFoundError:
+        return nothing
+
+
+__all__ = ["tzByName"]

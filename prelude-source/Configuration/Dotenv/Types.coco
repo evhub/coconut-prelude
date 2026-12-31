@@ -1,0 +1,36 @@
+"""Configuration.Dotenv.Types (the dotenv package): its settings."""
+
+import typing as T
+
+
+data Config(
+    configPath: T.List[str],
+    configExamplePath: T.List[str],
+    configOverride: bool,
+    configVerbose: bool,
+    configDryRun: bool,
+    allowDuplicates: bool,
+):
+    """
+    data Config = Config
+      {configPath, configExamplePath :: [FilePath],
+       configOverride, configVerbose, configDryRun, allowDuplicates :: Bool}
+    -- the files to read, others whose variables all have to be set, whether to change
+    -- variables that are set already, whether to print each that's set (both of the next
+    -- two do), and whether a variable can be in the files more than once (the last one wins)
+    """
+    __record_syntax__ = True
+
+
+#: defaultConfig :: Config -- reads .env
+defaultConfig = Config(
+    configPath=[".env"],
+    configExamplePath=[],
+    configOverride=False,
+    configVerbose=False,
+    configDryRun=False,
+    allowDuplicates=True,
+)
+
+
+__all__ = ["Config", "defaultConfig"]

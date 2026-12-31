@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9ca5cd4f
+# __coconut_hash__ = 0x24fc7ea
 
 # Compiled with Coconut version 3.4.0-post_dev128
 # This file was compiled from ../../prelude-source/tests/test_read_types.coco by the Coconut compiler; edit that file rather than this one.
@@ -296,4 +296,16 @@ def test_bytes() -> None:  #73 (line in Coconut source)
     assert read(show(bytearray(b"x")), bytearray) == bytearray(b"x")  #77 (line in Coconut source)
     assert (isinstance)(raised(lambda: read('"\\256"', bytes)), ValueError)  #78 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bytes)  #73 (line in Coconut source)
+
+
+def test_tuples_of_any_length() -> None:  #81 (line in Coconut source)
+    """A tuple of one element is a MkSolo, as in Haskell."""  #82 (line in Coconut source)
+    ways = [(), (1,), (1, 2), (1, 2, 3)]  #83 (line in Coconut source)
+    assert [read(show(xs), T.Tuple[float, ...]) for xs in ways] == ways  #84 (line in Coconut source)
+    assert show(read("MkSolo 1", T.Tuple[float, ...])) == "MkSolo 1.0"  #85 (line in Coconut source)
+    assert read("MkSolo (MkSolo 1)", T.Tuple[T.Tuple[int], ...]) == ((1,),)  #86 (line in Coconut source)
+    assert readMaybe("MkSolo 1", int) == nothing  #87 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_tuples_of_any_length)  #81 (line in Coconut source)

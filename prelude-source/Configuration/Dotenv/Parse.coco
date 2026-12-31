@@ -1,0 +1,116 @@
+"""Configuration.Dotenv.Parse (the dotenv package): the parser of .env files."""
+
+import typing as T
+
+from prelude.base.classes import empty, pure
+from prelude.base.do_notation import do
+from prelude.Configuration.Dotenv.ParsedVariable import (
+    CommandInterpolation,
+    DoubleQuoted,
+    ParsedVariable,
+    SingleQuoted,
+    Unquoted,
+    VarFragment,
+    VarInterpolation,
+    VarLiteral,
+    VarValue,
+)
+from prelude.Text.Megaparsec import (
+    anySingle,
+    between,
+    choice,
+    eof,
+    many,
+    noneOf,
+    oneOf,
+    Parsec,
+    sepEndBy,
+    some,
+    operator <?>,
+)
+from prelude.Text.Megaparsec.Char import char, digitChar, eol, letterChar, spaceChar
+import prelude.Text.Megaparsec.Char.Lexer as L
+
+_comment = L.skipLineComment("#")
+_spaces = L.space(oneOf(" \t"), _comment, empty)
+_lines = L.space(spaceChar, _comment, empty)
+
+
+def _token[A](p: Parsec[A]) -> Parsec[A] = L.lexeme(_spaces, p)
+
+
+def _symbol(text: str) -> Parsec[str] = L.symbol(_spaces, text)
+
+
+_first_char = char("_").__alt__(letterChar)
+
+_variable_name: Parsec[str] = _first_char.__bind__(
+    first => many(_first_char.__alt__(digitChar)).__fmap__(rest => first + "".join(rest))
+) <?> "variable name"
+
+_escaped = (char("\\").__bind__(const(anySingle))) <?> "escaped character"
+
+
+def _literal(special: str) -> Parsec[VarFragment] =
+    some(_escaped.__alt__(noneOf(special) <?> "unescaped character")).__fmap__(
+        "".join ..> VarLiteral
+    )
+
+
+_interpolated: Parsec[VarFragment] = (
+    between(_symbol("${"), _symbol("}"), _variable_name)
+    .__alt__(char("$").__bind__(const(_variable_name)))
+    .__fmap__(VarInterpolation)
+)
+
+
+def _quoted(quote: str) -> Parsec[str] =
+    between(char(quote), char(quote), many(_escaped.__alt__(noneOf(quote + "\\")))).__fmap__(
+        "".join
+    )
+
+
+#: -- a word as shells have them, some of which can be in quotes
+_word: Parsec[str] = some(
+    choice([_quoted('"'), _quoted("'"), _escaped, noneOf(" \t\r\n\"'\\()|&;<>`$")])
+).__fmap__("".join)
+
+
+def _command(words: T.List[str]) -> VarFragment = match words:
+    case [command, *arguments] = CommandInterpolation(command, arguments)
+    case _ = VarLiteral("")
+
+
+_interpolated_command: Parsec[VarFragment] = between(
+    _symbol("$("),
+    _symbol(")"),
+    many(spaceChar).__bind__(const(sepEndBy(_word, some(spaceChar)))),
+).__fmap__(_command)
+
+
+def _fragments(special: str) -> Parsec[T.List[VarFragment]] =
+    many(choice([_interpolated_command, _interpolated, _literal("$\\" + special)]))
+
+
+_value: Parsec[VarValue] = choice([
+    between(char("'"), char("'"), many(_literal("'\\"))).__fmap__(SingleQuoted),
+    between(char('"'), char('"'), _fragments('"')).__fmap__(DoubleQuoted),
+    _fragments("'\" \t\n\r").__fmap__(Unquoted),
+]) <?> "variable value"
+
+
+@do
+async def _line() -> Parsec[ParsedVariable]:
+    name = await _token(_variable_name)
+    await _token(char("="))
+    value = await _token(_value)
+    return pure(ParsedVariable(name, value))
+
+
+#: configParser :: Parser [ParsedVariable] -- for Text.Megaparsec
+configParser: Parsec[T.List[ParsedVariable]] = between(
+    _lines, eof, sepEndBy(_line(), eol.__bind__(const(_lines)))
+)
+
+
+__all__ = ["configParser"]

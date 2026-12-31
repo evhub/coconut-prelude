@@ -1,0 +1,109 @@
+"""
+Control.Unification.IntVar (the unification-fd package): unification with variables that are
+numbers, whose terms are in a map. That can go back to how it was, so this is the one to use
+with searches (over Logic, say).
+
+    runIdentity(evalIntBindingT(freeVar.__bind__(lookupVar))) == nothing
+"""
+
+import typing as T
+
+from prelude.base import inttree
+from prelude.base.classes import pure
+from prelude.base.deriving import deriving, Ord, Read
+from prelude.base.show import show, showString
+from prelude.base.types import Just, Maybe, nothing, Unit
+from prelude.Control.Monad.Newtype import TransNewtype
+from prelude.Control.Monad.Trans.State import evalStateT, execStateT, runStateT, StateT
+from prelude.Control.Unification.Types import Term
+
+
+@deriving(Ord, Read)
+data IntVar(number: int):
+    """
+    newtype IntVar = IntVar Int
+    """
+    def __getVarID__(self) -> int = self.number
+
+
+data IntBindingState(nextFreeVar: int, tree: T.Any):
+    """
+    data IntBindingState t
+      = IntBindingState {nextFreeVar :: Int, varBindings :: IntMap (UTerm t IntVar)}
+    """
+
+    @property
+    def varBindings(self) -> T.Mapping[int, Term[IntVar]] = frozendict(
+        inttree.items(self.tree)
+    )
+
+    def __showsPrec__(self, _) -> str -> str =
+        showString(
+            f"IntBindingState {{ nextFreeVar = {self.nextFreeVar}, "
+            + f"varBindings = {show(self.varBindings)}}}"
+        )
+
+
+_empty = IntBindingState(0, None)
+
+
+def _maybe(term: Term[IntVar]?) -> Maybe[Term[IntVar]] = (
+    nothing if term is None else Just(term)
+)
+
+
+data IntBindingT[M, A](unIBT: StateT[IntBindingState, M, A]) from TransNewtype[A]:
+    """
+    newtype IntBindingT t m a -- a transformer that's a BindingMonad
+    """
+
+    @staticmethod
+    def __lookupVar__(var: IntVar) -> IntBindingT[T.Any, Maybe[Term[IntVar]]] =
+        IntBindingT(StateT(s => pure((_maybe(inttree.lookup(var.number, s.tree)), s))))
+
+    @staticmethod
+    def __freeVar__() -> IntBindingT[T.Any, IntVar] =
+        IntBindingT(
+            StateT(
+                s => pure(
+                    (IntVar(s.nextFreeVar), s._replace(nextFreeVar=s.nextFreeVar + 1))
+                )
+            )
+        )
+
+    @staticmethod
+    def __bindVar__(var: IntVar, term: Term[IntVar]) -> IntBindingT[T.Any, Unit] =
+        IntBindingT(
+            StateT(
+                s => pure(
+                    ((), s._replace(tree=inttree.insert(var.number, term, s.tree)))
+                )
+            )
+        )
+
+
+def runIntBindingT(m: IntBindingT[T.Any, T.Any]) -> T.Any =
+    """
+    runIntBindingT :: IntBindingT t m a -> m (a, IntBindingState t)
+    """
+    runStateT(IntBindingT.resolve(m).unIBT, _empty)
+
+
+def evalIntBindingT(m: IntBindingT[T.Any, T.Any]) -> T.Any =
+    """
+    evalIntBindingT :: Monad m => IntBindingT t m a -> m a
+    """
+    evalStateT(IntBindingT.resolve(m).unIBT, _empty)
+
+
+def execIntBindingT(m: IntBindingT[T.Any, T.Any]) -> T.Any =
+    """
+    execIntBindingT :: Monad m => IntBindingT t m a -> m (IntBindingState t)
+    """
+    execStateT(IntBindingT.resolve(m).unIBT, _empty)
+
+
+__all__ = [
+    "IntVar", "IntBindingState", "IntBindingT", "runIntBindingT", "evalIntBindingT",
+    "execIntBindingT",
+]

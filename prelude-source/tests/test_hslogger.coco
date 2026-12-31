@@ -1,0 +1,318 @@
+"""Tests for System.Log (the hslogger package), base32-bytestring, and random-shuffle."""
+
+import os
+import re
+import socket as python_socket
+import typing as T
+
+import pytest
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import ErrorCall, Just, Left, nothing, Right
+from prelude.Control.Monad.Random import evalRand
+from prelude.Data.ByteString import Base32
+from prelude.Data.ByteString.Base32 import Hex
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Network.Socket import AF_INET
+from prelude.System.IO import WriteMode, hClose, hSetEncoding, mkTextEncoding, openFile
+from prelude.System.Log.Formatter import (
+    LogFormatter, nullFormatter, simpleLogFormatter, tfLogFormatter, varFormatter,
+)
+from prelude.System.Log.Handler import (
+    LogHandler,
+    close,
+    getFormatter,
+    handle,
+    setFormatter,
+)
+from prelude.System.Log.Handler import (
+    getLevel as handlerLevel,
+    setLevel as setHandlerLevel,
+)
+from prelude.System.Log.Handler.Log4jXML import log4jFileHandler, log4jFileHandler_
+from prelude.System.Log.Handler.Simple import fileHandler, verboseStreamHandler
+from prelude.System.Log.Handler.Syslog import (
+    LOCAL0, openlog_local, openlog_remote, PERROR, PID, USER,
+)
+from prelude.System.Log.Logger import *  # NOQA (all of it is tested)
+from prelude.System.Random import mkStdGen
+from prelude.System.Random.Shuffle import \shuffle, shuffle_, shuffleM
+from prelude.tests.helpers import raised
+
+needs_unix = pytest.mark.skipif(
+    not python_socket `hasattr` "AF_UNIX", reason="there are no such sockets here"
+)
+
+
+data Remember(priority: Priority, formatter: LogFormatter, ref: T.Any) from LogHandler:
+    """A handler that keeps the messages."""
+
+    def __emit__(self, record: T.Any, name: str) -> IO[T.Any] =
+        modifyIORef(self.ref, (. + [(record[1], name)]))
+
+
+@pytest.fixture
+def log() -> T.Any:
+    """What's logged, by loggers that are as they were in the beginning (without the handler for stderr)."""
+    ref = unIO(newIORef([]))
+    root = unIO(getRootLogger)
+    unIO(saveGlobalLogger(setHandlers([Remember(DEBUG(), nullFormatter, ref)], root)))
+    yield ref
+    unIO(saveGlobalLogger(root))
+
+
+def _logged(ref: T.Any) -> T.List[str] = [msg for msg, _ in unIO(readIORef(ref))]
+
+
+def test_levels(log: T.Any) -> None:
+    @do
+    async def program() -> IO[T.Any]:
+        await debugM("Levels", "no")
+        await warningM("Levels", "yes")
+        await updateGlobalLogger("Levels", setLevel$(INFO()))
+        await infoM("Levels.Below", "now")
+        await debugM("Levels.Below", "still not")
+        await updateGlobalLogger("Levels.Below", setLevel$(ERROR()))
+        await warningM("Levels.Below", "not any more")
+        await updateGlobalLogger("Levels.Below", clearLevel)
+        await noticeM("Levels.Below", "again")
+        levels = await getLogger("Levels"), await getLogger("Levels.Below")
+        return pure([getLevel(l) for l in levels])
+
+    assert unIO(program()) == [Just(INFO()), nothing]
+    assert _logged(log) == ["yes", "now", "again"]
+    assert [name for _, name in unIO(readIORef(log))] == [
+        "Levels",
+        "Levels.Below",
+        "Levels.Below",
+    ]
+
+
+def test_each_priority(log: T.Any) -> None:
+    unIO(updateGlobalLogger("Each", setLevel$(DEBUG())))
+    functions = [debugM, infoM, noticeM, warningM, errorM, criticalM, alertM, emergencyM]
+    unIO(updateGlobalLogger(rootLoggerName, addHandler$(
+        Remember(ERROR(), simpleLogFormatter("$prio"), log)
+    )))
+    consume(map(f => unIO(f("Each", "-")), functions))
+    shown = _logged(log)
+    assert shown[3:5] == ["-", "ERROR"] or shown[3:5] == ["-", "-"]
+    assert [x for x in shown if x != "-"] == ["ERROR", "CRITICAL", "ALERT", "EMERGENCY"]
+    assert shown.count("-") == 8
+
+
+def test_handlers(log: T.Any) -> None:
+    own = unIO(newIORef([]))
+    logger = unIO(getLogger("Handlers.One"))
+    handler = Remember(INFO(), nullFormatter, own)
+    with_two = (
+        logger
+        |> addHandler$(handler)
+        |> addHandler$(setHandlerLevel(handler, ERROR()))
+    )
+    assert [handlerLevel(h) for h in with_two.handlers] == [ERROR(), INFO()]
+    unIO(logL(with_two, ERROR(), "a"))
+    unIO(logL(removeHandler(with_two), ERROR(), "b"))
+    assert (_logged(own), _logged(log)) == (["a", "a", "b"], ["a", "b"])
+    assert removeHandler(logger) == logger
+    # (it wasn't saved)
+    unIO(errorM("Handlers.One", "c"))
+    assert _logged(own) == ["a", "a", "b"]
+
+
+def test_traplogging(log: T.Any) -> None:
+    failing = IO(() => {}["key"])
+    assert (
+        raised(() => unIO(traplogging("Trap", ERROR(), "oh no", failing)))
+        `isinstance` KeyError
+    )
+    assert (
+        raised(() => unIO(traplogging("Trap", ERROR(), "", failing)))
+        `isinstance` KeyError
+    )
+    assert unIO(traplogging("Trap", ERROR(), "", IO(() => 1))) == 1
+    first, second = _logged(log)
+    assert first == "oh no: " + second and "key" in second
+
+
+def test_formatters() -> None:
+    def shown(formatter: T.Any) -> str = unIO(
+        formatter(None, (NOTICE(), "hi $prio"), "A.B")
+    )
+
+    assert shown(nullFormatter) == "hi $prio"
+    assert shown(simpleLogFormatter("$loggername/$prio: $msg $nothing$")) == (
+        "A.B/NOTICE: hi $prio $nothing$"
+    )
+    assert shown(simpleLogFormatter("$pid")) == str(os.getpid())
+    assert re.fullmatch(
+        r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \S+", shown(simpleLogFormatter("$time"))
+    )
+    assert re.fullmatch(
+        r"\d{4} ThreadId \d+", shown(tfLogFormatter("%Y", "$utcTime $tid"))
+    )
+    own = [("prio", IO(() => "!")), ("pr", IO(() => "?"))]
+    assert shown(varFormatter(own, "$prio$pr$prior$msg")) == "!?!rhi $prio"
+
+
+def test_files(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "log.txt")
+
+    @do
+    async def program() -> IO[T.Any]:
+        handler = await fileHandler(path, INFO())
+        named = setFormatter(handler, simpleLogFormatter("$loggername: $msg"))
+        assert getFormatter(handler) is nullFormatter
+        await handle(handler, (INFO(), "one"), "x")
+        await handle(handler, (DEBUG(), "two"), "x")
+        await handle(named, (ALERT(), "three"), "x")
+        await close(handler)
+        again = await fileHandler(path, INFO())
+        await handle(again, (INFO(), "four"), "x")
+        return close(again)
+
+    unIO(program())
+    assert (tmp_path / "log.txt").read_text(encoding="utf-8") == "one\nx: three\nfour\n"
+
+
+def test_encodings(tmp_path: T.Any) -> None:
+    @do
+    async def program() -> IO[T.Any]:
+        file = await openFile(str(tmp_path / "ascii.txt"), WriteMode())
+        await hSetEncoding(file, await mkTextEncoding("ascii"))
+        handler = await verboseStreamHandler(file, DEBUG())
+        await handle(handler, (INFO(), "fine"), "x")
+        await handle(handler, (INFO(), "caf\xe9"), "x")
+        await close(handler)
+        return hClose(file)
+
+    unIO(program())
+    fine, broken = (tmp_path / "ascii.txt").read_text(encoding="ascii").splitlines()
+    assert fine == "[x/INFO] fine"
+    assert broken.startswith("Error writing log message: ")
+    assert broken.endswith("(original message: [x/INFO] caf\\233)")
+
+
+def test_log4j(tmp_path: T.Any) -> None:
+    @do
+    async def program(make: T.Any, path: str) -> IO[T.Any]:
+        handler = await make(path, DEBUG())
+        await handle(handler, (EMERGENCY(), "a < b ]]>"), 'x"<')
+        return close(handler)
+
+    def written(make: T.Any, name: str) -> str:
+        unIO(program(make, str(tmp_path / name)))
+        return (tmp_path / name).read_text(encoding="utf-8")
+
+    assert re.fullmatch(
+        r'<log4j:event logger="x&quot;&lt;" timestamp="\d{13}" level="EMERGENCY" '
+        + r'thread="ThreadId \d+"><log4j:message><!\[CDATA\[a < b \]\]&lt;\]\]>'
+        + r"</log4j:message></log4j:event>\n",
+        written(log4jFileHandler, "a.xml"),
+    )
+    assert 'level="FATAL"' in written(log4jFileHandler_, "b.xml")
+
+
+def test_syslog() -> None:
+    server = python_socket.socket(python_socket.AF_INET, python_socket.SOCK_DGRAM)
+    server.bind(("127.0.0.1", 0))
+    server.settimeout(10)
+
+    @do
+    async def program() -> IO[T.Any]:
+        port = server.getsockname()[1]
+        handler = await openlog_remote(
+            AF_INET, "127.0.0.1", port, "me", [PID()], LOCAL0(), INFO()
+        )
+        await handle(handler, (WARNING(), "caf\xe9"), "x")
+        return close(handler)
+
+    unIO(program())
+    # (16 * 8 + 4)
+    assert server.recv(1000).decode() == f"<132>me[{os.getpid()}]: [x/WARNING] caf\xe9\0"
+    server.close()
+
+
+@needs_unix
+@pytest.mark.parametrize("kind", ["SOCK_DGRAM", "SOCK_STREAM"])
+def test_local_syslog(kind: str, capfd: T.Any) -> None:
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory() as folder:
+        path = os.path.join(folder, "log")
+        server = python_socket.socket(
+            python_socket.AF_UNIX, python_socket `getattr` kind
+        )
+        server.bind(path)
+        server.settimeout(10)
+        if kind == "SOCK_STREAM":
+            server.listen(1)
+
+        @do
+        async def program() -> IO[T.Any]:
+            handler = await openlog_local(path, "me", [PERROR()], USER(), DEBUG())
+            await handle(handler, (EMERGENCY(), "hello"), "x")
+            return close(handler)
+
+        unIO(program())
+        connection = server.accept()[0] if kind == "SOCK_STREAM" else server
+        assert connection.recv(1000) == b"<8>me: [x/EMERGENCY] hello\0"
+        connection.close()
+        server.close()
+
+
+def test_removing_all_handlers() -> None:
+    root = unIO(getRootLogger)
+    assert root.level == Just(WARNING()) and len(root.handlers) == 1
+    unIO(removeAllHandlers)
+    assert unIO(getRootLogger).handlers == ()
+    unIO(saveGlobalLogger(root))
+
+
+def test_base32() -> None:
+    words = [b"foobar"[:n] for n in range(7)]
+    encoded = [
+        b"",
+        b"MY======",
+        b"MZXQ====",
+        b"MZXW6===",
+        b"MZXW6YQ=",
+        b"MZXW6YTB",
+        b"MZXW6YTBOI======",
+    ]
+    in_hex = [
+        b"",
+        b"CO======",
+        b"CPNG====",
+        b"CPNMU===",
+        b"CPNMUOG=",
+        b"CPNMUOJ1",
+        b"CPNMUOJ1E8======",
+    ]
+    assert (
+        list(map(Base32.encode, words)) == encoded
+        and list(map(Hex.encode, words)) == in_hex
+    )
+    ways = [ident, .rstrip(b"="), .lower()]
+    assert all(
+        Base32.decode(way(b)) == Right(w) == Hex.decode(way(h))
+        for way in ways for w, b, h in zip(words, encoded, in_hex)
+    )
+    assert Base32.decode(b"MZ1W") == Left("'1' is not base32 character")
+    assert Hex.decode(b"CPZ") == Left("'Z' is not base32 character")
+    assert Base32.decodeLenient(b"MZ-XW 6YTB 1") == Right(b"fooba")
+    assert Hex.decodeLenient(b"CP\nNM U-OG") == Right(b"foob")
+
+
+def test_shuffling() -> None:
+    assert shuffle("abcde", [3, 0, 2, 1]) == ["d", "a", "e", "c", "b"]
+    assert shuffle([], []) == [] and shuffle([1], []) == [1]
+    assert raised(() => shuffle([1, 2], [])) `isinstance` ErrorCall
+    xs = list(range(50))
+    ours = shuffle_(xs, 50, mkStdGen(1))
+    assert ours != xs and sorted(ours) == xs
+    # (it takes the same numbers)
+    assert evalRand(shuffleM(xs), mkStdGen(1)) == ours
+    firsts = {evalRand(shuffleM("abc"), mkStdGen(n))[0] for n in range(40)}
+    assert firsts == set("abc")

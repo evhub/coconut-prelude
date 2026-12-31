@@ -1,0 +1,103 @@
+"""
+System.Log.Handler (the hslogger package): what to do with messages. For handlers,
+see System.Log.Handler.Simple (files), .Syslog, and .Log4jXML.
+
+A handler of your own is a data type from LogHandler, with a priority and a formatter,
+and with __emit__ and __close__:
+
+    data Remember(priority: Priority, formatter: LogFormatter, ref: T.Any) from LogHandler:
+        def __emit__(self, record, name) = modifyIORef(self.ref, (. + [record[1]]))
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Monad import unless
+from prelude.System.Log import LogRecord, Priority
+from prelude.System.Log.Formatter import LogFormatter
+
+
+class LogHandler:
+    """
+    class LogHandler a where
+        setLevel :: a -> Priority -> a
+        getLevel :: a -> Priority
+        setFormatter :: a -> LogFormatter a -> a
+        getFormatter :: a -> LogFormatter a
+        handle :: a -> LogRecord -> String -> IO ()
+        emit :: a -> LogRecord -> String -> IO ()
+        close :: a -> IO ()
+    -- emit writes a message, which has already been formatted
+    """
+    __slots__ = ()
+
+    def __emit__(self, record: LogRecord, name: str) -> IO[T.Any] = IO(const(()))
+
+    def __close__(self) -> IO[T.Any] = IO(const(()))
+
+
+def setLevel[H <: LogHandler](handler: H, priority: Priority) -> H =
+    """
+    setLevel :: LogHandler a => a -> Priority -> a
+    -- the least that's written
+    """
+    T.cast(T.Any, handler)._replace(priority=priority)
+
+
+def getLevel(handler: LogHandler) -> Priority =
+    """
+    getLevel :: LogHandler a => a -> Priority
+    """
+    T.cast(T.Any, handler).priority
+
+
+def setFormatter[H <: LogHandler](handler: H, formatter: LogFormatter) -> H =
+    """
+    setFormatter :: LogHandler a => a -> LogFormatter a -> a
+    """
+    T.cast(T.Any, handler)._replace(formatter=formatter)
+
+
+def getFormatter(handler: LogHandler) -> LogFormatter =
+    """
+    getFormatter :: LogHandler a => a -> LogFormatter a
+    """
+    T.cast(T.Any, handler).formatter
+
+
+def handle(handler: LogHandler, record: LogRecord, name: str) -> IO[Unit] =
+    """
+    handle :: LogHandler a => a -> LogRecord -> String -> IO ()
+    -- formats and writes a message of a logger, if it matters enough
+    """
+    unless(record[0] < getLevel(handler), (
+        getFormatter(handler)(handler, record, name)
+        .__bind__(msg => emit(handler, (record[0], msg), name))
+    ))
+
+
+def emit(handler: LogHandler, record: LogRecord, name: str) -> IO[Unit] =
+    """
+    emit :: LogHandler a => a -> LogRecord -> String -> IO ()
+    """
+    handler.__emit__(record, name).__fmap__(const(()))
+
+
+def close(handler: LogHandler) -> IO[Unit] =
+    """
+    close :: LogHandler a => a -> IO ()
+    """
+    handler.__close__().__fmap__(const(()))
+
+
+__all__ = [
+    "LogHandler",
+    "setLevel",
+    "getLevel",
+    "setFormatter",
+    "getFormatter",
+    "handle",
+    "emit",
+    "close",
+]

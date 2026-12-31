@@ -1,0 +1,230 @@
+"""
+System.Log.Handler.Syslog (the hslogger package): sending messages to the
+system's log.
+
+    handler = await openlog("my program", [PID()], USER(), WARNING())
+"""
+
+import os as _os
+import sys as _sys
+import typing as T
+
+from prelude.base.deriving import deriving, Enum, Ord, Read
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.enum import fromEnum
+from prelude.base.io import IO
+from prelude.base.types import Just
+from prelude.Control.Exception import catch, IOException
+from prelude.Control.Monad import when
+from prelude.Network.Socket import (
+    AF_INET, AF_UNIX, close, connect, Datagram, defaultHints, Family,
+    getAddrInfo, SockAddr, SockAddrUnix, Socket, socket, SocketType, Stream,
+)
+from prelude.Network.Socket.ByteString import sendAll, sendAllTo
+from prelude.System.IO import hPutStrLn, stderr
+from prelude.System.Log import EMERGENCY, LogRecord, Priority
+from prelude.System.Log.Formatter import LogFormatter, varFormatter
+from prelude.System.Log.Handler import LogHandler
+
+
+@deriving(Ord, Read, Enum)
+union Facility:
+    """
+    data Facility = KERN | USER | MAIL | DAEMON | ... | FTP | LOCAL0 | ... | LOCAL7
+    -- what kind of program it's from. LOCAL0 to LOCAL7 are for whatever you like
+    """
+    data KERN()
+    data USER()
+    data MAIL()
+    data DAEMON()
+    data AUTH()
+    data SYSLOG()
+    data LPR()
+    data NEWS()
+    data UUCP()
+    data CRON()
+    data AUTHPRIV()
+    data FTP()
+    data LOCAL0()
+    data LOCAL1()
+    data LOCAL2()
+    data LOCAL3()
+    data LOCAL4()
+    data LOCAL5()
+    data LOCAL6()
+    data LOCAL7()
+
+
+@deriving(Ord, Read)
+union Option:
+    """
+    data Option = PID | PERROR
+    -- adds the process's ID to each message, or writes them to stderr too
+    """
+    data PID()
+    data PERROR()
+
+
+def _code(facility: Facility, priority: Priority) -> int =
+    """Both, as the protocol has them: the most urgent is 0, and LOCAL0 is 16."""
+    (number + (4 if number > 11 else 0)) << 3 | urgency where:
+        number = fromEnum(facility)
+        urgency = fromEnum(EMERGENCY()) - fromEnum(priority)
+
+
+data SyslogHandler(
+    options: Option[],
+    facility: Facility,
+    identity: str,
+    logsocket: Socket,
+    address: SockAddr,
+    sock_type: SocketType,
+    priority: Priority,
+    formatter: LogFormatter,
+) from LogHandler:
+    """
+    data SyslogHandler -- see openlog
+    """
+
+    def __emit__(self, record: LogRecord, name: str) -> IO[T.Any] =
+        when(PERROR() in self.options, hPutStrLn(stderr, record[1])).__bind__(
+            _ => self._send(self._message(record))
+        )
+
+    def _message(self, record: LogRecord) -> bytes =
+        f"<{_code(self.facility, record[0])}>{self.identity}{pid}: {record[1]}\0".encode() where:
+            pid = f"[{_os.getpid()}]" if PID() in self.options else ""
+
+    def _send(self, message: bytes) -> IO[T.Any] =
+        sendAll(self.logsocket, message) if self.sock_type == Stream else sendAllTo(
+            self.logsocket, message, self.address
+        )
+
+    def __close__(self) -> IO[T.Any] = close(self.logsocket)
+
+
+def openlog(
+    name: str,
+    options: Option[],
+    facility: Facility,
+    priority: Priority,
+) -> IO[SyslogHandler] =
+    """
+    openlog :: String -> [Option] -> Facility -> Priority -> IO SyslogHandler
+    -- a handler for this system's log, which adds the program's name to each message. Windows
+    -- has none, so there it's openlog_remote to whatever is at port 514 of this computer
+    """
+    (
+        openlog_remote(AF_INET, "localhost", 514, name, options, facility, priority)
+        if _sys.platform == "win32"
+        else openlog_local(
+            "/var/run/syslog" if _sys.platform == "darwin" else "/dev/log",
+            name,
+            options,
+            facility,
+            priority,
+        )
+    )
+
+
+@do
+async def _local_socket(path: str) -> IO[(Socket; SocketType)]:
+    """A socket that's connected to a path, or if that only takes datagrams, one for those."""
+    stream = await socket(AF_UNIX, Stream, 0)
+
+    @do
+    async def datagrams(_: IOException) -> IO[(Socket; SocketType)]:
+        await close(stream)
+        return pure((await socket(AF_UNIX, Datagram, 0), Datagram))
+
+    return (
+        connect(stream, SockAddrUnix(path)).__fmap__(const((stream, Stream)))
+        `catch` datagrams
+    )
+
+
+def openlog_local(
+    path: str,
+    name: str,
+    options: Option[],
+    facility: Facility,
+    priority: Priority,
+) -> IO[SyslogHandler] =
+    """
+    openlog_local :: FilePath -> String -> [Option] -> Facility -> Priority -> IO SyslogHandler
+    -- for a log whose socket is a file
+    """
+    _local_socket(path).__bind__((def ((s, kind)) => openlog_generic(
+        s, SockAddrUnix(path), kind, name, options, facility, priority
+    )))
+
+
+@do
+async def openlog_remote(
+    family: Family,
+    host: str,
+    port: int,
+    name: str,
+    options: Option[],
+    facility: Facility,
+    priority: Priority,
+) -> IO[SyslogHandler]:
+    """
+    openlog_remote
+      :: Family -> HostName -> PortNumber -> String -> [Option] -> Facility -> Priority
+      -> IO SyslogHandler
+    -- for the log of another computer, which usually listens at port 514
+    """
+    hints = defaultHints._replace(addrFamily=family, addrSocketType=Datagram)
+    found = await getAddrInfo(Just(hints), Just(host), Just(str(port)))
+    s = await socket(family, Datagram, 0)
+    return openlog_generic(
+        s, found[0].addrAddress, Datagram, name, options, facility, priority
+    )
+
+
+def openlog_generic(
+    s: Socket,
+    address: SockAddr,
+    kind: SocketType,
+    name: str,
+    options: Option[],
+    facility: Facility,
+    priority: Priority,
+) -> IO[SyslogHandler] =
+    """
+    openlog_generic
+      :: Socket -> SockAddr -> SocketType -> String -> [Option] -> Facility -> Priority
+      -> IO SyslogHandler
+    -- for a socket of your own
+    """
+    IO(const(SyslogHandler(
+        options, facility, name, s, address, kind, priority,
+        varFormatter([], "[$loggername/$prio] $msg"),
+    )))
+
+
+__all__ = [
+    "SyslogHandler", "openlog", "openlog_local", "openlog_remote", "openlog_generic",
+    "Facility",
+    "KERN",
+    "USER",
+    "MAIL",
+    "DAEMON",
+    "AUTH",
+    "SYSLOG",
+    "LPR",
+    "NEWS",
+    "UUCP",
+    "CRON",
+    "AUTHPRIV",
+    "FTP",
+    "LOCAL0",
+    "LOCAL1",
+    "LOCAL2",
+    "LOCAL3",
+    "LOCAL4",
+    "LOCAL5",
+    "LOCAL6", "LOCAL7", "Option", "PID", "PERROR",
+]

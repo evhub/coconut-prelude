@@ -1,0 +1,55 @@
+"""
+System.Random.Shuffle (the random-shuffle package): lists in a random order.
+
+    evalRand(shuffleM("abc"), mkStdGen(1))  # with any MonadRandom
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import ErrorCall
+from prelude.Control.Monad import mapM
+from prelude.Control.Monad.Random.Class import getRandomR
+from prelude.System.Random import randomR
+
+
+def \shuffle[A](xs: A$[], sample: int$[]) -> T.List[A]:
+    """
+    shuffle :: [a] -> [Int] -> [a]
+    -- shuffle(xs, [r1, ..., rn_1]) takes the element at r1 first, then the one at r2 of
+    -- those left, and so on, so ri has to be from 0 to the number of elements left after
+    """
+    items, picks = list(xs), list(sample)
+    if len(picks) != max(len(items) - 1, 0):
+        raise ErrorCall("[shuffle] called with lists of different lengths")
+    # (removing from a list is quicker than Haskell's tree for lists that fit in memory)
+    return list(map(items.pop, picks)) + items  # NOQA (a list of its own)
+
+
+def shuffle_[A](xs: A$[], size: int, gen: T.Any) -> T.List[A] =
+    """
+    shuffle' :: RandomGen gen => [a] -> Int -> gen -> [a]
+    -- shuffles a list of a size with a generator
+    """
+    shuffle(xs, picks) where:
+        picks = [
+            pick for pick, _ in scan(
+                (def ((_, g), most) => randomR((0, most), g)),
+                range(size - 1, 0, -1),
+                (0, gen),
+            )
+        ][1:]
+
+
+def shuffleM(xs: T.Any$[]) -> T.Any =
+    """
+    shuffleM :: MonadRandom m => [a] -> m [a]
+    """
+    fmap(
+        shuffle$(items),
+        mapM(most => getRandomR((0, most)), range(len(items) - 1, 0, -1)),
+    ) where:
+        items = list(xs)
+
+
+__all__ = ["shuffle", "shuffle_", "shuffleM"]

@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf198e4be
+# __coconut_hash__ = 0xa4324e13
 
 # Compiled with Coconut version 3.4.0-post_dev128
 # This file was compiled from ../../../prelude-source/System/Log/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-System.Log: see System.Log.FastLogger, and Control.Monad.Logger for a class
-of monads that log messages.
+System.Log (the hslogger package): how much a message matters. System.Log.Logger
+has what logs them, System.Log.Handler what to do with them, and
+System.Log.Formatter how to write them.
+
+There's also System.Log.FastLogger, and Control.Monad.Logger for a class of monads
+that log messages, and Katip for structured ones.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -90,4 +94,204 @@ if not TYPE_CHECKING:
 
 
 
-__all__ = []  #6 (line in Coconut source)
+from prelude.base.deriving import Bounded  #10 (line in Coconut source)
+from prelude.base.deriving import deriving  #10 (line in Coconut source)
+from prelude.base.deriving import Enum  #10 (line in Coconut source)
+from prelude.base.deriving import Ord  #10 (line in Coconut source)
+from prelude.base.deriving import Read  #10 (line in Coconut source)
+
+
+@deriving(Ord, Read, Enum, Bounded)  #13 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('Priority'))  #14 (line in Coconut source)
+class _coconut_union_Priority(_coconut.union_base):  #14 (line in Coconut source)
+    """
+    data Priority
+      = DEBUG | INFO | NOTICE | WARNING | ERROR | CRITICAL | ALERT | EMERGENCY
+    -- in the order of how much they matter
+    """  #19 (line in Coconut source)
+    __slots__ = ()  #14 (line in Coconut source)
+    if TYPE_CHECKING:  #14 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[DEBUG], _coconut.typing.Type[INFO], _coconut.typing.Type[NOTICE], _coconut.typing.Type[WARNING], _coconut.typing.Type[ERROR], _coconut.typing.Type[CRITICAL], _coconut.typing.Type[ALERT], _coconut.typing.Type[EMERGENCY]], ...]]'  #14 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Priority]]'  #14 (line in Coconut source)
+    else:  #14 (line in Coconut source)
+        _coconut_union_variants = ('DEBUG', 'INFO', 'NOTICE', 'WARNING', 'ERROR', 'CRITICAL', 'ALERT', 'EMERGENCY')  #14 (line in Coconut source)
+class DEBUG(_coconut_union_Priority, _coconut.collections.namedtuple("DEBUG", ()), _coconut.union_variant):  #20 (line in Coconut source)
+    __slots__ = ()  #20 (line in Coconut source)
+    _coconut_is_data = True  #20 (line in Coconut source)
+    __match_args__ = ()  #20 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
+    def __eq__(self, other):  #20 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #20 (line in Coconut source)
+    def __hash__(self):  #20 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #20 (line in Coconut source)
+    if not TYPE_CHECKING:  #20 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #20 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #20 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
+
+class INFO(_coconut_union_Priority, _coconut.collections.namedtuple("INFO", ()), _coconut.union_variant):  #21 (line in Coconut source)
+    __slots__ = ()  #21 (line in Coconut source)
+    _coconut_is_data = True  #21 (line in Coconut source)
+    __match_args__ = ()  #21 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
+    def __eq__(self, other):  #21 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #21 (line in Coconut source)
+    def __hash__(self):  #21 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #21 (line in Coconut source)
+    if not TYPE_CHECKING:  #21 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
+
+class NOTICE(_coconut_union_Priority, _coconut.collections.namedtuple("NOTICE", ()), _coconut.union_variant):  #22 (line in Coconut source)
+    __slots__ = ()  #22 (line in Coconut source)
+    _coconut_is_data = True  #22 (line in Coconut source)
+    __match_args__ = ()  #22 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
+    def __eq__(self, other):  #22 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #22 (line in Coconut source)
+    def __hash__(self):  #22 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #22 (line in Coconut source)
+    if not TYPE_CHECKING:  #22 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
+
+class WARNING(_coconut_union_Priority, _coconut.collections.namedtuple("WARNING", ()), _coconut.union_variant):  #23 (line in Coconut source)
+    __slots__ = ()  #23 (line in Coconut source)
+    _coconut_is_data = True  #23 (line in Coconut source)
+    __match_args__ = ()  #23 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
+    def __eq__(self, other):  #23 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #23 (line in Coconut source)
+    def __hash__(self):  #23 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #23 (line in Coconut source)
+    if not TYPE_CHECKING:  #23 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
+
+class ERROR(_coconut_union_Priority, _coconut.collections.namedtuple("ERROR", ()), _coconut.union_variant):  #24 (line in Coconut source)
+    __slots__ = ()  #24 (line in Coconut source)
+    _coconut_is_data = True  #24 (line in Coconut source)
+    __match_args__ = ()  #24 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #24 (line in Coconut source)
+    def __eq__(self, other):  #24 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #24 (line in Coconut source)
+    def __hash__(self):  #24 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #24 (line in Coconut source)
+    if not TYPE_CHECKING:  #24 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #24 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
+
+class CRITICAL(_coconut_union_Priority, _coconut.collections.namedtuple("CRITICAL", ()), _coconut.union_variant):  #25 (line in Coconut source)
+    __slots__ = ()  #25 (line in Coconut source)
+    _coconut_is_data = True  #25 (line in Coconut source)
+    __match_args__ = ()  #25 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
+    def __eq__(self, other):  #25 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #25 (line in Coconut source)
+    def __hash__(self):  #25 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #25 (line in Coconut source)
+    if not TYPE_CHECKING:  #25 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
+
+class ALERT(_coconut_union_Priority, _coconut.collections.namedtuple("ALERT", ()), _coconut.union_variant):  #26 (line in Coconut source)
+    __slots__ = ()  #26 (line in Coconut source)
+    _coconut_is_data = True  #26 (line in Coconut source)
+    __match_args__ = ()  #26 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
+    def __eq__(self, other):  #26 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #26 (line in Coconut source)
+    def __hash__(self):  #26 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
+
+class EMERGENCY(_coconut_union_Priority, _coconut.collections.namedtuple("EMERGENCY", ()), _coconut.union_variant):  #27 (line in Coconut source)
+    __slots__ = ()  #27 (line in Coconut source)
+    _coconut_is_data = True  #27 (line in Coconut source)
+    __match_args__ = ()  #27 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #27 (line in Coconut source)
+    def __eq__(self, other):  #27 (line in Coconut source)
+        return _coconut_fields_eq(self, other) if self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple) else False  #27 (line in Coconut source)
+    def __hash__(self):  #27 (line in Coconut source)
+        return _coconut.hash((self.__class__, _coconut_fields_hash(self)))  #27 (line in Coconut source)
+    if not TYPE_CHECKING:  #27 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #27 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #27 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #27 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
+
+
+
+#: type LogRecord = (Priority, String)
+if TYPE_CHECKING:  #14 (line in Coconut source)
+    Priority: _coconut.typing.TypeAlias = DEBUG | INFO | NOTICE | WARNING | ERROR | CRITICAL | ALERT | EMERGENCY  #14 (line in Coconut source)
+else:  #14 (line in Coconut source)
+    _coconut_union_Priority.__union_variants__ = (DEBUG, INFO, NOTICE, WARNING, ERROR, CRITICAL, ALERT, EMERGENCY)  #14 (line in Coconut source)
+    _coconut_union_Priority.__union__ = _coconut_union_Priority  #14 (line in Coconut source)
+    Priority = _coconut_union_Priority  #14 (line in Coconut source)
+
+if TYPE_CHECKING:  #31 (line in Coconut source)
+    LogRecord = _coconut.TypeAliasType("LogRecord", '(_coconut.typing.Tuple[Priority, str])')  # type: _coconut.typing.TypeAlias  #31 (line in Coconut source)
+else:  #31 (line in Coconut source)
+    LogRecord = _coconut_type_alias('LogRecord', '(_coconut.typing.Tuple[Priority, str])', _coconut.globals())  #31 (line in Coconut source)
+
+
+
+__all__ = [  #34 (line in Coconut source)
+    "Priority", "DEBUG", "INFO", "NOTICE", "WARNING", "ERROR", "CRITICAL", "ALERT",  #35 (line in Coconut source)
+    "EMERGENCY", "LogRecord"]  #36 (line in Coconut source)
